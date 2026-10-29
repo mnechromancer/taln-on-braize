@@ -21,6 +21,9 @@ var swarm: SwarmServer
 ## that raise stone or hide; set with swarm, null until then.
 var structures: Structures
 var awareness: Awareness
+## The station's camera rig (P2-17): Surges aim at its lock or cursor. Set
+## with swarm; null until then.
+var camera_rig: CameraRig
 ## Bargains (P2-16): every manual Surge cast's magnitude is multiplied by
 ## this, and adds this much Strain on top of the routing's.
 var surge_magnitude_mult: float = 1.0
@@ -48,7 +51,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# A click that recaptures the mouse belongs to the camera, not a Surge.
-	if _taln.control_locked or (event is InputEventMouseButton and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
+	if _taln.control_locked or (event is InputEventMouseButton and not _mouse_in_play()):
 		return
 	for index in mini(surge_bindings.size(), SURGE_ACTIONS.size()):
 		if event.is_action_pressed(SURGE_ACTIONS[index]):
@@ -57,6 +60,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				surge.try_cast()
 			get_viewport().set_input_as_handled()
 			return
+
+
+## Captured, or confined with the free cursor (P2-17).
+func _mouse_in_play() -> bool:
+	if camera_rig:
+		return Input.mouse_mode == camera_rig.play_mouse_mode()
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func _add_starting_skills() -> void:

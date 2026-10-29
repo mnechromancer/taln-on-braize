@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CameraProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/camera_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+mode = 3
+speed_threshold = 7.0
+yaw_ease_rate = 3.0
+input_override_hold = 1.5
+pullout_per_speed = 0.3
+airtime_pullout_rate = 1.0
+pullout_max = 5.0
+pitch_per_speed = -1.5
+pitch_max_add = -15.0
+pullout_ease_rate = 3.0
+lead_time = 0.6

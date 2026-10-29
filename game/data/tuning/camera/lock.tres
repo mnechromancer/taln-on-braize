@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CameraProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/camera_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+mode = 2
+lock_range = 30.0
+lock_yaw_rate_deg = 240.0
+lock_frame_bias = 0.35
+lock_distance_per_m = 0.15
+lock_distance_max_add = 4.0
+lock_zoom_rate = 3.0

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CameraProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/camera_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+mode = 1
+override_framing = true
+default_distance = 14.0
+zoom_min = 10.0
+zoom_max = 18.0
+default_pitch_deg = -60.0
+pitch_min_deg = -70.0
+pitch_max_deg = -45.0
+fov_deg = 65.0
+target_height = 1.0
+cursor_stick_speed = 12.0
+cursor_max_distance = 12.0
+orbit_step_deg = 45.0
+drag_orbit_deg = 0.25

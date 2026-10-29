@@ -63,6 +63,9 @@ func _ready() -> void:
 	_taln.loadout.swarm = _swarm
 	_taln.loadout.structures = _structures
 	_taln.loadout.awareness = _awareness
+	_taln.loadout.camera_rig = _camera_rig
+	_camera_rig.swarm = _swarm
+	_camera_rig.ground = _ground
 	if _awareness:
 		# What the swarm hears (spec v1.4 #6): Voidlight through the gem, hard landings.
 		_taln.toauma.used.connect(func(_draw: bool, _effect: Toauma.Effect) -> void:
@@ -120,6 +123,8 @@ func reset_for_cycle() -> void:
 	_taln.agony.reset()
 	_taln.fracture.reset()
 	_taln.health.refill()
+	# The Aspect's framing (P2-17); Taln read the cycle's Aspect in his _ready.
+	_camera_rig.apply_profile(_taln.aspect.camera_profile)
 	if _structures:
 		_structures.clear_all()
 	if _awareness:

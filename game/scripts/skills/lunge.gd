@@ -28,11 +28,17 @@ func is_ready() -> bool:
 	return super.is_ready() and taln.is_on_floor() and not taln.airborne
 
 
-## The nearest commander within hunt_range, or null.
+## The locked commander when it's within hunt_range (P2-17), else the
+## nearest commander within hunt_range, or null.
 func hunted() -> Variant:
 	var swarm: SwarmServer = taln.loadout.swarm
 	if swarm == null:
 		return null
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig and rig.is_locked():
+		var lock: Vector3 = rig.lock_position()
+		if Vector2(lock.x - taln.global_position.x, lock.z - taln.global_position.z).length() < params().hunt_range:
+			return lock
 	var best: Variant = null
 	var best_dist: float = params().hunt_range
 	for slot: int in swarm.get_commander_slots():

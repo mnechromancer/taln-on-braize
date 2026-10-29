@@ -1,5 +1,5 @@
 # Unbroken: Taln on Braize
-### Core Systems Spec — v1.8 (v1.0–v1.2 approved; v1.3 rows for review at the Phase 2 gate; v1.4 rows follow Design Doc v2.0; v1.5 from P2-10; v1.6 from P2-12; see §15; v1.7 from P2-11/13/14/15; v1.8 from P2-16)
+### Core Systems Spec — v1.9 (v1.0–v1.2 approved; v1.3 rows for review at the Phase 2 gate; v1.4 rows follow Design Doc v2.0; v1.5 from P2-10; v1.6 from P2-12; see §15; v1.7 from P2-11/13/14/15; v1.8 from P2-16; v1.9 from P2-17 to P2-20)
 
 *Phase 2 deliverable. Parent documents: Design Doc v1.1 (governs mechanics intent), Narrative Bible v1.1 (governs fiction), Art Direction v1.1 (governs visuals). This document turns their intent into numbers, state machines and system boundaries that the prototype can be built against. Every number here is a **starting value for the prototype**, not a balance commitment; the Phase 4 Balancing doc supersedes them.*
 
@@ -350,10 +350,21 @@ Third-person, high and far enough to read the swarm (Megabonk readability refere
 | Collision | Spring arm margin 0.3 m; geometry between camera and Taln fades to 30% opacity instead of pulling the camera in (keeps swarm framing stable) |
 | Shake | Trauma model (0–1, decays 1.5/s; offset ∝ trauma²); global scale in settings. Juice pass (Phase 6) owns values |
 
+**Per-Aspect profiles** (v1.9 #1–#5). Blank cells keep the table above.
+
+| Profile | Aspects | Distance | Pitch | Zoom | FOV | Mode |
+|---|---|---|---|---|---|---|
+| Default | Unaspected | | | | | Follow |
+| Overhead | Earthshaper | 14 m | −60° (−70° to −45°) | 10–18 m | 65° | Free cursor; structures place at it |
+| Lock | Doomhunter (Shade, Bastion) | | | | | Lock a commander (30 m), frame both |
+| Follower | Meteor | | | | | Yaw eases behind speed past 7 m/s; pull-out; landing lead |
+| Observer | Plaguebringer | 13 m | −45° (−65° to −30°) | 9–18 m | 72° | Framing only |
+
 ### 7.3 Aiming
 
 - **Weapons** auto-target (nearest, or per-weapon rule).
 - **Surges:** one scheme for both KB+M and gamepad: camera-forward projected on the ground with a **30° soft-lock cone** to the densest cluster within the Surge's range. While a Surge is ready, a ground reticle shows its area.
+- **Per Aspect (v1.9 #2, #3):** with the Earthshaper's free cursor, Surges aim at the cursor and placed things go there; under the Doomhunter's lock, Surges aim at the locked commander.
 
 ---
 
@@ -667,6 +678,19 @@ Rows marked **(ruled)** restate the Design Doc v2.0 §11 and Narrative Bible §4
 | 4 | **The culture's bargains** (Ashynite), each with its bane: **Carrier** (a tenth of weapon hits infect; seen ×1.25 further), **Rot in the Stone** (enemies that touch a structure are infected; structures stand with 75% Health), **Spore Step** (landings of 6 m/s or faster infect within 3 m; −15 Armor), **Patient Culture** (the disease's damage and spread ×1.5; damage taken ×1.25) | §2.5, §6.2 | The drift toward Plaguebringer from every other kit, and the price of carrying her culture |
 | 5 | Clarified: the hooks the effect keys push into. Surges: the Loadout's `surge_magnitude_mult` and `surge_strain_add` (SurgeBehavior applies them after the Overcharge roll). Toa'uma's `draw_mults`, Awareness's `detection_mults` and `noise_mults` (multiplied with the Aspect's), Health's `set_damage_mult` and the `boons` armor bonus (Armor can go below 0: 100/(100+Armor) still holds). SwarmServer (C++): `set_tier_damage_mult`, `set_hit_infect_chance` (rolled in `_hit`), `set_lure_infects` (on a lure's contact hit) and `set_blight_mults`. Structures' `hp_mult` scales each new structure's Health. Landings are the Boons node's own listener | §11.3 | One place to add the next effect key |
 | 6 | Clarified: the HUD's third line lists the bargains held; telemetry logs `boon_offer` and `boon_take` (with the source) and the summary lists the bargains held; the report prints them | §7.2, §13 step 7 | P2-16's gate question: do hybrids emerge without muddying the loops? |
+
+### v1.9 — 2026-10-29 (P2-17 to P2-20, each kit made distinct)
+
+Rows marked **(ruled)** restate rulings you made while planning this pass (2026-10-28); the rest are clarifications made while building. Numbers are placeholders.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **(ruled)** **Camera profiles.** An Aspect carries a `CameraProfile` (`data/tuning/camera/*.tres`); null keeps the default rig. Five modes: **Follow** (default), **Overhead + free cursor** (Earthshaper), **Target lock** (Doomhunter; Shade and Bastion share it), **Velocity follower** (Meteor), **Observer** (Plaguebringer). A profile may override the §7.2 framing; motion, shake and airborne numbers stay shared. Applied when a cycle starts | §7.2 | Each kit's camera should frame its playstyle |
+| 2 | **(ruled)** **Free cursor** (amends v1.2 #1 and §7.3 for the Earthshaper only): the mouse is confined to the window, not captured. Mouse motion moves the cursor, not the camera; the camera orbits by middle-mouse drag or the D-pad (45° a press), and the right stick moves a ground reticle (12 m/s, within 12 m of Taln). The cursor's ground point is a physics ray from the camera, falling back to the plane at Taln's feet. Placed things (Bulwark, Sentinel, the Warden's rally) go at the cursor, pulled in to the skill's own distance if it's farther; other Surges aim straight at it with no soft-lock. A menu's hard capture on close turns back into confined | §7.3 | Placing structures where you point is the Earthshaper's RTS half |
+| 3 | **(ruled)** **Target lock**: `lock_target` (F / right-stick click) takes the nearest live commander within 30 m, or lets go. Locked, the yaw turns to face it at 240°/s (orbit input moves pitch only), the camera looks 35% of the way from Taln to it and pulls out 0.15 m per meter between them (up to +4 m). The lock drops when the commander dies. Surges aim at it; Lunge hunts it and Rend strikes it over any nearer elite while it's within their reach. The HUD's field line reads Locked with its distance | §7.2, §7.3 | The Doomhunter hunts one head at a time |
+| 4 | **(ruled)** **Velocity follower** (relaxes §7.2's "no lag on yaw" for Meteor only): past 7 m/s of flat speed the yaw eases behind Taln's velocity (3/s); any orbit input holds it off for 1.5 s. The camera pulls out 0.3 m per m/s past the threshold plus 1 m per second aloft (up to +5 m) and pitches down 1.5° per m/s (up to −15°), easing at 3/s. Airborne, it looks ahead along the flat velocity for 0.6 s or until the landing, whichever is sooner. Walking (6 m/s) never triggers it | §7.2 | Meteor is about reading speed and landings |
+| 5 | **(ruled)** **Observer**: 13 m at −45° (−65° to −30°), zoom 9–18 m, fov 72°; no mode behavior | §7.2 | The Plaguebringer waits and watches the spread |
+| 6 | Clarified: the movement frame keeps turning with the camera under the lock and the follower (camera-relative as in §7.1); judged in playtest. Cursor mode keeps WASD camera-relative too | §7.1 | Simplest first; changes if the playtest says so |
 
 ---
 

@@ -65,9 +65,19 @@ func try_cast() -> bool:
 	return true
 
 
-## Camera-forward on the ground plane, soft-locked toward the densest cluster
+## At the camera's lock, else at its free cursor (P2-17); otherwise
+## camera-forward on the ground plane, soft-locked toward the densest cluster
 ## within _aim_range() (spec §7.3).
 func aim_direction() -> Vector3:
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig:
+		var at: Vector3 = rig.lock_position()
+		if at == Vector3.INF and rig.cursor_point() != null:
+			at = rig.cursor_point()
+		if at != Vector3.INF:
+			var flat := Vector3(at.x - taln.global_position.x, 0.0, at.z - taln.global_position.z)
+			if flat.length() > 0.05:
+				return flat.normalized()
 	var forward: Vector3 = -taln.global_basis.z
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera:
@@ -79,6 +89,21 @@ func aim_direction() -> Vector3:
 	var t: LoadoutTuning = taln.loadout.tuning
 	return swarm.find_densest_direction(taln.global_position, forward, t.surge_soft_lock_half_angle_deg,
 			_aim_range(), t.surge_soft_lock_sectors)
+
+
+## Where a placed thing goes: at the free cursor, pulled in to distance from
+## origin if it's farther; otherwise distance along direction. On the ground.
+func placement_point(origin: Vector3, direction: Vector3, distance: float) -> Vector3:
+	var at: Vector3 = origin + direction * distance
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig and rig.cursor_point() != null:
+		var cursor: Vector3 = rig.cursor_point()
+		var flat := Vector3(cursor.x - origin.x, 0.0, cursor.z - origin.z).limit_length(distance)
+		at = origin + flat
+	var structures: Structures = taln.loadout.structures
+	if structures and structures.ground:
+		at.y = structures.ground.get_surface_height_at(at.x, at.z)
+	return at
 
 
 ## Override: how far the soft-lock looks for a cluster.

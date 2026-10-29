@@ -27,6 +27,8 @@ const ARROWS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", 
 # structures and the infected, shown when there are any.
 const AWARENESS: Array[String] = ["Unseen", "Seen", "Searching"]
 const COMMANDER := "Commander  %d m  %s"
+## The camera holds a commander in frame (P2-17).
+const LOCKED := "Locked  %d m  %s"
 const STRUCTURES := "Standing %d"
 const INFECTED := "Infected %d"
 # Bargains (P2-16): the HUD lists what Taln took; the offer names each one's source.

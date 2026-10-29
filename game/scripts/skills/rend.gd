@@ -31,7 +31,9 @@ func _physics_process(delta: float) -> void:
 	var p: Dictionary = params()
 	var origin: Vector3 = taln.global_position
 	var elite: bool = true
-	var target: Vector3 = swarm.find_nearest_of_tier(origin, p.elite_range, SwarmType.TIER_ELITE)
+	var target: Vector3 = _locked_in_range(origin, p.elite_range)
+	if target == Vector3.INF:
+		target = swarm.find_nearest_of_tier(origin, p.elite_range, SwarmType.TIER_ELITE)
 	if target == Vector3.INF:
 		elite = false
 		target = swarm.find_nearest(origin, p.range + p.acquire_margin)
@@ -41,3 +43,12 @@ func _physics_process(delta: float) -> void:
 	cooldown_left = p.interval
 	_flash.show_at(target, p.strike_radius)
 	struck.emit(target, hits, elite)
+
+
+## The camera's locked commander (P2-17) if it's within reach, else Vector3.INF.
+func _locked_in_range(origin: Vector3, reach: float) -> Vector3:
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig == null or not rig.is_locked():
+		return Vector3.INF
+	var lock: Vector3 = rig.lock_position()
+	return lock if Vector2(lock.x - origin.x, lock.z - origin.z).length() <= reach else Vector3.INF

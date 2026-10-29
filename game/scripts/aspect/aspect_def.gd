@@ -16,6 +16,8 @@ extends Resource
 ## Fracture (spec §6.4): Braize punishes stillness. Off, it never builds.
 @export var fracture: bool = false
 @export var tags: Array[StringName] = []
+## How the camera frames this Aspect's play (P2-17); null is the default rig.
+@export var camera_profile: CameraProfile
 
 @export_group("Passive")
 ## Spotters' sight and the swarm's close sight reach Taln at this share of

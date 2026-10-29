@@ -338,7 +338,8 @@ func _check_camera() -> void:
 	var base: float = rig.get_node("PitchPivot/SpringArm3D").spring_length
 	taln.launch(Vector3(0.0, 14.0, 0.0))
 	await _ticks(60)
-	var aloft: float = rig.get_node("PitchPivot/SpringArm3D").spring_length
+	# Meteor's follower (P2-17) pulls out on top with air time; this is the shared airborne part.
+	var aloft: float = rig.get_node("PitchPivot/SpringArm3D").spring_length - rig._speed_zoom
 	await _fly()
 	var trauma: float = rig._trauma
 	await _ticks(120)

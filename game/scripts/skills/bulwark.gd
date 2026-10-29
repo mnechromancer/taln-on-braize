@@ -33,8 +33,7 @@ func _fire(origin: Vector3, direction: Vector3, _through_toa_uma: bool, magnitud
 	wall.size = Vector3(p.width, p.height, p.thickness)
 	wall.yaw = atan2(direction.x, direction.z)
 	wall.lifetime_left = p.duration * magnitude
-	var at: Vector3 = origin + direction * p.distance
-	at.y = structures.ground.get_surface_height_at(at.x, at.z)
+	var at: Vector3 = placement_point(origin, direction, p.distance)
 	structures.add(wall, at, int(p.max))
 	_flash.show_at(at, p.width * 0.5)
 	raised.emit(wall)

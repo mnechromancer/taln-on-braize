@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="3_bulwark"]
 [ext_resource type="Resource" path="res://data/skills/sentinel.tres" id="4_sentinel"]
 [ext_resource type="Resource" path="res://data/skills/warden.tres" id="5_warden"]
+[ext_resource type="Resource" path="res://data/tuning/camera/overhead.tres" id="6_camera"]
 
 [resource]
 script = ExtResource("1_aspect")
@@ -14,3 +15,4 @@ starting_skills = Array[Resource]([ExtResource("2_breaking_stroke"), ExtResource
 anchored = true
 fracture = true
 tags = Array[StringName]([&"fortify"])
+camera_profile = ExtResource("6_camera")

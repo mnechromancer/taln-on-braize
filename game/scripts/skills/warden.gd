@@ -47,8 +47,7 @@ func try_cast() -> bool:
 		return false
 	var p: Dictionary = params()
 	var direction: Vector3 = aim_direction()
-	var at: Vector3 = taln.global_position + direction * p.rally_distance
-	at.y = taln.loadout.structures.ground.get_surface_height_at(at.x, at.z)
+	var at: Vector3 = placement_point(taln.global_position, direction, p.rally_distance)
 	warden.rally = at
 	cooldown_left = p.rally_cooldown
 	_flash.show_at(at, 1.0)
@@ -80,8 +79,7 @@ func _fire(origin: Vector3, direction: Vector3, _through_toa_uma: bool, magnitud
 	var at: Vector3 = origin + direction * 1.5
 	at.y = structures.ground.get_surface_height_at(at.x, at.z)
 	structures.add(warden, at, int(p.max))
-	var rally: Vector3 = origin + direction * p.rally_distance
-	rally.y = structures.ground.get_surface_height_at(rally.x, rally.z)
+	var rally: Vector3 = placement_point(origin, direction, p.rally_distance)
 	warden.rally = rally
 	_flash.show_at(at, 1.0)
 	called.emit(warden)

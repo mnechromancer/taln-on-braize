@@ -42,8 +42,7 @@ func _fire(origin: Vector3, direction: Vector3, _through_toa_uma: bool, magnitud
 	tower.body_radius = p.body_radius
 	tower.flash_color = flash_color
 	tower.flash_time = flash_time
-	var at: Vector3 = origin + direction * p.distance
-	at.y = structures.ground.get_surface_height_at(at.x, at.z)
+	var at: Vector3 = placement_point(origin, direction, p.distance)
 	structures.add(tower, at, int(p.max))
 	_flash.show_at(at, p.body_radius * 2.0)
 	raised.emit(tower)

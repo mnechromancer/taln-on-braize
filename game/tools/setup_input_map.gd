@@ -22,6 +22,10 @@ func _init() -> void:
 		"cam_orbit_down": [_stick(JOY_AXIS_RIGHT_Y, 1.0)],
 		"cam_zoom_in": [_pad(JOY_BUTTON_RIGHT_SHOULDER)],
 		"cam_zoom_out": [_pad(JOY_BUTTON_LEFT_SHOULDER)],
+		# The free cursor's orbit on a gamepad (the right stick moves the reticle; P2-17).
+		"cam_orbit_step_left": [_pad(JOY_BUTTON_DPAD_LEFT)],
+		"cam_orbit_step_right": [_pad(JOY_BUTTON_DPAD_RIGHT)],
+		"lock_target": [_key(KEY_F), _pad(JOY_BUTTON_RIGHT_STICK)],
 		"cam_zoom_in_step": [_mouse(MOUSE_BUTTON_WHEEL_UP)],
 		"cam_zoom_out_step": [_mouse(MOUSE_BUTTON_WHEEL_DOWN)],
 		"shoulder": [_key(KEY_SPACE), _pad(JOY_BUTTON_B)],

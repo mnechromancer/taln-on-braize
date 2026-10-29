@@ -143,8 +143,13 @@ func _field_line(slice: BraizeSlice) -> String:
 	var awareness: Awareness = taln.loadout.awareness
 	if awareness and awareness.enabled:
 		parts.append(UiText.AWARENESS[awareness.state])
+	var rig: CameraRig = taln.loadout.camera_rig
 	var commander: Vector3 = slice.nearest_commander()
-	if commander != Vector3.INF:
+	if rig and rig.is_locked():
+		var lock: Vector3 = rig.lock_position()
+		var dl: float = Vector2(lock.x - taln.global_position.x, lock.z - taln.global_position.z).length()
+		parts.append(UiText.LOCKED % [roundi(dl), _arrow_to(lock)])
+	elif commander != Vector3.INF:
 		var d: float = Vector2(commander.x - taln.global_position.x, commander.z - taln.global_position.z).length()
 		parts.append(UiText.COMMANDER % [roundi(d), _arrow_to(commander)])
 	var structures: Structures = taln.loadout.structures
