@@ -3,7 +3,9 @@ extends SceneTree
 ## file and across all of them: kill rate per wave; income by source per
 ## station; the level-up timeline beside the spec §2.4 C(n) prediction; Agony
 ## fills per station and the choice split; Returns; on the Braize slice, each
-## region's entry, siege and breaker times; the Strain curve. The
+## region's entry, siege and breaker times; the Strain curve; the Aspect,
+## each tier's times, the gaps between level-ups and how often offers leaned
+## toward the Aspect (P2-20); and a table by Aspect across files. The
 ## numbers come from TelemetryAnalysis. Report only.
 ##
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tools/telemetry_report.gd -- [--file=<path>] [--dir=<dir>]
@@ -36,6 +38,10 @@ func _init() -> void:
 		_report(c)
 	if cycles.size() > 1:
 		_aggregate(cycles)
+	print("")
+	print("=== By Aspect ===")
+	for line in A.aspect_table(A.aggregate_by_aspect(cycles)):
+		print(line)
 	quit(0)
 
 
@@ -47,6 +53,15 @@ func _report(c: Dictionary) -> void:
 	print("=== %s (seed %d): %s ===" % [String(c.path).get_file(), int(c.header.get("seed", 0)),
 			"%s after %s, %d Returns" % [outcome, A.mmss(a.play_seconds), int(s.get("returns", 0))] if c.finished
 			else "unfinished (%s logged)" % A.mmss(a.play_seconds)])
+	if a.aspect != "":
+		var tiers: Array[String] = []
+		for tt: Dictionary in a.tier_times:
+			tiers.append("T%d %s to siege, %s siege, %s to next" % [tt.tier, A._maybe(tt.to_siege), A._maybe(tt.siege),
+					A._maybe(tt.to_next)])
+		print("Aspect %s; tiers: %s; level gaps mean %s, median %s over %d; kit offers on-Aspect %d of %d, taken %d on / %d off; bargains offered on-Aspect %d of %d, taken %d on / %d off"
+				% [a.aspect, "; ".join(tiers) if not tiers.is_empty() else "none", A.mmss(a.level_gaps.mean),
+				A.mmss(a.level_gaps.median), a.level_gaps.count, a.kit_offered_on, a.kit_offered, a.kit_taken_on,
+				a.kit_taken_off, a.boons_offered_on, a.boons_offered, a.boons_taken_on, a.boons_taken_off])
 	var rates: Array[String] = []
 	for w: Dictionary in a.waves:
 		rates.append("S%dW%d %.0f" % [w.station + 1, w.wave + 1, w.rate])

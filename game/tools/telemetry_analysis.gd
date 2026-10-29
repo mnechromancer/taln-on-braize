@@ -41,11 +41,16 @@ static func read(path: String) -> Dictionary:
 	return {"path": path, "events": events, "header": header, "summary": summary, "finished": not summary.is_empty()}
 
 
-## Everything the report shows for one cycle.
+## Everything the report shows for one cycle. P2-20 adds the cycle's
+## Aspect, each tier's times (entered to siege, siege to fall, fall to the
+## next region), the gaps between level-ups, and how often offers and takes
+## leaned toward the Aspect.
 static func analyze(cycle: Dictionary) -> Dictionary:
 	var header: Dictionary = cycle.header
 	var stations: int = int(header.stations)
-	var result: Dictionary = {"waves": [], "stations": [], "levels": [], "strain": [], "play_seconds": 0.0,
+	var result: Dictionary = {"aspect": String(header.get("aspect", "")), "tier_times": [], "level_gaps": {},
+			"kit_offered": 0, "kit_offered_on": 0, "kit_taken_on": 0, "kit_taken_off": 0,
+			"boons_offered": 0, "boons_offered_on": 0, "boons_taken_on": 0, "boons_taken_off": 0,"waves": [], "stations": [], "levels": [], "strain": [], "play_seconds": 0.0,
 			"fills": 0, "lull_kills": 0, "regions": [], "kit": [], "landings": 0, "impacts": 0, "impact_hits": 0,
 			"commanders_spawned": 0, "commanders_killed": 0, "first_commander_kill": -1.0, "seen": [],
 			"unseen_seconds": 0.0, "structures": [], "fractures": 0, "infected_peak": 0, "boons": [], "boon_offers": 0}
@@ -121,12 +126,23 @@ static func analyze(cycle: Dictionary) -> Dictionary:
 			"impact":
 				result.impacts += 1
 				result.impact_hits += int(e.hits)
+			"kit_offer":
+				for on: Variant in e.get("affinity", []):
+					result.kit_offered += 1
+					result.kit_offered_on += 1 if on else 0
 			"kit_take":
 				result.kit.append({"t": t, "skill": String(e.skill)})
+				if e.has("affinity"):
+					result["kit_taken_on" if e.affinity else "kit_taken_off"] += 1
 			"boon_offer":
 				result.boon_offers += 1
+				for on: Variant in e.get("affinity", []):
+					result.boons_offered += 1
+					result.boons_offered_on += 1 if on else 0
 			"boon_take":
 				result.boons.append({"t": t, "boon": String(e.boon), "source": String(e.source)})
+				if e.has("affinity"):
+					result["boons_taken_on" if e.affinity else "boons_taken_off"] += 1
 			"commander":
 				result.commanders_spawned += 1
 			"commander_kill":
@@ -159,7 +175,106 @@ static func analyze(cycle: Dictionary) -> Dictionary:
 		if st.reached:
 			starts.append(st.start)
 	result.predicted = predicted_times(header, starts)
+	result.tier_times = tier_times(result.regions)
+	result.level_gaps = level_gaps(result.levels)
 	return result
+
+
+## Per region in the order entered: its tier, seconds from entering to its
+## siege, from siege to the breaker's fall, and from the fall to entering
+## the next region (-1 where it didn't happen).
+static func tier_times(regions: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in regions.size():
+		var r: Dictionary = regions[i]
+		var next: float = regions[i + 1].entered if i + 1 < regions.size() else -1.0
+		out.append({"tier": int(r.tier), "to_siege": r.siege - r.entered if r.siege >= 0.0 else -1.0,
+				"siege": r.fell - r.siege if r.fell >= 0.0 and r.siege >= 0.0 else -1.0,
+				"to_next": next - r.fell if next >= 0.0 and r.fell >= 0.0 else -1.0})
+	return out
+
+
+## Seconds between successive level-ups (the first from the cycle's start):
+## count, mean and median.
+static func level_gaps(levels: Array) -> Dictionary:
+	var gaps: Array[float] = []
+	var last: float = 0.0
+	for level: Dictionary in levels:
+		gaps.append(float(level.t) - last)
+		last = float(level.t)
+	if gaps.is_empty():
+		return {"count": 0, "mean": 0.0, "median": 0.0}
+	var total: float = 0.0
+	for g in gaps:
+		total += g
+	var sorted: Array[float] = gaps.duplicate()
+	sorted.sort()
+	var mid: int = sorted.size() / 2
+	var median: float = sorted[mid] if sorted.size() % 2 == 1 else (sorted[mid - 1] + sorted[mid]) * 0.5
+	return {"count": gaps.size(), "mean": total / gaps.size(), "median": median}
+
+
+## Means by Aspect across cycles (P2-20): play time, levels and their rate,
+## kit and bargain takes on and off the Aspect, each tier's times, outcomes.
+static func aggregate_by_aspect(cycles: Array[Dictionary]) -> Dictionary:
+	var out: Dictionary = {}
+	for c in cycles:
+		var a: Dictionary = analyze(c)
+		var key: String = a.aspect if a.aspect != "" else "unknown"
+		if not out.has(key):
+			out[key] = {"cycles": 0, "play_seconds": 0.0, "levels": 0, "kit_on": 0, "kit_off": 0, "boons_on": 0,
+					"boons_off": 0, "outcomes": {}, "tiers": {}}
+		var g: Dictionary = out[key]
+		g.cycles += 1
+		g.play_seconds += a.play_seconds
+		g.levels += a.levels.size()
+		g.kit_on += a.kit_taken_on
+		g.kit_off += a.kit_taken_off
+		g.boons_on += a.boons_taken_on
+		g.boons_off += a.boons_taken_off
+		var outcome: String = String(c.summary.get("outcome", "UNFINISHED"))
+		g.outcomes[outcome] = g.outcomes.get(outcome, 0) + 1
+		for tt: Dictionary in a.tier_times:
+			var tier: Dictionary = g.tiers.get(tt.tier, {"to_siege": [], "siege": [], "to_next": []})
+			for k: String in ["to_siege", "siege", "to_next"]:
+				if tt[k] >= 0.0:
+					tier[k].append(tt[k])
+			g.tiers[tt.tier] = tier
+	for key: String in out:
+		var g: Dictionary = out[key]
+		g.mean_play_seconds = g.play_seconds / g.cycles
+		g.mean_levels = float(g.levels) / g.cycles
+		g.levels_per_10min = g.levels / (g.play_seconds / 600.0) if g.play_seconds > 0.0 else 0.0
+		for tier: int in g.tiers:
+			var t: Dictionary = g.tiers[tier]
+			for k: String in ["to_siege", "siege", "to_next"]:
+				var xs: Array = t[k]
+				t["mean_" + k] = xs.reduce(func(acc: float, x: float) -> float: return acc + x, 0.0) / xs.size() if not xs.is_empty() else -1.0
+	return out
+
+
+## The report's per-Aspect table, one line per Aspect (a header line first).
+static func aspect_table(by_aspect: Dictionary) -> Array[String]:
+	var lines: Array[String] = ["%-20s %6s %8s %7s %8s %9s %10s  %s" % ["Aspect", "cycles", "play", "levels", "lv/10min",
+			"kit on/off", "bargains", "tiers (to siege / siege / to next)"]]
+	var keys: Array = by_aspect.keys()
+	keys.sort()
+	for key: String in keys:
+		var g: Dictionary = by_aspect[key]
+		var tiers: Array[String] = []
+		var tier_keys: Array = g.tiers.keys()
+		tier_keys.sort()
+		for tier: int in tier_keys:
+			var t: Dictionary = g.tiers[tier]
+			tiers.append("T%d %s / %s / %s" % [tier, _maybe(t.mean_to_siege), _maybe(t.mean_siege), _maybe(t.mean_to_next)])
+		lines.append("%-20s %6d %8s %7.1f %8.1f %4d/%-4d %4d/%-5d  %s  %s" % [key, g.cycles, mmss(g.mean_play_seconds),
+				g.mean_levels, g.levels_per_10min, g.kit_on, g.kit_off, g.boons_on, g.boons_off, "; ".join(tiers),
+				JSON.stringify(g.outcomes)])
+	return lines
+
+
+static func _maybe(seconds: float) -> String:
+	return mmss(seconds) if seconds >= 0.0 else "-"
 
 
 ## When spec §2.4's pacing would reach each level: each station's net leveling

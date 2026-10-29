@@ -11,8 +11,10 @@ extends Node
 ## snapshot every SNAPSHOT_INTERVAL seconds (alive, kill rate, held
 ## Investiture, Health, Agony, Strain); a summary line at cycle end, or an
 ## "abandoned" line if the station goes away first. The cycle_begin line
-## logs the numbers the report's C(n) prediction and pacing need. Reach it
-## with Telemetry.recorder().
+## logs the numbers the report's C(n) prediction and pacing need, and the
+## cycle's Aspect (P2-20); kit and bargain offers and takes carry whether
+## each item leans toward that Aspect (affinity). Reach it with
+## Telemetry.recorder().
 
 const SCHEMA := 1
 const DIR := "user://telemetry"
@@ -115,8 +117,10 @@ func _on_cycle_began(cycle_seed: int) -> void:
 	_blight_kills = 0
 	_infected_peak = 0
 	var spawn: SpawnTuning = (_station.get_node("SpawnDirector") as SpawnDirector).tuning
-	var leveling: InvestitureTuning = (_station.get_node("Taln") as Taln).leveling.tuning
-	_write({"ev": "cycle_begin", "schema": SCHEMA, "seed": cycle_seed, "wave_length": spawn.wave_length,
+	var taln: Taln = _station.get_node("Taln")
+	var leveling: InvestitureTuning = taln.leveling.tuning
+	_write({"ev": "cycle_begin", "schema": SCHEMA, "seed": cycle_seed, "aspect": String(taln.aspect.id) if taln.aspect else "",
+			"wave_length": spawn.wave_length,
 			"waves": spawn.waves, "stations": Cycle.director().tuning.stations,
 			"lull_seconds": Cycle.director().tuning.lull_seconds, "level_cost_base": leveling.level_cost_base,
 			"level_cost_growth": leveling.level_cost_growth, "map": _station.scene_file_path.get_file().get_basename()})
@@ -201,8 +205,10 @@ func _hook() -> void:
 		_connect(slice.siege_began, _write_region.bind(&"siege"))
 		_connect(slice.breaker_fell, _write_region.bind(&"breaker_fell"))
 		_connect(slice.kit_offered, func(offer: Array[SkillDef]) -> void:
-			_write({"ev": "kit_offer", "offer": offer.map(func(s: SkillDef) -> StringName: return s.id)}))
-		_connect(slice.kit_taken, func(skill: SkillDef) -> void: _write({"ev": "kit_take", "skill": skill.id}))
+			_write({"ev": "kit_offer", "offer": offer.map(func(s: SkillDef) -> StringName: return s.id),
+					"affinity": offer.map(func(s: SkillDef) -> bool: return Affinity.has_affinity(taln.aspect, s.tags))}))
+		_connect(slice.kit_taken, func(skill: SkillDef) -> void:
+			_write({"ev": "kit_take", "skill": skill.id, "affinity": Affinity.has_affinity(taln.aspect, skill.tags)}))
 		# P2-13: commanders coming and going.
 		_connect(slice.commander_spawned, func(_slot: int, escort: Array[int]) -> void:
 			_write({"ev": "commander", "escort": escort.size()}))
@@ -211,9 +217,11 @@ func _hook() -> void:
 	var boons: Boons = _station.get_node_or_null("Boons")
 	if boons:
 		_connect(boons.offered, func(offer: Array[BoonDef]) -> void:
-			_write({"ev": "boon_offer", "offer": offer.map(func(b: BoonDef) -> StringName: return b.id)}))
+			_write({"ev": "boon_offer", "offer": offer.map(func(b: BoonDef) -> StringName: return b.id),
+					"affinity": offer.map(func(b: BoonDef) -> bool: return Affinity.has_affinity(taln.aspect, b.tags))}))
 		_connect(boons.taken, func(boon: BoonDef) -> void:
-			_write({"ev": "boon_take", "boon": boon.id, "source": BoonDef.Source.keys()[boon.source].to_lower()}))
+			_write({"ev": "boon_take", "boon": boon.id, "source": BoonDef.Source.keys()[boon.source].to_lower(),
+					"affinity": Affinity.has_affinity(taln.aspect, boon.tags)}))
 	# P2-13: whether the swarm sees Taln, on every change.
 	var awareness: Awareness = _station.get_node_or_null("Awareness")
 	if awareness:

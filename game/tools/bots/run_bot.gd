@@ -9,10 +9,22 @@ extends SceneTree
 ## Cycle mode (--cycle, P2-08): full stand-in cycles until Held or Closed;
 ## TelemetryRecorder writes each cycle's file for tools/telemetry_report.gd.
 ## Each seed is the cycle's seed (the CycleDirector seeds every stream from it).
+## Slice mode (--slice, P2-20): full cycles on the Braize slice, one per seed
+## per Aspect (--aspect=<id> or all), each played by that Aspect's bot
+## (SliceBot and its subclasses); telemetry goes to <dir>/<aspect>
+## (default user://telemetry_bot/<aspect>), and the runner prints the
+## per-Aspect table across the files it wrote. --limit=<s> caps each cycle's
+## play time (default CYCLE_LIMIT_SECONDS).
 ##
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_bot.gd -- --seeds=1,2,3 [--cycle] [--level-first] [--telemetry-dir=user://telemetry_gate]
+##      ... -- --slice --aspect=all --seeds=1,2,3 [--limit=1800]
 
 const STATION := "res://scenes/graybox_station.tscn"
+const SLICE := "res://scenes/braize_slice.tscn"
+## The Aspects --aspect=all plays, in order.
+const ASPECTS: Array[StringName] = [&"earthshaper", &"meteor", &"doomhunter_shade", &"doomhunter_bastion",
+		&"plaguebringer", &"unaspected"]
+const ANALYSIS := preload("res://tools/telemetry_analysis.gd")
 ## Spec §2.4, station 1: gross income, net for leveling, levels; kill rate (§2.4 note).
 const TARGET_GROSS := 1450.0
 const TARGET_NET := 940.0
@@ -32,6 +44,10 @@ var level_first: bool = false
 var cycle_mode: bool = false
 ## --telemetry-dir: where cycle files go (default user://telemetry_bot).
 var telemetry_dir: String = ""
+## --slice: Braize slice cycles per Aspect; --aspect: one id or all; --limit: seconds per cycle.
+var slice_mode: bool = false
+var aspects: Array[StringName] = []
+var limit_seconds: float = CYCLE_LIMIT_SECONDS
 
 
 func _init() -> void:
@@ -46,7 +62,111 @@ func _init() -> void:
 			cycle_mode = true
 		elif arg.begins_with("--telemetry-dir="):
 			telemetry_dir = arg.trim_prefix("--telemetry-dir=")
-	_run()
+		elif arg == "--slice":
+			slice_mode = true
+		elif arg.begins_with("--aspect="):
+			var id: String = arg.trim_prefix("--aspect=")
+			aspects.assign(ASPECTS if id == "all" else [StringName(id)])
+		elif arg.begins_with("--limit="):
+			limit_seconds = float(arg.trim_prefix("--limit="))
+	if aspects.is_empty():
+		aspects.assign(ASPECTS)
+	if slice_mode:
+		_run_slice()
+	else:
+		_run()
+
+
+## Slice mode: every seed for every Aspect, then the per-Aspect table.
+func _run_slice() -> void:
+	await physics_frame
+	Meta.state().redirect("user://bot_meta.json")
+	var base: String = telemetry_dir if telemetry_dir != "" else "user://telemetry_bot"
+	var files: Array[String] = []
+	var runs: Array[Dictionary] = []
+	for aspect in aspects:
+		Telemetry.recorder().directory = base.path_join(String(aspect))
+		for seed in seeds:
+			Meta.state().wipe()
+			Meta.state().set_aspect(aspect)
+			var run: Dictionary = await run_slice_one(self, seed, aspect, limit_seconds)
+			runs.append(run)
+			if run.telemetry != "":
+				files.append(run.telemetry)
+			print("%s seed %d: %s after %d:%02d; tier %d; %d level-ups, %d kit takes, %d bargains, %d Returns, %d kit casts"
+					% [aspect, seed, run.outcome, int(run.play_seconds) / 60, int(run.play_seconds) % 60, run.tier,
+					run.levels, run.kit_takes, run.boon_takes, run.returns, run.kit_casts])
+	var cycles: Array[Dictionary] = []
+	for path in files:
+		cycles.append(ANALYSIS.read(path))
+	print("")
+	print("By Aspect (%d cycles; telemetry under %s):" % [cycles.size(), ProjectSettings.globalize_path(base)])
+	for line in ANALYSIS.aspect_table(ANALYSIS.aggregate_by_aspect(cycles)):
+		print(line)
+	quit()
+
+
+## One slice cycle as aspect, played by its bot until the cycle ends or
+## limit seconds of play pass. Static so the P2-20 checks can run a bot too.
+static func run_slice_one(tree: SceneTree, seed: int, aspect: StringName, limit: float,
+		setup: Callable = Callable()) -> Dictionary:
+	var cycle: Cycle = Cycle.director()
+	cycle.next_seed = seed
+	var slice: BraizeSlice = (load(SLICE) as PackedScene).instantiate()
+	tree.root.add_child(slice)
+	var taln: Taln = slice.get_node("Taln")
+	var bot: SliceBot = make_bot(aspect)
+	bot.slice = slice
+	bot.taln = taln
+	bot.swarm = slice.get_node("SwarmServer")
+	bot.ground = slice.get_node("StationGround")
+	bot.camera_rig = slice.get_node("CameraRig")
+	bot.menu = slice.get_node("LevelUpMenu")
+	bot.well = slice.get_node("Well")
+	bot.catalysis = slice.get_node("Catalysis")
+	bot.sequence = slice.get_node("ReturnSequence")
+	bot.kit_menu = slice.get_node("KitOfferMenu")
+	bot.boon_menu = slice.get_node("BoonOfferMenu")
+	bot.awareness = slice.get_node("Awareness")
+	slice.add_child(bot)
+	await (slice.get_node("StationGround") as StationGround).ground_changed
+	var telemetry: String = Telemetry.recorder().path if Telemetry.recorder().enabled else ""
+	if setup.is_valid():
+		await setup.call(slice, bot)
+	var done: Array[bool] = [false]
+	var outcome: Array[String] = ["unfinished"]
+	var on_end := func(o: Cycle.Outcome, _s: Dictionary) -> void:
+		done[0] = true
+		outcome[0] = Cycle.Outcome.keys()[o]
+	cycle.cycle_ended.connect(on_end, CONNECT_ONE_SHOT)
+	while not done[0] and cycle.play_time < limit:
+		await tree.physics_frame
+	if cycle.cycle_ended.is_connected(on_end):
+		cycle.cycle_ended.disconnect(on_end)
+	var run: Dictionary = {"seed": seed, "aspect": aspect, "outcome": outcome[0], "play_seconds": cycle.play_time,
+			"tier": slice.current.tier if slice.current else 0, "levels": taln.leveling.levels_taken,
+			"kit_takes": bot.kit_takes, "boon_takes": bot.boon_takes, "returns": cycle.returns, "kit_casts": bot.kit_casts,
+			"casts": bot.casts, "telemetry": telemetry}
+	tree.paused = false
+	slice.queue_free()
+	await tree.physics_frame
+	return run
+
+
+## The bot that plays aspect.
+static func make_bot(aspect: StringName) -> SliceBot:
+	match aspect:
+		&"earthshaper":
+			return EarthshaperBot.new()
+		&"meteor":
+			return MeteorBot.new()
+		&"doomhunter_shade", &"doomhunter_bastion":
+			var bot := DoomhunterBot.new()
+			bot.stealth = aspect == &"doomhunter_shade"
+			return bot
+		&"plaguebringer":
+			return PlaguebringerBot.new()
+	return SliceBot.new()
 
 
 func _run() -> void:
