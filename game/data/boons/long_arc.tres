@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"long_arc"
+display_name = "Long Arc"
+source = 0
+line = "Launch distance and height ×1.25. Detection range ×1.2."
+tags = Array[StringName]([&"launch"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"launch_mult": 1.25,
+"detection_mult": 1.2
+}

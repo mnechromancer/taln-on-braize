@@ -69,7 +69,7 @@ func launch_velocity(direction: Vector3, magnitude: float) -> Vector3:
 	var up: float = sqrt(2.0 * g * p.apex)
 	var flight: float = 2.0 * up / g
 	var flat := Vector3(direction.x, 0.0, direction.z).normalized()
-	return flat * (p.distance * magnitude / maxf(taln.mass, 0.01) / flight) + Vector3.UP * up
+	return flat * (p.distance * magnitude * taln.loadout.launch_mult / maxf(taln.mass, 0.01) / flight) + Vector3.UP * up
 
 
 func _fire(origin: Vector3, direction: Vector3, _through_toa_uma: bool, magnitude: float) -> int:

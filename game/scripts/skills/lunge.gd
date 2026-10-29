@@ -67,7 +67,7 @@ func _fire(origin: Vector3, direction: Vector3, _through_toa_uma: bool, magnitud
 	if taln.airborne:
 		return 0
 	var p: Dictionary = params()
-	var distance: float = p.distance * magnitude
+	var distance: float = p.distance * magnitude * taln.loadout.launch_mult
 	# Land on the commander when it's nearer than a full lunge.
 	var target: Variant = hunted()
 	if target != null:

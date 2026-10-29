@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"hardened_walls"
+display_name = "Hardened Walls"
+source = 0
+line = "Armor +15. Noise radius ×1.3."
+tags = Array[StringName]([&"structure"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"armor_delta": 15.0,
+"noise_mult": 1.3
+}

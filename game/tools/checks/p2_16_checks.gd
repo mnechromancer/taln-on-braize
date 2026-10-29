@@ -125,8 +125,11 @@ func _check_data() -> void:
 	var toauma_no_bane: bool = toauma.all(func(b: BoonDef) -> bool: return b.bane.is_empty())
 	var culture_banes: bool = culture.all(func(b: BoonDef) -> bool: return not b.bane.is_empty() and not b.effects.is_empty())
 	var lines: bool = bt.pool.all(func(b: BoonDef) -> bool: return not b.line.is_empty() and not b.display_name.is_empty())
-	_check("Eight bargains: four of Toa'uma's (no bane) and four of the culture's (each with a bane); 3 per offer, on commander kills, landings from 6 m/s",
-			ids.size() == 8 and toauma.size() == 4 and culture.size() == 4 and toauma_no_bane and culture_banes and lines
+	# P2-19 added twelve more after these; the P2-16 eight lead the pool.
+	toauma = toauma.filter(func(b: BoonDef) -> bool: return ids.find(b.id) < 8)
+	culture = culture.filter(func(b: BoonDef) -> bool: return ids.find(b.id) < 8)
+	_check("The P2-16 eight lead the pool: four of Toa'uma's (no bane) and four of the culture's (each with a bane); 3 per offer, on commander kills, landings from 6 m/s",
+			ids.size() >= 8 and toauma.size() == 4 and culture.size() == 4 and toauma_no_bane and culture_banes and lines
 			and bt.offer_size == 3 and bt.offer_on_commander_kill and bt.landing_min_speed == 6.0, "%s" % [ids])
 
 
@@ -151,7 +154,12 @@ func _check_offer() -> void:
 	again = boons.draw_offer()
 	boons.rng.seed = cycle.seed_for("boons")
 	var same: bool = boons.draw_offer() == again and again.size() == 3
-	# Owned ones are never offered again; the pool empties.
+	# Owned ones are never offered again; the pool empties. On the P2-16 eight
+	# alone (P2-19 grew the pool), put back afterwards.
+	var full_pool: Array[BoonDef] = boons.tuning.pool
+	var eight: Array[BoonDef] = []
+	eight.assign(full_pool.slice(0, 8))
+	boons.tuning.pool = eight
 	for b: BoonDef in boons.tuning.pool.slice(0, 6):
 		boons.take(b)
 	var last: Array[BoonDef] = boons.draw_offer()
@@ -159,6 +167,7 @@ func _check_offer() -> void:
 	for b: BoonDef in boons.tuning.pool.slice(6):
 		boons.take(b)
 	var none: Array[BoonDef] = boons.offer()
+	boons.tuning.pool = full_pool
 	_check("Offers are drawn from the cycle's seed, skip owned bargains, and dry up when all eight are taken",
 			same and last.size() == 2 and last_unowned and none.is_empty()
 			and boons.owned.size() == 8, "same %s, with 6 owned %d offered, then %d; owned %d" % [same, last.size(), none.size(), boons.owned.size()])

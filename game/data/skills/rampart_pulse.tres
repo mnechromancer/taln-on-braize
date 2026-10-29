@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/rampart_pulse.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"rampart_pulse"
+display_name = "Rampart Pulse"
+kind = 0
+tree = 0
+tags = Array[StringName]([&"structure", &"kinetic"])
+routing = 0
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"damage": 18,
+"interval": 1.5,
+"radius": 3.0
+}, {
+"damage": 18,
+"interval": 1.45,
+"radius": 3.125
+}, {
+"damage": 18,
+"interval": 1.4,
+"radius": 3.25
+}, {
+"damage": 18,
+"interval": 1.35,
+"radius": 3.375
+}, {
+"damage": 18,
+"interval": 1.3,
+"radius": 3.5
+}, {
+"damage": 18,
+"interval": 1.25,
+"radius": 3.625
+}, {
+"damage": 18,
+"interval": 1.2,
+"radius": 3.75
+}, {
+"damage": 18,
+"interval": 1.15,
+"radius": 3.875
+}, {
+"damage": 18,
+"interval": 1.1,
+"radius": 4.0
+}])
+behavior = ExtResource("2_behavior")

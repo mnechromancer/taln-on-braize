@@ -14,8 +14,9 @@ signal struck(kind: StringName, hits: int, damage: float)
 @export var swarm: SwarmServer
 @export var ground: StationGround
 
-## A bargain's multiplier on every structure's Health (P2-16).
+## A bargain's multiplier on every structure's Health (P2-16) and lifetime (P2-19).
 var hp_mult: float = 1.0
+var lifetime_mult: float = 1.0
 
 ## The lures handed to the swarm last frame, by index.
 var _lured: Array[Structure] = []
@@ -51,6 +52,7 @@ func add(structure: Structure, at: Vector3, max_count: int) -> Structure:
 	structure.ground = ground
 	structure.max_hp *= hp_mult
 	structure.hp = structure.max_hp
+	structure.lifetime_left *= lifetime_mult
 	structure.position = at
 	structure.crumbled.connect(_on_crumbled)
 	structure.struck.connect(func(hits: int, damage: float) -> void: struck.emit(structure.kind, hits, damage))

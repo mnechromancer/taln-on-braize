@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/spring_stone.gd" id="1_behavior"]
+[ext_resource type="Script" path="res://scripts/skills/flash_ring.gd" id="2_flash"]
+[ext_resource type="Resource" path="res://data/tuning/launch_tuning.tres" id="3_launch"]
+
+[node name="SpringStone" type="Node3D"]
+script = ExtResource("1_behavior")
+launch_tuning = ExtResource("3_launch")
+flash_color = Color(0.8509804, 0.64705884, 0.35686275, 0.85)
+flash_time = 0.2
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+script = ExtResource("2_flash")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"shades_patience"
+display_name = "Shade's Patience"
+source = 1
+line = "Detection range ×0.8."
+bane_line = "Surge magnitude ×0.9."
+tags = Array[StringName]([&"hunt"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"detection_mult": 0.8
+}
+bane = {
+"surge_magnitude": 0.9
+}

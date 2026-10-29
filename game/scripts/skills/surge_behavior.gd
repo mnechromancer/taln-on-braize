@@ -106,6 +106,30 @@ func placement_point(origin: Vector3, direction: Vector3, distance: float) -> Ve
 	return at
 
 
+## What a hunting Surge strikes (P2-19): the camera's locked commander if
+## it's within reach, else the nearest commander within reach, else
+## Vector3.INF.
+func hunt_target(reach: float) -> Vector3:
+	var origin: Vector3 = taln.global_position
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig and rig.is_locked():
+		var lock: Vector3 = rig.lock_position()
+		if Vector2(lock.x - origin.x, lock.z - origin.z).length() <= reach:
+			return lock
+	var swarm: SwarmServer = taln.loadout.swarm
+	if swarm == null:
+		return Vector3.INF
+	var best: Vector3 = Vector3.INF
+	var best_dist: float = reach
+	for slot: int in swarm.get_commander_slots():
+		var at: Vector3 = swarm.get_enemy_position(slot)
+		var d: float = Vector2(at.x - origin.x, at.z - origin.z).length()
+		if d <= best_dist:
+			best = at
+			best_dist = d
+	return best
+
+
 ## Override: how far the soft-lock looks for a cluster.
 func _aim_range() -> float:
 	return 0.0

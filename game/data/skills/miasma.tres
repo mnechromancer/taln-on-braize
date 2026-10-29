@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/miasma.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"miasma"
+display_name = "Miasma"
+kind = 0
+tree = 2
+tags = Array[StringName]([&"blight", &"infect", &"aura"])
+routing = 0
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"dwell": 1.5,
+"radius": 3.5,
+"tick": 0.25
+}, {
+"dwell": 1.406,
+"radius": 3.688,
+"tick": 0.25
+}, {
+"dwell": 1.312,
+"radius": 3.875,
+"tick": 0.25
+}, {
+"dwell": 1.219,
+"radius": 4.062,
+"tick": 0.25
+}, {
+"dwell": 1.125,
+"radius": 4.25,
+"tick": 0.25
+}, {
+"dwell": 1.031,
+"radius": 4.438,
+"tick": 0.25
+}, {
+"dwell": 0.938,
+"radius": 4.625,
+"tick": 0.25
+}, {
+"dwell": 0.844,
+"radius": 4.812,
+"tick": 0.25
+}, {
+"dwell": 0.75,
+"radius": 5.0,
+"tick": 0.25
+}])
+behavior = ExtResource("2_behavior")

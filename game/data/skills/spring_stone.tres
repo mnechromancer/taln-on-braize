@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/spring_stone.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"spring_stone"
+display_name = "Spring Stone"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"cohesion", &"launch"])
+investiture_cost = 15.0
+cooldown = 6.0
+routing = 1
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"apex": 4.0,
+"distance": 3.0,
+"lifetime": 8.0,
+"max": 2,
+"throw": 10.0
+}, {
+"apex": 4.25,
+"distance": 3.0,
+"lifetime": 8.75,
+"max": 2,
+"throw": 10.75
+}, {
+"apex": 4.5,
+"distance": 3.0,
+"lifetime": 9.5,
+"max": 2,
+"throw": 11.5
+}, {
+"apex": 4.75,
+"distance": 3.0,
+"lifetime": 10.25,
+"max": 2,
+"throw": 12.25
+}, {
+"apex": 5.0,
+"distance": 3.0,
+"lifetime": 11.0,
+"max": 2,
+"throw": 13.0
+}, {
+"apex": 5.25,
+"distance": 3.0,
+"lifetime": 11.75,
+"max": 2,
+"throw": 13.75
+}, {
+"apex": 5.5,
+"distance": 3.0,
+"lifetime": 12.5,
+"max": 2,
+"throw": 14.5
+}, {
+"apex": 5.75,
+"distance": 3.0,
+"lifetime": 13.25,
+"max": 2,
+"throw": 15.25
+}, {
+"apex": 6.0,
+"distance": 3.0,
+"lifetime": 14.0,
+"max": 2,
+"throw": 16.0
+}])
+behavior = ExtResource("2_behavior")

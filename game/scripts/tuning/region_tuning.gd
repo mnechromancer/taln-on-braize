@@ -40,3 +40,8 @@ extends Resource
 ## Special Rooms and encounter drops).
 @export_range(0, 9, 1) var breaker_offer_size: int = 0
 @export var breaker_offer_pool: Array[SkillDef] = []
+## Offer weights (P2-19): a pool skill sharing a tag with the cycle's Aspect
+## is kit_affinity_weight times as likely to be drawn as one that doesn't
+## (kit_other_weight). No guarantee either way.
+@export_range(0.0, 20.0, 0.1) var kit_affinity_weight: float = 0.0
+@export_range(0.0, 20.0, 0.1) var kit_other_weight: float = 0.0

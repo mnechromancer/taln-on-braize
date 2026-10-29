@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/harrow.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"harrow"
+display_name = "Harrow"
+kind = 0
+tree = 0
+tags = Array[StringName]([&"hunt", &"ranged", &"kinetic"])
+routing = 0
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"damage": 22.0,
+"interval": 1.4,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 25.0,
+"interval": 1.35,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 28.0,
+"interval": 1.3,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 31.0,
+"interval": 1.25,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 34.0,
+"interval": 1.2,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 37.0,
+"interval": 1.15,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 40.0,
+"interval": 1.1,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 43.0,
+"interval": 1.05,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}, {
+"damage": 46.0,
+"interval": 1.0,
+"lock_mult": 1.5,
+"range": 9.0,
+"strike_radius": 1.2
+}])
+behavior = ExtResource("2_behavior")

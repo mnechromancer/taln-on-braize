@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/scatter.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"scatter"
+display_name = "Scatter"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"tension", &"hunt", &"knockback"])
+investiture_cost = 30.0
+cooldown = 8.0
+routing = 1
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"damage": 25.0,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 4.0,
+"range": 14.0
+}, {
+"damage": 28.75,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 4.188,
+"range": 14.0
+}, {
+"damage": 32.5,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 4.375,
+"range": 14.0
+}, {
+"damage": 36.25,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 4.562,
+"range": 14.0
+}, {
+"damage": 40.0,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 4.75,
+"range": 14.0
+}, {
+"damage": 43.75,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 4.938,
+"range": 14.0
+}, {
+"damage": 47.5,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 5.125,
+"range": 14.0
+}, {
+"damage": 51.25,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 5.312,
+"range": 14.0
+}, {
+"damage": 55.0,
+"distance": 6.0,
+"knockback": 16.0,
+"radius": 5.5,
+"range": 14.0
+}])
+behavior = ExtResource("2_behavior")

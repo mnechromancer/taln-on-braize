@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/palisade.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"palisade"
+display_name = "Palisade"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"cohesion", &"wall", &"structure"])
+investiture_cost = 30.0
+cooldown = 9.0
+routing = 1
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"arc_deg": 70.0,
+"distance": 5.0,
+"duration": 8.0,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 72.5,
+"distance": 5.0,
+"duration": 8.75,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 75.0,
+"distance": 5.0,
+"duration": 9.5,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 77.5,
+"distance": 5.0,
+"duration": 10.25,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 80.0,
+"distance": 5.0,
+"duration": 11.0,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 82.5,
+"distance": 5.0,
+"duration": 11.75,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 85.0,
+"distance": 5.0,
+"duration": 12.5,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 87.5,
+"distance": 5.0,
+"duration": 13.25,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}, {
+"arc_deg": 90.0,
+"distance": 5.0,
+"duration": 14.0,
+"height": 2.2,
+"max": 6,
+"thickness": 0.8,
+"width": 3.0
+}])
+behavior = ExtResource("2_behavior")

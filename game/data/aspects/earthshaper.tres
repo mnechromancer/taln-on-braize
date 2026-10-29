@@ -14,5 +14,5 @@ display_name = "Earthshaper"
 starting_skills = Array[Resource]([ExtResource("2_breaking_stroke"), ExtResource("3_bulwark"), ExtResource("4_sentinel"), ExtResource("5_warden")])
 anchored = true
 fracture = true
-tags = Array[StringName]([&"fortify"])
+tags = Array[StringName]([&"fortify", &"structure"])
 camera_profile = ExtResource("6_camera")

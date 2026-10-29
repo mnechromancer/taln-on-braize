@@ -184,7 +184,9 @@ func fell_breaker() -> void:
 
 
 ## Up to breaker_offer_size pool skills Taln doesn't own, drawn without
-## replacement; empty if every slot is taken.
+## replacement and weighted toward the cycle's Aspect (P2-19: on-Aspect
+## skills kit_affinity_weight, the rest kit_other_weight); empty if every
+## slot is taken.
 func draw_offer() -> Array[SkillDef]:
 	var offer: Array[SkillDef] = []
 	var loadout: Loadout = _taln.loadout
@@ -192,8 +194,11 @@ func draw_offer() -> Array[SkillDef]:
 		return offer
 	var left: Array[SkillDef] = region_tuning.breaker_offer_pool.filter(func(s: SkillDef) -> bool:
 		return not loadout.has_skill(s.id))
-	while offer.size() < region_tuning.breaker_offer_size and not left.is_empty():
-		offer.append(left.pop_at(kit_rng.randi_range(0, left.size() - 1)))
+	var weights: Array[float] = []
+	for skill: SkillDef in left:
+		weights.append(region_tuning.kit_affinity_weight if Affinity.has_affinity(_taln.aspect, skill.tags)
+				else region_tuning.kit_other_weight)
+	offer.assign(Affinity.weighted_draw(kit_rng, left, weights, region_tuning.breaker_offer_size))
 	return offer
 
 

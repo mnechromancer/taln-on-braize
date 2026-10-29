@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/pitfall.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"pitfall"
+display_name = "Pitfall"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"cohesion", &"hunt", &"root"])
+investiture_cost = 25.0
+cooldown = 10.0
+routing = 1
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"distance": 6.0,
+"duration": 2.0,
+"radius": 3.0,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 2.25,
+"radius": 3.188,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 2.5,
+"radius": 3.375,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 2.75,
+"radius": 3.562,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 3.0,
+"radius": 3.75,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 3.25,
+"radius": 3.938,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 3.5,
+"radius": 4.125,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 3.75,
+"radius": 4.312,
+"range": 14.0
+}, {
+"distance": 6.0,
+"duration": 4.0,
+"radius": 4.5,
+"range": 14.0
+}])
+behavior = ExtResource("2_behavior")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"fever_pitch"
+display_name = "Fever Pitch"
+source = 0
+line = "Surge magnitude ×1.2. 5% of weapon hits infect. +0.25 Strain per Surge."
+tags = Array[StringName]([&"blight"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"surge_magnitude": 1.2,
+"hit_infect_chance": 0.05,
+"surge_strain_add": 0.25
+}

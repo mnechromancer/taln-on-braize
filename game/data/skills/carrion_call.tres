@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/carrion_call.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"carrion_call"
+display_name = "Carrion Call"
+kind = 1
+tree = 2
+tags = Array[StringName]([&"blight", &"lure"])
+investiture_cost = 20.0
+cooldown = 12.0
+routing = 0
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 6.0,
+"max": 1,
+"pull_radius": 8.0
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 6.5,
+"max": 1,
+"pull_radius": 8.5
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 7.0,
+"max": 1,
+"pull_radius": 9.0
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 7.5,
+"max": 1,
+"pull_radius": 9.5
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 8.0,
+"max": 1,
+"pull_radius": 10.0
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 8.5,
+"max": 1,
+"pull_radius": 10.5
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 9.0,
+"max": 1,
+"pull_radius": 11.0
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 9.5,
+"max": 1,
+"pull_radius": 11.5
+}, {
+"body_radius": 0.8,
+"distance": 6.0,
+"lifetime": 10.0,
+"max": 1,
+"pull_radius": 12.0
+}])
+behavior = ExtResource("2_behavior")

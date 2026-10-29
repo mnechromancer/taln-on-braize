@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"deep_foundations"
+display_name = "Deep Foundations"
+source = 1
+line = "Structure lifetime ×1.5."
+bane_line = "Detection range ×1.2."
+tags = Array[StringName]([&"structure"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"structure_lifetime_mult": 1.5
+}
+bane = {
+"detection_mult": 1.2
+}

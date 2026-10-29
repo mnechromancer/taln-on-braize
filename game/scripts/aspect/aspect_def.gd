@@ -15,6 +15,8 @@ extends Resource
 @export var anchored: bool = false
 ## Fracture (spec §6.4): Braize punishes stillness. Off, it never builds.
 @export var fracture: bool = false
+## The Aspect's affinity set (P2-19): skills and bargains sharing a tag
+## with it are on-Aspect, and offers lean toward them (see Affinity).
 @export var tags: Array[StringName] = []
 ## How the camera frames this Aspect's play (P2-17); null is the default rig.
 @export var camera_profile: CameraProfile

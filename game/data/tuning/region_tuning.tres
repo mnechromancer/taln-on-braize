@@ -9,6 +9,18 @@
 [ext_resource type="Resource" path="res://data/skills/second_wind.tres" id="7_second_wind"]
 [ext_resource type="Resource" path="res://data/skills/settle.tres" id="8_settle"]
 [ext_resource type="Resource" path="res://data/swarm/ash_commander.tres" id="9_commander"]
+[ext_resource type="Resource" path="res://data/skills/rampart_pulse.tres" id="10_rampart_pulse"]
+[ext_resource type="Resource" path="res://data/skills/palisade.tres" id="11_palisade"]
+[ext_resource type="Resource" path="res://data/skills/mend_stone.tres" id="12_mend_stone"]
+[ext_resource type="Resource" path="res://data/skills/aftershock.tres" id="13_aftershock"]
+[ext_resource type="Resource" path="res://data/skills/skyfall.tres" id="14_skyfall"]
+[ext_resource type="Resource" path="res://data/skills/spring_stone.tres" id="15_spring_stone"]
+[ext_resource type="Resource" path="res://data/skills/harrow.tres" id="16_harrow"]
+[ext_resource type="Resource" path="res://data/skills/scatter.tres" id="17_scatter"]
+[ext_resource type="Resource" path="res://data/skills/pitfall.tres" id="18_pitfall"]
+[ext_resource type="Resource" path="res://data/skills/miasma.tres" id="19_miasma"]
+[ext_resource type="Resource" path="res://data/skills/carrion_call.tres" id="20_carrion_call"]
+[ext_resource type="Resource" path="res://data/skills/spore_cloud.tres" id="21_spore_cloud"]
 
 [resource]
 script = ExtResource("1_region")
@@ -21,7 +33,9 @@ siege_pack_size = 9
 siege_pack_lifetime = 90.0
 breaker_income = 270.0
 breaker_offer_size = 3
-breaker_offer_pool = Array[Resource]([ExtResource("3_shardfall"), ExtResource("4_tremor"), ExtResource("5_upheave"), ExtResource("6_stone_skin"), ExtResource("7_second_wind"), ExtResource("8_settle")])
+kit_affinity_weight = 3.0
+kit_other_weight = 1.0
+breaker_offer_pool = Array[Resource]([ExtResource("3_shardfall"), ExtResource("4_tremor"), ExtResource("5_upheave"), ExtResource("6_stone_skin"), ExtResource("7_second_wind"), ExtResource("8_settle"), ExtResource("10_rampart_pulse"), ExtResource("11_palisade"), ExtResource("12_mend_stone"), ExtResource("13_aftershock"), ExtResource("14_skyfall"), ExtResource("15_spring_stone"), ExtResource("16_harrow"), ExtResource("17_scatter"), ExtResource("18_pitfall"), ExtResource("19_miasma"), ExtResource("20_carrion_call"), ExtResource("21_spore_cloud")])
 commander_type = ExtResource("9_commander")
 commander_first_delay = 25.0
 commander_interval = 50.0

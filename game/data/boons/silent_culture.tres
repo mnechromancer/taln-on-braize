@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"silent_culture"
+display_name = "Silent Culture"
+source = 1
+line = "Noise radius ×0.7."
+bane_line = "Blight damage ×0.8."
+tags = Array[StringName]([&"blight"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"noise_mult": 0.7
+}
+bane = {
+"blight_dps_mult": 0.8
+}

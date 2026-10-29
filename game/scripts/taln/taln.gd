@@ -40,10 +40,20 @@ var _fall_speed: float = 0.0
 ## This cycle's Aspect (Design Doc v2.0 §10): whether Taln can Anchor and
 ## whether Fracture builds (spec v1.4 #2), and its passive.
 var aspect: AspectDef
-## Taln's mass (P2-12 mass ruling): Impact's levels add to it; heavier
+## Taln's mass (P2-12 mass ruling): Impact's levels set its base; heavier
 ## landings hit harder and Heave throws him less far. tuning.base_mass until
-## something changes it.
-var mass: float = 1.0
+## something changes it. Bargains (P2-19) add to it through mass_adds, by
+## source; assigning mass sets the base.
+var mass: float:
+	get:
+		var total: float = _mass_base
+		for add: float in mass_adds.values():
+			total += add
+		return total
+	set(value):
+		_mass_base = value
+var mass_adds: Dictionary[StringName, float] = {}
+var _mass_base: float = 1.0
 ## Walking-speed multipliers by source (e.g. Lurch); they multiply together.
 var _speed_multipliers: Dictionary[StringName, float] = {}
 

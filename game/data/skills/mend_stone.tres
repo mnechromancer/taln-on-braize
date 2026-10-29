@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/mend_stone.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"mend_stone"
+display_name = "Mend Stone"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"cohesion", &"structure", &"regen"])
+investiture_cost = 20.0
+cooldown = 10.0
+routing = 1
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"hp": 40.0,
+"seconds": 4.0
+}, {
+"hp": 47.5,
+"seconds": 4.75
+}, {
+"hp": 55.0,
+"seconds": 5.5
+}, {
+"hp": 62.5,
+"seconds": 6.25
+}, {
+"hp": 70.0,
+"seconds": 7.0
+}, {
+"hp": 77.5,
+"seconds": 7.75
+}, {
+"hp": 85.0,
+"seconds": 8.5
+}, {
+"hp": 92.5,
+"seconds": 9.25
+}, {
+"hp": 100.0,
+"seconds": 10.0
+}])
+behavior = ExtResource("2_behavior")

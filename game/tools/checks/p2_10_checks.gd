@@ -429,9 +429,10 @@ func _check_kit_data() -> void:
 	var kinds: Array = rt.breaker_offer_pool.map(func(sk: SkillDef) -> int: return sk.kind)
 	var defined: bool = rt.breaker_offer_pool.all(func(sk: SkillDef) -> bool:
 		return sk.level_params.size() == 9 and sk.behavior != null)
-	_check("Breaker drop: 3 offered from a 6-skill placeholder pool (2 Weapons, 2 Surges, 2 Perks; Settle joined it in P2-11), each defined to level 9",
-			rt.breaker_offer_size == 3 and ids == [&"shardfall", &"tremor", &"upheave", &"stone_skin", &"second_wind", &"settle"]
-			and kinds == [0, 0, 1, 2, 2, 1] and defined, "%d of %s, kinds %s, defined %s" % [rt.breaker_offer_size, ids, kinds, defined])
+	# P2-19 added twelve kit skills after these six.
+	_check("Breaker drop: 3 offered from a placeholder pool led by the P2-10 six (2 Weapons, 2 Surges, 2 Perks; Settle joined it in P2-11), each defined to level 9",
+			rt.breaker_offer_size == 3 and ids.slice(0, 6) == [&"shardfall", &"tremor", &"upheave", &"stone_skin", &"second_wind", &"settle"]
+			and kinds.slice(0, 6) == [0, 0, 1, 2, 2, 1] and defined, "%d of %s, kinds %s, defined %s" % [rt.breaker_offer_size, ids, kinds, defined])
 
 
 func _check_kit_offer() -> void:
@@ -483,10 +484,15 @@ func _check_kit_offer() -> void:
 func _check_kit_draw() -> void:
 	meta.set_aspect(&"unaspected")  # Two starting skills leave room for the pool.
 	await _fresh()
-	var pool: Array[SkillDef] = slice.region_tuning.breaker_offer_pool
+	# On the P2-10 six alone (P2-19 grew the pool), put back afterwards.
+	var full_pool: Array[SkillDef] = slice.region_tuning.breaker_offer_pool
+	var pool: Array[SkillDef] = []
+	pool.assign(full_pool.slice(0, 6))
+	slice.region_tuning.breaker_offer_pool = pool
 	for i in 4:  # Settle, the pool's sixth, is already Unaspected's.
 		taln.loadout.add_skill(pool[i])
 	var last: Array[SkillDef] = slice.draw_offer()
+	slice.region_tuning.breaker_offer_pool = full_pool
 	var filler: Array[SkillDef] = []
 	for i in 9:
 		var sk := SkillDef.new()
@@ -611,7 +617,7 @@ func _check_screen() -> void:
 	await _fresh()
 	cycle.end_cycle(Cycle.Outcome.CLOSED)
 	await _frames(2)
-	var rows_ok: bool = screen._aspect_rows.size() == 6 and screen._gate_rows.size() == 1 and screen._cap_rows.size() == 18 \
+	var rows_ok: bool = screen._aspect_rows.size() == 6 and screen._gate_rows.size() == 1 and screen._cap_rows.size() == 30 \
 			and screen._aspect_rows[0].text == "Earthshaper   (next cycle)" and screen._aspect_rows[1].text == "Meteor" \
 			and screen._aspect_rows[2].text == "Doomhunter (Shade)" and screen._aspect_rows[4].text == "Plaguebringer" \
 			and screen._aspect_rows[5].text == "Unaspected" \

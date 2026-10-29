@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/skyfall.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"skyfall"
+display_name = "Skyfall"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"tension", &"launch"])
+investiture_cost = 20.0
+cooldown = 7.0
+routing = 1
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"apex": 6.0,
+"drift": 2.0
+}, {
+"apex": 6.5,
+"drift": 2.0
+}, {
+"apex": 7.0,
+"drift": 2.0
+}, {
+"apex": 7.5,
+"drift": 2.0
+}, {
+"apex": 8.0,
+"drift": 2.0
+}, {
+"apex": 8.5,
+"drift": 2.0
+}, {
+"apex": 9.0,
+"drift": 2.0
+}, {
+"apex": 9.5,
+"drift": 2.0
+}, {
+"apex": 10.0,
+"drift": 2.0
+}])
+behavior = ExtResource("2_behavior")

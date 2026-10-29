@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/spore_cloud.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"spore_cloud"
+display_name = "Spore Cloud"
+kind = 1
+tree = 2
+tags = Array[StringName]([&"blight", &"infect"])
+investiture_cost = 25.0
+cooldown = 10.0
+routing = 0
+; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
+level_params = Array[Dictionary]([{
+"distance": 6.0,
+"duration": 4.0,
+"radius": 3.0,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 4.375,
+"radius": 3.188,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 4.75,
+"radius": 3.375,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 5.125,
+"radius": 3.562,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 5.5,
+"radius": 3.75,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 5.875,
+"radius": 3.938,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 6.25,
+"radius": 4.125,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 6.625,
+"radius": 4.312,
+"tick": 0.5
+}, {
+"distance": 6.0,
+"duration": 7.0,
+"radius": 4.5,
+"tick": 0.5
+}])
+behavior = ExtResource("2_behavior")

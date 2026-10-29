@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"blood_scent"
+display_name = "Blood Scent"
+source = 1
+line = "Damage to elites ×1.25."
+bane_line = "Damage taken ×1.15."
+tags = Array[StringName]([&"hunt"])
+; P2-19 PLACEHOLDER numbers until the Content List.
+effects = {
+"elite_damage_mult": 1.25
+}
+bane = {
+"damage_taken_mult": 1.15
+}

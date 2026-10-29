@@ -14,6 +14,12 @@ extends Node
 ##   lure_infects (1), blight_dps_mult, blight_spread_mult
 ##   structure_hp_mult, armor_delta, damage_taken_mult
 ##   landing_void_damage, landing_void_radius, landing_infect_radius
+##   structure_lifetime_mult, mass_add, launch_mult        (P2-19)
+##   landing_root_radius, landing_root_duration, lock_range_mult, draw_infect_radius
+##
+## Offers lean toward the cycle's Aspect (P2-19): bargains sharing a tag with
+## it are weighted boon_affinity_weight, and each offer keeps at least
+## off_aspect_min that don't, at a seeded row.
 
 signal offered(offer: Array[BoonDef])
 signal taken(boon: BoonDef)
@@ -34,6 +40,7 @@ func _ready() -> void:
 	if slice and tuning.offer_on_commander_kill:
 		slice.commander_killed.connect(func(_at: Vector3) -> void: offer())
 	taln.landed.connect(_on_landed)
+	taln.toauma.drawn.connect(_on_drawn)
 
 
 ## Draws and announces an offer; empty (and silent) if nothing is left.
@@ -44,12 +51,27 @@ func offer() -> Array[BoonDef]:
 	return draw
 
 
-## Up to offer_size pool bargains Taln doesn't own, without replacement.
+## Up to offer_size pool bargains Taln doesn't own, without replacement:
+## off_aspect_min drawn from those off the Aspect first, the rest weighted
+## toward it, the off-Aspect picks put at seeded rows.
 func draw_offer() -> Array[BoonDef]:
 	var left: Array[BoonDef] = tuning.pool.filter(func(b: BoonDef) -> bool: return not has(b.id))
+	var aspect: AspectDef = taln.aspect
+	var off: Array[BoonDef] = left.filter(func(b: BoonDef) -> bool: return not Affinity.has_affinity(aspect, b.tags))
+	var guaranteed: Array = []
+	for i in mini(tuning.off_aspect_min, tuning.offer_size):
+		if off.is_empty():
+			break
+		var pick: BoonDef = off.pop_at(rng.randi_range(0, off.size() - 1))
+		guaranteed.append(pick)
+		left.erase(pick)
+	var weights: Array[float] = []
+	for boon: BoonDef in left:
+		weights.append(tuning.boon_affinity_weight if Affinity.has_affinity(aspect, boon.tags) else 1.0)
 	var draw: Array[BoonDef] = []
-	while draw.size() < tuning.offer_size and not left.is_empty():
-		draw.append(left.pop_at(rng.randi_range(0, left.size() - 1)))
+	draw.assign(Affinity.weighted_draw(rng, left, weights, tuning.offer_size - guaranteed.size()))
+	for pick: BoonDef in guaranteed:
+		draw.insert(rng.randi_range(0, draw.size()), pick)
 	return draw
 
 
@@ -105,6 +127,11 @@ func _apply_all() -> void:
 		swarm.set_blight_mults(mult(&"blight_dps_mult"), mult(&"blight_spread_mult"))
 	if structures:
 		structures.hp_mult = mult(&"structure_hp_mult")
+		structures.lifetime_mult = mult(&"structure_lifetime_mult")
+	taln.mass_adds[&"boons"] = amount(&"mass_add")
+	taln.loadout.launch_mult = mult(&"launch_mult")
+	if taln.loadout.camera_rig:
+		taln.loadout.camera_rig.lock_range_mult = mult(&"lock_range_mult")
 	var armor: float = amount(&"armor_delta")
 	if armor != 0.0:
 		taln.health.set_armor_bonus(&"boons", armor)
@@ -123,3 +150,13 @@ func _on_landed(fall_speed: float, at: Vector3) -> void:
 	var infect: float = amount(&"landing_infect_radius")
 	if infect > 0.0:
 		swarm.infect_in_radius(at, infect)
+	var root: float = amount(&"landing_root_radius")
+	if root > 0.0:
+		swarm.apply_root_in_cone(at, Vector3.FORWARD, 360.0, root, amount(&"landing_root_duration"))
+
+
+## Draw bargains (P2-19): the culture seeded around Taln with every Draw.
+func _on_drawn(_amount: float) -> void:
+	var infect: float = amount(&"draw_infect_radius")
+	if swarm and infect > 0.0:
+		swarm.infect_in_radius(taln.global_position, infect)
