@@ -7,7 +7,7 @@ script = ExtResource("1_boon")
 id = &"loud_landing"
 display_name = "Loud Landing"
 source = 0
-line = "Landings burst with Voidlight (20 within 4 m); everything hears them twice as far."
+line = "Landings at 6+ m/s deal 20 Void within 4 m. Noise radius ×2."
 tags = Array[StringName]([&"landing", &"void", &"noise"])
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {

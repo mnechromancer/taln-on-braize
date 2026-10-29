@@ -609,7 +609,7 @@ func _check_hud() -> void:
 	var ok: bool = hud._health_value.text == "150 / 150" and hud._investiture_value.text == "60" \
 			and hud._next_level.text == "Next level 54" and hud._ready_mark.visible \
 			and hud._investiture_value.get_theme_color(&"font_color") == Color("cfe8ff") \
-			and hud._surge_name.text == "Settle  25" and hud._surge_state.text == "ready" \
+			and hud._surge_names[0].text == "Settle  25  [LMB / RT]" and hud._surge_states[0].text == "ready" \
 			and hud._draw_state.text.ends_with(" s") and hud._pips.size() == 9 \
 			and is_equal_approx(hud._pip_fills[0].size.x, 14.0) and is_equal_approx(hud._pip_fills[2].size.x, 7.0) \
 			and hud._pip_fills[3].size.x == 0.0 and hud._wave.text == "Station 1 / 3   Wave 1 / 9"
@@ -619,7 +619,7 @@ func _check_hud() -> void:
 	_check("HUD: Health, Investiture in Honor hue, next level cost with a ready mark, Surge and Draw timers, 9 Strain pips, wave",
 			ok and not_ready, "Health '%s', Investiture '%s', '%s', ready %s then %s; '%s' %s; Draw %s; pips %.0f/%.0f/%.0f; '%s'"
 			% [hud._health_value.text, hud._investiture_value.text, hud._next_level.text, ok, not not_ready,
-			hud._surge_name.text, hud._surge_state.text, hud._draw_state.text, hud._pip_fills[0].size.x,
+			hud._surge_names[0].text, hud._surge_states[0].text, hud._draw_state.text, hud._pip_fills[0].size.x,
 			hud._pip_fills[2].size.x, hud._pip_fills[3].size.x, hud._wave.text])
 
 

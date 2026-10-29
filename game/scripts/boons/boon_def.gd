@@ -14,8 +14,10 @@ enum Source { TOAUMA, CULTURE }
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export var source: Source = Source.TOAUMA
-## One line under the name on the offer.
+## One stat line under the name on the offer (P2-18: numbers, not prose).
 @export var line: String = ""
+## The bane as a stat line, on its own row after "Bane:"; empty for Toa'uma's bargains.
+@export var bane_line: String = ""
 @export var tags: Array[StringName] = []
 @export var effects: Dictionary = {}
 ## The culture's price (same keys); empty for Toa'uma's bargains.

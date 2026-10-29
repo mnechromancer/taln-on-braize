@@ -5,7 +5,8 @@ extends CanvasLayer
 ## (Investiture in Honor hue). Separate from the F3 debug overlay. Shows
 ## Health, the Agony meter (nine segments; during Catalyze the committed
 ## cost shows as consumed notches), held Investiture with the next level cost
-## and a ready mark, the Surge and Draw cooldowns, nine Strain pips and the
+## and a ready mark, a row per Surge binding with its key, the Draw's amount
+## and cooldown, nine Strain pips with the side effect just rolled, and the
 ## wave (on the Braize slice: the region, its clock and the way to its
 ## breaker), plus a brief notice when Agony banks. Read-only: it polls the systems
 ## it shows every frame.
@@ -37,9 +38,10 @@ var _health_value: Label
 var _investiture_value: Label
 var _next_level: Label
 var _ready_mark: Label
-var _surge_name: Label
-var _surge_state: Label
-var _surge_fill: ColorRect
+var _surge_names: Array[Label] = []
+var _surge_states: Array[Label] = []
+var _surge_fills: Array[ColorRect] = []
+var _draw_name: Label
 var _draw_state: Label
 var _draw_fill: ColorRect
 var _pips: Array[ColorRect] = []
@@ -50,6 +52,8 @@ var _segments: Array[ColorRect] = []
 var _segment_fills: Array[ColorRect] = []
 var _notice: Label
 var _notice_left: float = 0.0
+var _effect: Label
+var _effect_left: float = 0.0
 
 
 func _ready() -> void:
@@ -63,6 +67,7 @@ func _ready() -> void:
 	_build_status(root)
 	_build_abilities(root)
 	_build_wave(root)
+	taln.toauma.used.connect(_on_toauma_used)
 	if catalysis:
 		catalysis.banked.connect(func(first: bool) -> void:
 			_notice.text = UiText.NOTICE_UNLOCKED if first else UiText.NOTICE_BANKED
@@ -82,14 +87,12 @@ func _process(delta: float) -> void:
 	_next_level.text = UiText.NEXT_LEVEL % roundi(taln.leveling.next_cost())
 	_ready_mark.visible = taln.leveling.can_invest()
 
-	var surge: SurgeBehavior = taln.loadout.get_surge_behavior(0)
-	if surge:
-		_surge_name.text = "%s  %d" % [surge.skill.display_name, roundi(surge.skill.investiture_cost)]
-		var affordable: bool = taln.investiture.can_afford(surge.skill.investiture_cost)
-		_show_timer(_surge_state, _surge_fill, surge.cooldown_left, surge.skill.cooldown)
-		_surge_name.add_theme_color_override(&"font_color", TEXT if affordable else DIM)
+	_show_surges()
 	var toauma: Toauma = taln.toauma
+	_draw_name.text = UiText.DRAW_AMOUNT % roundi(toauma.draw_amount())
 	_show_timer(_draw_state, _draw_fill, toauma.draw_cooldown_left, toauma.tuning.draw_cooldown)
+	_effect_left = maxf(_effect_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
+	_effect.visible = _effect_left > 0.0
 
 	for i in _pips.size():
 		var f: float = clampf(toauma.strain - i, 0.0, 1.0)
@@ -106,6 +109,33 @@ func _process(delta: float) -> void:
 		var stations: String = UiText.STATION % [spawner.station_index + 1, _cycle_stations()]
 		_wave.text = "%s   %s" % [stations, UiText.LULL if spawner.lull else UiText.WAVE % [spawner.wave + 1, spawner.tuning.waves]]
 	_returns.text = UiText.RETURNS % Cycle.director().returns
+
+
+## One row per Surge binding (P2-18): name, cost and key, its cooldown; an
+## empty binding shows its key only.
+func _show_surges() -> void:
+	for i in _surge_names.size():
+		var surge: SurgeBehavior = taln.loadout.get_surge_behavior(i)
+		if surge == null:
+			_surge_names[i].text = UiText.SURGE_EMPTY % UiText.SURGE_KEYS[i]
+			_surge_names[i].add_theme_color_override(&"font_color", DIM)
+			_surge_states[i].text = ""
+			_surge_fills[i].size.x = 0.0
+			continue
+		_surge_names[i].text = UiText.SURGE_ROW % [surge.skill.display_name, roundi(surge.skill.investiture_cost),
+				UiText.SURGE_KEYS[i]]
+		var affordable: bool = taln.investiture.can_afford(surge.skill.investiture_cost)
+		_show_timer(_surge_states[i], _surge_fills[i], surge.cooldown_left, surge.skill.cooldown)
+		_surge_names[i].add_theme_color_override(&"font_color", TEXT if affordable else DIM)
+
+
+## The side effect Toa'uma rolled shows for notice_time beside the Strain pips.
+func _on_toauma_used(is_draw: bool, effect: Toauma.Effect) -> void:
+	if effect == Toauma.Effect.NONE:
+		return
+	_effect.text = UiText.EFFECT_NOTE % [UiText.EFFECTS[effect],
+			UiText.EFFECT_FROM_DRAW if is_draw else UiText.EFFECT_FROM_SURGE]
+	_effect_left = notice_time
 
 
 ## Nine segments filling in Agony hue; the last full ones brighten. During
@@ -286,12 +316,13 @@ func _build_status(root: Control) -> void:
 
 func _build_abilities(root: Control) -> void:
 	var box: VBoxContainer = _panel(root, Control.PRESET_CENTER_BOTTOM)
-	var surge: HBoxContainer = _row(box)
-	_surge_name = _label(surge, "", TEXT)
-	_surge_fill = _bar(surge, STONEWARD, Vector2(BAR_SIZE.x * 0.5, BAR_SIZE.y))
-	_surge_state = _label(surge, "", TEXT)
+	for i in mini(taln.loadout.tuning.surge_bindings, UiText.SURGE_KEYS.size()):
+		var surge: HBoxContainer = _row(box)
+		_surge_names.append(_label(surge, "", TEXT))
+		_surge_fills.append(_bar(surge, STONEWARD, Vector2(BAR_SIZE.x * 0.5, BAR_SIZE.y)))
+		_surge_states.append(_label(surge, "", TEXT))
 	var draw: HBoxContainer = _row(box)
-	_label(draw, UiText.DRAW, TEXT)
+	_draw_name = _label(draw, UiText.DRAW, TEXT)
 	_draw_fill = _bar(draw, VOID_RIM, Vector2(BAR_SIZE.x * 0.5, BAR_SIZE.y))
 	_draw_state = _label(draw, "", TEXT)
 	var strain: HBoxContainer = _row(box)
@@ -314,6 +345,8 @@ func _build_abilities(root: Control) -> void:
 		pip.add_child(fill)
 		_pips.append(pip)
 		_pip_fills.append(fill)
+	_effect = _label(strain, "", VOID_RIM)
+	_effect.visible = false
 
 
 func _build_wave(root: Control) -> void:

@@ -7,7 +7,7 @@ script = ExtResource("1_boon")
 id = &"deeper_draw"
 display_name = "Deeper Draw"
 source = 0
-line = "The Draw gives half again as much; it carries half again as far."
+line = "Draw Investiture ×1.5. Draw noise radius ×1.5."
 tags = Array[StringName]([&"draw", &"noise"])
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {

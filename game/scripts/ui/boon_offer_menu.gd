@@ -95,8 +95,11 @@ func _open(offer: Array) -> void:
 	_buttons.clear()
 	for i in _offer.size():
 		var boon: BoonDef = _offer[i]
-		_add_button("%s\n%s" % [UiText.BOON_OPTION % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name],
-				UiText.BOON_LINE % boon.line], i)
+		var text: String = "%s\n%s" % [UiText.BOON_OPTION % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name],
+				UiText.BOON_LINE % boon.line]
+		if not boon.bane_line.is_empty():
+			text += "\n" + UiText.BOON_BANE % boon.bane_line
+		_add_button(text, i)
 	_buttons[0].grab_focus.call_deferred()
 	is_open = true
 	_open_for = 0.0

@@ -11,6 +11,17 @@ const INVESTITURE := "Investiture"
 const NEXT_LEVEL := "Next level %d"
 const INVEST_READY := "Invest  [Tab / Back]"
 const DRAW := "Draw"
+## The Draw row: Investiture it gives before the station value, and its key (P2-18).
+const DRAW_AMOUNT := "Draw  +%d  [E / X]"
+## One row per Surge binding: name, cost, key; an empty binding shows its key only.
+const SURGE_ROW := "%s  %d  [%s]"
+const SURGE_EMPTY := "—  [%s]"
+const SURGE_KEYS: Array[String] = ["LMB / RT", "RMB / LT", "Q / Y"]
+## The side effect Toa'uma just rolled, by Toauma.Effect (NONE is never shown), and what rolled it.
+const EFFECTS: Array[String] = ["", "Overcharge", "Burn", "Misfire", "Lurch", "Echo", "Speaks"]
+const EFFECT_NOTE := "%s  (%s)"
+const EFFECT_FROM_DRAW := "Draw"
+const EFFECT_FROM_SURGE := "Surge"
 const STRAIN := "Strain"
 const WAVE := "Wave %d / %d"
 const STATION := "Station %d / %d"
@@ -36,6 +47,8 @@ const BARGAINS := "Bargains  %s"
 const BOON_TITLE := "Take one"
 const BOON_OPTION := "%d   %s   %s"
 const BOON_LINE := "      %s"
+## The culture's price on its own row (P2-18).
+const BOON_BANE := "      Bane: %s"
 ## By BoonDef.Source.
 const BOON_SOURCES: Array[String] = ["Toa'uma", "The culture"]
 const READY := "ready"

@@ -75,15 +75,22 @@ func draw() -> bool:
 	_note(effect, true)
 	used.emit(true, effect)
 	add_strain(tuning.draw_strain)
-	var amount: float = tuning.draw_investiture
-	for mult: float in draw_mults.values():
-		amount *= mult
+	var amount: float = draw_amount()
 	if effect == Effect.OVERCHARGE:
 		amount *= tuning.overcharge_mult
 	_taln.investiture.add(amount, &"draw")
 	drawn.emit(amount)
 	_apply(effect)
 	return true
+
+
+## What a Draw gives before the station value and any Overcharge: the
+## base times every bargain's multiplier (the HUD shows it; P2-18).
+func draw_amount() -> float:
+	var amount: float = tuning.draw_investiture
+	for mult: float in draw_mults.values():
+		amount *= mult
+	return amount
 
 
 ## p = min(p_max, p_base + p_per_strain × Strain) (spec §5.3).

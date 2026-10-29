@@ -7,7 +7,8 @@ script = ExtResource("1_boon")
 id = &"patient_culture"
 display_name = "Patient Culture"
 source = 1
-line = "The disease takes half again as fast and spreads half again as far. Every hit on you lands a quarter harder."
+line = "Blight damage ×1.5. Blight spread ×1.5."
+bane_line = "Damage taken ×1.25."
 tags = Array[StringName]([&"blight"])
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {

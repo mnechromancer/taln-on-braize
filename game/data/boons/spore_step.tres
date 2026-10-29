@@ -7,7 +7,8 @@ script = ExtResource("1_boon")
 id = &"spore_step"
 display_name = "Spore Step"
 source = 1
-line = "Landings seed the culture within 3 m. You bruise easier: 15 Armor less."
+line = "Landings at 6+ m/s infect within 3 m."
+bane_line = "Armor −15."
 tags = Array[StringName]([&"blight", &"landing"])
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
