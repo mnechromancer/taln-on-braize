@@ -129,7 +129,7 @@ func _check_structures(aspect: StringName) -> void:
 	var gained: float = taln.investiture.income_by_source.get(&"kill", 0.0) - before
 	if aspect == &"earthshaper":
 		_check("Earthshaper: a mote 5 m from a standing wall reaches Taln %.0f m away; one 12 m from it stays" % FAR,
-				gained == 3.0 and not motes.is_mote_alive(near) and motes.is_mote_alive(away) and not motes.is_mote_flying(away),
+				is_equal_approx(gained, 3.0 * (load("res://data/tuning/region_tuning.tres") as RegionTuning).income_scale) and not motes.is_mote_alive(near) and motes.is_mote_alive(away) and not motes.is_mote_flying(away),
 				"gained %.1f, near alive %s, away alive %s" % [gained, motes.is_mote_alive(near), motes.is_mote_alive(away)])
 	else:
 		_check("%s: the same mote by a wall stays where it fell" % aspect,
@@ -170,7 +170,7 @@ func _check_blight(aspect: StringName) -> void:
 	var gained: float = taln.investiture.income_by_source.get(&"kill", 0.0) - before
 	if aspect == &"plaguebringer":
 		_check("Plaguebringer: a walker the disease kills %.0f m away pays its mote" % FAR,
-				blighted.size() == 1 and gained == 1.0, "blight kills %d, gained %.1f" % [blighted.size(), gained])
+				blighted.size() == 1 and is_equal_approx(gained, (load("res://data/tuning/region_tuning.tres") as RegionTuning).income_scale), "blight kills %d, gained %.1f" % [blighted.size(), gained])
 	else:
 		_check("%s: the same blight kill's mote stays where it fell" % aspect,
 				blighted.size() == 1 and gained == 0.0, "blight kills %d, gained %.1f" % [blighted.size(), gained])

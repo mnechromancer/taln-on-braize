@@ -170,8 +170,8 @@ func _check_recorder() -> void:
 			lost += float(e.get("lost", 0.0))
 		elif e.ev == "return":
 			ret = e
-	_check("The recorder logs a commander's mote as commander income (27 at Tier I) and a sunk mote as lost (5)",
-			commander == 27.0 and lost == 5.0, "commander %.1f, lost %.1f" % [commander, lost])
+	_check("The recorder logs a commander's mote as commander income (27 x the slice's income scale at Tier I) and a sunk mote as lost (5)",
+			is_equal_approx(commander, 27.0 * (load("res://data/tuning/region_tuning.tres") as RegionTuning).income_scale) and lost == 5.0, "commander %.1f, lost %.1f" % [commander, lost])
 	_check("A Return names its region and the seconds since Taln entered it",
 			ret.get("region", "") == "the_shelf" and float(ret.get("into", -1.0)) >= 2.0,
 			"%s" % ret)

@@ -8,6 +8,10 @@ signal station_changed(index: int)
 
 @export var tuning: InvestitureTuning
 
+## Multiplies v for every source (spec v1.10 #16). 1 on the gray-box station;
+## the Braize slice sets it from RegionTuning.income_scale.
+var income_scale: float = 1.0
+
 var station_index: int = 0:
 	set(value):
 		if value == station_index:
@@ -16,6 +20,6 @@ var station_index: int = 0:
 		station_changed.emit(value)
 
 
-## v = 1 / 2 / 3 by station (spec §2.2).
+## v = 1 / 2 / 3 by station (spec §2.2), times income_scale.
 func value() -> float:
-	return tuning.station_values[clampi(station_index, 0, tuning.station_values.size() - 1)]
+	return tuning.station_values[clampi(station_index, 0, tuning.station_values.size() - 1)] * income_scale

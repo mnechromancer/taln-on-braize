@@ -222,8 +222,10 @@ func _check_toauma_bargains() -> void:
 	taln.toauma.draw()
 	await _ticks(1)
 	var drew: float = taln.investiture.current - before
-	_check("Deeper Draw: the Draw gives ×1.5 (%.0f) and is heard ×1.5 as far (a walker at 16 m)" % (taln.toauma.tuning.draw_investiture * 1.5),
-			is_equal_approx(drew, taln.toauma.tuning.draw_investiture * 1.5) and heard == [18.0],
+	# Income on the slice is times v and its income scale (v1.10 #16).
+	var deeper: float = taln.toauma.tuning.draw_investiture * 1.5 * taln.investiture.station.value()
+	_check("Deeper Draw: the Draw gives ×1.5 (%.0f on the slice) and is heard ×1.5 as far (a walker at 16 m)" % deeper,
+			is_equal_approx(drew, deeper) and heard == [18.0],
 			"drew %.0f, heard %s" % [drew, heard])
 	# Hunter's Mark: ×1.5 on elites, not on the swarm; seen ×1.3 further.
 	boons.take(_boon("hunters_mark"))

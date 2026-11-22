@@ -361,15 +361,20 @@ func _check_breaker_fell() -> void:
 	var before: float = taln.investiture.current
 	await _fell_current()
 	var paid: float = taln.investiture.income_by_source.get(&"breaker", 0.0)
+	var due: float = 270.0 * slice.region_tuning.income_scale
 	await _ticks(3)  # The ground resamples the cleared cells.
-	var ok: bool = slice.state == BraizeSlice.State.FALLEN and is_equal_approx(paid, 270.0) \
-			and taln.investiture.current >= before + 270.0 and not slice.current.seals_closed() \
+	var ok: bool = slice.state == BraizeSlice.State.FALLEN and is_equal_approx(paid, due) \
+			and taln.investiture.current >= before + due and not slice.current.seals_closed() \
 			and not ground.is_blocked_at(SHELF_PASSAGE.x, SHELF_PASSAGE.z) and spawner.lull and spawner.budget_scale == 1.0 \
 			and not taln.agony.breaker_active and lulls == [0] and slice.current.site.state == BreakerSite.State.FALLEN
-	_check("Holding the siege fells the breaker: 270 x v breaker income, the seals open (swarm cells too), the spawner drops to a lull",
+	_check("Holding the siege fells the breaker: 270 x v x the slice's income scale, the seals open (swarm cells too), the spawner drops to a lull",
 			ok, "state %d, paid %.0f, seals %s, passage blocked %s, lull %s, lulls %s" % [slice.state, paid,
 			slice.current.seals_closed(), ground.is_blocked_at(SHELF_PASSAGE.x, SHELF_PASSAGE.z), spawner.lull, lulls])
 	_check("HUD says the seals are open", hud._wave.text.ends_with("Seals open: Tier 2 ahead"), "'%s'" % hud._wave.text.c_escape())
+	var scale: float = slice.region_tuning.income_scale
+	_check("The slice's income scale (0.4) multiplies v for every source (v1.10 #16)",
+			scale == 0.4 and is_equal_approx(slice._context.value(), scale * (slice._context.station_index + 1)),
+			"scale %.2f, value %.2f at station %d" % [scale, slice._context.value(), slice._context.station_index])
 
 
 func _check_enter_region() -> void:

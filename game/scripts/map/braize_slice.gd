@@ -58,6 +58,7 @@ func _ready() -> void:
 	regions.sort_custom(func(a: Region, b: Region) -> bool: return a.tier < b.tier)
 	_spawner.endless = true
 	super._ready()
+	_context.income_scale = region_tuning.income_scale
 	_swarm.enemy_died.connect(_on_died)
 
 
