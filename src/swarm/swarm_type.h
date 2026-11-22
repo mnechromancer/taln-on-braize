@@ -24,6 +24,14 @@ public:
 		TIER_ELITE,
 	};
 
+	// What a kill's mote is tagged with (P2-21): its tier, or a commander
+	// (an elite counted apart in the income log).
+	enum MoteTag {
+		MOTE_TAG_SWARM = TIER_SWARM,
+		MOTE_TAG_ELITE = TIER_ELITE,
+		MOTE_TAG_COMMANDER,
+	};
+
 	// Same order as Damage.Type in GDScript (spec §6.2).
 	enum DamageType {
 		DAMAGE_KINETIC,
@@ -100,4 +108,5 @@ private:
 
 VARIANT_ENUM_CAST(SwarmType::Behavior);
 VARIANT_ENUM_CAST(SwarmType::Tier);
+VARIANT_ENUM_CAST(SwarmType::MoteTag);
 VARIANT_ENUM_CAST(SwarmType::DamageType);

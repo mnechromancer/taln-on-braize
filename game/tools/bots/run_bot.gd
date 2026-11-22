@@ -101,7 +101,8 @@ func _run_slice() -> void:
 		cycles.append(ANALYSIS.read(path))
 	print("")
 	print("By Aspect (%d cycles; telemetry under %s):" % [cycles.size(), ProjectSettings.globalize_path(base)])
-	for line in ANALYSIS.aspect_table(ANALYSIS.aggregate_by_aspect(cycles)):
+	var by_aspect: Dictionary = ANALYSIS.aggregate_by_aspect(cycles)
+	for line in ANALYSIS.aspect_table(by_aspect) + [""] + ANALYSIS.pace_table(by_aspect):
 		print(line)
 	quit()
 

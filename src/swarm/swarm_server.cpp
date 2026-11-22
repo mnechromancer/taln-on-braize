@@ -981,7 +981,8 @@ void SwarmServer::_step(double p_dt) {
 		if (hp[i] <= 0.0) {
 			deaths.push_back({ type->get_id(), position[i], true, blight_kill[i] != 0 });
 			if (motes && type->get_investiture_drop() > 0.0) {
-				motes->spawn(position[i], type->get_investiture_drop(), type->get_tier());
+				motes->spawn(position[i], type->get_investiture_drop(),
+						type->is_commander() ? SwarmType::MOTE_TAG_COMMANDER : type->get_tier());
 			}
 			_free(i);
 		} else if (despawn > 0.0f && type->get_tier() == SwarmType::TIER_SWARM &&

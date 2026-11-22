@@ -13,7 +13,10 @@ extends Node
 ## "abandoned" line if the station goes away first. The cycle_begin line
 ## logs the numbers the report's C(n) prediction and pacing need, and the
 ## cycle's Aspect (P2-20); kit and bargain offers and takes carry whether
-## each item leans toward that Aspect (affinity). Reach it with
+## each item leans toward that Aspect (affinity). P2-21: income lines carry
+## the Investiture in motes that sank before Taln reached them ("lost"),
+## commander kills are their own income source, and a Return names its
+## region and the seconds since Taln entered it. Reach it with
 ## Telemetry.recorder().
 
 const SCHEMA := 1
@@ -31,6 +34,11 @@ var path: String = ""
 var _file: FileAccess
 var _station: GrayboxStation
 var _income: Dictionary[StringName, float] = {}
+## Mote value that sank uncollected since the last income line (P2-21).
+var _lost: float = 0.0
+var _motes_lost: float = 0.0
+## Play seconds when Taln entered the current region (P2-21).
+var _region_t: float = 0.0
 var _income_left: float = INCOME_INTERVAL
 var _snapshot_left: float = SNAPSHOT_INTERVAL
 var _kills_at_snapshot: int = 0
@@ -101,6 +109,9 @@ func _on_cycle_began(cycle_seed: int) -> void:
 		push_error("Telemetry can't write %s" % path)
 		return
 	_income.clear()
+	_lost = 0.0
+	_motes_lost = 0.0
+	_region_t = 0.0
 	_spent.clear()
 	_last_strain = -1.0
 	_finished = false
@@ -146,6 +157,7 @@ func _on_cycle_ended(outcome: Cycle.Outcome, summary: Dictionary) -> void:
 	out["income"] = _as_strings(taln.investiture.income_by_source)
 	out["spent"] = _as_strings(taln.investiture.spent_by_reason)
 	out["levels"] = taln.leveling.levels_taken
+	out["motes_lost"] = snappedf(_motes_lost, 0.01)
 	out["agony"] = _as_strings(taln.agony.gained_by_source)
 	out["airtime"] = snappedf(_airtime, 0.01)
 	var awareness: Awareness = _station.get_node_or_null("Awareness")
@@ -179,6 +191,9 @@ func _hook() -> void:
 		_write({"ev": "kill", "type": id, "rewarded": rewarded}))
 	_connect(taln.investiture.gained, func(amount: float, source: StringName) -> void:
 		_income[source] = _income.get(source, 0.0) + amount)
+	_connect((_station.get_node("MoteServer") as MoteServer).mote_lost, func(value: float, _tag: int) -> void:
+		_lost += value
+		_motes_lost += value)
 	_connect(taln.investiture.spent, func(amount: float, reason: StringName) -> void:
 		_write({"ev": "spend", "amount": snappedf(amount, 0.01), "reason": reason}))
 	_connect(taln.leveling.leveled, func(n: int, skill: SkillDef, cost: float) -> void:
@@ -188,7 +203,12 @@ func _hook() -> void:
 		_write({"ev": "fill", "choice": choice, "fired": fired.map(func(s: SkillDef) -> StringName: return s.id),
 				"committed": held.map(func(s: SkillDef) -> StringName: return s.id), "station": _station.station_index()}))
 	_connect(sequence.began, func(closing: bool) -> void:
-		_write({"ev": "return", "n": Cycle.director().returns, "closing": closing, "station": _station.station_index()}))
+		var event: Dictionary = {"ev": "return", "n": Cycle.director().returns, "closing": closing,
+				"station": _station.station_index()}
+		if _station is BraizeSlice and (_station as BraizeSlice).current:
+			event["region"] = (_station as BraizeSlice).current.id
+			event["into"] = snappedf(Cycle.director().play_time - _region_t, 0.01)
+		_write(event))
 	_connect(sequence.reformed, func(_at: Vector3) -> void: _write({"ev": "reform"}))
 	_connect(taln.toauma.strain_changed, func(strain: float) -> void:
 		if strain != _last_strain:
@@ -260,6 +280,8 @@ func _hook() -> void:
 ## Region events on the Braize slice (P2-10): entered, siege began, breaker fell.
 func _write_region(region: Region, ev: StringName) -> void:
 	_flush_income()
+	if ev == &"region":
+		_region_t = Cycle.director().play_time
 	_write({"ev": ev, "region": region.id, "tier": region.tier, "station": _station.station_index()})
 
 
@@ -275,11 +297,15 @@ func _connect(sig: Signal, callable: Callable) -> void:
 
 
 func _flush_income() -> void:
-	if _file == null or _income.is_empty():
+	if _file == null or (_income.is_empty() and _lost <= 0.0):
 		return
-	_write({"ev": "income", "by": _as_strings(_income),
-			"station": _station.station_index() if is_instance_valid(_station) else 0})
+	var event: Dictionary = {"ev": "income", "by": _as_strings(_income),
+			"station": _station.station_index() if is_instance_valid(_station) else 0}
+	if _lost > 0.0:
+		event["lost"] = snappedf(_lost, 0.01)
+	_write(event)
 	_income.clear()
+	_lost = 0.0
 
 
 func _snapshot() -> void:

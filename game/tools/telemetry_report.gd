@@ -40,7 +40,12 @@ func _init() -> void:
 		_aggregate(cycles)
 	print("")
 	print("=== By Aspect ===")
-	for line in A.aspect_table(A.aggregate_by_aspect(cycles)):
+	var by_aspect: Dictionary = A.aggregate_by_aspect(cycles)
+	for line in A.aspect_table(by_aspect):
+		print(line)
+	print("")
+	print("=== Pace by Aspect (Invest presses per region; per-cycle means) ===")
+	for line in A.pace_table(by_aspect):
 		print(line)
 	quit(0)
 

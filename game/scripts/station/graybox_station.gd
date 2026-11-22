@@ -182,9 +182,16 @@ func _on_enemy_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
 		print("enemy_died %s at (%.1f, %.1f, %.1f)  [kill %d]" % [type_id, at.x, at.y, at.z, kills])
 
 
-## Swarm-tier motes are kill income, elite motes elite income (spec §2.3).
-func _on_mote_collected(value: float, tier: int) -> void:
-	_taln.investiture.add(value, &"elite" if tier == SwarmType.TIER_ELITE else &"kill")
+## Swarm-tier motes are kill income, elite motes elite income (spec §2.3);
+## a commander's mote is logged apart (P2-21).
+func _on_mote_collected(value: float, tag: int) -> void:
+	match tag:
+		SwarmType.MOTE_TAG_COMMANDER:
+			_taln.investiture.add(value, &"commander")
+		SwarmType.MOTE_TAG_ELITE:
+			_taln.investiture.add(value, &"elite")
+		_:
+			_taln.investiture.add(value, &"kill")
 
 
 func _on_notice(threshold: float, hunters: int, lifetime: float) -> void:

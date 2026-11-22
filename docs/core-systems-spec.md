@@ -1,5 +1,5 @@
 # Unbroken: Taln on Braize
-### Core Systems Spec — v1.9 (v1.0–v1.2 approved; v1.3 rows for review at the Phase 2 gate; v1.4 rows follow Design Doc v2.0; v1.5 from P2-10; v1.6 from P2-12; see §15; v1.7 from P2-11/13/14/15; v1.8 from P2-16; v1.9 from P2-17 to P2-20)
+### Core Systems Spec — v1.10 (v1.0–v1.2 approved; v1.3 rows for review at the Phase 2 gate; v1.4 rows follow Design Doc v2.0; v1.5 from P2-10; v1.6 from P2-12; see §15; v1.7 from P2-11/13/14/15; v1.8 from P2-16; v1.9 from P2-17 to P2-20; v1.10 from P2-21 to P2-24)
 
 *Phase 2 deliverable. Parent documents: Design Doc v1.1 (governs mechanics intent), Narrative Bible v1.1 (governs fiction), Art Direction v1.1 (governs visuals). This document turns their intent into numbers, state machines and system boundaries that the prototype can be built against. Every number here is a **starting value for the prototype**, not a balance commitment; the Phase 4 Balancing doc supersedes them.*
 
@@ -701,6 +701,15 @@ Rows marked **(ruled)** restate rulings you made while planning this pass (2026-
 | 14 | Clarified while building: Palisade's walls are their own kind with their own max (6), apart from Bulwark's, so casting one never crumbles the other's. Hunting Surges (Scatter, Pitfall) take the lock if it's within their reach, else the nearest commander within reach, else a point along the aim. Spring Stone's pad and Carrion Call's stone are structures (lifetimes, counts, cleared with the cycle); neither has Health | §2.5 | Simplest behavior that reads as the ruling |
 | 15 | Clarified: **progression telemetry**. `cycle_begin` logs the cycle's Aspect; `kit_offer` and `boon_offer` log each item's affinity, `kit_take` and `boon_take` the taken one's. The analysis adds each tier's times (entered to siege, siege to the breaker's fall, fall to the next region), the gaps between level-ups (count, mean, median) and the on- and off-Aspect counts, and groups cycles by Aspect; the report prints a per-Aspect table | §13 step 7 | First pass at in-run progression structure: per-Aspect numbers to compare |
 | 16 | Clarified: **per-Aspect bots** on the slice (`run_bot.gd --slice --aspect=<id|all>`): each takes the first breaker skill and the first bargain, heads for the site, kites through the siege, walks the opened way to the next region, and plays its kit (Earthshaper places stone through the cursor, Meteor Heaves into packs, Doomhunter locks and Lunges, Plaguebringer bursts spores and Fades; Unaspected Settles). Their telemetry goes to `user://telemetry_bot/<aspect>`. They report; they never tune | §13 step 7 | Numbers for every kit without a person playing each one |
+
+### v1.10 — 2026-11-21 (P2-21 to P2-24, the progression pass)
+
+Rows marked **(ruled)** restate rulings you made while planning this pass (2026-11-21); the rest are clarifications made while building. Numbers are placeholders.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **(ruled)** **The pace target counts Invest presses.** A level-up and a Consolidate both advance n in C(n), and both count toward ~9 per region (~27 per cycle). Every Aspect aims at that target, reached through its own kit's mechanics rather than a flat discount. Telemetry and the report keep the two apart | §2.4 | At starting caps a two-skill kit can take only ~5 real level-ups a cycle (each skill 1 → 3), so most early presses are Consolidates, the pressure the spec already intends; raised caps turn presses into level-ups over cycles |
+| 2 | Clarified: **pace telemetry**. A commander's mote carries its own tag and logs as `commander` income (it was `elite`); mote value that sinks uncollected logs as `lost` on the income line and `motes_lost` in the summary; a Return logs its region and the seconds since Taln entered it. The report adds a pace table per Aspect: presses per region reached (overall and by tier) against ~9, then per-cycle real level-ups, Consolidates, Investiture spent on Surges and on levels, value lost, and Returns | §13 step 7 | To see where each Aspect's pace goes before tuning it |
 
 ---
 
