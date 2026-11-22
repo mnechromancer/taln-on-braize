@@ -336,6 +336,34 @@ static func pace_table(by_aspect: Dictionary) -> Array[String]:
 	return lines
 
 
+## The between-cycle choices file (P2-23): one event per line.
+static func read_meta(path: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for line in FileAccess.get_file_as_string(path).split("\n", false):
+		var e: Variant = JSON.parse_string(line)
+		if e is Dictionary:
+			out.append(e)
+	return out
+
+
+## Totals over between-cycle choices: cap raises (count, Agony, per skill),
+## gates opened (in order) and their Agony, Aspect picks (per Aspect).
+static func meta_summary(events: Array[Dictionary]) -> Dictionary:
+	var out: Dictionary = {"cap_raises": 0, "cap_agony": 0, "caps": {}, "gates": [], "gate_agony": 0, "aspects": {}}
+	for e in events:
+		match String(e.get("ev", "")):
+			"cap_raise":
+				out.cap_raises += 1
+				out.cap_agony += int(e.cost)
+				out.caps[String(e.id)] = int(e.cap)
+			"gate_open":
+				out.gates.append(String(e.id))
+				out.gate_agony += int(e.cost)
+			"aspect_pick":
+				out.aspects[String(e.id)] = out.aspects.get(String(e.id), 0) + 1
+	return out
+
+
 static func _maybe(seconds: float) -> String:
 	return mmss(seconds) if seconds >= 0.0 else "-"
 

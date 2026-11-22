@@ -16,11 +16,15 @@ extends Node
 ## each item leans toward that Aspect (affinity). P2-21: income lines carry
 ## the Investiture in motes that sank before Taln reached them ("lost"),
 ## commander kills are their own income source, and a Return names its
-## region and the seconds since Taln entered it. Reach it with
-## Telemetry.recorder().
+## region and the seconds since Taln entered it. P2-23: a gate a breaker
+## reveals is logged, and between-cycle choices (cap raises, gates opened,
+## the Aspect picked) go to meta.jsonl beside the cycle files (log_meta).
+## Reach it with Telemetry.recorder().
 
 const SCHEMA := 1
 const DIR := "user://telemetry"
+## Between-cycle choices, appended across cycles (P2-23).
+const META_FILE := "meta.jsonl"
 ## Seconds of play between snapshots, and between income lines.
 const SNAPSHOT_INTERVAL := 10.0
 const INCOME_INTERVAL := 1.0
@@ -224,6 +228,8 @@ func _hook() -> void:
 		_connect(slice.region_entered, _write_region.bind(&"region"))
 		_connect(slice.siege_began, _write_region.bind(&"siege"))
 		_connect(slice.breaker_fell, _write_region.bind(&"breaker_fell"))
+		_connect(slice.gate_revealed, func(def: GateDef) -> void:
+			_write({"ev": "gate_reveal", "id": def.id, "cost": def.cost}))
 		_connect(slice.kit_offered, func(offer: Array[SkillDef]) -> void:
 			_write({"ev": "kit_offer", "offer": offer.map(func(s: SkillDef) -> StringName: return s.id),
 					"affinity": offer.map(func(s: SkillDef) -> bool: return Affinity.has_affinity(taln.aspect, s.tags))}))
@@ -275,6 +281,23 @@ func _hook() -> void:
 	_connect(spawner.wave_changed, func(wave: int) -> void:
 		_flush_income()
 		_write({"ev": "wave", "wave": wave, "station": _station.station_index()}))
+
+
+## Appends a between-cycle choice to directory/meta.jsonl, stamped with the
+## cycle seed just played (P2-23). Nothing while recording is off.
+func log_meta(event: Dictionary) -> void:
+	if not enabled:
+		return
+	DirAccess.make_dir_recursive_absolute(directory)
+	var file_path: String = directory.path_join(META_FILE)
+	var file := FileAccess.open(file_path, FileAccess.READ_WRITE if FileAccess.file_exists(file_path) else FileAccess.WRITE)
+	if file == null:
+		push_error("Telemetry can't write %s" % file_path)
+		return
+	file.seek_end()
+	var line: Dictionary = event.duplicate()
+	line["seed"] = Cycle.director().cycle_seed
+	file.store_line(JSON.stringify(line))
 
 
 ## Region events on the Braize slice (P2-10): entered, siege began, breaker fell.

@@ -113,8 +113,8 @@ Each individual **catalyst** (a weapon, item, or skill capable of Catalyzing) ha
 
 - **Persistent currency confirmed**: Agony banks across runs as the meta-progression currency, spent per-skill to raise that skill's level cap — "the longer he holds, the stronger the Oathpact becomes" is now the literal spending mechanic, not just framing.
 - Unlock targets: raised per-skill caps, the Heraldic catalyst-cost-reduction skill, Special Room variants/difficulty, lore/story unlocks (his memories, fragments of what's happening on Roshar without him, more of Sja-Anat's involvement).
-- *(v2.0)* **Traversal gates** on the persistent map are a meta unlock target. Each opens new routes between regions for every later cycle. What opens a gate (banked Agony, Ashynite **Echoes**, a cleared breaker, or a mix) is open; see §8.
-- *(v2.0)* **Aspects** may be unlocked through meta-progression or available from the start; open, see §8.
+- *(v2.0)* **Traversal gates** on the persistent map are a meta unlock target. Each opens new routes between regions for every later cycle. What opens a gate (banked Agony, Ashynite **Echoes**, a cleared breaker, or a mix) is open; see §8. *(Ruled 2026-11-21: a region's breaker falling reveals its gates, and banked Agony opens them between cycles, competing with cap raises. Spec v1.10 #6.)*
+- *(v2.0)* **Aspects** may be unlocked through meta-progression or available from the start; open, see §8. *(Ruled 2026-11-21: all available from the start. Spec v1.10 #8.)*
 
 ---
 
@@ -132,8 +132,8 @@ Each individual **catalyst** (a weapon, item, or skill capable of Catalyzing) ha
 *(v2.0)* Raised by this revision, to settle through the playstyle grayboxes (roadmap P2-10 to P2-16) rather than up front:
 
 - **Persistent-map numbers:** region size, how long a region takes, how difficulty rises on the clock, and whether the 20–40 min session still fits three regions.
-- **What opens a gate:** banked Agony, Echoes, breaker clears, or a mix; and whether gates compete with cap raises for banked Agony.
-- **Aspect availability:** all four from the start, or unlocked through meta-progression.
+- ~~**What opens a gate**~~ *(ruled 2026-11-21: a breaker clear reveals it, banked Agony opens it; it competes with cap raises.)*
+- ~~**Aspect availability**~~ *(ruled 2026-11-21: all from the start.)*
 - **Boon sources:** how offers split between Toa'uma and the culture, and whether each source leans toward particular Aspects.
 - **Multi-level ground:** the prototype's ground supports one walkable surface per spot. Whether Braize needs true overhangs (paths under paths) is a later call.
 - **Base Anchored/Fracture:** v2.0 moves them behind the Earthshaper Aspect (§10). The grayboxes will show whether a lighter version belongs in the base loop.

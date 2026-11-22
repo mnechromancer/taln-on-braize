@@ -17,6 +17,8 @@ enum State { EXPLORING, SIEGE, FALLEN }
 signal region_entered(region: Region)
 signal siege_began(region: Region)
 signal breaker_fell(region: Region)
+## A fallen breaker revealed a gate for the first time (P2-23).
+signal gate_revealed(def: GateDef)
 ## Launched as the game's first scene, the slice waits for the start screen's
 ## Aspect pick before its cycle begins (begin_as).
 var waiting_for_start: bool = false
@@ -172,6 +174,7 @@ func fell_breaker() -> void:
 	current.site.set_state(BreakerSite.State.FALLEN)
 	_taln.investiture.add(region_tuning.breaker_income, &"breaker")
 	current.open_seals(_ground)
+	reveal_gates(current)
 	breaker_fell.emit(current)
 	if current.tier >= last_tier():
 		Cycle.director().end_cycle(Cycle.Outcome.HELD)
@@ -181,6 +184,14 @@ func fell_breaker() -> void:
 	var offer: Array[SkillDef] = draw_offer()
 	if not offer.is_empty():
 		kit_offered.emit(offer)
+
+
+## Reveals the gates leading out of region, for good (P2-23); each first
+## reveal is announced.
+func reveal_gates(region: Region) -> void:
+	for gate in gates:
+		if gate.def.revealed_by == region.id and Meta.state().reveal_gate(gate.def.id):
+			gate_revealed.emit(gate.def)
 
 
 ## Up to breaker_offer_size pool skills Taln doesn't own, drawn without

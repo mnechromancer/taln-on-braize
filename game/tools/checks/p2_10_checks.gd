@@ -279,12 +279,12 @@ func _check_cycle_start() -> void:
 	var ok: bool = shelf.id == &"the_shelf" and shelf.tier == 1 and slice.state == BraizeSlice.State.EXPLORING \
 			and slice.station_index() == 0 and spawner.endless and spawner.area == shelf.bounds and well.area == shelf.bounds \
 			and slice.regions.all(func(r: Region) -> bool: return r.tier == 3 or r.seals_closed()) \
-			and slice.gates.size() == 1 and slice.gates[0].is_closed() \
+			and slice.gates.size() == 2 and slice.gates.all(func(g: Gate) -> bool: return g.is_closed()) \
 			and ground.is_blocked_at(SHELF_PASSAGE.x, SHELF_PASSAGE.z) and ground.is_blocked_at(GATE_CELL.x, GATE_CELL.z)
 	var lines: PackedStringArray = hud._wave.text.split("\n")
 	var hud_ok: bool = lines.size() == 2 and lines[0] == "The Shelf   Tier 1   Clock 1" \
 			and lines[1].begins_with("Breaker site  %d m  " % roundi(slice.distance_to_site()))
-	_check("A cycle starts in The Shelf (Tier I, station 1) with an endless clock, spawns and pools kept to the region, every seal and the gate shut",
+	_check("A cycle starts in The Shelf (Tier I, station 1) with an endless clock, spawns and pools kept to the region, every seal and both gates shut",
 			ok, "%s tier %d, state %d, station %d, endless %s, area %s, seals blocked %s, gate blocked %s"
 			% [shelf.id, shelf.tier, slice.state, slice.station_index(), spawner.endless, spawner.area,
 			ground.is_blocked_at(SHELF_PASSAGE.x, SHELF_PASSAGE.z), ground.is_blocked_at(GATE_CELL.x, GATE_CELL.z)])
@@ -576,6 +576,7 @@ func _check_kit_skills() -> void:
 func _check_gate() -> void:
 	meta.wipe()
 	var gate: GateDef = load("res://data/map/shortcut_gate.tres")
+	meta.reveal_gate(gate.id)  # P2-23: only a revealed gate opens (the P2-23 checks cover the reveal).
 	var refused: bool = not meta.open_gate(gate.id, gate.cost)
 	meta.grant(5)
 	var opened: bool = meta.open_gate(gate.id, gate.cost)
@@ -584,8 +585,9 @@ func _check_gate() -> void:
 	await _fresh()
 	await _frames(2)
 	await _ticks(3)  # The ground resamples the cleared cells.
-	var open_now: bool = not slice.gates[0].is_closed() and not ground.is_blocked_at(GATE_CELL.x, GATE_CELL.z)
-	_check("Opening a gate spends banked Agony once; from the next cycle on it starts open (swarm cells too)",
+	var shortcut: Gate = slice.gates.filter(func(g: Gate) -> bool: return g.def.id == gate.id)[0]
+	var open_now: bool = not shortcut.is_closed() and not ground.is_blocked_at(GATE_CELL.x, GATE_CELL.z)
+	_check("Opening a revealed gate spends banked Agony once; from the next cycle on it starts open (swarm cells too)",
 			refused and opened and again and spent and open_now,
 			"refused without points %s, opened %s, refused again %s, 2 left %s, open at cycle start %s"
 			% [refused, opened, again, spent, open_now])
@@ -596,6 +598,7 @@ func _check_meta_file() -> void:
 	meta.wipe()
 	meta.set_aspect(&"unaspected")
 	meta.grant(3)
+	meta.reveal_gate(&"descent_shortcut")
 	meta.open_gate(&"descent_shortcut", 3)
 	meta.redirect(CHECKS_META)
 	var kept: bool = meta.aspect == &"unaspected" and meta.opened_gates == [&"descent_shortcut"]
@@ -617,11 +620,11 @@ func _check_screen() -> void:
 	await _fresh()
 	cycle.end_cycle(Cycle.Outcome.CLOSED)
 	await _frames(2)
-	var rows_ok: bool = screen._aspect_rows.size() == 6 and screen._gate_rows.size() == 1 and screen._cap_rows.size() == 30 \
+	var rows_ok: bool = screen._aspect_rows.size() == 6 and screen._gate_rows.size() == 2 and screen._cap_rows.size() == 30 \
 			and screen._aspect_rows[0].text == "Earthshaper   (next cycle)" and screen._aspect_rows[1].text == "Meteor" \
 			and screen._aspect_rows[2].text == "Doomhunter (Shade)" and screen._aspect_rows[4].text == "Plaguebringer" \
 			and screen._aspect_rows[5].text == "Unaspected" \
-			and screen._gate_rows[0].disabled and screen._gate_rows[0].text == "The short way down   (costs 3)"
+			and screen._gate_rows[1].disabled and screen._gate_rows[1].text == "The short way down   (costs 3)"
 	var cap: float = screen.get_viewport().get_visible_rect().size.y * BetweenRunScreen.MAX_HEIGHT_FRACTION
 	var rows: float = screen._box.get_combined_minimum_size().y
 	var fits: bool = absf(screen._scroll.custom_minimum_size.y - minf(rows, cap)) < 0.5
@@ -630,11 +633,12 @@ func _check_screen() -> void:
 	screen.choose_aspect(5)
 	var chose: bool = meta.aspect == &"unaspected" and screen._aspect_rows[5].text == "Unaspected   (next cycle)"
 	meta.grant(3)
-	var opened: bool = screen.open_gate(0) and screen._gate_rows[0].text == "The short way down   open" \
-			and screen._gate_rows[0].disabled
-	_check("Between-run screen: pick the next cycle's Aspect; open the gate with banked Agony",
+	meta.reveal_gate(&"descent_shortcut")
+	var opened: bool = screen.open_gate(1) and screen._gate_rows[1].text == "The short way down   open" \
+			and screen._gate_rows[1].disabled
+	_check("Between-run screen: pick the next cycle's Aspect; open a revealed gate with banked Agony",
 			rows_ok and chose and opened, "rows %s, chose %s, opened %s ('%s')" % [rows_ok, chose, opened,
-			screen._gate_rows[0].text])
+			screen._gate_rows[1].text])
 	var old: GrayboxStation = station
 	screen.begin_next()
 	await _frames(3)

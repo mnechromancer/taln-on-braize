@@ -21,11 +21,14 @@ const RIDGE_THICKNESS := 2.0
 const PASSAGE_WIDTH := 8.0
 ## Ridge lines (z) and the passages through each (x centers).
 const RIDGE_I_Z := 43.0
-const RIDGE_I_PASSAGES: Array[float] = [0.0]
+## The open way down, then the Shelf's drop (P2-23): gated, straight south of the Tier I site.
+const RIDGE_I_OPEN_X := 0.0
+const RIDGE_I_GATED_X := -80.0
+const RIDGE_I_PASSAGES: Array[float] = [RIDGE_I_OPEN_X, RIDGE_I_GATED_X]
 const RIDGE_II_Z := -43.0
 const RIDGE_II_OPEN_X := -108.0
 const RIDGE_II_GATED_X := 40.0
-## The gate blocker sits this far along z from the ridge line: just north of the Tier II seal.
+## A gate's blocker sits this far along z from its ridge line: just past the region's seal.
 const GATE_OFFSET := -1.5
 
 ## Launch pads (P2-12): position, landing target, apex above the pad. Each
@@ -141,20 +144,17 @@ func _add_extras() -> void:
 		_own(seals, region)
 		match int(entry[2]):
 			1:
-				_add_barrier(seals, "Seal", Vector3(RIDGE_I_PASSAGES[0], 0.0, RIDGE_I_Z), SEAL_COLOR)
+				_add_barrier(seals, "Seal", Vector3(RIDGE_I_OPEN_X, 0.0, RIDGE_I_Z), SEAL_COLOR)
+				_add_barrier(seals, "SealDrop", Vector3(RIDGE_I_GATED_X, 0.0, RIDGE_I_Z), SEAL_COLOR)
 			2:
 				_add_barrier(seals, "SealWest", Vector3(RIDGE_II_OPEN_X, 0.0, RIDGE_II_Z), SEAL_COLOR)
 				_add_barrier(seals, "SealShortcut", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z), SEAL_COLOR)
 
-	var gate := Node3D.new()
-	gate.name = "ShortcutGate"
-	gate.set_script(load("res://scripts/map/gate.gd"))
-	var gate_def: GateDef = load("res://data/map/shortcut_gate.tres")
-	gate.set("def", gate_def)
-	_own(gate, _root)
-	_add_barrier(gate, "Blocker", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z + GATE_OFFSET), GATE_COLOR, 1.0)
-
-	var gates: Array[GateDef] = [gate_def]
+	# P2-23: each gate stands just past a seal; the seal's breaker reveals it.
+	var gates: Array[GateDef] = [
+		_add_gate("ShelfDropGate", "res://data/map/shelf_drop.tres", Vector3(RIDGE_I_GATED_X, 0.0, RIDGE_I_Z + GATE_OFFSET)),
+		_add_gate("ShortcutGate", "res://data/map/shortcut_gate.tres", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z + GATE_OFFSET)),
+	]
 	var screen: Node = _root.get_node("BetweenRunScreen")
 	screen.set("gates", gates)
 	# Every Aspect's kit and the breaker-drop skills' caps can be raised too.
@@ -231,6 +231,17 @@ func _add_extras() -> void:
 	boon_menu.set("level_menu", _root.get_node("LevelUpMenu"))
 	boon_menu.set("kit_menu", _root.get_node("KitOfferMenu"))
 	_own(boon_menu, _root)
+
+
+func _add_gate(gate_name: String, def_path: String, at: Vector3) -> GateDef:
+	var gate := Node3D.new()
+	gate.name = gate_name
+	gate.set_script(load("res://scripts/map/gate.gd"))
+	var def: GateDef = load(def_path)
+	gate.set("def", def)
+	_own(gate, _root)
+	_add_barrier(gate, "Blocker", at, GATE_COLOR, 1.0)
+	return def
 
 
 ## A ridge along x at z, with a PASSAGE_WIDTH gap at each passage center.

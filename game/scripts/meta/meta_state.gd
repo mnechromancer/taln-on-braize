@@ -3,7 +3,8 @@ extends Node
 ## Meta state that outlives a cycle (spec §9, §11.5), autoloaded as MetaState:
 ## per-skill caps, banked Agony, whether Catalysis is unlocked, whether the
 ## Return sequence has been seen, the chosen Aspect and the opened gates
-## (P2-10; optional keys, so older files still load). Saved to user://meta.json as versioned JSON
+## (P2-10), and the gates a breaker has revealed (P2-23; optional keys, so
+## older files still load). Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
 ## Checks and bots call redirect() first so they never touch the player's file.
@@ -31,6 +32,8 @@ var return_seen: bool = false
 var aspect: StringName = &""
 ## Gates opened on the persistent map; they stay open (spec v1.4 #4).
 var opened_gates: Array[StringName] = []
+## Gates a fallen breaker has revealed; only these can be opened (P2-23).
+var revealed_gates: Array[StringName] = []
 
 
 ## The MetaState autoload.
@@ -106,10 +109,23 @@ func is_gate_open(id: StringName) -> bool:
 	return opened_gates.has(id)
 
 
-## Spends banked Agony to open a gate for good (spec v1.4 #4). False if it's
-## already open or there aren't enough points.
+func is_gate_revealed(id: StringName) -> bool:
+	return revealed_gates.has(id)
+
+
+## Marks a gate revealed for good (P2-23). False if it already was.
+func reveal_gate(id: StringName) -> bool:
+	if is_gate_revealed(id):
+		return false
+	revealed_gates.append(id)
+	_changed()
+	return true
+
+
+## Spends banked Agony to open a gate for good (spec v1.4 #4). False if it
+## isn't revealed yet, is already open, or there aren't enough points.
 func open_gate(id: StringName, cost: int) -> bool:
-	if is_gate_open(id) or banked_agony < cost:
+	if not is_gate_revealed(id) or is_gate_open(id) or banked_agony < cost:
 		return false
 	banked_agony -= cost
 	opened_gates.append(id)
@@ -132,6 +148,7 @@ func wipe() -> void:
 	return_seen = false
 	aspect = &""
 	opened_gates.clear()
+	revealed_gates.clear()
 	_changed()
 
 
@@ -143,6 +160,7 @@ func load_state() -> void:
 	return_seen = false
 	aspect = &""
 	opened_gates.clear()
+	revealed_gates.clear()
 	if FileAccess.file_exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary and int((data as Dictionary).get("schema_version", 0)) == SCHEMA_VERSION:
@@ -157,6 +175,8 @@ func load_state() -> void:
 			aspect = StringName(d.get("aspect", ""))
 			for gate: Variant in d.get("opened_gates", []):
 				opened_gates.append(StringName(gate))
+			for gate: Variant in d.get("revealed_gates", []):
+				revealed_gates.append(StringName(gate))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -179,6 +199,7 @@ func save() -> void:
 		"return_seen": return_seen,
 		"aspect": String(aspect),
 		"opened_gates": opened_gates.map(func(g: StringName) -> String: return String(g)),
+		"revealed_gates": revealed_gates.map(func(g: StringName) -> String: return String(g)),
 	}, "\t"))
 
 

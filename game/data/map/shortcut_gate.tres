@@ -7,3 +7,5 @@ script = ExtResource("1_gate")
 id = &"descent_shortcut"
 display_name = "The short way down"
 cost = 3
+revealed_by = &"ninefold_descent"
+kind = &"broken_ground"

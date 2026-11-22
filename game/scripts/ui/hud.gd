@@ -72,6 +72,11 @@ func _ready() -> void:
 		catalysis.banked.connect(func(first: bool) -> void:
 			_notice.text = UiText.NOTICE_UNLOCKED if first else UiText.NOTICE_BANKED
 			_notice_left = notice_time)
+	var slice := spawner.get_parent() as BraizeSlice
+	if slice:
+		slice.gate_revealed.connect(func(def: GateDef) -> void:
+			_notice.text = UiText.GATE_REVEALED % [def.display_name, def.cost]
+			_notice_left = notice_time)
 
 
 func _process(delta: float) -> void:
