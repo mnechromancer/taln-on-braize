@@ -2,7 +2,8 @@ class_name PlaguebringerBot
 extends SliceBot
 ## Plays the Plaguebringer on the slice (P2-20): Spore Burst (Surge 1) when
 ## at least min_uninfected uninfected enemies are near the aim; Fade (Surge 2)
-## when seen with something close; a wide kite to let the disease work;
+## when seen with something close, or (P2-25) when Health is under
+## fade_health with something within threat_radius; a wide kite to let the disease work;
 ## Draws only while already seen (a Draw is heard). A later Surge on the
 ## third binding (Carrion Call, Spore Cloud) goes off when a pack is near
 ## and Spore Burst is cooling down.
@@ -10,6 +11,7 @@ extends SliceBot
 @export var min_uninfected: int = 4
 @export var burst_trigger: float = 8.0
 @export var fade_trigger: float = 4.0
+@export_range(0.0, 1.0, 0.05) var fade_health: float = 0.5
 
 
 func _ready() -> void:
@@ -19,7 +21,8 @@ func _ready() -> void:
 
 func _act_kit(nearest: Vector3, nearest_dist: float, _delta: float) -> void:
 	var seen: bool = awareness != null and awareness.enabled and awareness.state == Awareness.State.SEEN
-	if seen and nearest_dist < fade_trigger and _cast(1):
+	var hurt: bool = taln.health.current < taln.health.tuning.max_health * fade_health
+	if ((seen and nearest_dist < fade_trigger) or (hurt and nearest_dist < threat_radius)) and _cast(1):
 		return
 	if nearest == Vector3.INF or nearest_dist > burst_trigger:
 		return
