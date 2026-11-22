@@ -114,10 +114,17 @@ func _check_pace_table() -> void:
 			"per region %.2f, by tier %s, real %.1f, consol %.1f, spent %s, lost %.1f" % [es.get("presses_per_region", -1.0),
 			es.get("mean_presses", {}), es.get("mean_real_levels", -1.0), es.get("mean_consolidates", -1.0),
 			es.get("mean_spent", {}), es.get("mean_lost", -1.0)])
+	# Per 10 minutes (v1.10 #15): 7 presses over 70 + 45 s; Tier I 6 over 60 + 45 s, Tier II 1 over 10 s.
+	var by_tier: Dictionary = es.get("presses_per_10min_by_tier", {})
+	_check("aggregate_by_aspect: presses per 10 minutes of play (7 over 115 s = 36.5; Tier I 34.3, Tier II 60.0)",
+			absf(es.get("presses_per_10min", -1.0) - 7.0 / (115.0 / 600.0)) < 0.01
+			and absf(by_tier.get(1, -1.0) - 6.0 / (105.0 / 600.0)) < 0.01 and absf(by_tier.get(2, -1.0) - 60.0) < 0.01,
+			"per 10 min %.2f, by tier %s" % [es.get("presses_per_10min", -1.0), by_tier])
 	var table: Array[String] = A.pace_table(by)
-	_check("pace_table: a header and a row per Aspect, with presses per region against the ~9 target",
-			table.size() == 2 and table[0].contains("presses/region") and table[1].begins_with("earthshaper")
-			and table[1].contains("2.3 vs ~9"), "\n    " + "\n    ".join(table))
+	_check("pace_table: a header and a row per Aspect, with presses per 10 minutes against the ~9 target, by tier, and per region",
+			table.size() == 2 and table[0].contains("presses/10min") and table[1].begins_with("earthshaper")
+			and table[1].contains("36.5 vs ~9") and table[1].contains("34.3 / 60.0 / -") and table[1].contains("2.3"),
+			"\n    " + "\n    ".join(table))
 
 
 # --- the recorder ------------------------------------------------------------
