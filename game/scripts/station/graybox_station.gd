@@ -89,6 +89,11 @@ func _ready() -> void:
 	_ground.ground_changed.connect(_on_ground_changed)
 	_swarm.taln_contacted.connect(_on_taln_contacted)
 	_swarm.enemy_died.connect(_on_enemy_died)
+	# P2-24: every skill Taln owns becomes known for the between-run screen's caps.
+	for skill: SkillDef in _taln.loadout.owned():
+		Meta.state().know_skill(skill.id)
+	_taln.loadout.skill_added.connect(func(skill: SkillDef, _behavior: SkillBehavior) -> void:
+		Meta.state().know_skill(skill.id))
 	_taln.toauma.notice.connect(_on_notice)
 	_spawner.waves_done.connect(_on_waves_done)
 	if not _holds_for_start():

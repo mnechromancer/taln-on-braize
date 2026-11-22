@@ -3,8 +3,8 @@ extends Node
 ## Meta state that outlives a cycle (spec §9, §11.5), autoloaded as MetaState:
 ## per-skill caps, banked Agony, whether Catalysis is unlocked, whether the
 ## Return sequence has been seen, the chosen Aspect and the opened gates
-## (P2-10), and the gates a breaker has revealed (P2-23; optional keys, so
-## older files still load). Saved to user://meta.json as versioned JSON
+## (P2-10), the gates a breaker has revealed (P2-23) and the skills Taln
+## has owned (P2-24; optional keys, so older files still load). Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
 ## Checks and bots call redirect() first so they never touch the player's file.
@@ -34,6 +34,9 @@ var aspect: StringName = &""
 var opened_gates: Array[StringName] = []
 ## Gates a fallen breaker has revealed; only these can be opened (P2-23).
 var revealed_gates: Array[StringName] = []
+## Every skill Taln has owned in any cycle (P2-24): the between-run screen
+## offers cap raises for these and the next Aspect's starting kit.
+var known_skills: Array[StringName] = []
 
 
 ## The MetaState autoload.
@@ -113,6 +116,19 @@ func is_gate_revealed(id: StringName) -> bool:
 	return revealed_gates.has(id)
 
 
+func is_skill_known(id: StringName) -> bool:
+	return known_skills.has(id)
+
+
+## Marks a skill as owned at least once (P2-24). False if it already was.
+func know_skill(id: StringName) -> bool:
+	if is_skill_known(id):
+		return false
+	known_skills.append(id)
+	_changed()
+	return true
+
+
 ## Marks a gate revealed for good (P2-23). False if it already was.
 func reveal_gate(id: StringName) -> bool:
 	if is_gate_revealed(id):
@@ -149,6 +165,7 @@ func wipe() -> void:
 	aspect = &""
 	opened_gates.clear()
 	revealed_gates.clear()
+	known_skills.clear()
 	_changed()
 
 
@@ -161,6 +178,7 @@ func load_state() -> void:
 	aspect = &""
 	opened_gates.clear()
 	revealed_gates.clear()
+	known_skills.clear()
 	if FileAccess.file_exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary and int((data as Dictionary).get("schema_version", 0)) == SCHEMA_VERSION:
@@ -177,6 +195,8 @@ func load_state() -> void:
 				opened_gates.append(StringName(gate))
 			for gate: Variant in d.get("revealed_gates", []):
 				revealed_gates.append(StringName(gate))
+			for skill: Variant in d.get("known_skills", []):
+				known_skills.append(StringName(skill))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -200,6 +220,7 @@ func save() -> void:
 		"aspect": String(aspect),
 		"opened_gates": opened_gates.map(func(g: StringName) -> String: return String(g)),
 		"revealed_gates": revealed_gates.map(func(g: StringName) -> String: return String(g)),
+		"known_skills": known_skills.map(func(s: StringName) -> String: return String(s)),
 	}, "\t"))
 
 

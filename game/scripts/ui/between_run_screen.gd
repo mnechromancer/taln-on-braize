@@ -101,11 +101,14 @@ func _refresh_caps() -> void:
 		return
 	var meta: Meta = Meta.state()
 	_banked.text = UiText.SUMMARY_AGONY % [stats.get("banked", 0), meta.banked_total, meta.banked_agony]
+	# P2-24: caps show for skills Taln has owned and the next Aspect's starting kit.
+	var next_kit: Array[SkillDef] = Cycle.director().aspect().starting_skills
 	for i in _cap_rows.size():
 		var skill: SkillDef = cap_skills[i]
 		var cap: int = meta.get_cap(skill.id)
 		var cost: int = meta.cap_raise_cost(skill.id)
 		var button: Button = _cap_rows[i]
+		button.visible = meta.is_skill_known(skill.id) or next_kit.has(skill)
 		if cost < 0:
 			button.text = UiText.CAP_MAX % [skill.display_name, cap]
 			button.disabled = true
@@ -148,6 +151,7 @@ func choose_aspect(index: int) -> void:
 		Telemetry.recorder().log_meta({"ev": "aspect_pick", "id": id})
 	Meta.state().set_aspect(id)
 	_refresh_caps()
+	_fit_scroll()  # The next kit's cap rows show or hide.
 
 
 func open_gate(index: int) -> bool:

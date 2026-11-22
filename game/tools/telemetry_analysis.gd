@@ -336,6 +336,73 @@ static func pace_table(by_aspect: Dictionary) -> Array[String]:
 	return lines
 
 
+## Cycles in a row with meta kept (P2-24), grouped by Aspect and cycle
+## index: entries are {"index", "cycle" (a read file)}; meta_events are the
+## between-cycle choices, matched to the cycle just played by its Aspect and
+## seed (an event without "aspect" matches any Aspect's cycle of that seed).
+## Means per group: Agony banked, Agony spent on caps and on gates, presses,
+## real level-ups, Consolidates, presses per region, furthest tier; outcomes.
+static func aggregate_by_cycle_index(entries: Array[Dictionary], meta_events: Array[Dictionary]) -> Dictionary:
+	var by_seed: Dictionary = {}
+	for e in meta_events:
+		var key: String = "%s:%d" % [String(e.get("aspect", "")), int(e.get("seed", 0))]
+		var list: Array = by_seed.get(key, [])
+		list.append(e)
+		by_seed[key] = list
+	var out: Dictionary = {}
+	for entry in entries:
+		var c: Dictionary = entry.cycle
+		var a: Dictionary = analyze(c)
+		var key: String = "%s #%d" % [a.aspect if a.aspect != "" else "unknown", int(entry.index)]
+		if not out.has(key):
+			out[key] = {"aspect": a.aspect, "index": int(entry.index), "cycles": 0, "banked": 0, "cap_agony": 0,
+					"gate_agony": 0, "presses": 0, "real": 0, "consolidates": 0, "regions": 0, "tier": 0, "outcomes": {}}
+		var g: Dictionary = out[key]
+		g.cycles += 1
+		g.banked += int(c.summary.get("banked", 0))
+		var choices: Array[Dictionary] = []
+		var seed: int = int(c.header.get("seed", 0))
+		choices.assign(by_seed.get("%s:%d" % [a.aspect, seed], by_seed.get(":%d" % seed, [])))
+		var m: Dictionary = meta_summary(choices)
+		g.cap_agony += m.cap_agony
+		g.gate_agony += m.gate_agony
+		g.presses += a.levels.size()
+		g.real += a.real_levels
+		g.consolidates += a.consolidates
+		var furthest: int = 0
+		for st in a.stations.size():
+			if a.stations[st].reached:
+				g.regions += 1
+				furthest = st + 1
+		g.tier += furthest
+		var outcome: String = String(c.summary.get("outcome", "UNFINISHED"))
+		g.outcomes[outcome] = g.outcomes.get(outcome, 0) + 1
+	for key: String in out:
+		var g: Dictionary = out[key]
+		var n: float = float(g.cycles)
+		for k: String in ["banked", "cap_agony", "gate_agony", "presses", "real", "consolidates", "tier"]:
+			g["mean_" + k] = g[k] / n
+		g.presses_per_region = float(g.presses) / g.regions if g.regions > 0 else 0.0
+	return out
+
+
+## The table for aggregate_by_cycle_index, sorted by Aspect then index.
+static func cycle_index_table(groups: Dictionary) -> Array[String]:
+	var lines: Array[String] = ["%-24s %6s %7s %11s %6s %8s %6s %7s %5s  %s" % ["Aspect / cycle", "cycles",
+			"banked", "caps/gates", "press", "/region", "real", "consol", "tier", "outcomes"]]
+	var keys: Array = groups.keys()
+	keys.sort_custom(func(x: String, y: String) -> bool:
+		var gx: Dictionary = groups[x]
+		var gy: Dictionary = groups[y]
+		return gx.index < gy.index if gx.aspect == gy.aspect else gx.aspect < gy.aspect)
+	for key: String in keys:
+		var g: Dictionary = groups[key]
+		lines.append("%-24s %6d %7.1f %5.1f/%-5.1f %6.1f %8.1f %6.1f %7.1f %5.1f  %s" % [key, g.cycles, g.mean_banked,
+				g.mean_cap_agony, g.mean_gate_agony, g.mean_presses, g.presses_per_region, g.mean_real,
+				g.mean_consolidates, g.mean_tier, JSON.stringify(g.outcomes)])
+	return lines
+
+
 ## The between-cycle choices file (P2-23): one event per line.
 static func read_meta(path: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
