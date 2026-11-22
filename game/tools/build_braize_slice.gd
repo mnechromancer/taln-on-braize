@@ -175,6 +175,7 @@ func _add_extras() -> void:
 	structures.set("taln", _root.get_node("Taln"))
 	structures.set("swarm", _root.get_node("SwarmServer"))
 	structures.set("ground", _root.get_node("StationGround"))
+	structures.set("motes", _root.get_node("MoteServer"))
 	_own(structures, _root)
 	var awareness := Node.new()
 	awareness.name = "Awareness"

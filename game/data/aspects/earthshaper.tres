@@ -16,3 +16,4 @@ anchored = true
 fracture = true
 tags = Array[StringName]([&"fortify", &"structure"])
 camera_profile = ExtResource("6_camera")
+structure_mote_radius = 6.0

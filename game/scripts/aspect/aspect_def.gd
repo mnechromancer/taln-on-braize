@@ -27,3 +27,11 @@ extends Resource
 @export_range(0.0, 2.0, 0.05) var detection_mult: float = 1.0
 ## Flat Armor for the whole cycle: the tank approach.
 @export_range(0.0, 1000.0, 1.0) var armor_bonus: float = 0.0
+## Standing structures send the motes resting within this radius to Taln
+## (P2-22): kills a tower makes far away still pay. 0 is off.
+@export_range(0.0, 50.0, 0.5, "suffix:m") var structure_mote_radius: float = 0.0
+## Seconds between those gathers.
+@export_range(0.05, 5.0, 0.05, "suffix:s") var structure_mote_interval: float = 0.25
+## A blight kill sends the motes within this radius of it to Taln (P2-22):
+## the disease's kills pay wherever they fall. 0 is off.
+@export_range(0.0, 20.0, 0.5, "suffix:m") var blight_mote_radius: float = 0.0

@@ -77,6 +77,10 @@ func _ready() -> void:
 	_motes.set_target(_taln)
 	_motes.mote_collected.connect(_on_mote_collected)
 	_motes.mote_lost.connect(func(value: float, _tag: int) -> void: motes_lost += value)
+	# P2-22: an Aspect whose disease kills far away still collects them.
+	_swarm.enemy_blighted.connect(func(_id: StringName, at: Vector3) -> void:
+		if _taln.aspect and _taln.aspect.blight_mote_radius > 0.0:
+			_motes.attract_in_radius(at, _taln.aspect.blight_mote_radius))
 	_taln.investiture.station = _context
 	_taln.agony.swarm = _swarm
 	(_taln.get_node("AgonyBody") as AgonyBody).watch(_catalysis)

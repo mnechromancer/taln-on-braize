@@ -43,6 +43,9 @@ public:
 	// Reseeds the random rolls (spawn speeds, animation phases) for reproducible runs (spec §11.5).
 	void set_seed(int64_t p_seed);
 	int get_count() const;
+	// Sends every resting mote within p_radius of p_center to the target, as
+	// if it were inside the pickup radius (P2-22). Returns how many it sent.
+	int attract_in_radius(const Vector3 &p_center, double p_radius);
 	// Checks and debugging.
 	bool is_mote_alive(int p_index) const;
 	Vector3 get_mote_position(int p_index) const;
