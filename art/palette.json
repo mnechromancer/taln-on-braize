@@ -1,0 +1,21 @@
+{
+  "_about": "The Art Direction palette (docs/art-direction.md, Palette system), the one source for Blender scripts, pixel scripts and game/data/art/palette.tres (built by game/tools/build_palette.gd). Hexes are final; changing one is an Art Direction revision.",
+  "environment": {
+    "sky": "#0B0B0E",
+    "ground_base": "#2A2825",
+    "ground_mid": "#5A564F",
+    "bone": "#A69E8F",
+    "well_glow": "#6F7486"
+  },
+  "signal": {
+    "honor": "#CFE8FF",
+    "stoneward_dark": "#8C6A43",
+    "stoneward_light": "#D9A55B",
+    "voidlight_core": "#6B3FA0",
+    "voidlight_rim": "#7FE3D6",
+    "ashynite": "#9FCB3A",
+    "agony_dark": "#E0581F",
+    "agony_light": "#FF8A3D",
+    "threat": "#C2185B"
+  }
+}

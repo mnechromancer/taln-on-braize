@@ -5,3 +5,5 @@
 *.os
 *.pdb
 settings.json
+# Python caches from the art scripts
+__pycache__/

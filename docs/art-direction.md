@@ -1,6 +1,6 @@
-# Unbroken: Taln on Braize — Art Direction v1.1
+# Unbroken: Taln on Braize — Art Direction v1.2
 
-*v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
+*v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0; v1.2 (2026-12-01) renders the 3D world as pixel art. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
 
 ## Purpose & scope
 
@@ -153,7 +153,16 @@ Priority (lower culls first when busy): 1 enemy telegraphs/projectiles · 2 Taln
 
 ## Technical art constraints
 
-Flat-shaded low poly, flat-color materials (color + roughness, no texture maps); detail from faceted edges catching local Invested light.
+Flat-shaded low poly, flat-color materials (color + roughness, no texture maps on models; the 2D pixel layer below is the only exception); detail from faceted edges catching local Invested light.
+
+**Rendered as pixels (v1.2).** The 3D world is drawn as pixel art: low-poly, flat-colored models rendered small and scaled up whole, with a hand-drawn 2D pixel layer on top.
+
+- The world renders at a low internal resolution (around 360 lines; the exact number belongs to the Core Systems Spec) and is scaled up by a whole-number factor with nearest-neighbour sampling, so every pixel is a crisp square.
+- Outlines come from depth and normals: silhouettes in sky black, crease highlights in bone only where an Invested light reaches.
+- Light falls off in a few hard steps, with ordered dithering at the band edges at internal-pixel scale. Well seams and emissive signals are not stepped, so they keep reading.
+- The camera snaps to the pixel grid so still geometry never crawls. Orthographic or perspective projection is chosen in look-dev.
+- **The 2D pixel layer**: VFX flipbooks, telegraph and stain decals, pickups, icons and the Agony-vision panels are pixel art in the same palette, drawn at the internal pixel scale. Texture maps are allowed only in this layer.
+- The HUD stays at native resolution for now (provisional until the UI/UX wireframes).
 
 | Asset | Triangle target (provisional) | Notes |
 | --- | --- | --- |
@@ -183,6 +192,7 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
+| v1.2 | Meld of 3D and pixel art (2026-12-01) | 3D rendered as pixels: low internal resolution, whole-number upscale, outlines, stepped and dithered light, grid-snapped camera. A 2D pixel layer (VFX, decals, pickups, icons, vision panels) is the only place texture maps are allowed; models stay flat-colored |
 | v1.1 | Light on Braize | No sun, no directional light; every light Invested: the Well, Taln, hostile sources. Warmth belongs to Taln |
 | v1.1 | Nine-centricity | Structural: nine-based geometry, nine Fused families and decal shapes, nine breakers |
 | v1.1 | Ashynite vessel | His grandmother's; only object from a living civilization |

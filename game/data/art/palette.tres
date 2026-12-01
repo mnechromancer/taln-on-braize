@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Palette" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/palette.gd" id="1_qocoo"]
+
+[resource]
+script = ExtResource("1_qocoo")
+environment = Dictionary[StringName, Color]({
+&"bone": Color(0.6509804, 0.61960787, 0.56078434, 1),
+&"ground_base": Color(0.16470589, 0.15686275, 0.14509805, 1),
+&"ground_mid": Color(0.3529412, 0.3372549, 0.30980393, 1),
+&"sky": Color(0.043137256, 0.043137256, 0.05490196, 1),
+&"well_glow": Color(0.43529412, 0.45490196, 0.5254902, 1)
+})
+signals = Dictionary[StringName, Color]({
+&"agony_dark": Color(0.8784314, 0.34509805, 0.12156863, 1),
+&"agony_light": Color(1, 0.5411765, 0.23921569, 1),
+&"ashynite": Color(0.62352943, 0.79607844, 0.22745098, 1),
+&"honor": Color(0.8117647, 0.9098039, 1, 1),
+&"stoneward_dark": Color(0.54901963, 0.41568628, 0.2627451, 1),
+&"stoneward_light": Color(0.8509804, 0.64705884, 0.35686275, 1),
+&"threat": Color(0.7607843, 0.09411765, 0.35686275, 1),
+&"voidlight_core": Color(0.41960785, 0.24705882, 0.627451, 1),
+&"voidlight_rim": Color(0.49803922, 0.8901961, 0.8392157, 1)
+})
