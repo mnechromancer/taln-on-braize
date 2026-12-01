@@ -80,7 +80,7 @@ func _add_raised_geometry() -> void:
 	var raised := CSGCombiner3D.new()
 	raised.name = "RaisedGeometry"
 	raised.use_collision = true
-	raised.material_override = _flat_material(RAISED_COLOR)
+	raised.material_override = _env_material(&"ground_base", &"ground_mid", false)
 	_own(raised, _root)
 	var walls: Array[CSGBox3D] = []
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RenderTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/render_tuning.gd" id="1_render"]
+[ext_resource type="Resource" path="res://data/art/palette.tres" id="2_palette"]
+
+[resource]
+script = ExtResource("1_render")
+enabled = true
+palette = ExtResource("2_palette")
+target_internal_height = 360
+snap_margin = 2
+projection = 1
+outline_enabled = true
+outline_depth_threshold = 0.5
+outline_normal_threshold = 0.5
+outline_role = &"sky"
+crease_role = &"bone"
+crease_strength = 0.35
+light_steps = 4
+dither_strength = 0.6
+seam_role = &"well_glow"
+seam_cell = 7.0
+seam_width = 0.1
+seam_share = 0.12
+seam_glow = 0.25

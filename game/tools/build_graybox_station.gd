@@ -128,6 +128,19 @@ func _flat_material(color: Color) -> StandardMaterial3D:
 	return mat
 
 
+## An environment surface for the pixel render (P3-02): braize_flat.gdshader,
+## showing the base role unlit and adding the lit role under Invested light;
+## seams on for the ground, where the Well glows through.
+func _env_material(base_role: StringName, lit_role: StringName, seams: bool) -> ShaderMaterial:
+	var palette: Palette = load("res://data/art/palette.tres")
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/braize_flat.gdshader")
+	mat.set_shader_parameter("base", palette.color(base_role))
+	mat.set_shader_parameter("albedo", palette.color(lit_role))
+	mat.set_shader_parameter("seams", seams)
+	return mat
+
+
 func _add_lighting() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -156,7 +169,7 @@ func _add_ground() -> void:
 	ground.name = "StationGround"
 	ground.set_script(load("res://scripts/station/station_ground.gd"))
 	ground.set("size_m", _ground_size())
-	ground.set("material", _flat_material(GROUND_COLOR))
+	ground.set("material", _env_material(&"ground_base", &"ground_mid", true))
 	ground.set("tuning", load("res://data/tuning/station_ground_tuning.tres"))
 	_own(ground, _root)
 
@@ -165,7 +178,7 @@ func _add_raised_geometry() -> void:
 	var raised := CSGCombiner3D.new()
 	raised.name = "RaisedGeometry"
 	raised.use_collision = true
-	raised.material_override = _flat_material(RAISED_COLOR)
+	raised.material_override = _env_material(&"ground_base", &"ground_mid", false)
 	_own(raised, _root)
 
 	# Nine-sided plateau. Vertices sit between faces, so face k points along
@@ -296,6 +309,13 @@ func _add_taln_and_camera(spawn: Vector3) -> void:
 	var rig: Node3D = (load("res://scenes/camera_rig.tscn") as PackedScene).instantiate()
 	rig.set("target", taln)
 	_own(rig, _root)
+	# P3-02: the world drawn as pixel art, through a camera mirroring the rig's.
+	var pixel_view := Node.new()
+	pixel_view.name = "PixelView"
+	pixel_view.set_script(load("res://scripts/render/pixel_view.gd"))
+	pixel_view.set("tuning", load("res://data/tuning/render_tuning.tres"))
+	pixel_view.set("rig", rig)
+	_own(pixel_view, _root)
 
 	# SwarmServer v0: the swarm and the director that spawns it around Taln.
 	var swarm := SwarmServer.new()

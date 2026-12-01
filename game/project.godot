@@ -245,3 +245,34 @@ lock_target={
 [physics]
 
 common/physics_interpolation=true
+
+[shader_globals]
+
+braize_light_steps={
+"type": "int",
+"value": 0
+}
+braize_dither={
+"type": "float",
+"value": 0.0
+}
+braize_seam_color={
+"type": "color",
+"value": Color(0, 0, 0, 1)
+}
+braize_seam_cell={
+"type": "float",
+"value": 0.0
+}
+braize_seam_width={
+"type": "float",
+"value": 0.0
+}
+braize_seam_share={
+"type": "float",
+"value": 0.0
+}
+braize_seam_glow={
+"type": "float",
+"value": 0.0
+}

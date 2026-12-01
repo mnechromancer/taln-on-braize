@@ -104,8 +104,7 @@ func _process(delta: float) -> void:
 		_pip_fills[i].size.x = PIP_SIZE.x * f
 	var slice := spawner.get_parent() as BraizeSlice
 	if slice and slice.current:
-		_wave.text = "%s
-%s" % [UiText.REGION % [slice.current.display_name, slice.current.tier, spawner.wave + 1],
+		_wave.text = "%s\n%s" % [UiText.REGION % [slice.current.display_name, slice.current.tier, spawner.wave + 1],
 				_objective(slice)]
 		var field: String = _field_line(slice)
 		if not field.is_empty():

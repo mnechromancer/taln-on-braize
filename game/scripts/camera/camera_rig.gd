@@ -52,6 +52,10 @@ var pitch_deg: float:
 
 ## While set (a menu or window wants the mouse) a click doesn't recapture it.
 var capture_locked: bool = false
+## Set by PixelView (P3-02, RenderTuning ORTHO_SNAPPED): the camera is
+## orthographic, its size what the perspective view would show at the focus
+## point (2 x arm length x tan(fov / 2)), so every profile keeps its framing.
+var orthographic: bool = false
 
 var _pitch_deg: float = 0.0
 var _distance: float = 0.0
@@ -445,6 +449,22 @@ func _apply_pitch_and_zoom() -> void:
 	_distance = clampf(_distance, f.zoom_min, f.zoom_max)
 	_pitch_pivot.rotation.x = deg_to_rad(clampf(_pitch_deg + _speed_pitch, -89.0, 0.0))
 	_spring_arm.spring_length = _distance + _air_zoom + _lock_zoom + _speed_zoom
+	if orthographic:
+		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_camera.size = CameraRig.ortho_size(_spring_arm.spring_length, _camera.fov)
+	else:
+		_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+
+
+## The orthographic size (visible height, metres) matching a perspective view
+## of this field of view at this distance.
+static func ortho_size(arm_length: float, fov_deg: float) -> float:
+	return 2.0 * arm_length * tan(deg_to_rad(fov_deg) * 0.5)
+
+
+## The camera the rig drives (PixelView mirrors it).
+func view_camera() -> Camera3D:
+	return _camera
 
 
 func _focus_point() -> Vector3:
