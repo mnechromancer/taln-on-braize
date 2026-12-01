@@ -12,6 +12,11 @@ extends RefCounted
 ## minibosses, rooms and the breaker; the stand-in has only the waves).
 const SPEC_NET := [940.0, 2650.0, 5000.0]
 const SPEC_LEVELS_PER_STATION := 9.0
+## Spec §2.4 (v1.10 #15): the pace target per 10 minutes of play. Invest
+## presses (level-ups and Consolidates): ~27 per standard cycle of ~30 minutes
+## (§1: ~26 to ~34). Slice regions run far shorter than stations, so pace is
+## judged per minute, not per region.
+const SPEC_PRESSES_PER_10MIN := 9.0
 const SPEC_FILLS_PER_STATION := 3.0
 ## Spec §3.2: one fill per ~3 min of play for a median player.
 const SPEC_SECONDS_PER_FILL := 180.0
@@ -44,19 +49,22 @@ static func read(path: String) -> Dictionary:
 ## Everything the report shows for one cycle. P2-20 adds the cycle's
 ## Aspect, each tier's times (entered to siege, siege to fall, fall to the
 ## next region), the gaps between level-ups, and how often offers and takes
-## leaned toward the Aspect.
+## leaned toward the Aspect. P2-21 splits level-ups from Consolidates (both
+## are Invest presses, the pace measure), and adds Investiture spent by
+## reason, mote value lost, and each Return's region.
 static func analyze(cycle: Dictionary) -> Dictionary:
 	var header: Dictionary = cycle.header
 	var stations: int = int(header.stations)
 	var result: Dictionary = {"aspect": String(header.get("aspect", "")), "tier_times": [], "level_gaps": {},
 			"kit_offered": 0, "kit_offered_on": 0, "kit_taken_on": 0, "kit_taken_off": 0,
-			"boons_offered": 0, "boons_offered_on": 0, "boons_taken_on": 0, "boons_taken_off": 0,"waves": [], "stations": [], "levels": [], "strain": [], "play_seconds": 0.0,
+			"boons_offered": 0, "boons_offered_on": 0, "boons_taken_on": 0, "boons_taken_off": 0,
+			"real_levels": 0, "consolidates": 0, "spent": {}, "lost": 0.0, "returns": [], "waves": [], "stations": [], "levels": [], "strain": [], "play_seconds": 0.0,
 			"fills": 0, "lull_kills": 0, "regions": [], "kit": [], "landings": 0, "impacts": 0, "impact_hits": 0,
 			"commanders_spawned": 0, "commanders_killed": 0, "first_commander_kill": -1.0, "seen": [],
 			"unseen_seconds": 0.0, "structures": [], "fractures": 0, "infected_peak": 0, "boons": [], "boon_offers": 0}
 	for s in stations:
 		result.stations.append({"reached": false, "start": 0.0, "wave_seconds": 0.0, "kills": 0, "income": {},
-				"gross": 0.0, "fills": {}, "fill_count": 0, "returns": 0, "levels": 0})
+				"gross": 0.0, "fills": {}, "fill_count": 0, "returns": 0, "levels": 0, "consolidates": 0, "lost": 0.0})
 	# Mutable walk state (a Dictionary, so the helper sees every change).
 	var w: Dictionary = {"station": 0, "wave": 0, "seg_start": 0.0, "seg_frozen": 0.0, "frozen_since": INF,
 			"in_lull": false, "kills": 0}
@@ -94,6 +102,8 @@ static func analyze(cycle: Dictionary) -> Dictionary:
 						w.in_lull = true
 			"return":
 				result.stations[int(e.get("station", w.station))].returns += 1
+				result.returns.append({"t": t, "station": int(e.get("station", w.station)),
+						"region": String(e.get("region", "")), "into": float(e.get("into", -1.0))})
 				w.frozen_since = t
 			"reform":
 				if w.frozen_since != INF:
@@ -105,6 +115,10 @@ static func analyze(cycle: Dictionary) -> Dictionary:
 					st.income[source] = st.income.get(source, 0.0) + float(e.by[source])
 					if source != "debug":
 						st.gross += float(e.by[source])
+				st.lost += float(e.get("lost", 0.0))
+				result.lost += float(e.get("lost", 0.0))
+			"spend":
+				result.spent[String(e.reason)] = result.spent.get(String(e.reason), 0.0) + float(e.amount)
 			"fill":
 				var st: Dictionary = result.stations[int(e.get("station", w.station))]
 				st.fills[e.choice] = st.fills.get(e.choice, 0) + 1
@@ -112,6 +126,11 @@ static func analyze(cycle: Dictionary) -> Dictionary:
 				result.fills += 1
 			"level":
 				result.stations[int(e.get("station", w.station))].levels += 1
+				if String(e.choice) == "consolidate":
+					result.consolidates += 1
+					result.stations[int(e.get("station", w.station))].consolidates += 1
+				else:
+					result.real_levels += 1
 				result.levels.append({"t": t, "n": int(e.n), "choice": String(e.choice), "cost": float(e.cost),
 						"station": int(e.get("station", w.station))})
 			"region":
@@ -170,6 +189,13 @@ static func analyze(cycle: Dictionary) -> Dictionary:
 	if not result.seen.is_empty() and result.seen[-1].state != "seen":
 		result.unseen_seconds += last_t - result.seen[-1].t
 	result.play_seconds = float(cycle.summary.get("time", last_t))
+	# Seconds in each reached station (region): its start to the next one's, or the cycle's end.
+	for s in stations:
+		var st: Dictionary = result.stations[s]
+		var end: float = result.play_seconds
+		if s + 1 < stations and result.stations[s + 1].reached:
+			end = result.stations[s + 1].start
+		st.seconds = maxf(end - st.start, 0.0) if st.reached else 0.0
 	var starts: Array[float] = []
 	for st: Dictionary in result.stations:
 		if st.reached:
@@ -223,11 +249,25 @@ static func aggregate_by_aspect(cycles: Array[Dictionary]) -> Dictionary:
 		var key: String = a.aspect if a.aspect != "" else "unknown"
 		if not out.has(key):
 			out[key] = {"cycles": 0, "play_seconds": 0.0, "levels": 0, "kit_on": 0, "kit_off": 0, "boons_on": 0,
-					"boons_off": 0, "outcomes": {}, "tiers": {}}
+					"boons_off": 0, "outcomes": {}, "tiers": {}, "real_levels": 0, "consolidates": 0, "spent": {},
+					"lost": 0.0, "returns": 0, "presses": {}, "tier_seconds": {}}
 		var g: Dictionary = out[key]
 		g.cycles += 1
 		g.play_seconds += a.play_seconds
 		g.levels += a.levels.size()
+		g.real_levels += a.real_levels
+		g.consolidates += a.consolidates
+		g.lost += a.lost
+		g.returns += a.returns.size()
+		for reason: String in a.spent:
+			g.spent[reason] = g.spent.get(reason, 0.0) + a.spent[reason]
+		# Invest presses per region (station = tier - 1 on the slice), over the cycles that reached it.
+		for s in a.stations.size():
+			if a.stations[s].reached:
+				var xs: Array = g.presses.get(s + 1, [])
+				xs.append(a.stations[s].levels)
+				g.presses[s + 1] = xs
+				g.tier_seconds[s + 1] = g.tier_seconds.get(s + 1, 0.0) + float(a.stations[s].seconds)
 		g.kit_on += a.kit_taken_on
 		g.kit_off += a.kit_taken_off
 		g.boons_on += a.boons_taken_on
@@ -245,6 +285,29 @@ static func aggregate_by_aspect(cycles: Array[Dictionary]) -> Dictionary:
 		g.mean_play_seconds = g.play_seconds / g.cycles
 		g.mean_levels = float(g.levels) / g.cycles
 		g.levels_per_10min = g.levels / (g.play_seconds / 600.0) if g.play_seconds > 0.0 else 0.0
+		g.mean_real_levels = float(g.real_levels) / g.cycles
+		g.mean_consolidates = float(g.consolidates) / g.cycles
+		g.mean_lost = g.lost / g.cycles
+		g.mean_returns = float(g.returns) / g.cycles
+		g.mean_spent = {}
+		for reason: String in g.spent:
+			g.mean_spent[reason] = g.spent[reason] / g.cycles
+		g.mean_presses = {}
+		var presses: int = 0
+		var regions: int = 0
+		for tier: int in g.presses:
+			var xs: Array = g.presses[tier]
+			g.mean_presses[tier] = float(xs.reduce(func(acc: int, x: int) -> int: return acc + x, 0)) / xs.size()
+			presses += xs.reduce(func(acc: int, x: int) -> int: return acc + x, 0)
+			regions += xs.size()
+		g.presses_per_region = float(presses) / regions if regions > 0 else 0.0
+		# The pace measure (v1.10 #15): presses per 10 minutes, overall and by tier.
+		g.presses_per_10min = g.levels_per_10min
+		g.presses_per_10min_by_tier = {}
+		for tier: int in g.presses:
+			var xs: Array = g.presses[tier]
+			var secs: float = g.tier_seconds.get(tier, 0.0)
+			g.presses_per_10min_by_tier[tier] = xs.reduce(func(acc: int, x: int) -> int: return acc + x, 0) / (secs / 600.0) if secs > 0.0 else 0.0
 		for tier: int in g.tiers:
 			var t: Dictionary = g.tiers[tier]
 			for k: String in ["to_siege", "siege", "to_next"]:
@@ -271,6 +334,126 @@ static func aspect_table(by_aspect: Dictionary) -> Array[String]:
 				g.mean_levels, g.levels_per_10min, g.kit_on, g.kit_off, g.boons_on, g.boons_off, "; ".join(tiers),
 				JSON.stringify(g.outcomes)])
 	return lines
+
+
+## The pace table (P2-21; per minute since v1.10 #15), one line per Aspect:
+## Invest presses (level-ups and Consolidates) per 10 minutes of play against
+## SPEC_PRESSES_PER_10MIN, overall and by tier (each tier's presses over its
+## time), presses per region reached, then per-cycle means of real level-ups,
+## Consolidates, Investiture spent on Surges and on levels, mote value lost,
+## and Returns.
+static func pace_table(by_aspect: Dictionary) -> Array[String]:
+	var lines: Array[String] = ["%-20s %13s %17s %7s %6s %7s %7s %7s %6s %7s" % ["Aspect",
+			"presses/10min", "T1 / T2 / T3", "/region", "real", "consol", "surge", "level", "lost", "returns"]]
+	var keys: Array = by_aspect.keys()
+	keys.sort()
+	for key: String in keys:
+		var g: Dictionary = by_aspect[key]
+		var tiers: Array[String] = []
+		for tier in [1, 2, 3]:
+			tiers.append("%.1f" % g.presses_per_10min_by_tier[tier] if g.presses_per_10min_by_tier.has(tier) else "-")
+		lines.append("%-20s %6.1f vs ~%-3.0f %17s %7.1f %6.1f %7.1f %7.0f %7.0f %6.0f %7.1f" % [key, g.presses_per_10min,
+				SPEC_PRESSES_PER_10MIN, " / ".join(tiers), g.presses_per_region, g.mean_real_levels, g.mean_consolidates,
+				g.mean_spent.get("surge", 0.0), g.mean_spent.get("level", 0.0), g.mean_lost, g.mean_returns])
+	return lines
+
+
+## Cycles in a row with meta kept (P2-24), grouped by Aspect and cycle
+## index: entries are {"index", "cycle" (a read file)}; meta_events are the
+## between-cycle choices, matched to the cycle just played by its Aspect and
+## seed (an event without "aspect" matches any Aspect's cycle of that seed).
+## Means per group: Agony banked, Agony spent on caps and on gates, presses,
+## real level-ups, Consolidates, presses per region, furthest tier; outcomes.
+static func aggregate_by_cycle_index(entries: Array[Dictionary], meta_events: Array[Dictionary]) -> Dictionary:
+	var by_seed: Dictionary = {}
+	for e in meta_events:
+		var key: String = "%s:%d" % [String(e.get("aspect", "")), int(e.get("seed", 0))]
+		var list: Array = by_seed.get(key, [])
+		list.append(e)
+		by_seed[key] = list
+	var out: Dictionary = {}
+	for entry in entries:
+		var c: Dictionary = entry.cycle
+		var a: Dictionary = analyze(c)
+		var key: String = "%s #%d" % [a.aspect if a.aspect != "" else "unknown", int(entry.index)]
+		if not out.has(key):
+			out[key] = {"aspect": a.aspect, "index": int(entry.index), "cycles": 0, "banked": 0, "cap_agony": 0,
+					"gate_agony": 0, "presses": 0, "real": 0, "consolidates": 0, "regions": 0, "tier": 0, "outcomes": {},
+					"play_seconds": 0.0}
+		var g: Dictionary = out[key]
+		g.cycles += 1
+		g.play_seconds += a.play_seconds
+		g.banked += int(c.summary.get("banked", 0))
+		var choices: Array[Dictionary] = []
+		var seed: int = int(c.header.get("seed", 0))
+		choices.assign(by_seed.get("%s:%d" % [a.aspect, seed], by_seed.get(":%d" % seed, [])))
+		var m: Dictionary = meta_summary(choices)
+		g.cap_agony += m.cap_agony
+		g.gate_agony += m.gate_agony
+		g.presses += a.levels.size()
+		g.real += a.real_levels
+		g.consolidates += a.consolidates
+		var furthest: int = 0
+		for st in a.stations.size():
+			if a.stations[st].reached:
+				g.regions += 1
+				furthest = st + 1
+		g.tier += furthest
+		var outcome: String = String(c.summary.get("outcome", "UNFINISHED"))
+		g.outcomes[outcome] = g.outcomes.get(outcome, 0) + 1
+	for key: String in out:
+		var g: Dictionary = out[key]
+		var n: float = float(g.cycles)
+		for k: String in ["banked", "cap_agony", "gate_agony", "presses", "real", "consolidates", "tier"]:
+			g["mean_" + k] = g[k] / n
+		g.presses_per_region = float(g.presses) / g.regions if g.regions > 0 else 0.0
+		g.presses_per_10min = g.presses / (g.play_seconds / 600.0) if g.play_seconds > 0.0 else 0.0
+	return out
+
+
+## The table for aggregate_by_cycle_index, sorted by Aspect then index.
+static func cycle_index_table(groups: Dictionary) -> Array[String]:
+	var lines: Array[String] = ["%-24s %6s %7s %11s %6s %8s %6s %7s %5s  %s" % ["Aspect / cycle", "cycles",
+			"banked", "caps/gates", "press", "/10min", "real", "consol", "tier", "outcomes"]]
+	var keys: Array = groups.keys()
+	keys.sort_custom(func(x: String, y: String) -> bool:
+		var gx: Dictionary = groups[x]
+		var gy: Dictionary = groups[y]
+		return gx.index < gy.index if gx.aspect == gy.aspect else gx.aspect < gy.aspect)
+	for key: String in keys:
+		var g: Dictionary = groups[key]
+		lines.append("%-24s %6d %7.1f %5.1f/%-5.1f %6.1f %8.1f %6.1f %7.1f %5.1f  %s" % [key, g.cycles, g.mean_banked,
+				g.mean_cap_agony, g.mean_gate_agony, g.mean_presses, g.presses_per_10min, g.mean_real,
+				g.mean_consolidates, g.mean_tier, JSON.stringify(g.outcomes)])
+	return lines
+
+
+## The between-cycle choices file (P2-23): one event per line.
+static func read_meta(path: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for line in FileAccess.get_file_as_string(path).split("\n", false):
+		var e: Variant = JSON.parse_string(line)
+		if e is Dictionary:
+			out.append(e)
+	return out
+
+
+## Totals over between-cycle choices: cap raises (count, Agony, per skill),
+## gates opened (in order) and their Agony, Aspect picks (per Aspect).
+static func meta_summary(events: Array[Dictionary]) -> Dictionary:
+	var out: Dictionary = {"cap_raises": 0, "cap_agony": 0, "caps": {}, "gates": [], "gate_agony": 0, "aspects": {}}
+	for e in events:
+		match String(e.get("ev", "")):
+			"cap_raise":
+				out.cap_raises += 1
+				out.cap_agony += int(e.cost)
+				out.caps[String(e.id)] = int(e.cap)
+			"gate_open":
+				out.gates.append(String(e.id))
+				out.gate_agony += int(e.cost)
+			"aspect_pick":
+				out.aspects[String(e.id)] = out.aspects.get(String(e.id), 0) + 1
+	return out
 
 
 static func _maybe(seconds: float) -> String:

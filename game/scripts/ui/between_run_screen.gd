@@ -41,6 +41,7 @@ var _banked: Label
 var _cap_rows: Array[Button] = []
 var _aspect_rows: Array[Button] = []
 var _gate_rows: Array[Button] = []
+var _gates_title: Label
 var _begin: Button
 var _wipe_held: float = 0.0
 var _wiped: bool = false
@@ -100,11 +101,14 @@ func _refresh_caps() -> void:
 		return
 	var meta: Meta = Meta.state()
 	_banked.text = UiText.SUMMARY_AGONY % [stats.get("banked", 0), meta.banked_total, meta.banked_agony]
+	# P2-24: caps show for skills Taln has owned and the next Aspect's starting kit.
+	var next_kit: Array[SkillDef] = Cycle.director().aspect().starting_skills
 	for i in _cap_rows.size():
 		var skill: SkillDef = cap_skills[i]
 		var cap: int = meta.get_cap(skill.id)
 		var cost: int = meta.cap_raise_cost(skill.id)
 		var button: Button = _cap_rows[i]
+		button.visible = meta.is_skill_known(skill.id) or next_kit.has(skill)
 		if cost < 0:
 			button.text = UiText.CAP_MAX % [skill.display_name, cap]
 			button.disabled = true
@@ -116,26 +120,44 @@ func _refresh_caps() -> void:
 	for i in _aspect_rows.size():
 		var aspect: AspectDef = aspects[i]
 		_aspect_rows[i].text = (UiText.ASPECT_CHOSEN if aspect == chosen else UiText.ASPECT_OPTION) % aspect.display_name
+	# P2-23: a gate shows only once a fallen breaker has revealed it.
+	var any_revealed: bool = false
 	for i in _gate_rows.size():
 		var gate: GateDef = gates[i]
 		var open: bool = meta.is_gate_open(gate.id)
-		_gate_rows[i].text = UiText.GATE_OPENED % gate.display_name if open 				else UiText.GATE_OPEN % [gate.display_name, gate.cost]
+		_gate_rows[i].visible = meta.is_gate_revealed(gate.id)
+		any_revealed = any_revealed or _gate_rows[i].visible
+		_gate_rows[i].text = UiText.GATE_OPENED % gate.display_name if open \
+				else UiText.GATE_OPEN % [gate.display_name, gate.cost]
 		_gate_rows[i].disabled = open or meta.banked_agony < gate.cost
+	if _gates_title:
+		_gates_title.visible = any_revealed
 
 
 func raise(index: int) -> bool:
-	var raised: bool = Meta.state().raise_cap(cap_skills[index].id)
+	var meta: Meta = Meta.state()
+	var id: StringName = cap_skills[index].id
+	var cost: int = meta.cap_raise_cost(id)
+	var raised: bool = meta.raise_cap(id)
+	if raised:
+		Telemetry.recorder().log_meta({"ev": "cap_raise", "id": id, "cap": meta.get_cap(id), "cost": cost})
 	_refresh_caps()
 	return raised
 
 
 func choose_aspect(index: int) -> void:
-	Meta.state().set_aspect(Cycle.director().tuning.aspects[index].id)
+	var id: StringName = Cycle.director().tuning.aspects[index].id
+	if Meta.state().aspect != id:
+		Telemetry.recorder().log_meta({"ev": "aspect_pick", "id": id})
+	Meta.state().set_aspect(id)
 	_refresh_caps()
+	_fit_scroll()  # The next kit's cap rows show or hide.
 
 
 func open_gate(index: int) -> bool:
 	var opened: bool = Meta.state().open_gate(gates[index].id, gates[index].cost)
+	if opened:
+		Telemetry.recorder().log_meta({"ev": "gate_open", "id": gates[index].id, "cost": gates[index].cost})
 	_refresh_caps()
 	return opened
 
@@ -196,7 +218,7 @@ func _build() -> void:
 			button.pressed.connect(choose_aspect.bind(i))
 			_aspect_rows.append(button)
 	if not gates.is_empty():
-		_title_label(box, UiText.GATES_TITLE)
+		_gates_title = _title_label(box, UiText.GATES_TITLE)
 		for i in gates.size():
 			var button: Button = _button(box)
 			button.pressed.connect(open_gate.bind(i))
@@ -213,11 +235,12 @@ func _fit_scroll() -> void:
 	_scroll.custom_minimum_size = Vector2(rows.x, minf(rows.y, cap))
 
 
-func _title_label(box: Control, text: String) -> void:
+func _title_label(box: Control, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override(&"font_color", TEXT)
 	box.add_child(label)
+	return label
 
 
 func _button(box: Control) -> Button:

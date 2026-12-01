@@ -77,6 +77,10 @@ func _ready() -> void:
 	_motes.set_target(_taln)
 	_motes.mote_collected.connect(_on_mote_collected)
 	_motes.mote_lost.connect(func(value: float, _tag: int) -> void: motes_lost += value)
+	# P2-22: an Aspect whose disease kills far away still collects them.
+	_swarm.enemy_blighted.connect(func(_id: StringName, at: Vector3) -> void:
+		if _taln.aspect and _taln.aspect.blight_mote_radius > 0.0:
+			_motes.attract_in_radius(at, _taln.aspect.blight_mote_radius))
 	_taln.investiture.station = _context
 	_taln.agony.swarm = _swarm
 	(_taln.get_node("AgonyBody") as AgonyBody).watch(_catalysis)
@@ -85,6 +89,11 @@ func _ready() -> void:
 	_ground.ground_changed.connect(_on_ground_changed)
 	_swarm.taln_contacted.connect(_on_taln_contacted)
 	_swarm.enemy_died.connect(_on_enemy_died)
+	# P2-24: every skill Taln owns becomes known for the between-run screen's caps.
+	for skill: SkillDef in _taln.loadout.owned():
+		Meta.state().know_skill(skill.id)
+	_taln.loadout.skill_added.connect(func(skill: SkillDef, _behavior: SkillBehavior) -> void:
+		Meta.state().know_skill(skill.id))
 	_taln.toauma.notice.connect(_on_notice)
 	_spawner.waves_done.connect(_on_waves_done)
 	if not _holds_for_start():
@@ -182,9 +191,16 @@ func _on_enemy_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
 		print("enemy_died %s at (%.1f, %.1f, %.1f)  [kill %d]" % [type_id, at.x, at.y, at.z, kills])
 
 
-## Swarm-tier motes are kill income, elite motes elite income (spec §2.3).
-func _on_mote_collected(value: float, tier: int) -> void:
-	_taln.investiture.add(value, &"elite" if tier == SwarmType.TIER_ELITE else &"kill")
+## Swarm-tier motes are kill income, elite motes elite income (spec §2.3);
+## a commander's mote is logged apart (P2-21).
+func _on_mote_collected(value: float, tag: int) -> void:
+	match tag:
+		SwarmType.MOTE_TAG_COMMANDER:
+			_taln.investiture.add(value, &"commander")
+		SwarmType.MOTE_TAG_ELITE:
+			_taln.investiture.add(value, &"elite")
+		_:
+			_taln.investiture.add(value, &"kill")
 
 
 func _on_notice(threshold: float, hunters: int, lifetime: float) -> void:

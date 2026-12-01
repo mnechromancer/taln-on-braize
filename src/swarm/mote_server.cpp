@@ -201,6 +201,18 @@ void MoteServer::clear_all() {
 	}
 }
 
+int MoteServer::attract_in_radius(const Vector3 &p_center, double p_radius) {
+	const real_t radius_sq = real_t(p_radius * p_radius);
+	int sent = 0;
+	for (int i = 0; i < capacity; ++i) {
+		if (alive[i] && !flying[i] && sinking[i] < 0.0 && position[i].distance_squared_to(p_center) <= radius_sq) {
+			flying[i] = 1;
+			++sent;
+		}
+	}
+	return sent;
+}
+
 int MoteServer::get_count() const {
 	return count;
 }
@@ -300,6 +312,7 @@ void MoteServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("clear_all"), &MoteServer::clear_all);
 	ClassDB::bind_method(D_METHOD("set_seed", "seed"), &MoteServer::set_seed);
 	ClassDB::bind_method(D_METHOD("get_count"), &MoteServer::get_count);
+	ClassDB::bind_method(D_METHOD("attract_in_radius", "center", "radius"), &MoteServer::attract_in_radius);
 	ClassDB::bind_method(D_METHOD("is_mote_alive", "index"), &MoteServer::is_mote_alive);
 	ClassDB::bind_method(D_METHOD("get_mote_position", "index"), &MoteServer::get_mote_position);
 	ClassDB::bind_method(D_METHOD("is_mote_flying", "index"), &MoteServer::is_mote_flying);

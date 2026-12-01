@@ -89,6 +89,8 @@ const ASPECT_CHOSEN := "%s   (next cycle)"
 const GATES_TITLE := "Open a way"
 const GATE_OPEN := "%s   (costs %d)"
 const GATE_OPENED := "%s   open"
+## A fallen breaker revealed a gate (P2-23): its name and what opening it costs.
+const GATE_REVEALED := "A way can open: %s  (%d Agony)"
 
 # A felled breaker's drop (Braize slice)
 const KIT_TITLE := "Take one"

@@ -35,7 +35,7 @@ func _process(_delta: float) -> void:
 		"Fracture   %s  (still %.1f s, away %.1f s)" % [
 				Fracture.State.keys()[fracture.state], fracture.still_time, fracture.away_time],
 		"Health     %.1f / %.0f   armor %.0f" % [health.current, taln.tuning.max_health, health.get_armor()],
-		"Investiture %.1f  (v %.0f)" % [taln.investiture.current, taln.investiture.station.value() if taln.investiture.station else 1.0],
+		"Investiture %.1f  (v %.1f)" % [taln.investiture.current, taln.investiture.station.value() if taln.investiture.station else 1.0],
 		"Leveling   n %d, next %.0f%s" % [taln.leveling.levels_taken, taln.leveling.next_cost(),
 				"  ready" if taln.leveling.can_invest() else ""],
 		"Income     %s" % _income_status(),

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GateDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/map/gate_def.gd" id="1_gate"]
+
+[resource]
+script = ExtResource("1_gate")
+id = &"shelf_drop"
+display_name = "The Shelf's drop"
+cost = 2
+revealed_by = &"the_shelf"
+kind = &"ledge"

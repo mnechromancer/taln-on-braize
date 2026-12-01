@@ -5,8 +5,9 @@ extends SceneTree
 ## fills per station and the choice split; Returns; on the Braize slice, each
 ## region's entry, siege and breaker times; the Strain curve; the Aspect,
 ## each tier's times, the gaps between level-ups and how often offers leaned
-## toward the Aspect (P2-20); and a table by Aspect across files. The
-## numbers come from TelemetryAnalysis. Report only.
+## toward the Aspect (P2-20); and a table by Aspect across files. P2-23:
+## the between-cycle choices in meta.jsonl (caps raised, gates opened, Aspects
+## picked). The numbers come from TelemetryAnalysis. Report only.
 ##
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tools/telemetry_report.gd -- [--file=<path>] [--dir=<dir>]
 ## With neither, it reads every file in user://telemetry.
@@ -24,7 +25,7 @@ func _init() -> void:
 			dir = arg.trim_prefix("--dir=")
 	if files.is_empty():
 		for name in DirAccess.get_files_at(dir):
-			if name.ends_with(".jsonl"):
+			if name.begins_with("cycle_") and name.ends_with(".jsonl"):
 				files.append(dir.path_join(name))
 	files.sort()
 	if files.is_empty():
@@ -40,8 +41,20 @@ func _init() -> void:
 		_aggregate(cycles)
 	print("")
 	print("=== By Aspect ===")
-	for line in A.aspect_table(A.aggregate_by_aspect(cycles)):
+	var by_aspect: Dictionary = A.aggregate_by_aspect(cycles)
+	for line in A.aspect_table(by_aspect):
 		print(line)
+	print("")
+	print("=== Pace by Aspect (Invest presses per region; per-cycle means) ===")
+	for line in A.pace_table(by_aspect):
+		print(line)
+	var meta_path: String = dir.path_join(Telemetry.META_FILE)
+	if FileAccess.file_exists(meta_path):
+		var m: Dictionary = A.meta_summary(A.read_meta(meta_path))
+		print("")
+		print("=== Between cycles (%s) ===" % Telemetry.META_FILE)
+		print("Caps raised %d for %d Agony %s; gates opened %s for %d Agony; Aspects picked %s" % [m.cap_raises,
+				m.cap_agony, JSON.stringify(m.caps), JSON.stringify(m.gates), m.gate_agony, JSON.stringify(m.aspects)])
 	quit(0)
 
 

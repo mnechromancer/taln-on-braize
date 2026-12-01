@@ -13,4 +13,5 @@ display_name = "Plaguebringer"
 starting_skills = Array[Resource]([ExtResource("2_culture"), ExtResource("3_spore_burst"), ExtResource("4_fade")])
 tags = Array[StringName]([&"outlast", &"stealth", &"blight"])
 detection_mult = 0.6
+blight_mote_radius = 2.0
 camera_profile = ExtResource("5_camera")

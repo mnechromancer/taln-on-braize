@@ -32,6 +32,7 @@ siege_pack_type = ExtResource("2_hunter")
 siege_pack_size = 9
 siege_pack_lifetime = 90.0
 breaker_income = 270.0
+income_scale = 0.4
 breaker_offer_size = 3
 kit_affinity_weight = 3.0
 kit_other_weight = 1.0

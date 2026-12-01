@@ -14,10 +14,13 @@ extends SceneTree
 ## (SliceBot and its subclasses); telemetry goes to <dir>/<aspect>
 ## (default user://telemetry_bot/<aspect>), and the runner prints the
 ## per-Aspect table across the files it wrote. --limit=<s> caps each cycle's
-## play time (default CYCLE_LIMIT_SECONDS).
+## play time (default CYCLE_LIMIT_SECONDS). --cycles=<n> (P2-24) plays n
+## cycles in a row per seed, keeping MetaState between them (wiped per seed);
+## after each, MetaPolicy spends the banked Agony on the between-run screen
+## (gates, then caps), and the runner prints the table by cycle index.
 ##
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_bot.gd -- --seeds=1,2,3 [--cycle] [--level-first] [--telemetry-dir=user://telemetry_gate]
-##      ... -- --slice --aspect=all --seeds=1,2,3 [--limit=1800]
+##      ... -- --slice --aspect=all --seeds=1,2,3 [--limit=1800] [--cycles=5]
 
 const STATION := "res://scenes/graybox_station.tscn"
 const SLICE := "res://scenes/braize_slice.tscn"
@@ -25,6 +28,7 @@ const SLICE := "res://scenes/braize_slice.tscn"
 const ASPECTS: Array[StringName] = [&"earthshaper", &"meteor", &"doomhunter_shade", &"doomhunter_bastion",
 		&"plaguebringer", &"unaspected"]
 const ANALYSIS := preload("res://tools/telemetry_analysis.gd")
+const MetaPolicy := preload("res://tools/bots/meta_policy.gd")
 ## Spec §2.4, station 1: gross income, net for leveling, levels; kill rate (§2.4 note).
 const TARGET_GROSS := 1450.0
 const TARGET_NET := 940.0
@@ -48,6 +52,8 @@ var telemetry_dir: String = ""
 var slice_mode: bool = false
 var aspects: Array[StringName] = []
 var limit_seconds: float = CYCLE_LIMIT_SECONDS
+## --cycles: slice cycles in a row per seed, meta kept between them (P2-24).
+var cycles_per_seed: int = 1
 
 
 func _init() -> void:
@@ -69,6 +75,8 @@ func _init() -> void:
 			aspects.assign(ASPECTS if id == "all" else [StringName(id)])
 		elif arg.begins_with("--limit="):
 			limit_seconds = float(arg.trim_prefix("--limit="))
+		elif arg.begins_with("--cycles="):
+			cycles_per_seed = maxi(int(arg.trim_prefix("--cycles=")), 1)
 	if aspects.is_empty():
 		aspects.assign(ASPECTS)
 	if slice_mode:
@@ -84,32 +92,65 @@ func _run_slice() -> void:
 	var base: String = telemetry_dir if telemetry_dir != "" else "user://telemetry_bot"
 	var files: Array[String] = []
 	var runs: Array[Dictionary] = []
+	var entries: Array[Dictionary] = []
+	var meta_events: Array[Dictionary] = []
+	var policy := MetaPolicy.new()
 	for aspect in aspects:
-		Telemetry.recorder().directory = base.path_join(String(aspect))
+		var dir: String = base.path_join(String(aspect))
+		Telemetry.recorder().directory = dir
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join(Telemetry.META_FILE)))
+		var def: AspectDef = null
+		for a: AspectDef in Cycle.director().tuning.aspects:
+			if a.id == aspect:
+				def = a
 		for seed in seeds:
 			Meta.state().wipe()
 			Meta.state().set_aspect(aspect)
-			var run: Dictionary = await run_slice_one(self, seed, aspect, limit_seconds)
-			runs.append(run)
-			if run.telemetry != "":
-				files.append(run.telemetry)
-			print("%s seed %d: %s after %d:%02d; tier %d; %d level-ups, %d kit takes, %d bargains, %d Returns, %d kit casts"
-					% [aspect, seed, run.outcome, int(run.play_seconds) / 60, int(run.play_seconds) % 60, run.tier,
-					run.levels, run.kit_takes, run.boon_takes, run.returns, run.kit_casts])
+			for c in cycles_per_seed:
+				# One cycle per seed keeps the seed; a run of cycles numbers them seed*100 + 1, 2, ...
+				var cycle_seed: int = seed if cycles_per_seed == 1 else seed * 100 + c + 1
+				var spent: Dictionary = {}
+				var after := func(slice: BraizeSlice) -> void:
+					if cycles_per_seed > 1 and def:
+						spent.merge(policy.act(slice.get_node("BetweenRunScreen"), def))
+				var run: Dictionary = await run_slice_one(self, cycle_seed, aspect, limit_seconds, Callable(), after)
+				run["index"] = c + 1
+				runs.append(run)
+				if run.telemetry != "":
+					files.append(run.telemetry)
+					entries.append({"index": c + 1, "cycle": ANALYSIS.read(run.telemetry)})
+				print("%s seed %d%s: %s after %d:%02d; tier %d; %d presses, %d kit takes, %d bargains, %d Returns, %d kit casts%s"
+						% [aspect, seed, " cycle %d" % (c + 1) if cycles_per_seed > 1 else "", run.outcome,
+						int(run.play_seconds) / 60, int(run.play_seconds) % 60, run.tier, run.levels, run.kit_takes,
+						run.boon_takes, run.returns, run.kit_casts,
+						"; then caps +%d, gates %s, %d Agony left" % [spent.get("caps", 0), spent.get("gates", []),
+						Meta.state().banked_agony] if cycles_per_seed > 1 else ""])
+		var meta_path: String = dir.path_join(Telemetry.META_FILE)
+		if FileAccess.file_exists(meta_path):
+			for e in ANALYSIS.read_meta(meta_path):
+				e["aspect"] = String(aspect)
+				meta_events.append(e)
 	var cycles: Array[Dictionary] = []
 	for path in files:
 		cycles.append(ANALYSIS.read(path))
 	print("")
 	print("By Aspect (%d cycles; telemetry under %s):" % [cycles.size(), ProjectSettings.globalize_path(base)])
-	for line in ANALYSIS.aspect_table(ANALYSIS.aggregate_by_aspect(cycles)):
+	var by_aspect: Dictionary = ANALYSIS.aggregate_by_aspect(cycles)
+	for line in ANALYSIS.aspect_table(by_aspect) + [""] + ANALYSIS.pace_table(by_aspect):
 		print(line)
+	if cycles_per_seed > 1:
+		print("")
+		print("By cycle index (meta kept across each seed's cycles):")
+		for line in ANALYSIS.cycle_index_table(ANALYSIS.aggregate_by_cycle_index(entries, meta_events)):
+			print(line)
 	quit()
 
 
 ## One slice cycle as aspect, played by its bot until the cycle ends or
 ## limit seconds of play pass. Static so the P2-20 checks can run a bot too.
+## after (P2-24) is called with the slice once the cycle is over, before it's freed.
 static func run_slice_one(tree: SceneTree, seed: int, aspect: StringName, limit: float,
-		setup: Callable = Callable()) -> Dictionary:
+		setup: Callable = Callable(), after: Callable = Callable()) -> Dictionary:
 	var cycle: Cycle = Cycle.director()
 	cycle.next_seed = seed
 	var slice: BraizeSlice = (load(SLICE) as PackedScene).instantiate()
@@ -147,6 +188,8 @@ static func run_slice_one(tree: SceneTree, seed: int, aspect: StringName, limit:
 			"tier": slice.current.tier if slice.current else 0, "levels": taln.leveling.levels_taken,
 			"kit_takes": bot.kit_takes, "boon_takes": bot.boon_takes, "returns": cycle.returns, "kit_casts": bot.kit_casts,
 			"casts": bot.casts, "telemetry": telemetry}
+	if after.is_valid():
+		await after.call(slice)
 	tree.paused = false
 	slice.queue_free()
 	await tree.physics_frame

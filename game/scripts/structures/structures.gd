@@ -13,6 +13,7 @@ signal struck(kind: StringName, hits: int, damage: float)
 @export var taln: Taln
 @export var swarm: SwarmServer
 @export var ground: StationGround
+@export var motes: MoteServer
 
 ## A bargain's multiplier on every structure's Health (P2-16) and lifetime (P2-19).
 var hp_mult: float = 1.0
@@ -20,13 +21,15 @@ var lifetime_mult: float = 1.0
 
 ## The lures handed to the swarm last frame, by index.
 var _lured: Array[Structure] = []
+var _gather_left: float = 0.0
 
 
 func _ready() -> void:
 	swarm.lure_contacted.connect(_on_lure_contacted)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_gather(delta)
 	var positions := PackedVector3Array()
 	var pulls := PackedFloat32Array()
 	var bodies := PackedFloat32Array()
@@ -39,6 +42,20 @@ func _physics_process(_delta: float) -> void:
 		bodies.append(structure.body_radius)
 		_lured.append(structure)
 	swarm.set_lures(positions, pulls, bodies)
+
+
+## The Aspect's mote gathering (P2-22): every structure_mote_interval, each
+## standing structure sends the motes around it to Taln.
+func _gather(delta: float) -> void:
+	var aspect: AspectDef = taln.aspect if taln else null
+	if motes == null or aspect == null or aspect.structure_mote_radius <= 0.0:
+		return
+	_gather_left -= delta
+	if _gather_left > 0.0:
+		return
+	_gather_left += aspect.structure_mote_interval
+	for structure: Structure in standing():
+		motes.attract_in_radius(structure.global_position, aspect.structure_mote_radius)
 
 
 ## Adds structure at at; the oldest of its kind crumbles if max_count are
