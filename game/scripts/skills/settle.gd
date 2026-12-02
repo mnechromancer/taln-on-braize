@@ -32,6 +32,12 @@ extends SurgeBehavior
 
 @export_range(2, 64, 1) var fan_segments: int = 16
 
+@export_group("Dust")
+## The 2D layer's Stoneward dust burst (P3-04), played where the slam meets the
+## ground: this far along the cone from Taln's feet. Empty: no dust.
+@export var dust_sheet: StringName = &""
+@export_range(0.0, 10.0, 0.05, "suffix:m") var dust_reach: float = 0.0
+
 @export_group("Cataclysm")
 @export var cataclysm_core: Color = Color.BLACK
 @export var cataclysm_rim: Color = Color.BLACK
@@ -136,6 +142,8 @@ func _fire(origin: Vector3, direction: Vector3, through_toa_uma: bool, magnitude
 				Damage.Type.KINETIC)
 		swarm.apply_root_in_cone(origin, direction, p.cone_deg, p.range, root)
 	_show_cracks(origin, direction, through_toa_uma, root)
+	if dust_sheet != &"":
+		PixelFlipbook.play(self, dust_sheet, origin + direction * dust_reach)
 	return hits
 
 

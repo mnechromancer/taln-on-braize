@@ -20,6 +20,15 @@ MetaState="*res://scripts/meta/meta_state.gd"
 CycleDirector="*res://scripts/cycle/cycle_director.gd"
 TelemetryRecorder="*res://scripts/telemetry/telemetry_recorder.gd"
 
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": false,
+"process/fix_alpha_border": false
+}
+
 [input]
 
 cam_orbit_left={
@@ -245,6 +254,10 @@ lock_target={
 [physics]
 
 common/physics_interpolation=true
+
+[rendering]
+
+textures/decals/filter=0
 
 [shader_globals]
 

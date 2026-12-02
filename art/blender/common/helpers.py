@@ -152,7 +152,9 @@ class Mesh:
         """Makes the object, flat-shaded, with the masks in COLOR_0 if any shape set one."""
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         if self._masks:
-            layer = self.bm.loops.layers.color.new("COLOR_0")
+            # Float colours, so a mask value reaches the game as written (byte colours are stored sRGB-encoded and
+            # the export converts them).
+            layer = self.bm.loops.layers.float_color.new("COLOR_0")
             for face in self.bm.faces:
                 mask = self._masks.get(face, (0.0, 0.0, 0.0, 1.0))
                 for loop in face.loops:
@@ -163,6 +165,11 @@ class Mesh:
         self.bm.free()
         for poly in mesh.polygons:
             poly.use_smooth = False
+        if self._masks:
+            # The glTF export writes the *render* colour attribute as COLOR_0; a new attribute is neither active nor
+            # the render one until told.
+            mesh.color_attributes.active_color_name = "COLOR_0"
+            mesh.color_attributes.render_color_index = mesh.color_attributes.active_color_index
         for mat in self.materials:
             mesh.materials.append(mat)
         obj = bpy.data.objects.new(self.name, mesh)

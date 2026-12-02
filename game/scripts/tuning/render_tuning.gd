@@ -54,6 +54,17 @@ enum CameraProjection { PERSPECTIVE, ORTHO_SNAPPED }
 @export_range(0.0, 1.0, 0.01) var seam_share: float = 0.0
 @export_range(0.0, 8.0, 0.01) var seam_glow: float = 0.0
 
+@export_group("Pixel layer")
+## The 2D layer's ground decals (P3-04): drawn at this many metres per texel
+## (about one internal pixel at the default framings), projected straight down
+## through this depth.
+@export_range(0.005, 0.5, 0.005, "suffix:m") var decal_texel: float = 0.05
+@export_range(0.05, 8.0, 0.05, "suffix:m") var decal_depth: float = 1.0
+## Each decal's glow of its own colour on top of the ground's light: the breaker
+## site's ring and the Well pools.
+@export_range(0.0, 8.0, 0.01) var site_ring_glow: float = 0.0
+@export_range(0.0, 8.0, 0.01) var well_pool_glow: float = 0.0
+
 
 ## The whole-number upscale for a window this tall: the integer that brings the
 ## internal height nearest the target, at least 1.

@@ -67,7 +67,6 @@ var _speed_multipliers: Dictionary[StringName, float] = {}
 @onready var anchored: Anchored = $Anchored
 @onready var fracture: Fracture = $Fracture
 @onready var _collider: CollisionShape3D = $CollisionShape3D
-@onready var _body_mesh: MeshInstance3D = $Body
 @onready var _anchor_disc: MeshInstance3D = $AnchorDisc
 
 
@@ -76,10 +75,6 @@ func _ready() -> void:
 	shape.height = tuning.capsule_height
 	shape.radius = tuning.capsule_radius
 	_collider.position.y = tuning.capsule_height / 2.0
-	var mesh: CapsuleMesh = _body_mesh.mesh
-	mesh.height = tuning.capsule_height
-	mesh.radius = tuning.capsule_radius
-	_body_mesh.position.y = tuning.capsule_height / 2.0
 
 	aspect = Cycle.director().aspect()
 	mass = tuning.base_mass

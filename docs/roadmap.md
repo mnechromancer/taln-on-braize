@@ -72,7 +72,7 @@
 | P3-01: The art workshop (Blendini ported from thatgamejam02 into `tools/blendini`, a Docker box with Blender 5.2.3, Godot 4.7.2 and Python+Pillow; Pixini, a 2D pixel-art agent; `art/palette.json` as the one palette, `data/art/palette.tres` built from it). Branch `art/lookdev` | Feature | ✅ Done — on `art/lookdev`. P3-01 checks pass; the box builds a model and a sprite |
 | P3-02: Pixel render pipeline (the world in a low-resolution SubViewport scaled up whole, an orthographic rig snapped to the pixel grid, outlines, stepped and dithered light, Well seams) | Feature | 🔶 In Progress — on `art/lookdev` (spec v1.11 #1–#5). P3-02 checks and all Phase 2 suites pass; the look is judged in P3-05 |
 | P3-03: The Shelf's kit and breaker (Blendini) | Feature | ⬜ Not Started |
-| P3-04: Taln and the swarm walker (Blendini), the first pixel layer (Pixini) | Feature | ⬜ Not Started |
+| P3-04: Taln and the swarm walker (Blendini), the first pixel layer (Pixini) | Feature | 🔶 In Progress — on `art/lookdev` (spec v1.11 #6–#9). Taln (1,120 triangles, ember mask) and the ash walker (318) are in game; the mote, Settle's dust, the siege ring and the Well pool are pixel sprites and decals. P3-04 checks and the listed suites pass; the look is judged in P3-05 |
 | P3-05: Look-dev review (captures, readability, pixel crawl, fps; projection and resolution picked; your playtest) | Feature | ⬜ Not Started |
 | Real audio pass on that area | Feature | ⬜ Not Started |
 | One Aspect (playstyle) at real fidelity, kit drawn from all three trees (Stoneward / Herald / Ashynite) | Feature | ⬜ Not Started |

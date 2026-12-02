@@ -1,15 +1,17 @@
 class_name AgonyBody
 extends Node
-## Agony on Taln's body (Art Direction, VFX: the Agony table), as placeholder
-## emissive steps on his body mesh: nothing below 25%; faint ember seams from
-## 25%; cracks spread with a slow pulse from 50%; bright, shimmering from 75%;
-## at 100% a full-body ember glow, an Agony-hue edge vignette and a world
-## desaturated further. Welcome plays a short charge-up (a flare that builds,
+## Agony on Taln's body (Art Direction, VFX: the Agony table), drawn by his
+## body shader (shaders/taln_body.gdshader) as ember where the model's
+## Ember mask (COLOR_0) reaches the current step: nothing below 25%; faint
+## ember seams at the joints from 25%; cracks spread with a slow pulse from
+## 50%; bright, shimmering cracks from 75%; at 100% a full-body ember glow, an
+## Agony-hue edge vignette and a world desaturated further. Welcome plays a short charge-up (a flare that builds,
 ## then a ring bursting out); Bank a brief inward pull of ember (a ring
 ## drawn in). Effects run in real time: the windows slow the game down.
 ## Emissive only; no lights.
 
 @export var meter: AgonyMeter
+## Taln's model; the ember goes into its instance shader parameters.
 @export var body: MeshInstance3D
 ## An unshaded flat ring on the ground under Taln, for the Welcome and Bank beats.
 @export var ring: MeshInstance3D
@@ -25,6 +27,8 @@ extends Node
 @export_range(0.0, 1.0, 0.01) var shimmer_depth: float = 0.0
 ## World saturation at a full meter (1 = unchanged).
 @export_range(0.0, 1.0, 0.01) var full_saturation: float = 1.0
+## The 100% glow on plain armour, as a share of the cracks' energy.
+@export_range(0.0, 1.0, 0.01) var full_body_share: float = 0.0
 
 @export_group("Welcome and Bank")
 @export_range(0.0, 2.0, 0.01, "suffix:s") var charge_time: float = 0.0
@@ -35,7 +39,8 @@ extends Node
 ## Seconds left of the Welcome charge-up and the Bank pull.
 var charge_left: float = 0.0
 var pull_left: float = 0.0
-var _material: StandardMaterial3D
+## The ember's energy this frame (0 below 25%).
+var energy: float = 0.0
 var _ring_material: StandardMaterial3D
 var _phase: float = 0.0
 var _environment: Environment
@@ -46,10 +51,8 @@ var _desaturated: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_material = (body.mesh.surface_get_material(0) as StandardMaterial3D).duplicate()
-	_material.emission_enabled = true
-	_material.emission = ember_low
-	body.material_override = _material
+	body.set_instance_shader_parameter(&"ember_color", ember_low)
+	body.set_instance_shader_parameter(&"ember_full_share", full_body_share)
 	_ring_material = StandardMaterial3D.new()
 	_ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -81,13 +84,13 @@ func _process(delta: float) -> void:
 	var real: float = delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
 	_phase = fmod(_phase + pulse_rate * real, 1.0)
 	var s: int = step()
-	var energy: float = step_energy[s] if s < step_energy.size() else 0.0
+	energy = step_energy[s] if s < step_energy.size() else 0.0
 	if s == 2:
 		energy *= 1.0 + pulse_depth * sin(_phase * TAU)
 	elif s == 3:
 		# Heat shimmer: smooth, not a flicker (flicker is Voidlight's signature).
 		energy *= 1.0 + shimmer_depth * (sin(_phase * TAU * 3.0) * 0.6 + sin(_phase * TAU * 7.0 + 1.3) * 0.4)
-	_material.emission = ember_high if s >= 3 else ember_low
+	body.set_instance_shader_parameter(&"ember_color", ember_high if s >= 3 else ember_low)
 	var ring_scale: float = 0.0
 	if charge_left > 0.0:
 		charge_left = maxf(charge_left - real, 0.0)
@@ -105,7 +108,9 @@ func _process(delta: float) -> void:
 	if ring.visible:
 		ring.global_position = body.global_position - Vector3.UP * (body.position.y - 0.03)
 		ring.scale = Vector3(ring_scale, 1.0, ring_scale)
-	_material.emission_energy_multiplier = energy
+	# The charge-up flares every crack at once, whatever the step.
+	body.set_instance_shader_parameter(&"ember_stage", 4 if charge_left > 0.0 else s)
+	body.set_instance_shader_parameter(&"ember_energy", energy)
 	vignette.visible = s == 4
 	_desaturate(s == 4)
 

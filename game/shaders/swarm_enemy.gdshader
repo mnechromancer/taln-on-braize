@@ -16,7 +16,10 @@ uniform float rooted_eye_scale = 0.2;
 uniform vec3 buff_eye_color : source_color = vec3(1.0, 0.55, 0.15);
 uniform float buff_eye_scale = 2.5;
 uniform vec3 blight_color : source_color = vec3(0.48, 0.60, 0.23);
-// Eye band height above the feet, and how far each eye sits off center.
+// Where the eyes are. A modelled enemy (P3-04) marks its eye faces in vertex
+// colour COLOR_0 red and sets eye_from_mask; a placeholder uses the band: its
+// height above the feet, and how far each eye sits off center.
+uniform bool eye_from_mask = false;
 uniform float eye_band_bottom = 1.0;
 uniform float eye_band_top = 1.1;
 uniform float eye_inner = 0.03;
@@ -25,7 +28,8 @@ uniform float bob_height = 0.05;
 uniform float bob_speed = 8.0;
 uniform float flash_energy = 2.0;
 uniform float fade_in_time = 0.3;
-// The mesh is centered on its origin; this lifts its base to the feet.
+// A placeholder mesh is centered on its origin; this lifts its base to the
+// feet. A modelled enemy has its origin on the floor and uses 0.
 uniform float base_offset = 0.65;
 
 varying vec3 local_position;
@@ -48,6 +52,9 @@ void fragment() {
 	float side = abs(local_position.x);
 	float eye = step(eye_band_bottom, local_position.y) * step(local_position.y, eye_band_top)
 			* step(eye_inner, side) * step(side, eye_outer) * step(0.0, local_position.z);
+	if (eye_from_mask) {
+		eye = step(0.5, COLOR.r);
+	}
 	float flash = clamp(custom.y, 0.0, 1.0);
 	float rooted = clamp(custom.w, 0.0, 1.0);
 	float buffed = step(0.5, mod(flags, 2.0));
