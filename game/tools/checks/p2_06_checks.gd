@@ -645,7 +645,7 @@ func _check_body() -> void:
 		steps.append(body.step())
 		energies.append(body.energy)
 	var vignette: bool = (taln.get_node("AgonyVignette/Vignette") as ColorRect).visible
-	var saturation: float = taln.get_world_3d().environment.adjustment_saturation
+	var saturation: float = body.world_saturation
 	var rising: bool = energies[0] == 0.0 and energies[1] > 0.0 and energies[2] > energies[1] \
 			and energies[3] > energies[2] and energies[4] > energies[3]
 	_check("Agony on Taln's body (Art Direction table): none <25%, then stepped emissive glow at 25/50/75/100%; vignette and desaturation at 100%",

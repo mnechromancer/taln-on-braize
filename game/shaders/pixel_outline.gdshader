@@ -4,7 +4,8 @@
 // edge and takes the outline colour; a pixel whose neighbour's normal turns away
 // by more than the normal threshold is a crease, brightened toward the crease
 // colour only as far as light already reaches it (only Invested light catches
-// an edge).
+// an edge). Saturated pixels (signal hues: Agony's ember, threat, Honor) keep
+// their hue: a crease lifts only ash and bone (spec v1.11 #15).
 shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
@@ -52,7 +53,9 @@ void fragment() {
 		colour = outline_color;
 	} else if (turn > normal_threshold) {
 		float lit = smoothstep(0.02, 0.25, dot(base, vec3(0.299, 0.587, 0.114)));
-		colour = mix(base, crease_color, crease_strength * lit);
+		float top = max(base.r, max(base.g, base.b));
+		float saturation = top > 0.0 ? (top - min(base.r, min(base.g, base.b))) / top : 0.0;
+		colour = mix(base, crease_color, crease_strength * lit * (1.0 - smoothstep(0.3, 0.6, saturation)));
 	}
 	ALBEDO = colour;
 	ALPHA = 1.0;

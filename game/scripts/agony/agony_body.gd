@@ -5,7 +5,9 @@ extends Node
 ## Ember mask (COLOR_0) reaches the current step: nothing below 25%; faint
 ## ember seams at the joints from 25%; cracks spread with a slow pulse from
 ## 50%; bright, shimmering cracks from 75%; at 100% a full-body ember glow, an
-## Agony-hue edge vignette and a world desaturated further. Welcome plays a short charge-up (a flare that builds,
+## Agony-hue edge vignette and a world desaturated further. The world is the
+## environment's surfaces (the `braize_world_saturation` global that
+## braize_flat reads), so Taln and the signals keep their colour (spec v1.11 #15). Welcome plays a short charge-up (a flare that builds,
 ## then a ring bursting out); Bank a brief inward pull of ember (a ring
 ## drawn in). Effects run in real time: the windows slow the game down.
 ## Emissive only; no lights.
@@ -25,9 +27,9 @@ extends Node
 ## Energy swing of the 50% pulse and the 75% shimmer, as a fraction.
 @export_range(0.0, 1.0, 0.01) var pulse_depth: float = 0.0
 @export_range(0.0, 1.0, 0.01) var shimmer_depth: float = 0.0
-## World saturation at a full meter (1 = unchanged).
+## Environment saturation at a full meter (1 = unchanged).
 @export_range(0.0, 1.0, 0.01) var full_saturation: float = 1.0
-## The 100% glow on plain armour, as a share of the cracks' energy.
+## How far plain armour turns toward ember_low at 100% (the cracks turn fully).
 @export_range(0.0, 1.0, 0.01) var full_body_share: float = 0.0
 
 @export_group("Welcome and Bank")
@@ -43,15 +45,16 @@ var pull_left: float = 0.0
 var energy: float = 0.0
 var _ring_material: StandardMaterial3D
 var _phase: float = 0.0
-var _environment: Environment
-var _base_saturation: float = 1.0
-var _base_adjustment: bool = false
-var _desaturated: bool = false
+## The environment saturation last set (1 = unchanged).
+var world_saturation: float = 1.0
+
+const WORLD_SATURATION := &"braize_world_saturation"
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	body.set_instance_shader_parameter(&"ember_color", ember_low)
+	body.set_instance_shader_parameter(&"ember_body_color", ember_low)
 	body.set_instance_shader_parameter(&"ember_full_share", full_body_share)
 	_ring_material = StandardMaterial3D.new()
 	_ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -115,16 +118,14 @@ func _process(delta: float) -> void:
 	_desaturate(s == 4)
 
 
-## At a full meter the world desaturates further from its own base.
+## At a full meter the environment desaturates; Taln and the signals don't.
 func _desaturate(on: bool) -> void:
-	if on == _desaturated:
+	var value: float = full_saturation if on else 1.0
+	if value == world_saturation:
 		return
-	if _environment == null:
-		_environment = body.get_world_3d().environment if body.is_inside_tree() else null
-		if _environment == null:
-			return
-		_base_saturation = _environment.adjustment_saturation
-		_base_adjustment = _environment.adjustment_enabled
-	_desaturated = on
-	_environment.adjustment_enabled = on or _base_adjustment
-	_environment.adjustment_saturation = _base_saturation * (full_saturation if on else 1.0)
+	world_saturation = value
+	RenderingServer.global_shader_parameter_set(WORLD_SATURATION, value)
+
+
+func _exit_tree() -> void:
+	_desaturate(false)

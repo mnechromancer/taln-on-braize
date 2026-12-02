@@ -18,6 +18,9 @@ global uniform float braize_seam_cell;
 global uniform float braize_seam_width;
 global uniform float braize_seam_share;
 global uniform float braize_seam_glow;
+// The environment's saturation (1 = unchanged); AgonyBody lowers it at a full
+// meter, so only the world desaturates, not Taln or the signals.
+global uniform float braize_world_saturation;
 
 // The unlit colour (shown as emission, so fog still swallows it with distance)
 // and the colour light adds.
@@ -75,6 +78,11 @@ vec2 voronoi_edge(vec2 x) {
 	return vec2(md, hash1(n + mg + other));
 }
 
+vec3 desaturate(vec3 c) {
+	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	return mix(vec3(l), c, braize_world_saturation);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -88,4 +96,6 @@ void fragment() {
 		float lit = step(e.y, braize_seam_share) * step(e.x * braize_seam_cell, braize_seam_width * 0.5);
 		EMISSION += braize_seam_color.rgb * braize_seam_glow * lit;
 	}
+	ALBEDO = desaturate(ALBEDO);
+	EMISSION = desaturate(EMISSION);
 }

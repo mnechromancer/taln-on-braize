@@ -289,3 +289,7 @@ braize_seam_glow={
 "type": "float",
 "value": 0.0
 }
+braize_world_saturation={
+"type": "float",
+"value": 1.0
+}
