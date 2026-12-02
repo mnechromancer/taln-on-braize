@@ -7,3 +7,5 @@
 settings.json
 # Python caches from the art scripts
 __pycache__/
+# Blender backup saves
+*.blend1

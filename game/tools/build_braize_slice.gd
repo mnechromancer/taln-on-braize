@@ -51,6 +51,26 @@ const REGIONS := [
 	[&"where_he_kept_the_count", "Where He Kept the Count", 3, Rect2(-128.0, -128.0, 256.0, 84.0), Vector3(0.0, 0.0, -100.0)],
 ]
 
+## P3-03: the Shelf's kit (art/blender/shelf_kit) dresses its CSG, which keeps
+## collision under it. Each piece is modelled to enclose the CSG it sits on.
+const KIT_PATH := "res://art/models/kit/%s.glb"
+const RIDGE_VARIANTS: Array[String] = ["ridge_a", "ridge_b", "ridge_c"]
+const RIDGE_BLOCK_LENGTH := 4.0
+const WALL_BLOCK_LENGTH := 2.0
+## The kit's 20 degree ramp rises this far; taller ramps scale it along their run and rise.
+const KIT_RAMP_RISE := 1.5
+## Accretion off the routes: piece, position, yaw (degrees).
+const SHELF_CRAGS := [
+	["crag_a", Vector3(-108.0, 0.0, 50.0), 30.0],
+	["crag_b", Vector3(-118.0, 0.0, 122.0), 140.0],
+	["crag_b", Vector3(112.0, 0.0, 121.0), -50.0],
+	["crag_a", Vector3(118.0, 0.0, 51.0), 200.0],
+]
+## Nine pillars on a ring: centre, radius.
+const SHELF_PILLARS_CENTER := Vector3(-100.0, 0.0, 108.0)
+const SHELF_PILLARS_RADIUS := 7.0
+const SHELF_BREAKER_PATH := "res://art/models/shelf_breaker.glb"
+
 
 func _out_path() -> String:
 	return SLICE_PATH
@@ -110,6 +130,8 @@ func _add_raised_geometry() -> void:
 	for wall in walls:
 		wall.add_to_group(StationGround.WALL_BLOCK_GROUP, true)
 
+	_dress_shelf(raised)
+
 
 func _add_pools() -> void:
 	var pool_scene: PackedScene = load("res://scenes/well_pool.tscn")
@@ -139,6 +161,8 @@ func _add_extras() -> void:
 		site.set("tuning", tuning)
 		site.position = entry[4]
 		_own(site, region)
+		if int(entry[2]) == 1:
+			_add_breaker(site, SHELF_BREAKER_PATH)
 		var seals := Node3D.new()
 		seals.name = "Seals"
 		_own(seals, region)
@@ -231,6 +255,133 @@ func _add_extras() -> void:
 	boon_menu.set("level_menu", _root.get_node("LevelUpMenu"))
 	boon_menu.set("kit_menu", _root.get_node("KitOfferMenu"))
 	_own(boon_menu, _root)
+
+
+## P3-03: the kit over the Shelf's CSG (Ridge I, the plateau, the ledge, their
+## ramps and the two walls), then crags and a ring of nine pillars, each with
+## a CSG cylinder at its Collider_* marks so it blocks like the rest.
+func _dress_shelf(raised: CSGCombiner3D) -> void:
+	var dressing := Node3D.new()
+	dressing.name = "ShelfDressing"
+	dressing.set_script(load("res://scripts/render/env_dressing.gd"))
+	dressing.set("materials", _kit_materials(raised))
+	_own(dressing, _root)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 303
+	for i in 3:
+		var ridge := raised.get_node("RidgeI%d" % i) as CSGBox3D
+		_tile_box(dressing, ridge, RIDGE_VARIANTS, RIDGE_BLOCK_LENGTH, rng)
+	for wall_name: String in ["ShelfWallA", "ShelfWallB"]:
+		_tile_box(dressing, raised.get_node(wall_name) as CSGBox3D, ["wall_block"], WALL_BLOCK_LENGTH, rng)
+	var plateau := raised.get_node("ShelfPlateau") as CSGPolygon3D
+	_add_kit(dressing, "plateau", Transform3D(Basis(), plateau.position))
+	var ledge := raised.get_node("ShelfLedge") as CSGBox3D
+	_add_kit(dressing, "ledge_block", Transform3D(Basis(), ledge.position - Vector3.UP * ledge.size.y * 0.5))
+	for ramp_name: String in ["ShelfPlateauRamp0", "ShelfPlateauRamp3", "ShelfPlateauRamp6", "ShelfLedgeRamp"]:
+		_dress_ramp(dressing, raised.get_node(ramp_name) as CSGPolygon3D)
+	for crag: Array in SHELF_CRAGS:
+		_add_kit(dressing, crag[0], Transform3D(Basis(Vector3.UP, deg_to_rad(crag[2])), crag[1]), raised)
+	for k in PLATEAU_SIDES:
+		var a: float = TAU * k / PLATEAU_SIDES + rng.randf_range(-0.08, 0.08)
+		var at: Vector3 = SHELF_PILLARS_CENTER + Vector3(sin(a), 0.0, cos(a)) * SHELF_PILLARS_RADIUS
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, rng.randf_range(0.85, 1.2), 1.0))
+		_add_kit(dressing, "pillar", Transform3D(basis, at), raised)
+
+
+## Kit blocks along a CSG box's long side, one every block_length, the variant
+## and a half turn picked by rng (a turned block still encloses it).
+func _tile_box(parent: Node3D, box: CSGBox3D, variants: Array[String], block_length: float,
+		rng: RandomNumberGenerator) -> void:
+	var along_x: bool = box.size.x >= box.size.z
+	var length: float = box.size.x if along_x else box.size.z
+	var count: int = roundi(length / block_length)
+	var axis: Vector3 = Vector3.RIGHT if along_x else Vector3.BACK
+	var yaw: float = 0.0 if along_x else -PI / 2.0
+	var floor_center: Vector3 = box.position - Vector3.UP * box.size.y * 0.5
+	for i in count:
+		var at: Vector3 = floor_center + axis * (-length * 0.5 + block_length * (i + 0.5))
+		var turn: float = yaw + (PI if rng.randf() < 0.5 else 0.0)
+		_add_kit(parent, variants[rng.randi() % variants.size()], Transform3D(Basis(Vector3.UP, turn), at))
+
+
+## The kit ramp over a CSG ramp: same top edge and run, scaled to its rise.
+func _dress_ramp(parent: Node3D, ramp: CSGPolygon3D) -> void:
+	var rise: float = ramp.polygon[2].y
+	var run: float = ramp.polygon[1].x
+	var outward: Vector3 = ramp.transform.basis.x
+	var side: Vector3 = ramp.transform.basis.z
+	var top_edge: Vector3 = ramp.transform.origin - side * RAMP_WIDTH * 0.5
+	var scale: float = rise / KIT_RAMP_RISE
+	var basis := Basis(outward, Vector3.UP, side).scaled_local(Vector3(scale, scale, 1.0))
+	_add_kit(parent, "ramp_20", Transform3D(basis, top_edge + outward * run * 0.5))
+
+
+## A kit piece instanced under parent. With colliders_into, every Collider_*
+## mark in it becomes a nine-sided CSG cylinder there (x scale = radius, y
+## scale = height, standing on the mark).
+func _add_kit(parent: Node3D, piece: String, xform: Transform3D, colliders_into: CSGCombiner3D = null) -> Node3D:
+	var scene: PackedScene = load(KIT_PATH % piece)
+	var node: Node3D = scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	node.name = "%s%d" % [piece.to_pascal_case(), parent.get_child_count()]
+	node.transform = xform
+	_own(node, parent)
+	if colliders_into != null:
+		_add_colliders(node, colliders_into)
+	return node
+
+
+func _add_colliders(node: Node3D, into: CSGCombiner3D, prefix: String = "") -> void:
+	for mark: Node in node.find_children("Collider_*", "Node3D", true, false):
+		var cylinder := CSGCylinder3D.new()
+		cylinder.name = "%s%s" % [prefix if prefix else String(node.name), mark.name.trim_prefix("Collider_")]
+		cylinder.sides = PLATEAU_SIDES
+		cylinder.radius = 1.0
+		cylinder.height = 1.0
+		cylinder.transform = _relative(into).affine_inverse() * _relative(mark as Node3D) \
+				* Transform3D(Basis(), Vector3.UP * 0.5)
+		_own(cylinder, into)
+
+
+## A node's transform relative to the scene root (the builder's tree isn't live).
+func _relative(node: Node3D) -> Transform3D:
+	var xform: Transform3D = Transform3D.IDENTITY
+	var at: Node = node
+	while at != _root and at is Node3D:
+		xform = (at as Node3D).transform * xform
+		at = at.get_parent()
+	return xform
+
+
+## The braize_flat materials the kit's palette materials map to: ground base
+## as the raised CSG shows it, and the Well's seams as the ground's glow.
+func _kit_materials(raised: CSGCombiner3D) -> Dictionary[StringName, Material]:
+	var palette: Palette = load("res://data/art/palette.tres")
+	var render: RenderTuning = load("res://data/tuning/render_tuning.tres")
+	var seam := ShaderMaterial.new()
+	seam.shader = load("res://shaders/braize_flat.gdshader")
+	var base: Color = palette.color(&"ground_base")
+	var glow: Color = palette.color(&"well_glow")
+	seam.set_shader_parameter("base", Color(base.r + glow.r * render.seam_glow, base.g + glow.g * render.seam_glow,
+			base.b + glow.b * render.seam_glow))
+	seam.set_shader_parameter("albedo", palette.color(&"ground_mid"))
+	seam.set_shader_parameter("seams", false)
+	var out: Dictionary[StringName, Material] = {&"Env_GroundBase": raised.material_override, &"Env_WellGlow": seam}
+	return out
+
+
+## The region's breaker model, standing at its site (BreakerSite recolours its
+## seams); its feet block through CSG cylinders in the raised geometry.
+func _add_breaker(site: Node3D, path: String) -> void:
+	var breaker := Node3D.new()
+	breaker.name = "Breaker"
+	breaker.set_script(load("res://scripts/render/env_dressing.gd"))
+	breaker.set("materials", _root.get_node("ShelfDressing").get("materials"))
+	_own(breaker, site)
+	var scene: PackedScene = load(path)
+	var model: Node3D = scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	model.name = "Model"
+	_own(model, breaker)
+	_add_colliders(model, _root.get_node("RaisedGeometry") as CSGCombiner3D, "Breaker")
 
 
 func _add_gate(gate_name: String, def_path: String, at: Vector3) -> GateDef:

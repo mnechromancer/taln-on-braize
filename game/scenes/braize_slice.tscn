@@ -1,84 +1,96 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/map/braize_slice.gd" id="1_ig05b"]
-[ext_resource type="Resource" path="res://data/tuning/region_tuning.tres" id="2_uwo1f"]
-[ext_resource type="Script" path="res://scripts/station/station_ground.gd" id="3_hmu7m"]
-[ext_resource type="Shader" path="res://shaders/braize_flat.gdshader" id="4_yo6od"]
-[ext_resource type="Resource" path="res://data/tuning/station_ground_tuning.tres" id="5_472am"]
-[ext_resource type="PackedScene" path="res://scenes/well_pool.tscn" id="6_5r3i5"]
-[ext_resource type="Resource" path="res://data/tuning/well_pool_tuning.tres" id="8_yp0m7"]
-[ext_resource type="PackedScene" path="res://scenes/taln.tscn" id="9_wl0yg"]
-[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="12_ix8lb"]
-[ext_resource type="Script" path="res://scripts/render/pixel_view.gd" id="15_x6j0o"]
-[ext_resource type="Resource" path="res://data/tuning/render_tuning.tres" id="16_gcmcl"]
-[ext_resource type="SwarmTuning" path="res://data/tuning/swarm_tuning.tres" id="17_jdxd3"]
-[ext_resource type="Script" path="res://scripts/swarm/spawn_director.gd" id="18_onsmg"]
-[ext_resource type="Resource" path="res://data/tuning/spawn_tuning.tres" id="19_k44cl"]
-[ext_resource type="SwarmType" path="res://data/swarm/ash_walker.tres" id="20_ehkd6"]
-[ext_resource type="Script" path="res://scripts/station/station_context.gd" id="21_0ly0f"]
-[ext_resource type="Resource" path="res://data/tuning/investiture_tuning.tres" id="22_kyo71"]
-[ext_resource type="MoteTuning" path="res://data/tuning/mote_tuning.tres" id="23_t75kf"]
-[ext_resource type="SphereMesh" path="res://data/motes/mote_mesh.tres" id="24_smn1h"]
-[ext_resource type="Material" path="res://data/motes/mote_material.tres" id="25_3x2yr"]
-[ext_resource type="Script" path="res://scripts/station/well.gd" id="26_1j3ux"]
-[ext_resource type="Script" path="res://scripts/agony/catalysis.gd" id="27_ivuf8"]
-[ext_resource type="Resource" path="res://data/tuning/agony_tuning.tres" id="28_88yu5"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="29_xmnvi"]
-[ext_resource type="Script" path="res://scripts/ui/level_up_menu.gd" id="30_hhc8t"]
-[ext_resource type="Script" path="res://scripts/ui/catalyze_ui.gd" id="31_pcays"]
-[ext_resource type="Script" path="res://scripts/cycle/return_sequence.gd" id="32_5c36q"]
-[ext_resource type="Resource" path="res://data/tuning/return_tuning.tres" id="33_lxnve"]
-[ext_resource type="Script" path="res://scripts/ui/between_run_screen.gd" id="34_2sf7j"]
-[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="35_fmfo0"]
-[ext_resource type="Resource" path="res://data/skills/breaking_stroke.tres" id="36_0wrip"]
-[ext_resource type="Resource" path="res://data/skills/settle.tres" id="37_dnk4t"]
-[ext_resource type="Resource" path="res://data/skills/bearer_of_agonies.tres" id="38_q22rh"]
-[ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="39_15iem"]
-[ext_resource type="Resource" path="res://data/skills/sentinel.tres" id="40_rokvp"]
-[ext_resource type="Resource" path="res://data/skills/warden.tres" id="41_t7qwd"]
-[ext_resource type="Resource" path="res://data/skills/impact.tres" id="42_4ac7v"]
-[ext_resource type="Resource" path="res://data/skills/heave.tres" id="43_wnmfd"]
-[ext_resource type="Resource" path="res://data/skills/rend.tres" id="44_1xc7q"]
-[ext_resource type="Resource" path="res://data/skills/lunge.tres" id="45_buruy"]
-[ext_resource type="Resource" path="res://data/skills/culture.tres" id="46_2y5th"]
-[ext_resource type="Resource" path="res://data/skills/spore_burst.tres" id="47_jiwit"]
-[ext_resource type="Resource" path="res://data/skills/fade.tres" id="48_ynrxg"]
-[ext_resource type="Resource" path="res://data/skills/shardfall.tres" id="49_qwd0l"]
-[ext_resource type="Resource" path="res://data/skills/tremor.tres" id="50_5fmrv"]
-[ext_resource type="Resource" path="res://data/skills/upheave.tres" id="51_4vl5u"]
-[ext_resource type="Resource" path="res://data/skills/stone_skin.tres" id="52_iwjaj"]
-[ext_resource type="Resource" path="res://data/skills/second_wind.tres" id="53_wvm34"]
-[ext_resource type="Resource" path="res://data/skills/rampart_pulse.tres" id="54_ois5a"]
-[ext_resource type="Resource" path="res://data/skills/palisade.tres" id="55_vhm4b"]
-[ext_resource type="Resource" path="res://data/skills/mend_stone.tres" id="56_kr8sv"]
-[ext_resource type="Resource" path="res://data/skills/aftershock.tres" id="57_t38wx"]
-[ext_resource type="Resource" path="res://data/skills/skyfall.tres" id="58_xwfjk"]
-[ext_resource type="Resource" path="res://data/skills/spring_stone.tres" id="59_45lq7"]
-[ext_resource type="Resource" path="res://data/skills/harrow.tres" id="60_x72i4"]
-[ext_resource type="Resource" path="res://data/skills/scatter.tres" id="61_mdlsi"]
-[ext_resource type="Resource" path="res://data/skills/pitfall.tres" id="62_ma53h"]
-[ext_resource type="Resource" path="res://data/skills/miasma.tres" id="63_naipa"]
-[ext_resource type="Resource" path="res://data/skills/carrion_call.tres" id="64_f65fq"]
-[ext_resource type="Resource" path="res://data/skills/spore_cloud.tres" id="65_8gwtb"]
-[ext_resource type="Script" path="res://scripts/map/gate_def.gd" id="66_b52c6"]
-[ext_resource type="Resource" path="res://data/map/shelf_drop.tres" id="67_kwlhj"]
-[ext_resource type="Resource" path="res://data/map/shortcut_gate.tres" id="68_vspsl"]
-[ext_resource type="PackedScene" path="res://scenes/debug_overlay.tscn" id="69_abork"]
-[ext_resource type="Script" path="res://scripts/map/region.gd" id="71_o10eq"]
-[ext_resource type="Script" path="res://scripts/map/breaker_site.gd" id="72_k5j6i"]
-[ext_resource type="Script" path="res://scripts/map/gate.gd" id="73_wpb2k"]
-[ext_resource type="Script" path="res://scripts/structures/structures.gd" id="74_foxht"]
-[ext_resource type="Script" path="res://scripts/swarm/awareness.gd" id="75_ajgs0"]
-[ext_resource type="Resource" path="res://data/tuning/awareness_tuning.tres" id="76_dg6ip"]
-[ext_resource type="Script" path="res://scripts/boons/boons.gd" id="77_niabl"]
-[ext_resource type="Resource" path="res://data/tuning/boon_tuning.tres" id="78_218xk"]
-[ext_resource type="Script" path="res://scripts/map/launch_pad.gd" id="79_5a3ag"]
-[ext_resource type="Resource" path="res://data/tuning/launch_tuning.tres" id="80_6i8ue"]
-[ext_resource type="Script" path="res://scripts/ui/start_screen.gd" id="81_dhpec"]
-[ext_resource type="Script" path="res://scripts/ui/kit_offer_menu.gd" id="82_kfken"]
-[ext_resource type="Script" path="res://scripts/ui/boon_offer_menu.gd" id="83_4r7sx"]
+[ext_resource type="Script" path="res://scripts/map/braize_slice.gd" id="1_t0ynj"]
+[ext_resource type="Resource" path="res://data/tuning/region_tuning.tres" id="2_vclxd"]
+[ext_resource type="Script" path="res://scripts/station/station_ground.gd" id="3_x6j0o"]
+[ext_resource type="Shader" path="res://shaders/braize_flat.gdshader" id="4_gcmcl"]
+[ext_resource type="Resource" path="res://data/tuning/station_ground_tuning.tres" id="5_jdxd3"]
+[ext_resource type="Script" path="res://scripts/render/env_dressing.gd" id="6_onsmg"]
+[ext_resource type="PackedScene" path="res://art/models/kit/ridge_a.glb" id="7_k44cl"]
+[ext_resource type="PackedScene" path="res://art/models/kit/ridge_b.glb" id="8_ehkd6"]
+[ext_resource type="PackedScene" path="res://art/models/kit/ridge_c.glb" id="9_0ly0f"]
+[ext_resource type="PackedScene" path="res://art/models/kit/wall_block.glb" id="10_kyo71"]
+[ext_resource type="PackedScene" path="res://art/models/kit/plateau.glb" id="11_t75kf"]
+[ext_resource type="PackedScene" path="res://art/models/kit/ledge_block.glb" id="12_smn1h"]
+[ext_resource type="PackedScene" path="res://art/models/kit/ramp_20.glb" id="13_3x2yr"]
+[ext_resource type="PackedScene" path="res://art/models/kit/crag_a.glb" id="14_1j3ux"]
+[ext_resource type="PackedScene" path="res://art/models/kit/crag_b.glb" id="15_ivuf8"]
+[ext_resource type="PackedScene" path="res://art/models/kit/pillar.glb" id="16_88yu5"]
+[ext_resource type="PackedScene" path="res://scenes/well_pool.tscn" id="17_xmnvi"]
+[ext_resource type="Resource" path="res://data/tuning/well_pool_tuning.tres" id="19_pcays"]
+[ext_resource type="PackedScene" path="res://scenes/taln.tscn" id="20_5c36q"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="23_fmfo0"]
+[ext_resource type="Script" path="res://scripts/render/pixel_view.gd" id="26_q22rh"]
+[ext_resource type="Resource" path="res://data/tuning/render_tuning.tres" id="27_15iem"]
+[ext_resource type="SwarmTuning" path="res://data/tuning/swarm_tuning.tres" id="28_rokvp"]
+[ext_resource type="Script" path="res://scripts/swarm/spawn_director.gd" id="29_t7qwd"]
+[ext_resource type="Resource" path="res://data/tuning/spawn_tuning.tres" id="30_4ac7v"]
+[ext_resource type="SwarmType" path="res://data/swarm/ash_walker.tres" id="31_wnmfd"]
+[ext_resource type="Script" path="res://scripts/station/station_context.gd" id="32_1xc7q"]
+[ext_resource type="Resource" path="res://data/tuning/investiture_tuning.tres" id="33_buruy"]
+[ext_resource type="MoteTuning" path="res://data/tuning/mote_tuning.tres" id="34_2y5th"]
+[ext_resource type="SphereMesh" path="res://data/motes/mote_mesh.tres" id="35_jiwit"]
+[ext_resource type="Material" path="res://data/motes/mote_material.tres" id="36_ynrxg"]
+[ext_resource type="Script" path="res://scripts/station/well.gd" id="37_qwd0l"]
+[ext_resource type="Script" path="res://scripts/agony/catalysis.gd" id="38_5fmrv"]
+[ext_resource type="Resource" path="res://data/tuning/agony_tuning.tres" id="39_4vl5u"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="40_iwjaj"]
+[ext_resource type="Script" path="res://scripts/ui/level_up_menu.gd" id="41_wvm34"]
+[ext_resource type="Script" path="res://scripts/ui/catalyze_ui.gd" id="42_ois5a"]
+[ext_resource type="Script" path="res://scripts/cycle/return_sequence.gd" id="43_vhm4b"]
+[ext_resource type="Resource" path="res://data/tuning/return_tuning.tres" id="44_kr8sv"]
+[ext_resource type="Script" path="res://scripts/ui/between_run_screen.gd" id="45_t38wx"]
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="46_xwfjk"]
+[ext_resource type="Resource" path="res://data/skills/breaking_stroke.tres" id="47_45lq7"]
+[ext_resource type="Resource" path="res://data/skills/settle.tres" id="48_x72i4"]
+[ext_resource type="Resource" path="res://data/skills/bearer_of_agonies.tres" id="49_mdlsi"]
+[ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="50_ma53h"]
+[ext_resource type="Resource" path="res://data/skills/sentinel.tres" id="51_naipa"]
+[ext_resource type="Resource" path="res://data/skills/warden.tres" id="52_f65fq"]
+[ext_resource type="Resource" path="res://data/skills/impact.tres" id="53_8gwtb"]
+[ext_resource type="Resource" path="res://data/skills/heave.tres" id="54_b52c6"]
+[ext_resource type="Resource" path="res://data/skills/rend.tres" id="55_kwlhj"]
+[ext_resource type="Resource" path="res://data/skills/lunge.tres" id="56_vspsl"]
+[ext_resource type="Resource" path="res://data/skills/culture.tres" id="57_abork"]
+[ext_resource type="Resource" path="res://data/skills/spore_burst.tres" id="58_fjsvv"]
+[ext_resource type="Resource" path="res://data/skills/fade.tres" id="59_o10eq"]
+[ext_resource type="Resource" path="res://data/skills/shardfall.tres" id="60_k5j6i"]
+[ext_resource type="Resource" path="res://data/skills/tremor.tres" id="61_wpb2k"]
+[ext_resource type="Resource" path="res://data/skills/upheave.tres" id="62_foxht"]
+[ext_resource type="Resource" path="res://data/skills/stone_skin.tres" id="63_ajgs0"]
+[ext_resource type="Resource" path="res://data/skills/second_wind.tres" id="64_dg6ip"]
+[ext_resource type="Resource" path="res://data/skills/rampart_pulse.tres" id="65_niabl"]
+[ext_resource type="Resource" path="res://data/skills/palisade.tres" id="66_218xk"]
+[ext_resource type="Resource" path="res://data/skills/mend_stone.tres" id="67_5a3ag"]
+[ext_resource type="Resource" path="res://data/skills/aftershock.tres" id="68_6i8ue"]
+[ext_resource type="Resource" path="res://data/skills/skyfall.tres" id="69_dhpec"]
+[ext_resource type="Resource" path="res://data/skills/spring_stone.tres" id="70_kfken"]
+[ext_resource type="Resource" path="res://data/skills/harrow.tres" id="71_4r7sx"]
+[ext_resource type="Resource" path="res://data/skills/scatter.tres" id="72_1y6hq"]
+[ext_resource type="Resource" path="res://data/skills/pitfall.tres" id="73_3bqvc"]
+[ext_resource type="Resource" path="res://data/skills/miasma.tres" id="74_fim4t"]
+[ext_resource type="Resource" path="res://data/skills/carrion_call.tres" id="75_1thaq"]
+[ext_resource type="Resource" path="res://data/skills/spore_cloud.tres" id="76_5vy1j"]
+[ext_resource type="Script" path="res://scripts/map/gate_def.gd" id="77_f4v4a"]
+[ext_resource type="Resource" path="res://data/map/shelf_drop.tres" id="78_7xd8g"]
+[ext_resource type="Resource" path="res://data/map/shortcut_gate.tres" id="79_hto1a"]
+[ext_resource type="PackedScene" path="res://scenes/debug_overlay.tscn" id="80_4ac3j"]
+[ext_resource type="Script" path="res://scripts/map/region.gd" id="82_q2wo4"]
+[ext_resource type="Script" path="res://scripts/map/breaker_site.gd" id="83_c7m0q"]
+[ext_resource type="PackedScene" path="res://art/models/shelf_breaker.glb" id="84_6jpsv"]
+[ext_resource type="Script" path="res://scripts/map/gate.gd" id="85_12vrm"]
+[ext_resource type="Script" path="res://scripts/structures/structures.gd" id="86_4fcrr"]
+[ext_resource type="Script" path="res://scripts/swarm/awareness.gd" id="87_xh2a2"]
+[ext_resource type="Resource" path="res://data/tuning/awareness_tuning.tres" id="88_kxayx"]
+[ext_resource type="Script" path="res://scripts/boons/boons.gd" id="89_xtrtx"]
+[ext_resource type="Resource" path="res://data/tuning/boon_tuning.tres" id="90_v08ef"]
+[ext_resource type="Script" path="res://scripts/map/launch_pad.gd" id="91_twmkd"]
+[ext_resource type="Resource" path="res://data/tuning/launch_tuning.tres" id="92_wr36l"]
+[ext_resource type="Script" path="res://scripts/ui/start_screen.gd" id="93_ayvtq"]
+[ext_resource type="Script" path="res://scripts/ui/kit_offer_menu.gd" id="94_ylnwx"]
+[ext_resource type="Script" path="res://scripts/ui/boon_offer_menu.gd" id="95_ag4wt"]
 
-[sub_resource type="Environment" id="Environment_1y6hq"]
+[sub_resource type="Environment" id="Environment_8siw6"]
 background_mode = 1
 background_color = Color(0.043137256, 0.043137256, 0.05490196, 1)
 ambient_light_source = 2
@@ -88,286 +100,678 @@ fog_enabled = true
 fog_light_color = Color(0, 0, 0, 1)
 fog_density = 0.02
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3bqvc"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tcpym"]
 render_priority = 0
-shader = ExtResource("4_yo6od")
+shader = ExtResource("4_gcmcl")
 shader_parameter/base = Color(0.16470589, 0.15686275, 0.14509805, 1)
 shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
 shader_parameter/seams = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fim4t"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_val48"]
 render_priority = 0
-shader = ExtResource("4_yo6od")
+shader = ExtResource("4_gcmcl")
 shader_parameter/base = Color(0.16470589, 0.15686275, 0.14509805, 1)
 shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
 shader_parameter/seams = false
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1thaq"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a27tl"]
+render_priority = 0
+shader = ExtResource("4_gcmcl")
+shader_parameter/base = Color(0.2735294, 0.27058825, 0.2764706, 1)
+shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
+shader_parameter/seams = false
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4exby"]
 size = Vector3(258, 20, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5vy1j"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_7afya"]
 size = Vector3(258, 20, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_f4v4a"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_juxbv"]
 size = Vector3(1, 20, 258)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_7xd8g"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_8dqso"]
 size = Vector3(1, 20, 258)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hto1a"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ak0t"]
 albedo_color = Color(0.22745098, 0.18431373, 0.2901961, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ac3j"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4eopb"]
 albedo_color = Color(0.22745098, 0.18431373, 0.2901961, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_niqg0"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hr30w"]
 albedo_color = Color(0.22745098, 0.18431373, 0.2901961, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q2wo4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ilkyh"]
 albedo_color = Color(0.22745098, 0.18431373, 0.2901961, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c7m0q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8kgvh"]
 albedo_color = Color(0.41960785, 0.24705882, 0.627451, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jpsv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1m10o"]
 albedo_color = Color(0.41960785, 0.24705882, 0.627451, 1)
 
-[node name="BraizeSlice" type="Node3D" unique_id=1009201670]
-script = ExtResource("1_ig05b")
-region_tuning = ExtResource("2_uwo1f")
+[node name="BraizeSlice" type="Node3D" unique_id=735422031]
+script = ExtResource("1_t0ynj")
+region_tuning = ExtResource("2_vclxd")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=280143455]
-environment = SubResource("Environment_1y6hq")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=823172344]
+environment = SubResource("Environment_8siw6")
 
-[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=915065853]
+[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=1634169249]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
 visible = false
 shadow_enabled = true
 
-[node name="StationGround" type="StaticBody3D" parent="." unique_id=820994058]
-script = ExtResource("3_hmu7m")
+[node name="StationGround" type="StaticBody3D" parent="." unique_id=513946581]
+script = ExtResource("3_x6j0o")
 size_m = 256
-material = SubResource("ShaderMaterial_3bqvc")
-tuning = ExtResource("5_472am")
+material = SubResource("ShaderMaterial_tcpym")
+tuning = ExtResource("5_jdxd3")
 
-[node name="RaisedGeometry" type="CSGCombiner3D" parent="." unique_id=474186883]
-material_override = SubResource("ShaderMaterial_fim4t")
+[node name="RaisedGeometry" type="CSGCombiner3D" parent="." unique_id=902151209]
+material_override = SubResource("ShaderMaterial_val48")
 use_collision = true
 
-[node name="RidgeI0" type="CSGBox3D" parent="RaisedGeometry" unique_id=1405164235 groups=["wall_block"]]
+[node name="RidgeI0" type="CSGBox3D" parent="RaisedGeometry" unique_id=2110335172 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106, 6, 43)
 size = Vector3(44, 12, 2)
 
-[node name="RidgeI1" type="CSGBox3D" parent="RaisedGeometry" unique_id=1329440587 groups=["wall_block"]]
+[node name="RidgeI1" type="CSGBox3D" parent="RaisedGeometry" unique_id=1387895472 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 6, 43)
 size = Vector3(72, 12, 2)
 
-[node name="RidgeI2" type="CSGBox3D" parent="RaisedGeometry" unique_id=1993923077 groups=["wall_block"]]
+[node name="RidgeI2" type="CSGBox3D" parent="RaisedGeometry" unique_id=784102189 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 6, 43)
 size = Vector3(124, 12, 2)
 
-[node name="RidgeII0" type="CSGBox3D" parent="RaisedGeometry" unique_id=1851733594 groups=["wall_block"]]
+[node name="RidgeII0" type="CSGBox3D" parent="RaisedGeometry" unique_id=218909978 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 6, -43)
 size = Vector3(16, 12, 2)
 
-[node name="RidgeII1" type="CSGBox3D" parent="RaisedGeometry" unique_id=1900234010 groups=["wall_block"]]
+[node name="RidgeII1" type="CSGBox3D" parent="RaisedGeometry" unique_id=2035672323 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 6, -43)
 size = Vector3(140, 12, 2)
 
-[node name="RidgeII2" type="CSGBox3D" parent="RaisedGeometry" unique_id=112509052 groups=["wall_block"]]
+[node name="RidgeII2" type="CSGBox3D" parent="RaisedGeometry" unique_id=767083976 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 6, -43)
 size = Vector3(84, 12, 2)
 
-[node name="ShelfPlateau" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1945755559]
+[node name="ShelfPlateau" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1757783524]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 20, 0, 80)
 polygon = PackedVector2Array(4.104242, 11.276312, 10.392304, 6, 11.817693, -2.0837781, 7.7134514, -9.1925335, 1.4695276e-15, -12, -7.7134514, -9.1925335, -11.817693, -2.0837781, -10.392304, 6, -4.104242, 11.276312)
 depth = 1.5
 
-[node name="ShelfPlateauRamp0" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1685703755]
+[node name="ShelfPlateauRamp0" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1063026115]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, 91.27631)
 polygon = PackedVector2Array(-0.2, 0, 4.1212163, 0, 0, 1.5, -0.2, 1.5)
 depth = 4.0
 
-[node name="ShelfPlateauRamp3" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=596700848]
+[node name="ShelfPlateauRamp3" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=886806418]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 30.765572, 0, 76.093895)
 polygon = PackedVector2Array(-0.2, 0, 4.1212163, 0, 0, 1.5, -0.2, 1.5)
 depth = 4.0
 
-[node name="ShelfPlateauRamp6" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=981473641]
+[node name="ShelfPlateauRamp6" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=751715593]
 transform = Transform3D(-0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, -0.8660254, 11.234427, 0, 72.6298)
 polygon = PackedVector2Array(-0.2, 0, 4.1212163, 0, 0, 1.5, -0.2, 1.5)
 depth = 4.0
 
-[node name="ShelfLedge" type="CSGBox3D" parent="RaisedGeometry" unique_id=1695964326]
+[node name="ShelfLedge" type="CSGBox3D" parent="RaisedGeometry" unique_id=1844564627]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 1.5, 100)
 size = Vector3(10, 3, 10)
 
-[node name="ShelfLedgeRamp" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=645397239]
+[node name="ShelfLedgeRamp" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=806318757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 102)
 polygon = PackedVector2Array(-0.2, 0, 8.242433, 0, 0, 3, -0.2, 3)
 depth = 4.0
 
-[node name="ShelfWallA" type="CSGBox3D" parent="RaisedGeometry" unique_id=728599620 groups=["wall_block"]]
+[node name="ShelfWallA" type="CSGBox3D" parent="RaisedGeometry" unique_id=1161030932 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 1.5, 60)
 size = Vector3(12, 3, 1)
 
-[node name="ShelfWallB" type="CSGBox3D" parent="RaisedGeometry" unique_id=732398178 groups=["wall_block"]]
+[node name="ShelfWallB" type="CSGBox3D" parent="RaisedGeometry" unique_id=2058246684 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 1.5, 60)
 size = Vector3(1, 3, 10)
 
-[node name="DescentPlateau" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1973479919]
+[node name="DescentPlateau" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1816516998]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -40, 0, 0)
 polygon = PackedVector2Array(4.7882824, 13.155697, 12.124355, 7, 13.787308, -2.4310746, 8.999027, -10.724622, 1.7144489e-15, -14, -8.999027, -10.724622, -13.787308, -2.4310746, -12.124355, 7, -4.7882824, 13.155697)
 depth = 3.0
 
-[node name="DescentPlateauRamp0" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1067552687]
+[node name="DescentPlateauRamp0" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1045039713]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42, 0, 13.155697)
 polygon = PackedVector2Array(-0.2, 0, 8.242433, 0, 0, 3, -0.2, 3)
 depth = 4.0
 
-[node name="DescentPlateauRamp4" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1467276381]
+[node name="DescentPlateauRamp4" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1891072043]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -33.6211, 0, -11.678271)
 polygon = PackedVector2Array(-0.2, 0, 8.242433, 0, 0, 3, -0.2, 3)
 depth = 4.0
 
-[node name="DescentLedge" type="CSGBox3D" parent="RaisedGeometry" unique_id=534706252]
+[node name="DescentLedge" type="CSGBox3D" parent="RaisedGeometry" unique_id=1206127171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 2.25, 20)
 size = Vector3(10, 4.5, 10)
 
-[node name="DescentLedgeRamp" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1367242623]
+[node name="DescentLedgeRamp" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=659247011]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 28, 0, 25)
 polygon = PackedVector2Array(-0.2, 0, 12.363648, 0, 0, 4.5, -0.2, 4.5)
 depth = 4.0
 
-[node name="DescentWallA" type="CSGBox3D" parent="RaisedGeometry" unique_id=1592970139 groups=["wall_block"]]
+[node name="DescentWallA" type="CSGBox3D" parent="RaisedGeometry" unique_id=772865194 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -20)
 size = Vector3(16, 3, 1)
 
-[node name="DescentWallB" type="CSGBox3D" parent="RaisedGeometry" unique_id=1990068377 groups=["wall_block"]]
+[node name="DescentWallB" type="CSGBox3D" parent="RaisedGeometry" unique_id=2023234269 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 1.5, 15)
 size = Vector3(1, 3, 14)
 
-[node name="CountPlateau" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1408873899]
+[node name="CountPlateau" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=2100975947]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 60, 0, -90)
 polygon = PackedVector2Array(4.104242, 11.276312, 10.392304, 6, 11.817693, -2.0837781, 7.7134514, -9.1925335, 1.4695276e-15, -12, -7.7134514, -9.1925335, -11.817693, -2.0837781, -10.392304, 6, -4.104242, 11.276312)
 depth = 1.5
 
-[node name="CountPlateauRamp2" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1400241185]
+[node name="CountPlateauRamp2" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=196528475]
 transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 70.7577, 0, -86.07227)
 polygon = PackedVector2Array(-0.2, 0, 4.1212163, 0, 0, 1.5, -0.2, 1.5)
 depth = 4.0
 
-[node name="CountPlateauRamp5" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=263017219]
+[node name="CountPlateauRamp5" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=2129247545]
 transform = Transform3D(-0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34202015, 58.02266, 0, -101.28031)
 polygon = PackedVector2Array(-0.2, 0, 4.1212163, 0, 0, 1.5, -0.2, 1.5)
 depth = 4.0
 
-[node name="CountPlateauRamp8" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1111123567]
+[node name="CountPlateauRamp8" type="CSGPolygon3D" parent="RaisedGeometry" unique_id=1662110811]
 transform = Transform3D(-0.64278764, 0, -0.76604444, 0, 1, 0, 0.76604444, 0, -0.64278764, 51.219635, 0, -82.64742)
 polygon = PackedVector2Array(-0.2, 0, 4.1212163, 0, 0, 1.5, -0.2, 1.5)
 depth = 4.0
 
-[node name="CountWallA" type="CSGBox3D" parent="RaisedGeometry" unique_id=194247768 groups=["wall_block"]]
+[node name="CountWallA" type="CSGBox3D" parent="RaisedGeometry" unique_id=738097368 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 1.5, -80)
 size = Vector3(1, 3, 16)
 
-[node name="CountWallB" type="CSGBox3D" parent="RaisedGeometry" unique_id=1493681093 groups=["wall_block"]]
+[node name="CountWallB" type="CSGBox3D" parent="RaisedGeometry" unique_id=2099549739 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.5, -112)
 size = Vector3(16, 3, 1)
 
-[node name="BoundaryWalls" type="StaticBody3D" parent="." unique_id=29084936]
+[node name="CragA77Stump" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1593585873]
+transform = Transform3D(0.7361216, 0, 0.425, 0, 2.8, 0, -0.425, 0, 0.7361216, -107.87108, 1.4, 49.983303)
+radius = 1.0
+height = 1.0
+sides = 9
 
-[node name="North" type="CollisionShape3D" parent="BoundaryWalls" unique_id=806796466]
+[node name="CragB78Base" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=683707689]
+transform = Transform3D(-1.5320889, 0, 1.2855753, 0, 1.25, 0, -1.2855753, 0, -1.5320889, -118, 0.625, 122)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="CragB78Stack" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=469111178]
+transform = Transform3D(-1.03416, 0, 0.86776334, 0, 2.4, 0, -0.86776334, 0, -1.03416, -118.53756, 1.2, 121.94056)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="CragB79Base" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=513486127]
+transform = Transform3D(1.2855753, 0, -1.5320889, 0, 1.25, 0, 1.5320889, 0, 1.2855753, 112, 0.625, 121)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="CragB79Stack" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1357939406]
+transform = Transform3D(0.86776334, 0, -1.03416, 0, 2.4, 0, 1.03416, 0, 0.86776334, 112.519066, 1.2, 121.151886)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="CragA80Stump" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=44433559]
+transform = Transform3D(-0.7987387, 0, -0.29071712, 0, 2.8, 0, 0.29071712, 0, -0.7987387, 117.87013, 1.4, 50.994057)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar81Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1032665582]
+transform = Transform3D(-0.1675709, 0, 0.2488373, 0, 5.958825, 0, -0.2488373, 0, -0.1675709, -99.737, 2.9794126, 114.86698)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar82Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=701380627]
+transform = Transform3D(0.06567375, 0, -0.29272336, 0, 4.92197, 0, 0.29272336, 0, 0.06567375, -95.63689, 2.460985, 113.64624)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar83Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1346271700]
+transform = Transform3D(-0.008326364, 0, -0.29988444, 0, 5.6511426, 0, 0.29988444, 0, -0.008326364, -93.13119, 2.8255713, 109.47742)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar84Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1236134242]
+transform = Transform3D(0.20939375, 0, 0.21483544, 0, 5.7786856, 0, -0.21483544, 0, 0.20939375, -94.11333, 2.8893428, 103.94686)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar85Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=834346525]
+transform = Transform3D(-0.27495676, 0, 0.119994946, 0, 5.968264, 0, -0.119994946, 0, -0.27495676, -97.29396, 2.984132, 101.54357)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar86Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=472089523]
+transform = Transform3D(0.034402627, 0, -0.29802093, 0, 6.5106616, 0, 0.29802093, 0, 0.034402627, -102.462204, 3.2553308, 101.60283)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar87Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1940710932]
+transform = Transform3D(-0.027797248, 0, -0.29870942, 0, 5.174068, 0, 0.29870942, 0, -0.027797248, -105.94563, 2.587034, 104.432556)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar88Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=141256765]
+transform = Transform3D(0.28059307, 0, 0.10614864, 0, 5.122426, 0, -0.10614864, 0, 0.28059307, -106.826004, 2.561213, 108.63298)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="Pillar89Shaft" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=18888275]
+transform = Transform3D(-0.27679223, 0, -0.11569818, 0, 5.370704, 0, 0.11569818, 0, -0.27679223, -104.79992, 2.685352, 113.27994)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="BreakerFoot0" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=556296688]
+transform = Transform3D(0.42, 0, 0, 0, 2.4, 0, 0, 0, 0.42, -73.28, 1.2, 80)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="BreakerFoot1" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=302107884]
+transform = Transform3D(0.42, 0, 0, 0, 2.4, 0, 0, 0, 0.42, -83.36, 1.2, 74.18031)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="BreakerFoot2" type="CSGCylinder3D" parent="RaisedGeometry" unique_id=1422262239]
+transform = Transform3D(0.42, 0, 0, 0, 2.4, 0, 0, 0, 0.42, -83.36, 1.2, 85.81969)
+radius = 1.0
+height = 1.0
+sides = 9
+
+[node name="ShelfDressing" type="Node3D" parent="." unique_id=668951046]
+script = ExtResource("6_onsmg")
+materials = Dictionary[StringName, Material]({
+&"Env_GroundBase": SubResource("ShaderMaterial_val48"),
+&"Env_WellGlow": SubResource("ShaderMaterial_a27tl")
+})
+
+[node name="RidgeA0" parent="ShelfDressing" unique_id=1178777885 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -126, 0, 43)
+
+[node name="RidgeB1" parent="ShelfDressing" unique_id=2032133924 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122, 0, 43)
+
+[node name="RidgeA2" parent="ShelfDressing" unique_id=431406095 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -118, 0, 43)
+
+[node name="RidgeC3" parent="ShelfDressing" unique_id=1429106215 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114, 0, 43)
+
+[node name="RidgeB4" parent="ShelfDressing" unique_id=474253999 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110, 0, 43)
+
+[node name="RidgeC5" parent="ShelfDressing" unique_id=1540864238 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -106, 0, 43)
+
+[node name="RidgeA6" parent="ShelfDressing" unique_id=1165475726 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 0, 43)
+
+[node name="RidgeA7" parent="ShelfDressing" unique_id=1174933687 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 0, 43)
+
+[node name="RidgeB8" parent="ShelfDressing" unique_id=1848058728 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -94, 0, 43)
+
+[node name="RidgeA9" parent="ShelfDressing" unique_id=660617733 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, 43)
+
+[node name="RidgeB10" parent="ShelfDressing" unique_id=1094371999 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 0, 43)
+
+[node name="RidgeB11" parent="ShelfDressing" unique_id=106494254 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -74, 0, 43)
+
+[node name="RidgeC12" parent="ShelfDressing" unique_id=762072402 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, 43)
+
+[node name="RidgeC13" parent="ShelfDressing" unique_id=127833609 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -66, 0, 43)
+
+[node name="RidgeB14" parent="ShelfDressing" unique_id=1523059396 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 43)
+
+[node name="RidgeB15" parent="ShelfDressing" unique_id=430373768 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 43)
+
+[node name="RidgeB16" parent="ShelfDressing" unique_id=126803021 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, 0, 43)
+
+[node name="RidgeA17" parent="ShelfDressing" unique_id=138011561 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 43)
+
+[node name="RidgeC18" parent="ShelfDressing" unique_id=142394982 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, 43)
+
+[node name="RidgeC19" parent="ShelfDressing" unique_id=1241644710 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -42, 0, 43)
+
+[node name="RidgeC20" parent="ShelfDressing" unique_id=233184222 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 43)
+
+[node name="RidgeA21" parent="ShelfDressing" unique_id=2110262176 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, 43)
+
+[node name="RidgeB22" parent="ShelfDressing" unique_id=1200505433 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -30, 0, 43)
+
+[node name="RidgeB23" parent="ShelfDressing" unique_id=257697940 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 43)
+
+[node name="RidgeC24" parent="ShelfDressing" unique_id=1892432158 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 43)
+
+[node name="RidgeC25" parent="ShelfDressing" unique_id=69659919 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 43)
+
+[node name="RidgeA26" parent="ShelfDressing" unique_id=23243746 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 43)
+
+[node name="RidgeB27" parent="ShelfDressing" unique_id=651551530 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10, 0, 43)
+
+[node name="RidgeA28" parent="ShelfDressing" unique_id=159257774 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 0, 43)
+
+[node name="RidgeA29" parent="ShelfDressing" unique_id=1252985369 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 43)
+
+[node name="RidgeA30" parent="ShelfDressing" unique_id=657433374 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10, 0, 43)
+
+[node name="RidgeC31" parent="ShelfDressing" unique_id=543001983 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 43)
+
+[node name="RidgeB32" parent="ShelfDressing" unique_id=1766275354 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 43)
+
+[node name="RidgeB33" parent="ShelfDressing" unique_id=171505825 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 43)
+
+[node name="RidgeB34" parent="ShelfDressing" unique_id=1613274979 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 43)
+
+[node name="RidgeB35" parent="ShelfDressing" unique_id=2005453182 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 43)
+
+[node name="RidgeA36" parent="ShelfDressing" unique_id=434094608 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 43)
+
+[node name="RidgeC37" parent="ShelfDressing" unique_id=1029476553 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 38, 0, 43)
+
+[node name="RidgeA38" parent="ShelfDressing" unique_id=1412136391 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 42, 0, 43)
+
+[node name="RidgeA39" parent="ShelfDressing" unique_id=1725202762 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 46, 0, 43)
+
+[node name="RidgeC40" parent="ShelfDressing" unique_id=1228563074 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 50, 0, 43)
+
+[node name="RidgeA41" parent="ShelfDressing" unique_id=1153519586 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 54, 0, 43)
+
+[node name="RidgeC42" parent="ShelfDressing" unique_id=908655937 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, 43)
+
+[node name="RidgeC43" parent="ShelfDressing" unique_id=1881075816 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 62, 0, 43)
+
+[node name="RidgeA44" parent="ShelfDressing" unique_id=747078422 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 66, 0, 43)
+
+[node name="RidgeB45" parent="ShelfDressing" unique_id=2091823860 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 70, 0, 43)
+
+[node name="RidgeA46" parent="ShelfDressing" unique_id=873195732 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, 43)
+
+[node name="RidgeA47" parent="ShelfDressing" unique_id=1161841597 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 78, 0, 43)
+
+[node name="RidgeB48" parent="ShelfDressing" unique_id=1668960985 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 82, 0, 43)
+
+[node name="RidgeB49" parent="ShelfDressing" unique_id=1102355012 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 86, 0, 43)
+
+[node name="RidgeC50" parent="ShelfDressing" unique_id=7423352 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 90, 0, 43)
+
+[node name="RidgeB51" parent="ShelfDressing" unique_id=516386576 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 0, 43)
+
+[node name="RidgeA52" parent="ShelfDressing" unique_id=427954733 instance=ExtResource("7_k44cl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 0, 43)
+
+[node name="RidgeC53" parent="ShelfDressing" unique_id=78609687 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102, 0, 43)
+
+[node name="RidgeA54" parent="ShelfDressing" unique_id=1536214826 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 106, 0, 43)
+
+[node name="RidgeC55" parent="ShelfDressing" unique_id=1402561447 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 110, 0, 43)
+
+[node name="RidgeC56" parent="ShelfDressing" unique_id=863267912 instance=ExtResource("9_0ly0f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 114, 0, 43)
+
+[node name="RidgeB57" parent="ShelfDressing" unique_id=976317350 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118, 0, 43)
+
+[node name="RidgeB58" parent="ShelfDressing" unique_id=2037386584 instance=ExtResource("8_ehkd6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 122, 0, 43)
+
+[node name="RidgeA59" parent="ShelfDressing" unique_id=1383459421 instance=ExtResource("7_k44cl")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 126, 0, 43)
+
+[node name="WallBlock60" parent="ShelfDressing" unique_id=1929551408 instance=ExtResource("10_kyo71")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 0, 60)
+
+[node name="WallBlock61" parent="ShelfDressing" unique_id=1214088698 instance=ExtResource("10_kyo71")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 0, 60)
+
+[node name="WallBlock62" parent="ShelfDressing" unique_id=1937070056 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -51, 0, 60)
+
+[node name="WallBlock63" parent="ShelfDressing" unique_id=40936471 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -49, 0, 60)
+
+[node name="WallBlock64" parent="ShelfDressing" unique_id=1437373196 instance=ExtResource("10_kyo71")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 0, 60)
+
+[node name="WallBlock65" parent="ShelfDressing" unique_id=1065037199 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -45, 0, 60)
+
+[node name="WallBlock66" parent="ShelfDressing" unique_id=1941358258 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 85, 0, 56)
+
+[node name="WallBlock67" parent="ShelfDressing" unique_id=1064571007 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 85, 0, 58)
+
+[node name="WallBlock68" parent="ShelfDressing" unique_id=592860734 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 85, 0, 60)
+
+[node name="WallBlock69" parent="ShelfDressing" unique_id=233284972 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 85, 0, 62)
+
+[node name="WallBlock70" parent="ShelfDressing" unique_id=48620116 instance=ExtResource("10_kyo71")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 85, 0, 64)
+
+[node name="Plateau71" parent="ShelfDressing" unique_id=1941446705 instance=ExtResource("11_t75kf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 80)
+
+[node name="LedgeBlock72" parent="ShelfDressing" unique_id=754716525 instance=ExtResource("12_smn1h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 100)
+
+[node name="Ramp2073" parent="ShelfDressing" unique_id=441308525 instance=ExtResource("13_3x2yr")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 0, 93.33692)
+
+[node name="Ramp2074" parent="ShelfDressing" unique_id=855733793 instance=ExtResource("13_3x2yr")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 31.55011, 0, 73.33154)
+
+[node name="Ramp2075" parent="ShelfDressing" unique_id=564046911 instance=ExtResource("13_3x2yr")]
+transform = Transform3D(-0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, -0.8660254, 8.449888, 0, 73.33154)
+
+[node name="Ramp2076" parent="ShelfDressing" unique_id=821067750 instance=ExtResource("13_3x2yr")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 1, -20.878784, 0, 100)
+
+[node name="CragA77" parent="ShelfDressing" unique_id=150526055 instance=ExtResource("14_1j3ux")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -108, 0, 50)
+
+[node name="CragB78" parent="ShelfDressing" unique_id=1073357629 instance=ExtResource("15_ivuf8")]
+transform = Transform3D(-0.76604444, 0, 0.64278764, 0, 1, 0, -0.64278764, 0, -0.76604444, -118, 0, 122)
+
+[node name="CragB79" parent="ShelfDressing" unique_id=2117168346 instance=ExtResource("15_ivuf8")]
+transform = Transform3D(0.64278764, 0, -0.76604444, 0, 1, 0, 0.76604444, 0, 0.64278764, 112, 0, 121)
+
+[node name="CragA80" parent="ShelfDressing" unique_id=844216727 instance=ExtResource("14_1j3ux")]
+transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, 118, 0, 51)
+
+[node name="Pillar81" parent="ShelfDressing" unique_id=1801052147 instance=ExtResource("16_88yu5")]
+transform = Transform3D(-0.55856967, 0, 0.82945764, 0, 1.064076, 0, -0.82945764, 0, -0.55856967, -99.65321, 0, 114.9914)
+
+[node name="Pillar82" parent="ShelfDressing" unique_id=2096754826 instance=ExtResource("16_88yu5")]
+transform = Transform3D(0.2189125, 0, -0.9757445, 0, 0.8789232, 0, 0.9757445, 0, 0.2189125, -95.66972, 0, 113.49988)
+
+[node name="Pillar83" parent="ShelfDressing" unique_id=1041550850 instance=ExtResource("16_88yu5")]
+transform = Transform3D(-0.027754545, 0, -0.9996148, 0, 1.0091326, 0, 0.9996148, 0, -0.027754545, -93.12702, 0, 109.32748)
+
+[node name="Pillar84" parent="ShelfDressing" unique_id=1479141886 instance=ExtResource("16_88yu5")]
+transform = Transform3D(0.69797915, 0, 0.7161181, 0, 1.0319082, 0, -0.7161181, 0, 0.69797915, -94.218025, 0, 104.054276)
+
+[node name="Pillar85" parent="ShelfDressing" unique_id=437839892 instance=ExtResource("16_88yu5")]
+transform = Transform3D(-0.9165225, 0, 0.39998314, 0, 1.0657614, 0, -0.39998314, 0, -0.9165225, -97.15648, 0, 101.60357)
+
+[node name="Pillar86" parent="ShelfDressing" unique_id=142224985 instance=ExtResource("16_88yu5")]
+transform = Transform3D(0.11467542, 0, -0.993403, 0, 1.1626182, 0, 0.993403, 0, 0.11467542, -102.47941, 0, 101.45382)
+
+[node name="Pillar87" parent="ShelfDressing" unique_id=937181090 instance=ExtResource("16_88yu5")]
+transform = Transform3D(-0.09265749, 0, -0.99569803, 0, 0.9239407, 0, 0.99569803, 0, -0.09265749, -105.93173, 0, 104.2832)
+
+[node name="Pillar88" parent="ShelfDressing" unique_id=1327602389 instance=ExtResource("16_88yu5")]
+transform = Transform3D(0.9353102, 0, 0.3538288, 0, 0.9147189, 0, -0.3538288, 0, 0.9353102, -106.9663, 0, 108.68606)
+
+[node name="Pillar89" parent="ShelfDressing" unique_id=207993069 instance=ExtResource("16_88yu5")]
+transform = Transform3D(-0.92264074, 0, -0.3856606, 0, 0.95905435, 0, 0.3856606, 0, -0.92264074, -104.66152, 0, 113.22209)
+
+[node name="BoundaryWalls" type="StaticBody3D" parent="." unique_id=121450488]
+
+[node name="North" type="CollisionShape3D" parent="BoundaryWalls" unique_id=1411338153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -128.5)
-shape = SubResource("BoxShape3D_1thaq")
+shape = SubResource("BoxShape3D_4exby")
 
-[node name="South" type="CollisionShape3D" parent="BoundaryWalls" unique_id=121240558]
+[node name="South" type="CollisionShape3D" parent="BoundaryWalls" unique_id=1384082423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 128.5)
-shape = SubResource("BoxShape3D_5vy1j")
+shape = SubResource("BoxShape3D_7afya")
 
-[node name="West" type="CollisionShape3D" parent="BoundaryWalls" unique_id=1528641134]
+[node name="West" type="CollisionShape3D" parent="BoundaryWalls" unique_id=975801286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -128.5, 10, 0)
-shape = SubResource("BoxShape3D_f4v4a")
+shape = SubResource("BoxShape3D_juxbv")
 
-[node name="East" type="CollisionShape3D" parent="BoundaryWalls" unique_id=371063160]
+[node name="East" type="CollisionShape3D" parent="BoundaryWalls" unique_id=953561129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128.5, 10, 0)
-shape = SubResource("BoxShape3D_7xd8g")
+shape = SubResource("BoxShape3D_8dqso")
 
-[node name="WellPool1" type="Area3D" parent="." unique_id=1071848549 instance=ExtResource("6_5r3i5")]
+[node name="WellPool1" type="Area3D" parent="." unique_id=979867394 instance=ExtResource("17_xmnvi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 98)
 
-[node name="WellPool2" type="Area3D" parent="." unique_id=1337495433 instance=ExtResource("6_5r3i5")]
+[node name="WellPool2" type="Area3D" parent="." unique_id=1664554278 instance=ExtResource("17_xmnvi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 112)
 
-[node name="WellPool3" type="Area3D" parent="." unique_id=1086275286 instance=ExtResource("6_5r3i5")]
+[node name="WellPool3" type="Area3D" parent="." unique_id=1237897408 instance=ExtResource("17_xmnvi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, 66)
 
-[node name="TalnSpawn" type="Marker3D" parent="." unique_id=1522567364]
+[node name="TalnSpawn" type="Marker3D" parent="." unique_id=1537514521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 112)
 
-[node name="Taln" type="CharacterBody3D" parent="." unique_id=1598759774 groups=["taln"] instance=ExtResource("9_wl0yg")]
+[node name="Taln" type="CharacterBody3D" parent="." unique_id=502037297 groups=["taln"] instance=ExtResource("20_5c36q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 112)
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=1829356041 node_paths=PackedStringArray("target") instance=ExtResource("12_ix8lb")]
+[node name="CameraRig" type="Node3D" parent="." unique_id=943666606 node_paths=PackedStringArray("target") instance=ExtResource("23_fmfo0")]
 top_level = true
 target = NodePath("../Taln")
 
-[node name="PixelView" type="Node" parent="." unique_id=658407049 node_paths=PackedStringArray("rig")]
-script = ExtResource("15_x6j0o")
-tuning = ExtResource("16_gcmcl")
+[node name="PixelView" type="Node" parent="." unique_id=714066259 node_paths=PackedStringArray("rig")]
+script = ExtResource("26_q22rh")
+tuning = ExtResource("27_15iem")
 rig = NodePath("../CameraRig")
 
-[node name="SwarmServer" type="SwarmServer" parent="." unique_id=1136812449]
-tuning = ExtResource("17_jdxd3")
+[node name="SwarmServer" type="SwarmServer" parent="." unique_id=774764717]
+tuning = ExtResource("28_rokvp")
 
-[node name="SpawnDirector" type="Node" parent="." unique_id=1144495799 node_paths=PackedStringArray("swarm", "ground", "target")]
-script = ExtResource("18_onsmg")
-tuning = ExtResource("19_k44cl")
-swarm_type = ExtResource("20_ehkd6")
+[node name="SpawnDirector" type="Node" parent="." unique_id=462149418 node_paths=PackedStringArray("swarm", "ground", "target")]
+script = ExtResource("29_t7qwd")
+tuning = ExtResource("30_4ac7v")
+swarm_type = ExtResource("31_wnmfd")
 swarm = NodePath("../SwarmServer")
 ground = NodePath("../StationGround")
 target = NodePath("../Taln")
 
-[node name="StationContext" type="Node" parent="." unique_id=1144780011]
-script = ExtResource("21_0ly0f")
-tuning = ExtResource("22_kyo71")
+[node name="StationContext" type="Node" parent="." unique_id=1869752357]
+script = ExtResource("32_1xc7q")
+tuning = ExtResource("33_buruy")
 
-[node name="MoteServer" type="MoteServer" parent="." unique_id=10979079]
-tuning = ExtResource("23_t75kf")
-mesh = ExtResource("24_smn1h")
-material = ExtResource("25_3x2yr")
+[node name="MoteServer" type="MoteServer" parent="." unique_id=469708892]
+tuning = ExtResource("34_2y5th")
+mesh = ExtResource("35_jiwit")
+material = ExtResource("36_ynrxg")
 
-[node name="Well" type="Node" parent="." unique_id=37611551 node_paths=PackedStringArray("taln", "spawner", "ground")]
-script = ExtResource("26_1j3ux")
-tuning = ExtResource("8_yp0m7")
+[node name="Well" type="Node" parent="." unique_id=1634186877 node_paths=PackedStringArray("taln", "spawner", "ground")]
+script = ExtResource("37_qwd0l")
+tuning = ExtResource("19_pcays")
 taln = NodePath("../Taln")
 spawner = NodePath("../SpawnDirector")
 ground = NodePath("../StationGround")
 
-[node name="Catalysis" type="Node" parent="." unique_id=772802733 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
-script = ExtResource("27_ivuf8")
-tuning = ExtResource("28_88yu5")
+[node name="Catalysis" type="Node" parent="." unique_id=1516578506 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
+script = ExtResource("38_5fmrv")
+tuning = ExtResource("39_4vl5u")
 taln = NodePath("../Taln")
 menu = NodePath("../LevelUpMenu")
 camera_rig = NodePath("../CameraRig")
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=874389761 node_paths=PackedStringArray("taln", "spawner", "catalysis")]
-script = ExtResource("29_xmnvi")
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1981227199 node_paths=PackedStringArray("taln", "spawner", "catalysis")]
+script = ExtResource("40_iwjaj")
 taln = NodePath("../Taln")
 spawner = NodePath("../SpawnDirector")
 catalysis = NodePath("../Catalysis")
 
-[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=364825591 node_paths=PackedStringArray("taln")]
-script = ExtResource("30_hhc8t")
+[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=1853456519 node_paths=PackedStringArray("taln")]
+script = ExtResource("41_wvm34")
 taln = NodePath("../Taln")
 
-[node name="CatalyzeUi" type="CanvasLayer" parent="." unique_id=869254044 node_paths=PackedStringArray("catalysis")]
-script = ExtResource("31_pcays")
+[node name="CatalyzeUi" type="CanvasLayer" parent="." unique_id=1000704395 node_paths=PackedStringArray("catalysis")]
+script = ExtResource("42_ois5a")
 catalysis = NodePath("../Catalysis")
 
-[node name="ReturnSequence" type="CanvasLayer" parent="." unique_id=1872217503 node_paths=PackedStringArray("taln", "swarm", "motes", "spawner", "well", "catalysis", "menu", "ground")]
-script = ExtResource("32_5c36q")
-tuning = ExtResource("33_lxnve")
+[node name="ReturnSequence" type="CanvasLayer" parent="." unique_id=1260260749 node_paths=PackedStringArray("taln", "swarm", "motes", "spawner", "well", "catalysis", "menu", "ground")]
+script = ExtResource("43_vhm4b")
+tuning = ExtResource("44_kr8sv")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 motes = NodePath("../MoteServer")
@@ -377,195 +781,204 @@ catalysis = NodePath("../Catalysis")
 menu = NodePath("../LevelUpMenu")
 ground = NodePath("../StationGround")
 
-[node name="BetweenRunScreen" type="CanvasLayer" parent="." unique_id=391974033]
-script = ExtResource("34_2sf7j")
-cap_skills = Array[ExtResource("35_fmfo0")]([ExtResource("36_0wrip"), ExtResource("37_dnk4t"), ExtResource("38_q22rh"), ExtResource("39_15iem"), ExtResource("40_rokvp"), ExtResource("41_t7qwd"), ExtResource("42_4ac7v"), ExtResource("43_wnmfd"), ExtResource("44_1xc7q"), ExtResource("45_buruy"), ExtResource("46_2y5th"), ExtResource("47_jiwit"), ExtResource("48_ynrxg"), ExtResource("49_qwd0l"), ExtResource("50_5fmrv"), ExtResource("51_4vl5u"), ExtResource("52_iwjaj"), ExtResource("53_wvm34"), ExtResource("54_ois5a"), ExtResource("55_vhm4b"), ExtResource("56_kr8sv"), ExtResource("57_t38wx"), ExtResource("58_xwfjk"), ExtResource("59_45lq7"), ExtResource("60_x72i4"), ExtResource("61_mdlsi"), ExtResource("62_ma53h"), ExtResource("63_naipa"), ExtResource("64_f65fq"), ExtResource("65_8gwtb")])
-gates = Array[ExtResource("66_b52c6")]([ExtResource("67_kwlhj"), ExtResource("68_vspsl")])
+[node name="BetweenRunScreen" type="CanvasLayer" parent="." unique_id=1830520539]
+script = ExtResource("45_t38wx")
+cap_skills = Array[ExtResource("46_xwfjk")]([ExtResource("47_45lq7"), ExtResource("48_x72i4"), ExtResource("49_mdlsi"), ExtResource("50_ma53h"), ExtResource("51_naipa"), ExtResource("52_f65fq"), ExtResource("53_8gwtb"), ExtResource("54_b52c6"), ExtResource("55_kwlhj"), ExtResource("56_vspsl"), ExtResource("57_abork"), ExtResource("58_fjsvv"), ExtResource("59_o10eq"), ExtResource("60_k5j6i"), ExtResource("61_wpb2k"), ExtResource("62_foxht"), ExtResource("63_ajgs0"), ExtResource("64_dg6ip"), ExtResource("65_niabl"), ExtResource("66_218xk"), ExtResource("67_5a3ag"), ExtResource("68_6i8ue"), ExtResource("69_dhpec"), ExtResource("70_kfken"), ExtResource("71_4r7sx"), ExtResource("72_1y6hq"), ExtResource("73_3bqvc"), ExtResource("74_fim4t"), ExtResource("75_1thaq"), ExtResource("76_5vy1j")])
+gates = Array[ExtResource("77_f4v4a")]([ExtResource("78_7xd8g"), ExtResource("79_hto1a")])
 
-[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1863852724 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("69_abork")]
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1062349836 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("80_4ac3j")]
 layer = 10
 taln = NodePath("../Taln")
 camera_rig = NodePath("../CameraRig")
 swarm = NodePath("../SwarmServer")
 spawner = NodePath("../SpawnDirector")
-agony_tuning = ExtResource("28_88yu5")
+agony_tuning = ExtResource("39_4vl5u")
 
-[node name="TheShelf" type="Node3D" parent="." unique_id=1423396354]
-script = ExtResource("71_o10eq")
+[node name="TheShelf" type="Node3D" parent="." unique_id=292856043]
+script = ExtResource("82_q2wo4")
 id = &"the_shelf"
 display_name = "The Shelf"
 bounds = Rect2(-128, 44, 256, 84)
 
-[node name="BreakerSite" type="Node3D" parent="TheShelf" unique_id=1380263940]
+[node name="BreakerSite" type="Node3D" parent="TheShelf" unique_id=1777793264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 80)
-script = ExtResource("72_k5j6i")
-tuning = ExtResource("2_uwo1f")
+script = ExtResource("83_c7m0q")
+tuning = ExtResource("2_vclxd")
 
-[node name="Seals" type="Node3D" parent="TheShelf" unique_id=153695652]
+[node name="Breaker" type="Node3D" parent="TheShelf/BreakerSite" unique_id=1973095230]
+script = ExtResource("6_onsmg")
+materials = Dictionary[StringName, Material]({
+&"Env_GroundBase": SubResource("ShaderMaterial_val48"),
+&"Env_WellGlow": SubResource("ShaderMaterial_a27tl")
+})
 
-[node name="Seal" type="CSGBox3D" parent="TheShelf/Seals" unique_id=1532244257 groups=["wall_block"]]
+[node name="Model" parent="TheShelf/BreakerSite/Breaker" unique_id=924367830 instance=ExtResource("84_6jpsv")]
+
+[node name="Seals" type="Node3D" parent="TheShelf" unique_id=1521396622]
+
+[node name="Seal" type="CSGBox3D" parent="TheShelf/Seals" unique_id=93183657 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 43)
-material_override = SubResource("StandardMaterial3D_hto1a")
+material_override = SubResource("StandardMaterial3D_1ak0t")
 use_collision = true
 size = Vector3(8.4, 12, 2)
 
-[node name="SealDrop" type="CSGBox3D" parent="TheShelf/Seals" unique_id=1849276078 groups=["wall_block"]]
+[node name="SealDrop" type="CSGBox3D" parent="TheShelf/Seals" unique_id=1423136225 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 6, 43)
-material_override = SubResource("StandardMaterial3D_4ac3j")
+material_override = SubResource("StandardMaterial3D_4eopb")
 use_collision = true
 size = Vector3(8.4, 12, 2)
 
-[node name="NinefoldDescent" type="Node3D" parent="." unique_id=75555884]
-script = ExtResource("71_o10eq")
+[node name="NinefoldDescent" type="Node3D" parent="." unique_id=1022893076]
+script = ExtResource("82_q2wo4")
 id = &"ninefold_descent"
 display_name = "Ninefold Descent"
 tier = 2
 bounds = Rect2(-128, -42, 256, 84)
 
-[node name="BreakerSite" type="Node3D" parent="NinefoldDescent" unique_id=1774606469]
+[node name="BreakerSite" type="Node3D" parent="NinefoldDescent" unique_id=1946743419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -10)
-script = ExtResource("72_k5j6i")
-tuning = ExtResource("2_uwo1f")
+script = ExtResource("83_c7m0q")
+tuning = ExtResource("2_vclxd")
 
-[node name="Seals" type="Node3D" parent="NinefoldDescent" unique_id=1429934872]
+[node name="Seals" type="Node3D" parent="NinefoldDescent" unique_id=1801568870]
 
-[node name="SealWest" type="CSGBox3D" parent="NinefoldDescent/Seals" unique_id=1800921544 groups=["wall_block"]]
+[node name="SealWest" type="CSGBox3D" parent="NinefoldDescent/Seals" unique_id=1765235683 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 6, -43)
-material_override = SubResource("StandardMaterial3D_niqg0")
+material_override = SubResource("StandardMaterial3D_hr30w")
 use_collision = true
 size = Vector3(8.4, 12, 2)
 
-[node name="SealShortcut" type="CSGBox3D" parent="NinefoldDescent/Seals" unique_id=1212822506 groups=["wall_block"]]
+[node name="SealShortcut" type="CSGBox3D" parent="NinefoldDescent/Seals" unique_id=981301332 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 6, -43)
-material_override = SubResource("StandardMaterial3D_q2wo4")
+material_override = SubResource("StandardMaterial3D_ilkyh")
 use_collision = true
 size = Vector3(8.4, 12, 2)
 
-[node name="WhereHeKeptTheCount" type="Node3D" parent="." unique_id=259026037]
-script = ExtResource("71_o10eq")
+[node name="WhereHeKeptTheCount" type="Node3D" parent="." unique_id=1287027381]
+script = ExtResource("82_q2wo4")
 id = &"where_he_kept_the_count"
 display_name = "Where He Kept the Count"
 tier = 3
 bounds = Rect2(-128, -128, 256, 84)
 
-[node name="BreakerSite" type="Node3D" parent="WhereHeKeptTheCount" unique_id=2005476909]
+[node name="BreakerSite" type="Node3D" parent="WhereHeKeptTheCount" unique_id=1885330420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -100)
-script = ExtResource("72_k5j6i")
-tuning = ExtResource("2_uwo1f")
+script = ExtResource("83_c7m0q")
+tuning = ExtResource("2_vclxd")
 
-[node name="Seals" type="Node3D" parent="WhereHeKeptTheCount" unique_id=301335471]
+[node name="Seals" type="Node3D" parent="WhereHeKeptTheCount" unique_id=121214993]
 
-[node name="ShelfDropGate" type="Node3D" parent="." unique_id=1330155224]
-script = ExtResource("73_wpb2k")
-def = ExtResource("67_kwlhj")
+[node name="ShelfDropGate" type="Node3D" parent="." unique_id=1288002935]
+script = ExtResource("85_12vrm")
+def = ExtResource("78_7xd8g")
 
-[node name="Blocker" type="CSGBox3D" parent="ShelfDropGate" unique_id=2126578490 groups=["wall_block"]]
+[node name="Blocker" type="CSGBox3D" parent="ShelfDropGate" unique_id=75575878 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 6, 41.5)
-material_override = SubResource("StandardMaterial3D_c7m0q")
+material_override = SubResource("StandardMaterial3D_8kgvh")
 use_collision = true
 size = Vector3(8.4, 12, 1)
 
-[node name="ShortcutGate" type="Node3D" parent="." unique_id=5554358]
-script = ExtResource("73_wpb2k")
-def = ExtResource("68_vspsl")
+[node name="ShortcutGate" type="Node3D" parent="." unique_id=759195777]
+script = ExtResource("85_12vrm")
+def = ExtResource("79_hto1a")
 
-[node name="Blocker" type="CSGBox3D" parent="ShortcutGate" unique_id=42647473 groups=["wall_block"]]
+[node name="Blocker" type="CSGBox3D" parent="ShortcutGate" unique_id=399806445 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 6, -44.5)
-material_override = SubResource("StandardMaterial3D_6jpsv")
+material_override = SubResource("StandardMaterial3D_1m10o")
 use_collision = true
 size = Vector3(8.4, 12, 1)
 
-[node name="Structures" type="Node3D" parent="." unique_id=104439607 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
-script = ExtResource("74_foxht")
+[node name="Structures" type="Node3D" parent="." unique_id=645276102 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
+script = ExtResource("86_4fcrr")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 ground = NodePath("../StationGround")
 motes = NodePath("../MoteServer")
 
-[node name="Awareness" type="Node" parent="." unique_id=977216049 node_paths=PackedStringArray("taln", "swarm")]
-script = ExtResource("75_ajgs0")
-tuning = ExtResource("76_dg6ip")
+[node name="Awareness" type="Node" parent="." unique_id=1027877520 node_paths=PackedStringArray("taln", "swarm")]
+script = ExtResource("87_xh2a2")
+tuning = ExtResource("88_kxayx")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 
-[node name="Boons" type="Node" parent="." unique_id=500152393 node_paths=PackedStringArray("taln", "swarm", "awareness", "structures", "slice")]
-script = ExtResource("77_niabl")
-tuning = ExtResource("78_218xk")
+[node name="Boons" type="Node" parent="." unique_id=423761465 node_paths=PackedStringArray("taln", "swarm", "awareness", "structures", "slice")]
+script = ExtResource("89_xtrtx")
+tuning = ExtResource("90_v08ef")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 awareness = NodePath("../Awareness")
 structures = NodePath("../Structures")
 slice = NodePath("..")
 
-[node name="LaunchPad1" type="Node3D" parent="." unique_id=1710805614]
+[node name="LaunchPad1" type="Node3D" parent="." unique_id=2073344716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 104)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(20, 1.5, 82)
 apex = 6.0
 
-[node name="LaunchPad2" type="Node3D" parent="." unique_id=1484063247]
+[node name="LaunchPad2" type="Node3D" parent="." unique_id=1692495990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 110)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(-30, 3, 100)
 apex = 6.0
 
-[node name="LaunchPad3" type="Node3D" parent="." unique_id=829654269]
+[node name="LaunchPad3" type="Node3D" parent="." unique_id=292334690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 52)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(-20, 0, 70)
 apex = 10.0
 
-[node name="LaunchPad4" type="Node3D" parent="." unique_id=1235589267]
+[node name="LaunchPad4" type="Node3D" parent="." unique_id=35632929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 35)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(-40, 3, 0)
 apex = 7.0
 
-[node name="LaunchPad5" type="Node3D" parent="." unique_id=185743422]
+[node name="LaunchPad5" type="Node3D" parent="." unique_id=1796629662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 30)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(30, 4.5, 18)
 apex = 7.0
 
-[node name="LaunchPad6" type="Node3D" parent="." unique_id=1039332344]
+[node name="LaunchPad6" type="Node3D" parent="." unique_id=869395800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, 0)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(-100, 0, -30)
 apex = 8.0
 
-[node name="LaunchPad7" type="Node3D" parent="." unique_id=1585235981]
+[node name="LaunchPad7" type="Node3D" parent="." unique_id=809631435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, -60)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(-40, 0, -100)
 apex = 10.0
 
-[node name="LaunchPad8" type="Node3D" parent="." unique_id=1915088846]
+[node name="LaunchPad8" type="Node3D" parent="." unique_id=1443214882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -60)
-script = ExtResource("79_5a3ag")
-tuning = ExtResource("80_6i8ue")
+script = ExtResource("91_twmkd")
+tuning = ExtResource("92_wr36l")
 target = Vector3(60, 1.5, -90)
 apex = 7.0
 
-[node name="StartScreen" type="CanvasLayer" parent="." unique_id=247454767 node_paths=PackedStringArray("slice")]
-script = ExtResource("81_dhpec")
+[node name="StartScreen" type="CanvasLayer" parent="." unique_id=1880511616 node_paths=PackedStringArray("slice")]
+script = ExtResource("93_ayvtq")
 slice = NodePath("..")
 
-[node name="KitOfferMenu" type="CanvasLayer" parent="." unique_id=1293254877 node_paths=PackedStringArray("slice", "taln", "catalysis", "level_menu")]
-script = ExtResource("82_kfken")
+[node name="KitOfferMenu" type="CanvasLayer" parent="." unique_id=1205612384 node_paths=PackedStringArray("slice", "taln", "catalysis", "level_menu")]
+script = ExtResource("94_ylnwx")
 slice = NodePath("..")
 taln = NodePath("../Taln")
 catalysis = NodePath("../Catalysis")
 level_menu = NodePath("../LevelUpMenu")
 
-[node name="BoonOfferMenu" type="CanvasLayer" parent="." unique_id=1909489898 node_paths=PackedStringArray("boons", "taln", "catalysis", "level_menu", "kit_menu")]
-script = ExtResource("83_4r7sx")
+[node name="BoonOfferMenu" type="CanvasLayer" parent="." unique_id=676347494 node_paths=PackedStringArray("boons", "taln", "catalysis", "level_menu", "kit_menu")]
+script = ExtResource("95_ag4wt")
 boons = NodePath("../Boons")
 taln = NodePath("../Taln")
 catalysis = NodePath("../Catalysis")
