@@ -127,7 +127,7 @@ func _check_breaker_model(palette: Palette) -> void:
 			bad.is_empty(), "; ".join(bad) if bad else "%d triangles" % tris)
 	var colours: Array[String] = _off_palette("shelf_breaker", root, palette, true)
 	_check("The breaker's body is environment colours; only its seams carry a signal hue", colours.is_empty(),
-			"; ".join(colours) if colours else "Env_GroundBase body, Breaker_Seam in voidlight core")
+			"; ".join(colours) if colours else "Env_GroundBase body, Breaker_Seam in threat")
 
 	var taln_height: float = _taln_height()
 	var box := AABB()
@@ -264,8 +264,11 @@ func _check_site(slice: Node3D) -> void:
 		site.set_state(state)
 		colours.append("#" + site.state_material().albedo_color.to_html(false))
 	site.set_state(BreakerSite.State.WAITING)
-	_check("The site gives the breaker's seams its state material and the body the pixel render's",
-			seams > 0 and dressed > 0 and colours.size() == 3 and colours[0] != colours[1] and colours[1] != colours[2],
+	var palette: Palette = load("res://data/art/palette.tres")
+	var threat: String = "#" + palette.color(&"threat").to_html(false)
+	_check("The site gives the breaker's seams its state material (threat waiting and under siege, ash once fallen) and the body the pixel render's",
+			seams > 0 and dressed > 0 and colours.size() == 3 and colours[0] == threat and colours[1] == threat
+			and colours[2] != threat,
 			"%d seam surface(s), %d body surface(s); waiting/siege/fallen %s" % [seams, dressed, "/".join(colours)])
 	var top: float = 0.0
 	for mesh_instance: MeshInstance3D in _meshes(breaker):

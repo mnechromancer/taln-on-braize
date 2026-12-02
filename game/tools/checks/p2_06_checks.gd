@@ -643,7 +643,7 @@ func _check_body() -> void:
 		agony.is_locked = value >= 900.0
 		await _frames(2)
 		steps.append(body.step())
-		energies.append((taln.get_node("Body") as MeshInstance3D).material_override.emission_energy_multiplier)
+		energies.append(body.energy)
 	var vignette: bool = (taln.get_node("AgonyVignette/Vignette") as ColorRect).visible
 	var saturation: float = taln.get_world_3d().environment.adjustment_saturation
 	var rising: bool = energies[0] == 0.0 and energies[1] > 0.0 and energies[2] > energies[1] \

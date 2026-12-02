@@ -661,15 +661,17 @@ func _check_toauma_data() -> void:
 	var hunter: SwarmType = load(NOTICE_HUNTER)
 	var ash: SwarmType = load(ASH_WALKER)
 	var mesh: CylinderMesh = hunter.mesh
-	var ash_mesh: CylinderMesh = ash.mesh
+	# The hunter is 1.3x the walker's P2-03 placeholder prism (1.3 m tall, 0.25 m radius); the walker is a model
+	# since P3-04, which the hunter still stands taller than.
+	var walker_height: float = ash.mesh.get_aabb().size.y
 	var band: float = (hunter.material as ShaderMaterial).get_shader_parameter(&"eye_band_top") \
 			- (hunter.material as ShaderMaterial).get_shader_parameter(&"eye_band_bottom")
 	_check("notice_hunter: 120 HP, 14 contact, 4.2–4.6 m/s, mass 4, radius 0.55, cost 9, 1.3× prism, wider band",
 			hunter.id == &"notice_hunter" and hunter.hp == 120.0 and hunter.contact_damage == 14.0
 			and hunter.speed_min == 4.2 and hunter.speed_max == 4.6 and hunter.mass == 4.0 and hunter.radius == 0.55
-			and hunter.spawn_cost == 9 and is_equal_approx(mesh.height, ash_mesh.height * 1.3)
-			and is_equal_approx(mesh.top_radius, ash_mesh.top_radius * 1.3) and band > 0.1 * 1.3,
-			"height %.3f, radius %.3f, band %.2f m" % [mesh.height, mesh.top_radius, band])
+			and hunter.spawn_cost == 9 and is_equal_approx(mesh.height, 1.3 * 1.3)
+			and is_equal_approx(mesh.top_radius, 0.25 * 1.3) and mesh.height > walker_height and band > 0.1 * 1.3,
+			"height %.3f (walker %.3f), radius %.3f, band %.2f m" % [mesh.height, walker_height, mesh.top_radius, band])
 
 	await _fresh()
 	var toauma: Toauma = taln.toauma

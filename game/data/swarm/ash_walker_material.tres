@@ -6,3 +6,5 @@
 shader = ExtResource("1_shader")
 shader_parameter/body_color = Color(0.3529412, 0.3372549, 0.30980393, 1)
 shader_parameter/eye_color = Color(0.7607843, 0.09411765, 0.35686275, 1)
+shader_parameter/eye_from_mask = true
+shader_parameter/base_offset = 0.0

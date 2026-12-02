@@ -5,33 +5,34 @@ extends Area3D
 ## the Well drains from it. The disc shrinks and dims as it drains; drained,
 ## the pool vanishes until the Well sends it somewhere new with reappear().
 ## Pools put themselves in the "well_pools" group and size their disc and
-## trigger from tuning.
+## trigger from tuning. The disc is the 2D layer's well_pool sheet, a ground
+## decal (P3-04).
 
 signal taln_presence_changed(inside: bool)
 signal depleted
 
 @export var tuning: WellPoolTuning
+@export var render: RenderTuning
 
 var is_taln_inside: bool = false
 var is_active: bool = true
 ## Base Investiture left.
 var remaining: float = 0.0
 
-@onready var _disc: MeshInstance3D = $Disc
-var _material: StandardMaterial3D
-var _base_color: Color
+@onready var _disc: Decal = $Disc
 
 
 func _ready() -> void:
 	var shape: CylinderShape3D = ($CollisionShape3D as CollisionShape3D).shape
 	shape.radius = tuning.pool_radius
-	var disc: CylinderMesh = _disc.mesh
-	disc.top_radius = tuning.pool_radius
-	disc.bottom_radius = tuning.pool_radius
-	# Each pool dims on its own.
-	_material = (disc.material as StandardMaterial3D).duplicate()
-	_base_color = _material.albedo_color
-	_disc.material_override = _material
+	var pool: Decal = PixelSheet.named(&"well_pool").ground_decal(0, tuning.pool_radius, render.decal_depth,
+			render.well_pool_glow)
+	_disc.size = pool.size
+	_disc.texture_albedo = pool.texture_albedo
+	_disc.texture_emission = pool.texture_emission
+	_disc.emission_energy = pool.emission_energy
+	_disc.normal_fade = pool.normal_fade
+	pool.free()
 	remaining = tuning.pool_capacity
 	add_to_group(&"well_pools")
 	body_entered.connect(_on_body_entered)
@@ -74,8 +75,9 @@ func _show_fill() -> void:
 	var f: float = fill()
 	var scale_now: float = lerpf(tuning.drained_scale, 1.0, f)
 	_disc.scale = Vector3(scale_now, 1.0, scale_now)
-	_material.albedo_color = _base_color * lerpf(tuning.drained_brightness, 1.0, f)
-	_material.albedo_color.a = 1.0
+	var brightness: float = lerpf(tuning.drained_brightness, 1.0, f)
+	_disc.modulate = Color(brightness, brightness, brightness)
+	_disc.emission_energy = render.well_pool_glow * brightness
 
 
 func _on_body_entered(body: Node3D) -> void:

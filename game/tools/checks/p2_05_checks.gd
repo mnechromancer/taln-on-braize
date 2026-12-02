@@ -363,15 +363,15 @@ func _check_pool_drain() -> void:
 	var others: Array[WellPool] = [station.get_node("WellPool2"), station.get_node("WellPool3")]
 	await _ticks(60 * 11)
 	var half_scale: float = pool._disc.scale.x
-	var half_color: Color = pool._material.albedo_color
+	var half_color: Color = pool._disc.modulate
 	await _ticks(60 * 12)
 	var drained: float = taln.investiture.income_by_source.get(&"pool", 0.0)
 	var gone: bool = not pool.is_active and not pool.visible
 	var t: WellPoolTuning = well.tuning
 	_check("A pool holds 90: drained after ~23 s Anchored, its disc shrinking and dimming on the way",
 			absf(drained - 90.0) < 0.01 and gone and half_scale < 0.9 and half_scale > t.drained_scale
-			and half_color.v < pool._base_color.v, "paid %.2f; half-way disc scale %.2f, brightness %.2f of %.2f; gone %s"
-			% [drained, half_scale, half_color.v, pool._base_color.v, gone])
+			and half_color.v < 1.0, "paid %.2f; half-way disc scale %.2f, brightness %.2f of 1; gone %s"
+			% [drained, half_scale, half_color.v, gone])
 	await _ticks(60 * 19)
 	var early: bool = pool.is_active
 	await _ticks(60 * 2)

@@ -22,7 +22,7 @@ radius x scale and height y scale on each, inside the legs, so the feet block).
 
 - `Env_GroundBase`: the body. `EnvDressing` on the slice's `Breaker` node maps it to the pixel render's material.
 - `Breaker_Seam`: the knuckle collars, the crown's two seams and the spike's two bands. Exported glowing in
-  voidlight core; in game `BreakerSite` gives these surfaces its state material (waiting, siege, fallen), shared with
+  threat (the enemy's hue); in game `BreakerSite` gives these surfaces its state material (waiting, siege, fallen), shared with
   its ring and beacon.
 
 No vertex-colour masks.

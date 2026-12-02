@@ -1,22 +1,26 @@
 class_name BreakerSite
 extends Node3D
 ## Where a region's breaker waits (spec v1.4 #4). Until real breakers fight, a
-## siege stands in (P2-10). A ring on the ground at the trigger radius, and a
-## tall beacon, unfogged so it reads from across the region. Emissive only:
-## no light (spec §12). The station drives its state.
+## siege stands in (P2-10). A tall beacon, unfogged so it reads from across the
+## region, and a ring on the ground at the trigger radius: the 2D layer's
+## siege_ring sheet as a ground decal, one frame per state (P3-04). Emissive
+## only: no light (spec §12). The station drives its state.
 ##
 ## P3-03: a breaker model may stand here as a child named Breaker. Its
-## Breaker_Seam surfaces take the site's state colour with the ring and the
-## beacon, and the beacon then starts at the model's top, a distant marker
-## above it rather than a column through it (spec v1.11).
+## Breaker_Seam surfaces take the site's state colour with the beacon, which
+## then starts at the model's top, a distant marker above it rather than a
+## column through it (spec v1.11).
 
 enum State { WAITING, SIEGE, FALLEN }
 
-const WAITING_COLOR := Color("6b3fa0")
-const SIEGE_COLOR := Color("e0581f")
-const FALLEN_COLOR := Color("2a2825")
+## A breaker is the enemy's: waiting and under siege it glows threat (the
+## enemy's hue; the ring's shape tells the two apart), and once fallen its seams
+## and beacon go to ash (spec v1.11).
+const WAITING_ROLE := &"threat"
+const SIEGE_ROLE := &"threat"
+const FALLEN_ROLE := &"ground_base"
 const BEACON_RADIUS := 0.35
-const RING_HEIGHT := 0.03
+const RENDER: RenderTuning = preload("res://data/tuning/render_tuning.tres")
 ## The breaker model's child and the material name its seams carry.
 const BREAKER_NODE := ^"Breaker"
 const SEAM_MATERIAL := &"Breaker_Seam"
@@ -26,6 +30,7 @@ const SEAM_MATERIAL := &"Breaker_Seam"
 var state: State = State.WAITING
 
 var _material := StandardMaterial3D.new()
+var _ring: Decal
 
 
 func _ready() -> void:
@@ -43,30 +48,26 @@ func _ready() -> void:
 	beacon.material_override = _material
 	beacon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(beacon)
-	var ring := MeshInstance3D.new()
-	ring.name = "Ring"
-	var disc := CylinderMesh.new()
-	disc.top_radius = tuning.site_radius
-	disc.bottom_radius = tuning.site_radius
-	disc.height = RING_HEIGHT
-	ring.mesh = disc
-	ring.position.y = RING_HEIGHT
-	ring.material_override = _material
-	ring.transparency = 0.6
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ring)
+	_ring = PixelSheet.named(&"siege_ring").ground_decal(State.WAITING, tuning.site_radius, RENDER.decal_depth,
+			RENDER.site_ring_glow)
+	_ring.name = "Ring"
+	add_child(_ring)
 	set_state(State.WAITING)
 
 
 func set_state(value: State) -> void:
 	state = value
+	if _ring:
+		var sheet: PixelSheet = PixelSheet.named(&"siege_ring")
+		_ring.texture_albedo = sheet.frame_texture(state)
+		_ring.texture_emission = sheet.frame_texture(state)
 	match state:
 		State.WAITING:
-			_material.albedo_color = WAITING_COLOR
+			_material.albedo_color = RENDER.palette.color(WAITING_ROLE)
 		State.SIEGE:
-			_material.albedo_color = SIEGE_COLOR
+			_material.albedo_color = RENDER.palette.color(SIEGE_ROLE)
 		State.FALLEN:
-			_material.albedo_color = FALLEN_COLOR
+			_material.albedo_color = RENDER.palette.color(FALLEN_ROLE)
 
 
 ## True if at is within the trigger radius on XZ.

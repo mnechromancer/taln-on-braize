@@ -4,14 +4,15 @@
 // climb the palette instead of the world going black. The light falls off in a few hard steps with a 4x4 ordered
 // dither at the band edges (FRAGCOORD is an internal pixel, so the dither is too);
 // and, on the ground, the Well glowing up through a world-space net of cracks.
-// The step, dither and seam values are global uniforms PixelView sets from
+// The stepped light is braize_light.gdshaderinc (Taln's body shares it). The
+// step, dither and seam values are global uniforms PixelView sets from
 // RenderTuning; at their project defaults (0) the light is plain Lambert and
 // there are no seams.
 shader_type spatial;
 render_mode specular_disabled;
 
-global uniform int braize_light_steps;
-global uniform float braize_dither;
+#include "res://shaders/braize_light.gdshaderinc"
+
 global uniform vec4 braize_seam_color;
 global uniform float braize_seam_cell;
 global uniform float braize_seam_width;
@@ -26,13 +27,6 @@ uniform vec3 albedo : source_color = vec3(0.35, 0.34, 0.31);
 uniform bool seams = false;
 
 varying vec3 world_pos;
-
-const float BAYER[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-
-float bayer4(vec2 frag) {
-	ivec2 i = ivec2(mod(floor(frag), 4.0));
-	return (BAYER[i.y * 4 + i.x] + 0.5) / 16.0;
-}
 
 vec2 hash2(vec2 p) {
 	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -94,14 +88,4 @@ void fragment() {
 		float lit = step(e.y, braize_seam_share) * step(e.x * braize_seam_cell, braize_seam_width * 0.5);
 		EMISSION += braize_seam_color.rgb * braize_seam_glow * lit;
 	}
-}
-
-void light() {
-	float i = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
-	if (braize_light_steps > 0) {
-		float steps = float(braize_light_steps);
-		float t = (bayer4(FRAGCOORD.xy) - 0.5) * braize_dither;
-		i = clamp(floor(i * steps + 0.5 + t) / steps, 0.0, 1.0);
-	}
-	DIFFUSE_LIGHT += i * LIGHT_COLOR / PI;
 }

@@ -18,7 +18,7 @@ BUDGET = 30000
 
 reset()  # noqa: F821
 BASE = material("ground_base")  # noqa: F821
-SEAM = material("voidlight_core", glow=3.0, name="Breaker_Seam")  # noqa: F821
+SEAM = material("threat", glow=3.0, name="Breaker_Seam")  # noqa: F821
 
 m = Mesh("ShelfBreaker")  # noqa: F821
 rng = random.Random(83)  # noqa: F821

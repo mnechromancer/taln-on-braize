@@ -12,8 +12,10 @@ extends "res://tools/build_graybox_station.gd"
 const SLICE_PATH := "res://scenes/braize_slice.tscn"
 const SLICE_SIZE := 256
 
-const SEAL_COLOR := Color("3a2f4a")
-const GATE_COLOR := Color("6b3fa0")
+## Palette roles: seals are the Well's own stone (quiet, and unlike the gate);
+## gates are Voidlight (spec v1.11).
+const SEAL_ROLE := &"well_glow"
+const GATE_ROLE := &"voidlight_core"
 
 ## Taller than any launch peaks, so a launch can't clear a seal (P2-12).
 const RIDGE_HEIGHT := 12.0
@@ -168,11 +170,11 @@ func _add_extras() -> void:
 		_own(seals, region)
 		match int(entry[2]):
 			1:
-				_add_barrier(seals, "Seal", Vector3(RIDGE_I_OPEN_X, 0.0, RIDGE_I_Z), SEAL_COLOR)
-				_add_barrier(seals, "SealDrop", Vector3(RIDGE_I_GATED_X, 0.0, RIDGE_I_Z), SEAL_COLOR)
+				_add_barrier(seals, "Seal", Vector3(RIDGE_I_OPEN_X, 0.0, RIDGE_I_Z), _role_color(SEAL_ROLE))
+				_add_barrier(seals, "SealDrop", Vector3(RIDGE_I_GATED_X, 0.0, RIDGE_I_Z), _role_color(SEAL_ROLE))
 			2:
-				_add_barrier(seals, "SealWest", Vector3(RIDGE_II_OPEN_X, 0.0, RIDGE_II_Z), SEAL_COLOR)
-				_add_barrier(seals, "SealShortcut", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z), SEAL_COLOR)
+				_add_barrier(seals, "SealWest", Vector3(RIDGE_II_OPEN_X, 0.0, RIDGE_II_Z), _role_color(SEAL_ROLE))
+				_add_barrier(seals, "SealShortcut", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z), _role_color(SEAL_ROLE))
 
 	# P2-23: each gate stands just past a seal; the seal's breaker reveals it.
 	var gates: Array[GateDef] = [
@@ -391,7 +393,7 @@ func _add_gate(gate_name: String, def_path: String, at: Vector3) -> GateDef:
 	var def: GateDef = load(def_path)
 	gate.set("def", def)
 	_own(gate, _root)
-	_add_barrier(gate, "Blocker", at, GATE_COLOR, 1.0)
+	_add_barrier(gate, "Blocker", at, _role_color(GATE_ROLE), 1.0)
 	return def
 
 
@@ -434,6 +436,10 @@ func _add_plateau(parent: Node, plateau_name: String, center: Vector3, radius: f
 	for face: int in ramp_faces:
 		var normal := Vector3(sin(face_step * face), 0.0, cos(face_step * face))
 		_add_ramp(parent, "%sRamp%d" % [plateau_name, face], 20.0, height, center + normal * apothem, normal)
+
+
+func _role_color(role: StringName) -> Color:
+	return (load("res://data/art/palette.tres") as Palette).color(role)
 
 
 ## A standalone barrier box (a seal or a gate blocker) filling a passage at

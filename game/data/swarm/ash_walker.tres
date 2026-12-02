@@ -1,7 +1,7 @@
 [gd_resource type="SwarmType" format=3]
 
-[ext_resource type="CylinderMesh" path="res://data/swarm/swarm_placeholder_mesh.tres" id="1_mesh"]
-[ext_resource type="ShaderMaterial" path="res://data/swarm/swarm_placeholder_material.tres" id="2_mat"]
+[ext_resource type="ArrayMesh" path="res://art/models/ash_walker_mesh.res" id="1_mesh"]
+[ext_resource type="ShaderMaterial" path="res://data/swarm/ash_walker_material.tres" id="2_mat"]
 
 [resource]
 id = &"ash_walker"

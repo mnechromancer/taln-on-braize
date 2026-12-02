@@ -1,7 +1,3 @@
-[gd_resource type="SphereMesh" format=3]
+[gd_resource type="QuadMesh" format=3]
 
 [resource]
-radius = 0.09
-height = 0.24
-radial_segments = 5
-rings = 2
