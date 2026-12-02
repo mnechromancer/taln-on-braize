@@ -20,6 +20,11 @@ MetaState="*res://scripts/meta/meta_state.gd"
 CycleDirector="*res://scripts/cycle/cycle_director.gd"
 TelemetryRecorder="*res://scripts/telemetry/telemetry_recorder.gd"
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
 [importer_defaults]
 
 texture={
