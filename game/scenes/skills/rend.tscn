@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/skills/rend.gd" id="1_behavior"]
 [ext_resource type="Script" path="res://scripts/skills/flash_ring.gd" id="2_flash"]
+[ext_resource type="Script" path="res://scripts/skills/commander_collapse.gd" id="3_collapse"]
+[ext_resource type="Resource" path="res://data/tuning/collapse_tuning.tres" id="4_collapse_tuning"]
 
 [node name="Rend" type="Node3D"]
 script = ExtResource("1_behavior")
@@ -9,4 +11,13 @@ flash_color = Color(0.8509804, 0.64705884, 0.35686275, 0.85)
 flash_time = 0.2
 
 [node name="Flash" type="MeshInstance3D" parent="."]
+script = ExtResource("2_flash")
+
+[node name="Collapse" type="Node3D" parent="."]
+script = ExtResource("3_collapse")
+tuning = ExtResource("4_collapse_tuning")
+flash_color = Color(0.8509804, 0.64705884, 0.35686275, 1)
+flash_time = 0.45
+
+[node name="Flash" type="MeshInstance3D" parent="Collapse"]
 script = ExtResource("2_flash")

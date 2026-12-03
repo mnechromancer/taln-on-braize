@@ -11,5 +11,6 @@ id = &"doomhunter_bastion"
 display_name = "Doomhunter (Bastion)"
 starting_skills = Array[Resource]([ExtResource("2_rend"), ExtResource("3_lunge")])
 tags = Array[StringName]([&"hunt", &"tank"])
+shared_loop = true
 armor_bonus = 30.0
 camera_profile = ExtResource("4_camera")

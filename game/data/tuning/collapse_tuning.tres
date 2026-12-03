@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CollapseTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/collapse_tuning.gd" id="1_collapse"]
+[ext_resource type="SwarmType" path="res://data/swarm/ash_commander.tres" id="2_commander"]
+
+[resource]
+script = ExtResource("1_collapse")
+; P2-30 PLACEHOLDER numbers until the playtests.
+aspects = Array[StringName]([&"doomhunter_shade", &"doomhunter_bastion"])
+commanders = Array[SwarmType]([ExtResource("2_commander")])
+radius_mult = 1.0
+damage_base = 40.0
+damage_per_held = 4.0
+damage_max = 160.0
