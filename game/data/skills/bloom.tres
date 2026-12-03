@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/bloom.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"bloom"
+display_name = "Bloom"
+kind = 1
+tree = 2
+tags = Array[StringName]([&"blight", &"infect"])
+cooldown = 14.0
+routing = 0
+; P2-30 PLACEHOLDER numbers until the loop playtests. A shared-loop break: no Investiture cost (Design Doc §12).
+level_params = Array[Dictionary]([{
+"age_cap": 8.0,
+"base": 6.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 16.0,
+"splash_mult": 0.5,
+"splash_radius": 1.50
+}, {
+"age_cap": 8.0,
+"base": 7.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 17.0,
+"splash_mult": 0.5,
+"splash_radius": 1.62
+}, {
+"age_cap": 8.0,
+"base": 8.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 18.0,
+"splash_mult": 0.5,
+"splash_radius": 1.75
+}, {
+"age_cap": 8.0,
+"base": 9.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 19.0,
+"splash_mult": 0.5,
+"splash_radius": 1.88
+}, {
+"age_cap": 8.0,
+"base": 10.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 20.0,
+"splash_mult": 0.5,
+"splash_radius": 2.00
+}, {
+"age_cap": 8.0,
+"base": 11.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 21.0,
+"splash_mult": 0.5,
+"splash_radius": 2.12
+}, {
+"age_cap": 8.0,
+"base": 12.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 22.0,
+"splash_mult": 0.5,
+"splash_radius": 2.25
+}, {
+"age_cap": 8.0,
+"base": 13.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 23.0,
+"splash_mult": 0.5,
+"splash_radius": 2.38
+}, {
+"age_cap": 8.0,
+"base": 14.0,
+"drain_floor": 0.25,
+"link": 3.0,
+"per_second": 1.5,
+"reach": 24.0,
+"splash_mult": 0.5,
+"splash_radius": 2.50
+}])
+behavior = ExtResource("2_behavior")
