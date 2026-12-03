@@ -1,5 +1,7 @@
 # Unbroken: Taln on Braize
-### Design Doc — v2.0 (Approved 2026-10-17)
+### Design Doc — v2.1 (v2.0 approved 2026-10-17; v2.1 ruled 2026-12-02)
+
+*v2.1, ruled 2026-12-02 from the look-dev playtest: one shared loop for every Aspect (gather, then break), Surges on cooldown, the Draw cut, Toa'uma as the overcharge, fixed button roles, one camera behaviour. It is appended as §12, which wins where it disagrees with §3, §5 or §10.*
 
 *v2.0, approved 2026-10-17, from the Phase 2 gate playtest. The gate verdict: the direction holds, but it has to go much further, and the gate build's plant / hold / relocate loop is one **playstyle**, not the base loop. v2.0 adds four playstyles chosen as **Aspects** (§10), boons as **Sja-Anat's residue** (§11), and **one persistent, interconnected Braize** in place of separate arenas (§4–5). It rewords Pillar 2 and pulls the Ashynite disease core forward out of the backlog (§9). These rulings were made by the project owner on 2026-10-17. Sections §10–11 are appended so existing section numbers stay stable for cross-references. Everything else in v1.1 stands unless a section says otherwise.*
 
@@ -187,4 +189,54 @@ Her design shows in both, and her voice in neither. Proposed: boons don't take a
 
 ---
 
-*v1.0 approved as the Phase 1 Initial Design Doc. v2.0 approved 2026-10-17: the grayboxes (roadmap P2-10 onward) build against it. Next system-level work builds on this baseline — see the Roadmap doc.*
+## 12. The shared loop: gather, then break *(v2.1)*
+
+*Ruled 2026-12-02 from the look-dev playtest: the Draw wasn't fun, the kits didn't play right, and the four loops didn't flow together. Where this section disagrees with §3, §5 or §10, this section wins. It is proved on Meteor first (roadmap P2-29) and only then built into the other kits.*
+
+### The loop
+
+Every Aspect plays the same beat at its own tempo:
+
+1. **Gather.** The swarm closes in. The kit shapes where it gathers.
+2. **Break.** One deliberate press destroys what gathered, with an instant, visible result. It pays more the more enemies it catches.
+3. **Collect and move.** The break's Investiture drops where it happened. Braize answers; Taln moves on.
+
+The swarm is the fuel for every kit: a bigger crowd is a bigger threat and a bigger payoff.
+
+| Aspect | Gather | Break | Tempo |
+|---|---|---|---|
+| **Earthshaper** | Walls, towers and the Warden pull the crowd onto ground he chose | He brings the stone down: structures collapse on what is attacking them | Slow build, big break |
+| **Meteor** | The crowd chases him; he picks where it bunches | The landing | Fast, chained |
+| **Doomhunter** | A commander holds a crowd together around it | The kill: the commander's crowd collapses with it | A hunt, one big break per target |
+| **Plaguebringer** | He seeds the crowd and lets it spread while he stays unseen | The bloom: every infected enemy goes at once, on his call | Longest wait, widest break |
+
+### One input grammar
+
+The three skill buttons take the same role in every kit: **Set** (put something on the ground that shapes the gather), **Move** (the kit's way across the map), **Break** (release the payoff). Every pool skill and bargain is tagged with a role, so a skill from another kit fills a role the player already knows. That is what makes hybrids fluid: a wall (Set) funnels a crowd that a landing (Break) destroys. Gaps in today's kits (Earthshaper has no Move, Meteor and Doomhunter no Set) are filled only after the Meteor proof holds.
+
+### Economy
+
+- **Surges cost a cooldown, not Investiture.**
+- **Investiture is for levels and Consolidates only.**
+- **The Draw is cut.**
+- **Breaks are the main income**: their kills drop their motes together, on the spot.
+
+### Toa'uma: the overcharge
+
+- **Hold a Surge to overcharge it**: Voidlight through the cast, a bigger version.
+- **Strain comes only from overcharges**, so it is always the player's choice. It shows on the gem.
+- **Consequences are announced where they happen**: the noise as a ring on the ground, a side effect named as Toa'uma's, a Notice pack arriving as "Toa'uma was heard".
+- **The Honorblade**, when found, overcharges without Strain for that cycle.
+
+### Camera
+
+One camera behaviour for every Aspect; an Aspect changes only its framing and aim aids. Perspective or orthographic is decided separately.
+
+### Open
+
+- Whether Braize's Fracture is still needed once the Earthshaper collapses his own structures.
+- The break's scaling (damage, reach or income) per kit, and the retuned pace; the spec carries the numbers as they are tested.
+
+---
+
+*v1.0 approved as the Phase 1 Initial Design Doc. v2.1 ruled 2026-12-02 (§12). v2.0 approved 2026-10-17: the grayboxes (roadmap P2-10 onward) build against it. Next system-level work builds on this baseline — see the Roadmap doc.*
