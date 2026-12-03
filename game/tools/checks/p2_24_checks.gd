@@ -125,7 +125,7 @@ func _check_rows() -> void:
 	screen.choose_aspect(1)  # Meteor next: its kit shows before it's ever owned.
 	var meteor: bool = _row(screen, &"heave").visible and _row(screen, &"impact").visible and _row(screen, &"bulwark").visible
 	_check("Cap rows show the skills Taln has owned and the next Aspect's starting kit, and nothing else",
-			earth and meteor and screen._cap_rows.size() == 31,  # P2-30: Collapse's row (once the slice is rebuilt).
+			earth and meteor and screen._cap_rows.size() == 32,  # P2-30: Collapse's and Bloom's rows.
 			"shown after Earthshaper %d, Earthshaper rows %s, Meteor's kit shown %s" % [shown, earth, meteor])
 	await _done(slice)
 	meta.wipe()

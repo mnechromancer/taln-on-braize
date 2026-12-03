@@ -25,6 +25,9 @@ func _ready() -> void:
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Drawn after PixelView's outline pass, which otherwise covers transparent
+	# surfaces (as PixelFlipbook does).
+	_material.render_priority = 1
 	material_override = _material
 
 

@@ -14,6 +14,10 @@ extends Resource
 @export_range(1.0, 100.0, 1.0) var break_crowd_ref: float = 10.0
 ## The crowd factor's ceiling.
 @export_range(0.0, 10.0, 0.1) var break_crowd_cap: float = 3.0
+## When a break's centre is inside Taln's mote pickup radius (a Meteor landing
+## is under his feet), the bonus drops this far beyond that radius, ahead of
+## him, so it is seen before it is collected.
+@export_range(0.0, 5.0, 0.1, "suffix:m") var break_bonus_clearance: float = 0.5
 
 @export_group("Overcharge")
 ## Hold a Surge this long to overcharge it; a shorter press casts it plain.

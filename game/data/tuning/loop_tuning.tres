@@ -8,6 +8,7 @@ break_window = 0.3
 break_bonus_per_kill = 1.0
 break_crowd_ref = 10.0
 break_crowd_cap = 3.0
+break_bonus_clearance = 0.5
 overcharge_hold = 0.35
 overcharge_strain = 1.0
 noise_ring_time = 0.6

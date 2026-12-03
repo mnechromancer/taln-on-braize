@@ -123,8 +123,11 @@ func _has_digit(text: String) -> bool:
 func _check_earthshaper_rows() -> void:
 	await _fresh(&"earthshaper")
 	var rows: Array[String] = _rows()
-	_check("Earthshaper's HUD shows all three Surges with cost and key", rows == ["Bulwark  25  [LMB / RT]",
-			"Sentinel  35  [RMB / LT]", "Collapse  0  [Q / Y]"], "%s" % [rows])
+	# On the shared loop (spec v1.12) a Surge costs no Investiture: its row shows
+	# the key and the overcharge hold instead of a cost.
+	_check("Earthshaper's HUD shows all three Surges with key and the overcharge hold", rows == [
+			"Bulwark  [LMB / RT]  hold: overcharge", "Sentinel  [RMB / LT]  hold: overcharge",
+			"Collapse  [Q / Y]  hold: overcharge"], "%s" % [rows])
 
 
 func _check_empty_rows() -> void:

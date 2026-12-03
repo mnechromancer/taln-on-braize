@@ -98,7 +98,7 @@ func _heave() -> Heave:
 ## Heaves Taln into a frozen crowd of count ash walkers packed around where
 ## he lands, then lets the break's window close. Returns
 ## {landed_at, closes: [[at, kills, bonus]], collected: [values], hits,
-## ring_shown, ring_at}.
+## ring_shown, ring_at, drop_gap (the bonus's distance from Taln as it drops)}.
 func _land_among(count: int) -> Dictionary:
 	var ash: SwarmType = load(ASH_WALKER)
 	var land_at: Vector3 = taln.global_position + _heave().aim_direction() * 9.0
@@ -109,9 +109,11 @@ func _land_among(count: int) -> Dictionary:
 		swarm.spawn(ash, land_at + Vector3(cos(a) * r, 0.0, sin(a) * r), 1.0, 1.0)
 	swarm.set_frozen(true)
 	var out: Dictionary = {"landed_at": Vector3.ZERO, "closes": [], "collected": [], "hits": -1, "landed": false,
-			"ring_shown": false, "ring_at": Vector3.INF}
+			"ring_shown": false, "ring_at": Vector3.INF, "drop_gap": -1.0, "drop": Vector3.INF}
 	taln.loadout.breaks.closed.connect(func(at: Vector3, kills: int, bonus: float) -> void:
-		out.closes.append([at, kills, bonus]))
+		out.closes.append([at, kills, bonus])
+		out.drop = taln.loadout.breaks.bonus_drop_at(at)
+		out.drop_gap = Vector2(out.drop.x - taln.global_position.x, out.drop.z - taln.global_position.z).length())
 	(station.get_node("MoteServer") as MoteServer).mote_collected.connect(func(value: float, _tag: int) -> void:
 		out.collected.append(value))
 	_impact().impacted.connect(func(_speed: float, hits: int) -> void: out.hits = hits)
@@ -172,9 +174,19 @@ func _check_break() -> void:
 	_check("A Heave landing among 8 ash walkers opens one break that counts all 8 kills",
 			out.landed and out.hits == 8 and out.closes.size() == 1 and close[1] == 8,
 			"landed %s, %d struck, closes %s" % [out.landed, out.hits, out.closes])
-	_check("Its bonus mote (BreakPayout.bonus_for(8) = %.2f) drops at the landing and pays Taln" % bonus,
-			out.closes.size() == 1 and miss < 0.01 and is_equal_approx(close[2], bonus) and _has_value(out.collected, bonus),
-			"%.3f m from the landing, bonus %.2f, collected %s" % [miss, close[2], out.collected])
+	# The landing is under Taln's feet, so the bonus drops just beyond his pickup
+	# radius (spec v1.13 #9) and is collected when he steps to it.
+	var reach: float = (station.get_node("MoteServer") as MoteServer).tuning.pickup_radius
+	var gap_ok: bool = absf(out.drop_gap - (reach + BreakPayout.TUNING.break_bonus_clearance)) < 0.05
+	var seen: bool = not _has_value(out.collected, bonus)
+	taln.global_position = Vector3(out.drop.x, taln.global_position.y, out.drop.z)
+	for i in 60:
+		await physics_frame
+	_check("Its bonus mote (BreakPayout.bonus_for(8) = %.2f) is counted at the landing, drops just beyond Taln's pickup radius, and pays him when he steps to it" % bonus,
+			out.closes.size() == 1 and miss < 0.01 and is_equal_approx(close[2], bonus) and gap_ok and seen
+			and _has_value(out.collected, bonus),
+			"%.3f m from the landing, dropped %.2f m from Taln, uncollected before the step %s, bonus %.2f, collected %s"
+			% [miss, out.drop_gap, seen, close[2], out.collected])
 	var ring_at: Vector3 = out.ring_at
 	_check("The payout ring pops at the landing when the bonus drops",
 			out.ring_shown and Vector2(ring_at.x - out.landed_at.x, ring_at.z - out.landed_at.z).length() < 0.01,

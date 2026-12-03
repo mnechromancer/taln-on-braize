@@ -625,7 +625,7 @@ func _check_screen() -> void:
 	await _fresh()
 	cycle.end_cycle(Cycle.Outcome.CLOSED)
 	await _frames(2)
-	var rows_ok: bool = screen._aspect_rows.size() == 6 and screen._gate_rows.size() == 2 and screen._cap_rows.size() == 30 \
+	var rows_ok: bool = screen._aspect_rows.size() == 6 and screen._gate_rows.size() == 2 and screen._cap_rows.size() == 32 \
 			and screen._aspect_rows[0].text == "Earthshaper   (next cycle)" and screen._aspect_rows[1].text == "Meteor" \
 			and screen._aspect_rows[2].text == "Doomhunter (Shade)" and screen._aspect_rows[4].text == "Plaguebringer" \
 			and screen._aspect_rows[5].text == "Unaspected" \

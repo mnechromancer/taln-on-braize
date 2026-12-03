@@ -67,6 +67,7 @@ func _ready() -> void:
 	breaks.name = "BreakPayout"
 	breaks.swarm = _swarm
 	breaks.motes = _motes
+	breaks.taln = _taln
 	breaks.pays = Cycle.director().aspect().shared_loop
 	add_child(breaks)
 	_taln.loadout.breaks = breaks

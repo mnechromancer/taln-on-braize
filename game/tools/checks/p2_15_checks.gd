@@ -250,8 +250,10 @@ func _check_spore_burst() -> void:
 	var before: float = taln.investiture.current
 	var cast: bool = burst.try_cast()
 	await _ticks(1)
-	_check("Spore Burst infects everything within 6 m of a point 5 m along the aim, for 20 Investiture; nothing beyond",
-			cast and _infected(inside) == 9 and not swarm.is_enemy_infected(outside) and is_equal_approx(before - taln.investiture.current, 20.0),
+	# The Plaguebringer is on the shared loop (spec v1.13): its Surges cost only
+	# their cooldown, so the cast spends nothing.
+	_check("Spore Burst infects everything within 6 m of a point 5 m along the aim, for no Investiture on the shared loop; nothing beyond",
+			cast and _infected(inside) == 9 and not swarm.is_enemy_infected(outside) and is_equal_approx(before - taln.investiture.current, 0.0),
 			"cast %s, %d of 9, outside %s, spent %.0f" % [cast, _infected(inside), swarm.is_enemy_infected(outside),
 			before - taln.investiture.current])
 

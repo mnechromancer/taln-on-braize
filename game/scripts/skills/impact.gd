@@ -43,10 +43,6 @@ func _ready() -> void:
 	_flash.time = flash_time
 	_payout_flash.color = payout_color
 	_payout_flash.time = payout_time
-	# Alpha-blended materials don't draw in PixelView's low-resolution render,
-	# so Meteor's rings are opaque: full colour for their time, then gone.
-	for ring: FlashRing in [_flash, _payout_flash]:
-		(ring.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 	taln.landed.connect(_on_landed)
 	_apply_mass()
 	level_changed.connect(func(_level: int) -> void: _apply_mass())
