@@ -92,7 +92,7 @@ func _check_known() -> void:
 	meta.redirect(CHECKS_META)
 	var kept: bool = meta.is_skill_known(&"palisade") and meta.is_skill_known(&"bulwark")
 	_check("Known skills: a cycle's starting kit and innate skill become known, a kit take adds one, and they survive a reload",
-			start == ["bearer_of_agonies", "breaking_stroke", "bulwark", "sentinel", "warden"] and grew and kept,
+			start == ["bearer_of_agonies", "breaking_stroke", "bulwark", "collapse", "sentinel"] and grew and kept,
 			"start %s, palisade %s, kept %s" % [start, grew, kept])
 	var old := FileAccess.open("user://checks_meta_old.json", FileAccess.WRITE)
 	old.store_string(JSON.stringify({"schema_version": 1, "caps": {}, "banked_agony": 2, "banked_total": 2}))
@@ -125,7 +125,7 @@ func _check_rows() -> void:
 	screen.choose_aspect(1)  # Meteor next: its kit shows before it's ever owned.
 	var meteor: bool = _row(screen, &"heave").visible and _row(screen, &"impact").visible and _row(screen, &"bulwark").visible
 	_check("Cap rows show the skills Taln has owned and the next Aspect's starting kit, and nothing else",
-			earth and meteor and screen._cap_rows.size() == 30,
+			earth and meteor and screen._cap_rows.size() == 31,  # P2-30: Collapse's row (once the slice is rebuilt).
 			"shown after Earthshaper %d, Earthshaper rows %s, Meteor's kit shown %s" % [shown, earth, meteor])
 	await _done(slice)
 	meta.wipe()

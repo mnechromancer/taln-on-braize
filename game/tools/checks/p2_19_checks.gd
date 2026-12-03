@@ -14,7 +14,7 @@ const CHECKS_META := "user://checks_meta.json"
 ## Open, level ground in The Shelf, clear of features, pads and pools.
 const OPEN := Vector3(20.0, 0.0, 115.0)
 const KIT := {
-	&"earthshaper": [&"rampart_pulse", &"palisade", &"mend_stone"],
+	&"earthshaper": [&"rampart_pulse", &"palisade", &"mend_stone", &"warden"],
 	&"meteor": [&"aftershock", &"skyfall", &"spring_stone"],
 	&"doomhunter_shade": [&"harrow", &"scatter", &"pitfall"],
 	&"plaguebringer": [&"miasma", &"carrion_call", &"spore_cloud"],
@@ -184,7 +184,7 @@ func _check_data() -> void:
 	var pool: Array[SkillDef] = rt.breaker_offer_pool
 	var defined: bool = pool.all(func(s: SkillDef) -> bool: return s.level_params.size() == 9 and s.behavior != null)
 	var shape: Dictionary = {}
-	var ok: bool = pool.size() == 18 and defined
+	var ok: bool = pool.size() == 19 and defined
 	for aspect_id: StringName in KIT:
 		var aspect: AspectDef = load("res://data/aspects/%s.tres" % aspect_id)
 		var on: Array[SkillDef] = pool.filter(func(s: SkillDef) -> bool: return Affinity.has_affinity(aspect, s.tags))
@@ -192,13 +192,15 @@ func _check_data() -> void:
 		var weapons: int = on.filter(func(s: SkillDef) -> bool: return s.kind == SkillDef.Kind.WEAPON).size()
 		var surges: int = on.filter(func(s: SkillDef) -> bool: return s.kind == SkillDef.Kind.SURGE).size()
 		shape[aspect_id] = ids
-		ok = ok and weapons == 1 and surges == 2 and ids.size() == 3
+		# P2-30: Warden left Earthshaper's kit for the pool, a third Surge on its side.
+		var want_surges: int = KIT[aspect_id].size() - 1
+		ok = ok and weapons == 1 and surges == want_surges and ids.size() == KIT[aspect_id].size()
 		for id: StringName in KIT[aspect_id]:
 			ok = ok and ids.has(id)
 	var settle: SkillDef = _skill(&"settle")
 	var neutral: bool = KIT.keys().all(func(a: StringName) -> bool:
 		return not Affinity.has_affinity(load("res://data/aspects/%s.tres" % a), settle.tags))
-	_check("18 pool skills, each defined to level 9; each Aspect's affinity matches exactly one Weapon and two Surges, its own; Settle leans to none",
+	_check("19 pool skills, each defined to level 9; each Aspect's affinity matches exactly one Weapon and two Surges, its own (Earthshaper three, with Warden); Settle leans to none",
 			ok and neutral, "%d skills; %s; Settle neutral %s" % [pool.size(), shape, neutral])
 	var bt: BoonTuning = load("res://data/tuning/boon_tuning.tres")
 	var banes: bool = bt.pool.all(func(b: BoonDef) -> bool:
@@ -258,9 +260,9 @@ func _check_kit_uniform() -> void:
 	var shares: Array = counts.values().map(func(n: int) -> float: return float(n) / 600.0)
 	var lo: float = shares.min()
 	var hi: float = shares.max()
-	# 17 unowned (Settle is Unaspected's): each about 3 / 17 = 0.176.
+	# 18 unowned (Settle is Unaspected's): each about 3 / 18 = 0.167.
 	_check("Unaspected has no affinity: every unowned pool skill turns up about equally often",
-			counts.size() == 17 and lo > 0.11 and hi < 0.25, "%d skills, shares %.3f–%.3f" % [counts.size(), lo, hi])
+			counts.size() == 18 and lo > 0.11 and hi < 0.25, "%d skills, shares %.3f–%.3f" % [counts.size(), lo, hi])
 
 
 func _check_boon_weighting() -> void:

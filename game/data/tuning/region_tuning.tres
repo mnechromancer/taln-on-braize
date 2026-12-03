@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://data/skills/miasma.tres" id="19_miasma"]
 [ext_resource type="Resource" path="res://data/skills/carrion_call.tres" id="20_carrion_call"]
 [ext_resource type="Resource" path="res://data/skills/spore_cloud.tres" id="21_spore_cloud"]
+[ext_resource type="Resource" path="res://data/skills/warden.tres" id="22_warden"]
 
 [resource]
 script = ExtResource("1_region")
@@ -36,7 +37,7 @@ income_scale = 0.4
 breaker_offer_size = 3
 kit_affinity_weight = 3.0
 kit_other_weight = 1.0
-breaker_offer_pool = Array[Resource]([ExtResource("3_shardfall"), ExtResource("4_tremor"), ExtResource("5_upheave"), ExtResource("6_stone_skin"), ExtResource("7_second_wind"), ExtResource("8_settle"), ExtResource("10_rampart_pulse"), ExtResource("11_palisade"), ExtResource("12_mend_stone"), ExtResource("13_aftershock"), ExtResource("14_skyfall"), ExtResource("15_spring_stone"), ExtResource("16_harrow"), ExtResource("17_scatter"), ExtResource("18_pitfall"), ExtResource("19_miasma"), ExtResource("20_carrion_call"), ExtResource("21_spore_cloud")])
+breaker_offer_pool = Array[Resource]([ExtResource("3_shardfall"), ExtResource("4_tremor"), ExtResource("5_upheave"), ExtResource("6_stone_skin"), ExtResource("7_second_wind"), ExtResource("8_settle"), ExtResource("10_rampart_pulse"), ExtResource("11_palisade"), ExtResource("12_mend_stone"), ExtResource("13_aftershock"), ExtResource("14_skyfall"), ExtResource("15_spring_stone"), ExtResource("16_harrow"), ExtResource("17_scatter"), ExtResource("18_pitfall"), ExtResource("19_miasma"), ExtResource("20_carrion_call"), ExtResource("21_spore_cloud"), ExtResource("22_warden")])
 commander_type = ExtResource("9_commander")
 commander_first_delay = 25.0
 commander_interval = 50.0

@@ -4,16 +4,17 @@
 [ext_resource type="Resource" path="res://data/skills/breaking_stroke.tres" id="2_breaking_stroke"]
 [ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="3_bulwark"]
 [ext_resource type="Resource" path="res://data/skills/sentinel.tres" id="4_sentinel"]
-[ext_resource type="Resource" path="res://data/skills/warden.tres" id="5_warden"]
+[ext_resource type="Resource" path="res://data/skills/collapse.tres" id="5_collapse"]
 [ext_resource type="Resource" path="res://data/tuning/camera/overhead.tres" id="6_camera"]
 
 [resource]
 script = ExtResource("1_aspect")
 id = &"earthshaper"
 display_name = "Earthshaper"
-starting_skills = Array[Resource]([ExtResource("2_breaking_stroke"), ExtResource("3_bulwark"), ExtResource("4_sentinel"), ExtResource("5_warden")])
+starting_skills = Array[Resource]([ExtResource("2_breaking_stroke"), ExtResource("3_bulwark"), ExtResource("4_sentinel"), ExtResource("5_collapse")])
 anchored = true
 fracture = true
+shared_loop = true
 tags = Array[StringName]([&"fortify", &"structure"])
 camera_profile = ExtResource("6_camera")
 structure_mote_radius = 6.0

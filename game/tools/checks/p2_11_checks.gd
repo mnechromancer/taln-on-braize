@@ -105,6 +105,12 @@ func _surge(id: StringName) -> SurgeBehavior:
 	return taln.loadout.get_behavior(id) as SurgeBehavior
 
 
+## Warden is a breaker-pool skill since P2-30: taken as from a drop.
+func _take_warden() -> Warden:
+	taln.loadout.add_skill(load("res://data/skills/warden.tres"))
+	return _surge(&"warden") as Warden
+
+
 func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -116,9 +122,10 @@ func _check_data() -> void:
 	var ids: Array = earth.starting_skills.map(func(s: SkillDef) -> StringName: return s.id)
 	var pool: Array = (load("res://data/tuning/region_tuning.tres") as RegionTuning).breaker_offer_pool.map(
 			func(s: SkillDef) -> StringName: return s.id)
-	_check("Earthshaper starts with Breaking Stroke, Bulwark, Sentinel and Warden, Anchored and Fracture on; Settle moved to the breaker pool",
-			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"warden"] and earth.anchored and earth.fracture
-			and pool.has(&"settle"), "%s; pool %s" % [ids, pool])
+	# P2-30: Collapse took Warden's place in the kit; Warden went to the breaker pool.
+	_check("Earthshaper starts with Breaking Stroke, Bulwark, Sentinel and Collapse, Anchored and Fracture on; Settle and Warden in the breaker pool",
+			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"collapse"] and earth.anchored and earth.fracture
+			and pool.has(&"settle") and pool.has(&"warden"), "%s; pool %s" % [ids, pool])
 	var b: SkillDef = load("res://data/skills/bulwark.tres")
 	var s: SkillDef = load("res://data/skills/sentinel.tres")
 	var w: SkillDef = load("res://data/skills/warden.tres")
@@ -147,8 +154,8 @@ func _check_kit() -> void:
 	for i in 3:
 		var surge: SkillDef = taln.loadout.get_bound_surge(i)
 		bound.append(surge.id if surge else &"")
-	_check("Earthshaper's kit loads with Bulwark, Sentinel and Warden on Surges 1–3, and the slice has a Structures node",
-			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"warden"] and bound == [&"bulwark", &"sentinel", &"warden"]
+	_check("Earthshaper's kit loads with Bulwark, Sentinel and Collapse on Surges 1–3, and the slice has a Structures node",
+			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"collapse"] and bound == [&"bulwark", &"sentinel", &"collapse"]
 			and structures != null and taln.loadout.structures == structures, "%s, bound %s" % [ids, bound])
 
 
@@ -260,7 +267,7 @@ func _check_tower_lure() -> void:
 
 func _check_warden() -> void:
 	await _fresh()
-	var warden_skill: Warden = _surge(&"warden")
+	var warden_skill: Warden = _take_warden()
 	var aim: Vector3 = warden_skill.aim_direction()
 	var rally: Vector3 = taln.global_position + aim * 8.0
 	var cast: bool = warden_skill.try_cast()
@@ -286,7 +293,7 @@ func _check_warden() -> void:
 
 func _check_warden_rally() -> void:
 	await _fresh()
-	var warden_skill: Warden = _surge(&"warden")
+	var warden_skill: Warden = _take_warden()
 	warden_skill.try_cast()
 	await _ticks(2)
 	var warden: StoneWarden = structures.of_kind(&"warden")[0]

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/skills/collapse.tscn" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"collapse"
+display_name = "Collapse"
+kind = 1
+tree = 0
+tags = Array[StringName]([&"cohesion", &"structure", &"kinetic"])
+investiture_cost = 0.0
+cooldown = 8.0
+routing = 1
+; P2-30 PLACEHOLDER numbers until the Content List: the Earthshaper's break.
+level_params = Array[Dictionary]([{
+"crowd_margin": 2.5,
+"damage": 60.0,
+"growth": 0.15,
+"max_growth": 4.00,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 68.0,
+"growth": 0.15,
+"max_growth": 4.25,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 76.0,
+"growth": 0.15,
+"max_growth": 4.50,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 84.0,
+"growth": 0.15,
+"max_growth": 4.75,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 92.0,
+"growth": 0.15,
+"max_growth": 5.00,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 100.0,
+"growth": 0.15,
+"max_growth": 5.25,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 108.0,
+"growth": 0.15,
+"max_growth": 5.50,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 116.0,
+"growth": 0.15,
+"max_growth": 5.75,
+"radius": 1.5
+}, {
+"crowd_margin": 2.5,
+"damage": 124.0,
+"growth": 0.15,
+"max_growth": 6.00,
+"radius": 1.5
+}])
+behavior = ExtResource("2_behavior")
