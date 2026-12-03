@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoopTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/loop_tuning.gd" id="1_loop"]
+
+[resource]
+script = ExtResource("1_loop")
+break_window = 0.3
+break_bonus_per_kill = 1.0
+break_crowd_ref = 10.0
+break_crowd_cap = 3.0
+overcharge_hold = 0.35
+overcharge_strain = 1.0

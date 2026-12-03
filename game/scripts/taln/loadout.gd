@@ -24,6 +24,9 @@ var awareness: Awareness
 ## The station's camera rig (P2-17): Surges aim at its lock or cursor. Set
 ## with swarm; null until then.
 var camera_rig: CameraRig
+## The station's break payout (Design Doc §12): a kit's break calls
+## breaks.open(at, radius). Set with swarm; null until then.
+var breaks: BreakPayout
 ## Bargains (P2-16): every manual Surge cast's magnitude is multiplied by
 ## this, and adds this much Strain on top of the routing's.
 var surge_magnitude_mult: float = 1.0

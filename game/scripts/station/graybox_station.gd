@@ -63,6 +63,13 @@ func _ready() -> void:
 	_taln.loadout.swarm = _swarm
 	_taln.loadout.structures = _structures
 	_taln.loadout.awareness = _awareness
+	var breaks := BreakPayout.new()
+	breaks.name = "BreakPayout"
+	breaks.swarm = _swarm
+	breaks.motes = _motes
+	breaks.pays = Cycle.director().aspect().shared_loop
+	add_child(breaks)
+	_taln.loadout.breaks = breaks
 	_taln.loadout.camera_rig = _camera_rig
 	_camera_rig.swarm = _swarm
 	_camera_rig.ground = _ground

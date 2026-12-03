@@ -18,6 +18,10 @@ extends Resource
 ## The Aspect's affinity set (P2-19): skills and bargains sharing a tag
 ## with it are on-Aspect, and offers lean toward them (see Affinity).
 @export var tags: Array[StringName] = []
+## The shared loop (Design Doc §12, spec v1.12): Surges cost no Investiture
+## and overcharge on hold, the Draw is off, breaks pay out. Switched on per
+## Aspect as each kit is rebuilt for it (P2-29, P2-30).
+@export var shared_loop: bool = false
 ## How the camera frames this Aspect's play (P2-17); null is the default rig.
 @export var camera_profile: CameraProfile
 
