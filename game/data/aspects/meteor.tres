@@ -11,4 +11,5 @@ id = &"meteor"
 display_name = "Meteor"
 starting_skills = Array[Resource]([ExtResource("2_impact"), ExtResource("3_heave")])
 tags = Array[StringName]([&"traversal", &"landing", &"launch"])
+shared_loop = true
 camera_profile = ExtResource("4_camera")
