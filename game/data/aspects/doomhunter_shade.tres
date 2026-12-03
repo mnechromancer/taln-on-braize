@@ -11,5 +11,6 @@ id = &"doomhunter_shade"
 display_name = "Doomhunter (Shade)"
 starting_skills = Array[Resource]([ExtResource("2_rend"), ExtResource("3_lunge")])
 tags = Array[StringName]([&"hunt", &"stealth"])
+shared_loop = true
 detection_mult = 0.5
 camera_profile = ExtResource("4_camera")
