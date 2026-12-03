@@ -92,6 +92,8 @@ func _fresh(at: Vector3 = OPEN, weapon_on: bool = true) -> void:
 	_place(at)
 	taln.investiture.add(500.0, &"debug")
 	await _ticks(3)
+	# The disease core as any carrier has it: the Bloom (P2-30, its own suite) holds the drain to a floor.
+	swarm.set_blight_floor(0.0)
 
 
 func _place(at: Vector3) -> void:
@@ -129,8 +131,8 @@ func _check_data() -> void:
 	var p: AspectDef = load("res://data/aspects/plaguebringer.tres")
 	var ids: Array = p.starting_skills.map(func(s: SkillDef) -> StringName: return s.id)
 	var st: SwarmTuning = load("res://data/tuning/swarm_tuning.tres")
-	_check("Plaguebringer starts with Culture, Spore Burst and Fade, detection ×0.6, no Anchored or Fracture",
-			ids == [&"culture", &"spore_burst", &"fade"] and p.detection_mult == 0.6 and not p.anchored and not p.fracture,
+	_check("Plaguebringer starts with Culture, Spore Burst, Fade and Bloom (P2-30), detection ×0.6, no Anchored or Fracture",
+			ids == [&"culture", &"spore_burst", &"fade", &"bloom"] and p.detection_mult == 0.6 and not p.anchored and not p.fracture,
 			"%s, %.2f" % [ids, p.detection_mult])
 	_check("The disease: 4 s incubation, then 3 Blight per second; spreads to each neighbor within 1.6 m at 0.6/s; the infected move ×1.25 and hit ×1.25",
 			st.blight_incubation == 4.0 and st.blight_dps == 3.0 and st.blight_spread_radius == 1.6 and st.blight_spread_rate == 0.6
@@ -156,9 +158,9 @@ func _check_data() -> void:
 func _check_kit() -> void:
 	await _fresh()
 	var ids: Array = taln.loadout.slots.map(func(s: SkillDef) -> StringName: return s.id)
-	_check("Plaguebringer's kit loads: Culture, Spore Burst on Surge 1, Fade on Surge 2",
-			ids == [&"culture", &"spore_burst", &"fade"] and taln.loadout.get_bound_surge(0).id == &"spore_burst"
-			and taln.loadout.get_bound_surge(1).id == &"fade", "%s" % [ids])
+	_check("Plaguebringer's kit loads: Culture, Spore Burst on Surge 1, Fade on Surge 2, Bloom on Surge 3",
+			ids == [&"culture", &"spore_burst", &"fade", &"bloom"] and taln.loadout.get_bound_surge(0).id == &"spore_burst"
+			and taln.loadout.get_bound_surge(1).id == &"fade" and taln.loadout.get_bound_surge(2).id == &"bloom", "%s" % [ids])
 
 
 func _check_culture() -> void:

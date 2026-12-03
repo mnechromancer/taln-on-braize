@@ -509,6 +509,70 @@ bool SwarmServer::is_enemy_infected(int p_index) const {
 	return alive[p_index] && infected[p_index] != 0;
 }
 
+PackedVector3Array SwarmServer::bloom_in_radius(const Vector3 &p_center, double p_radius, double p_base,
+		double p_per_second, double p_age_cap, double p_splash_radius, double p_splash_mult) {
+	std::vector<int> burst;
+	_for_each_near(p_center.x, p_center.z, real_t(p_radius) + max_radius, [&](int i) {
+		const real_t reach = real_t(p_radius) + _radius(i);
+		const Vector2 d(position[i].x - p_center.x, position[i].z - p_center.z);
+		if (hp[i] > 0.0 && infected[i] && d.length_squared() <= reach * reach) {
+			burst.push_back(i);
+		}
+	});
+	PackedVector3Array at;
+	at.resize(int64_t(burst.size()));
+	std::vector<double> amount(burst.size());
+	// Every burst is sized and its infection spent before any damage lands, so order doesn't matter.
+	for (size_t k = 0; k < burst.size(); ++k) {
+		const int i = burst[k];
+		amount[k] = p_base + p_per_second * std::clamp(infect_age[i], 0.0, std::max(p_age_cap, 0.0));
+		at.set(int64_t(k), position[i]);
+		infected[i] = 0;
+		infect_age[i] = 0.0;
+		--infected_count;
+	}
+	const real_t splash = real_t(p_splash_radius);
+	for (size_t k = 0; k < burst.size(); ++k) {
+		const int i = burst[k];
+		if (hp[i] > 0.0) {
+			_blight_hit(i, amount[k]);
+		}
+		if (splash <= 0.0f || p_splash_mult <= 0.0) {
+			continue;
+		}
+		const Vector3 c = at[int64_t(k)];
+		_for_each_near(c.x, c.z, splash + max_radius, [&](int j) {
+			if (j == i || hp[j] <= 0.0) {
+				return;
+			}
+			const real_t reach = splash + _radius(j);
+			const Vector2 d(position[j].x - c.x, position[j].z - c.z);
+			if (d.length_squared() <= reach * reach) {
+				_blight_hit(j, amount[k] * p_splash_mult);
+			}
+		});
+	}
+	return at;
+}
+
+void SwarmServer::_blight_hit(int p_index, double p_amount) {
+	const Ref<SwarmType> &type = types[type_index[p_index]].type;
+	const int tier = std::clamp(type->get_tier(), 0, 1);
+	hp[p_index] -= p_amount * blight_dps_mult * type->get_resist(SwarmType::DAMAGE_BLIGHT) * tier_damage_mult[tier];
+	hit_flash[p_index] = tuning.is_valid() ? tuning->get_hit_flash_time() : 0.0;
+	if (hp[p_index] <= 0.0) {
+		blight_kill[p_index] = 1;
+	}
+}
+
+void SwarmServer::set_blight_floor(double p_share) {
+	blight_floor = std::clamp(p_share, 0.0, 1.0);
+}
+
+double SwarmServer::get_blight_floor() const {
+	return blight_floor;
+}
+
 void SwarmServer::_apply_commanders(double p_dt) {
 	for (int i = 0; i < capacity; ++i) {
 		if (alive[i] && buff_time[i] > 0.0) {
@@ -565,9 +629,18 @@ void SwarmServer::_apply_blight(double p_dt) {
 			continue;
 		}
 		if (dps > 0.0) {
-			hp[i] -= dps * p_dt * types[type_index[i]].type->get_resist(SwarmType::DAMAGE_BLIGHT);
-			if (hp[i] <= 0.0) {
-				blight_kill[i] = 1;
+			const double drain = dps * p_dt * types[type_index[i]].type->get_resist(SwarmType::DAMAGE_BLIGHT);
+			if (blight_floor > 0.0) {
+				// Held to a floor: the disease wears them down and the bloom finishes them.
+				const double floor_hp = blight_floor * types[type_index[i]].type->get_hp() * hp_mult[i];
+				if (hp[i] > floor_hp) {
+					hp[i] = std::max(hp[i] - drain, floor_hp);
+				}
+			} else {
+				hp[i] -= drain;
+				if (hp[i] <= 0.0) {
+					blight_kill[i] = 1;
+				}
 			}
 		}
 		if (spread <= 0.0f || chance <= 0.0) {
@@ -1518,6 +1591,11 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_blight_mults", "dps_mult", "spread_mult"), &SwarmServer::set_blight_mults);
 	ClassDB::bind_method(D_METHOD("get_infected_count"), &SwarmServer::get_infected_count);
 	ClassDB::bind_method(D_METHOD("is_enemy_infected", "index"), &SwarmServer::is_enemy_infected);
+	ClassDB::bind_method(D_METHOD("bloom_in_radius", "center", "radius", "base", "per_second", "age_cap", "splash_radius",
+								 "splash_mult"),
+			&SwarmServer::bloom_in_radius);
+	ClassDB::bind_method(D_METHOD("set_blight_floor", "share"), &SwarmServer::set_blight_floor);
+	ClassDB::bind_method(D_METHOD("get_blight_floor"), &SwarmServer::get_blight_floor);
 
 	ClassDB::bind_method(D_METHOD("set_capacity", "capacity"), &SwarmServer::set_capacity);
 	ClassDB::bind_method(D_METHOD("get_capacity"), &SwarmServer::get_capacity);

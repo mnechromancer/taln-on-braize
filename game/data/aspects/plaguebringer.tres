@@ -5,13 +5,15 @@
 [ext_resource type="Resource" path="res://data/skills/spore_burst.tres" id="3_spore_burst"]
 [ext_resource type="Resource" path="res://data/skills/fade.tres" id="4_fade"]
 [ext_resource type="Resource" path="res://data/tuning/camera/observer.tres" id="5_camera"]
+[ext_resource type="Resource" path="res://data/skills/bloom.tres" id="6_bloom"]
 
 [resource]
 script = ExtResource("1_aspect")
 id = &"plaguebringer"
 display_name = "Plaguebringer"
-starting_skills = Array[Resource]([ExtResource("2_culture"), ExtResource("3_spore_burst"), ExtResource("4_fade")])
+starting_skills = Array[Resource]([ExtResource("2_culture"), ExtResource("3_spore_burst"), ExtResource("4_fade"), ExtResource("6_bloom")])
 tags = Array[StringName]([&"outlast", &"stealth", &"blight"])
 detection_mult = 0.6
 blight_mote_radius = 2.0
+shared_loop = true
 camera_profile = ExtResource("5_camera")

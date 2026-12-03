@@ -164,6 +164,8 @@ func _check_blight(aspect: StringName) -> void:
 	var blighted: Array[Vector3] = []
 	swarm.enemy_blighted.connect(func(_id: StringName, p: Vector3) -> void: blighted.append(p))
 	await _ticks(1)
+	# Lethal again: the Plaguebringer's Bloom holds the drain to a floor (P2-30); this is about the passive.
+	swarm.set_blight_floor(0.0)
 	swarm.infect_in_radius(at, 2.0)
 	var before: float = taln.investiture.income_by_source.get(&"kill", 0.0)
 	await _ticks(180)

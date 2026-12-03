@@ -157,6 +157,17 @@ public:
 	Vector3 find_nearest_uninfected(const Vector3 &p_center, double p_radius);
 	int get_infected_count() const;
 	bool is_enemy_infected(int p_index) const;
+	// The bloom (P2-30): every infected enemy within the radius bursts at once.
+	// Each takes p_base + p_per_second × min(seconds infected, p_age_cap)
+	// Blight damage and deals p_splash_mult of that to every other live enemy
+	// within p_splash_radius; the infection is spent. Its kills are blight
+	// kills. Returns where each burst was.
+	PackedVector3Array bloom_in_radius(const Vector3 &p_center, double p_radius, double p_base, double p_per_second,
+			double p_age_cap, double p_splash_radius, double p_splash_mult);
+	// The disease's own drain stops at this share of an enemy's full Health;
+	// 0 lets it kill (P2-30: the Bloom holds it to a floor).
+	void set_blight_floor(double p_share);
+	double get_blight_floor() const;
 
 	void set_capacity(int p_capacity);
 	int get_capacity() const;
@@ -218,6 +229,7 @@ private:
 	void _apply_commanders(double p_dt);
 	void _apply_blight(double p_dt);
 	void _infect(int p_index);
+	void _blight_hit(int p_index, double p_amount);
 	void _free(int p_index);
 	void _hit(int p_index, double p_amount, int p_type);
 	// Inside the range, and either within the angle or overlapping the origin.
@@ -324,6 +336,7 @@ private:
 	bool lure_infects = false;
 	double blight_dps_mult = 1.0;
 	double blight_spread_mult = 1.0;
+	double blight_floor = 0.0;
 
 	bool frozen = false;
 	double accumulator = 0.0;
