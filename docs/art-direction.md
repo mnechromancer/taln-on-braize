@@ -71,7 +71,7 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 | Enemy threat | #C2185B | Enemy projectiles, telegraphs, hazards, enemy Voidlight | High saturation, hard edges |
 
 **Rules**
-1. Environment within ~5–45% value; signals above 60%. Grayscale screenshot check: every hazard must read.
+1. Environment within ~5–45% value; signals above 60%. Grayscale screenshot check: every hazard must read. Value is HSV value (the brightest channel), not grayscale luma: enemy threat #C2185B is 76% value at 39% luma, and passes.
 2. Enemy threat is the only magenta-red on screen; no player effect uses it.
 3. Taln's Voidlight and enemy Voidlight never share a hue. Enemy Voidlight uses threat hue; Taln's carries the teal rim (Sja-Anat's mark).
 4. Colorblind: threat vs Agony vs Ashynite also differ in shape and motion.
@@ -192,6 +192,7 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
+| v1.2 | What rule 1's "value" measures (2026-12-02) | HSV value (the brightest channel), not grayscale luma. Enemy threat #C2185B stays as listed: 76% value, 39% luma |
 | v1.2 | Meld of 3D and pixel art (2026-12-01) | 3D rendered as pixels: low internal resolution, whole-number upscale, outlines, stepped and dithered light, grid-snapped camera. A 2D pixel layer (VFX, decals, pickups, icons, vision panels) is the only place texture maps are allowed; models stay flat-colored |
 | v1.1 | Light on Braize | No sun, no directional light; every light Invested: the Well, Taln, hostile sources. Warmth belongs to Taln |
 | v1.1 | Nine-centricity | Structural: nine-based geometry, nine Fused families and decal shapes, nine breakers |
