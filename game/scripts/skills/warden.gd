@@ -36,13 +36,13 @@ func current() -> StoneWarden:
 
 ## A free rally order while a warden stands; otherwise a normal cast.
 func is_ready() -> bool:
-	return cooldown_left <= 0.0 and (current() != null or taln.investiture.can_afford(skill.investiture_cost))
+	return cooldown_left <= 0.0 and (current() != null or shared_loop() or taln.investiture.can_afford(skill.investiture_cost))
 
 
-func try_cast() -> bool:
+func try_cast(overcharged: bool = false) -> bool:
 	var warden: StoneWarden = current()
 	if warden == null:
-		return super()
+		return super(overcharged)
 	if cooldown_left > 0.0:
 		return false
 	var p: Dictionary = params()

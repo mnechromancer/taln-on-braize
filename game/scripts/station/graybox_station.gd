@@ -75,8 +75,15 @@ func _ready() -> void:
 	_camera_rig.ground = _ground
 	if _awareness:
 		# What the swarm hears (spec v1.4 #6): Voidlight through the gem, hard landings.
+		# The noise shows as a ring at its reach (Design Doc §12: consequences announced where they happen).
+		var noise_ring := FlashRing.new()
+		noise_ring.name = "NoiseRing"
+		noise_ring.color = (load("res://data/art/palette.tres") as Palette).color(&"voidlight_rim")
+		noise_ring.time = Toauma.LOOP.noise_ring_time
+		add_child(noise_ring)
 		_taln.toauma.used.connect(func(_draw: bool, _effect: Toauma.Effect) -> void:
-			_awareness.make_noise(_taln.global_position, _awareness.tuning.voidlight_noise_radius))
+			_awareness.make_noise(_taln.global_position, _awareness.tuning.voidlight_noise_radius)
+			noise_ring.show_at(_taln.global_position, _awareness.tuning.voidlight_noise_radius))
 		_taln.landed.connect(func(speed: float, at: Vector3) -> void:
 			if speed >= _awareness.tuning.landing_noise_min_speed:
 				_awareness.make_noise(at, _awareness.tuning.landing_noise_radius))

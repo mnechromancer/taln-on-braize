@@ -11,6 +11,12 @@ extends SkillBehavior
 ## applies its own: Overcharge (magnitude × overcharge_mult), Misfire (aim
 ## turned at random) and Echo (fires again echo_delay later, re-aimed, at
 ## magnitude 1, with no cost, Strain or roll).
+##
+## The shared loop (Design Doc §12, spec v1.12 #2, #4), for an Aspect with
+## shared_loop: a Surge costs its cooldown only. A plain cast skips the gem
+## (no Strain, no roll, no noise); an overcharged one (the binding held,
+## Loadout) goes through Toa'uma at overcharge_mult, adding LoopTuning's
+## Strain and rolling a side effect.
 
 signal cast(direction: Vector3, hits: int, through_toa_uma: bool, effect: Toauma.Effect)
 signal echoed(direction: Vector3, hits: int)
@@ -30,9 +36,19 @@ func _physics_process(delta: float) -> void:
 			echoed.emit(direction, _fire(taln.global_position, direction, _echo_through_toa_uma, 1.0))
 
 
-## Off cooldown and affordable.
+## Off cooldown and affordable (the shared loop: off cooldown).
 func is_ready() -> bool:
-	return cooldown_left <= 0.0 and taln.investiture.can_afford(skill.investiture_cost)
+	return cooldown_left <= 0.0 and (shared_loop() or taln.investiture.can_afford(skill.investiture_cost))
+
+
+## The cycle's Aspect plays the shared loop (Design Doc §12).
+func shared_loop() -> bool:
+	return Cycle.director().aspect().shared_loop
+
+
+## What a cast costs in Investiture: nothing on the shared loop.
+func cost() -> float:
+	return 0.0 if shared_loop() else skill.investiture_cost
 
 
 ## Toa'uma unless the skill is Blade-eligible and the Honorblade is held (spec §5.1).
@@ -40,19 +56,25 @@ func routes_through_toa_uma() -> bool:
 	return not (skill.routing == SkillDef.Routing.BLADE_ELIGIBLE and taln.loadout.honorblade_held)
 
 
-## Casts if ready. Returns false, spending nothing, otherwise.
-func try_cast() -> bool:
-	if not is_ready() or not taln.investiture.spend(skill.investiture_cost):
+## Casts if ready. Returns false, spending nothing, otherwise. overcharged
+## only counts on the shared loop (a held binding).
+func try_cast(overcharged: bool = false) -> bool:
+	if not is_ready() or (cost() > 0.0 and not taln.investiture.spend(cost())):
 		return false
 	cooldown_left = skill.cooldown
 	var through_toa_uma: bool = routes_through_toa_uma()
 	var effect: Toauma.Effect = Toauma.Effect.NONE
-	if through_toa_uma:
+	if shared_loop():
+		through_toa_uma = overcharged
+		if overcharged:
+			effect = taln.toauma.overcharge(not routes_through_toa_uma())
+	elif through_toa_uma:
 		effect = taln.toauma.use_for_surge(skill.investiture_cost)
 	var direction: Vector3 = aim_direction()
 	if effect == Toauma.Effect.MISFIRE:
 		direction = taln.toauma.misfire(direction)
-	var magnitude: float = taln.toauma.tuning.overcharge_mult if effect == Toauma.Effect.OVERCHARGE else 1.0
+	var overcharging: bool = effect == Toauma.Effect.OVERCHARGE or (shared_loop() and overcharged)
+	var magnitude: float = taln.toauma.tuning.overcharge_mult if overcharging else 1.0
 	# A bargain's push on every Surge (P2-16), and the Strain it asks for.
 	magnitude *= taln.loadout.surge_magnitude_mult
 	if taln.loadout.surge_strain_add > 0.0:

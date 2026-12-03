@@ -20,3 +20,7 @@ extends Resource
 @export_range(0.05, 2.0, 0.05, "suffix:s") var overcharge_hold: float = 0.35
 ## Strain an overcharge adds. Plain casts add none.
 @export_range(0.0, 9.0, 0.05) var overcharge_strain: float = 1.0
+
+@export_group("Announcements")
+## How long Toa'uma's noise shows as a ring on the ground at its reach.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var noise_ring_time: float = 0.6

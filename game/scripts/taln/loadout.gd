@@ -44,6 +44,9 @@ var innate: Array[SkillDef] = []
 ## One entry per binding; null where nothing is bound.
 var surge_bindings: Array[SkillDef] = []
 var _levels: Dictionary[StringName, int] = {}
+## The shared loop's held bindings: index → seconds held (real time). A
+## press that hasn't cast yet; overcharges once held past overcharge_hold.
+var _held: Dictionary[int, float] = {}
 var _behaviors: Dictionary[StringName, SkillBehavior] = {}
 
 @onready var _taln: Taln = get_parent()
@@ -61,10 +64,40 @@ func _unhandled_input(event: InputEvent) -> void:
 	for index in mini(surge_bindings.size(), SURGE_ACTIONS.size()):
 		if event.is_action_pressed(SURGE_ACTIONS[index]):
 			var surge: SurgeBehavior = get_surge_behavior(index)
-			if surge:
+			if surge and surge.shared_loop():
+				if surge.is_ready():
+					_held[index] = 0.0
+			elif surge:
 				surge.try_cast()
 			get_viewport().set_input_as_handled()
 			return
+		if event.is_action_released(SURGE_ACTIONS[index]) and _held.has(index):
+			# Let go before the overcharge: a plain cast.
+			_held.erase(index)
+			var surge: SurgeBehavior = get_surge_behavior(index)
+			if surge:
+				surge.try_cast(false)
+			get_viewport().set_input_as_handled()
+			return
+
+
+## The shared loop: a binding held past overcharge_hold casts overcharged at once.
+func _process(delta: float) -> void:
+	if _held.is_empty():
+		return
+	var real: float = delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	for index: int in _held.keys():
+		_held[index] += real
+		if _held[index] >= Toauma.LOOP.overcharge_hold:
+			_held.erase(index)
+			var surge: SurgeBehavior = get_surge_behavior(index)
+			if surge:
+				surge.try_cast(true)
+
+
+## How far a held binding is toward its overcharge, 0–1 (0 when not held).
+func hold_progress(index: int) -> float:
+	return clampf(_held.get(index, 0.0) / Toauma.LOOP.overcharge_hold, 0.0, 1.0) if _held.has(index) else 0.0
 
 
 ## Captured, or confined with the free cursor (P2-17).

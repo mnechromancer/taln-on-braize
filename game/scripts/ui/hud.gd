@@ -68,6 +68,9 @@ func _ready() -> void:
 	_build_abilities(root)
 	_build_wave(root)
 	taln.toauma.used.connect(_on_toauma_used)
+	taln.toauma.notice.connect(func(_threshold: float, hunters: int, _lifetime: float) -> void:
+		_notice.text = UiText.NOTICE_HEARD % hunters
+		_notice_left = notice_time)
 	if catalysis:
 		catalysis.banked.connect(func(first: bool) -> void:
 			_notice.text = UiText.NOTICE_UNLOCKED if first else UiText.NOTICE_BANKED
@@ -94,6 +97,7 @@ func _process(delta: float) -> void:
 
 	_show_surges()
 	var toauma: Toauma = taln.toauma
+	_draw_name.get_parent().visible = toauma.draw_enabled()
 	_draw_name.text = UiText.DRAW_AMOUNT % roundi(toauma.draw_amount())
 	_show_timer(_draw_state, _draw_fill, toauma.draw_cooldown_left, toauma.tuning.draw_cooldown)
 	_effect_left = maxf(_effect_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
@@ -126,10 +130,17 @@ func _show_surges() -> void:
 			_surge_states[i].text = ""
 			_surge_fills[i].size.x = 0.0
 			continue
-		_surge_names[i].text = UiText.SURGE_ROW % [surge.skill.display_name, roundi(surge.skill.investiture_cost),
-				UiText.SURGE_KEYS[i]]
-		var affordable: bool = taln.investiture.can_afford(surge.skill.investiture_cost)
+		if surge.shared_loop():
+			_surge_names[i].text = UiText.SURGE_ROW_LOOP % [surge.skill.display_name, UiText.SURGE_KEYS[i]]
+		else:
+			_surge_names[i].text = UiText.SURGE_ROW % [surge.skill.display_name, roundi(surge.skill.investiture_cost),
+					UiText.SURGE_KEYS[i]]
+		var affordable: bool = taln.investiture.can_afford(surge.cost())
 		_show_timer(_surge_states[i], _surge_fills[i], surge.cooldown_left, surge.skill.cooldown)
+		var hold: float = taln.loadout.hold_progress(i)
+		if hold > 0.0:
+			_surge_states[i].text = UiText.OVERCHARGING
+			_surge_fills[i].size.x = BAR_SIZE.x * 0.5 * hold
 		_surge_names[i].add_theme_color_override(&"font_color", TEXT if affordable else DIM)
 
 
@@ -138,7 +149,8 @@ func _on_toauma_used(is_draw: bool, effect: Toauma.Effect) -> void:
 	if effect == Toauma.Effect.NONE:
 		return
 	_effect.text = UiText.EFFECT_NOTE % [UiText.EFFECTS[effect],
-			UiText.EFFECT_FROM_DRAW if is_draw else UiText.EFFECT_FROM_SURGE]
+			UiText.EFFECT_FROM_DRAW if is_draw else (UiText.EFFECT_FROM_TOAUMA if Cycle.director().aspect().shared_loop
+					else UiText.EFFECT_FROM_SURGE)]
 	_effect_left = notice_time
 
 

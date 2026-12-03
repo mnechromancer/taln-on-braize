@@ -10,3 +10,4 @@ break_crowd_ref = 10.0
 break_crowd_cap = 3.0
 overcharge_hold = 0.35
 overcharge_strain = 1.0
+noise_ring_time = 0.6

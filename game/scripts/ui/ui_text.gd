@@ -15,6 +15,11 @@ const DRAW := "Draw"
 const DRAW_AMOUNT := "Draw  +%d  [E / X]"
 ## One row per Surge binding: name, cost, key; an empty binding shows its key only.
 const SURGE_ROW := "%s  %d  [%s]"
+## The shared loop (Design Doc §12): no cost; hold the key to overcharge.
+const SURGE_ROW_LOOP := "%s  [%s]  hold: overcharge"
+const OVERCHARGING := "Overcharging"
+## Toa'uma's Notice pack (spec §5.3), announced as his doing.
+const NOTICE_HEARD := "Toa'uma was heard: %d hunters"
 const SURGE_EMPTY := "—  [%s]"
 const SURGE_KEYS: Array[String] = ["LMB / RT", "RMB / LT", "Q / Y"]
 ## The side effect Toa'uma just rolled, by Toauma.Effect (NONE is never shown), and what rolled it.
@@ -22,6 +27,7 @@ const EFFECTS: Array[String] = ["", "Overcharge", "Burn", "Misfire", "Lurch", "E
 const EFFECT_NOTE := "%s  (%s)"
 const EFFECT_FROM_DRAW := "Draw"
 const EFFECT_FROM_SURGE := "Surge"
+const EFFECT_FROM_TOAUMA := "Toa'uma"
 const STRAIN := "Strain"
 const WAVE := "Wave %d / %d"
 const STATION := "Station %d / %d"

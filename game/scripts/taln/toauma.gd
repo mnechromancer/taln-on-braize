@@ -17,6 +17,8 @@ signal spoke(line: String)
 ## hunters live lifetime seconds unless killed (0: until killed).
 signal notice(threshold: float, hunters: int, lifetime: float)
 
+const LOOP: LoopTuning = preload("res://data/tuning/loop_tuning.tres")
+
 @export var tuning: ToaumaTuning
 
 var strain: float = 0.0
@@ -66,9 +68,31 @@ func use_for_surge(cost: float) -> Effect:
 	return effect
 
 
-## Draws Investiture through the gem (spec §2.3). Returns false on cooldown.
+## Overcharges a Surge through the gem (the shared loop, Design Doc §12, spec
+## v1.12 #4): rolls a side effect at the current Strain (never a second
+## Overcharge), adds LoopTuning's Strain unless the Honorblade carries it
+## (blade), and applies the effects that land on Taln. Returns the effect.
+func overcharge(blade: bool = false) -> Effect:
+	var effect: Effect = roll_effect(false)
+	if effect == Effect.OVERCHARGE:
+		effect = Effect.NONE
+	_note(effect, false)
+	used.emit(false, effect)
+	if not blade:
+		add_strain(LOOP.overcharge_strain)
+	_apply(effect)
+	return effect
+
+
+## The Draw is cut on the shared loop (spec v1.12 #3).
+func draw_enabled() -> bool:
+	return not Cycle.director().aspect().shared_loop
+
+
+## Draws Investiture through the gem (spec §2.3). Returns false on cooldown,
+## or on the shared loop.
 func draw() -> bool:
-	if draw_cooldown_left > 0.0:
+	if draw_cooldown_left > 0.0 or not draw_enabled():
 		return false
 	draw_cooldown_left = tuning.draw_cooldown
 	var effect: Effect = roll_effect(true)

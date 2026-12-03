@@ -12,6 +12,11 @@ extends Node
 ## displayed image is shifted back by the leftover, so motion stays smooth while
 ## still geometry never crawls. The step, dither and seam values reach the
 ## environment shader as global uniforms.
+##
+## toggle_look (F2) switches the pixel render off and on while playing: off,
+## the window draws the world itself at full resolution with a perspective
+## camera, the pre-art-pass view, so a kit can be judged apart from the look
+## (Design Doc §12, roadmap P2-29).
 
 @export var tuning: RenderTuning
 ## The rig whose camera this mirrors; set by the station builder.
@@ -32,6 +37,8 @@ var snap_offset: Vector2 = Vector2.ZERO
 var pushed_globals: Dictionary[StringName, Variant] = {}
 
 var _layer: CanvasLayer
+## The pixel render is showing (toggle_look turns it off).
+var pixel_on: bool = true
 var _outline: MeshInstance3D
 
 
@@ -75,6 +82,25 @@ func _ready() -> void:
 	_resize()
 	if rig:
 		rig.orthographic = tuning.projection == RenderTuning.CameraProjection.ORTHO_SNAPPED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if viewport and event.is_action_pressed("toggle_look"):
+		set_pixel(not pixel_on)
+		get_viewport().set_input_as_handled()
+
+
+## On: the low-resolution world, with the tuned projection. Off: the window
+## draws the world at full resolution through a perspective camera.
+func set_pixel(on: bool) -> void:
+	if not viewport:
+		return
+	pixel_on = on
+	_layer.visible = on
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	get_viewport().disable_3d = on
+	if rig:
+		rig.orthographic = on and tuning.projection == RenderTuning.CameraProjection.ORTHO_SNAPPED
 
 
 func _exit_tree() -> void:

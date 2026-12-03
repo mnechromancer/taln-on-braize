@@ -14,6 +14,9 @@ extends MeshInstance3D
 @export_range(0.0, 1.0, 0.01) var pulse_depth: float = 0.0
 @export_range(0.0, 10.0, 0.05, "suffix:Hz") var pulse_rate_base: float = 0.0
 @export_range(0.0, 5.0, 0.05, "suffix:Hz") var pulse_rate_per_strain: float = 0.0
+## Extra resting energy per point of Strain, so the gem shows how far the
+## spren has been pushed (Design Doc §12).
+@export_range(0.0, 2.0, 0.01) var energy_per_strain: float = 0.0
 @export_range(0.0, 2.0, 0.01, "suffix:s") var flicker_time: float = 0.0
 @export_range(0.0, 20.0, 0.1) var flicker_energy: float = 0.0
 @export_range(0.0, 2.0, 0.01, "suffix:s") var speak_time: float = 0.0
@@ -47,7 +50,7 @@ func _process(delta: float) -> void:
 		# Glitchy: a random Voidlight hue and energy every frame.
 		_show(voidlight_core if randf() < 0.5 else voidlight_rim, flicker_energy * randf())
 		return
-	var energy: float = rest_energy * (1.0 + pulse_depth * sin(_phase * TAU))
+	var energy: float = rest_energy * (1.0 + pulse_depth * sin(_phase * TAU)) + energy_per_strain * toauma.strain
 	if speak_left > 0.0 and speak_time > 0.0:
 		energy += speak_energy * speak_left / speak_time
 	_show(rest_color, energy)
