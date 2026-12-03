@@ -124,7 +124,7 @@ func _check_earthshaper_rows() -> void:
 	await _fresh(&"earthshaper")
 	var rows: Array[String] = _rows()
 	_check("Earthshaper's HUD shows all three Surges with cost and key", rows == ["Bulwark  25  [LMB / RT]",
-			"Sentinel  35  [RMB / LT]", "Warden  40  [Q / Y]"], "%s" % [rows])
+			"Sentinel  35  [RMB / LT]", "Collapse  0  [Q / Y]"], "%s" % [rows])
 
 
 func _check_empty_rows() -> void:

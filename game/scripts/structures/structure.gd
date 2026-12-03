@@ -42,6 +42,12 @@ func _act(_delta: float) -> void:
 	pass
 
 
+## How far the stone itself reaches from its origin (XZ): its body, or half
+## a wall's length. Collapse (P2-30) measures its crowd and burst from here.
+func reach() -> float:
+	return body_radius
+
+
 func take_damage(amount: float) -> void:
 	if max_hp <= 0.0 or _gone:
 		return

@@ -10,6 +10,7 @@ var size: Vector3 = Vector3(7.0, 2.5, 1.0)
 var yaw: float = 0.0
 
 var _mesh: MeshInstance3D
+var _body: StaticBody3D
 
 
 func _init() -> void:
@@ -18,14 +19,14 @@ func _init() -> void:
 
 func _ready() -> void:
 	rotation.y = yaw
-	var body := StaticBody3D.new()
+	_body = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
 	shape.shape = box
 	shape.position.y = size.y * 0.5
-	body.add_child(shape)
-	add_child(body)
+	_body.add_child(shape)
+	add_child(_body)
 	_mesh = MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
@@ -35,6 +36,10 @@ func _ready() -> void:
 	add_child(_mesh)
 	_mesh.add_to_group(StationGround.WALL_BLOCK_GROUP)
 	_rebuild_ground()
+
+
+func reach() -> float:
+	return maxf(size.x, size.z) * 0.5
 
 
 ## The ground cells under the wall, with a margin for the step checks.
@@ -48,6 +53,9 @@ func crumble(by_swarm: bool) -> void:
 	if _gone:
 		return
 	_mesh.remove_from_group(StationGround.WALL_BLOCK_GROUP)
+	# Out of the physics space now, not at the frame's end: the ground may
+	# re-sample this same tick (a Collapse fires from the Loadout's physics step).
+	_body.free()
 	var rect: Rect2 = footprint()
 	super(by_swarm)
 	# Sampled next physics frame, once this wall is gone.
