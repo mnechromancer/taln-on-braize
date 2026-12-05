@@ -43,3 +43,17 @@ extends Resource
 ## While Taln is airborne the camera pulls out this much farther, easing at airborne_zoom_rate.
 @export_range(0.0, 20.0, 0.1, "suffix:m") var airborne_zoom_add: float = 0.0
 @export_range(0.0, 20.0, 0.1, "suffix:/s") var airborne_zoom_rate: float = 0.0
+
+@export_group("Aim view")
+## Heave's held aim (spec v1.13 #12): the camera swings close behind Taln,
+## facing the throw, in perspective whatever the render's projection.
+@export_range(0.0, 30.0, 0.1, "suffix:m") var aim_distance: float = 0.0
+@export_range(-90.0, 0.0, 0.5, "suffix:°") var aim_pitch_deg: float = 0.0
+@export_range(1.0, 179.0, 0.5, "suffix:°") var aim_fov_deg: float = 0.0
+## The point the aim view looks at, above Taln's feet.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var aim_target_height: float = 0.0
+## How far right of Taln the aim view sits (over his shoulder), so the arc
+## reads as a curve rather than a line straight ahead.
+@export_range(-5.0, 5.0, 0.05, "suffix:m") var aim_shoulder_offset: float = 0.0
+## How fast the camera blends into and out of the aim view.
+@export_range(0.0, 50.0, 0.5, "suffix:/s") var aim_blend_rate: float = 0.0

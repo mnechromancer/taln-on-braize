@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HeaveAimTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/heave_aim_tuning.gd" id="1_aim"]
+
+[resource]
+script = ExtResource("1_aim")
+min_reach = 2.0
+yaw_per_px = 0.2
+reach_per_px = 0.03
+stick_yaw_rate = 120.0
+stick_reach_rate = 10.0
+arc_dots = 20
+arc_dot_size = 0.25
+plain_role = &"bone"
+overcharge_role = &"voidlight_rim"

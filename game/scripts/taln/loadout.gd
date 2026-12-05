@@ -47,6 +47,8 @@ var _levels: Dictionary[StringName, int] = {}
 ## The shared loop's held bindings: index → seconds held (real time). A
 ## press that hasn't cast yet; overcharges once held past overcharge_hold.
 var _held: Dictionary[int, float] = {}
+## Held bindings whose Surge is aiming (holds_to_aim), cast on release.
+var _aiming: Dictionary[int, bool] = {}
 var _behaviors: Dictionary[StringName, SkillBehavior] = {}
 
 @onready var _taln: Taln = get_parent()
@@ -71,6 +73,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				surge.try_cast()
 			get_viewport().set_input_as_handled()
 			return
+		if event.is_action_released(SURGE_ACTIONS[index]) and _aiming.has(index):
+			_aiming.erase(index)
+			var aimed: SurgeBehavior = get_surge_behavior(index)
+			if aimed:
+				aimed.release_aim()
+			get_viewport().set_input_as_handled()
+			return
 		if event.is_action_released(SURGE_ACTIONS[index]) and _held.has(index):
 			# Let go before the overcharge: a plain cast.
 			_held.erase(index)
@@ -81,7 +90,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
-## The shared loop: a binding held past overcharge_hold casts overcharged at once.
+## The shared loop: a binding held past overcharge_hold casts overcharged at
+## once, or opens its Surge's aim if it aims while held.
 func _process(delta: float) -> void:
 	if _held.is_empty():
 		return
@@ -91,7 +101,11 @@ func _process(delta: float) -> void:
 		if _held[index] >= Toauma.LOOP.overcharge_hold:
 			_held.erase(index)
 			var surge: SurgeBehavior = get_surge_behavior(index)
-			if surge:
+			if surge and surge.holds_to_aim():
+				surge.begin_aim()
+				if surge.is_aiming():
+					_aiming[index] = true
+			elif surge:
 				surge.try_cast(true)
 
 

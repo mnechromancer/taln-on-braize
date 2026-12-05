@@ -41,6 +41,26 @@ func is_ready() -> bool:
 	return cooldown_left <= 0.0 and (shared_loop() or taln.investiture.can_afford(skill.investiture_cost))
 
 
+## The shared loop's hold, for a Surge that aims while held (Heave, spec
+## v1.13 #12): at the overcharge threshold the Loadout calls begin_aim()
+## instead of casting overcharged, and release_aim() when the binding is let
+## go; the Surge decides there whether the cast is overcharged.
+func holds_to_aim() -> bool:
+	return false
+
+
+func begin_aim() -> void:
+	pass
+
+
+func release_aim() -> void:
+	pass
+
+
+func is_aiming() -> bool:
+	return false
+
+
 ## The cycle's Aspect plays the shared loop (Design Doc §12).
 func shared_loop() -> bool:
 	return Cycle.director().aspect().shared_loop

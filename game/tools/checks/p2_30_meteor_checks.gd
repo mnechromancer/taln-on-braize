@@ -37,6 +37,8 @@ func _run() -> void:
 	_check_data()
 	print("")
 	await _check_cursor_aim()
+	await _check_tap_to_cursor()
+	await _check_held_aim()
 	await _check_strike_crowd()
 	await _check_break()
 	await _check_crowd_pays_more()
@@ -183,6 +185,90 @@ func _check_cursor_aim() -> void:
 			and at.x - start.x > 5.0 and absf(at.z - start.z) < 0.5 and is_equal_approx(rig.rotation.y, yaw),
 			"mode %d, aim %s, landed %s from %s, yaw %.2f → %.2f" % [rig.mode(), aim, at, start, yaw, rig.rotation.y])
 	swarm.set_frozen(false)
+	rig.set_cursor_world(null)
+
+
+func _press(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+## Throws with a tap at a cursor offset from Taln; returns how far he landed.
+func _tap_at(offset: Vector3) -> float:
+	await _fresh()
+	var start: Vector3 = taln.global_position
+	taln.loadout.camera_rig.set_cursor_world(start + offset)
+	var landed: Array[Vector3] = []
+	taln.landed.connect(func(_speed: float, at: Vector3) -> void: landed.append(at))
+	_heave().try_cast()
+	for i in 400:
+		await physics_frame
+		if not landed.is_empty():
+			break
+	taln.loadout.camera_rig.set_cursor_world(null)
+	return Vector2(landed[0].x - start.x, landed[0].z - start.z).length() if not landed.is_empty() else -1.0
+
+
+## Spec v1.13 #12: a tap lands at the cursor, within [min_reach, reach].
+func _check_tap_to_cursor() -> void:
+	var near: float = await _tap_at(Vector3(5.0, 0.0, 0.0))
+	var reach: float = _heave().reach()
+	var far: float = await _tap_at(Vector3(30.0, 0.0, 0.0))
+	var close: float = await _tap_at(Vector3(0.5, 0.0, 0.0))
+	var least: float = Heave.AIM.min_reach
+	_check("A tap lands at the cursor 5 m out; a cursor 30 m out lands at reach (%.1f m), one 0.5 m out at the least (%.1f m)" % [reach, least],
+			absf(near - 5.0) < 0.5 and absf(far - reach) < 0.5 and absf(close - least) < 0.5,
+			"%.2f, %.2f, %.2f m" % [near, far, close])
+
+
+## Spec v1.13 #12: held, Heave opens the aim view and its arc; past reach the
+## throw is the overcharge (+Strain, the arc in Toa'uma's colour); release
+## throws along the aim; the view closes and the yaw comes back.
+func _check_held_aim() -> void:
+	await _fresh()
+	var rig: CameraRig = taln.loadout.camera_rig
+	var heave: Heave = _heave()
+	rig.rotation.y = 0.0
+	var start: Vector3 = taln.global_position
+	rig.set_cursor_world(start + Vector3(0.0, 0.0, -6.0))
+	_press(&"surge_1", true)
+	for i in 30:
+		await process_frame
+	var opened: bool = heave.is_aiming() and rig.aim_view and heave._arc.visible and heave._ring.visible
+	var plain_hue: Color = heave._arc_material.albedo_color
+	var reach_at_open: float = heave.aim_reach
+	# Turn a quarter to the right and reach as far as it goes.
+	heave.steer(-PI * 0.5, 100.0)
+	await process_frame
+	await process_frame
+	var over_hue: Color = heave._arc_material.albedo_color
+	var view_in: float = rig.aim_weight()
+	var strain: float = taln.toauma.strain
+	var landed: Array[Vector3] = []
+	taln.landed.connect(func(_speed: float, at: Vector3) -> void: landed.append(at))
+	_press(&"surge_1", false)
+	for i in 600:
+		await physics_frame
+		if not landed.is_empty():
+			break
+	for i in 60:
+		await process_frame
+	var at: Vector3 = landed[0] if not landed.is_empty() else Vector3.INF
+	var want: float = heave.max_reach()
+	var flown := Vector2(at.x - start.x, at.z - start.z)
+	_check("Held, Heave opens the aim view and its arc at the cursor's throw (6 m)",
+			opened and absf(reach_at_open - 6.0) < 0.1 and plain_hue == Heave.PALETTE.color(Heave.AIM.plain_role),
+			"aiming %s, view %s, reach %.2f, hue %s" % [opened, rig.aim_view, reach_at_open, plain_hue])
+	_check("Past reach the arc turns Toa'uma's colour; released there, the throw is the overcharge (+%.0f Strain) and lands %.1f m out along the aim" % [Toauma.LOOP.overcharge_strain, want],
+			over_hue == Heave.PALETTE.color(Heave.AIM.overcharge_role) and view_in > 0.5
+			and is_equal_approx(taln.toauma.strain - strain, Toauma.LOOP.overcharge_strain)
+			and absf(flown.length() - want) < 1.0 and flown.x > want - 1.0,
+			"hue %s, view %.2f, Strain +%.2f, flew %s (%.2f m)" % [over_hue, view_in, taln.toauma.strain - strain, flown, flown.length()])
+	_check("The aim view closes and the camera's yaw comes back", not rig.aim_view and rig.aim_weight() == 0.0
+			and is_equal_approx(rig.rotation.y, 0.0) and not heave.is_aiming(),
+			"view %s, weight %.2f, yaw %.2f" % [rig.aim_view, rig.aim_weight(), rig.rotation.y])
 	rig.set_cursor_world(null)
 
 

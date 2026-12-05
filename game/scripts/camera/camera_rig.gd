@@ -11,7 +11,8 @@ extends Node3D
 ## ground; the Doomhunter's locks a commander into frame; Meteor's eases its
 ## yaw behind fast movement, pulls out and leads the landing; the
 ## Plaguebringer's frames wide. Each mode's API (cursor_point, is_locked, …)
-## is neutral outside it.
+## is neutral outside it. Over any mode, a held Heave opens the aim view
+## (begin_aim_view): close behind Taln, facing the throw, in perspective.
 ##
 ## TODO(spec §7.2): occluder fade to 30% (tuning.occluder_alpha). Until then
 ## the spring arm's collision is off (collision_mask 0 in the scene).
@@ -71,6 +72,12 @@ var _speed_pitch: float = 0.0
 ## and seconds Taln has been in the air.
 var _override_left: float = 0.0
 var _air_time: float = 0.0
+## The aim view (Heave held, spec v1.13 #12): on while aim_view, blended in
+## and out by _aim_weight; the yaw it faces, and the yaw to return to.
+var aim_view: bool = false
+var _aim_weight: float = 0.0
+var _aim_yaw: float = 0.0
+var _return_yaw: float = 0.0
 var _auto_yawing: bool = false
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
@@ -132,6 +139,8 @@ func mode() -> CameraProfile.Mode:
 ## The mouse mode play wants: confined to the window with a free cursor,
 ## captured otherwise.
 func play_mouse_mode() -> Input.MouseMode:
+	if aim_view:
+		return Input.MOUSE_MODE_CAPTURED
 	return Input.MOUSE_MODE_CONFINED if has_free_cursor() else Input.MOUSE_MODE_CAPTURED
 
 
@@ -151,7 +160,10 @@ func _process(delta: float) -> void:
 	if recovered != Input.mouse_mode:
 		Input.mouse_mode = recovered
 	var stick: Vector2 = Input.get_vector("cam_orbit_left", "cam_orbit_right", "cam_orbit_up", "cam_orbit_down")
-	if has_free_cursor():
+	_update_aim_view(delta)
+	if aim_view:
+		pass  # The stick steers the throw (Heave reads it).
+	elif has_free_cursor():
 		_move_stick_cursor(stick, delta)
 	else:
 		var stick_step: float = tuning.orbit_speed_deg * delta
@@ -204,7 +216,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_distance += tuning.zoom_step
 	elif event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event
-		if has_free_cursor():
+		if aim_view:
+			pass  # The mouse steers the throw (Heave reads it).
+		elif has_free_cursor():
 			_cursor_from_stick = false
 			_cursor_live = true
 			if _drag_orbit:
@@ -302,7 +316,7 @@ func _build_reticle() -> void:
 
 func _show_reticle() -> void:
 	var point: Variant = cursor_point()
-	_reticle.visible = point != null
+	_reticle.visible = point != null and not aim_view
 	if point != null:
 		_reticle.global_position = (point as Vector3) + Vector3.UP * RETICLE_LIFT
 
@@ -449,7 +463,13 @@ func _apply_pitch_and_zoom() -> void:
 	_distance = clampf(_distance, f.zoom_min, f.zoom_max)
 	_pitch_pivot.rotation.x = deg_to_rad(clampf(_pitch_deg + _speed_pitch, -89.0, 0.0))
 	_spring_arm.spring_length = _distance + _air_zoom + _lock_zoom + _speed_zoom
-	if orthographic:
+	_camera.fov = f.fov_deg
+	var w: float = aim_weight()
+	if w > 0.0:
+		_pitch_pivot.rotation.x = lerp_angle(_pitch_pivot.rotation.x, deg_to_rad(tuning.aim_pitch_deg), w)
+		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, tuning.aim_distance, w)
+		_camera.fov = lerpf(f.fov_deg, tuning.aim_fov_deg, w)
+	if orthographic and w <= 0.0:
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_camera.size = CameraRig.ortho_size(_spring_arm.spring_length, _camera.fov)
 	else:
@@ -473,7 +493,51 @@ func _focus_point() -> Vector3:
 		var lock: Vector3 = lock_position()
 		at = at.lerp(Vector3(lock.x, at.y, lock.z), profile.lock_frame_bias)
 	at += landing_lead()
-	return at + Vector3.UP * _framing().target_height
+	return at + Vector3.UP * lerpf(_framing().target_height, tuning.aim_target_height, aim_weight())
+
+
+# --- the aim view (a held Heave) ----------------------------------------------------------
+
+## Swings the camera close behind Taln, facing yaw (radians, as rotation.y),
+## and captures the mouse so its motion steers the throw.
+func begin_aim_view(yaw: float) -> void:
+	if not aim_view:
+		_return_yaw = rotation.y
+	aim_view = true
+	_aim_yaw = yaw
+	if not capture_locked:
+		Input.mouse_mode = play_mouse_mode()
+
+
+## Turns the aim view to face yaw.
+func set_aim_yaw(yaw: float) -> void:
+	_aim_yaw = yaw
+
+
+## Back to the profile's framing and the yaw from before the aim.
+func end_aim_view() -> void:
+	if not aim_view:
+		return
+	aim_view = false
+	if not capture_locked:
+		Input.mouse_mode = play_mouse_mode()
+
+
+## 0 in the profile's framing, 1 fully in the aim view (eased).
+func aim_weight() -> float:
+	return smoothstep(0.0, 1.0, _aim_weight)
+
+
+func _update_aim_view(delta: float) -> void:
+	var rate: float = 1.0 - exp(-tuning.aim_blend_rate * delta)
+	_aim_weight = lerpf(_aim_weight, 1.0 if aim_view else 0.0, rate)
+	if aim_view:
+		rotation.y = lerp_angle(rotation.y, _aim_yaw, rate)
+	elif _aim_weight > 0.0:
+		rotation.y = lerp_angle(rotation.y, _return_yaw, rate)
+		if _aim_weight < 0.01:
+			_aim_weight = 0.0
+			rotation.y = _return_yaw
 
 
 func _flat(v: Vector3) -> Vector3:
@@ -483,5 +547,6 @@ func _flat(v: Vector3) -> Vector3:
 func _update_shake(delta: float) -> void:
 	_trauma = maxf(_trauma - tuning.trauma_decay * delta, 0.0)
 	var offset: float = tuning.shake_max_offset * tuning.shake_global_scale * _trauma * _trauma
-	_camera.h_offset = randf_range(-1.0, 1.0) * offset
+	# The aim view sits over Taln's shoulder; shake jitters around it.
+	_camera.h_offset = tuning.aim_shoulder_offset * aim_weight() + randf_range(-1.0, 1.0) * offset
 	_camera.v_offset = randf_range(-1.0, 1.0) * offset
