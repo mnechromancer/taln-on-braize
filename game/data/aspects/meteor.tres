@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/aspect/aspect_def.gd" id="1_aspect"]
 [ext_resource type="Resource" path="res://data/skills/impact.tres" id="2_impact"]
 [ext_resource type="Resource" path="res://data/skills/heave.tres" id="3_heave"]
-[ext_resource type="Resource" path="res://data/tuning/camera/follower.tres" id="4_camera"]
+[ext_resource type="Resource" path="res://data/tuning/camera/overhead.tres" id="4_camera"]
 
 [resource]
 script = ExtResource("1_aspect")

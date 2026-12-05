@@ -36,6 +36,7 @@ func _run() -> void:
 	cycle = Cycle.director()
 	_check_data()
 	print("")
+	await _check_cursor_aim()
 	await _check_strike_crowd()
 	await _check_break()
 	await _check_crowd_pays_more()
@@ -153,6 +154,37 @@ func _check_data() -> void:
 
 
 # --- the break ---------------------------------------------------------------
+
+## Spec v1.13 #11: Meteor frames with the cursor camera; Heave flies at the
+## cursor (not pulled toward a crowd elsewhere), and the camera doesn't turn.
+func _check_cursor_aim() -> void:
+	await _fresh()
+	var rig: CameraRig = taln.loadout.camera_rig
+	rig.rotation.y = 0.0
+	var ash: SwarmType = load(ASH_WALKER)
+	var ahead: Vector3 = taln.global_position + Vector3.FORWARD * 9.0
+	for k in 8:
+		swarm.spawn(ash, ahead + Vector3(cos(k * 0.785), 0.0, sin(k * 0.785)) * 1.5, 1.0, 1.0)
+	swarm.set_frozen(true)
+	var start: Vector3 = taln.global_position
+	rig.set_cursor_world(start + Vector3.RIGHT * 9.0)
+	var aim: Vector3 = _heave().aim_direction()
+	var yaw: float = rig.rotation.y
+	var landed: Array[Vector3] = []
+	taln.landed.connect(func(_speed: float, at: Vector3) -> void: landed.append(at))
+	_heave().try_cast()
+	for i in 400:
+		await physics_frame
+		if not landed.is_empty():
+			break
+	var at: Vector3 = landed[0] if not landed.is_empty() else Vector3.INF
+	_check("Meteor's camera is the cursor camera; Heave flies at the cursor though a crowd waits ahead, and the camera doesn't turn",
+			rig.mode() == CameraProfile.Mode.OVERHEAD_CURSOR and aim.is_equal_approx(Vector3.RIGHT)
+			and at.x - start.x > 5.0 and absf(at.z - start.z) < 0.5 and is_equal_approx(rig.rotation.y, yaw),
+			"mode %d, aim %s, landed %s from %s, yaw %.2f → %.2f" % [rig.mode(), aim, at, start, yaw, rig.rotation.y])
+	swarm.set_frozen(false)
+	rig.set_cursor_world(null)
+
 
 func _check_strike_crowd() -> void:
 	await _fresh()

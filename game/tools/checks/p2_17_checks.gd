@@ -129,7 +129,7 @@ func _check_data() -> void:
 	var want := {
 		&"unaspected": -1, &"gate_build": -1, &"earthshaper": CameraProfile.Mode.OVERHEAD_CURSOR,
 		&"doomhunter_shade": CameraProfile.Mode.TARGET_LOCK, &"doomhunter_bastion": CameraProfile.Mode.TARGET_LOCK,
-		&"meteor": CameraProfile.Mode.VELOCITY_FOLLOWER, &"plaguebringer": CameraProfile.Mode.OBSERVER,
+		&"meteor": CameraProfile.Mode.OVERHEAD_CURSOR, &"plaguebringer": CameraProfile.Mode.OBSERVER,
 	}
 	var got := {}
 	var ok: bool = true
@@ -140,8 +140,10 @@ func _check_data() -> void:
 		ok = ok and m == want[id]
 	var shade: AspectDef = load("res://data/aspects/doomhunter_shade.tres")
 	var bastion: AspectDef = load("res://data/aspects/doomhunter_bastion.tres")
-	_check("Each Aspect carries its camera profile (Unaspected and the gate build none; Shade and Bastion share the lock)",
-			ok and shade.camera_profile == bastion.camera_profile, "%s" % got)
+	var meteor: AspectDef = load("res://data/aspects/meteor.tres")
+	var earth: AspectDef = load("res://data/aspects/earthshaper.tres")
+	_check("Each Aspect carries its camera profile (Unaspected and the gate build none; Shade and Bastion share the lock; Meteor shares Earthshaper's cursor, spec v1.13 #11)",
+			ok and shade.camera_profile == bastion.camera_profile and meteor.camera_profile == earth.camera_profile, "%s" % got)
 	var o: CameraProfile = load("res://data/tuning/camera/overhead.tres")
 	var l: CameraProfile = load("res://data/tuning/camera/lock.tres")
 	var f: CameraProfile = load("res://data/tuning/camera/follower.tres")
@@ -356,7 +358,10 @@ func _check_lock_drop() -> void:
 # --- the follower (Meteor) -----------------------------------------------------
 
 func _check_follower() -> void:
+	# No Aspect uses the follower since Meteor took the cursor (spec v1.13 #11);
+	# it is kept, and checked on Meteor, until P2-31 settles the one camera.
 	await _fresh(&"meteor")
+	rig.apply_profile(load("res://data/tuning/camera/follower.tres"))
 	rig.rotation.y = 0.0
 	var spring: SpringArm3D = rig.get_node("PitchPivot/SpringArm3D")
 	var base_len: float = spring.spring_length
