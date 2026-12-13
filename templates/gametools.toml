@@ -1,0 +1,24 @@
+# gametools.toml: what this repo tells the shared tools. Lives at the repo root. Every key is optional.
+# Reference: tools/gametools/docs/blendini.md and tools/gametools/docs/checks.md.
+
+[blendini]
+# project = "game"            # the default Godot project. Omit in a repo with one project per slice.
+# godot_cache = "volume"      # keep the box's Godot import cache out of the checkout (default "shared")
+# docker_desktop = "D:\\Docker\\app\\Docker Desktop.exe"
+
+[lint]
+# backface_culling = true
+# origin_at_base = true
+# cell_footprint = false      # true for a game on a 1 m cell grid
+# max_triangles = 0
+
+[checks]
+# godot = ["D:/path/to/Godot_v4.7.2-stable_win64_console.exe"]
+# fixed_fps = 60
+# timeout = 300
+# discover = ["slices/*/tests/run.gd"]
+# watch_all = ["game/project.godot"]
+
+# [suites.example]
+# script = "game/tools/checks/example_checks.gd"
+# watch = ["game/scripts/example/", "game/data/example/"]
