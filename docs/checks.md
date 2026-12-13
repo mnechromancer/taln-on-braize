@@ -11,7 +11,8 @@ python tools/gametools/godot/run_suites.py                 every suite
 python tools/gametools/godot/run_suites.py p2_16 meteor    suites whose name or path contains either
 python tools/gametools/godot/run_suites.py --changed       only suites whose watched paths changed
 python tools/gametools/godot/run_suites.py --changed main  the same, against a named branch or commit
-python tools/gametools/godot/run_suites.py --list          what would run and what each suite watches
+python tools/gametools/godot/run_suites.py --list          what would run, what each suite covers and watches;
+                                                           warns about a watch path that matches nothing
 tools/gametools/blendini/blendini.sh test [same arguments] the same, inside the box
 ```
 
@@ -50,11 +51,13 @@ fixed_fps = 60                       # each frame is exactly 1/60 s of game time
 timeout = 300                        # seconds per suite
 discover = ["slices/*/tests/run.gd"] # every match is a suite; it watches the project folder it sits in
 watch_all = ["src/swarm/", "game/project.godot"]   # a change here reruns everything under --changed
-prepare = "editor"                   # first-run cache build: "import" (default), "editor", "none"
+prepare = "editor"                   # cache build: "import" (default), "editor", "none". Runs when a project has
+                                     # no .godot, and again when art in it is newer than the last build
 base_copies = ["game/tools/checks/check_base.gd"]
 
 [suites.p2_16]
 script = "game/tools/checks/p2_16_checks.gd"
+about = "bargains: the pool, offers, every effect hook"   # optional: shown by --list
 watch = ["game/scripts/boons/", "game/data/boons/", "game/scripts/ui/boon_offer_menu.gd"]
 timeout = 600                        # optional
 real_time = true                     # optional: this suite measures against the wall clock

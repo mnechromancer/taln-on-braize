@@ -104,7 +104,8 @@ def project_of(root, script_path):
 
 
 class Suite:
-    def __init__(self, name, project, res, script_file, watch, timeout, real_time, args, script_errors, skip):
+    def __init__(self, name, project, res, script_file, watch, timeout, real_time, args, script_errors, skip,
+                 about=""):
         self.name = name
         self.project = project          # absolute Path
         self.res = res                  # res:// path of the script
@@ -115,6 +116,7 @@ class Suite:
         self.args = args
         self.script_errors = script_errors
         self.skip = skip
+        self.about = about              # one line on what the suite covers, shown by --list
 
 
 def rel(root, p):
@@ -159,7 +161,8 @@ def build_suites(root, conf):
             raise ConfigError(f'[suites.{name}] script_errors must be "fail" or "ignore", not {errors!r}')
         suites.append(Suite(name, project, res, script_file, list(entry.get("watch", [])),
                             float(entry.get("timeout", default_timeout)), bool(entry.get("real_time", False)),
-                            [str(a) for a in entry.get("args", [])], errors, entry.get("skip")))
+                            [str(a) for a in entry.get("args", [])], errors, entry.get("skip"),
+                            str(entry.get("about", ""))))
         seen_files.add(script_file)
 
     found = []
@@ -379,19 +382,63 @@ class Result:
                 "script": rel(root, self.suite.script_file), "log": str(self.log) if self.log else None}
 
 
+ART_SUFFIXES = {".glb", ".gltf", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".wav", ".ogg", ".mp3", ".ttf", ".otf"}
+PREPARE_STAMP = "gametools_prepared"
+
+
+def newest_art(project):
+    """The newest modification time among a project's importable files, or 0 when it has none."""
+    newest = 0.0
+    for folder, dirs, files in os.walk(project):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for f in files:
+            if os.path.splitext(f)[1].lower() in ART_SUFFIXES:
+                try:
+                    newest = max(newest, os.path.getmtime(os.path.join(folder, f)))
+                except OSError:
+                    pass
+    return newest
+
+
 def prepare_project(godot, project, mode, log_dir, force=False):
-    """Build a project's .godot (imports and the class_name cache) when it has none. Returns a note or None."""
+    """Build a project's .godot (imports and the class_name cache) when it has none, or when art in the project is
+    newer than the last time this ran (a .glb swapped under a stale import loads as null). Returns a note or None."""
     if mode == "none":
         return None
-    if not force and (project / ".godot" / "global_script_class_cache.cfg").is_file():
-        return None
+    cache = project / ".godot" / "global_script_class_cache.cfg"
+    stamp = project / ".godot" / PREPARE_STAMP
+    why = "first run"
+    if not force and cache.is_file():
+        mark = stamp if stamp.is_file() else cache
+        if newest_art(project) <= mark.stat().st_mtime:
+            if not stamp.is_file():
+                stamp.touch()
+            return None
+        why = "art changed since the last import"
     cmd = [godot, "--headless", "--path", str(project)]
     cmd += ["--editor", "--quit"] if mode == "editor" else ["--import"]
     log_path = log_dir / f"prepare-{project.name or 'root'}.log"
     status, code, seconds, _ = run_process(cmd, 900, log_path)
     if status == "timeout":
         return f"preparing {project.name} did not finish in 900s (log: {log_path})"
-    return f"prepared {project.name} in {seconds:.0f}s"
+    if (project / ".godot").is_dir():
+        stamp.touch()
+    return f"prepared {project.name} in {seconds:.0f}s ({'--prepare' if force else why})"
+
+
+def stale_watches(root, conf, suites):
+    """Watch patterns that match nothing on disk: a renamed folder silently stops triggering its suites."""
+    out = []
+    def exists(pattern):
+        return bool(glob.glob(str(root / pattern.rstrip("/")), recursive=True))
+    for pattern in conf.get("checks", {}).get("watch_all", []):
+        if not exists(pattern):
+            out.append(("[checks] watch_all", pattern))
+    for s in suites:
+        for pattern in s.watch:
+            if not exists(pattern):
+                out.append((f"[suites.{s.name}]", pattern))
+    return out
 
 
 def run_suite(godot, suite, conf, args, log_dir):
@@ -500,8 +547,11 @@ def main(argv=None):
         for s in suites:
             watch = ", ".join(s.watch) if s.watch else "(always runs)"
             skip = f"  SKIP: {s.skip}" if s.skip else ""
-            print(f"{s.name:<28} {rel(root, s.script_file)}{skip}\n{'':<28} watches {watch}")
+            about = f"\n{'':<28} {s.about}" if s.about else ""
+            print(f"{s.name:<28} {rel(root, s.script_file)}{skip}{about}\n{'':<28} watches {watch}")
         print(f"{len(suites)} suites")
+        for where, pattern in stale_watches(root, conf, suites):
+            print(f"warning: {where} watches {pattern}, which matches nothing", file=sys.stderr)
         return 0
     if not suites:
         print("no suites to run")
