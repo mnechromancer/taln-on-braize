@@ -1,7 +1,7 @@
 {
   "name": "gametools",
   "displayName": "Game tools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Blendini art workshop (Blender and Godot in Docker) and headless Godot check suites, shared across game repos",
   "author": { "name": "Jamison Ducey" },
   "repository": "https://github.com/mnechromancer/gametools",

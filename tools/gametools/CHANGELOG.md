@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-13)
+
+- `run_suites.py`: a project is imported again when art in it is newer than the last import (a `.glb` swapped
+  under a stale `.godot` loaded as null and failed the suite).
+- `[suites.NAME] about`: one line on what a suite covers, shown by `--list`.
+- `--list` warns about a watch path that matches nothing.
+
 ## 0.1.0 (2026-12-13)
 
 First version, merged from the Blendini forks in friendsloppirates, timaeus and taln-on-braize.

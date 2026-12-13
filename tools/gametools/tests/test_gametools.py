@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -153,6 +154,33 @@ class Selection(unittest.TestCase):
         copy.write_text("# old\n")
         self.assertEqual(run_suites.sync_base(self.repo, self.conf, write=True), ["proj_b/checks/check_base.gd"])
         self.assertEqual(copy.read_bytes(), (ROOT / "godot" / "check_base.gd").read_bytes())
+
+    def test_a_watch_path_that_matches_nothing_is_reported(self):
+        before = run_suites.stale_watches(self.repo, self.conf, self.suites)
+        self.assertNotIn((f"[suites.{self.suites[0].name}]", "proj_b/checks/"), before)
+        self.suites[0].watch.append("proj_b/gone/")
+        self.assertIn((f"[suites.{self.suites[0].name}]", "proj_b/gone/"),
+                      run_suites.stale_watches(self.repo, self.conf, self.suites))
+
+    def test_art_newer_than_the_last_import_prepares_again(self):
+        project = self.repo / "proj_b"
+        (project / ".godot").mkdir(exist_ok=True)
+        cache = project / ".godot" / "global_script_class_cache.cfg"
+        cache.write_text("")
+        calls = []
+        real = run_suites.run_process
+        run_suites.run_process = lambda cmd, *a, **k: (calls.append(cmd), ("ok", 0, 0.0, []))[1]
+        try:
+            self.assertIsNone(run_suites.prepare_project("godot", project, "import", Path(self.tmp)))
+            art = project / "new.png"
+            art.write_bytes(b"x")
+            later = time.time() + 60
+            os.utime(art, (later, later))
+            note = run_suites.prepare_project("godot", project, "import", Path(self.tmp))
+        finally:
+            run_suites.run_process = real
+        self.assertEqual(len(calls), 1)
+        self.assertIn("art changed", note)
 
     def test_config_mistakes_are_named(self):
         (self.repo / "gametools.toml").write_text('[suites.x]\nscript = "proj_b/checks/missing.gd"\n')
