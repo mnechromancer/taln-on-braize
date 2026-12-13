@@ -9,6 +9,7 @@ display_name = "Hunter's Mark"
 source = 0
 line = "Damage to elites ×1.5. Detection range ×1.3."
 tags = Array[StringName]([&"hunt", &"elite"])
+role = 3
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "detection_mult": 1.3,

@@ -10,6 +10,7 @@ display_name = "Collapse"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"cohesion", &"structure", &"kinetic"])
+role = 3
 investiture_cost = 0.0
 cooldown = 8.0
 routing = 1

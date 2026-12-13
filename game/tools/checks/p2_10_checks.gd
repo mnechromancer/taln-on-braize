@@ -453,7 +453,7 @@ func _check_kit_offer() -> void:
 		return pool.has(sk) and offer.count(sk) == 1)
 	var texts: Array[String] = menu.option_texts()
 	var opened: bool = menu.is_open and paused and distinct and texts.size() == 3 \
-			and texts[0] == "1   %s   %s" % [offer[0].display_name, UiText.KIT_KINDS[offer[0].kind]]
+			and texts[0] == KitOfferMenu.option_text(1, offer[0])
 	_check("A felled Tier I breaker offers 3 distinct pool skills Taln doesn't own, in a paused menu",
 			opened, "open %s, paused %s, offer %s, '%s'" % [menu.is_open, paused,
 			offer.map(func(sk: SkillDef) -> StringName: return sk.id), texts[0] if not texts.is_empty() else ""])

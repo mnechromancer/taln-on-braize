@@ -10,6 +10,7 @@ display_name = "Carrion Call"
 kind = 1
 tree = 2
 tags = Array[StringName]([&"blight", &"lure"])
+role = 1
 investiture_cost = 20.0
 cooldown = 12.0
 routing = 0

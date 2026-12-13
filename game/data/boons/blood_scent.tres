@@ -10,6 +10,7 @@ source = 1
 line = "Damage to elites ×1.25."
 bane_line = "Damage taken ×1.15."
 tags = Array[StringName]([&"hunt"])
+role = 3
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "elite_damage_mult": 1.25

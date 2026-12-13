@@ -31,6 +31,9 @@ var breaks: BreakPayout
 ## this, and adds this much Strain on top of the routing's.
 var surge_magnitude_mult: float = 1.0
 var surge_strain_add: float = 0.0
+## Bargains (P2-31): an overcharged Surge's magnitude is multiplied by this
+## too, on top of Toa'uma's overcharge_mult (Heave: how far past reach).
+var overcharge_magnitude_mult: float = 1.0
 ## Bargains (P2-19): how much farther (or higher) Heave, Lunge and Skyfall throw Taln.
 var launch_mult: float = 1.0
 ## Whether Taln holds the Honorblade this cycle (spec §5.1). Its Special Room

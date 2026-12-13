@@ -10,6 +10,7 @@ display_name = "Spore Burst"
 kind = 1
 tree = 2
 tags = Array[StringName]([&"blight", &"infect"])
+role = 1
 investiture_cost = 20.0
 cooldown = 8.0
 routing = 0

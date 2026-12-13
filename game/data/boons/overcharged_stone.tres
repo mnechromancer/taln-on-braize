@@ -9,6 +9,7 @@ display_name = "Overcharged Stone"
 source = 0
 line = "Surge magnitude ×1.3. +0.25 Strain per Surge."
 tags = Array[StringName]([&"surge", &"strain"])
+role = 3
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "surge_magnitude": 1.3,

@@ -4,13 +4,14 @@
 
 [resource]
 script = ExtResource("1_boon")
-id = &"deeper_draw"
-display_name = "Deeper Draw"
+id = &"deeper_charge"
+display_name = "Deeper Charge"
 source = 0
-line = "Draw Investiture ×1.5. Draw noise radius ×1.5."
-tags = Array[StringName]([&"draw", &"noise"])
-; P2-16 PLACEHOLDER numbers until the Content List.
+line = "Overcharged Surges ×1.3 magnitude. Noise radius ×1.5."
+tags = Array[StringName]([&"strain", &"noise"])
+role = 3
+; P2-31: Deeper Draw reworked onto the overcharge (the Draw is cut). PLACEHOLDER numbers until the Content List.
 effects = {
-"draw_mult": 1.5,
+"overcharge_magnitude": 1.3,
 "noise_mult": 1.5
 }

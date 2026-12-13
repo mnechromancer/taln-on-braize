@@ -15,7 +15,8 @@ extends Node
 ##   structure_hp_mult, armor_delta, damage_taken_mult
 ##   landing_void_damage, landing_void_radius, landing_infect_radius
 ##   structure_lifetime_mult, mass_add, launch_mult        (P2-19)
-##   landing_root_radius, landing_root_duration, lock_range_mult, draw_infect_radius
+##   landing_root_radius, landing_root_duration, lock_range_mult
+##   overcharge_magnitude, overcharge_infect_radius                (P2-31)
 ##
 ## Offers lean toward the cycle's Aspect (P2-19): bargains sharing a tag with
 ## it are weighted boon_affinity_weight, and each offer keeps at least
@@ -40,7 +41,7 @@ func _ready() -> void:
 	if slice and tuning.offer_on_commander_kill:
 		slice.commander_killed.connect(func(_at: Vector3) -> void: offer())
 	taln.landed.connect(_on_landed)
-	taln.toauma.drawn.connect(_on_drawn)
+	taln.toauma.overcharged.connect(_on_overcharged)
 
 
 ## Draws and announces an offer; empty (and silent) if nothing is left.
@@ -116,6 +117,7 @@ func amount(key: StringName) -> float:
 func _apply_all() -> void:
 	taln.loadout.surge_magnitude_mult = mult(&"surge_magnitude")
 	taln.loadout.surge_strain_add = amount(&"surge_strain_add")
+	taln.loadout.overcharge_magnitude_mult = mult(&"overcharge_magnitude")
 	taln.toauma.draw_mults[&"boons"] = mult(&"draw_mult")
 	if awareness:
 		awareness.detection_mults[&"boons"] = mult(&"detection_mult")
@@ -155,8 +157,8 @@ func _on_landed(fall_speed: float, at: Vector3) -> void:
 		swarm.apply_root_in_cone(at, Vector3.FORWARD, 360.0, root, amount(&"landing_root_duration"))
 
 
-## Draw bargains (P2-19): the culture seeded around Taln with every Draw.
-func _on_drawn(_amount: float) -> void:
-	var infect: float = amount(&"draw_infect_radius")
+## Overcharge bargains (P2-31): the culture seeded around Taln with every overcharge.
+func _on_overcharged() -> void:
+	var infect: float = amount(&"overcharge_infect_radius")
 	if swarm and infect > 0.0:
 		swarm.infect_in_radius(taln.global_position, infect)

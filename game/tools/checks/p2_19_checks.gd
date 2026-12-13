@@ -566,14 +566,12 @@ func _check_hunt_and_draw_boons() -> void:
 	await _ticks(1)
 	_check("Cold Trail reaches a lock 40 m out (30 m ×1.5); a new cycle takes it back to 30 m", not before and after
 			and rig.lock_range_mult == 1.0, "before %s, after %s, mult %.1f" % [before, after, rig.lock_range_mult])
-	# The Draw is cut on the shared loop (spec v1.12 #2), so the hook is tested
-	# with the Plaguebringer off it, in memory.
-	var plague: AspectDef = load("res://data/aspects/plaguebringer.tres")
-	plague.shared_loop = false
+	# Spore Charge (P2-31: Spore Draw moved onto the overcharge, the Draw being cut).
 	await _fresh(&"plaguebringer")
 	var near: int = _rooted(ASH_WALKER, _on_ground(Vector3(3.0, 0.0, 0.0)))
-	boons.take(_boon(&"spore_draw"))
-	taln.toauma.draw()
-	plague.shared_loop = true
+	var far: int = _rooted(ASH_WALKER, _on_ground(Vector3(6.0, 0.0, 0.0)))
+	boons.take(_boon(&"spore_charge"))
+	taln.toauma.overcharge(true)
 	await _ticks(1)
-	_check("Spore Draw: a Draw infects within 4 m", swarm.is_enemy_infected(near), "infected %s" % swarm.is_enemy_infected(near))
+	_check("Spore Charge: an overcharge infects within 4 m, not beyond", swarm.is_enemy_infected(near)
+			and not swarm.is_enemy_infected(far), "near %s, far %s" % [swarm.is_enemy_infected(near), swarm.is_enemy_infected(far)])

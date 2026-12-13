@@ -10,6 +10,7 @@ source = 1
 line = "Detection range ×0.8."
 bane_line = "Surge magnitude ×0.9."
 tags = Array[StringName]([&"hunt"])
+role = 2
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "detection_mult": 0.8

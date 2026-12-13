@@ -10,6 +10,7 @@ source = 1
 line = "Structure lifetime ×1.5."
 bane_line = "Detection range ×1.2."
 tags = Array[StringName]([&"structure"])
+role = 1
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "structure_lifetime_mult": 1.5

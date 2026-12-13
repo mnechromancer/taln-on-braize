@@ -10,6 +10,7 @@ display_name = "Heave"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"cohesion", &"launch"])
+role = 2
 investiture_cost = 0.0
 cooldown = 1.6
 routing = 1
