@@ -94,7 +94,8 @@ func try_cast(overcharged: bool = false) -> bool:
 	if effect == Toauma.Effect.MISFIRE:
 		direction = taln.toauma.misfire(direction)
 	var overcharging: bool = effect == Toauma.Effect.OVERCHARGE or (shared_loop() and overcharged)
-	var magnitude: float = taln.toauma.tuning.overcharge_mult if overcharging else 1.0
+	var magnitude: float = taln.toauma.tuning.overcharge_mult * taln.loadout.overcharge_magnitude_mult \
+			if overcharging else 1.0
 	# A bargain's push on every Surge (P2-16), and the Strain it asks for.
 	magnitude *= taln.loadout.surge_magnitude_mult
 	if taln.loadout.surge_strain_add > 0.0:

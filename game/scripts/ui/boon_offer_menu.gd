@@ -95,8 +95,11 @@ func _open(offer: Array) -> void:
 	_buttons.clear()
 	for i in _offer.size():
 		var boon: BoonDef = _offer[i]
-		var text: String = "%s\n%s" % [UiText.BOON_OPTION % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name],
-				UiText.BOON_LINE % boon.line]
+		var head: String = UiText.BOON_OPTION % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name]
+		if boon.role != SkillDef.Role.NONE:
+			head = UiText.BOON_OPTION_ROLE % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name,
+					UiText.ROLES[boon.role]]
+		var text: String = "%s\n%s" % [head, UiText.BOON_LINE % boon.line]
 		if not boon.bane_line.is_empty():
 			text += "\n" + UiText.BOON_BANE % boon.bane_line
 		_add_button(text, i)

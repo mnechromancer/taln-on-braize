@@ -10,6 +10,7 @@ display_name = "Lunge"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"tension", &"launch", &"kinetic", &"hunt"])
+role = 2
 investiture_cost = 20.0
 cooldown = 4.0
 routing = 1

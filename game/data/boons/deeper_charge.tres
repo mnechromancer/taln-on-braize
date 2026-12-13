@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BoonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/boons/boon_def.gd" id="1_boon"]
+
+[resource]
+script = ExtResource("1_boon")
+id = &"deeper_charge"
+display_name = "Deeper Charge"
+source = 0
+line = "Overcharged Surges ×1.3 magnitude. Noise radius ×1.5."
+tags = Array[StringName]([&"strain", &"noise"])
+role = 3
+; P2-31: Deeper Draw reworked onto the overcharge (the Draw is cut). PLACEHOLDER numbers until the Content List.
+effects = {
+"overcharge_magnitude": 1.3,
+"noise_mult": 1.5
+}

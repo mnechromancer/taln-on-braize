@@ -12,6 +12,8 @@ signal strain_changed(strain: float)
 ## Every routed use (Surge or Draw), with the side effect it rolled.
 signal used(is_draw: bool, effect: Effect)
 signal drawn(amount: float)
+## A Surge was overcharged through the gem (the shared loop), Honorblade or not.
+signal overcharged
 signal spoke(line: String)
 ## Strain reached a Notice threshold for the first time this cycle. The
 ## hunters live lifetime seconds unless killed (0: until killed).
@@ -81,6 +83,7 @@ func overcharge(blade: bool = false) -> Effect:
 	if not blade:
 		add_strain(LOOP.overcharge_strain)
 	_apply(effect)
+	overcharged.emit()
 	return effect
 
 

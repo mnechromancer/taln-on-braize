@@ -10,6 +10,7 @@ display_name = "Second Wind"
 kind = 2
 tree = 1
 tags = Array[StringName]([&"regen"])
+role = 2
 ; P2-10 kit pool PLACEHOLDER: every number here is a stand-in until the Content List.
 level_params = Array[Dictionary]([{
 "regen": 0.5

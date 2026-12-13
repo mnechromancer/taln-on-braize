@@ -130,7 +130,10 @@ func _show_surges() -> void:
 			_surge_states[i].text = ""
 			_surge_fills[i].size.x = 0.0
 			continue
-		if surge.shared_loop():
+		if surge.shared_loop() and surge.skill.role != SkillDef.Role.NONE:
+			_surge_names[i].text = UiText.SURGE_ROW_LOOP_ROLE % [UiText.ROLES[surge.skill.role],
+					surge.skill.display_name, UiText.SURGE_KEYS[i]]
+		elif surge.shared_loop():
 			_surge_names[i].text = UiText.SURGE_ROW_LOOP % [surge.skill.display_name, UiText.SURGE_KEYS[i]]
 		else:
 			_surge_names[i].text = UiText.SURGE_ROW % [surge.skill.display_name, roundi(surge.skill.investiture_cost),

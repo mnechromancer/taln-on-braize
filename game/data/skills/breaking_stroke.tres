@@ -10,6 +10,7 @@ display_name = "Breaking Stroke"
 kind = 0
 tree = 0
 tags = Array[StringName]([&"melee", &"kinetic"])
+role = 3
 catalyst_tier = 2
 ; Cataclysm magnitudes are PLACEHOLDERS (P2-06 ruling): 9 m, 80 Kinetic, knockback force 12.
 cataclysm_params = {

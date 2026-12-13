@@ -9,6 +9,7 @@ display_name = "Cold Trail"
 source = 0
 line = "Lock range ×1.5. Noise radius ×1.3."
 tags = Array[StringName]([&"hunt"])
+role = 2
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "lock_range_mult": 1.5,

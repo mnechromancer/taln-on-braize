@@ -10,6 +10,7 @@ source = 1
 line = "Enemies that hit a structure are infected (100%)."
 bane_line = "Structure Health ×0.75."
 tags = Array[StringName]([&"blight", &"structure"])
+role = 1
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "lure_infects": 1.0

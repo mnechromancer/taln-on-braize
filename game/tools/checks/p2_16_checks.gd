@@ -210,23 +210,18 @@ func _check_toauma_bargains() -> void:
 	_check("Overcharged Stone: Surges hit ×1.3 (Settle 18 → 23.4) and each cast adds a quarter Strain more (0.5 in all)",
 			cast and no_effect and is_equal_approx(dealt, 23.4) and is_equal_approx(taln.toauma.strain - strain_before, 0.5),
 			"cast %s, effect-free %s, dealt %.1f, Strain +%.2f" % [cast, no_effect, dealt, taln.toauma.strain - strain_before])
-	# Deeper Draw: ×1.5 Investiture; noise ×1.5 (a Draw heard at 18 m).
-	boons.take(_boon("deeper_draw"))
+	# Deeper Charge (P2-31, Deeper Draw reworked onto the overcharge): an
+	# overcharge ×1.3 on top of overcharge_mult; noise ×1.5 (Toa'uma heard at 18 m).
+	# Heave's reach under it is checked in P2-31's suite.
+	boons.take(_boon("deeper_charge"))
+	await _ticks(60 * 7)
 	var heard: Array = []
 	awareness.heard.connect(func(_at: Vector3, radius: float) -> void: heard.append(radius))
-	_rooted(load(ASH_WALKER), taln.global_position + Vector3(16.0, 0.0, 0.0))
-	await _ticks(60 * 7)
-	var before: float = taln.investiture.current
-	taln.toauma.rng.seed = 7
-	taln.toauma.draw_cooldown_left = 0.0
-	taln.toauma.draw()
+	taln.toauma.used.emit(false, Toauma.Effect.NONE)
 	await _ticks(1)
-	var drew: float = taln.investiture.current - before
-	# Income on the slice is times v and its income scale (v1.10 #16).
-	var deeper: float = taln.toauma.tuning.draw_investiture * 1.5 * taln.investiture.station.value()
-	_check("Deeper Draw: the Draw gives ×1.5 (%.0f on the slice) and is heard ×1.5 as far (a walker at 16 m)" % deeper,
-			is_equal_approx(drew, deeper) and heard == [18.0],
-			"drew %.0f, heard %s" % [drew, heard])
+	_check("Deeper Charge: overcharged Surges ×1.3 on top of the overcharge, and Toa'uma is heard ×1.5 as far (18 m)",
+			is_equal_approx(taln.loadout.overcharge_magnitude_mult, 1.3) and heard == [18.0],
+			"mult %.2f, heard %s" % [taln.loadout.overcharge_magnitude_mult, heard])
 	# Hunter's Mark: ×1.5 on elites, not on the swarm; seen ×1.3 further.
 	boons.take(_boon("hunters_mark"))
 	var c: int = _rooted(load(COMMANDER), taln.global_position + Vector3(0.0, 0.0, 6.0))

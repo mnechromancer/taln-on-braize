@@ -10,6 +10,7 @@ display_name = "Settle"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"cohesion", &"kinetic", &"root"])
+role = 1
 investiture_cost = 25.0
 cooldown = 4.0
 routing = 1

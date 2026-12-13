@@ -108,7 +108,7 @@ func reach() -> float:
 
 ## How far an overcharged throw can reach.
 func max_reach() -> float:
-	return reach() * taln.toauma.tuning.overcharge_mult
+	return reach() * taln.toauma.tuning.overcharge_mult * taln.loadout.overcharge_magnitude_mult
 
 
 ## Whether a throw this far is past reach: the overcharge.

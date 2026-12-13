@@ -10,6 +10,7 @@ display_name = "Rend"
 kind = 0
 tree = 0
 tags = Array[StringName]([&"kinetic", &"single", &"hunt"])
+role = 3
 routing = 0
 ; P2-14 PLACEHOLDER numbers until the Content List.
 level_params = Array[Dictionary]([{

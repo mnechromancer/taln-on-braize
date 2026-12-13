@@ -12,12 +12,17 @@ enum SkillTree { STONEWARD, HERALD, ASHYNITE }
 enum Routing { TOA_UMA, BLADE_ELIGIBLE, VOIDLIGHT_ONLY }
 ## Catalyst cost tier (spec §4.3). NONE means the skill isn't a catalyst.
 enum CatalystTier { NONE, LESSER, GREATER, GRAND }
+## The button role (Design Doc §12, spec v1.12 #5): Set shapes where the
+## swarm gathers, Move crosses the map, Break releases the payoff. NONE is
+## for passives that take no button and aren't a kit's break (spec v1.14 #1).
+enum Role { NONE, SET, MOVE, BREAK }
 
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export var kind: Kind = Kind.WEAPON
 @export var tree: SkillTree = SkillTree.STONEWARD
 @export var tags: Array[StringName] = []
+@export var role: Role = Role.NONE
 ## Investiture per manual use. Surges only; Weapons cost nothing (spec §2.5).
 @export_range(0.0, 1000.0, 0.5) var investiture_cost: float = 0.0
 @export_range(0.0, 120.0, 0.05, "suffix:s") var cooldown: float = 0.0

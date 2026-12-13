@@ -10,6 +10,7 @@ display_name = "Stone Skin"
 kind = 2
 tree = 0
 tags = Array[StringName]([&"armor"])
+role = 1
 ; P2-10 kit pool PLACEHOLDER: every number here is a stand-in until the Content List.
 level_params = Array[Dictionary]([{
 "armor": 10.0

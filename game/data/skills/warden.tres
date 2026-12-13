@@ -10,6 +10,7 @@ display_name = "Warden"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"cohesion", &"construct", &"structure", &"kinetic"])
+role = 1
 investiture_cost = 40.0
 cooldown = 10.0
 routing = 1

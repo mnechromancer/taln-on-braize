@@ -9,6 +9,7 @@ display_name = "Long Arc"
 source = 0
 line = "Launch distance and height ×1.25. Detection range ×1.2."
 tags = Array[StringName]([&"launch"])
+role = 2
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "launch_mult": 1.25,

@@ -10,6 +10,7 @@ display_name = "Pitfall"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"cohesion", &"hunt", &"root"])
+role = 1
 investiture_cost = 25.0
 cooldown = 10.0
 routing = 1
