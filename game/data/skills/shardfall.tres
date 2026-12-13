@@ -10,6 +10,7 @@ display_name = "Shardfall"
 kind = 0
 tree = 0
 tags = Array[StringName]([&"ranged", &"kinetic"])
+role = 3
 ; P2-10 kit pool PLACEHOLDER: every number here is a stand-in until the Content List.
 level_params = Array[Dictionary]([{
 "burst_radius": 1.5,

@@ -23,9 +23,9 @@ const SKILL_ROLES := {
 	&"heave": MOVE, &"lunge": MOVE, &"skyfall": MOVE, &"spring_stone": MOVE, &"fade": MOVE,
 	&"collapse": BREAK, &"bloom": BREAK, &"upheave": BREAK, &"scatter": BREAK,
 	&"impact": BREAK, &"rend": BREAK, &"aftershock": BREAK,
-	&"breaking_stroke": NONE, &"culture": NONE, &"harrow": NONE, &"miasma": NONE,
-	&"rampart_pulse": NONE, &"shardfall": NONE, &"tremor": NONE,
-	&"bearer_of_agonies": NONE, &"second_wind": NONE, &"stone_skin": NONE,
+	&"breaking_stroke": BREAK, &"harrow": BREAK, &"shardfall": BREAK, &"tremor": BREAK,
+	&"culture": SET, &"miasma": SET, &"rampart_pulse": SET, &"stone_skin": SET,
+	&"second_wind": MOVE,
 }
 ## Spec v1.14 #2.
 const BOON_ROLES := {
@@ -59,6 +59,7 @@ func _run() -> void:
 	_check_pinned_roles()
 	print("")
 	await _check_hud_rows()
+	await _check_role_bindings()
 	await _check_kit_offer_text()
 	await _check_boon_offer_text()
 	print("")
@@ -89,9 +90,9 @@ func _all_skills() -> Array[SkillDef]:
 
 func _check_surges_tagged() -> void:
 	var untagged: Array = _all_skills().filter(func(s: SkillDef) -> bool:
-		return s.kind == SkillDef.Kind.SURGE and s.role == NONE).map(func(s: SkillDef) -> StringName: return s.id)
-	_check("Every Surge in the breaker pool and the Aspects' kits carries a role", untagged.is_empty(),
-			"untagged %s" % [untagged])
+		return s.role == NONE).map(func(s: SkillDef) -> StringName: return s.id)
+	_check("Every skill in the breaker pool and the Aspects' kits carries a role, passives too (v1.14 #7)",
+			untagged.is_empty(), "untagged %s" % [untagged])
 
 
 func _check_boons_tagged() -> void:
@@ -123,15 +124,42 @@ func _check_pinned_roles() -> void:
 
 func _check_hud_rows() -> void:
 	await _fresh(&"meteor")
-	var meteor: String = _rows()[0]
+	var meteor: String = _rows()[1]
 	await _fresh(&"plaguebringer")
 	var plague: Array[String] = _rows()
 	_check("On the shared loop a Surge's HUD row leads with its role: Meteor's Heave is Move, Plaguebringer's Bloom Break",
-			meteor == "Move  Heave  [LMB / RT]  hold: overcharge" and plague.has("Break  Bloom  [Q / Y]  hold: overcharge"),
+			meteor == "Move  Heave  [RMB / LT]  hold: overcharge" and plague.has("Break  Bloom  [Q / Y]  hold: overcharge"),
 			"'%s' / %s" % [meteor, plague])
 	await _fresh(&"unaspected")
 	var off: String = _rows()[0]
 	_check("Off the shared loop the row keeps its cost and shows no role", off == "Settle  25  [LMB / RT]", "'%s'" % off)
+
+
+## Spec v1.14 #6: on the shared loop Set binds first, Move second, Break
+## third; a role whose button is taken goes to the first free one.
+func _check_role_bindings() -> void:
+	await _fresh(&"meteor")
+	var loadout: Loadout = taln.loadout
+	var start: Array = _bound(loadout)
+	loadout.add_skill(load("res://data/skills/upheave.tres"))
+	loadout.add_skill(load("res://data/skills/palisade.tres"))
+	var meteor: Array = _bound(loadout)
+	await _fresh(&"earthshaper")
+	var earth: Array = _bound(taln.loadout)
+	await _fresh(&"doomhunter_shade")
+	var hunter: Array = _bound(taln.loadout)
+	await _fresh(&"unaspected")
+	taln.loadout.add_skill(load("res://data/skills/skyfall.tres"))
+	var off: Array = _bound(taln.loadout)
+	_check("Role buttons: Meteor's Heave on the Move button, a Break and a Set taken later on theirs; Earthshaper's second Set on the free one; Lunge on Move; off the loop the first free",
+			start == [&"", &"heave", &""] and meteor == [&"palisade", &"heave", &"upheave"]
+			and earth == [&"bulwark", &"sentinel", &"collapse"] and hunter == [&"", &"lunge", &""]
+			and off == [&"settle", &"skyfall", &""],
+			"meteor %s → %s, earthshaper %s, doomhunter %s, unaspected %s" % [start, meteor, earth, hunter, off])
+
+
+func _bound(loadout: Loadout) -> Array:
+	return loadout.surge_bindings.map(func(s: SkillDef) -> StringName: return s.id if s else &"")
 
 
 func _check_kit_offer_text() -> void:
@@ -144,8 +172,8 @@ func _check_kit_offer_text() -> void:
 	await _frames(1)
 	var texts: Array[String] = menu.option_texts()
 	paused = false
-	_check("A breaker's offer names each Surge's role after its kind; a passive Weapon shows none",
-			texts == ["1   Palisade   Surge · Set", "2   Skyfall   Surge · Move", "3   Shardfall   Weapon"], "%s" % [texts])
+	_check("A breaker's offer names each skill's role after its kind, a passive Weapon's too",
+			texts == ["1   Palisade   Surge · Set", "2   Skyfall   Surge · Move", "3   Shardfall   Weapon · Break"], "%s" % [texts])
 
 
 func _check_boon_offer_text() -> void:

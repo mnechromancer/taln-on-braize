@@ -34,10 +34,12 @@ func _act_kit(_nearest: Vector3, _nearest_dist: float, delta: float) -> void:
 			locks += 1
 		return
 	var lunge: Lunge = taln.loadout.get_behavior(&"lunge") as Lunge
-	if lunge and lunge.hunted() != null and _cast(0):
+	# Lunge binds to the Move button on the shared loop (spec v1.14 #6).
+	var lunge_at: int = taln.loadout.surge_bindings.find(lunge.skill) if lunge else -1
+	if lunge and lunge.hunted() != null and _cast(lunge_at):
 		return
-	for index in range(1, Loadout.SURGE_ACTIONS.size()):
-		if _cast(index):
+	for index in Loadout.SURGE_ACTIONS.size():
+		if index != lunge_at and _cast(index):
 			return
 
 

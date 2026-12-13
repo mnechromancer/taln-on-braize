@@ -144,13 +144,13 @@ func _check_empty_rows() -> void:
 func _check_draw_row() -> void:
 	await _fresh(&"unaspected")
 	var base: String = hud._draw_name.text
-	# Rooted Landing's bane is the one Draw multiplier left (P2-31 moved Deeper Draw onto the overcharge).
-	boons.take(load("res://data/boons/rooted_landing.tres"))
+	# No bargain moves the Draw since P2-31 (spec v1.14 #4, #8); the row still follows Toa'uma's multipliers.
+	taln.toauma.draw_mults[&"check"] = 1.5
 	await _frames(1)
-	var banned: String = hud._draw_name.text
-	_check("The Draw row shows what a Draw gives (before the station value) and its key: +30, +23 (22.5) under Rooted Landing's bane",
-			base == "Draw  +30  [E / X]" and banned == "Draw  +23  [E / X]" and is_equal_approx(taln.toauma.draw_amount(), 22.5),
-			"'%s' → '%s'" % [base, banned])
+	var raised: String = hud._draw_name.text
+	taln.toauma.draw_mults.erase(&"check")
+	_check("The Draw row shows what a Draw gives (before the station value) and its key: +30, +45 under a ×1.5 multiplier",
+			base == "Draw  +30  [E / X]" and raised == "Draw  +45  [E / X]", "'%s' → '%s'" % [base, raised])
 
 
 func _check_effect_note() -> void:

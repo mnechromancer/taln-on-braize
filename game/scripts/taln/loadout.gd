@@ -152,12 +152,24 @@ func add_skill(skill: SkillDef, is_innate: bool = false) -> bool:
 		_behaviors[skill.id] = behavior
 		add_child(behavior)
 	if skill.kind == SkillDef.Kind.SURGE:
-		var free: int = surge_bindings.find(null)
+		var free: int = _binding_for(skill)
 		if free >= 0:
 			surge_bindings[free] = skill
 			surge_bindings_changed.emit()
 	skill_added.emit(skill, behavior)
 	return true
+
+
+## Where a new Surge binds. On the shared loop each role has its button
+## (spec v1.12 #5, v1.14 #6): Set the first, Move the second, Break the
+## third; taken, or no role, it binds to the first free one. Bindings never
+## move once made. Off the loop: the first free one.
+func _binding_for(skill: SkillDef) -> int:
+	if skill.role != SkillDef.Role.NONE and Cycle.director().aspect().shared_loop:
+		var own: int = skill.role - 1
+		if own < surge_bindings.size() and surge_bindings[own] == null:
+			return own
+	return surge_bindings.find(null)
 
 
 func has_skill(id: StringName) -> bool:

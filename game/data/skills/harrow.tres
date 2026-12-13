@@ -10,6 +10,7 @@ display_name = "Harrow"
 kind = 0
 tree = 0
 tags = Array[StringName]([&"hunt", &"ranged", &"kinetic"])
+role = 3
 routing = 0
 ; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
 level_params = Array[Dictionary]([{

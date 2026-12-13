@@ -8,7 +8,7 @@ id = &"rooted_landing"
 display_name = "Rooted Landing"
 source = 1
 line = "Landings at 6+ m/s root within 3 m for 1.5 s."
-bane_line = "Draw Investiture ×0.75."
+bane_line = "Launch distance and height ×0.9."
 tags = Array[StringName]([&"landing"])
 role = 1
 ; P2-19 PLACEHOLDER numbers until the Content List.
@@ -16,6 +16,7 @@ effects = {
 "landing_root_radius": 3.0,
 "landing_root_duration": 1.5
 }
+; P2-31: the bane was the Draw ×0.75, which costs nothing now the Draw is cut (spec v1.14 #8).
 bane = {
-"draw_mult": 0.75
+"launch_mult": 0.9
 }
