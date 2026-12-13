@@ -81,6 +81,13 @@ func option_texts() -> Array[String]:
 	return texts
 
 
+## One option's label: number, name, kind, and the role when it has one.
+static func option_text(number: int, skill: SkillDef) -> String:
+	if skill.role == SkillDef.Role.NONE:
+		return UiText.KIT_OPTION % [number, skill.display_name, UiText.KIT_KINDS[skill.kind]]
+	return UiText.KIT_OPTION_ROLE % [number, skill.display_name, UiText.KIT_KINDS[skill.kind], UiText.ROLES[skill.role]]
+
+
 func _can_open() -> bool:
 	return not get_tree().paused and not taln.frozen and catalysis.state == Catalysis.State.IDLE \
 			and not level_menu.is_open and Cycle.director().outcome == Cycle.Outcome.NONE
@@ -93,7 +100,7 @@ func _open(offer: Array[SkillDef]) -> void:
 	_buttons.clear()
 	for i in _offer.size():
 		var skill: SkillDef = _offer[i]
-		_add_button(UiText.KIT_OPTION % [i + 1, skill.display_name, UiText.KIT_KINDS[skill.kind]], i)
+		_add_button(option_text(i + 1, skill), i)
 	_buttons[0].grab_focus.call_deferred()
 	is_open = true
 	_open_for = 0.0

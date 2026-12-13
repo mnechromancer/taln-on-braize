@@ -17,6 +17,10 @@ const DRAW_AMOUNT := "Draw  +%d  [E / X]"
 const SURGE_ROW := "%s  %d  [%s]"
 ## The shared loop (Design Doc §12): no cost; hold the key to overcharge.
 const SURGE_ROW_LOOP := "%s  [%s]  hold: overcharge"
+## The same with the Surge's button role first (spec v1.14 #3).
+const SURGE_ROW_LOOP_ROLE := "%s  %s  [%s]  hold: overcharge"
+## By SkillDef.Role (NONE is never shown).
+const ROLES: Array[String] = ["", "Set", "Move", "Break"]
 const OVERCHARGING := "Overcharging"
 ## Toa'uma's Notice pack (spec §5.3), announced as his doing.
 const NOTICE_HEARD := "Toa'uma was heard: %d hunters"
@@ -52,6 +56,8 @@ const INFECTED := "Infected %d"
 const BARGAINS := "Bargains  %s"
 const BOON_TITLE := "Take one"
 const BOON_OPTION := "%d   %s   %s"
+## With the bargain's role after its name (spec v1.14 #3).
+const BOON_OPTION_ROLE := "%d   %s   %s   %s"
 const BOON_LINE := "      %s"
 ## The culture's price on its own row (P2-18).
 const BOON_BANE := "      Bane: %s"
@@ -101,6 +107,8 @@ const GATE_REVEALED := "A way can open: %s  (%d Agony)"
 # A felled breaker's drop (Braize slice)
 const KIT_TITLE := "Take one"
 const KIT_OPTION := "%d   %s   %s"
+## With the skill's role after its kind (spec v1.14 #3).
+const KIT_OPTION_ROLE := "%d   %s   %s · %s"
 ## By SkillDef.Kind.
 const KIT_KINDS: Array[String] = ["Weapon", "Surge", "Perk"]
 

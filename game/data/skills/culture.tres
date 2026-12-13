@@ -10,6 +10,7 @@ display_name = "Culture"
 kind = 0
 tree = 2
 tags = Array[StringName]([&"blight", &"infect"])
+role = 1
 routing = 0
 ; P2-15 PLACEHOLDER numbers until the Content List.
 level_params = Array[Dictionary]([{

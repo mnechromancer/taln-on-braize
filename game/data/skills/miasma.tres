@@ -10,6 +10,7 @@ display_name = "Miasma"
 kind = 0
 tree = 2
 tags = Array[StringName]([&"blight", &"infect", &"aura"])
+role = 1
 routing = 0
 ; P2-19 kit content PLACEHOLDER: every number here is a stand-in until the Content List.
 level_params = Array[Dictionary]([{

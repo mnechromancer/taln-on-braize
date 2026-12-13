@@ -9,6 +9,7 @@ display_name = "Fever Pitch"
 source = 0
 line = "Surge magnitude ×1.2. 5% of weapon hits infect. +0.25 Strain per Surge."
 tags = Array[StringName]([&"blight"])
+role = 3
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "surge_magnitude": 1.2,

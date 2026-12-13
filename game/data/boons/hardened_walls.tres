@@ -9,6 +9,7 @@ display_name = "Hardened Walls"
 source = 0
 line = "Armor +15. Noise radius ×1.3."
 tags = Array[StringName]([&"structure"])
+role = 1
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "armor_delta": 15.0,

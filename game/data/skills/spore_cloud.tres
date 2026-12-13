@@ -10,6 +10,7 @@ display_name = "Spore Cloud"
 kind = 1
 tree = 2
 tags = Array[StringName]([&"blight", &"infect"])
+role = 1
 investiture_cost = 25.0
 cooldown = 10.0
 routing = 0

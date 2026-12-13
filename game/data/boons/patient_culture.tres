@@ -10,6 +10,7 @@ source = 1
 line = "Blight damage ×1.5. Blight spread ×1.5."
 bane_line = "Damage taken ×1.25."
 tags = Array[StringName]([&"blight"])
+role = 1
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "blight_dps_mult": 1.5,

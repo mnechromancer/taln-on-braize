@@ -233,7 +233,7 @@ func _check_held_aim() -> void:
 	rig.rotation.y = 0.0
 	var start: Vector3 = taln.global_position
 	rig.set_cursor_world(start + Vector3(0.0, 0.0, -6.0))
-	_press(&"surge_1", true)
+	_press(&"surge_2", true)
 	for i in 30:
 		await process_frame
 	var opened: bool = heave.is_aiming() and rig.aim_view and heave._arc.visible and heave._ring.visible
@@ -248,7 +248,7 @@ func _check_held_aim() -> void:
 	var strain: float = taln.toauma.strain
 	var landed: Array[Vector3] = []
 	taln.landed.connect(func(_speed: float, at: Vector3) -> void: landed.append(at))
-	_press(&"surge_1", false)
+	_press(&"surge_2", false)
 	for i in 600:
 		await physics_frame
 		if not landed.is_empty():

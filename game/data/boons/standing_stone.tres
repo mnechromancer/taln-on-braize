@@ -9,6 +9,7 @@ display_name = "Standing Stone"
 source = 0
 line = "Structure Health ×1.5. +0.25 Strain per Surge."
 tags = Array[StringName]([&"structure"])
+role = 1
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "structure_hp_mult": 1.5,

@@ -10,6 +10,7 @@ display_name = "Fade"
 kind = 1
 tree = 2
 tags = Array[StringName]([&"blight", &"stealth"])
+role = 2
 investiture_cost = 15.0
 cooldown = 12.0
 routing = 1

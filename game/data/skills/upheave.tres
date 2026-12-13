@@ -10,6 +10,7 @@ display_name = "Upheave"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"tension", &"kinetic", &"knockback"])
+role = 3
 investiture_cost = 30.0
 cooldown = 6.0
 routing = 1

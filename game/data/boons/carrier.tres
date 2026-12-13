@@ -10,6 +10,7 @@ source = 1
 line = "10% of weapon hits infect."
 bane_line = "Detection range ×1.25."
 tags = Array[StringName]([&"blight", &"weapon"])
+role = 1
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "hit_infect_chance": 0.1

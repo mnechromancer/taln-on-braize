@@ -10,6 +10,7 @@ display_name = "Impact"
 kind = 0
 tree = 0
 tags = Array[StringName]([&"landing", &"kinetic"])
+role = 3
 ; P2-12 PLACEHOLDER numbers until the Content List. crowd_radius_* (P2-30):
 ; the break reaches 0.1 m further per enemy under it, at most 1.5 m.
 level_params = Array[Dictionary]([{

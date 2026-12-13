@@ -9,6 +9,7 @@ display_name = "Heavier Still"
 source = 0
 line = "Mass +0.3. +0.25 Strain per Surge."
 tags = Array[StringName]([&"landing"])
+role = 3
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "mass_add": 0.3,

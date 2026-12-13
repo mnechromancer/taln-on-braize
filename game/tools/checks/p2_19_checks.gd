@@ -542,6 +542,7 @@ func _check_meteor_boons() -> void:
 			absf(Vector2(v1.x, v1.z).length() / Vector2(v0.x, v0.z).length() - 1.25) < 0.01 and is_equal_approx(mass1, mass0 + 0.3),
 			"flat %.2f → %.2f m/s, mass %.2f → %.2f" % [Vector2(v0.x, v0.z).length(), Vector2(v1.x, v1.z).length(), mass0, mass1])
 	boons.take(_boon(&"rooted_landing"))
+	var banned: float = taln.loadout.launch_mult
 	var near: int = swarm.spawn(load(ASH_WALKER), _on_ground(Vector3(2.0, 0.0, 0.0)), 100.0, 1.0)
 	var was: float = swarm.get_enemy_root_time(near)
 	taln.launch(Vector3(0.0, 12.0, 0.0))
@@ -550,9 +551,10 @@ func _check_meteor_boons() -> void:
 	var root: float = swarm.get_enemy_root_time(near)
 	station.reset_for_cycle()
 	await _ticks(1)
-	_check("Rooted Landing roots within 3 m on a hard landing; a new cycle takes the mass and launch back off",
-			was == 0.0 and root > 1.0 and is_equal_approx(taln.mass, mass0) and taln.loadout.launch_mult == 1.0,
-			"root %.2f s, mass %.2f, launch ×%.2f" % [root, taln.mass, taln.loadout.launch_mult])
+	_check("Rooted Landing roots within 3 m on a hard landing, its bane trims launches ×0.9 (×1.125 with Long Arc); a new cycle takes the mass and launch back off",
+			was == 0.0 and root > 1.0 and is_equal_approx(banned, 1.125) and is_equal_approx(taln.mass, mass0)
+			and taln.loadout.launch_mult == 1.0,
+			"root %.2f s, launch ×%.3f with the bane, mass %.2f, launch ×%.2f" % [root, banned, taln.mass, taln.loadout.launch_mult])
 
 
 func _check_hunt_and_draw_boons() -> void:
@@ -566,14 +568,12 @@ func _check_hunt_and_draw_boons() -> void:
 	await _ticks(1)
 	_check("Cold Trail reaches a lock 40 m out (30 m ×1.5); a new cycle takes it back to 30 m", not before and after
 			and rig.lock_range_mult == 1.0, "before %s, after %s, mult %.1f" % [before, after, rig.lock_range_mult])
-	# The Draw is cut on the shared loop (spec v1.12 #2), so the hook is tested
-	# with the Plaguebringer off it, in memory.
-	var plague: AspectDef = load("res://data/aspects/plaguebringer.tres")
-	plague.shared_loop = false
+	# Spore Charge (P2-31: Spore Draw moved onto the overcharge, the Draw being cut).
 	await _fresh(&"plaguebringer")
 	var near: int = _rooted(ASH_WALKER, _on_ground(Vector3(3.0, 0.0, 0.0)))
-	boons.take(_boon(&"spore_draw"))
-	taln.toauma.draw()
-	plague.shared_loop = true
+	var far: int = _rooted(ASH_WALKER, _on_ground(Vector3(6.0, 0.0, 0.0)))
+	boons.take(_boon(&"spore_charge"))
+	taln.toauma.overcharge(true)
 	await _ticks(1)
-	_check("Spore Draw: a Draw infects within 4 m", swarm.is_enemy_infected(near), "infected %s" % swarm.is_enemy_infected(near))
+	_check("Spore Charge: an overcharge infects within 4 m, not beyond", swarm.is_enemy_infected(near)
+			and not swarm.is_enemy_infected(far), "near %s, far %s" % [swarm.is_enemy_infected(near), swarm.is_enemy_infected(far)])

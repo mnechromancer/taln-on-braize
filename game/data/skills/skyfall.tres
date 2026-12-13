@@ -10,6 +10,7 @@ display_name = "Skyfall"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"tension", &"launch"])
+role = 2
 investiture_cost = 20.0
 cooldown = 7.0
 routing = 1

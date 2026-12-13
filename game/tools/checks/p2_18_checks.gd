@@ -125,9 +125,9 @@ func _check_earthshaper_rows() -> void:
 	var rows: Array[String] = _rows()
 	# On the shared loop (spec v1.12) a Surge costs no Investiture: its row shows
 	# the key and the overcharge hold instead of a cost.
-	_check("Earthshaper's HUD shows all three Surges with key and the overcharge hold", rows == [
-			"Bulwark  [LMB / RT]  hold: overcharge", "Sentinel  [RMB / LT]  hold: overcharge",
-			"Collapse  [Q / Y]  hold: overcharge"], "%s" % [rows])
+	_check("Earthshaper's HUD shows all three Surges with role, key and the overcharge hold", rows == [
+			"Set  Bulwark  [LMB / RT]  hold: overcharge", "Set  Sentinel  [RMB / LT]  hold: overcharge",
+			"Break  Collapse  [Q / Y]  hold: overcharge"], "%s" % [rows])
 
 
 func _check_empty_rows() -> void:
@@ -144,12 +144,13 @@ func _check_empty_rows() -> void:
 func _check_draw_row() -> void:
 	await _fresh(&"unaspected")
 	var base: String = hud._draw_name.text
-	boons.take(load("res://data/boons/deeper_draw.tres"))
+	# No bargain moves the Draw since P2-31 (spec v1.14 #4, #8); the row still follows Toa'uma's multipliers.
+	taln.toauma.draw_mults[&"check"] = 1.5
 	await _frames(1)
-	var deeper: String = hud._draw_name.text
-	_check("The Draw row shows what a Draw gives (before the station value) and its key: +30, +45 with Deeper Draw",
-			base == "Draw  +30  [E / X]" and deeper == "Draw  +45  [E / X]" and is_equal_approx(taln.toauma.draw_amount(), 45.0),
-			"'%s' → '%s'" % [base, deeper])
+	var raised: String = hud._draw_name.text
+	taln.toauma.draw_mults.erase(&"check")
+	_check("The Draw row shows what a Draw gives (before the station value) and its key: +30, +45 under a ×1.5 multiplier",
+			base == "Draw  +30  [E / X]" and raised == "Draw  +45  [E / X]", "'%s' → '%s'" % [base, raised])
 
 
 func _check_effect_note() -> void:

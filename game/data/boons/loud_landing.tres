@@ -9,6 +9,7 @@ display_name = "Loud Landing"
 source = 0
 line = "Landings at 6+ m/s deal 20 Void within 4 m. Noise radius ×2."
 tags = Array[StringName]([&"landing", &"void", &"noise"])
+role = 3
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "landing_void_damage": 20.0,

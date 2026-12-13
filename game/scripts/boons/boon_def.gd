@@ -19,6 +19,8 @@ enum Source { TOAUMA, CULTURE }
 ## The bane as a stat line, on its own row after "Bane:"; empty for Toa'uma's bargains.
 @export var bane_line: String = ""
 @export var tags: Array[StringName] = []
+## The button role this bargain feeds (spec v1.12 #5, v1.14 #2).
+@export var role: SkillDef.Role = SkillDef.Role.NONE
 @export var effects: Dictionary = {}
 ## The culture's price (same keys); empty for Toa'uma's bargains.
 @export var bane: Dictionary = {}

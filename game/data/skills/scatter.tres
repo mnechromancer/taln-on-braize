@@ -10,6 +10,7 @@ display_name = "Scatter"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"tension", &"hunt", &"knockback"])
+role = 3
 investiture_cost = 30.0
 cooldown = 8.0
 routing = 1

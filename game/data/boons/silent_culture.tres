@@ -10,6 +10,7 @@ source = 1
 line = "Noise radius ×0.7."
 bane_line = "Blight damage ×0.8."
 tags = Array[StringName]([&"blight"])
+role = 2
 ; P2-19 PLACEHOLDER numbers until the Content List.
 effects = {
 "noise_mult": 0.7

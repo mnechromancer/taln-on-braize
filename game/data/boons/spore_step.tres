@@ -10,6 +10,7 @@ source = 1
 line = "Landings at 6+ m/s infect within 3 m."
 bane_line = "Armor −15."
 tags = Array[StringName]([&"blight", &"landing"])
+role = 1
 ; P2-16 PLACEHOLDER numbers until the Content List.
 effects = {
 "landing_infect_radius": 3.0

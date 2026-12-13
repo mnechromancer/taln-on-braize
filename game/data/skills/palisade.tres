@@ -10,6 +10,7 @@ display_name = "Palisade"
 kind = 1
 tree = 0
 tags = Array[StringName]([&"cohesion", &"wall", &"structure"])
+role = 1
 investiture_cost = 30.0
 cooldown = 9.0
 routing = 1

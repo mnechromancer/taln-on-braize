@@ -10,6 +10,7 @@ display_name = "Bloom"
 kind = 1
 tree = 2
 tags = Array[StringName]([&"blight", &"infect"])
+role = 3
 cooldown = 14.0
 routing = 0
 ; P2-30 PLACEHOLDER numbers until the loop playtests. A shared-loop break: no Investiture cost (Design Doc §12).
