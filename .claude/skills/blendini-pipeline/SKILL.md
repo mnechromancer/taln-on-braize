@@ -13,10 +13,10 @@ art/blender/common/helpers.py     reset, material(role), Mesh (cube, prism, ball
                                   empty, triangles, save_and_export(asset, budget), preview
 art/blender/<asset>/
   src/build_all.py                builds the model and exports it
-  <asset>.blend                   its Blender file (Git LFS), written by the build
+  <asset>.blend                   its Blender file, written by the build
   README.md                       size, triangles, node/material names, mask channels
   *_preview.png                   pictures
-game/art/models/<asset>.glb       what the game loads (Git LFS)
+game/art/models/<asset>.glb       what the game loads
 ```
 
 A `build_all.py` starts like this (SRC is set by `blendini build`):
@@ -39,9 +39,12 @@ preview("ridge", "front", location=(0, -18, 6), target=(0, 0, 5))
 ## The workshop (containerised tools)
 
 `tools/blendini/blendini.sh` (Git Bash) / `tools\blendini\blendini.ps1` (PowerShell) run a Docker image with Blender
-5.2.3, Godot 4.7.2, git-lfs, Python with Pillow and numpy, and a virtual display. The repo is mounted at `/work`;
+5.2.3, Godot 4.7.2, Python with Pillow and numpy, and a virtual display. The repo is mounted at `/work`;
 paths you pass are repo-relative. Godot's import cache in the box is a Docker volume of its own, so the Windows editor's
 `game/.godot` is never touched. The image builds on first use and again whenever the Dockerfile or `entry.sh` changes.
+The workshop itself is shared with the other game repos through gametools, vendored at `tools/gametools/` (git
+subtree; don't edit it here). `tools/blendini/` holds thin wrappers, `gametools.toml` holds what is particular to this
+repo, and `tools/gametools/docs/blendini.md` and `quirks.md` have the full reference.
 Docker Desktop must be running (`D:\Docker\app\Docker Desktop.exe`; it doesn't start with Windows).
 
 | Command | Does |
@@ -52,6 +55,8 @@ Docker Desktop must be running (`D:\Docker\app\Docker Desktop.exe`; it doesn't s
 | `blendini run art/blender/ridge/src/fix.py` | `blender -b --python <script>`: your own script |
 | `blendini py art/pixel/mote/src/build.py` | plain Python (Pillow, numpy): Pixini's builds |
 | `blendini check game/tools/checks/p3_03_checks.gd` | a headless Godot script (models and sprites only) |
+| `blendini lint art/blender/ridge/ridge.blend` | the conventions in `gametools.toml`'s `[lint]` (origin at the base) |
+| `blendini test [filters]` | the check suites through the runner (only those the box can load) |
 | `blendini import` | let Godot import the project into the box's cache |
 | `blendini blender --python-expr "import bpy; print(bpy.app.version_string)"` | raw Blender, background |
 | `blendini xvfb <command...>` | anything under the virtual display, for pictures |
@@ -59,7 +64,7 @@ Docker Desktop must be running (`D:\Docker\app\Docker Desktop.exe`; it doesn't s
 
 Every command echoes the real line it runs, prefixed `»`. Quote that line when explaining what happened.
 
-**The box can't load the slice**: the swarm GDExtension (`src/swarm/`) is built for Windows only. Checks that need the
+**The box can't load the slice**: it has no build of the swarm GDExtension (`src/swarm/`), only the host does. Checks that need the
 slice, and in-game captures, run on the host with the console exe (CLAUDE.md).
 
 ### What a headless Blender call is

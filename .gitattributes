@@ -1,8 +1,10 @@
-*.blend filter=lfs diff=lfs merge=lfs -text
-*.glb filter=lfs diff=lfs merge=lfs -text
-*.wav filter=lfs diff=lfs merge=lfs -text
-*.ogg filter=lfs diff=lfs merge=lfs -text
-*.png filter=lfs diff=lfs merge=lfs -text
+# Binary art is plain git (no Git LFS): a fresh clone has the real files, with nothing extra to install.
+*.blend binary
+*.glb binary
+*.wav binary
+*.ogg binary
+*.png binary
 *.sh text eol=lf
-tools/blendini/Dockerfile text eol=lf
-tools/blendini/entry.sh text eol=lf
+*.ps1 text eol=crlf
+# Godot on Windows rewrites these on import; keep them LF so an import leaves the checkout clean.
+*.import text eol=lf

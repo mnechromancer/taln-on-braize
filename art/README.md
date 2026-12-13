@@ -11,7 +11,7 @@ art/
     common/helpers.py        palette materials, the mesh builder, vertex-colour masks, export, preview renders
     <asset>/
       src/build_all.py       builds the model and exports it
-      <asset>.blend          its Blender file (Git LFS), written by the build
+      <asset>.blend          its Blender file, written by the build
       README.md              what it is, its size, triangle count, node and material names
       *_preview.png          pictures
   pixel/                     2D pixel art (Pixini)
@@ -20,8 +20,8 @@ art/
       src/build.py           draws the frames and writes the sheet
       README.md              what it is, frame size, frames, timing, where the game uses it
 game/art/
-  models/<asset>.glb         what the game loads (Git LFS)
-  sprites/<asset>.png        sprite sheets (Git LFS), with <asset>.json beside them: frame rects and timing
+  models/<asset>.glb         what the game loads
+  sprites/<asset>.png        sprite sheets, with <asset>.json beside them: frame rects and timing
 ```
 
 ## Contracts the game relies on

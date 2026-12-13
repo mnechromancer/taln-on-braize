@@ -14,7 +14,7 @@ art/pixel/<asset>/
   src/build.py                    draws the frames, writes the sheet
   README.md                       frame size, frames, fps, where the game uses it
   <asset>_preview.png             a blown-up strip
-game/art/sprites/<asset>.png      the sheet (Git LFS)
+game/art/sprites/<asset>.png      the sheet
 game/art/sprites/<asset>.json     {"frame_size": [w, h], "frames": [[x, y, w, h], ...], "fps": 8, "loop": true}
 ```
 

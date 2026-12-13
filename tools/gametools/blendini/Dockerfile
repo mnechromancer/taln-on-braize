@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
-# The art workshop: Blender 5.2 and Godot 4.7.2 in one Linux box, headless, with a virtual display (Xvfb and Mesa's
-# software renderer) for the scripts that take pictures, and Python with Pillow for the pixel-art scripts. No GPU is
+# Blendini's workshop: Blender 5.2 and Godot 4.7.2 in one headless Linux box, with a virtual display (Xvfb and Mesa's
+# software renderer) for scripts that take pictures, and Python with Pillow and numpy for 2D art scripts. No GPU is
 # needed or used.
 #
-#   docker build -t unbroken/blendini tools/blendini
-#   docker run --rm -v <repo>:/work unbroken/blendini versions
+#   docker build -t gametools/blendini <this folder>
+#   docker run --rm -v <repo>:/work gametools/blendini versions
 #
-# tools/blendini/blendini.sh (or .ps1) does both for you. The repo is mounted at /work and every subcommand runs there.
+# blendini.sh (or .ps1) beside this file does both. The game repo is mounted at /work and every subcommand runs there.
+# One image serves every repo: what differs per game is read from the repo's gametools.toml at run time.
 
 FROM ubuntu:24.04
 
@@ -17,8 +18,8 @@ ARG GODOT_SHA512=9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# The libraries Blender's and Godot's Linux builds need, Mesa for drawing without a GPU, Xvfb for a virtual screen,
-# git-lfs because every model and sprite in the repo is an LFS file, and Pillow for the pixel-art scripts.
+# Libraries for Blender's and Godot's Linux builds, Mesa for drawing without a GPU, Xvfb for a virtual screen,
+# git-lfs for repos that still keep art in LFS, and Pillow and numpy for sprite and picture-sheet scripts.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl xz-utils unzip bash less nano \
         git git-lfs python3 python3-pil python3-numpy \
@@ -30,8 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && git lfs install --system
 
-# Blender, the exact build the asset scripts are written for. The checksum is from
-# download.blender.org/release/Blender5.2/blender-5.2.3.sha256.
+# Blender. Checksum from download.blender.org/release/Blender5.2/blender-5.2.3.sha256.
 RUN curl -fsSL -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
     && echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c - \
     && mkdir -p /opt/blender \
@@ -39,8 +39,7 @@ RUN curl -fsSL -o /tmp/blender.tar.xz "https://download.blender.org/release/Blen
     && rm /tmp/blender.tar.xz \
     && ln -s /opt/blender/blender /usr/local/bin/blender
 
-# Godot, the same version as the game. The checksum is from the release's SHA512-SUMS.txt. The game's swarm
-# GDExtension is built for Windows only, so Godot in here loads models and sprites, never the slice.
+# Godot. Checksum from the release's SHA512-SUMS.txt.
 RUN curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" \
     && echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum -c - \
     && mkdir -p /opt/godot \
@@ -50,8 +49,7 @@ RUN curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/
     && rm /tmp/godot.zip \
     && ln -s /opt/godot/godot /usr/local/bin/godot
 
-# A plain user, so nothing in the mounted repo is ever written as root. Ubuntu's image ships a user at uid 1000 already;
-# blendini takes its place.
+# A plain user, so nothing in the mounted repo is written as root. Ubuntu's image ships a uid-1000 user; replace it.
 RUN userdel -r ubuntu 2>/dev/null || true \
     && useradd -m -u 1000 -s /bin/bash blendini \
     && mkdir -p /work && chown blendini:blendini /work
