@@ -1,0 +1,25 @@
+# Line endings: text files are LF in the repo, whatever the OS. The workshop's entry.sh runs inside Linux, and the
+# image fingerprint is taken over its bytes, so a CRLF checkout would both break it and rebuild the image.
+* text=auto eol=lf
+
+# Windows-only scripts stay CRLF in the working tree.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary art lives in plain git (no Git LFS): never diffed, never line-ending converted.
+*.blend binary
+*.glb binary
+*.gltf text
+*.fbx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.psd binary
+*.kra binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary

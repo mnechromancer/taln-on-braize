@@ -1,0 +1,31 @@
+# A tiny repo for the runner's own tests: two Godot projects, discovered and named suites, every way a suite can end.
+[blendini]
+project = "proj_b"
+
+[checks]
+discover = ["proj_a/tests/run.gd"]
+timeout = 20
+watch_all = ["shared/"]
+base_copies = ["proj_b/checks/check_base.gd"]
+
+[suites.passes]
+script = "proj_b/checks/passes.gd"
+watch = ["proj_b/data/"]
+
+[suites.fails]
+script = "proj_b/checks/fails.gd"
+watch = ["proj_b/other/"]
+
+[suites.hangs]
+script = "proj_b/checks/hangs.gd"
+timeout = 3
+watch = ["proj_b/other/"]
+
+[suites.script_error]
+script = "res://checks/script_error.gd"
+watch = ["proj_b/other/"]
+
+[suites.skipped]
+script = "proj_b/checks/passes.gd"
+skip = "shows how a suite is switched off"
+watch = ["proj_b/other/"]

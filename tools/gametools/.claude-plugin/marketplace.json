@@ -1,0 +1,11 @@
+{
+  "name": "gametools",
+  "owner": { "name": "Jamison Ducey" },
+  "plugins": [
+    {
+      "name": "gametools",
+      "source": "./",
+      "description": "Blendini art workshop and headless Godot check suites, shared across game repos"
+    }
+  ]
+}
