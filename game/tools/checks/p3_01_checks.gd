@@ -12,8 +12,10 @@ const CONTRACTS: Array[String] = [
 	".claude/agents/blendini.md", ".claude/agents/pixini.md",
 	".claude/skills/blendini-pipeline/SKILL.md", ".claude/skills/pixel-pipeline/SKILL.md",
 	"docs/art/blender-glossary.md", "docs/art/pixel-glossary.md",
-	"tools/blendini/Dockerfile", "tools/blendini/entry.sh", "tools/blendini/blendini.sh",
-	"tools/blendini/blendini.ps1", "tools/blendini/setup-windows.md",
+	"tools/blendini/blendini.sh", "tools/blendini/blendini.ps1", "gametools.toml",
+	"tools/gametools/blendini/Dockerfile", "tools/gametools/blendini/entry.sh",
+	"tools/gametools/blendini/blendini.sh", "tools/gametools/blendini/blendini.ps1",
+	"tools/gametools/blendini/setup-windows.md", "tools/gametools/godot/run_suites.py",
 ]
 
 var failures: int = 0
@@ -91,10 +93,10 @@ func _check_contracts() -> void:
 			missing.append(path)
 	_check("The workshop, both agents, their skills, glossaries and the art layout exist (%d files)" % CONTRACTS.size(),
 			missing.is_empty(), "missing %s" % [missing])
-	var gitattributes: String = FileAccess.get_file_as_string(_repo(".gitattributes"))
-	_check("entry.sh and the Dockerfile are pinned to LF line endings (the box's bash needs them)",
-			gitattributes.contains("tools/blendini/entry.sh text eol=lf")
-			and gitattributes.contains("tools/blendini/Dockerfile text eol=lf"), "")
+	# The workshop is vendored at tools/gametools (git subtree), which carries its own .gitattributes.
+	var gitattributes: String = FileAccess.get_file_as_string(_repo("tools/gametools/.gitattributes"))
+	_check("The workshop's files are pinned to LF line endings (the box's bash needs them)",
+			gitattributes.contains("* text=auto eol=lf"), "")
 
 
 func _repo(path: String) -> String:

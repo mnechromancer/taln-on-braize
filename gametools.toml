@@ -1,0 +1,562 @@
+# What taln-on-braize tells the shared tools in tools/gametools/ (docs: tools/gametools/docs/).
+
+[blendini]
+project = "game"
+# The box keeps its own Godot import cache in a Docker volume, so the Windows editor's game/.godot is never touched.
+godot_cache = "volume"
+cache_volume = "unbroken-blendini-godot"
+docker_desktop = "D:\\Docker\\app\\Docker Desktop.exe"
+
+[lint]
+# For `blendini lint` and `blendini export` (the kit). Models here are built by art/blender/common/helpers.py, which
+# has its own budget and palette checks; these are the rules the kit adds for a hand-made .blend.
+origin_at_base = true
+backface_culling = false
+cell_footprint = false
+
+[checks]
+# python tools/gametools/godot/run_suites.py [--changed | --list | <filter>]   (tools/gametools/docs/checks.md)
+godot = ["D:/users/itspe/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"]
+fixed_fps = 60
+timeout = 600
+# The class cache is rebuilt with --headless --editor --quit (CLAUDE.md, Godot).
+prepare = "editor"
+# A change to any of these reruns every suite: the C++ swarm, the project settings, autoloads' wiring.
+watch_all = ["src/swarm/", "game/bin/", "game/project.godot", "extern/"]
+
+# One table per suite. `about` says what it checks; `watch` is "rerun it after changing ...", as paths.
+# When a suite's subject grows a new file or folder, add it to that suite's watch list in the same commit.
+
+[suites.p2_01]
+script = "game/tools/checks/p2_01_checks.gd"
+about = "Taln's movement, the camera, the gray-box station, tuning"
+watch = [
+    "game/scripts/taln/",
+    "game/scripts/camera/",
+    "game/scenes/taln.tscn",
+    "game/scenes/camera_rig.tscn",
+    "game/scripts/tuning/",
+    "game/data/tuning/",
+    "game/scripts/station/",
+    "game/tools/build_graybox_station.gd",
+    "game/scenes/graybox_station.tscn",
+]
+
+[suites.p2_02]
+script = "game/tools/checks/p2_02_checks.gd"
+about = "SwarmServer v0"
+watch = [
+    "game/scripts/station/",
+    "game/tools/build_graybox_station.gd",
+    "game/scenes/graybox_station.tscn",
+    "game/scripts/tuning/station_ground_tuning.gd",
+    "game/data/tuning/station_ground_tuning.tres",
+    "game/data/tuning/swarm_tuning.tres",
+    "game/data/swarm/",
+]
+
+[suites.p2_03]
+script = "game/tools/checks/p2_03_checks.gd"
+about = "weapon, Surge, Toa'uma, Strain"
+watch = [
+    "game/scripts/taln/",
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/scripts/tuning/investiture_tuning.gd",
+    "game/data/tuning/investiture_tuning.tres",
+    "game/scripts/tuning/loadout_tuning.gd",
+    "game/data/tuning/loadout_tuning.tres",
+    "game/scripts/tuning/toauma_tuning.gd",
+    "game/data/tuning/toauma_tuning.tres",
+]
+
+[suites.p2_04]
+script = "game/tools/checks/p2_04_checks.gd"
+about = "the flow field"
+watch = [
+    "game/scripts/station/",
+    "game/tools/build_graybox_station.gd",
+    "game/scenes/graybox_station.tscn",
+    "game/scripts/tuning/station_ground_tuning.gd",
+    "game/data/tuning/station_ground_tuning.tres",
+    "game/data/tuning/swarm_tuning.tres",
+    "game/scripts/swarm/",
+]
+
+[suites.p2_05]
+script = "game/tools/checks/p2_05_checks.gd"
+about = "Investiture loop, leveling, MetaState, HUD; includes the UI word check (no win/lose framing)"
+watch = [
+    "game/scripts/taln/investiture.gd",
+    "game/scripts/taln/leveling.gd",
+    "game/data/motes/",
+    "game/data/tuning/mote_tuning.tres",
+    "game/scripts/station/well.gd",
+    "game/scripts/station/well_pool.gd",
+    "game/scenes/well_pool.tscn",
+    "game/scripts/meta/",
+    "game/scripts/ui/",
+    "game/scripts/tuning/investiture_tuning.gd",
+    "game/data/tuning/investiture_tuning.tres",
+    "game/scripts/tuning/meta_tuning.gd",
+    "game/data/tuning/meta_tuning.tres",
+    "game/scripts/tuning/well_pool_tuning.gd",
+    "game/data/tuning/well_pool_tuning.tres",
+]
+
+[suites.p2_06]
+script = "game/tools/checks/p2_06_checks.gd"
+about = "Agony, Bearer of Agonies, Welcome/Catalyze"
+watch = [
+    "game/scripts/agony/",
+    "game/scripts/taln/health.gd",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/catalyze_ui.gd",
+    "game/tools/setup_input_map.gd",
+    "game/data/skills/bearer_of_agonies.tres",
+    "game/scripts/skills/",
+    "game/scripts/tuning/agony_tuning.gd",
+    "game/data/tuning/agony_tuning.tres",
+]
+
+[suites.p2_07]
+script = "game/tools/checks/p2_07_checks.gd"
+about = "Return, cycle, between-run screen"
+watch = [
+    "game/scripts/cycle/",
+    "game/scripts/swarm/spawn_director.gd",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/station/",
+    "game/tools/build_graybox_station.gd",
+    "game/scenes/graybox_station.tscn",
+    "game/scripts/tuning/cycle_tuning.gd",
+    "game/data/tuning/cycle_tuning.tres",
+    "game/scripts/tuning/return_tuning.gd",
+    "game/data/tuning/return_tuning.tres",
+    "game/scripts/tuning/spawn_tuning.gd",
+    "game/data/tuning/spawn_tuning.tres",
+]
+
+[suites.p2_08]
+script = "game/tools/checks/p2_08_checks.gd"
+about = "telemetry, the report tool; watches every script, because any system's events are logged"
+watch = [
+    "game/scripts/telemetry/",
+    "game/tools/telemetry_report.gd",
+    "game/tools/telemetry_analysis.gd",
+    "game/scripts/",
+]
+
+[suites.p2_10]
+script = "game/tools/checks/p2_10_checks.gd"
+about = "the Braize slice: flow window, regions, siege, gate, Aspects"
+watch = [
+    "game/scripts/map/",
+    "game/tools/build_braize_slice.gd",
+    "game/tools/build_graybox_station.gd",
+    "game/scenes/braize_slice.tscn",
+    "game/data/map/",
+    "game/data/aspects/",
+    "game/scripts/aspect/",
+    "game/scripts/swarm/",
+    "game/scripts/station/",
+    "game/scripts/meta/",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/scripts/tuning/region_tuning.gd",
+    "game/data/tuning/region_tuning.tres",
+    "game/scripts/tuning/cycle_tuning.gd",
+    "game/data/tuning/cycle_tuning.tres",
+    "game/scripts/tuning/spawn_tuning.gd",
+    "game/data/tuning/spawn_tuning.tres",
+]
+
+[suites.p2_11]
+script = "game/tools/checks/p2_11_checks.gd"
+about = "Earthshaper: Bulwark, Sentinel, Warden, structures as lures, the ground rebuilt around walls"
+watch = [
+    "game/scripts/skills/bulwark.gd",
+    "game/data/skills/bulwark.tres",
+    "game/scenes/skills/bulwark.tscn",
+    "game/scripts/skills/sentinel.gd",
+    "game/data/skills/sentinel.tres",
+    "game/scenes/skills/sentinel.tscn",
+    "game/scripts/skills/warden.gd",
+    "game/data/skills/warden.tres",
+    "game/scenes/skills/warden.tscn",
+    "game/scripts/structures/",
+    "game/scripts/station/station_ground.gd",
+    "game/scripts/taln/loadout.gd",
+]
+
+[suites.p2_12]
+script = "game/tools/checks/p2_12_checks.gd"
+about = "Meteor: launches, landings, Heave, Impact, launch pads, contact height, the airborne camera"
+watch = [
+    "game/scripts/taln/",
+    "game/scripts/skills/heave.gd",
+    "game/data/skills/heave.tres",
+    "game/scenes/skills/heave.tscn",
+    "game/scripts/skills/impact.gd",
+    "game/data/skills/impact.tres",
+    "game/scenes/skills/impact.tscn",
+    "game/scripts/map/launch_pad.gd",
+    "game/scripts/structures/temp_launch_pad.gd",
+    "game/tools/build_braize_slice.gd",
+    "game/scenes/braize_slice.tscn",
+    "game/scripts/camera/",
+    "game/scenes/camera_rig.tscn",
+    "game/data/tuning/camera/",
+    "game/scripts/tuning/launch_tuning.gd",
+    "game/data/tuning/launch_tuning.tres",
+    "game/scripts/tuning/camera_tuning.gd",
+    "game/data/tuning/camera_tuning.tres",
+    "game/scripts/tuning/heave_aim_tuning.gd",
+    "game/data/tuning/heave_aim_tuning.tres",
+]
+
+[suites.p2_13]
+script = "game/tools/checks/p2_13_checks.gd"
+about = "Awareness: sight, spotters, noise, memory, wandering; commanders: aura, spawning"
+watch = [
+    "game/scripts/swarm/",
+    "game/data/swarm/",
+    "game/scripts/map/braize_slice.gd",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/taln/toauma.gd",
+    "game/scripts/taln/toauma_gem.gd",
+    "game/scripts/tuning/awareness_tuning.gd",
+    "game/data/tuning/awareness_tuning.tres",
+]
+
+[suites.p2_14]
+script = "game/tools/checks/p2_14_checks.gd"
+about = "Doomhunter: Rend, Lunge, the Shade and Bastion passives"
+watch = [
+    "game/scripts/skills/rend.gd",
+    "game/data/skills/rend.tres",
+    "game/scenes/skills/rend.tscn",
+    "game/scripts/skills/lunge.gd",
+    "game/data/skills/lunge.tres",
+    "game/scenes/skills/lunge.tscn",
+    "game/data/aspects/",
+    "game/scripts/aspect/",
+    "game/scripts/taln/",
+]
+
+[suites.p2_15]
+script = "game/tools/checks/p2_15_checks.gd"
+about = "the disease core and Plaguebringer: Culture, Spore Burst, Fade, infection buff, Blight, spread"
+watch = [
+    "game/scripts/skills/culture.gd",
+    "game/data/skills/culture.tres",
+    "game/scenes/skills/culture.tscn",
+    "game/scripts/skills/spore_burst.gd",
+    "game/data/skills/spore_burst.tres",
+    "game/scenes/skills/spore_burst.tscn",
+    "game/scripts/skills/fade.gd",
+    "game/data/skills/fade.tres",
+    "game/scenes/skills/fade.tscn",
+    "game/scripts/skills/spore_cloud.gd",
+    "game/data/skills/spore_cloud.tres",
+    "game/scenes/skills/spore_cloud.tscn",
+    "game/data/tuning/swarm_tuning.tres",
+    "game/scripts/swarm/awareness.gd",
+]
+
+[suites.p2_16]
+script = "game/tools/checks/p2_16_checks.gd"
+about = "bargains: the pool, offers on commander kills, the offer menu, every effect hook, the reset"
+watch = [
+    "game/scripts/boons/",
+    "game/data/boons/",
+    "game/scripts/ui/boon_offer_menu.gd",
+    "game/scripts/skills/surge_behavior.gd",
+    "game/scripts/taln/toauma.gd",
+    "game/scripts/taln/health.gd",
+    "game/scripts/swarm/awareness.gd",
+    "game/scripts/structures/",
+    "game/scripts/map/braize_slice.gd",
+    "game/scripts/tuning/boon_tuning.gd",
+    "game/data/tuning/boon_tuning.tres",
+]
+
+[suites.p2_17]
+script = "game/tools/checks/p2_17_checks.gd"
+about = "camera profiles: framing per Aspect, the free cursor and placement at it, the lock and lock-aware skills, the follower, the observer, their input"
+watch = [
+    "game/scripts/camera/",
+    "game/scenes/camera_rig.tscn",
+    "game/data/tuning/camera/",
+    "game/scripts/tuning/camera_profile.gd",
+    "game/scripts/tuning/camera_tuning.gd",
+    "game/data/tuning/camera_tuning.tres",
+    "game/data/aspects/",
+    "game/scripts/aspect/",
+    "game/scripts/skills/",
+    "game/scripts/ui/hud.gd",
+    "game/tools/setup_input_map.gd",
+]
+
+[suites.p2_18]
+script = "game/tools/checks/p2_18_checks.gd"
+about = "HUD readouts: Surge rows, the Draw's amount, the side-effect note; bargain stat lines and the Bane row"
+watch = [
+    "game/scripts/ui/",
+    "game/scripts/taln/toauma.gd",
+    "game/data/boons/",
+    "game/scripts/boons/",
+]
+
+[suites.p2_19]
+script = "game/tools/checks/p2_19_checks.gd"
+about = "kit content: pool and bargain data, affinity, weighted kit and bargain offers, a smoke test per new skill, each new bargain hook"
+watch = [
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/data/boons/",
+    "game/scripts/boons/",
+    "game/data/aspects/",
+    "game/scripts/aspect/",
+    "game/scripts/ui/kit_offer_menu.gd",
+    "game/scripts/ui/boon_offer_menu.gd",
+    "game/scripts/map/breaker_site.gd",
+    "game/scripts/tuning/boon_tuning.gd",
+    "game/data/tuning/boon_tuning.tres",
+    "game/scripts/tuning/cycle_tuning.gd",
+    "game/data/tuning/cycle_tuning.tres",
+]
+
+[suites.p2_20]
+script = "game/tools/checks/p2_20_checks.gd"
+about = "progression telemetry: Aspect and affinity fields, tier times, level gaps, the per-Aspect table; each Aspect's bot on the slice; the bot answering offers and walking the route"
+watch = [
+    "game/scripts/telemetry/",
+    "game/tools/telemetry_analysis.gd",
+    "game/tools/bots/",
+    "game/scripts/map/",
+    "game/scenes/braize_slice.tscn",
+    "game/scripts/ui/kit_offer_menu.gd",
+    "game/scripts/ui/boon_offer_menu.gd",
+    "game/scripts/ui/level_up_menu.gd",
+    "game/data/aspects/",
+    "game/scripts/aspect/",
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+]
+
+[suites.p2_21]
+script = "game/tools/checks/p2_21_checks.gd"
+about = "pace telemetry: level-ups and Consolidates apart, presses per 10 minutes, presses per region, spend by reason, mote value lost, commander income, Returns by region, the pace table"
+watch = [
+    "game/scripts/telemetry/",
+    "game/tools/telemetry_analysis.gd",
+    "game/tools/telemetry_report.gd",
+    "game/scripts/taln/leveling.gd",
+    "game/data/motes/",
+    "game/data/tuning/mote_tuning.tres",
+]
+
+[suites.p2_22]
+script = "game/tools/checks/p2_22_checks.gd"
+about = "kit-shaped income: structures gathering motes for the Earthshaper, blight kills paying the Plaguebringer, MoteServer.attract_in_radius"
+watch = [
+    "game/data/motes/",
+    "game/data/tuning/mote_tuning.tres",
+    "game/scripts/structures/",
+    "game/scripts/skills/culture.gd",
+    "game/data/skills/culture.tres",
+    "game/scenes/skills/culture.tscn",
+    "game/scripts/skills/spore_burst.gd",
+    "game/data/skills/spore_burst.tres",
+    "game/scenes/skills/spore_burst.tscn",
+    "game/scripts/skills/spore_cloud.gd",
+    "game/data/skills/spore_cloud.tres",
+    "game/scenes/skills/spore_cloud.tscn",
+    "game/data/aspects/",
+    "game/scripts/aspect/",
+]
+
+[suites.p2_23]
+script = "game/tools/checks/p2_23_checks.gd"
+about = "gates: reveal on a breaker's fall, MetaState's revealed gates, the HUD notice, the Shelf's drop, the between-run screen's gate rows, the meta log"
+watch = [
+    "game/scripts/map/",
+    "game/data/map/",
+    "game/tools/build_braize_slice.gd",
+    "game/scenes/braize_slice.tscn",
+    "game/scripts/meta/",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/telemetry/",
+]
+
+[suites.p2_24]
+script = "game/tools/checks/p2_24_checks.gd"
+about = "known skills, the cap rows for them, the bots' MetaPolicy, cycles in a row with meta kept, the table by cycle index"
+watch = [
+    "game/scripts/meta/",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/taln/loadout.gd",
+    "game/tools/bots/",
+    "game/tools/telemetry_analysis.gd",
+    "game/scripts/tuning/meta_tuning.gd",
+    "game/data/tuning/meta_tuning.tres",
+]
+
+[suites.p2_29]
+script = "game/tools/checks/p2_29_checks.gd"
+about = "the shared loop's core: Surges on cooldown, overcharge on hold, the Draw cut, the break payout, Toa'uma's announcements, the look toggle"
+watch = [
+    "game/scripts/skills/surge_behavior.gd",
+    "game/scripts/taln/loadout.gd",
+    "game/scripts/taln/toauma.gd",
+    "game/scripts/loop/",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/render/pixel_view.gd",
+    "game/scripts/tuning/loop_tuning.gd",
+    "game/data/tuning/loop_tuning.tres",
+]
+
+[suites.p2_30_meteor]
+script = "game/tools/checks/p2_30_meteor_checks.gd"
+about = "Meteor's break (the landing); Heave's tap to the cursor and its held aim view (spec v1.13 #12-#13)"
+watch = [
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/scripts/aspect/",
+    "game/scripts/loop/",
+    "game/scripts/tuning/loop_tuning.gd",
+    "game/data/tuning/loop_tuning.tres",
+    "game/data/aspects/meteor.tres",
+    "game/scripts/tuning/heave_aim_tuning.gd",
+    "game/data/tuning/heave_aim_tuning.tres",
+    "game/scripts/tuning/launch_tuning.gd",
+    "game/data/tuning/launch_tuning.tres",
+    "game/scripts/camera/",
+]
+
+[suites.p2_30_earthshaper]
+script = "game/tools/checks/p2_30_earthshaper_checks.gd"
+about = "Earthshaper's break (Collapse)"
+watch = [
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/scripts/aspect/",
+    "game/scripts/loop/",
+    "game/scripts/tuning/loop_tuning.gd",
+    "game/data/tuning/loop_tuning.tres",
+    "game/data/aspects/earthshaper.tres",
+    "game/scripts/structures/",
+    "game/scripts/tuning/collapse_tuning.gd",
+    "game/data/tuning/collapse_tuning.tres",
+]
+
+[suites.p2_30_doomhunter]
+script = "game/tools/checks/p2_30_doomhunter_checks.gd"
+about = "the Doomhunter's break (commander collapse)"
+watch = [
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/scripts/aspect/",
+    "game/scripts/loop/",
+    "game/scripts/tuning/loop_tuning.gd",
+    "game/data/tuning/loop_tuning.tres",
+    "game/data/aspects/doomhunter_shade.tres",
+    "game/data/aspects/doomhunter_bastion.tres",
+    "game/scripts/swarm/",
+    "game/data/swarm/",
+]
+
+[suites.p2_30_plaguebringer]
+script = "game/tools/checks/p2_30_plaguebringer_checks.gd"
+about = "Plaguebringer's break (Bloom) and the drain floor"
+watch = [
+    "game/scripts/skills/",
+    "game/data/skills/",
+    "game/scenes/skills/",
+    "game/scripts/aspect/",
+    "game/scripts/loop/",
+    "game/scripts/tuning/loop_tuning.gd",
+    "game/data/tuning/loop_tuning.tres",
+    "game/data/aspects/plaguebringer.tres",
+    "game/data/tuning/swarm_tuning.tres",
+    "game/scripts/swarm/awareness.gd",
+]
+
+[suites.p3_01]
+script = "game/tools/checks/p3_01_checks.gd"
+about = "the art workshop: the palette JSON, its generated resource and the Art Direction's hexes agree; the agents', skills' and workshop's files exist"
+watch = [
+    "art/palette.json",
+    "art/README.md",
+    "art/blender/common/",
+    "art/pixel/common/",
+    "game/data/art/",
+    "game/tools/build_palette.gd",
+    "game/scripts/art/",
+    "docs/art-direction.md",
+    "docs/art/",
+    "tools/",
+    ".claude/",
+    "gametools.toml",
+]
+
+[suites.p3_02]
+script = "game/tools/checks/p3_02_checks.gd"
+about = "the pixel render: internal size and scale, PixelView's SubViewport and mirror camera, the orthographic rig and the pixel snap, the environment shader's globals and materials"
+watch = [
+    "game/scripts/render/",
+    "game/scripts/camera/",
+    "game/scenes/camera_rig.tscn",
+    "game/shaders/",
+    "game/tools/build_graybox_station.gd",
+    "game/tools/build_braize_slice.gd",
+    "game/scenes/graybox_station.tscn",
+    "game/scenes/braize_slice.tscn",
+    "game/scripts/tuning/render_tuning.gd",
+    "game/data/tuning/render_tuning.tres",
+]
+
+[suites.p3_03]
+script = "game/tools/checks/p3_03_checks.gd"
+about = "the Shelf's kit and breaker: the .glbs' node and material names and triangle budgets, environment palette colours, the breaker's size and its site, the kit enclosing the CSG it dresses"
+watch = [
+    "game/art/models/",
+    "art/blender/",
+    "art/palette.json",
+    "game/tools/build_braize_slice.gd",
+    "game/scenes/braize_slice.tscn",
+    "game/scripts/map/breaker_site.gd",
+    "game/scripts/render/env_dressing.gd",
+]
+
+[suites.p3_04]
+script = "game/tools/checks/p3_04_checks.gd"
+about = "Taln's and the ash walker's models: budgets, palette, the Ember and eye masks, Taln's collision, the walker's MultiMesh custom data; the sprite sheets; the mote billboard, Settle's dust, the siege ring and Well pool decals"
+watch = [
+    "game/art/",
+    "art/",
+    "game/scenes/taln.tscn",
+    "game/scripts/agony/agony_body.gd",
+    "game/scripts/taln/taln_model.gd",
+    "game/shaders/",
+    "game/data/motes/",
+    "game/data/swarm/",
+    "game/scripts/render/",
+    "game/scripts/station/well_pool.gd",
+    "game/scenes/well_pool.tscn",
+    "game/scripts/skills/settle.gd",
+    "game/data/skills/settle.tres",
+    "game/scenes/skills/settle.tscn",
+    "game/scripts/tuning/render_tuning.gd",
+    "game/data/tuning/render_tuning.tres",
+]
