@@ -160,8 +160,8 @@ func _check_data() -> void:
 func _check_meteor_kit() -> void:
 	await _fresh()
 	var ids: Array = taln.loadout.slots.map(func(s: SkillDef) -> StringName: return s.id)
-	_check("Meteor starts with Impact and Heave (Heave on Surge 1), no Breaking Stroke, no Anchored or Fracture",
-			ids == [&"impact", &"heave"] and taln.loadout.get_bound_surge(0).id == &"heave"
+	_check("Meteor starts with Impact and Heave (Heave on the Move button, Surge 2), no Breaking Stroke, no Anchored or Fracture",
+			ids == [&"impact", &"heave"] and taln.loadout.get_bound_surge(1) != null and taln.loadout.get_bound_surge(1).id == &"heave"
 			and not taln.aspect.anchored and not taln.aspect.fracture, "%s" % [ids])
 
 

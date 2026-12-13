@@ -151,8 +151,8 @@ func _check_data() -> void:
 func _check_kit() -> void:
 	await _fresh()
 	var ids: Array = taln.loadout.slots.map(func(s: SkillDef) -> StringName: return s.id)
-	_check("Doomhunter (Shade) loads with Rend and Lunge (Lunge on Surge 1), detection halved, no Armor",
-			ids == [&"rend", &"lunge"] and taln.loadout.get_bound_surge(0).id == &"lunge" and taln.aspect.detection_mult == 0.5
+	_check("Doomhunter (Shade) loads with Rend and Lunge (Lunge on the Move button, Surge 2), detection halved, no Armor",
+			ids == [&"rend", &"lunge"] and taln.loadout.get_bound_surge(1) != null and taln.loadout.get_bound_surge(1).id == &"lunge" and taln.aspect.detection_mult == 0.5
 			and taln.health.get_armor() == 0.0, "%s, armor %.0f" % [ids, taln.health.get_armor()])
 
 
