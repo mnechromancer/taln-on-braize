@@ -6,3 +6,5 @@
 *.png binary
 *.sh text eol=lf
 *.ps1 text eol=crlf
+# Godot on Windows rewrites these on import; keep them LF so an import leaves the checkout clean.
+*.import text eol=lf

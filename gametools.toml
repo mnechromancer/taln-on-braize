@@ -10,7 +10,8 @@ docker_desktop = "D:\\Docker\\app\\Docker Desktop.exe"
 [lint]
 # For `blendini lint` and `blendini export` (the kit). Models here are built by art/blender/common/helpers.py, which
 # has its own budget and palette checks; these are the rules the kit adds for a hand-made .blend.
-origin_at_base = true
+# Off: models here sit below their origin on purpose (buried crags, the Gem's own root).
+origin_at_base = false
 backface_culling = false
 cell_footprint = false
 
