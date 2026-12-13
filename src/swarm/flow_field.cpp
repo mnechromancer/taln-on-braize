@@ -205,7 +205,7 @@ Vector2 FlowField::direction(real_t p_x, real_t p_z) const {
 			continue;
 		}
 		const real_t unit = step >= 4 ? kHalfSqrt2 : 1.0f;
-		const Vector2 dir(real_t(kStepX[step]) * unit, real_t(kStepZ[step]) * unit);
+		const Vector2 dir = Vector2(real_t(kStepX[step]) * unit, real_t(kStepZ[step]) * unit);
 		if (dir.dot(own_dir) <= 0.0f) {
 			continue;
 		}
