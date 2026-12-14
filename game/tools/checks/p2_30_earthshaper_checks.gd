@@ -163,8 +163,8 @@ func _check_data() -> void:
 	var ids: Array = earth.starting_skills.map(func(s: SkillDef) -> StringName: return s.id)
 	var pool: Array = (load("res://data/tuning/region_tuning.tres") as RegionTuning).breaker_offer_pool.map(
 			func(s: SkillDef) -> StringName: return s.id)
-	_check("Earthshaper is on the shared loop: Breaking Stroke, Bulwark, Sentinel and Collapse; Warden moved to the breaker pool",
-			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"collapse"] and earth.shared_loop and pool.has(&"warden")
+	_check("Earthshaper is on the shared loop: Breaking Stroke, Bulwark, Spring Stone and Collapse; Sentinel and Warden moved to the breaker pool",
+			ids == [&"breaking_stroke", &"bulwark", &"spring_stone", &"collapse"] and earth.shared_loop and pool.has(&"warden") and pool.has(&"sentinel")
 			and not pool.has(&"collapse"), "%s, shared loop %s; pool %s" % [ids, earth.shared_loop, pool])
 	var c: SkillDef = load("res://data/skills/collapse.tres")
 	var c1: Dictionary = c.params_for(1)
@@ -183,8 +183,8 @@ func _check_kit() -> void:
 		var surge: SkillDef = taln.loadout.get_bound_surge(i)
 		bound.append(surge.id if surge else &"")
 	var pays: bool = taln.loadout.breaks != null and taln.loadout.breaks.pays
-	_check("The kit binds Bulwark, Sentinel and Collapse to Surges 1–3 (Set, Set, Break), and the slice's breaks pay out",
-			bound == [&"bulwark", &"sentinel", &"collapse"] and _collapse() != null and pays, "bound %s, pays %s" % [bound, pays])
+	_check("The kit binds Bulwark, Spring Stone and Collapse to Surges 1–3 (Set, Move, Break), and the slice's breaks pay out",
+			bound == [&"bulwark", &"spring_stone", &"collapse"] and _collapse() != null and pays, "bound %s, pays %s" % [bound, pays])
 
 
 func _check_not_ready() -> void:
@@ -206,6 +206,7 @@ func _check_all_fall() -> void:
 	(taln.loadout.get_behavior(&"bulwark") as SurgeBehavior).try_cast()
 	_place(taln.global_position + Vector3(0.0, 0.0, -10.0))
 	await _ticks(1)
+	taln.loadout.add_skill(load("res://data/skills/sentinel.tres"))
 	(taln.loadout.get_behavior(&"sentinel") as SurgeBehavior).try_cast()
 	(taln.loadout.get_behavior(&"warden") as SurgeBehavior).try_cast()
 	await _ticks(2)

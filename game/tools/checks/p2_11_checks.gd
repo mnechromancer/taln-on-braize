@@ -101,7 +101,11 @@ func _place(at: Vector3) -> void:
 	taln.velocity = Vector3.ZERO
 
 
+## Sentinel is a breaker-pool skill since P2-31 (spec v1.16 #4): a skill the
+## kit doesn't hold is taken as from a drop.
 func _surge(id: StringName) -> SurgeBehavior:
+	if not taln.loadout.has_skill(id):
+		taln.loadout.add_skill(load("res://data/skills/%s.tres" % id))
 	return taln.loadout.get_behavior(id) as SurgeBehavior
 
 
@@ -123,8 +127,8 @@ func _check_data() -> void:
 	var pool: Array = (load("res://data/tuning/region_tuning.tres") as RegionTuning).breaker_offer_pool.map(
 			func(s: SkillDef) -> StringName: return s.id)
 	# P2-30: Collapse took Warden's place in the kit; Warden went to the breaker pool.
-	_check("Earthshaper starts with Breaking Stroke, Bulwark, Sentinel and Collapse, Anchored and Fracture on; Settle and Warden in the breaker pool",
-			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"collapse"] and earth.anchored and earth.fracture
+	_check("Earthshaper starts with Breaking Stroke, Bulwark, Spring Stone and Collapse (spec v1.16 #4), Anchored and Fracture on; Settle, Sentinel and Warden in the breaker pool",
+			ids == [&"breaking_stroke", &"bulwark", &"spring_stone", &"collapse"] and pool.has(&"sentinel") and earth.anchored and earth.fracture
 			and pool.has(&"settle") and pool.has(&"warden"), "%s; pool %s" % [ids, pool])
 	var b: SkillDef = load("res://data/skills/bulwark.tres")
 	var s: SkillDef = load("res://data/skills/sentinel.tres")
@@ -154,8 +158,8 @@ func _check_kit() -> void:
 	for i in 3:
 		var surge: SkillDef = taln.loadout.get_bound_surge(i)
 		bound.append(surge.id if surge else &"")
-	_check("Earthshaper's kit loads with Bulwark, Sentinel and Collapse on Surges 1–3, and the slice has a Structures node",
-			ids == [&"breaking_stroke", &"bulwark", &"sentinel", &"collapse"] and bound == [&"bulwark", &"sentinel", &"collapse"]
+	_check("Earthshaper's kit loads with Bulwark, Spring Stone and Collapse on Surges 1–3 (Set, Move, Break), and the slice has a Structures node",
+			ids == [&"breaking_stroke", &"bulwark", &"spring_stone", &"collapse"] and bound == [&"bulwark", &"spring_stone", &"collapse"]
 			and structures != null and taln.loadout.structures == structures, "%s, bound %s" % [ids, bound])
 
 

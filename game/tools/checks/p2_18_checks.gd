@@ -126,7 +126,7 @@ func _check_earthshaper_rows() -> void:
 	# On the shared loop (spec v1.12) a Surge costs no Investiture: its row shows
 	# the key and the overcharge hold instead of a cost.
 	_check("Earthshaper's HUD shows all three Surges with role, key and the overcharge hold", rows == [
-			"Set  Bulwark  [LMB / RT]  hold: overcharge", "Set  Sentinel  [RMB / LT]  hold: overcharge",
+			"Set  Bulwark  [LMB / RT]  hold: overcharge", "Move  Spring Stone  [RMB / LT]  hold: overcharge",
 			"Break  Collapse  [Q / Y]  hold: overcharge"], "%s" % [rows])
 
 

@@ -815,15 +815,16 @@ Builds Design Doc §12 Camera ("one camera behaviour for every Aspect; an Aspect
 
 ### v1.16 — 2026-12-14 (P2-31, third part: the kits' gaps)
 
-Design Doc §12: "Gaps in today's kits (Earthshaper has no Move, Meteor and Doomhunter no Set) are filled". Placeholder picks and numbers, built ahead of the Meteor proof on your instruction to continue P2-31 (2026-12-13); each is yours to keep, swap or drop. Earthshaper's Move is not built: see the open call below.
+Design Doc §12: "Gaps in today's kits (Earthshaper has no Move, Meteor and Doomhunter no Set) are filled". Placeholder picks and numbers, built ahead of the Meteor proof on your instruction to continue P2-31 (2026-12-13); each is yours to keep, swap or drop. The picks are yours (2026-12-14: "Pool picks, Sentinel to pool").
 
 | # | Change | Where | Why |
 |---|---|---|---|
 | 1 | **Meteor's Set is Cairn** (new Surge, Stoneward, Cohesion, Blade-eligible, **8 s** cooldown): a lure stone at the cursor, at most **9 m** out (a level-1 tap of Heave reaches it). The swarm within **8 m** bunches on it instead of chasing Taln for **5 s**; it can't be broken; one at a time. Levels 2–9 add +0.5 m pull and +0.5 s each; overcharge lengthens its life. It is Carrion Call's behaviour in stone (both raise a `LureStone`). Meteor's kit: Impact, Cairn (LMB / RT), Heave (RMB / LT) | §12, Meteor kit, v1.14 #6 | "He picks where it bunches": a Set that makes the crowd the next landing falls on |
 | 2 | **The Doomhunters' Set is Pitfall**, from their own pool entries (v1.9 #9): roots everything within 3 m of the locked or nearest commander within 14 m for 2 s, or 6 m along the aim. Kit: Rend, Pitfall (LMB / RT), Lunge (RMB / LT). Pitfall stays in the breaker pool for the other Aspects; an Aspect is never offered what it holds | §12, Doomhunter kit, v1.9 #9 | It holds the commander's crowd together under it, which is what the kill collapses |
 | 3 | Meteor and the Doomhunters keep the Break button (Q / Y) free: their breaks are the landing and the kill. A Break Surge from the pool (Upheave, Scatter) binds there | v1.14 #6 | Unchanged; stated because the kits now fill two buttons |
+| 4 | **Earthshaper's Move is Spring Stone; Sentinel leaves the kit for the breaker pool** (as Warden did, v1.13 #4). Kit: Breaking Stroke, Bulwark (LMB / RT), Spring Stone (RMB / LT), Collapse (Q / Y): Set, Move, Break. Spring Stone's numbers are unchanged (a pad 3 m out throwing 10 m, 8 s, two at once, 6 s cooldown) and Collapse still spares its pads (v1.13 #3). It stays in the pool for Meteor. The pool is 20 skills; the Earthshaper's side of it is one Weapon and four Surges (Palisade, Mend Stone, Warden, Sentinel), so its offers show its own skills about half the time (was a third) | §12, Earthshaper kit, v1.13 #4, v1.9 #9 and #13 | Three buttons: the second Set gives way to the Move |
 
-**Open call, not built.** With Set and Move filled, a pool Surge whose role's button is taken binds to the first free button, and to none when all three are taken (the Earthshaper and Plaguebringer today; Meteor and the Doomhunters after one Break pick). An owned Surge with no button can't be cast. §12 says a pool skill "fills a role the player already knows", which reads as replacing the Surge on that role's button; that rule is a design decision and is yours. It also decides the Earthshaper's Move: a Move in the kit (Spring Stone is the candidate; Collapse already spares its pads) pushes Sentinel to the pool, where an Earthshaper could never bind it under today's rule.
+**Open call, not built.** A pool Surge whose role's button is taken binds to the first free button, and to none when all three are taken (the Earthshaper and Plaguebringer from the start; Meteor and the Doomhunters after one Break pick). An owned Surge with no button can't be cast: an Earthshaper who takes Sentinel, Palisade, Mend Stone or Warden from a breaker gets a skill he cannot use. §12 says a pool skill "fills a role the player already knows", which reads as replacing the Surge on that role's button; that rule is a design decision and is yours. Until it is made, the Earthshaper's and the Plaguebringer's Surge offers are dead picks.
 
 ### v1.17 — 2026-12-14 (P2-31, fourth part: the pace retuned)
 
@@ -834,12 +835,13 @@ The shared loop made Surges free and breaks the main income (v1.12), so the ×0.
 | 0.4 (v1.10 #16; Earthshaper and Plaguebringer on the v1.14 kits) | 17.5 | 16.0 | 5.5 | 12.3 | 21.3 | 16.0 |
 | 0.2 | 8.4 | 7.7 | 5.2 | 7.9 | 12.1 | 7.9 |
 | **0.23** | 9.5 | 9.5 | 10.3 | 9.3 | 15.3 | 9.5 |
+| **0.23**, the Earthshaper on its v1.16 #4 kit (Spring Stone in, Sentinel out) | 12.1 | | | | | 10.3 |
 
 | # | Change | Where | Why |
 |---|---|---|---|
-| 1 | **Slice income ×0.23** (`RegionTuning.income_scale`, was 0.4). Base amounts, level costs and the gray-box station (×1) are unchanged | v1.10 #16, §2.2 | Four of the five kit Aspects land within 1.3 of ~9 presses per 10 minutes |
+| 1 | **Slice income ×0.23** (`RegionTuning.income_scale`, was 0.4). Base amounts, level costs and the gray-box station (×1) are unchanged | v1.10 #16, §2.2 | Meteor and both Doomhunters land within 1.3 of ~9 presses per 10 minutes; the Earthshaper read 9.5 with Sentinel in its kit and 12.1 without |
 
-**Open, not changed.** The Plaguebringer stays fast at any one scale (15.3 at ×0.23, 22.5 in Tier III): Bloom's breaks pay more than the other kits' as the crowd grows. That is a kit number (Bloom's reach or damage, or the break's crowd factor for it), not the slice's income, and wants your playtest first. Per tier the pace still falls in Tier III for the Earthshaper, Meteor and the Doomhunters (4.4–6.6), as the level cost outgrows the income. Three seeds a cell: Shade moved from 5.2 to 10.3 between ×0.2 and ×0.23, which is seed noise, not the scale. Bots, not players; they report and tune nothing by themselves.
+**Open, not changed.** The Plaguebringer stays fast at any one scale (15.3 at ×0.23, 22.5 in Tier III): Bloom's breaks pay more than the other kits' as the crowd grows. That is a kit number (Bloom's reach or damage, or the break's crowd factor for it), not the slice's income, and wants your playtest first. Per tier the pace still falls in Tier III for the Earthshaper, Meteor and the Doomhunters (4.4–6.6), as the level cost outgrows the income. Three seeds a cell: Shade moved from 5.2 to 10.3 between ×0.2 and ×0.23, which is seed noise, not the scale. The Earthshaper's two rows are the same three seeds on two kits; its bot now walls and collapses without towers, and one cycle of the three took 10 presses. The scale was not moved again for it. Bots, not players; they report and tune nothing by themselves.
 
 ---
 
