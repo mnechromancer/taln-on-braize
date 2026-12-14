@@ -825,6 +825,22 @@ Design Doc §12: "Gaps in today's kits (Earthshaper has no Move, Meteor and Doom
 
 **Open call, not built.** With Set and Move filled, a pool Surge whose role's button is taken binds to the first free button, and to none when all three are taken (the Earthshaper and Plaguebringer today; Meteor and the Doomhunters after one Break pick). An owned Surge with no button can't be cast. §12 says a pool skill "fills a role the player already knows", which reads as replacing the Surge on that role's button; that rule is a design decision and is yours. It also decides the Earthshaper's Move: a Move in the kit (Spring Stone is the candidate; Collapse already spares its pads) pushes Sentinel to the pool, where an Earthshaper could never bind it under today's rule.
 
+### v1.17 — 2026-12-14 (P2-31, fourth part: the pace retuned)
+
+The shared loop made Surges free and breaks the main income (v1.12), so the ×0.4 of v1.10 #16 now runs fast. Bot sweeps, 3 seeds per Aspect on the kits of v1.16, Invest presses per 10 minutes of play against the ~9 target (v1.10 #15):
+
+| `income_scale` | Earthshaper | Meteor | Shade | Bastion | Plaguebringer | Median |
+|---|---|---|---|---|---|---|
+| 0.4 (v1.10 #16; Earthshaper and Plaguebringer on the v1.14 kits) | 17.5 | 16.0 | 5.5 | 12.3 | 21.3 | 16.0 |
+| 0.2 | 8.4 | 7.7 | 5.2 | 7.9 | 12.1 | 7.9 |
+| **0.23** | 9.5 | 9.5 | 10.3 | 9.3 | 15.3 | 9.5 |
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Slice income ×0.23** (`RegionTuning.income_scale`, was 0.4). Base amounts, level costs and the gray-box station (×1) are unchanged | v1.10 #16, §2.2 | Four of the five kit Aspects land within 1.3 of ~9 presses per 10 minutes |
+
+**Open, not changed.** The Plaguebringer stays fast at any one scale (15.3 at ×0.23, 22.5 in Tier III): Bloom's breaks pay more than the other kits' as the crowd grows. That is a kit number (Bloom's reach or damage, or the break's crowd factor for it), not the slice's income, and wants your playtest first. Per tier the pace still falls in Tier III for the Earthshaper, Meteor and the Doomhunters (4.4–6.6), as the level cost outgrows the income. Three seeds a cell: Shade moved from 5.2 to 10.3 between ×0.2 and ×0.23, which is seed noise, not the scale. Bots, not players; they report and tune nothing by themselves.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
