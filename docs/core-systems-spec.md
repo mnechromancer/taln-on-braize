@@ -813,6 +813,18 @@ Builds Design Doc §12 Camera ("one camera behaviour for every Aspect; an Aspect
 | 4 | **Plaguebringer gets the cursor**: Spore Burst, Fade and Bloom's kit aim and place at it, at the observer's wide framing | v1.9 #6 | Same |
 | 5 | **The velocity follower is removed** from the rig and the profiles (`follower.tres`, the yaw ease, the speed pull-out and pitch, the landing lead). The shared airborne pull-out (+3 m, P2-12) and Heave's aim view stay | v1.9 #5, v1.13 #11 ("stays in the rig until P2-31 settles the one camera") | No Aspect has used it since 2026-12-04 |
 
+### v1.16 — 2026-12-14 (P2-31, third part: the kits' gaps)
+
+Design Doc §12: "Gaps in today's kits (Earthshaper has no Move, Meteor and Doomhunter no Set) are filled". Placeholder picks and numbers, built ahead of the Meteor proof on your instruction to continue P2-31 (2026-12-13); each is yours to keep, swap or drop. Earthshaper's Move is not built: see the open call below.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Meteor's Set is Cairn** (new Surge, Stoneward, Cohesion, Blade-eligible, **8 s** cooldown): a lure stone at the cursor, at most **9 m** out (a level-1 tap of Heave reaches it). The swarm within **8 m** bunches on it instead of chasing Taln for **5 s**; it can't be broken; one at a time. Levels 2–9 add +0.5 m pull and +0.5 s each; overcharge lengthens its life. It is Carrion Call's behaviour in stone (both raise a `LureStone`). Meteor's kit: Impact, Cairn (LMB / RT), Heave (RMB / LT) | §12, Meteor kit, v1.14 #6 | "He picks where it bunches": a Set that makes the crowd the next landing falls on |
+| 2 | **The Doomhunters' Set is Pitfall**, from their own pool entries (v1.9 #9): roots everything within 3 m of the locked or nearest commander within 14 m for 2 s, or 6 m along the aim. Kit: Rend, Pitfall (LMB / RT), Lunge (RMB / LT). Pitfall stays in the breaker pool for the other Aspects; an Aspect is never offered what it holds | §12, Doomhunter kit, v1.9 #9 | It holds the commander's crowd together under it, which is what the kill collapses |
+| 3 | Meteor and the Doomhunters keep the Break button (Q / Y) free: their breaks are the landing and the kill. A Break Surge from the pool (Upheave, Scatter) binds there | v1.14 #6 | Unchanged; stated because the kits now fill two buttons |
+
+**Open call, not built.** With Set and Move filled, a pool Surge whose role's button is taken binds to the first free button, and to none when all three are taken (the Earthshaper and Plaguebringer today; Meteor and the Doomhunters after one Break pick). An owned Surge with no button can't be cast. §12 says a pool skill "fills a role the player already knows", which reads as replacing the Surge on that role's button; that rule is a design decision and is yours. It also decides the Earthshaper's Move: a Move in the kit (Spring Stone is the candidate; Collapse already spares its pads) pushes Sentinel to the pool, where an Earthshaper could never bind it under today's rule.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

@@ -128,8 +128,8 @@ func _check_data() -> void:
 	var shade: AspectDef = load("res://data/aspects/doomhunter_shade.tres")
 	var bastion: AspectDef = load("res://data/aspects/doomhunter_bastion.tres")
 	var kit := func(a: AspectDef) -> Array: return a.starting_skills.map(func(s: SkillDef) -> StringName: return s.id)
-	_check("Doomhunter (Shade) and (Bastion) both start with Rend and Lunge, no Anchored or Fracture; Shade halves detection, Bastion wears +30 Armor",
-			kit.call(shade) == [&"rend", &"lunge"] and kit.call(bastion) == [&"rend", &"lunge"] and not shade.anchored
+	_check("Doomhunter (Shade) and (Bastion) both start with Rend, Pitfall and Lunge (spec v1.16), no Anchored or Fracture; Shade halves detection, Bastion wears +30 Armor",
+			kit.call(shade) == [&"rend", &"pitfall", &"lunge"] and kit.call(bastion) == [&"rend", &"pitfall", &"lunge"] and not shade.anchored
 			and not bastion.fracture and shade.detection_mult == 0.5 and shade.armor_bonus == 0.0 and bastion.detection_mult == 1.0
 			and bastion.armor_bonus == 30.0, "%s / %s; %.2f, %.0f" % [kit.call(shade), kit.call(bastion), shade.detection_mult,
 			bastion.armor_bonus])
@@ -151,8 +151,8 @@ func _check_data() -> void:
 func _check_kit() -> void:
 	await _fresh()
 	var ids: Array = taln.loadout.slots.map(func(s: SkillDef) -> StringName: return s.id)
-	_check("Doomhunter (Shade) loads with Rend and Lunge (Lunge on the Move button, Surge 2), detection halved, no Armor",
-			ids == [&"rend", &"lunge"] and taln.loadout.get_bound_surge(1) != null and taln.loadout.get_bound_surge(1).id == &"lunge" and taln.aspect.detection_mult == 0.5
+	_check("Doomhunter (Shade) loads with Rend, Pitfall and Lunge (Pitfall on the Set button, Lunge on the Move button), detection halved, no Armor",
+			ids == [&"rend", &"pitfall", &"lunge"] and taln.loadout.get_bound_surge(0) != null and taln.loadout.get_bound_surge(0).id == &"pitfall" and taln.loadout.get_bound_surge(1) != null and taln.loadout.get_bound_surge(1).id == &"lunge" and taln.aspect.detection_mult == 0.5
 			and taln.health.get_armor() == 0.0, "%s, armor %.0f" % [ids, taln.health.get_armor()])
 
 

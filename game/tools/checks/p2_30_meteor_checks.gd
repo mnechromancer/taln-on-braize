@@ -43,6 +43,7 @@ func _run() -> void:
 	await _check_break()
 	await _check_crowd_pays_more()
 	await _check_soft_landing()
+	await _check_cairn()
 	await _check_no_shared_loop()
 	print("")
 	print("MANUAL  The landing ring and the Honor payout ring reading at the pixel render need a rendered recording.")
@@ -333,6 +334,65 @@ func _check_soft_landing() -> void:
 	await _ticks(120)
 	_check("A landing too soft to strike (under 6 m/s) is no break", closes.is_empty() and not taln.airborne,
 			"closes %s" % [closes])
+
+
+## Spec v1.16 #1: Meteor's Set. A tap raises a lure stone at the cursor, no
+## farther than a tap of Heave reaches; the crowd bunches on it and a Heave
+## at the same cursor lands on the bunch.
+func _check_cairn() -> void:
+	await _fresh()
+	var cairn: Cairn = taln.loadout.get_behavior(&"cairn")
+	var def: SkillDef = load("res://data/skills/cairn.tres")
+	var p: Dictionary = def.params_for(1)
+	_check("Cairn is a Set Surge on an 8 s cooldown: a lure 9 m out at most (Heave's level-1 reach), pulling 8 m for 5 s, one at a time",
+			def.role == SkillDef.Role.SET and def.kind == SkillDef.Kind.SURGE and def.cooldown == 8.0 and p.distance == 9.0
+			and p.distance == _heave().reach() and p.pull_radius == 8.0 and p.lifetime == 5.0 and p.max == 1
+			and def.level_params.size() == 9, "%s, reach %.1f" % [p, _heave().reach()])
+	if cairn == null:
+		_check("Meteor holds Cairn", false, "none")
+		return
+	var stones: Array = []
+	cairn.called.connect(func(s: LureStone) -> void: stones.append(s))
+	var start: Vector3 = taln.global_position
+	var at: Vector3 = start + Vector3(7.0, 0.0, 0.0)
+	at.y = ground.get_surface_height_at(at.x, at.z)
+	var rig: CameraRig = taln.loadout.camera_rig
+	rig.set_cursor_world(at)
+	await _frames(1)
+	var cast: bool = cairn.try_cast()
+	await _ticks(2)
+	var stone: LureStone = stones[0] if not stones.is_empty() else null
+	if stone == null:
+		_check("Cairn raises a lure at the cursor", false, "cast %s" % cast)
+		return
+	var off: float = Vector2(stone.global_position.x - at.x, stone.global_position.z - at.z).length()
+	var walkers: Array[int] = []
+	for k in 8:
+		var w: Vector3 = at + Vector3(0.0, 0.0, -5.0).rotated(Vector3.UP, k * TAU / 8.0)
+		w.y = ground.get_surface_height_at(w.x, w.z)
+		walkers.append(swarm.spawn(load(ASH_WALKER), w, 100.0, 1.0))
+	await _ticks(120)
+	var bunched: int = 0
+	for slot in walkers:
+		var e: Vector3 = swarm.get_enemy_position(slot)
+		if Vector2(e.x - stone.global_position.x, e.z - stone.global_position.z).length() < 2.5:
+			bunched += 1
+	_check("A tap raises it at the cursor 7 m out, and the walkers around it bunch on it within 2 s instead of chasing Taln",
+			cast and off < 0.05 and bunched >= 6, "%.2f m off the cursor, %d of 8 bunched" % [off, bunched])
+	var hits: Array[int] = []
+	_impact().impacted.connect(func(_speed: float, n: int) -> void: hits.append(n))
+	var landed: Array[Vector3] = []
+	taln.landed.connect(func(_speed: float, l: Vector3) -> void: landed.append(l))
+	_heave().try_cast()
+	for i in 400:
+		await physics_frame
+		if not landed.is_empty():
+			break
+	await _ticks(3)
+	rig.set_cursor_world(null)
+	var on: float = Vector2(landed[0].x - at.x, landed[0].z - at.z).length() if not landed.is_empty() else -1.0
+	_check("A Heave at the same cursor lands on the bunch and Impact strikes it", on >= 0.0 and on < 1.5
+			and not hits.is_empty() and hits[0] >= 6, "landed %.2f m from the Cairn, struck %s" % [on, hits])
 
 
 func _check_no_shared_loop() -> void:

@@ -19,7 +19,7 @@ const NONE := SkillDef.Role.NONE
 ## design change: update the spec row with it.
 const SKILL_ROLES := {
 	&"bulwark": SET, &"sentinel": SET, &"palisade": SET, &"mend_stone": SET, &"warden": SET,
-	&"settle": SET, &"pitfall": SET, &"carrion_call": SET, &"spore_cloud": SET, &"spore_burst": SET,
+	&"settle": SET, &"pitfall": SET, &"cairn": SET, &"carrion_call": SET, &"spore_cloud": SET, &"spore_burst": SET,
 	&"heave": MOVE, &"lunge": MOVE, &"skyfall": MOVE, &"spring_stone": MOVE, &"fade": MOVE,
 	&"collapse": BREAK, &"bloom": BREAK, &"upheave": BREAK, &"scatter": BREAK,
 	&"impact": BREAK, &"rend": BREAK, &"aftershock": BREAK,
@@ -142,7 +142,6 @@ func _check_role_bindings() -> void:
 	var loadout: Loadout = taln.loadout
 	var start: Array = _bound(loadout)
 	loadout.add_skill(load("res://data/skills/upheave.tres"))
-	loadout.add_skill(load("res://data/skills/palisade.tres"))
 	var meteor: Array = _bound(loadout)
 	await _fresh(&"earthshaper")
 	var earth: Array = _bound(taln.loadout)
@@ -151,9 +150,9 @@ func _check_role_bindings() -> void:
 	await _fresh(&"unaspected")
 	taln.loadout.add_skill(load("res://data/skills/skyfall.tres"))
 	var off: Array = _bound(taln.loadout)
-	_check("Role buttons: Meteor's Heave on the Move button, a Break and a Set taken later on theirs; Earthshaper's second Set on the free one; Lunge on Move; off the loop the first free",
-			start == [&"", &"heave", &""] and meteor == [&"palisade", &"heave", &"upheave"]
-			and earth == [&"bulwark", &"sentinel", &"collapse"] and hunter == [&"", &"lunge", &""]
+	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's second Set on the free one; the Doomhunter's Pitfall on Set and Lunge on Move; off the loop the first free",
+			start == [&"cairn", &"heave", &""] and meteor == [&"cairn", &"heave", &"upheave"]
+			and earth == [&"bulwark", &"sentinel", &"collapse"] and hunter == [&"pitfall", &"lunge", &""]
 			and off == [&"settle", &"skyfall", &""],
 			"meteor %s → %s, earthshaper %s, doomhunter %s, unaspected %s" % [start, meteor, earth, hunter, off])
 
