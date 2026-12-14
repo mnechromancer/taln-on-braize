@@ -1,7 +1,8 @@
 extends SceneTree
-## P2-17 (camera profiles: each Aspect's framing, the Earthshaper's free
-## cursor and placement, the Doomhunter's lock, Meteor's follower, the
-## Plaguebringer's wide frame; the input they add) checks, run headless
+## P2-17 (camera profiles: each Aspect's framing over the one cursor camera
+## (P2-31, spec v1.15), the free cursor and placement at it, the
+## Doomhunter's lock as an aim aid, the Plaguebringer's wide frame; the
+## input they add) checks, run headless
 ## against the Braize slice at a fixed 60 fps. Prints PASS/FAIL per check and
 ## exits with the number of failures. Meta state goes to user://checks_meta.json.
 ##
@@ -43,12 +44,12 @@ func _run() -> void:
 	await _check_mouse_recovery()
 	await _check_lock_pick()
 	await _check_lock_skills()
-	await _check_lock_yaw()
+	await _check_lock_frame()
 	await _check_lock_drop()
-	await _check_follower()
 	await _check_observer()
+	await _check_one_camera()
 	print("")
-	print("MANUAL  The cursor's feel and the ring's visibility, the lock's framing with an escort, the follower's feel, and walking under a lock need a rendered recording.")
+	print("MANUAL  The cursor's feel and the ring's visibility, the lock's framing with an escort, and walking under a lock need a rendered recording.")
 	print("MANUAL  The headless display server can't confine or capture the mouse: confining after a menu closes is checked through recovered_mouse_mode only.")
 	print("")
 	meta.wipe()
@@ -127,42 +128,49 @@ func _yaw_error(want: float) -> float:
 
 func _check_data() -> void:
 	var want := {
-		&"unaspected": -1, &"gate_build": -1, &"earthshaper": CameraProfile.Mode.OVERHEAD_CURSOR,
-		&"doomhunter_shade": CameraProfile.Mode.TARGET_LOCK, &"doomhunter_bastion": CameraProfile.Mode.TARGET_LOCK,
-		&"meteor": CameraProfile.Mode.OVERHEAD_CURSOR, &"plaguebringer": CameraProfile.Mode.OBSERVER,
+		&"unaspected": -1, &"gate_build": -1, &"earthshaper": CameraProfile.Mode.CURSOR,
+		&"doomhunter_shade": CameraProfile.Mode.CURSOR, &"doomhunter_bastion": CameraProfile.Mode.CURSOR,
+		&"meteor": CameraProfile.Mode.CURSOR, &"plaguebringer": CameraProfile.Mode.CURSOR,
 	}
 	var got := {}
 	var ok: bool = true
+	var aids: Array[String] = []
 	for id: StringName in want:
 		var aspect: AspectDef = load("res://data/aspects/%s.tres" % id)
 		var m: int = aspect.camera_profile.mode if aspect.camera_profile else -1
 		got[id] = m
-		ok = ok and m == want[id]
+		ok = ok and m == want[id] and (aspect.camera_profile != null) == aspect.shared_loop
+		if aspect.camera_profile and aspect.camera_profile.lock_aid:
+			aids.append(String(id))
+	aids.sort()
 	var shade: AspectDef = load("res://data/aspects/doomhunter_shade.tres")
 	var bastion: AspectDef = load("res://data/aspects/doomhunter_bastion.tres")
 	var meteor: AspectDef = load("res://data/aspects/meteor.tres")
 	var earth: AspectDef = load("res://data/aspects/earthshaper.tres")
-	_check("Each Aspect carries its camera profile (Unaspected and the gate build none; Shade and Bastion share the lock; Meteor shares Earthshaper's cursor, spec v1.13 #11)",
+	_check("One camera: every shared-loop Aspect's profile is the cursor camera, Aspects off the loop carry none (spec v1.15); Shade and Bastion share a profile, Meteor and Earthshaper another",
 			ok and shade.camera_profile == bastion.camera_profile and meteor.camera_profile == earth.camera_profile, "%s" % got)
+	_check("Only the Doomhunters carry the lock as an aim aid", aids == ["doomhunter_bastion", "doomhunter_shade"], "%s" % [aids])
 	var o: CameraProfile = load("res://data/tuning/camera/overhead.tres")
 	var l: CameraProfile = load("res://data/tuning/camera/lock.tres")
-	var f: CameraProfile = load("res://data/tuning/camera/follower.tres")
 	var w: CameraProfile = load("res://data/tuning/camera/observer.tres")
 	_check("Overhead: 14 m at −60° (−70..−45), zoom 10–18, fov 65; stick reticle 12 m/s within 12 m",
 			o.override_framing and o.default_distance == 14.0 and o.default_pitch_deg == -60.0 and o.pitch_min_deg == -70.0
 			and o.pitch_max_deg == -45.0 and o.zoom_min == 10.0 and o.zoom_max == 18.0 and o.fov_deg == 65.0
 			and o.cursor_stick_speed == 12.0 and o.cursor_max_distance == 12.0,
 			"%.0f m, %.0f°, %.0f–%.0f, fov %.0f" % [o.default_distance, o.default_pitch_deg, o.zoom_min, o.zoom_max, o.fov_deg])
-	_check("Lock: default framing; 30 m reach, 240°/s, framed 35% toward the target, +0.15 m per m up to +4 m",
-			not l.override_framing and l.lock_range == 30.0 and l.lock_yaw_rate_deg == 240.0 and l.lock_frame_bias == 0.35
-			and l.lock_distance_per_m == 0.15 and l.lock_distance_max_add == 4.0, "%.0f m, %.0f°/s" % [l.lock_range, l.lock_yaw_rate_deg])
-	_check("Follower: default framing; past 7 m/s eases at 3/s, held off 1.5 s by orbit input, +0.3 m per m/s and +1 m per s aloft (≤ 5 m), −1.5° per m/s (≥ −15°), leads 0.6 s",
-			not f.override_framing and f.speed_threshold == 7.0 and f.yaw_ease_rate == 3.0 and f.input_override_hold == 1.5
-			and f.pullout_per_speed == 0.3 and f.airtime_pullout_rate == 1.0 and f.pullout_max == 5.0
-			and f.pitch_per_speed == -1.5 and f.pitch_max_add == -15.0 and f.lead_time == 0.6, "%.1f m/s" % f.speed_threshold)
+	_check("Lock: 10 m at −40° (−65..−25), zoom 7–14, fov 70; 30 m reach, framed 35% toward the target, +0.15 m per m up to +4 m",
+			l.override_framing and l.default_distance == 10.0 and l.default_pitch_deg == -40.0 and l.pitch_min_deg == -65.0
+			and l.pitch_max_deg == -25.0 and l.zoom_min == 7.0 and l.zoom_max == 14.0 and l.fov_deg == 70.0
+			and l.lock_range == 30.0 and l.lock_frame_bias == 0.35
+			and l.lock_distance_per_m == 0.15 and l.lock_distance_max_add == 4.0, "%.0f m at %.0f°, reach %.0f m" % [l.default_distance, l.default_pitch_deg, l.lock_range])
 	_check("Observer: 13 m at −45°, zoom 9–18, fov 72", w.override_framing and w.default_distance == 13.0
 			and w.default_pitch_deg == -45.0 and w.zoom_min == 9.0 and w.zoom_max == 18.0 and w.fov_deg == 72.0,
 			"%.0f m, %.0f°, fov %.0f" % [w.default_distance, w.default_pitch_deg, w.fov_deg])
+	var same: bool = true
+	for q: CameraProfile in [l, w]:
+		same = same and q.cursor_stick_speed == o.cursor_stick_speed and q.cursor_max_distance == o.cursor_max_distance \
+				and q.orbit_step_deg == o.orbit_step_deg and q.drag_orbit_deg == o.drag_orbit_deg
+	_check("The cursor moves the same in every profile (stick speed and reach, D-pad step, drag orbit)", same, "%s" % same)
 
 
 func _check_input() -> void:
@@ -206,7 +214,7 @@ func _check_overhead() -> void:
 	await _fresh(&"earthshaper")
 	var cam: Camera3D = rig.get_node("PitchPivot/SpringArm3D/Camera3D")
 	_check("Earthshaper's camera: overhead, 14 m at −60°, fov 65, with a free cursor (none until the mouse or stick moves)",
-			rig.mode() == CameraProfile.Mode.OVERHEAD_CURSOR and rig.distance == 14.0 and rig.pitch_deg == -60.0
+			rig.mode() == CameraProfile.Mode.CURSOR and rig.distance == 14.0 and rig.pitch_deg == -60.0
 			and cam.fov == 65.0 and rig.has_free_cursor() and rig.cursor_point() == null,
 			"%.0f m, %.0f°, fov %.0f, cursor %s" % [rig.distance, rig.pitch_deg, cam.fov, rig.cursor_point()])
 	rig._distance = 100.0
@@ -325,21 +333,33 @@ func _check_lock_skills() -> void:
 			"hunted %s, struck %s" % [hunted, struck])
 
 
-func _check_lock_yaw() -> void:
+func _check_lock_frame() -> void:
 	await _fresh(&"doomhunter_bastion")
 	rig.rotation.y = 0.0
+	var cam: Camera3D = rig.get_node("PitchPivot/SpringArm3D/Camera3D")
+	_check("The Doomhunter plays on the cursor camera at its own framing: 10 m at −40°, fov 70",
+			rig.has_free_cursor() and rig.has_lock_aid() and rig.distance == 10.0 and rig.pitch_deg == -40.0 and cam.fov == 70.0,
+			"cursor %s, %.0f m, %.0f°, fov %.0f" % [rig.has_free_cursor(), rig.distance, rig.pitch_deg, cam.fov])
 	_rooted(load(COMMANDER), taln.global_position + Vector3(12.0, 0.0, 0.0))
 	await _ticks(1)
 	rig.toggle_lock()
-	await _frames(60)
-	var err: float = _yaw_error(atan2(-1.0, 0.0))
+	await _frames(90)
+	var lean: float = rig.global_position.x - taln.global_position.x
+	_check("Locked, the camera keeps its yaw (the lock frames, it doesn't turn) and leans 35% of the way to the commander",
+			absf(rig.rotation.y) < 0.001 and absf(lean - 12.0 * 0.35) < 0.2, "yaw %.3f, lean %.2f m" % [rig.rotation.y, lean])
 	rig._orbit(40.0, 0.0)
-	var after: float = _yaw_error(atan2(-1.0, 0.0))
-	_check("Locked, the camera turns to face the commander within a second, and orbit input doesn't pull it off",
-			err < 1.0 and after < 1.0, "%.2f° off, %.2f° after an orbit" % [err, after])
+	_check("Orbit input still turns it under a lock", absf(rad_to_deg(rig.rotation.y) - 40.0) < 0.01, "%.1f°" % rad_to_deg(rig.rotation.y))
 	var spring: SpringArm3D = rig.get_node("PitchPivot/SpringArm3D")
 	_check("It pulls out with the distance to the target (12 m: +1.8 m)", absf(spring.spring_length - (rig.distance + 1.8)) < 0.1,
 			"%.2f m over %.2f m" % [spring.spring_length, rig.distance])
+	var lunge: Lunge = taln.loadout.get_behavior(&"lunge")
+	rig.toggle_lock()
+	_place(taln.global_position + Vector3(0.0, 0.0, -60.0))
+	await _ticks(1)
+	rig.set_cursor_world(_ground_at(Vector3(0.0, 0.0, 5.0)))
+	var aim: Vector3 = lunge.aim_direction()
+	_check("With nothing to hunt, Lunge aims at the cursor like every other Surge", aim.dot(Vector3.BACK) > 0.999, "%s" % aim)
+	rig.set_cursor_world(null)
 
 
 func _check_lock_drop() -> void:
@@ -355,38 +375,7 @@ func _check_lock_drop() -> void:
 	_check("The lock lets go when its commander dies", was and not rig.is_locked(), "was %s, now %s" % [was, rig.is_locked()])
 
 
-# --- the follower (Meteor) -----------------------------------------------------
-
-func _check_follower() -> void:
-	# No Aspect uses the follower since Meteor took the cursor (spec v1.13 #11);
-	# it is kept, and checked on Meteor, until P2-31 settles the one camera.
-	await _fresh(&"meteor")
-	rig.apply_profile(load("res://data/tuning/camera/follower.tres"))
-	rig.rotation.y = 0.0
-	var spring: SpringArm3D = rig.get_node("PitchPivot/SpringArm3D")
-	var base_len: float = spring.spring_length
-	# Thrown sideways to the camera, high and long: 8 m/s flat, 3 s aloft.
-	taln.launch(Vector3(8.0, 30.0, 0.0))
-	await _ticks(2)
-	var want: float = atan2(-1.0, 0.0)
-	await _ticks(50)
-	var auto_mid: bool = rig.is_auto_yawing()
-	var err_mid: float = _yaw_error(want)
-	var lead: Vector3 = rig.landing_lead()
-	var len_mid: float = spring.spring_length
-	_check("Thrown past 7 m/s, the camera eases its yaw behind Taln's flight", auto_mid and err_mid < 60.0,
-			"auto %s, %.1f° off" % [auto_mid, err_mid])
-	_check("It pulls out with speed and air time, and looks ahead along the flight (≤ 0.6 s of it)",
-			len_mid > base_len + 1.0 and lead.dot(Vector3.RIGHT) > 0.0 and lead.length() <= 8.0 * 0.6 + 0.01,
-			"%.2f → %.2f m, lead %s" % [base_len, len_mid, lead])
-	rig._orbit(-60.0, 0.0)
-	await _ticks(30)
-	var held: bool = not rig.is_auto_yawing()
-	await _ticks(65)
-	var resumed: bool = rig.is_auto_yawing() and taln.airborne
-	_check("Orbit input holds the follower off for 1.5 s, then it eases back", held and resumed,
-			"held %s, resumed %s (airborne %s)" % [held, resumed, taln.airborne])
-
+# --- framing only (Plaguebringer) and the one behaviour --------------------------
 
 func _check_observer() -> void:
 	await _fresh(&"plaguebringer")
@@ -394,9 +383,39 @@ func _check_observer() -> void:
 	var start: float = rig.distance
 	rig._distance = 100.0
 	await _frames(2)
-	_check("Plaguebringer frames wide: 13 m at −45°, fov 72, zoom to 18 m, no cursor or lock",
-			start == 13.0 and is_equal_approx(rig.distance, 18.0) and cam.fov == 72.0 and not rig.has_free_cursor()
-			and rig.mode() == CameraProfile.Mode.OBSERVER, "%.0f m, then %.1f m, fov %.0f" % [start, rig.distance, cam.fov])
+	_check("Plaguebringer frames wide on the cursor camera: 13 m at −45°, fov 72, zoom to 18 m, no lock",
+			start == 13.0 and is_equal_approx(rig.distance, 18.0) and cam.fov == 72.0 and rig.has_free_cursor()
+			and not rig.has_lock_aid() and not rig.toggle_lock(), "%.0f m, then %.1f m, fov %.0f" % [start, rig.distance, cam.fov])
+	var at: Vector3 = _ground_at(Vector3(3.0, 0.0, 0.0))
+	rig.set_cursor_world(at)
+	await _frames(1)
+	var burst: SurgeBehavior = taln.loadout.get_behavior(&"spore_burst")
+	var aim: Vector3 = burst.aim_direction()
+	_check("Its Surges aim at the cursor (Spore Burst along +X toward it)", aim.dot(Vector3.RIGHT) > 0.999, "%s" % aim)
+
+
+func _check_one_camera() -> void:
+	var seen := {}
+	for id: StringName in [&"earthshaper", &"meteor", &"doomhunter_shade", &"doomhunter_bastion", &"plaguebringer"]:
+		await _fresh(id)
+		rig.rotation.y = 0.0
+		var confined: bool = rig.play_mouse_mode() == Input.MOUSE_MODE_CONFINED
+		var at: Vector3 = _ground_at(Vector3(2.0, 0.0, -3.0))
+		rig.set_cursor_world(at)
+		await _frames(1)
+		var point: Variant = rig.cursor_point()
+		rig.set_cursor_world(null)
+		# Thrown fast and sideways: nothing turns the camera or looks ahead.
+		taln.launch(Vector3(10.0, 12.0, 0.0))
+		await _ticks(40)
+		var steady: bool = absf(rig.rotation.y) < 0.001 and taln.airborne \
+				and absf(rig.global_position.x - taln.global_position.x) < 1.5
+		seen[id] = confined and point != null and _flat(point as Vector3, at) < 0.01 and steady
+	var all: bool = true
+	for id: StringName in seen:
+		all = all and seen[id]
+	_check("Every kit Aspect behaves the same: the mouse is confined, the cursor is on the ground, and a fast flight doesn't turn or lead the camera",
+			all, "%s" % seen)
 
 
 func _action_event(action: StringName) -> InputEventAction:

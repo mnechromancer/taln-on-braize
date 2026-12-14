@@ -287,7 +287,7 @@ watch = [
 
 [suites.p2_17]
 script = "game/tools/checks/p2_17_checks.gd"
-about = "camera profiles: framing per Aspect, the free cursor and placement at it, the lock and lock-aware skills, the follower, the observer, their input"
+about = "camera profiles: framing per Aspect, the free cursor and placement at it, the one cursor camera, placement at the cursor, the lock as an aim aid and lock-aware skills, their input"
 watch = [
     "game/scripts/camera/",
     "game/scenes/camera_rig.tscn",

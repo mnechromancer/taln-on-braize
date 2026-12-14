@@ -801,6 +801,18 @@ Builds v1.12 #5 (button roles) and the Draw bargains' rework (your call, 2026-12
 | 7 | **Passives carry a role too**, by what they do for the loop. Weapons that strike are **Break** (Breaking Stroke, Harrow, Shardfall, Tremor); what seeds or holds ground is **Set** (Culture, Miasma, Rampart Pulse, Stone Skin); Second Wind is **Move**. They take no button; the role shows in the breaker's offer ("Shardfall   Weapon · Break") | #1, v1.12 #5 | The ruling covers every pool skill |
 | 8 | **Rooted Landing's bane** becomes launches ×**0.9** (`launch_mult`, distance and height) instead of the Draw ×0.75, which cost nothing once the Draw was cut | v1.9 #11, v1.12 #3 | A culture bargain must cost something on the loop |
 
+### v1.15 — 2026-12-14 (P2-31, second part: one camera)
+
+Builds Design Doc §12 Camera ("one camera behaviour for every Aspect; an Aspect changes only its framing and aim aids") on v1.13 #11, which took the cursor camera for Meteor as the first step. The projection (orthographic, v1.11 #14, reopened by P3-05) is not decided here.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Every shared-loop Aspect plays on the cursor camera**: the mouse is free and confined to the window, the cursor (or the right stick's reticle) is a point on the ground, every Surge aims and places at it, middle-drag and the D-pad orbit. `CameraProfile.Mode` is FOLLOW (the default rig, for Aspects off the loop) or CURSOR; a profile now carries only the framing, the cursor's numbers (the same in every profile) and the aim aids | v1.9 #1–#6 (P2-17), v1.13 #11, Design Doc §12 Camera | One behaviour, so a hand trained on one kit works in the next |
+| 2 | **Framing per Aspect is unchanged**: Earthshaper and Meteor 14 m at −60°, fov 65 (`overhead.tres`); the Doomhunters 10 m at −40°, fov 70 (`lock.tres`, the default rig's numbers, now its own); Plaguebringer 13 m at −45°, fov 72 (`observer.tres`) | v1.9 #1 | "An Aspect changes only its framing and aim aids" |
+| 3 | **The Doomhunter's lock is an aim aid** (`CameraProfile.lock_aid`): F / right-stick click still takes the nearest commander within 30 m; Lunge, Rend, Harrow and Pitfall still take the locked commander; the HUD still reads Locked; the camera still leans 35% of the way to it and pulls out with the distance. **It no longer turns the camera** (was 240°/s toward the target, orbit input ignored): the yaw is the player's in every kit. With nothing to hunt, Lunge aims at the cursor | v1.9 #3–#4 | A lock that swings the view moves the cursor's ground point under the hand, and was a second camera behaviour |
+| 4 | **Plaguebringer gets the cursor**: Spore Burst, Fade and Bloom's kit aim and place at it, at the observer's wide framing | v1.9 #6 | Same |
+| 5 | **The velocity follower is removed** from the rig and the profiles (`follower.tres`, the yaw ease, the speed pull-out and pitch, the landing lead). The shared airborne pull-out (+3 m, P2-12) and Heave's aim view stay | v1.9 #5, v1.13 #11 ("stays in the rig until P2-31 settles the one camera") | No Aspect has used it since 2026-12-04 |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
