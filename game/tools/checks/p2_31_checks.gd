@@ -62,6 +62,7 @@ func _run() -> void:
 	await _check_role_bindings()
 	await _check_kit_offer_text()
 	await _check_boon_offer_text()
+	await _check_pool_rules()
 	print("")
 	await _check_deeper_charge()
 	print("")
@@ -154,10 +155,10 @@ func _check_role_bindings() -> void:
 	await _fresh(&"unaspected")
 	taln.loadout.add_skill(load("res://data/skills/skyfall.tres"))
 	var off: Array = _bound(taln.loadout)
-	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's Bulwark, Spring Stone and Collapse on Set, Move and Break; the Doomhunter's Pitfall on Set and Lunge on Move, a second Set on the free button, and a Surge taken with every button full on none; off the loop the first free",
+	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's Bulwark, Spring Stone and Collapse on Set, Move and Break; the Doomhunter's Pitfall on Set and Lunge on Move, a second Set on the free button, and a Move taken with every button full replacing Lunge (spec v1.18); off the loop the first free",
 			start == [&"cairn", &"heave", &""] and meteor == [&"cairn", &"heave", &"upheave"]
 			and earth == [&"bulwark", &"spring_stone", &"collapse"] and hunter == [&"pitfall", &"lunge", &""]
-			and hunter_set == [&"pitfall", &"lunge", &"palisade"] and hunter_full == hunter_set
+			and hunter_set == [&"pitfall", &"lunge", &"palisade"] and hunter_full == [&"pitfall", &"skyfall", &"palisade"]
 			and off == [&"settle", &"skyfall", &""],
 			"meteor %s → %s, earthshaper %s, doomhunter %s → %s → %s, unaspected %s" % [start, meteor, earth, hunter, hunter_set, hunter_full, off])
 
@@ -178,6 +179,77 @@ func _check_kit_offer_text() -> void:
 	paused = false
 	_check("A breaker's offer names each skill's role after its kind, a passive Weapon's too",
 			texts == ["1   Palisade   Surge · Set", "2   Skyfall   Surge · Move", "3   Shardfall   Weapon · Break"], "%s" % [texts])
+
+
+## Spec v1.18: what a breaker's Surge does when every button is taken, one
+## check per LoopTuning.pool_surge_rule. The Earthshaper starts with all
+## three buttons taken; Meteor's Break button is free.
+func _check_pool_rules() -> void:
+	var loop: LoopTuning = Toauma.LOOP
+	var shipped: LoopTuning.PoolRule = loop.pool_surge_rule
+	_check("The rule in loop_tuning.tres is REPLACE (ruled 2026-12-14, spec v1.18)",
+			shipped == LoopTuning.PoolRule.REPLACE, "%d" % shipped)
+	var sentinel: SkillDef = load("res://data/skills/sentinel.tres")
+	var palisade: SkillDef = load("res://data/skills/palisade.tres")
+
+	loop.pool_surge_rule = LoopTuning.PoolRule.FIRST_FREE
+	await _fresh(&"earthshaper")
+	var before: Array = _bound(taln.loadout)
+	var nowhere: bool = taln.loadout.button_for(sentinel) == -1 and taln.loadout.displaced_by(sentinel) == null
+	taln.loadout.add_skill(sentinel)
+	var dead: Array = taln.loadout.benched().map(func(d: SkillDef) -> StringName: return d.id)
+	_check("FIRST_FREE: with every button taken a Surge from a breaker binds nowhere and sits benched",
+			nowhere and _bound(taln.loadout) == before and dead == [&"sentinel"], "bound %s, benched %s" % [_bound(taln.loadout), dead])
+
+	loop.pool_surge_rule = LoopTuning.PoolRule.REPLACE
+	await _fresh(&"earthshaper")
+	var pushed: SkillDef = taln.loadout.displaced_by(sentinel)
+	var menu: KitOfferMenu = station.get_node("KitOfferMenu")
+	var offer: Array[SkillDef] = [sentinel, load("res://data/skills/shardfall.tres") as SkillDef]
+	menu._open(offer)
+	await _frames(1)
+	var texts: Array[String] = menu.option_texts()
+	paused = false
+	menu.is_open = false
+	menu._panel.visible = false
+	taln.loadout.add_skill(sentinel)
+	var bench: Array = taln.loadout.benched().map(func(d: SkillDef) -> StringName: return d.id)
+	_check("REPLACE: Sentinel takes the Set button, Bulwark is benched but still owned, and the offer said so",
+			pushed != null and pushed.id == &"bulwark" and _bound(taln.loadout) == [&"sentinel", &"spring_stone", &"collapse"]
+			and bench == [&"bulwark"] and taln.loadout.has_skill(&"bulwark")
+			and texts == ["1   Sentinel   Surge · Set   replaces Bulwark", "2   Shardfall   Weapon · Break"],
+			"bound %s, benched %s, offer %s" % [_bound(taln.loadout), bench, texts])
+	await _fresh(&"meteor")
+	var none_pushed: bool = taln.loadout.displaced_by(palisade) == null
+	taln.loadout.add_skill(palisade)
+	_check("REPLACE: while a button is free nothing is replaced (Meteor's Palisade goes to the free one)",
+			none_pushed and _bound(taln.loadout) == [&"cairn", &"heave", &"palisade"] and taln.loadout.benched().is_empty(),
+			"bound %s" % [_bound(taln.loadout)])
+
+	loop.pool_surge_rule = LoopTuning.PoolRule.NO_OFFER
+	await _fresh(&"earthshaper")
+	var surges_full: int = _offered_surges(200)
+	await _fresh(&"meteor")
+	var surges_free: int = _offered_surges(200)
+	taln.loadout.add_skill(palisade)
+	var surges_after: int = _offered_surges(200)
+	station.kit_rng.seed = 5
+	var size: int = station.draw_offer().size()
+	_check("NO_OFFER: the Earthshaper is offered no Surge; Meteor is until its last button fills; the offer still has three",
+			surges_full == 0 and surges_free > 0 and surges_after == 0 and size == 3,
+			"Surges in 200 offers: Earthshaper %d, Meteor %d then %d; offer of %d" % [surges_full, surges_free, surges_after, size])
+
+	loop.pool_surge_rule = shipped
+
+
+func _offered_surges(draws: int) -> int:
+	var count: int = 0
+	for s in draws:
+		station.kit_rng.seed = s + 1
+		for skill: SkillDef in station.draw_offer():
+			if skill.kind == SkillDef.Kind.SURGE:
+				count += 1
+	return count
 
 
 func _check_boon_offer_text() -> void:

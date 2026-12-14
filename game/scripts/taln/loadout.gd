@@ -154,6 +154,9 @@ func add_skill(skill: SkillDef, is_innate: bool = false) -> bool:
 	if skill.kind == SkillDef.Kind.SURGE:
 		var free: int = _binding_for(skill)
 		if free >= 0:
+			# REPLACE: the Surge on that button is benched, and a hold on it ends.
+			_held.erase(free)
+			_aiming.erase(free)
 			surge_bindings[free] = skill
 			surge_bindings_changed.emit()
 	skill_added.emit(skill, behavior)
@@ -163,13 +166,40 @@ func add_skill(skill: SkillDef, is_innate: bool = false) -> bool:
 ## Where a new Surge binds. On the shared loop each role has its button
 ## (spec v1.12 #5, v1.14 #6): Set the first, Move the second, Break the
 ## third; taken, or no role, it binds to the first free one. Bindings never
-## move once made. Off the loop: the first free one.
+## move once made. Off the loop: the first free one. With every button
+## taken it binds nowhere (-1), unless LoopTuning.pool_surge_rule is
+## REPLACE: then it takes its role's button from the Surge there.
 func _binding_for(skill: SkillDef) -> int:
-	if skill.role != SkillDef.Role.NONE and Cycle.director().aspect().shared_loop:
-		var own: int = skill.role - 1
-		if own < surge_bindings.size() and surge_bindings[own] == null:
-			return own
-	return surge_bindings.find(null)
+	var on_loop: bool = Cycle.director().aspect().shared_loop
+	var own: int = skill.role - 1 if skill.role != SkillDef.Role.NONE and on_loop else -1
+	if own >= 0 and own < surge_bindings.size() and surge_bindings[own] == null:
+		return own
+	var free: int = surge_bindings.find(null)
+	# Through a variable: GDScript folds a property read off a constant
+	# resource at compile time, and checks switch this rule at run time.
+	var loop: LoopTuning = Toauma.LOOP
+	if free < 0 and own >= 0 and own < surge_bindings.size() \
+			and loop.pool_surge_rule == LoopTuning.PoolRule.REPLACE:
+		return own
+	return free
+
+
+## The button skill would bind to if taken now, or -1 (not a Surge, or no
+## button for it).
+func button_for(skill: SkillDef) -> int:
+	return _binding_for(skill) if skill.kind == SkillDef.Kind.SURGE else -1
+
+
+## The Surge skill would push off its button if taken now, or null.
+func displaced_by(skill: SkillDef) -> SkillDef:
+	var index: int = button_for(skill)
+	return surge_bindings[index] if index >= 0 else null
+
+
+## Owned Surges on no button.
+func benched() -> Array[SkillDef]:
+	return slots.filter(func(s: SkillDef) -> bool:
+		return s.kind == SkillDef.Kind.SURGE and not surge_bindings.has(s))
 
 
 func has_skill(id: StringName) -> bool:
