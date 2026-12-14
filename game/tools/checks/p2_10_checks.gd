@@ -168,10 +168,10 @@ func _check_data() -> void:
 			st.flow_window_cells == 128 and st.flow_window_margin == 24 and st.despawn_distance == 70.0,
 			"%d, %d, %.0f m" % [st.flow_window_cells, st.flow_window_margin, st.despawn_distance])
 	var rt: RegionTuning = load("res://data/tuning/region_tuning.tres")
-	_check("Siege stand-in: site radius 4.5 m, 60 s at 2x budget, a 9-hunter pack living 90 s, breaker income 270",
+	_check("Siege stand-in: site radius 4.5 m, 60 s at 2x budget, a 9-hunter pack living 90 s, breaker income 135 (spec v1.20)",
 			rt.site_radius == 4.5 and rt.siege_seconds == 60.0 and rt.siege_budget_scale == 2.0
 			and rt.siege_pack_type == load(NOTICE_HUNTER) and rt.siege_pack_size == 9 and rt.siege_pack_lifetime == 90.0
-			and rt.breaker_income == 270.0, "%.1f m, %.0f s, x%.1f, %d for %.0f s, %.0f" % [rt.site_radius,
+			and rt.breaker_income == 135.0, "%.1f m, %.0f s, x%.1f, %d for %.0f s, %.0f" % [rt.site_radius,
 			rt.siege_seconds, rt.siege_budget_scale, rt.siege_pack_size, rt.siege_pack_lifetime, rt.breaker_income])
 	var gate: GateDef = load("res://data/map/shortcut_gate.tres")
 	_check("The shortcut gate costs 3 banked Agony", gate.cost == 3 and gate.id == &"descent_shortcut", "%d" % gate.cost)
@@ -361,7 +361,7 @@ func _check_breaker_fell() -> void:
 	var before: float = taln.investiture.current
 	await _fell_current()
 	var paid: float = taln.investiture.income_by_source.get(&"breaker", 0.0)
-	var due: float = 270.0 * slice.region_tuning.income_scale
+	var due: float = slice.region_tuning.breaker_income * slice.region_tuning.income_scale
 	await _ticks(3)  # The ground resamples the cleared cells.
 	var ok: bool = slice.state == BraizeSlice.State.FALLEN and is_equal_approx(paid, due) \
 			and taln.investiture.current >= before + due and not slice.current.seals_closed() \
