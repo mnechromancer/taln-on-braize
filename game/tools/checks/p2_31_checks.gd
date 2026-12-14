@@ -147,14 +147,19 @@ func _check_role_bindings() -> void:
 	var earth: Array = _bound(taln.loadout)
 	await _fresh(&"doomhunter_shade")
 	var hunter: Array = _bound(taln.loadout)
+	taln.loadout.add_skill(load("res://data/skills/palisade.tres"))
+	var hunter_set: Array = _bound(taln.loadout)
+	taln.loadout.add_skill(load("res://data/skills/skyfall.tres"))
+	var hunter_full: Array = _bound(taln.loadout)
 	await _fresh(&"unaspected")
 	taln.loadout.add_skill(load("res://data/skills/skyfall.tres"))
 	var off: Array = _bound(taln.loadout)
-	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's second Set on the free one; the Doomhunter's Pitfall on Set and Lunge on Move; off the loop the first free",
+	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's Bulwark, Spring Stone and Collapse on Set, Move and Break; the Doomhunter's Pitfall on Set and Lunge on Move, a second Set on the free button, and a Surge taken with every button full on none; off the loop the first free",
 			start == [&"cairn", &"heave", &""] and meteor == [&"cairn", &"heave", &"upheave"]
-			and earth == [&"bulwark", &"sentinel", &"collapse"] and hunter == [&"pitfall", &"lunge", &""]
+			and earth == [&"bulwark", &"spring_stone", &"collapse"] and hunter == [&"pitfall", &"lunge", &""]
+			and hunter_set == [&"pitfall", &"lunge", &"palisade"] and hunter_full == hunter_set
 			and off == [&"settle", &"skyfall", &""],
-			"meteor %s → %s, earthshaper %s, doomhunter %s, unaspected %s" % [start, meteor, earth, hunter, off])
+			"meteor %s → %s, earthshaper %s, doomhunter %s → %s → %s, unaspected %s" % [start, meteor, earth, hunter, hunter_set, hunter_full, off])
 
 
 func _bound(loadout: Loadout) -> Array:
