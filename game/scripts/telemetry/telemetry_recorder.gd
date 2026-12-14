@@ -41,6 +41,11 @@ var _income: Dictionary[StringName, float] = {}
 ## Mote value that sank uncollected since the last income line (P2-21).
 var _lost: float = 0.0
 var _motes_lost: float = 0.0
+## Breaks (spec v1.19 #2): opened, their kills, the bonus dropped and the bonus that sank.
+var _breaks: int = 0
+var _break_kills: int = 0
+var _break_bonus: float = 0.0
+var _break_lost: float = 0.0
 ## Play seconds when Taln entered the current region (P2-21).
 var _region_t: float = 0.0
 var _income_left: float = INCOME_INTERVAL
@@ -115,6 +120,10 @@ func _on_cycle_began(cycle_seed: int) -> void:
 	_income.clear()
 	_lost = 0.0
 	_motes_lost = 0.0
+	_breaks = 0
+	_break_kills = 0
+	_break_bonus = 0.0
+	_break_lost = 0.0
 	_region_t = 0.0
 	_spent.clear()
 	_last_strain = -1.0
@@ -162,6 +171,8 @@ func _on_cycle_ended(outcome: Cycle.Outcome, summary: Dictionary) -> void:
 	out["spent"] = _as_strings(taln.investiture.spent_by_reason)
 	out["levels"] = taln.leveling.levels_taken
 	out["motes_lost"] = snappedf(_motes_lost, 0.01)
+	out["breaks"] = {"opened": _breaks, "kills": _break_kills, "bonus": snappedf(_break_bonus, 0.01),
+			"bonus_lost": snappedf(_break_lost, 0.01)}
 	out["agony"] = _as_strings(taln.agony.gained_by_source)
 	out["airtime"] = snappedf(_airtime, 0.01)
 	var awareness: Awareness = _station.get_node_or_null("Awareness")
@@ -195,9 +206,19 @@ func _hook() -> void:
 		_write({"ev": "kill", "type": id, "rewarded": rewarded}))
 	_connect(taln.investiture.gained, func(amount: float, source: StringName) -> void:
 		_income[source] = _income.get(source, 0.0) + amount)
-	_connect((_station.get_node("MoteServer") as MoteServer).mote_lost, func(value: float, _tag: int) -> void:
+	_connect((_station.get_node("MoteServer") as MoteServer).mote_lost, func(value: float, tag: int) -> void:
 		_lost += value
-		_motes_lost += value)
+		_motes_lost += value
+		if tag == BreakPayout.MOTE_TAG:
+			_break_lost += value)
+	var breaks: BreakPayout = _station.get_node_or_null("BreakPayout")
+	if breaks:
+		_connect(breaks.closed, func(_at: Vector3, kills: int, bonus: float) -> void:
+			_breaks += 1
+			if kills > 0:
+				_break_kills += kills
+				_break_bonus += bonus
+				_write({"ev": "break", "kills": kills, "bonus": snappedf(bonus, 0.01)}))
 	_connect(taln.investiture.spent, func(amount: float, reason: StringName) -> void:
 		_write({"ev": "spend", "amount": snappedf(amount, 0.01), "reason": reason}))
 	_connect(taln.leveling.leveled, func(n: int, skill: SkillDef, cost: float) -> void:

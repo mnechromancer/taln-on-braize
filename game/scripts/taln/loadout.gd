@@ -196,6 +196,16 @@ func displaced_by(skill: SkillDef) -> SkillDef:
 	return surge_bindings[index] if index >= 0 else null
 
 
+## The kit's break when it takes no button (Meteor's Impact, the
+## Doomhunter's Rend): the first owned skill with the Break role that isn't a
+## Surge, or null.
+func passive_break() -> SkillDef:
+	for s: SkillDef in slots:
+		if s and s.role == SkillDef.Role.BREAK and s.kind != SkillDef.Kind.SURGE:
+			return s
+	return null
+
+
 ## Owned Surges on no button.
 func benched() -> Array[SkillDef]:
 	return slots.filter(func(s: SkillDef) -> bool:

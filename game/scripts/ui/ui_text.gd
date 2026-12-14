@@ -19,6 +19,18 @@ const SURGE_ROW := "%s  %d  [%s]"
 const SURGE_ROW_LOOP := "%s  [%s]  hold: overcharge"
 ## The same with the Surge's button role first (spec v1.14 #3).
 const SURGE_ROW_LOOP_ROLE := "%s  %s  [%s]  hold: overcharge"
+## A Surge that holds to aim instead (Heave, spec v1.13 #13).
+const SURGE_ROW_LOOP_AIM := "%s  %s  [%s]  hold: aim"
+## A kit whose break takes no button (Meteor's landing, the Doomhunter's
+## commander kill, spec v1.19 #1): the Break row names it and what sets it off.
+const BREAK_ROW_PASSIVE := "Break  %s  %s"
+## By skill id; a passive break without an entry shows its name alone.
+const BREAK_TRIGGERS: Dictionary[StringName, String] = {
+	&"impact": "land on a crowd",
+	&"rend": "kill a commander",
+}
+## A break that caught kills (spec v1.19 #2), on the HUD's field panel.
+const BREAK_CAUGHT := "Break  %d caught"
 ## By SkillDef.Role (NONE is never shown).
 const ROLES: Array[String] = ["", "Set", "Move", "Break"]
 const OVERCHARGING := "Overcharging"

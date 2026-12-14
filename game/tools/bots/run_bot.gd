@@ -54,6 +54,9 @@ var aspects: Array[StringName] = []
 var limit_seconds: float = CYCLE_LIMIT_SECONDS
 ## --cycles: slice cycles in a row per seed, meta kept between them (P2-24).
 var cycles_per_seed: int = 1
+## --collect: the slice bots walk to motes (P2-32). Off by default: the
+## first measurements had it dying more for little more income.
+static var collect: bool = false
 
 
 func _init() -> void:
@@ -75,6 +78,8 @@ func _init() -> void:
 			aspects.assign(ASPECTS if id == "all" else [StringName(id)])
 		elif arg.begins_with("--limit="):
 			limit_seconds = float(arg.trim_prefix("--limit="))
+		elif arg == "--collect":
+			collect = true
 		elif arg.begins_with("--cycles="):
 			cycles_per_seed = maxi(int(arg.trim_prefix("--cycles=")), 1)
 	if aspects.is_empty():
@@ -136,7 +141,7 @@ func _run_slice() -> void:
 	print("")
 	print("By Aspect (%d cycles; telemetry under %s):" % [cycles.size(), ProjectSettings.globalize_path(base)])
 	var by_aspect: Dictionary = ANALYSIS.aggregate_by_aspect(cycles)
-	for line in ANALYSIS.aspect_table(by_aspect) + [""] + ANALYSIS.pace_table(by_aspect):
+	for line in ANALYSIS.aspect_table(by_aspect) + [""] + ANALYSIS.pace_table(by_aspect) + [""] + ANALYSIS.break_table(by_aspect):
 		print(line)
 	if cycles_per_seed > 1:
 		print("")
@@ -169,6 +174,8 @@ static func run_slice_one(tree: SceneTree, seed: int, aspect: StringName, limit:
 	bot.kit_menu = slice.get_node("KitOfferMenu")
 	bot.boon_menu = slice.get_node("BoonOfferMenu")
 	bot.awareness = slice.get_node("Awareness")
+	bot.motes = slice.get_node("MoteServer")
+	bot.collects = collect
 	slice.add_child(bot)
 	await (slice.get_node("StationGround") as StationGround).ground_changed
 	var telemetry: String = Telemetry.recorder().path if Telemetry.recorder().enabled else ""

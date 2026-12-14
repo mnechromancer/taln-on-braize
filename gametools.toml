@@ -513,6 +513,24 @@ watch = [
     "game/scripts/map/braize_slice.gd",
 ]
 
+
+[suites.p2_32]
+script = "game/tools/checks/p2_32_checks.gd"
+about = "the playtest pass (spec v1.19): the Break row for a break without a button, hold: aim, a break's kills on the HUD and its bonus as its own income, benched Surges off the Invest offer, the bottom panels apart, the bots walking to motes"
+watch = [
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/loop/",
+    "game/data/tuning/loop_tuning.tres",
+    "game/scripts/taln/loadout.gd",
+    "game/scripts/taln/leveling.gd",
+    "game/scripts/station/graybox_station.gd",
+    "game/tools/bots/",
+    "game/data/skills/",
+    "game/data/aspects/",
+    "src/swarm/",
+]
+
 [suites.p3_01]
 script = "game/tools/checks/p3_01_checks.gd"
 about = "the art workshop: the palette JSON, its generated resource and the Art Direction's hexes agree; the agents', skills' and workshop's files exist"
