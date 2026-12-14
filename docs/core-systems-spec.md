@@ -843,6 +843,18 @@ The shared loop made Surges free and breaks the main income (v1.12), so the ×0.
 
 **Open, not changed.** The Plaguebringer stays fast at any one scale (15.3 at ×0.23, 22.5 in Tier III): Bloom's breaks pay more than the other kits' as the crowd grows. That is a kit number (Bloom's reach or damage, or the break's crowd factor for it), not the slice's income, and wants your playtest first. Per tier the pace still falls in Tier III for the Earthshaper, Meteor and the Doomhunters (4.4–6.6), as the level cost outgrows the income. Three seeds a cell: Shade moved from 5.2 to 10.3 between ×0.2 and ×0.23, which is seed noise, not the scale. The Earthshaper's two rows are the same three seeds on two kits; its bot now walls and collapses without towers, and one cycle of the three took 10 presses. The scale was not moved again for it. Bots, not players; they report and tune nothing by themselves.
 
+### v1.18 — 2026-12-14 (P2-31: the pool rule, three options behind one switch; none chosen)
+
+v1.16's open call, made concrete so it can be picked by playing. `LoopTuning.pool_surge_rule` (`loop_tuning.tres`) holds the rule; it ships as FIRST_FREE, so nothing changes until you choose. Each is one value to set.
+
+| # | Rule | What the player meets | Cost |
+|---|---|---|---|
+| 1 | **FIRST_FREE** (today, v1.14 #6) | With every button taken, a Surge from a breaker is owned and levelled but has no button | Dead picks: every Surge offer for the Earthshaper and the Plaguebringer, and for Meteor and the Doomhunters after one more Surge |
+| 2 | **REPLACE** | With every button taken, the new Surge takes its role's button; the Surge there is **benched** (still owned, keeps its level, off the buttons). The offer says so: "Sentinel   Surge · Set   replaces Bulwark". While a button is free nothing is replaced (v1.14 #6 as before) | A kit's own skill can be pushed out, its break included (a Break from the pool replaces Collapse or Bloom); a benched Surge can't come back this cycle. §12's reading: "a skill from another kit fills a role the player already knows" |
+| 3 | **NO_OFFER** | A breaker never offers a Surge that would have no button; its three options come from the rest of the pool (Weapons, passives, and Surges while a button is free) | The Earthshaper and the Plaguebringer never see a pool Surge, so their hybrids come only from Weapons, passives and bargains |
+
+Not built: **a swap key** on top of REPLACE (benched Surges cycle back onto their role's button on a press). It needs an input per role or a held modifier, which is an input-map decision; say so and it is the next step after REPLACE. Also not decided here: whether a benched Surge should still be offered levels on the Invest menu.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

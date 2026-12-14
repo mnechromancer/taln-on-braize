@@ -100,7 +100,11 @@ func _open(offer: Array[SkillDef]) -> void:
 	_buttons.clear()
 	for i in _offer.size():
 		var skill: SkillDef = _offer[i]
-		_add_button(option_text(i + 1, skill), i)
+		var text: String = option_text(i + 1, skill)
+		var displaced: SkillDef = taln.loadout.displaced_by(skill)
+		if displaced:
+			text += UiText.KIT_REPLACES % displaced.display_name
+		_add_button(text, i)
 	_buttons[0].grab_focus.call_deferred()
 	is_open = true
 	_open_for = 0.0

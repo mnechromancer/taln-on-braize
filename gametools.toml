@@ -496,7 +496,7 @@ watch = [
 
 [suites.p2_31]
 script = "game/tools/checks/p2_31_checks.gd"
-about = "role tags: Set, Move or Break on every Surge, kit break and bargain; roles on the HUD and offers; Deeper and Spore Charge"
+about = "role tags: Set, Move or Break on every Surge, kit break and bargain; roles on the HUD and offers; Deeper and Spore Charge; the pool rules (spec v1.18)"
 watch = [
     "game/scripts/skills/",
     "game/data/skills/",
@@ -508,6 +508,9 @@ watch = [
     "game/scripts/ui/kit_offer_menu.gd",
     "game/scripts/ui/boon_offer_menu.gd",
     "game/scripts/taln/loadout.gd",
+    "game/scripts/tuning/loop_tuning.gd",
+    "game/data/tuning/loop_tuning.tres",
+    "game/scripts/map/braize_slice.gd",
 ]
 
 [suites.p3_01]

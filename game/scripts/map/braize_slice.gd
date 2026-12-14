@@ -204,8 +204,12 @@ func draw_offer() -> Array[SkillDef]:
 	var loadout: Loadout = _taln.loadout
 	if loadout.is_full():
 		return offer
+	# NO_OFFER (spec v1.18): a Surge that would find no button isn't offered.
+	var loop: LoopTuning = Toauma.LOOP  # a variable, so the read isn't folded at compile time
+	var skip_dead: bool = loop.pool_surge_rule == LoopTuning.PoolRule.NO_OFFER
 	var left: Array[SkillDef] = region_tuning.breaker_offer_pool.filter(func(s: SkillDef) -> bool:
-		return not loadout.has_skill(s.id))
+		return not loadout.has_skill(s.id) \
+				and not (skip_dead and s.kind == SkillDef.Kind.SURGE and loadout.button_for(s) < 0))
 	var weights: Array[float] = []
 	for skill: SkillDef in left:
 		weights.append(region_tuning.kit_affinity_weight if Affinity.has_affinity(_taln.aspect, skill.tags)

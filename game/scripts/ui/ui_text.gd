@@ -109,6 +109,8 @@ const KIT_TITLE := "Take one"
 const KIT_OPTION := "%d   %s   %s"
 ## With the skill's role after its kind (spec v1.14 #3).
 const KIT_OPTION_ROLE := "%d   %s   %s · %s"
+## Added to an option that would push a Surge off its button (spec v1.18, REPLACE).
+const KIT_REPLACES := "   replaces %s"
 ## By SkillDef.Kind.
 const KIT_KINDS: Array[String] = ["Weapon", "Surge", "Perk"]
 

@@ -19,6 +19,16 @@ extends Resource
 ## him, so it is seen before it is collected.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var break_bonus_clearance: float = 0.5
 
+@export_group("Pool Surges")
+## What happens to a Surge taken from a breaker when every button is taken
+## (spec v1.18; a design call still open, so all three are built).
+## FIRST_FREE: it binds nowhere and can't be cast (the rule since v1.14 #6).
+## REPLACE: it takes its role's button; the Surge there is benched (owned,
+## levelled, off the buttons) and the offer says which.
+## NO_OFFER: breakers never offer a Surge that would have no button.
+enum PoolRule { FIRST_FREE, REPLACE, NO_OFFER }
+@export var pool_surge_rule: PoolRule = PoolRule.FIRST_FREE
+
 @export_group("Overcharge")
 ## Hold a Surge this long to overcharge it; a shorter press casts it plain.
 @export_range(0.05, 2.0, 0.05, "suffix:s") var overcharge_hold: float = 0.35
