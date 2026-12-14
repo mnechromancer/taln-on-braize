@@ -6,16 +6,18 @@ extends Resource
 ## framing unless override_framing is on. Values live in
 ## data/tuning/camera/*.tres; the defaults here are deliberately zero.
 ##
-## Modes: FOLLOW is the default third-person rig. OVERHEAD_CURSOR frees the
-## mouse (confined to the window) and places structures at the cursor's
-## ground point; the right stick moves a reticle. TARGET_LOCK holds a
-## commander in frame on a key. VELOCITY_FOLLOWER eases the yaw behind fast
-## movement, pulls out with speed and air time and leads the landing.
-## OBSERVER is framing only.
+## One camera behaviour (P2-31, spec v1.15): every shared-loop Aspect plays
+## on CURSOR, which frees the mouse (confined to the window), tracks a
+## cursor on the ground (the right stick moves a reticle) and aims and
+## places Surges at it. An Aspect changes only its framing and its aim aids:
+## lock_aid lets a key hold a commander in frame. FOLLOW is the default
+## third-person rig, for Aspects off the loop.
 
-enum Mode { FOLLOW, OVERHEAD_CURSOR, TARGET_LOCK, VELOCITY_FOLLOWER, OBSERVER }
+enum Mode { FOLLOW, CURSOR }
 
 @export var mode: Mode = Mode.FOLLOW
+## Aim aid: lock_target holds the nearest commander in frame (the Lock group).
+@export var lock_aid: bool = false
 
 @export_group("Framing")
 ## Off, the framing below is ignored and CameraTuning's is used.
@@ -42,7 +44,6 @@ enum Mode { FOLLOW, OVERHEAD_CURSOR, TARGET_LOCK, VELOCITY_FOLLOWER, OBSERVER }
 @export_group("Lock")
 ## A lock takes the nearest live commander within this distance.
 @export_range(0.0, 200.0, 0.5, "suffix:m") var lock_range: float = 0.0
-@export_range(0.0, 1000.0, 1.0, "suffix:°/s") var lock_yaw_rate_deg: float = 0.0
 ## The camera looks at this share of the way from Taln to the target.
 @export_range(0.0, 1.0, 0.01) var lock_frame_bias: float = 0.0
 ## Extra distance per meter between Taln and the target, up to lock_distance_max_add.
@@ -50,22 +51,3 @@ enum Mode { FOLLOW, OVERHEAD_CURSOR, TARGET_LOCK, VELOCITY_FOLLOWER, OBSERVER }
 @export_range(0.0, 20.0, 0.1, "suffix:m") var lock_distance_max_add: float = 0.0
 ## How fast that extra distance eases in and out.
 @export_range(0.0, 50.0, 0.1, "suffix:m/s") var lock_zoom_rate: float = 0.0
-
-@export_group("Follower")
-## Above this flat speed the yaw eases behind Taln's velocity.
-@export_range(0.0, 100.0, 0.1, "suffix:m/s") var speed_threshold: float = 0.0
-@export_range(0.0, 50.0, 0.1, "suffix:/s") var yaw_ease_rate: float = 0.0
-## Orbit input suspends the ease for this long.
-@export_range(0.0, 10.0, 0.1, "suffix:s") var input_override_hold: float = 0.0
-## Extra distance per m/s past speed_threshold, plus per second in the air, up to pullout_max.
-@export_range(0.0, 5.0, 0.01, "suffix:m per m/s") var pullout_per_speed: float = 0.0
-@export_range(0.0, 10.0, 0.1, "suffix:m/s") var airtime_pullout_rate: float = 0.0
-@export_range(0.0, 30.0, 0.1, "suffix:m") var pullout_max: float = 0.0
-## Pitch added per m/s past speed_threshold (negative looks down), down to pitch_max_add.
-@export_range(-10.0, 0.0, 0.1, "suffix:° per m/s") var pitch_per_speed: float = 0.0
-@export_range(-60.0, 0.0, 0.5, "suffix:°") var pitch_max_add: float = 0.0
-## How fast the pull-out and pitch ease toward their targets.
-@export_range(0.0, 50.0, 0.1, "suffix:/s") var pullout_ease_rate: float = 0.0
-## While airborne the camera looks ahead along the flat velocity this long,
-## or until the landing if that comes sooner.
-@export_range(0.0, 5.0, 0.05, "suffix:s") var lead_time: float = 0.0

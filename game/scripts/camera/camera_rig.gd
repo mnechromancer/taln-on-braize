@@ -5,14 +5,15 @@ extends Node3D
 ## It moves in _process from the target's interpolated transform, so it opts
 ## out of physics interpolation.
 ##
-## Each Aspect frames its play with a CameraProfile (P2-17), applied when a
-## cycle starts (apply_profile). The default rig follows and orbits; the
-## Earthshaper's overhead rig frees the mouse and tracks a cursor on the
-## ground; the Doomhunter's locks a commander into frame; Meteor's eases its
-## yaw behind fast movement, pulls out and leads the landing; the
-## Plaguebringer's frames wide. Each mode's API (cursor_point, is_locked, …)
-## is neutral outside it. Over any mode, a held Heave opens the aim view
-## (begin_aim_view): close behind Taln, facing the throw, in perspective.
+## One camera behaviour (P2-31, spec v1.15): every shared-loop Aspect plays
+## on the cursor camera, which frees the mouse and tracks a cursor on the
+## ground. An Aspect's CameraProfile, applied when a cycle starts
+## (apply_profile), changes only the framing and the aim aids: the
+## Doomhunter's lock holds a commander in frame, and a held Heave opens the
+## aim view (begin_aim_view): close behind Taln, facing the throw, in
+## perspective. Aspects off the loop keep the default rig, which follows and
+## orbits. The cursor's and the lock's API is neutral where a profile
+## doesn't have them.
 ##
 ## TODO(spec §7.2): occluder fade to 30% (tuning.occluder_alpha). Until then
 ## the spring arm's collision is off (collision_mask 0 in the scene).
@@ -63,22 +64,14 @@ var _distance: float = 0.0
 var _trauma: float = 0.0
 ## Extra distance while the target (Taln) is airborne (P2-12).
 var _air_zoom: float = 0.0
-## Extra distance while locked (the farther the target, the more) and with
-## speed and air time (the follower).
+## Extra distance while locked (the farther the target, the more).
 var _lock_zoom: float = 0.0
-var _speed_zoom: float = 0.0
-var _speed_pitch: float = 0.0
-## The follower: seconds left before the yaw eases again after orbit input,
-## and seconds Taln has been in the air.
-var _override_left: float = 0.0
-var _air_time: float = 0.0
 ## The aim view (Heave held, spec v1.13 #12): on while aim_view, blended in
 ## and out by _aim_weight; the yaw it faces, and the yaw to return to.
 var aim_view: bool = false
 var _aim_weight: float = 0.0
 var _aim_yaw: float = 0.0
 var _return_yaw: float = 0.0
-var _auto_yawing: bool = false
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
 ## whether the stick drove it last, its ground point this frame.
@@ -115,11 +108,6 @@ func apply_profile(value: CameraProfile) -> void:
 	_distance = _framing().default_distance
 	_camera.fov = _framing().fov_deg
 	_lock_zoom = 0.0
-	_speed_zoom = 0.0
-	_speed_pitch = 0.0
-	_override_left = 0.0
-	_air_time = 0.0
-	_auto_yawing = false
 	_cursor_override = null
 	_cursor_from_stick = false
 	_cursor_live = false
@@ -172,13 +160,7 @@ func _process(delta: float) -> void:
 	var airborne: bool = target is Taln and (target as Taln).airborne
 	_air_zoom = move_toward(_air_zoom, tuning.airborne_zoom_add if airborne else 0.0,
 			tuning.airborne_zoom_rate * delta)
-	_air_time = _air_time + delta if airborne else 0.0
-	_override_left = maxf(_override_left - delta, 0.0)
-	match mode():
-		CameraProfile.Mode.TARGET_LOCK:
-			_update_lock(delta)
-		CameraProfile.Mode.VELOCITY_FOLLOWER:
-			_update_follower(delta)
+	_update_lock(delta)
 	_apply_pitch_and_zoom()
 
 	if target:
@@ -195,7 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("mouse_release"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("lock_target"):
-		if mode() == CameraProfile.Mode.TARGET_LOCK:
+		if has_lock_aid():
 			toggle_lock()
 			get_viewport().set_input_as_handled()
 	elif has_free_cursor() and event.is_action_pressed("cam_orbit_step_left"):
@@ -238,10 +220,10 @@ func get_ground_basis() -> Basis:
 	return Basis(Vector3.UP, rotation.y)
 
 
-# --- the free cursor (Earthshaper) ------------------------------------------------------
+# --- the free cursor ------------------------------------------------------------------
 
 func has_free_cursor() -> bool:
-	return mode() == CameraProfile.Mode.OVERHEAD_CURSOR
+	return mode() == CameraProfile.Mode.CURSOR
 
 
 ## The cursor's point on the ground, or null (no free cursor, or the ray
@@ -321,7 +303,11 @@ func _show_reticle() -> void:
 		_reticle.global_position = (point as Vector3) + Vector3.UP * RETICLE_LIFT
 
 
-# --- the lock (Doomhunter) ----------------------------------------------------------------
+# --- the lock (an aim aid; the Doomhunter's) ----------------------------------------------
+
+func has_lock_aid() -> bool:
+	return profile != null and profile.lock_aid
+
 
 func is_locked() -> bool:
 	return locked_slot >= 0
@@ -343,7 +329,7 @@ func toggle_lock() -> bool:
 
 
 func _nearest_commander() -> int:
-	if swarm == null or target == null or profile == null:
+	if swarm == null or target == null or not has_lock_aid():
 		return -1
 	var best: int = -1
 	var best_dist: float = profile.lock_range * lock_range_mult
@@ -364,69 +350,21 @@ func _set_lock(slot: int) -> void:
 		lock_changed.emit(slot)
 
 
+## The lock frames: the focus leans toward the commander (_focus_point) and
+## the camera pulls out with the distance to it. It never turns the camera;
+## the cursor camera's yaw is the player's.
 func _update_lock(delta: float) -> void:
+	if not has_lock_aid():
+		_lock_zoom = 0.0
+		return
 	# The commander died, or its slot went to something else.
 	if is_locked() and (not swarm.is_enemy_alive(locked_slot) or swarm.get_enemy_type_id(locked_slot) != _locked_type):
 		_set_lock(-1)
 	var want_zoom: float = 0.0
 	if is_locked():
 		var to: Vector3 = _flat(lock_position() - target.global_position)
-		if not to.is_zero_approx():
-			var yaw: float = atan2(-to.x, -to.z)
-			rotation.y = rotate_toward(rotation.y, yaw, deg_to_rad(profile.lock_yaw_rate_deg) * delta)
 		want_zoom = minf(profile.lock_distance_per_m * to.length(), profile.lock_distance_max_add)
 	_lock_zoom = move_toward(_lock_zoom, want_zoom, profile.lock_zoom_rate * delta)
-
-
-# --- the follower (Meteor) ----------------------------------------------------------------
-
-## Whether the yaw is easing behind Taln's velocity this frame.
-func is_auto_yawing() -> bool:
-	return _auto_yawing
-
-
-## Seconds until orbit input stops holding the follower off.
-func override_left() -> float:
-	return _override_left
-
-
-func _note_orbit_input() -> void:
-	if mode() == CameraProfile.Mode.VELOCITY_FOLLOWER:
-		_override_left = profile.input_override_hold
-
-
-func _update_follower(delta: float) -> void:
-	var flat: Vector3 = _flat(_target_velocity())
-	var excess: float = maxf(flat.length() - profile.speed_threshold, 0.0)
-	_auto_yawing = excess > 0.0 and _override_left <= 0.0
-	if _auto_yawing:
-		var yaw: float = atan2(-flat.x, -flat.z)
-		rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-profile.yaw_ease_rate * delta))
-	var want_zoom: float = minf(profile.pullout_per_speed * excess + profile.airtime_pullout_rate * _air_time,
-			profile.pullout_max)
-	var want_pitch: float = maxf(profile.pitch_per_speed * excess, profile.pitch_max_add)
-	var weight: float = 1.0 - exp(-profile.pullout_ease_rate * delta)
-	_speed_zoom = lerpf(_speed_zoom, want_zoom, weight)
-	_speed_pitch = lerpf(_speed_pitch, want_pitch, weight)
-
-
-## Where the camera looks ahead while Taln is airborne: along his flat
-## velocity for lead_time, or until he lands if that's sooner.
-func landing_lead() -> Vector3:
-	if mode() != CameraProfile.Mode.VELOCITY_FOLLOWER or not (target is Taln) or not (target as Taln).airborne:
-		return Vector3.ZERO
-	var taln: Taln = target
-	var v: Vector3 = taln.velocity
-	var g: float = taln.tuning.gravity
-	var drop: float = 0.0
-	if ground:
-		drop = maxf(taln.global_position.y - ground.get_surface_height_at(taln.global_position.x, taln.global_position.z), 0.0)
-	var t_land: float = (v.y + sqrt(v.y * v.y + 2.0 * g * drop)) / g if g > 0.0 else profile.lead_time
-	return _flat(v) * minf(profile.lead_time, t_land)
-
-
-func _target_velocity() -> Vector3:
-	return (target as CharacterBody3D).velocity if target is CharacterBody3D else Vector3.ZERO
 
 
 # --- shared -------------------------------------------------------------------------------
@@ -449,11 +387,7 @@ func _tuning_framing() -> CameraProfile:
 
 
 func _orbit(yaw_deg: float, pitch_deg: float) -> void:
-	if not is_zero_approx(yaw_deg) or not is_zero_approx(pitch_deg):
-		_note_orbit_input()
-	# Locked, the yaw follows the target; pitch stays free.
-	if not is_locked():
-		rotation.y += deg_to_rad(yaw_deg)
+	rotation.y += deg_to_rad(yaw_deg)
 	_pitch_deg += pitch_deg
 
 
@@ -461,8 +395,8 @@ func _apply_pitch_and_zoom() -> void:
 	var f: CameraProfile = _framing()
 	_pitch_deg = clampf(_pitch_deg, f.pitch_min_deg, f.pitch_max_deg)
 	_distance = clampf(_distance, f.zoom_min, f.zoom_max)
-	_pitch_pivot.rotation.x = deg_to_rad(clampf(_pitch_deg + _speed_pitch, -89.0, 0.0))
-	_spring_arm.spring_length = _distance + _air_zoom + _lock_zoom + _speed_zoom
+	_pitch_pivot.rotation.x = deg_to_rad(clampf(_pitch_deg, -89.0, 0.0))
+	_spring_arm.spring_length = _distance + _air_zoom + _lock_zoom
 	_camera.fov = f.fov_deg
 	var w: float = aim_weight()
 	if w > 0.0:
@@ -492,7 +426,6 @@ func _focus_point() -> Vector3:
 	if is_locked():
 		var lock: Vector3 = lock_position()
 		at = at.lerp(Vector3(lock.x, at.y, lock.z), profile.lock_frame_bias)
-	at += landing_lead()
 	return at + Vector3.UP * lerpf(_framing().target_height, tuning.aim_target_height, aim_weight())
 
 

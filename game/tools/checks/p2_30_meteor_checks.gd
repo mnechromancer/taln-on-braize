@@ -181,7 +181,7 @@ func _check_cursor_aim() -> void:
 			break
 	var at: Vector3 = landed[0] if not landed.is_empty() else Vector3.INF
 	_check("Meteor's camera is the cursor camera; Heave flies at the cursor though a crowd waits ahead, and the camera doesn't turn",
-			rig.mode() == CameraProfile.Mode.OVERHEAD_CURSOR and aim.is_equal_approx(Vector3.RIGHT)
+			rig.mode() == CameraProfile.Mode.CURSOR and aim.is_equal_approx(Vector3.RIGHT)
 			and at.x - start.x > 5.0 and absf(at.z - start.z) < 0.5 and is_equal_approx(rig.rotation.y, yaw),
 			"mode %d, aim %s, landed %s from %s, yaw %.2f → %.2f" % [rig.mode(), aim, at, start, yaw, rig.rotation.y])
 	swarm.set_frozen(false)

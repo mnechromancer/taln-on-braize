@@ -4,9 +4,22 @@
 
 [resource]
 script = ExtResource("1_profile")
-mode = 2
+mode = 1
+lock_aid = true
+override_framing = true
+default_distance = 10.0
+zoom_min = 7.0
+zoom_max = 14.0
+default_pitch_deg = -40.0
+pitch_min_deg = -65.0
+pitch_max_deg = -25.0
+fov_deg = 70.0
+target_height = 1.0
+cursor_stick_speed = 12.0
+cursor_max_distance = 12.0
+orbit_step_deg = 45.0
+drag_orbit_deg = 0.25
 lock_range = 30.0
-lock_yaw_rate_deg = 240.0
 lock_frame_bias = 0.35
 lock_distance_per_m = 0.15
 lock_distance_max_add = 4.0
