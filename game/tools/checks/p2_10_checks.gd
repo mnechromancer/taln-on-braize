@@ -372,8 +372,8 @@ func _check_breaker_fell() -> void:
 			slice.current.seals_closed(), ground.is_blocked_at(SHELF_PASSAGE.x, SHELF_PASSAGE.z), spawner.lull, lulls])
 	_check("HUD says the seals are open", hud._wave.text.ends_with("Seals open: Tier 2 ahead"), "'%s'" % hud._wave.text.c_escape())
 	var scale: float = slice.region_tuning.income_scale
-	_check("The slice's income scale (0.4) multiplies v for every source (v1.10 #16)",
-			scale == 0.4 and is_equal_approx(slice._context.value(), scale * (slice._context.station_index + 1)),
+	_check("The slice's income scale (0.23) multiplies v for every source (v1.10 #16, v1.17 #1)",
+			scale == 0.23 and is_equal_approx(slice._context.value(), scale * (slice._context.station_index + 1)),
 			"scale %.2f, value %.2f at station %d" % [scale, slice._context.value(), slice._context.station_index])
 
 
