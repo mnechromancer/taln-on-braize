@@ -881,6 +881,29 @@ Three things stand out. The break's bonus is 7–12% of what any kit earns, whil
 
 **What that means for the pace (v1.17).** The slice bots pick up only the motes that lie on their way, and the bonus mote is dropped outside the pickup radius on purpose (v1.12), so most of it sinks. v1.17's ×0.23 was tuned on those bots. A player who walks through what a break dropped collects more than they do, so a player's pace is above the table's by an amount no bot run gives: the bot that walks to motes (#5) dies more and earns little more, so it isn't a better model yet. The scale is left at 0.23 until a playtest says where a player lands.
 
+### v1.20 — 2026-12-14 (P2-32: income moved from the breaker's fall to the break)
+
+Your call on v1.19's table ("Shift it, hold pace near 9", 2026-12-14).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | `breaker_income` 270 → **135** | `region_tuning.tres` | The flat payment for a breaker's fall was 26–68% of a kit's income; halved, it is 17–27% |
+| 2 | `break_bonus_per_kill` 1.0 → **2.0** (a 20-kill break drops 80 before the slice's scale, was 40) | `loop_tuning.tres` | The bonus was 7–12% of income; doubled, it is 27–42% for the kits that break often |
+
+**How the two numbers were sized.** By arithmetic, then checked by sweep. The bots collect a quarter to a half of the bonus by chance and a first trial (90 and ×4) showed break income between 18 and 2,639 a cycle for the same kit depending on whether the bot crossed the mote, so a bot sweep can't set this alone. 135 and ×2 keep Meteor's and the Earthshaper's total income where it was if a player collects **half** of the bonus; more than half and they level faster than before, less and slower. That share is what a playtest gives; `income_scale` is the dial to turn afterwards.
+
+**Sweep after the change (4 seeds per Aspect, cycles capped at 15 minutes of play, the bots of v1.17):**
+
+| Aspect | Presses per 10 min (v1.19's sweep) | Income: breaker's fall / kills / break bonus | Bonus that sank |
+|---|---|---|---|
+| Meteor | 9.1 (9.5) | 23% / 18% / 42% | 66% |
+| Earthshaper | 7.6 (7.0) | 27% / 28% / 27% | 64% |
+| Plaguebringer | 14.5 (17.6) | 17% / 37% / 27% | 71% |
+| Doomhunter, Bastion | 7.9 (8.6) | 22% / 43% / 14% | 61% |
+| Doomhunter, Shade | 4.6 (5.8) | 23% / 44% / 2% | 87% |
+
+Open after this: the Doomhunters break about three times a cycle, so the shift takes more from them than it gives (their bots also die out in every run); the Plaguebringer is still fastest, on its blight kills' income; and one Shade run walked for an hour of play without ending, a bot fault not looked into.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

@@ -32,6 +32,7 @@ func _run() -> void:
 	await _check_panels_apart()
 	print("")
 	await _check_break_income_and_notice()
+	_check_income_shift()
 	print("")
 	await _check_benched_not_offered()
 	print("")
@@ -118,6 +119,16 @@ func _check_break_income_and_notice() -> void:
 	await _ticks(ceili(hud.notice_time * 60.0) + 10)
 	await _frames(2)
 	_check("And drops the line after notice_time", not hud._wave.text.contains("caught"), "'%s'" % hud._wave.text.replace("\n", " | "))
+
+
+func _check_income_shift() -> void:
+	var loop: LoopTuning = Toauma.LOOP
+	var region: RegionTuning = load("res://data/tuning/region_tuning.tres")
+	_check("Income sits on the break more than on the breaker's fall (v1.20): bonus 2 per kill, breaker 135, slice scale 0.23",
+			is_equal_approx(loop.break_bonus_per_kill, 2.0) and is_equal_approx(region.breaker_income, 135.0)
+			and is_equal_approx(region.income_scale, 0.23) and is_equal_approx(BreakPayout.bonus_for(20), 80.0),
+			"bonus %.1f/kill, breaker %.0f, scale %.2f, bonus_for(20) %.1f" % [loop.break_bonus_per_kill, region.breaker_income,
+			region.income_scale, BreakPayout.bonus_for(20)])
 
 
 # --- the Invest offer ---------------------------------------------------------

@@ -6,7 +6,7 @@
 script = ExtResource("1_loop")
 pool_surge_rule = 1
 break_window = 0.3
-break_bonus_per_kill = 1.0
+break_bonus_per_kill = 2.0
 break_crowd_ref = 10.0
 break_crowd_cap = 3.0
 break_bonus_clearance = 0.5
