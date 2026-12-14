@@ -92,7 +92,7 @@ func _check_known() -> void:
 	meta.redirect(CHECKS_META)
 	var kept: bool = meta.is_skill_known(&"palisade") and meta.is_skill_known(&"bulwark")
 	_check("Known skills: a cycle's starting kit and innate skill become known, a kit take adds one, and they survive a reload",
-			start == ["bearer_of_agonies", "breaking_stroke", "bulwark", "collapse", "sentinel"] and grew and kept,
+			start == ["bearer_of_agonies", "breaking_stroke", "bulwark", "collapse", "spring_stone"] and grew and kept,
 			"start %s, palisade %s, kept %s" % [start, grew, kept])
 	var old := FileAccess.open("user://checks_meta_old.json", FileAccess.WRITE)
 	old.store_string(JSON.stringify({"schema_version": 1, "caps": {}, "banked_agony": 2, "banked_total": 2}))

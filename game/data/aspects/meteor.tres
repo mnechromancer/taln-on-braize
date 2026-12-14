@@ -4,12 +4,13 @@
 [ext_resource type="Resource" path="res://data/skills/impact.tres" id="2_impact"]
 [ext_resource type="Resource" path="res://data/skills/heave.tres" id="3_heave"]
 [ext_resource type="Resource" path="res://data/tuning/camera/overhead.tres" id="4_camera"]
+[ext_resource type="Resource" path="res://data/skills/cairn.tres" id="5_cairn"]
 
 [resource]
 script = ExtResource("1_aspect")
 id = &"meteor"
 display_name = "Meteor"
-starting_skills = Array[Resource]([ExtResource("2_impact"), ExtResource("3_heave")])
+starting_skills = Array[Resource]([ExtResource("2_impact"), ExtResource("5_cairn"), ExtResource("3_heave")])
 tags = Array[StringName]([&"traversal", &"landing", &"launch"])
 shared_loop = true
 camera_profile = ExtResource("4_camera")

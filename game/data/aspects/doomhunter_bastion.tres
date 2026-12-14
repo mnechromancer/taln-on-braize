@@ -4,12 +4,13 @@
 [ext_resource type="Resource" path="res://data/skills/rend.tres" id="2_rend"]
 [ext_resource type="Resource" path="res://data/skills/lunge.tres" id="3_lunge"]
 [ext_resource type="Resource" path="res://data/tuning/camera/lock.tres" id="4_camera"]
+[ext_resource type="Resource" path="res://data/skills/pitfall.tres" id="5_pitfall"]
 
 [resource]
 script = ExtResource("1_aspect")
 id = &"doomhunter_bastion"
 display_name = "Doomhunter (Bastion)"
-starting_skills = Array[Resource]([ExtResource("2_rend"), ExtResource("3_lunge")])
+starting_skills = Array[Resource]([ExtResource("2_rend"), ExtResource("5_pitfall"), ExtResource("3_lunge")])
 tags = Array[StringName]([&"hunt", &"tank"])
 shared_loop = true
 armor_bonus = 30.0

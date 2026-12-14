@@ -426,7 +426,7 @@ watch = [
 
 [suites.p2_30_meteor]
 script = "game/tools/checks/p2_30_meteor_checks.gd"
-about = "Meteor's break (the landing); Heave's tap to the cursor and its held aim view (spec v1.13 #12-#13)"
+about = "Meteor's break (the landing); Cairn, its Set (spec v1.16 #1); Heave's tap to the cursor and its held aim view (spec v1.13 #12-#13)"
 watch = [
     "game/scripts/skills/",
     "game/data/skills/",
@@ -441,6 +441,7 @@ watch = [
     "game/scripts/tuning/launch_tuning.gd",
     "game/data/tuning/launch_tuning.tres",
     "game/scripts/camera/",
+    "game/scripts/structures/lure_stone.gd",
 ]
 
 [suites.p2_30_earthshaper]

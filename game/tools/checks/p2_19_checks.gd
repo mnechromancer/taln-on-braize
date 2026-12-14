@@ -14,7 +14,7 @@ const CHECKS_META := "user://checks_meta.json"
 ## Open, level ground in The Shelf, clear of features, pads and pools.
 const OPEN := Vector3(20.0, 0.0, 115.0)
 const KIT := {
-	&"earthshaper": [&"rampart_pulse", &"palisade", &"mend_stone", &"warden"],
+	&"earthshaper": [&"rampart_pulse", &"palisade", &"mend_stone", &"warden", &"sentinel"],
 	&"meteor": [&"aftershock", &"skyfall", &"spring_stone"],
 	&"doomhunter_shade": [&"harrow", &"scatter", &"pitfall"],
 	&"plaguebringer": [&"miasma", &"carrion_call", &"spore_cloud"],
@@ -184,7 +184,7 @@ func _check_data() -> void:
 	var pool: Array[SkillDef] = rt.breaker_offer_pool
 	var defined: bool = pool.all(func(s: SkillDef) -> bool: return s.level_params.size() == 9 and s.behavior != null)
 	var shape: Dictionary = {}
-	var ok: bool = pool.size() == 19 and defined
+	var ok: bool = pool.size() == 20 and defined
 	for aspect_id: StringName in KIT:
 		var aspect: AspectDef = load("res://data/aspects/%s.tres" % aspect_id)
 		var on: Array[SkillDef] = pool.filter(func(s: SkillDef) -> bool: return Affinity.has_affinity(aspect, s.tags))
@@ -200,7 +200,7 @@ func _check_data() -> void:
 	var settle: SkillDef = _skill(&"settle")
 	var neutral: bool = KIT.keys().all(func(a: StringName) -> bool:
 		return not Affinity.has_affinity(load("res://data/aspects/%s.tres" % a), settle.tags))
-	_check("19 pool skills, each defined to level 9; each Aspect's affinity matches exactly one Weapon and two Surges, its own (Earthshaper three, with Warden); Settle leans to none",
+	_check("20 pool skills, each defined to level 9; each Aspect's affinity matches exactly one Weapon and two Surges, its own (Earthshaper four, with Warden and Sentinel); Settle leans to none",
 			ok and neutral, "%d skills; %s; Settle neutral %s" % [pool.size(), shape, neutral])
 	var bt: BoonTuning = load("res://data/tuning/boon_tuning.tres")
 	var banes: bool = bt.pool.all(func(b: BoonDef) -> bool:
@@ -237,8 +237,8 @@ func _check_kit_weighting() -> void:
 	var a: Array[SkillDef] = station.draw_offer()
 	station.kit_rng.seed = 77
 	var b: Array[SkillDef] = station.draw_offer()
-	_check("As Earthshaper, 400 seeded drops show its own skills about a third of the time (uniform would be 1 in 6); the same seed gives the same drop",
-			share >= 0.30 and share <= 0.45 and a == b and a.size() == 3, "share %.3f of %d" % [share, total])
+	_check("As Earthshaper, 400 seeded drops show its own skills about half the time (5 of 20 at weight 3; uniform would be 1 in 4); the same seed gives the same drop",
+			share >= 0.42 and share <= 0.58 and a == b and a.size() == 3, "share %.3f of %d" % [share, total])
 	taln.loadout.add_skill(_skill(&"rampart_pulse"))
 	var offered: bool = false
 	for s in 200:
@@ -260,9 +260,9 @@ func _check_kit_uniform() -> void:
 	var shares: Array = counts.values().map(func(n: int) -> float: return float(n) / 600.0)
 	var lo: float = shares.min()
 	var hi: float = shares.max()
-	# 18 unowned (Settle is Unaspected's): each about 3 / 18 = 0.167.
+	# 19 unowned (Settle is Unaspected's): each about 3 / 19 = 0.158.
 	_check("Unaspected has no affinity: every unowned pool skill turns up about equally often",
-			counts.size() == 18 and lo > 0.11 and hi < 0.25, "%d skills, shares %.3f–%.3f" % [counts.size(), lo, hi])
+			counts.size() == 19 and lo > 0.11 and hi < 0.25, "%d skills, shares %.3f–%.3f" % [counts.size(), lo, hi])
 
 
 func _check_boon_weighting() -> void:
@@ -336,6 +336,7 @@ func _check_mend_stone() -> void:
 	await _fresh(&"earthshaper")
 	var mend: MendStone = _take(&"mend_stone")
 	var refused: bool = not mend.try_cast()
+	taln.loadout.add_skill(_skill(&"sentinel"))
 	var sentinel: Sentinel = taln.loadout.get_behavior(&"sentinel")
 	sentinel.try_cast()
 	await _ticks(2)
@@ -513,6 +514,7 @@ func _check_structure_boons() -> void:
 	await _fresh(&"earthshaper")
 	boons.take(_boon(&"deep_foundations"))
 	boons.take(_boon(&"standing_stone"))
+	taln.loadout.add_skill(_skill(&"sentinel"))
 	var sentinel: Sentinel = taln.loadout.get_behavior(&"sentinel")
 	var towers: Array = []
 	sentinel.raised.connect(func(t: SentinelTower) -> void: towers.append(t))
