@@ -155,10 +155,10 @@ func _check_role_bindings() -> void:
 	await _fresh(&"unaspected")
 	taln.loadout.add_skill(load("res://data/skills/skyfall.tres"))
 	var off: Array = _bound(taln.loadout)
-	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's Bulwark, Spring Stone and Collapse on Set, Move and Break; the Doomhunter's Pitfall on Set and Lunge on Move, a second Set on the free button, and a Surge taken with every button full on none; off the loop the first free",
+	_check("Role buttons: Meteor's Cairn on Set and Heave on Move, a Break taken later on its own; Earthshaper's Bulwark, Spring Stone and Collapse on Set, Move and Break; the Doomhunter's Pitfall on Set and Lunge on Move, a second Set on the free button, and a Move taken with every button full replacing Lunge (spec v1.18); off the loop the first free",
 			start == [&"cairn", &"heave", &""] and meteor == [&"cairn", &"heave", &"upheave"]
 			and earth == [&"bulwark", &"spring_stone", &"collapse"] and hunter == [&"pitfall", &"lunge", &""]
-			and hunter_set == [&"pitfall", &"lunge", &"palisade"] and hunter_full == hunter_set
+			and hunter_set == [&"pitfall", &"lunge", &"palisade"] and hunter_full == [&"pitfall", &"skyfall", &"palisade"]
 			and off == [&"settle", &"skyfall", &""],
 			"meteor %s → %s, earthshaper %s, doomhunter %s → %s → %s, unaspected %s" % [start, meteor, earth, hunter, hunter_set, hunter_full, off])
 
@@ -187,8 +187,8 @@ func _check_kit_offer_text() -> void:
 func _check_pool_rules() -> void:
 	var loop: LoopTuning = Toauma.LOOP
 	var shipped: LoopTuning.PoolRule = loop.pool_surge_rule
-	_check("The rule in loop_tuning.tres is FIRST_FREE: nothing changes until one is picked",
-			shipped == LoopTuning.PoolRule.FIRST_FREE, "%d" % shipped)
+	_check("The rule in loop_tuning.tres is REPLACE (ruled 2026-12-14, spec v1.18)",
+			shipped == LoopTuning.PoolRule.REPLACE, "%d" % shipped)
 	var sentinel: SkillDef = load("res://data/skills/sentinel.tres")
 	var palisade: SkillDef = load("res://data/skills/palisade.tres")
 
