@@ -150,7 +150,7 @@ func _show_surges() -> void:
 			_surge_names[i].text = (UiText.BREAK_ROW_PASSIVE % [passive.display_name,
 					UiText.BREAK_TRIGGERS.get(passive.id, "")]).strip_edges() if passive \
 					else UiText.SURGE_EMPTY % UiText.SURGE_KEYS[i]
-			_surge_names[i].add_theme_color_override(&"font_color", DIM)
+			_surge_names[i].add_theme_color_override(&"font_color", TEXT if passive else DIM)
 			_surge_states[i].text = ""
 			_surge_fills[i].size.x = 0.0
 			continue
