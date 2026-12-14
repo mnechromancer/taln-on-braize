@@ -129,7 +129,7 @@ func _check_hud_rows() -> void:
 	await _fresh(&"plaguebringer")
 	var plague: Array[String] = _rows()
 	_check("On the shared loop a Surge's HUD row leads with its role: Meteor's Heave is Move, Plaguebringer's Bloom Break",
-			meteor == "Move  Heave  [RMB / LT]  hold: overcharge" and plague.has("Break  Bloom  [Q / Y]  hold: overcharge"),
+			meteor == "Move  Heave  [RMB / LT]  hold: aim" and plague.has("Break  Bloom  [Q / Y]  hold: overcharge"),
 			"'%s' / %s" % [meteor, plague])
 	await _fresh(&"unaspected")
 	var off: String = _rows()[0]
