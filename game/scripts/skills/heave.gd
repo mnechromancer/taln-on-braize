@@ -21,6 +21,12 @@ extends SurgeBehavior
 ## apex × (distance / reach), no lower than charge_min_apex of it: a longer
 ## shot flies higher and lands harder, and the ring shows Impact's strike.
 ##
+## The far shot (spec v1.22, a test): with charge_bounds set, a charge pulls
+## the camera out to the whole of it and holds that view until he lands. The
+## landing runs out faster the longer it is held (charge_accel), as far as
+## charge_max_reach, and never past the bounds; the arc stops rising at
+## charge_apex_cap.
+##
 ## level_params keys: distance (m, the reach before mass), apex (m).
 
 const AIM: HeaveAimTuning = preload("res://data/tuning/heave_aim_tuning.tres")
@@ -38,8 +44,26 @@ var aim_reach: float = 0.0
 ## The charged shot's rate (m/s; 0: the aim view) and its lowest arc.
 var charge_rate: float = 0.0
 var charge_min_apex: float = 1.0
+## The far shot: how fast the charge's rate grows (m/s²), the farthest it
+## lands (m; 0: the overcharge's reach), the highest its arc peaks (m; 0: no
+## cap), and the ground (x, z) the camera shows and the landing stays inside
+## (no area: no wide view, no edge).
+var charge_accel: float = 0.0
+var charge_max_reach: float = 0.0
+var charge_apex_cap: float = 0.0
+var charge_bounds: Rect2 = Rect2()
+## How far inside charge_bounds a landing stays.
+const BOUNDS_INSET := 1.0
+## Seconds after a release to see Taln leave the ground before the wide view closes anyway.
+const WIDE_GRACE := 0.5
 
 var _aiming: bool = false
+## Seconds the charge has been held.
+var _charge_time: float = 0.0
+## The wide view is open; after a release, until he has flown and landed.
+var _wide: bool = false
+var _wide_flew: bool = false
+var _wide_grace: float = 0.0
 ## True while a charged shot is held and thrown: its arc scales with its power.
 var _charged: bool = false
 ## Set for the one cast a release makes: the throw's direction and distance.
@@ -51,6 +75,9 @@ var _pillar_base: Vector3 = Vector3.ZERO
 var _arc: MultiMeshInstance3D
 var _arc_material := StandardMaterial3D.new()
 var _ring: MeshInstance3D
+var _mark: MeshInstance3D
+## The mark's radius as a share of the rig's marker scale.
+const MARK_SHARE := 0.35
 
 @onready var _flash: FlashRing = $Flash
 
@@ -86,6 +113,14 @@ func _process(delta: float) -> void:
 			cancel_aim()
 		else:
 			_show_arc()
+	_show_mark()
+	if not _aiming and _wide:
+		# Thrown: the whole map stays in view until he comes down.
+		_wide_grace -= delta
+		if taln.airborne:
+			_wide_flew = true
+		elif _wide_flew or _wide_grace <= 0.0:
+			_end_wide()
 	if _pillar_left <= 0.0:
 		return
 	_pillar_left = maxf(_pillar_left - delta, 0.0)
@@ -154,7 +189,15 @@ func launch_velocity_to(direction: Vector3, distance: float) -> Vector3:
 
 func apex_for(distance: float) -> float:
 	var share: float = distance / maxf(reach(), 0.01)
-	return params().apex * maxf(charge_min_apex if _charged else 1.0, share)
+	var apex: float = params().apex * maxf(charge_min_apex if _charged else 1.0, share)
+	if _charged and charge_apex_cap > 0.0:
+		apex = minf(apex, maxf(charge_apex_cap, params().apex))
+	return apex
+
+
+## The farthest a charged shot lands.
+func charge_limit() -> float:
+	return charge_max_reach if charge_max_reach > 0.0 else max_reach()
 
 
 ## Whether a hold charges the shot instead of opening the aim view.
@@ -167,15 +210,34 @@ func charge_progress() -> float:
 	if not _aiming or not _charged:
 		return 0.0
 	var low: float = minf(AIM.min_reach, reach())
-	return clampf((aim_reach - low) / maxf(max_reach() - low, 0.01), 0.0, 1.0)
+	return clampf((aim_reach - low) / maxf(charge_limit() - low, 0.01), 0.0, 1.0)
 
 
-## One frame of a held charge: the aim follows the cursor, the landing runs out.
+## One frame of a held charge: the aim follows the cursor, the landing runs
+## out, faster the longer it is held, and stops at the edge of the bounds.
 func _charge(delta: float) -> void:
 	var at: Dictionary = cursor_throw()
 	if not at.is_empty():
 		aim_yaw = atan2(-(at.dir as Vector3).x, -(at.dir as Vector3).z)
-	aim_reach = minf(aim_reach + charge_rate * delta, max_reach())
+	_charge_time += delta
+	var rate: float = charge_rate + charge_accel * _charge_time
+	aim_reach = _inside_bounds(minf(aim_reach + rate * delta, charge_limit()))
+
+
+## distance along the aim, shortened to land inside charge_bounds.
+func _inside_bounds(distance: float) -> float:
+	if not charge_bounds.has_area():
+		return distance
+	var inner: Rect2 = charge_bounds.grow(-BOUNDS_INSET)
+	var from := Vector2(taln.global_position.x, taln.global_position.z)
+	var dir3: Vector3 = _yaw_dir(aim_yaw)
+	var dir := Vector2(dir3.x, dir3.z)
+	for axis in 2:
+		if dir[axis] > 0.001:
+			distance = minf(distance, (inner.end[axis] - from[axis]) / dir[axis])
+		elif dir[axis] < -0.001:
+			distance = minf(distance, (inner.position[axis] - from[axis]) / dir[axis])
+	return maxf(distance, 0.0)
 
 
 ## Where a tap throws: toward the cursor, as far as it is within
@@ -240,6 +302,11 @@ func begin_aim() -> void:
 	_charged = charges()
 	if _charged:
 		aim_reach = minf(AIM.min_reach, reach())
+		_charge_time = 0.0
+		if rig and charge_bounds.has_area():
+			rig.begin_wide_view(charge_bounds)
+			_wide = true
+			_wide_flew = false
 	elif rig:
 		rig.begin_aim_view(aim_yaw)
 	_show_arc()
@@ -256,6 +323,9 @@ func release_aim() -> void:
 	_pending_dir = Vector3.ZERO
 	_pending_reach = -1.0
 	_charged = false
+	_wide_grace = WIDE_GRACE
+	# In the wide view the ring stays where he will land until he does.
+	_ring.visible = _wide
 
 
 ## Closes the aim without throwing (Taln left the ground).
@@ -263,6 +333,27 @@ func cancel_aim() -> void:
 	if _aiming:
 		_close_aim()
 		_charged = false
+		_end_wide()
+
+
+func _end_wide() -> void:
+	if not _wide:
+		return
+	_wide = false
+	_ring.visible = false
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig:
+		rig.end_wide_view()
+
+
+## A disc on Taln while the wide view is open: at that distance he is a
+## pixel or two.
+func _show_mark() -> void:
+	var rig: CameraRig = taln.loadout.camera_rig
+	_mark.visible = _wide and rig != null and rig.marker_scale() > 1.5
+	if _mark.visible:
+		_mark.global_position = taln.get_global_transform_interpolated().origin + Vector3.UP * 0.1
+		_mark.scale = Vector3.ONE * rig.marker_scale() * MARK_SHARE
 
 
 ## Turns the aim by yaw radians and moves the landing by reach meters.
@@ -316,7 +407,15 @@ func _build_arc() -> void:
 	_ring = MeshInstance3D.new()
 	_ring.mesh = SkillBehavior.build_ring_mesh(RING_INNER, 1.0, 40)
 	_ring.material_override = _arc_material
-	for node: GeometryInstance3D in [_arc, _ring]:
+	_mark = MeshInstance3D.new()
+	_mark.mesh = SkillBehavior.build_ring_mesh(0.0, 1.0, 16)
+	var mark_material := StandardMaterial3D.new()
+	mark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mark_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mark_material.render_priority = 1
+	mark_material.albedo_color = pillar_color
+	_mark.material_override = mark_material
+	for node: GeometryInstance3D in [_arc, _ring, _mark]:
 		node.top_level = true
 		node.visible = false
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -334,18 +433,23 @@ func _show_arc() -> void:
 	var g: float = taln.tuning.gravity
 	var flight: float = 2.0 * velocity.y / g
 	var count: int = _arc.multimesh.instance_count
+	var rig: CameraRig = taln.loadout.camera_rig
+	# Pulled out to the whole map, the dots and the ring grow to stay readable.
+	var marker: float = rig.marker_scale() if rig else 1.0
+	var dot_basis: Basis = Basis.IDENTITY.scaled(Vector3.ONE * marker)
 	for i in count:
 		var t: float = flight * float(i + 1) / float(count + 1)
 		var at: Vector3 = origin + Vector3(velocity.x, 0.0, velocity.z) * t + Vector3.UP * (velocity.y * t - 0.5 * g * t * t)
-		_arc.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, at))
+		_arc.multimesh.set_instance_transform(i, Transform3D(dot_basis, at))
 	var land: Vector3 = origin + Vector3(velocity.x, 0.0, velocity.z) * flight
-	var rig: CameraRig = taln.loadout.camera_rig
 	if rig and rig.ground:
 		land.y = rig.ground.get_surface_height_at(land.x, land.z)
 	var radius: float = 1.0
 	var impact: Impact = taln.loadout.get_behavior(&"impact") as Impact
 	if impact:
 		radius = maxf(impact.strike_for(velocity.y).y, radius)
+	if marker > 1.5:
+		radius = maxf(radius, marker)
 	_ring.global_position = land + Vector3.UP * 0.05
 	_ring.scale = Vector3(radius, 1.0, radius)
 	_arc.visible = true

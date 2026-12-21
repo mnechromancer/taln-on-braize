@@ -873,6 +873,17 @@ Not built: **a swap key** on top of REPLACE (benched Surges cycle back onto thei
 
 Not built, and not decided: allied minions, outposts, camps, fog of war, a minimap and a wider camera, the respawn delay at the Well (a Return still plays as on the slice), the Earthshaper, Plaguebringer and Summoner on lanes, and a pace: the plain bot (`tools/bots/run_lane_bot.gd`) reports, it does not tune.
 
+### v1.22 — 2026-12-21 (P2-33: the far shot, a view to test)
+
+**Asked for after the first lane-map playtest (2026-12-21)**: "I want to see the whole map when I charge up for heave. I want to move FAR. Right now we should try testing out that view, but later we can build it into progression." This is that test: on from the start for every Meteor on the lane map, behind `lane_tuning.tres`. Earning the view and the reach through progression is not built. Every number is a placeholder.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The wide view**: while Heave charges on the lane map the camera pulls out until the whole map is in frame (pitch −75°, 8% room around it, blended at 5 /s), centred on the map and not on Taln. It holds through the flight and comes back to him when he lands, or at once if the charge is cancelled. The cursor still aims the throw | `CameraRig.begin_wide_view`, `end_wide_view`, `_wide_arm`; `CameraTuning` wide view group; `Heave._wide`, set from `LaneMap.map_bounds` when `LaneTuning.heave_charge_wide_view` | A shot that crosses the map has to be aimed on a view of the map |
+| 2 | **The far shot** (changes v1.21 #6): the landing's rate starts at 9 m/s and grows by 25 m/s² while held, to at most 180 m, and never past 1 m inside the map's edge. It is no longer capped at the overcharge's reach; past reach it is still the overcharge, in Toa'uma's colour, with its Strain | `Heave.charge_accel`, `charge_max_reach`, `charge_bounds`, `charge_limit`, `_inside_bounds`; `LaneTuning` Heave group | "I want to move FAR": a short hold is still a short hop, a long one crosses the map |
+| 3 | **The arc stops rising at 14 m**: a charged shot's apex is still apex × (distance / reach), but no higher than 14 m, so Impact's strike tops out where a 14 m fall puts it (v1.21 #6 had no ceiling because the reach had one) | `Heave.charge_apex_cap`, `apex_for` | Uncapped, a 150 m shot would peak 75 m up and its landing would clear a lane by itself |
+| 4 | **Markers grow with the view**: the arc's dots, the landing ring, the cursor's reticle and a disc on Taln (shown only in the wide view) scale with how far the camera has pulled out; the ring is never smaller than that scale and stays at the landing through the flight. Presentation only | `CameraRig.marker_scale`, `Heave._show_arc`, `_show_mark` | At 128 m across, Taln and an unscaled ring are a pixel or two |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

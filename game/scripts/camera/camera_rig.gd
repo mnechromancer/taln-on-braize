@@ -72,6 +72,11 @@ var aim_view: bool = false
 var _aim_weight: float = 0.0
 var _aim_yaw: float = 0.0
 var _return_yaw: float = 0.0
+## The wide view (a charged Heave on the lane map, spec v1.22 #1): on while
+## wide_view, blended by _wide_weight; the ground it frames (x, z).
+var wide_view: bool = false
+var _wide_weight: float = 0.0
+var _wide_bounds: Rect2 = Rect2()
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
 ## whether the stick drove it last, its ground point this frame.
@@ -149,6 +154,9 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = recovered
 	var stick: Vector2 = Input.get_vector("cam_orbit_left", "cam_orbit_right", "cam_orbit_up", "cam_orbit_down")
 	_update_aim_view(delta)
+	_wide_weight = lerpf(_wide_weight, 1.0 if wide_view else 0.0, 1.0 - exp(-tuning.wide_blend_rate * delta))
+	if not wide_view and _wide_weight < 0.005:
+		_wide_weight = 0.0
 	if aim_view:
 		pass  # The stick steers the throw (Heave reads it).
 	elif has_free_cursor():
@@ -263,7 +271,8 @@ func _find_cursor_point() -> Variant:
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var from: Vector3 = _camera.project_ray_origin(mouse)
 	var dir: Vector3 = _camera.project_ray_normal(mouse)
-	var query := PhysicsRayQueryParameters3D.create(from, from + dir * CURSOR_RAY_LENGTH)
+	# The wide view's camera stands farther off than the plain ray reaches.
+	var query := PhysicsRayQueryParameters3D.create(from, from + dir * maxf(CURSOR_RAY_LENGTH, _spring_arm.spring_length * 2.0))
 	if target is CollisionObject3D:
 		query.exclude = [(target as CollisionObject3D).get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -301,6 +310,7 @@ func _show_reticle() -> void:
 	_reticle.visible = point != null and not aim_view
 	if point != null:
 		_reticle.global_position = (point as Vector3) + Vector3.UP * RETICLE_LIFT
+		_reticle.scale = Vector3.ONE * marker_scale()
 
 
 # --- the lock (an aim aid; the Doomhunter's) ----------------------------------------------
@@ -403,6 +413,10 @@ func _apply_pitch_and_zoom() -> void:
 		_pitch_pivot.rotation.x = lerp_angle(_pitch_pivot.rotation.x, deg_to_rad(tuning.aim_pitch_deg), w)
 		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, tuning.aim_distance, w)
 		_camera.fov = lerpf(f.fov_deg, tuning.aim_fov_deg, w)
+	var wide: float = wide_weight()
+	if wide > 0.0:
+		_pitch_pivot.rotation.x = lerp_angle(_pitch_pivot.rotation.x, deg_to_rad(tuning.wide_pitch_deg), wide)
+		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, _wide_arm(), wide)
 	if orthographic and w <= 0.0:
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_camera.size = CameraRig.ortho_size(_spring_arm.spring_length, _camera.fov)
@@ -426,6 +440,10 @@ func _focus_point() -> Vector3:
 	if is_locked():
 		var lock: Vector3 = lock_position()
 		at = at.lerp(Vector3(lock.x, at.y, lock.z), profile.lock_frame_bias)
+	var wide: float = wide_weight()
+	if wide > 0.0:
+		var centre: Vector2 = _wide_bounds.get_center()
+		at = at.lerp(Vector3(centre.x, at.y, centre.y), wide)
 	return at + Vector3.UP * lerpf(_framing().target_height, tuning.aim_target_height, aim_weight())
 
 
@@ -471,6 +489,49 @@ func _update_aim_view(delta: float) -> void:
 		if _aim_weight < 0.01:
 			_aim_weight = 0.0
 			rotation.y = _return_yaw
+
+
+# --- the wide view (a charged Heave on the lane map) --------------------------------------
+
+## Pulls the camera out until bounds (ground x, z) is all in frame, centred.
+func begin_wide_view(bounds: Rect2) -> void:
+	_wide_bounds = bounds
+	wide_view = true
+
+
+## Back to the profile's framing on Taln.
+func end_wide_view() -> void:
+	wide_view = false
+
+
+## 0 in the profile's framing, 1 fully in the wide view (eased).
+func wide_weight() -> float:
+	return smoothstep(0.0, 1.0, _wide_weight)
+
+
+## How much more ground the view shows than the profile's default framing
+## (1 or more): markers drawn on the ground grow by it to stay readable.
+func marker_scale() -> float:
+	return maxf(_spring_arm.spring_length / maxf(_framing().default_distance, 0.01), 1.0)
+
+
+## The arm length whose view holds all of _wide_bounds at the wide pitch and
+## the rig's yaw: the ground's width across the screen and its depth
+## foreshortened by the pitch, against the window's shape.
+func _wide_arm() -> float:
+	var right := Vector2(cos(rotation.y), -sin(rotation.y))
+	var ahead := Vector2(-sin(rotation.y), -cos(rotation.y))
+	var half: Vector2 = _wide_bounds.size * 0.5
+	var across: float = 0.0
+	var up: float = 0.0
+	for corner: Vector2 in [half, Vector2(half.x, -half.y)]:
+		across = maxf(across, absf(corner.dot(right)))
+		up = maxf(up, absf(corner.dot(ahead)))
+	up *= sin(deg_to_rad(-tuning.wide_pitch_deg))
+	var window: Vector2 = get_viewport().get_visible_rect().size
+	var aspect: float = window.x / maxf(window.y, 1.0)
+	var height: float = 2.0 * maxf(up, across / maxf(aspect, 0.01)) * tuning.wide_margin
+	return height / (2.0 * tan(deg_to_rad(_framing().fov_deg) * 0.5))
 
 
 func _flat(v: Vector3) -> Vector3:
