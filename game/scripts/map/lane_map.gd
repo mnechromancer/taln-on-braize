@@ -2,9 +2,9 @@ class_name LaneMap
 extends BraizeSlice
 ## The P2-33 lane map (spec v1.21): the first playable of Taln as a
 ## single-player MOBA (ruled 2026-12-20). The Well's heart stands at one end,
-## three breakers at the other, a lane between each breaker and the Well and
-## high ground between the lanes. Every wave_interval each standing breaker
-## sends a wave down its lane; the swarm walks to the Well, not to Taln, and
+## a breaker at the other end of each lane (one lane for now, v1.23) and high
+## ground beside the lanes. Every wave_interval each standing breaker sends a
+## wave down its lane and the Well sends its constructs up it to meet it; the swarm walks to the Well, not to Taln, and
 ## turns on him only when he stands near it at lane level. Standing in a
 ## breaker's site wears it down, and a kit break made there wears it faster.
 ## The cycle ends Held when all three breakers have fallen and Closed when
@@ -32,6 +32,8 @@ var wave_left: float = 0.0
 ## Seconds of hold each lane's breaker still needs; 0 once it has fallen.
 var hold_left: Dictionary[Region, float] = {}
 var heart: WellHeart
+## False keeps the Well's constructs home (checks of the waves alone).
+var allies_on: bool = true
 
 ## What draws walkers to Taln: a lure that follows him.
 var _scent: Structure
@@ -85,10 +87,11 @@ func standing_lanes() -> Array[Region]:
 	return regions.filter(func(lane: Region) -> bool: return not is_fallen(lane))
 
 
-## A lane's crowd for the HUD: {count, lead}. lead is how far its nearest
-## walker is from the Well along the lane (m), or -1 with none on it.
+## A lane's crowd for the HUD: {count, lead, ours, front}. lead is how far its
+## nearest walker is from the Well along the lane (m), or -1 with none on it;
+## ours is the Well's constructs on it and front how far the foremost has got.
 func pressure(lane: Region) -> Dictionary:
-	return _pressure.get(lane, {"count": 0, "lead": -1.0})
+	return _pressure.get(lane, {"count": 0, "lead": -1.0, "ours": 0, "front": -1.0})
 
 
 func _run_map(delta: float) -> void:
@@ -118,6 +121,13 @@ func _run_map(delta: float) -> void:
 				siege_began.emit(lane)
 	if holding:
 		_wear(current, delta)
+	# Constructs that reach a breaker wear it too.
+	if lane_tuning.ally_wear_rate > 0.0:
+		for ally in allies():
+			for lane in standing_lanes():
+				if lane.site.is_inside(ally.global_position):
+					_wear(lane, lane_tuning.ally_wear_rate * delta)
+					break
 	# The slice's state and siege clock, for the HUD and the telemetry.
 	siege_left = hold_left.get(current, 0.0)
 	state = State.FALLEN if is_fallen(current) else (State.SIEGE if holding else State.EXPLORING)
@@ -138,8 +148,45 @@ func send_wave() -> void:
 			var slots: Array[int] = _spawner.spawn_pack(region_tuning.commander_type, 1, at)
 			if not slots.is_empty():
 				commander_spawned.emit(slots[0], escort)
+		if allies_on:
+			_send_allies(lane)
 	wave_index += 1
 	wave_sent.emit(wave_index)
+
+
+## The Well's answer to a wave: constructs mustered in front of the heart, on
+## the lane's side of it, that walk the lane to its breaker.
+func _send_allies(lane: Region) -> void:
+	var t: LaneTuning = lane_tuning
+	var count: int = t.ally_wave_size + floori(t.ally_wave_growth * wave_index)
+	var site: Vector3 = lane.site.global_position
+	var north: float = signf(site.z - well_position.z)
+	var muster := Vector3(lerpf(well_position.x, site.x, 0.5), 0.0, well_position.z + north * t.ally_muster_ahead)
+	var mouth := Vector3(site.x, 0.0, muster.z + north * t.ally_muster_ahead)
+	for k in count:
+		var ally := AllyConstruct.new()
+		ally.max_hp = t.ally_hp
+		ally.damage = t.ally_damage
+		ally.interval = t.ally_interval
+		ally.strike_radius = t.ally_strike_radius
+		ally.strike_angle = t.ally_strike_angle
+		ally.engage_radius = t.ally_engage_radius
+		ally.speed = t.ally_speed
+		ally.pull_radius = t.ally_pull_radius
+		ally.body_radius = t.ally_body_radius
+		ally.waypoints = [mouth, site]
+		var across: float = (k - (count - 1) * 0.5) * t.ally_spacing
+		_structures.add(ally, muster + Vector3(across, 0.0, 0.0), 0)
+
+
+## The Well's constructs standing now (on lane, or on every lane).
+func allies(lane: Region = null) -> Array[AllyConstruct]:
+	var out: Array[AllyConstruct] = []
+	for structure: Structure in _structures.of_kind(AllyConstruct.KIND):
+		var ally := structure as AllyConstruct
+		if lane == null or (not ally.waypoints.is_empty() and ally.waypoints[-1].is_equal_approx(lane.site.global_position)):
+			out.append(ally)
+	return out
 
 
 ## Takes seconds off lane's hold; at 0 its breaker falls.
@@ -231,7 +278,11 @@ func _probe() -> void:
 			count += here
 			if here > 0:
 				lead = absf(well_position.z - z)
-		_pressure[lane] = {"count": count, "lead": lead}
+		var ours: Array[AllyConstruct] = allies(lane)
+		var front: float = -1.0
+		for ally in ours:
+			front = maxf(front, absf(well_position.z - ally.global_position.z))
+		_pressure[lane] = {"count": count, "lead": lead, "ours": ours.size(), "front": front}
 
 
 ## The lane Taln is in (the nearest by its breaker's x when between two).

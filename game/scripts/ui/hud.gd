@@ -189,6 +189,8 @@ func _lane_lines(lanes: LaneMap) -> String:
 		var crowd: Dictionary = lanes.pressure(lane)
 		var crowd_text: String = UiText.LANE_CLEAR if crowd.count == 0 \
 				else UiText.LANE_CROWD % [crowd.count, roundi(crowd.lead)]
+		if crowd.ours > 0:
+			crowd_text = UiText.LANE_OURS % [crowd_text, crowd.ours, roundi(crowd.front)]
 		var breaker: String
 		if lanes.is_fallen(lane):
 			breaker = UiText.LANE_FALLEN

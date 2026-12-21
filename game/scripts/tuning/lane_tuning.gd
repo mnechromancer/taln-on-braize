@@ -19,6 +19,29 @@ extends Resource
 ## 0 keeps every walker alive however far Taln is (the slice despawns them).
 @export_range(0.0, 500.0, 1.0, "suffix:m") var despawn_distance: float = 0.0
 
+@export_group("Allied constructs")
+## Constructs the Well sends down each standing lane with every wave, and how
+## many each later wave adds (0 and 0: Taln holds alone).
+@export_range(0, 100, 1) var ally_wave_size: int = 0
+@export_range(0.0, 50.0, 0.1) var ally_wave_growth: float = 0.0
+@export_range(1.0, 10000.0, 1.0) var ally_hp: float = 1.0
+@export_range(0.0, 1000.0, 0.5) var ally_damage: float = 0.0
+@export_range(0.05, 10.0, 0.05, "suffix:s") var ally_interval: float = 1.0
+@export_range(0.1, 10.0, 0.1, "suffix:m") var ally_strike_radius: float = 0.1
+## The strike is a cone this wide toward the enemy it faces.
+@export_range(1.0, 360.0, 1.0, "suffix:°") var ally_strike_angle: float = 1.0
+## An enemy this near is closed on and fought; otherwise it walks on.
+@export_range(0.1, 30.0, 0.1, "suffix:m") var ally_engage_radius: float = 0.1
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var ally_speed: float = 0.0
+## Walkers this near a construct attack it; they hit it at its body.
+@export_range(0.0, 30.0, 0.1, "suffix:m") var ally_pull_radius: float = 0.0
+@export_range(0.0, 5.0, 0.05, "suffix:m") var ally_body_radius: float = 0.0
+## They form up this far in front of the Well, this far apart.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var ally_muster_ahead: float = 0.0
+@export_range(0.1, 10.0, 0.1, "suffix:m") var ally_spacing: float = 0.1
+## Each construct standing in a breaker's site wears it this many seconds a second.
+@export_range(0.0, 5.0, 0.01) var ally_wear_rate: float = 0.0
+
 @export_group("The Well")
 @export_range(1.0, 100000.0, 1.0) var well_hp: float = 1.0
 ## Walkers this near leave the lane's flow and attack it; they hit it at its body.

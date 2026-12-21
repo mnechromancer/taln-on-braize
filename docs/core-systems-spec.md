@@ -873,6 +873,20 @@ Not built: **a swap key** on top of REPLACE (benched Surges cycle back onto thei
 
 Not built, and not decided: allied minions, outposts, camps, fog of war, a minimap and a wider camera, the respawn delay at the Well (a Return still plays as on the slice), the Earthshaper, Plaguebringer and Summoner on lanes, and a pace: the plain bot (`tools/bots/run_lane_bot.gd`) reports, it does not tune.
 
+### v1.23 — 2026-12-21 (P2-33, third part: one lane, the Well's constructs; from the first hands-on look)
+
+**Ruled 2026-12-21** on seeing the lane map: "we need some minions on our team as well, minions should be balanced. We can also just do one lane for now". Also asked: the whole map in view while Heave charges and a far longer shot (v1.22), and, not built, setups in the manner of a tower defense rather than RTS building placement. Numbers are placeholders in `lane_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **One lane** (v1.21 #1 had three): "The Run", 28 m wide, the breaker at its north end, high ground 50 m deep on both sides. The rules still take any number of lanes (`LANES` in the builder) | `tools/build_lane_map.gd`, `scenes/lane_map.tscn` | Ruled: one lane for now, and build particular setups on it |
+| 2 | **The Well's constructs**: with every wave the Well sends 4 constructs (+0.5 per wave already sent) down each standing lane, mustered 8 m in front of it. A construct has 48 Health, walks at 3.6 m/s to the breaker, closes on any enemy within 7 m and strikes toward it once a second for 8 in a 40° cone 1.4 m long. Walkers within 4 m attack it. Its kills drop motes as any kill does. Each construct standing in a breaker's site wears it 0.05 s a second | `AllyConstruct` (a `Structure`), `LaneMap._send_allies`, `LaneTuning` allied group | Ruled: minions on Taln's side, balanced |
+| 3 | **What balanced means here**: with Taln away the line holds on the enemy's half for about 8 minutes (one run: the foremost construct 59 to 87 m from the Well, the Well untouched, the breaker worn 21 of 60 s), then the waves' faster growth (+1 a wave against +0.5) wins and the Well falls at about 12 minutes. Measured on one seed with a throwaway probe; not a tuned pace | `lane_tuning.tres` | The hero is the difference; Braize's clock is the pressure |
+| 4 | **The breaker's hold is 60 s** (v1.21 #5 had 25) | `lane_tuning.tres` | One breaker ends the cycle now; constructs wear it too |
+| 5 | **The HUD's lane row** adds the Well's constructs on the lane and how far the foremost has got | `Hud._lane_lines`, `UiText.LANE_OURS`, `LaneMap.pressure` | The line's place is the thing to read |
+
+Known and left: a commander killed by constructs still offers Taln a bargain (the menu pauses the run wherever he is). With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen lane sends no wave" are not reached on this map and their checks are gone with the other lanes.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

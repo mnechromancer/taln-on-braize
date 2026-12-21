@@ -1,9 +1,9 @@
 extends "res://tools/build_braize_slice.gd"
 ## One-shot generator for scenes/lane_map.tscn (P2-33, spec v1.21): the first
 ## playable of Taln as a single-player MOBA. A flat 128 m gray box: the Well's
-## heart in the south, three breaker sites in the north, a 20 m lane from
-## each breaker down to an open court before the Well, and high ground
-## between and beside the lanes that blocks the swarm and that Taln reaches
+## heart in the south, a breaker site in the north, one 28 m lane from the
+## breaker down to an open court before the Well (one lane for now, ruled
+## 2026-12-21; LANES takes more), and high ground beside the lane that blocks the swarm and that Taln reaches
 ## only by a Heave. No outposts, no camps, no gates, no launch pads. Reuses
 ## the slice builder's wiring; each lane is a Region. Rerunning it overwrites
 ## manual edits to that scene. It is not the main scene.
@@ -22,17 +22,16 @@ const NORTH_Z := -64.0
 const COURT_Z := 16.0
 ## High ground strips: name, west edge, east edge (x).
 const HIGH_GROUND := [
-	["HighGroundWestEdge", -64.0, -50.0],
-	["HighGroundWest", -30.0, -10.0],
-	["HighGroundEast", 10.0, 30.0],
-	["HighGroundEastEdge", 50.0, 64.0],
+	["HighGroundWest", -64.0, -14.0],
+	["HighGroundEast", 14.0, 64.0],
 ]
 ## id, display name, bounds (x, z, width, depth), breaker site.
+## One lane for now (ruled 2026-12-21); the map and the rules take more.
 const LANES := [
-	[&"west_run", "West Run", Rect2(-64.0, -64.0, 44.0, 128.0), Vector3(-40.0, 0.0, -52.0)],
-	[&"middle_run", "Middle Run", Rect2(-20.0, -64.0, 40.0, 128.0), Vector3(0.0, 0.0, -52.0)],
-	[&"east_run", "East Run", Rect2(20.0, -64.0, 44.0, 128.0), Vector3(40.0, 0.0, -52.0)],
+	[&"the_run", "The Run", Rect2(-64.0, -64.0, 128.0, 128.0), Vector3(0.0, 0.0, -52.0)],
 ]
+## Well pools on the lane's floor.
+const POOLS: Array[Vector3] = [Vector3(-7.0, 0.0, -30.0), Vector3(7.0, 0.0, -5.0), Vector3(-20.0, 0.0, 30.0)]
 
 
 func _out_path() -> String:
@@ -75,10 +74,10 @@ func _add_raised_geometry() -> void:
 
 func _add_pools() -> void:
 	var pool_scene: PackedScene = load("res://scenes/well_pool.tscn")
-	for i in LANES.size():
+	for i in POOLS.size():
 		var pool: Node3D = pool_scene.instantiate()
 		pool.name = "WellPool%d" % (i + 1)
-		pool.position = Vector3((LANES[i][3] as Vector3).x, 0.0, -10.0)
+		pool.position = POOLS[i]
 		_own(pool, _root)
 
 

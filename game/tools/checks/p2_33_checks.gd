@@ -1,6 +1,6 @@
 extends SceneTree
-## P2-33 (the lane map: three lanes, waves to the Well, the Well's Health,
-## breakers worn by holding, Meteor's charged shot and the landing's weight)
+## P2-33 (the lane map: a lane, waves to the Well, the Well's constructs,
+## the Well's Health, a breaker worn by holding, Meteor's charged shot and the landing's weight)
 ## checks, run headless against scenes/lane_map.tscn at a fixed 60 fps.
 ## Prints PASS/FAIL per check and exits with the number of failures. Meta
 ## state goes to user://checks_meta.json.
@@ -11,9 +11,9 @@ const MAP := "res://scenes/lane_map.tscn"
 const SLICE := "res://scenes/braize_slice.tscn"
 const ASH_WALKER := "res://data/swarm/ash_walker.tres"
 const CHECKS_META := "user://checks_meta.json"
-## On the high ground between the middle and east lanes, out of every wave's way.
-const HIGH := Vector3(20.0, 2.0, -20.0)
-## Open lane floor in the middle lane.
+## On the high ground east of the lane, out of the wave's way.
+const HIGH := Vector3(24.0, 2.0, -20.0)
+## Open lane floor.
 const LANE_FLOOR := Vector3(0.0, 0.0, -10.0)
 
 var map: LaneMap
@@ -39,6 +39,7 @@ func _run() -> void:
 	cycle = Cycle.director()
 	await _check_scene()
 	await _check_waves()
+	await _check_allies()
 	await _check_well()
 	await _check_closed()
 	await _check_aggro()
@@ -166,57 +167,104 @@ func _check_scene() -> void:
 	var names: Array[String] = []
 	for lane in map.regions:
 		names.append(lane.display_name)
-	_check("The lane map has three lanes, west to east, each with a breaker site, and no Awareness node",
-			map.regions.size() == 3 and names == ["West Run", "Middle Run", "East Run"]
-			and map.get_node_or_null("Awareness") == null and map.standing_lanes().size() == 3,
+	_check("The lane map has one lane with a breaker site, and no Awareness node",
+			names == ["The Run"] and map.get_node_or_null("Awareness") == null and map.standing_lanes().size() == 1,
 			"lanes %s, Awareness %s" % [names, map.get_node_or_null("Awareness")])
 	_check("The Well's heart stands at %.0f Health and the swarm is pointed at it" % tuning.well_hp,
 			is_instance_valid(map.heart) and is_equal_approx(map.heart.hp, tuning.well_hp)
 			and swarm.is_using_awareness() and swarm.is_known()
 			and swarm.get_goal_position().distance_to(map.well_position) < 0.01,
 			"hp %.0f, goal %s" % [map.heart.hp, swarm.get_goal_position()])
-	_check("The high ground blocks the swarm and the lanes are open", ground.is_blocked_at(HIGH.x, HIGH.z)
-			and not ground.is_blocked_at(LANE_FLOOR.x, LANE_FLOOR.z) and not ground.is_blocked_at(-40.0, -10.0)
-			and not ground.is_blocked_at(40.0, -10.0), "high %s" % ground.is_blocked_at(HIGH.x, HIGH.z))
+	_check("The high ground blocks the swarm on both sides and the lane is open", ground.is_blocked_at(HIGH.x, HIGH.z)
+			and ground.is_blocked_at(-HIGH.x, HIGH.z) and not ground.is_blocked_at(LANE_FLOOR.x, LANE_FLOOR.z)
+			and not ground.is_blocked_at(12.0, -40.0), "high %s" % ground.is_blocked_at(HIGH.x, HIGH.z))
 	_check("The slice is still the main scene, and a map added by hand sets no scene override",
 			ProjectSettings.get_setting("application/run/main_scene") == SLICE and cycle.scene_override.is_empty(),
 			"main %s, override '%s'" % [ProjectSettings.get_setting("application/run/main_scene"), cycle.scene_override])
 	var hud: Node = map.get_node("Hud")
 	await _frames(3)
 	var text: String = (hud.get("_wave") as Label).text
-	_check("The HUD shows the Well, the next wave and a row for each lane",
-			text.contains("Well") and text.contains("West Run") and text.contains("Middle Run") and text.contains("East Run"),
-			text.replace("\n", " | "))
+	_check("The HUD shows the Well, the next wave and the lane's row",
+			text.contains("Well") and text.contains("The Run") and text.contains("breaker needs"), text.replace("\n", " | "))
 
 
 # --- waves ----------------------------------------------------------------------
 
 func _check_waves() -> void:
 	await _fresh()
+	map.allies_on = false
+	var site: Vector3 = map.regions[0].site.global_position
 	await _seconds(tuning.first_wave_delay + 0.5)
-	var counts: Array[int] = []
-	for lane in map.regions:
-		counts.append(_near(lane.site.global_position, 12.0))
-	_check("After %.0f s every breaker sends %d walkers down its lane" % [tuning.first_wave_delay, tuning.wave_size],
-			map.wave_index == 1 and counts == [tuning.wave_size, tuning.wave_size, tuning.wave_size]
-			and swarm.get_alive_count() == tuning.wave_size * 3, "wave %d, at the sites %s, alive %d" % [map.wave_index, counts, swarm.get_alive_count()])
+	var at_site: int = _near(site, 12.0)
+	_check("After %.0f s the breaker sends %d walkers down the lane" % [tuning.first_wave_delay, tuning.wave_size],
+			map.wave_index == 1 and at_site == tuning.wave_size and swarm.get_alive_count() == tuning.wave_size,
+			"wave %d, at the site %d, alive %d" % [map.wave_index, at_site, swarm.get_alive_count()])
 	await _seconds(12.0)
-	var left_sites: int = 0
-	for lane in map.regions:
-		left_sites += _near(lane.site.global_position, 12.0)
-	_check("The walkers walk to the Well, not to Taln (he stands %0.f m off on the high ground), and none is left behind" % HIGH.distance_to(map.regions[0].site.global_position),
-			left_sites == 0 and swarm.get_alive_count() == tuning.wave_size * 3 and _near(HIGH, 8.0) == 0
+	_check("The walkers walk to the Well, not to Taln (he stands %0.f m off on the high ground), and none is left behind" % HIGH.distance_to(site),
+			_near(site, 12.0) == 0 and swarm.get_alive_count() == tuning.wave_size and _near(HIGH, 8.0) == 0
 			and is_equal_approx(taln.health.current, taln.tuning.max_health),
-			"at the sites %d, alive %d, near Taln %d" % [left_sites, swarm.get_alive_count(), _near(HIGH, 8.0)])
-	var probed: int = 0
-	for lane in map.regions:
-		probed += map.pressure(lane).count
-	_check("The lane readout counts them", probed >= tuning.wave_size * 2, "counted %d of %d" % [probed, swarm.get_alive_count()])
+			"at the site %d, alive %d, near Taln %d" % [_near(site, 12.0), swarm.get_alive_count(), _near(HIGH, 8.0)])
+	var crowd: Dictionary = map.pressure(map.regions[0])
+	_check("The lane readout counts them", crowd.count >= tuning.wave_size - 2 and crowd.lead > 0.0,
+			"counted %d of %d, nearest %.0f m from the Well" % [crowd.count, swarm.get_alive_count(), crowd.lead])
 	await _seconds(tuning.wave_interval - 12.0)
 	var second: int = tuning.wave_size + floori(tuning.wave_growth)
-	var at_site: int = _near(map.regions[1].site.global_position, 12.0)
-	_check("The second wave comes %.0f s after the first, %d to a lane" % [tuning.wave_interval, second],
-			map.wave_index == 2 and at_site == second, "wave %d, at the middle site %d" % [map.wave_index, at_site])
+	at_site = _near(site, 12.0)
+	_check("The second wave comes %.0f s after the first, %d strong" % [tuning.wave_interval, second],
+			map.wave_index == 2 and at_site == second, "wave %d, at the site %d" % [map.wave_index, at_site])
+
+
+# --- the Well's constructs --------------------------------------------------------
+
+func _check_allies() -> void:
+	await _fresh()
+	var lane: Region = map.regions[0]
+	var site: Vector3 = lane.site.global_position
+	await _seconds(tuning.first_wave_delay + 0.5)
+	var ours: Array[AllyConstruct] = map.allies(lane)
+	var mustered: bool = ours.size() == tuning.ally_wave_size
+	for ally in ours:
+		mustered = mustered and absf(ally.global_position.z - (map.well_position.z - tuning.ally_muster_ahead)) < 3.0 \
+				and is_equal_approx(ally.hp, tuning.ally_hp)
+	_check("With each wave the Well sends %d constructs, mustered %.0f m in front of it" % [tuning.ally_wave_size, tuning.ally_muster_ahead],
+			mustered, "constructs %d" % ours.size())
+	var start_z: float = ours[0].global_position.z if not ours.is_empty() else 0.0
+	await _seconds(5.0)
+	var walked: float = start_z - ours[0].global_position.z if not ours.is_empty() and is_instance_valid(ours[0]) else 0.0
+	_check("They walk up the lane toward the breaker at %.1f m/s" % tuning.ally_speed,
+			absf(walked - 5.0 * tuning.ally_speed) < 2.0, "walked %.1f m north in 5 s" % walked)
+	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	_check("The HUD's lane row counts them", text.contains("ours %d" % tuning.ally_wave_size), text.replace("\n", " | "))
+	# The two sides meet: walkers die to constructs and constructs take hits.
+	var kills: Array[int] = [0]
+	swarm.enemy_died.connect(func(_id: StringName, _at: Vector3, rewarded: bool) -> void:
+		if rewarded:
+			kills[0] += 1)
+	map.wave_left = 100000.0
+	for i in 1500:
+		await physics_frame
+		if swarm.get_alive_count() == 0 or map.allies(lane).is_empty():
+			break
+	var hurt: bool = map.allies(lane).size() < tuning.ally_wave_size
+	for ally in map.allies(lane):
+		hurt = hurt or ally.hp < tuning.ally_hp
+	_check("Where they meet they fight: walkers fall to the constructs, and the constructs are hurt",
+			kills[0] > 0 and hurt and is_equal_approx(map.heart.hp, tuning.well_hp),
+			"kills %d, walkers left %d, constructs left %d" % [kills[0], swarm.get_alive_count(), map.allies(lane).size()])
+	# Constructs in the breaker's site wear it.
+	await _fresh()
+	map.wave_left = 100000.0
+	map._send_allies(map.regions[0])
+	var sent: Array[AllyConstruct] = map.allies(map.regions[0])
+	for ally in sent:
+		ally._next = ally.waypoints.size()  # Arrived: it holds where it is put.
+		ally.global_position = map.regions[0].site.global_position + Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
+	var before: float = map.hold_left[map.regions[0]]
+	await _seconds(4.0)
+	var worn: float = before - map.hold_left[map.regions[0]]
+	var want: float = 4.0 * tuning.ally_wear_rate * sent.size()
+	_check("Each construct standing in the breaker's site wears it %.2f s a second" % tuning.ally_wear_rate,
+			absf(worn - want) < 0.1, "%d constructs wore %.2f s in 4 s (want %.2f)" % [sent.size(), worn, want])
 
 
 # --- the Well -------------------------------------------------------------------
@@ -268,7 +316,7 @@ func _check_aggro() -> void:
 			"Health %.0f of %.0f" % [taln.health.current, hp])
 	await _fresh(HIGH)
 	# On the lane beside the high ground he stands on, as near as the first one was.
-	slot = swarm.spawn(ash, Vector3(9.0, 0.0, HIGH.z), 1.0, 1.0)
+	slot = swarm.spawn(ash, Vector3(13.0, 0.0, HIGH.z), 1.0, 1.0)
 	var from: Vector3 = swarm.get_enemy_position(slot)
 	hp = taln.health.current
 	await _seconds(2.0)
@@ -283,70 +331,58 @@ func _check_aggro() -> void:
 func _check_breakers() -> void:
 	await _fresh()
 	map.wave_left = 100000.0  # No wave while he holds.
-	var middle: Region = map.regions[1]
+	var lane: Region = map.regions[0]
 	var income: float = taln.investiture.current
-	_put(middle.site.global_position)
+	_put(lane.site.global_position)
 	await _seconds(5.0)
-	var after_five: float = map.hold_left[middle]
-	_check("Standing in a breaker's site wears it down a second a second, and the HUD says so",
+	var after_five: float = map.hold_left[lane]
+	_check("Standing in the breaker's site wears it down a second a second, and the HUD says so",
 			absf(after_five - (tuning.breaker_hold_seconds - 5.0)) < 0.2 and map.state == BraizeSlice.State.SIEGE
-			and middle.site.state == BreakerSite.State.SIEGE
+			and lane.site.state == BreakerSite.State.SIEGE
 			and (map.get_node("Hud").get("_wave") as Label).text.contains("holding"),
 			"hold left %.1f of %.0f" % [after_five, tuning.breaker_hold_seconds])
 	_put(HIGH)
 	await _seconds(2.0)
-	_check("Leaving stops the wear and keeps what was done", is_equal_approx(map.hold_left[middle], after_five)
-			and middle.site.state == BreakerSite.State.WAITING, "hold left %.1f" % map.hold_left[middle])
+	_check("Leaving stops the wear and keeps what was done", is_equal_approx(map.hold_left[lane], after_five)
+			and lane.site.state == BreakerSite.State.WAITING, "hold left %.1f" % map.hold_left[lane])
 	var fallen: Array[StringName] = []
-	var offers: Array[int] = []
-	map.breaker_fell.connect(func(lane: Region) -> void: fallen.append(lane.id))
-	map.kit_offered.connect(func(offer: Array[SkillDef]) -> void: offers.append(offer.size()))
-	_put(middle.site.global_position)
-	await _seconds(after_five + 0.5)
-	_check("At 0 the breaker falls: it pays its income and offers kit, and the cycle goes on",
-			fallen == [&"middle_run"] and map.is_fallen(middle) and middle.site.state == BreakerSite.State.FALLEN
-			and taln.investiture.current > income and offers.size() == 1 and cycle.outcome == Cycle.Outcome.NONE,
-			"fallen %s, Investiture %.0f to %.0f, offers %s" % [fallen, income, taln.investiture.current, offers])
-	paused = false
-	map.send_wave()
-	await _ticks(2)
-	var counts: Array[int] = []
-	for lane in map.regions:
-		counts.append(_near(lane.site.global_position, 12.0))
-	_check("A fallen breaker sends no wave; the other two still do", counts[1] == 0 and counts[0] > 0 and counts[2] > 0,
-			"at the sites %s" % [counts])
-	swarm.clear_all()
-	for lane: Region in [map.regions[0], map.regions[2]]:
-		paused = false
-		_put(lane.site.global_position)
-		map.hold_left[lane] = 0.5
-		await _seconds(1.0)
-	_check("All three fallen ends the cycle Held", fallen.size() == 3 and cycle.outcome == Cycle.Outcome.HELD,
-			"fallen %s, outcome %d" % [fallen, cycle.outcome])
+	map.breaker_fell.connect(func(fell: Region) -> void: fallen.append(fell.id))
+	map.hold_left[lane] = 0.5
+	_put(lane.site.global_position)
+	await _seconds(1.0)
+	_check("At 0 the breaker falls and pays its income; with every breaker fallen the cycle ends Held",
+			fallen == [&"the_run"] and map.is_fallen(lane) and lane.site.state == BreakerSite.State.FALLEN
+			and taln.investiture.current > income and cycle.outcome == Cycle.Outcome.HELD,
+			"fallen %s, Investiture %.0f to %.0f, outcome %d" % [fallen, income, taln.investiture.current, cycle.outcome])
 
 
 func _check_break_cut() -> void:
 	await _fresh()
 	map.wave_left = 100000.0
-	var east: Region = map.regions[2]
-	var site: Vector3 = east.site.global_position
+	var lane: Region = map.regions[0]
+	var site: Vector3 = lane.site.global_position
 	var ash: SwarmType = load(ASH_WALKER)
 	for k in 6:
 		var a: float = k * TAU / 6.0
 		swarm.spawn(ash, site + Vector3(cos(a), 0.0, sin(a)) * 1.5, 1.0, 1.0)
 	swarm.set_frozen(true)
-	var before: float = map.hold_left[east]
+	var before: float = map.hold_left[lane]
 	# A kit break over the site, as a landing opens it; then its kills.
 	taln.loadout.breaks.open(site, 4.0)
 	var hits: int = swarm.apply_damage_in_radius(site, 4.0, 1000.0, Damage.Type.KINETIC)
 	swarm.set_frozen(false)
 	await _seconds(1.0)
-	var cut: float = before - map.hold_left[east]
-	_check("A kit break inside a breaker's site wears it by %.1f s a kill" % tuning.break_cut_per_kill,
-			hits == 6 and absf(cut - 6.0 * tuning.break_cut_per_kill) < 0.01, "kills %d, hold cut %.2f s" % [hits, cut])
-	var west_before: float = map.hold_left[map.regions[0]]
-	_check("It wears no other lane's", is_equal_approx(map.hold_left[map.regions[0]], west_before) and west_before == tuning.breaker_hold_seconds,
-			"west %.1f" % west_before)
+	var cut_by: float = before - map.hold_left[lane]
+	_check("A kit break inside the breaker's site wears it by %.1f s a kill" % tuning.break_cut_per_kill,
+			hits == 6 and absf(cut_by - 6.0 * tuning.break_cut_per_kill) < 0.01, "kills %d, hold cut %.2f s" % [hits, cut_by])
+	swarm.clear_all()
+	before = map.hold_left[lane]
+	taln.loadout.breaks.open(LANE_FLOOR, 4.0)
+	for k in 6:
+		swarm.spawn(ash, LANE_FLOOR + Vector3(cos(k * 1.0), 0.0, sin(k * 1.0)) * 1.5, 1.0, 1.0)
+	swarm.apply_damage_in_radius(LANE_FLOOR, 4.0, 1000.0, Damage.Type.KINETIC)
+	await _seconds(1.0)
+	_check("A break anywhere else wears nothing", is_equal_approx(map.hold_left[lane], before), "hold %.1f" % map.hold_left[lane])
 
 
 # --- the charged shot -----------------------------------------------------------
@@ -385,10 +421,10 @@ func _check_charged_shot() -> void:
 	await _ticks(3)
 	var flat: Dictionary = await _charged_throw(0.6, -6.0)
 	await _seconds(heave.cooldown_left + 0.3)
-	_put(Vector3(11.0, 2.0, -10.0))
+	_put(Vector3(16.0, 2.0, -10.0))
 	await _ticks(5)
 	var rig: CameraRig = taln.loadout.camera_rig
-	rig.set_cursor_world(Vector3(0.0, 0.0, -10.0))
+	rig.set_cursor_world(Vector3(5.0, 0.0, -10.0))
 	var high: Dictionary = {"landed": false, "speed": 0.0}
 	var on_landed := func(speed: float, _at: Vector3) -> void:
 		if not high.landed:
@@ -400,7 +436,7 @@ func _check_charged_shot() -> void:
 		if heave.is_aiming():
 			break
 	await _seconds(0.6)
-	rig.set_cursor_world(Vector3(0.0, 0.0, -10.0))
+	rig.set_cursor_world(Vector3(5.0, 0.0, -10.0))
 	await process_frame
 	taln.landed.connect(on_landed)
 	_press(&"surge_2", false)
