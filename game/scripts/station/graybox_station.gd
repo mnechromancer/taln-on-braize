@@ -207,13 +207,15 @@ func _on_enemy_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
 
 
 ## Swarm-tier motes are kill income, elite motes elite income (spec §2.3);
-## a commander's mote is logged apart (P2-21).
+## a commander's mote is logged apart (P2-21), and a break's bonus (spec v1.19 #2).
 func _on_mote_collected(value: float, tag: int) -> void:
 	match tag:
 		SwarmType.MOTE_TAG_COMMANDER:
 			_taln.investiture.add(value, &"commander")
 		SwarmType.MOTE_TAG_ELITE:
 			_taln.investiture.add(value, &"elite")
+		BreakPayout.MOTE_TAG:
+			_taln.investiture.add(value, &"break")
 		_:
 			_taln.investiture.add(value, &"kill")
 

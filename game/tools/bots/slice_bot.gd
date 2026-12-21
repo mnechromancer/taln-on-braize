@@ -20,6 +20,14 @@ extends KiteBot
 ## - keeps Strain under strain_budget with its Surges (the last Notice pack
 ##   stays until killed) and Draws only when the Draw won't cross the next
 ##   Notice.
+## Collecting (P2-32): a player walks through what a break dropped, so the
+## bot does too. Every collect_every seconds it finds the nearest mote
+## waiting on the ground within collect_radius that the swarm isn't standing
+## on (collect_crowd within collect_clear_radius); while there is one and Health
+## holds above retreat_health, that mote replaces the objective (pulling by
+## collect_gain while kiting). Off by default (run_bot's --collect): in the
+## first sweeps it died more and earned little more, so the pace numbers
+## still come from the bot that picks up only what lies on its way.
 ## Bot habits are exports, not tuning. Add it as a child of the slice.
 
 ## Waypoints out of each tier's region once its breaker falls, in order (the
@@ -33,6 +41,15 @@ const EXIT_WAYPOINTS := {
 @export var kit_menu: KitOfferMenu
 @export var boon_menu: BoonOfferMenu
 @export var awareness: Awareness
+@export var motes: MoteServer
+## Collecting (P2-32).
+@export var collects: bool = false
+@export var collect_radius: float = 10.0
+@export var collect_gain: float = 1.0
+## A mote with more than collect_crowd enemies within collect_clear_radius is left for later.
+@export var collect_clear_radius: float = 3.0
+@export var collect_crowd: int = 2
+@export var collect_every: float = 0.25
 
 ## Something within this distance means kite instead of walking the route.
 @export var threat_radius: float = 7.0
@@ -64,6 +81,8 @@ var kit_casts: int = 0
 var shoulders: int = 0
 var _waypoint: int = 0
 var _exit_tier: int = 0
+var _mote_at: Vector3 = Vector3.INF
+var _mote_left: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -90,9 +109,13 @@ func _physics_process(delta: float) -> void:
 	var to_goal: Vector3 = Vector3.ZERO
 	if objective != Vector3.INF:
 		to_goal = Vector3(objective.x - taln.global_position.x, 0.0, objective.z - taln.global_position.z)
+	var health: float = taln.health.current / taln.health.tuning.max_health
+	var mote: Vector3 = _mote_target(delta) if health >= retreat_health else Vector3.INF
+	if mote != Vector3.INF:
+		to_goal = Vector3(mote.x - taln.global_position.x, 0.0, mote.z - taln.global_position.z)
 	if nearest_dist < threat_radius:
-		var health: float = taln.health.current / taln.health.tuning.max_health
-		var pull: float = objective_gain * health if health >= retreat_health else 0.0
+		var gain: float = collect_gain if mote != Vector3.INF else objective_gain
+		var pull: float = gain * health if health >= retreat_health else 0.0
 		var dir: Vector3 = _escape_direction(to_goal, pull)
 		_steer(dir)
 		if nearest_dist < shoulder_trigger and taln.shoulder.is_ready() 				and swarm.query_count_in_radius(taln.global_position, shoulder_trigger) >= shoulder_crowd:
@@ -163,6 +186,33 @@ func _escape_direction(to_goal: Vector3, pull: float) -> Vector3:
 			best_score = score
 			best = dir
 	return best if not best.is_zero_approx() else _avoid(_kite_direction())
+
+
+## The nearest mote waiting on the ground within collect_radius, looked up
+## every collect_every seconds; Vector3.INF when there is none (or the bot
+## doesn't collect).
+func _mote_target(delta: float) -> Vector3:
+	if not collects or motes == null:
+		return Vector3.INF
+	_mote_left -= delta
+	if _mote_left > 0.0:
+		return _mote_at
+	_mote_left = collect_every
+	_mote_at = Vector3.INF
+	if motes.get_count() == 0:
+		return _mote_at
+	var p: Vector3 = taln.global_position
+	var best: float = collect_radius
+	for i in motes.capacity:
+		if not motes.is_mote_alive(i) or motes.is_mote_flying(i):
+			continue
+		var at: Vector3 = motes.get_mote_position(i)
+		var d: float = Vector2(at.x - p.x, at.z - p.z).length()
+		if d < best and not ground.is_blocked_at(at.x, at.z) \
+				and swarm.query_count_in_radius(at, collect_clear_radius) <= collect_crowd:
+			best = d
+			_mote_at = at
+	return _mote_at
 
 
 ## Where to walk: the site while exploring; nowhere in particular during

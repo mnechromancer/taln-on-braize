@@ -39,11 +39,13 @@ func can_invest() -> bool:
 	return _taln.investiture.can_afford(next_cost())
 
 
-## Owned skills that can still level.
+## Owned skills that can still level. A benched Surge (spec v1.18) is on no
+## button, so it isn't offered (spec v1.19 #3).
 func eligible() -> Array[SkillDef]:
 	var skills: Array[SkillDef] = []
+	var benched: Array[SkillDef] = _taln.loadout.benched()
 	for skill: SkillDef in _taln.loadout.owned():
-		if not _taln.loadout.is_capped(skill.id):
+		if not _taln.loadout.is_capped(skill.id) and not benched.has(skill):
 			skills.append(skill)
 	return skills
 

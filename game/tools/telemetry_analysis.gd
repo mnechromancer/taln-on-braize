@@ -250,7 +250,8 @@ static func aggregate_by_aspect(cycles: Array[Dictionary]) -> Dictionary:
 		if not out.has(key):
 			out[key] = {"cycles": 0, "play_seconds": 0.0, "levels": 0, "kit_on": 0, "kit_off": 0, "boons_on": 0,
 					"boons_off": 0, "outcomes": {}, "tiers": {}, "real_levels": 0, "consolidates": 0, "spent": {},
-					"lost": 0.0, "returns": 0, "presses": {}, "tier_seconds": {}}
+					"lost": 0.0, "returns": 0, "presses": {}, "tier_seconds": {},
+					"breaks": {"opened": 0, "paid": 0, "kills": 0, "bonus": 0.0, "bonus_lost": 0.0}, "income": {}}
 		var g: Dictionary = out[key]
 		g.cycles += 1
 		g.play_seconds += a.play_seconds
@@ -259,6 +260,16 @@ static func aggregate_by_aspect(cycles: Array[Dictionary]) -> Dictionary:
 		g.consolidates += a.consolidates
 		g.lost += a.lost
 		g.returns += a.returns.size()
+		# Breaks (P2-32): the summary's totals, and how many caught something.
+		var b: Dictionary = c.summary.get("breaks", {})
+		for k: String in ["opened", "kills", "bonus", "bonus_lost"]:
+			g.breaks[k] += b.get(k, 0)
+		for e: Dictionary in c.events:
+			if e.ev == "break":
+				g.breaks.paid += 1
+		var income: Dictionary = c.summary.get("income", {})
+		for source: String in income:
+			g.income[source] = g.income.get(source, 0.0) + float(income[source])
 		for reason: String in a.spent:
 			g.spent[reason] = g.spent.get(reason, 0.0) + a.spent[reason]
 		# Invest presses per region (station = tier - 1 on the slice), over the cycles that reached it.
@@ -364,6 +375,26 @@ static func pace_table(by_aspect: Dictionary) -> Array[String]:
 ## seed (an event without "aspect" matches any Aspect's cycle of that seed).
 ## Means per group: Agony banked, Agony spent on caps and on gates, presses,
 ## real level-ups, Consolidates, presses per region, furthest tier; outcomes.
+## The break table (P2-32, spec v1.19 #2): per Aspect and cycle, breaks that
+## caught kills, kills per such break, the bonus dropped and the share of it
+## that sank, and the break's share of all Investiture income.
+static func break_table(by_aspect: Dictionary) -> Array[String]:
+	var lines: Array[String] = ["Breaks (per cycle): caught kills / opened, kills per break, bonus dropped, share lost, share of income"]
+	var keys: Array = by_aspect.keys()
+	keys.sort()
+	for key: String in keys:
+		var g: Dictionary = by_aspect[key]
+		var b: Dictionary = g.breaks
+		var n: float = float(g.cycles)
+		var total: float = 0.0
+		for source: String in g.income:
+			total += g.income[source]
+		lines.append("  %-20s %5.1f / %5.1f   %5.1f kills   %7.1f   %3d%% lost   %3d%% of income" % [key, b.paid / n, b.opened / n,
+				float(b.kills) / maxf(b.paid, 1.0), b.bonus / n, roundi(100.0 * b.bonus_lost / maxf(b.bonus, 0.001)),
+				roundi(100.0 * g.income.get("break", 0.0) / maxf(total, 0.001))])
+	return lines
+
+
 static func aggregate_by_cycle_index(entries: Array[Dictionary], meta_events: Array[Dictionary]) -> Dictionary:
 	var by_seed: Dictionary = {}
 	for e in meta_events:

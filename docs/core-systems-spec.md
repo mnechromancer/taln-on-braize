@@ -855,9 +855,35 @@ v1.16's open call, built three ways so it could be picked. **You picked REPLACE 
 
 Not built: **a swap key** on top of REPLACE (benched Surges cycle back onto their role's button on a press). It needs an input per role or a held modifier, which is an input-map decision; say so and it is the next step after REPLACE. Also not decided here: whether a benched Surge should still be offered levels on the Invest menu.
 
+### v1.19 — 2026-12-14 (P2-32: the playtest pass)
+
+Found by watching each kit's bot play in a rendered window and reading its telemetry. Nothing here changes a kit, a number or the design; it makes the loop show itself and be measured.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A kit whose break takes no button names it on the HUD's Break row with what sets it off: "Break  Impact  land on a crowd" (Meteor), "Break  Rend  kill a commander" (the Doomhunters). A Surge taken onto that free button shows as any Surge row. Heave's row says "hold: aim" (v1.13 #13), not "hold: overcharge" | `hud.gd`, `ui_text.gd`, `Loadout.passive_break()` | Both kits showed an empty "— [Q / Y]" row, so nothing on screen said what their break was; Heave's row named a hold it doesn't have |
+| 2 | A break that caught kills says so on the HUD's field panel for the notice time ("Break  12 caught"). Its bonus mote carries its own tag (`BreakPayout.MOTE_TAG`) and is logged as `break` income, apart from `kill`. Telemetry gains a `break` event (kills, bonus) and the summary a `breaks` entry (opened, kills, bonus dropped, bonus that sank); the bot runner prints a break table per Aspect | `break_payout.gd`, `graybox_station.gd`, `hud.gd`, `telemetry_recorder.gd`, `telemetry_analysis.gd`, `run_bot.gd` | The payout that the whole loop turns on (v1.12 #1) was neither shown to the player nor recorded: it was counted as kill income, so no report could say whether a kit's break pays |
+| 3 | A benched Surge (v1.18) isn't offered a level on the Invest menu | `leveling.gd` | It is on no button and there is no swap key, so a level there was a dead pick |
+| 4 | The Surge rows sit right of the status panel when that panel reaches under them, and a notice sits under the field panel however many lines it has | `hud.gd` | At the project's window size the "Invest [Tab / Back]" mark ran under the Strain row, and a notice was drawn over the field panel's third line |
+| 5 | The slice bots can walk to motes (`run_bot.gd --collect`; off by default) | `slice_bot.gd`, `run_bot.gd` | See below |
+
+**What the break table shows (3 seeds per Aspect, income ×0.23, the bots of v1.17).** Per cycle, the bots of v1.17 on the merged kits:
+
+| Aspect | Breaks that caught kills | Kills per break | Bonus that sank | Income: breaker's fall / kills / break bonus / ambient | Presses per 10 min |
+|---|---|---|---|---|---|
+| Meteor | 75 | 9 | 75% | 68% / 9% / 10% / 10% | 9.5 |
+| Earthshaper | 16 | 22 | 77% | 49% / 22% / 11% / 13% | 7.0 |
+| Doomhunter, Shade | 3 | 18 | 8% | 26% / 38% / 12% / 10% | 5.8 |
+| Doomhunter, Bastion | 3 | 26 | 7% | 31% / 38% / 12% / 10% | 8.6 |
+| Plaguebringer | 15 | 47 | 56% | 36% / 39% / 7% / 5% | 17.6 |
+
+Three things stand out. The break's bonus is 7–12% of what any kit earns, while the flat payment for a breaker's fall is 26–68%: under the bots, walking the route pays more than the loop does. The kits that break at range or leap away (Meteor, Earthshaper, Plaguebringer) leave more than half of the bonus to sink; the Doomhunters, who stand where the commander falls, lose under a tenth but break three times a cycle. And the Plaguebringer's pace comes from its kills (v1.11's blight income), not from Bloom's bonus. Shifting income from the breaker's fall to the break (`breaker_income` down, `break_bonus_per_kill` up) is a change to where the reward sits, so it is yours to call; nothing is changed here. The presses differ from v1.17's table (Earthshaper 12.1, Shade 10.3 there): those were measured before REPLACE (v1.18), and three seeds leave a wide spread.
+
+**What that means for the pace (v1.17).** The slice bots pick up only the motes that lie on their way, and the bonus mote is dropped outside the pickup radius on purpose (v1.12), so most of it sinks. v1.17's ×0.23 was tuned on those bots. A player who walks through what a break dropped collects more than they do, so a player's pace is above the table's by an amount no bot run gives: the bot that walks to motes (#5) dies more and earns little more, so it isn't a better model yet. The scale is left at 0.23 until a playtest says where a player lands.
+
 ### v1.21 — 2026-12-21 (P2-33: the lane map, first playable of the single-player MOBA direction)
 
-**Direction ruled 2026-12-20**: Taln goes "more like a single-player MOBA" (Meteor with golf-style mechanics; the Doomhunter replaced by a summons kit; the Plaguebringer running between lanes and infecting minions; the Earthshaper blocking lanes with construction Health). This version builds only the smallest test of it, beside the slice and changing nothing on it. Every number is a first-playable placeholder in `lane_tuning.tres`. (v1.19 and v1.20 are P2-32's, in open pull requests.) The Design Doc's loop, the Narrative Bible's picture of Taln alone against an endless swarm, and the Phase 2 gate are **not** rewritten here: those are flagged decisions.
+**Direction ruled 2026-12-20**: Taln goes "more like a single-player MOBA" (Meteor with golf-style mechanics; the Doomhunter replaced by a summons kit; the Plaguebringer running between lanes and infecting minions; the Earthshaper blocking lanes with construction Health). This version builds only the smallest test of it, beside the slice and changing nothing on it. Every number is a first-playable placeholder in `lane_tuning.tres`. (v1.19 is P2-32's; v1.20, its income shift in PR 10, was closed unmerged 2026-12-21.) The Design Doc's loop, the Narrative Bible's picture of Taln alone against an endless swarm, and the Phase 2 gate are **not** rewritten here: those are flagged decisions.
 
 | # | Change | Where | Why |
 |---|---|---|---|

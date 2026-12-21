@@ -513,6 +513,23 @@ watch = [
     "game/scripts/map/braize_slice.gd",
 ]
 
+[suites.p2_32]
+script = "game/tools/checks/p2_32_checks.gd"
+about = "the playtest pass (spec v1.19): the Break row for a break without a button, hold: aim, a break's kills on the HUD and its bonus as its own income, benched Surges off the Invest offer, the bottom panels apart, the bots walking to motes"
+watch = [
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/loop/",
+    "game/data/tuning/loop_tuning.tres",
+    "game/scripts/taln/loadout.gd",
+    "game/scripts/taln/leveling.gd",
+    "game/scripts/station/graybox_station.gd",
+    "game/tools/bots/",
+    "game/data/skills/",
+    "game/data/aspects/",
+    "src/swarm/",
+]
+
 [suites.p2_33]
 script = "game/tools/checks/p2_33_checks.gd"
 about = "the lane map (spec v1.21 to v1.24): a lane, waves to the Well, the Well's constructs, the Well's Health, the breaker worn by holding, Held and Closed; Heave's charged shot and the landing's weight there; the setup spots"
