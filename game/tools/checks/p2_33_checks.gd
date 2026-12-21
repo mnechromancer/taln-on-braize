@@ -47,6 +47,9 @@ func _run() -> void:
 	await _check_break_cut()
 	await _check_charged_shot()
 	await _check_landing_weight()
+	await _check_setups()
+	await _check_setup_effects()
+	await _check_commander_kills()
 	await _check_slice_unchanged()
 	print("")
 	print("MANUAL  The lanes, the high ground, the Well's heart and the crater reading at the pixel render; the charged shot's feel in the hand; the hit-stop's length.")
@@ -153,6 +156,7 @@ func _charged_throw(seconds: float, dz: float = -6.0) -> Dictionary:
 	out.wide = rig.wide_view
 	out.wide_weight = rig.wide_weight()
 	out.size = rig.view_camera().size
+	out.fog = rig.get_world_3d().environment.fog_density
 	taln.landed.connect(on_landed)
 	_press(&"surge_2", false)
 	for i in 600:
@@ -423,7 +427,10 @@ func _check_charged_shot() -> void:
 	_check("While it charges the camera pulls out to the whole map (%.0f x %.0f m)" % [bounds.size.x, bounds.size.y],
 			long.wide and long.wide_weight > 0.99 and fits and short.wide,
 			"wide %s, weight %.2f, view height %.1f m, orthographic %s" % [long.wide, long.wide_weight, long.size, rig_now.orthographic])
-	await _seconds(1.0)
+	await _seconds(3.0)
+	var fog: float = rig_now.get_world_3d().environment.fog_density
+	_check("The fog thins with it, and comes back after", long.fog < fog * 0.3 and is_equal_approx(fog, 0.02),
+			"%.4f in the wide view, %.4f after" % [long.fog, fog])
 	_check("Landed, the camera comes back to Taln", not rig_now.wide_view and rig_now.wide_weight() < 0.2
 			and Vector2(rig_now.global_position.x - taln.global_position.x, rig_now.global_position.z - taln.global_position.z).length() < 3.0,
 			"wide %s, weight %.2f" % [rig_now.wide_view, rig_now.wide_weight()])
@@ -506,6 +513,168 @@ func _check_landing_weight() -> void:
 	await _seconds(tuning.crater_seconds + 0.5)
 	_check("The crater fades in %.0f s and the count goes" % tuning.crater_seconds, weight.crater_count() == 0 and weight.count_left == 0.0,
 			"craters %d, count left %.1f" % [weight.crater_count(), weight.count_left])
+
+
+# --- the setups -------------------------------------------------------------------
+
+func _spot(kind: SetupSpot.Kind) -> SetupSpot:
+	for spot in map.spots:
+		if spot.kind == kind:
+			return spot
+	return null
+
+
+## Raises spot to level, as landings would.
+func _raise(spot: SetupSpot, level: int) -> void:
+	while spot.level < level:
+		spot.rest_left = 0.0
+		spot.land(spot.global_position, spot.tuning.full_speed)
+
+
+func _check_setups() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var kinds: Dictionary[int, int] = {}
+	var clear: bool = true
+	for spot in map.spots:
+		kinds[spot.kind] = kinds.get(spot.kind, 0) + 1
+		clear = clear and spot.level == 0 and not ground.is_blocked_at(spot.global_position.x, spot.global_position.z)
+		var stands: Vector3 = spot.global_position + spot.stands_at
+		clear = clear and not ground.is_blocked_at(stands.x, stands.z)
+	_check("Six setup spots stand bare on the lane's floor, two of each setup", map.spots.size() == 6 and clear
+			and kinds == {0: 2, 1: 2, 2: 2}, "spots %d, kinds %s" % [map.spots.size(), kinds])
+	var tower: SetupSpot = _spot(SetupSpot.Kind.TOWER)
+	var t: SetupTuning = tower.tuning
+	_check("Work falls off from the pin to the ring's edge and with a softer fall; outside it, none",
+			is_equal_approx(t.work_for(0.0, t.full_speed), 1.0) and is_equal_approx(t.work_for(t.spot_radius, t.full_speed), t.edge_share)
+			and t.work_for(0.0, t.full_speed * 0.5) < 0.51 and t.work_for(t.spot_radius + 0.1, t.full_speed) == 0.0
+			and t.work_for(0.0, t.min_speed - 0.1) == 0.0, "edge %.2f, half speed %.2f" % [t.work_for(t.spot_radius, t.full_speed), t.work_for(0.0, t.full_speed * 0.5)])
+	# A real Heave onto it: a tap from 8 m off.
+	_put(tower.global_position + Vector3(0.0, 0.0, 8.0))
+	await _ticks(5)
+	taln.loadout.camera_rig.set_cursor_world(tower.global_position)
+	var done: Array[float] = []
+	tower.worked.connect(func(_s: SetupSpot, amount: float) -> void: done.append(amount))
+	_heave().try_cast()
+	for i in 300:
+		await physics_frame
+		if not done.is_empty():
+			break
+	_check("One plain Heave onto the pin raises the first level", done.size() == 1 and tower.level == 1
+			and is_instance_valid(tower.standing) and tower.standing.kind == &"setup_tower",
+			"work %s, level %d" % [done, tower.level])
+	_check("The spot then rests %.0f s: landing again at once does nothing" % t.rest_seconds,
+			tower.land(tower.global_position, t.full_speed) == 0.0, "rest left %.1f" % tower.rest_left)
+	await _seconds(t.rest_seconds + 0.1)
+	tower.standing.hp = tower.standing.max_hp * 0.2
+	var before: float = tower.standing.hp
+	tower.land(tower.global_position + Vector3(t.spot_radius, 0.0, 0.0), t.full_speed)
+	_check("A landing on a hurt setup mends it", tower.level == 1 and tower.standing.hp > before,
+			"Health %.0f to %.0f" % [before, tower.standing.hp])
+	_raise(tower, 3)
+	_check("More work raises it to level %d and no further" % t.max_level(), tower.is_maxed() and t.max_level() == 3
+			and is_equal_approx(tower.standing.max_hp, t.tower_hp[2]) and map._structures.of_kind(&"setup_tower").size() == 1,
+			"level %d, Health %.0f" % [tower.level, tower.standing.max_hp])
+	await _frames(2)
+	var labels: SetupLabels = map.get_node("SetupLabels")
+	_check("Each spot is named on screen, with its level", labels._labels.size() == 6
+			and labels._labels[tower].text.begins_with("Tower 3"), "'%s'" % labels._labels[tower].text)
+	var broken: Array[bool] = []
+	tower.broken.connect(func(_s: SetupSpot) -> void: broken.append(true))
+	tower.standing.take_damage(100000.0)
+	await _ticks(2)
+	_check("Broken by the swarm, the spot is bare ground again", tower.level == 0 and tower.work == 0.0 and broken.size() == 1,
+			"level %d" % tower.level)
+	_raise(tower, 2)
+	map.reset_for_cycle()
+	await _ticks(2)
+	_check("A new cycle clears the setups", tower.level == 0 and map._structures.of_kind(&"setup_tower").is_empty()
+			and broken.size() == 1, "level %d" % tower.level)
+
+
+func _check_setup_effects() -> void:
+	var ash: SwarmType = load(ASH_WALKER)
+	await _fresh()
+	map.wave_left = 100000.0
+	var tower: SetupSpot = _spot(SetupSpot.Kind.TOWER)
+	_raise(tower, 1)
+	var foe: Vector3 = tower.standing.global_position + Vector3(6.0, 0.0, -9.0)
+	var slot: int = swarm.spawn(ash, foe, 1.0, 1.0)
+	await _seconds(4.0)
+	_check("A tower kills a walker on its way past", not swarm.is_enemy_alive(slot), "alive %s" % swarm.is_enemy_alive(slot))
+	# The wall holds walkers that come at it; its posts share one Health.
+	await _fresh()
+	map.wave_left = 100000.0
+	var spot: SetupSpot = _spot(SetupSpot.Kind.WALL)
+	_raise(spot, 1)
+	var wall: SetupWall = spot.standing as SetupWall
+	var slots: Array[int] = []
+	for k in 4:
+		slots.append(swarm.spawn(ash, wall.global_position + Vector3(-3.0 + k * 2.0, 0.0, -7.0), 1.0, 1.0))
+	await _seconds(6.0)
+	var held: int = 0
+	for s in slots:
+		held += 1 if swarm.is_enemy_alive(s) and swarm.get_enemy_position(s).z < wall.global_position.z + 0.5 else 0
+	_check("A wall holds the walkers that come at it, and they wear its one Health", held == 4 and wall.hp < wall.max_hp
+			and wall.posts.size() == spot.tuning.wall_posts, "held %d of 4, Health %.0f of %.0f" % [held, wall.hp, wall.max_hp])
+	map._send_allies(map.regions[0])
+	var ally: AllyConstruct = map.allies()[0]
+	swarm.clear_all()
+	ally._next = 1  # Past the muster: on its way to the breaker.
+	ally.global_position = wall.global_position + Vector3(0.0, 0.0, 2.0)
+	await _seconds(2.0)
+	_check("The Well's constructs walk through it", ally.global_position.z < wall.global_position.z - 2.0,
+			"construct %.1f m past it" % (wall.global_position.z - ally.global_position.z))
+	wall.take_damage(100000.0)
+	await _ticks(2)
+	_check("Broken, all its posts go", spot.level == 0 and map._structures.of_kind(&"setup_post").is_empty(),
+			"posts %d" % map._structures.of_kind(&"setup_post").size())
+	var mend: SetupSpot = _spot(SetupSpot.Kind.MEND)
+	_raise(mend, 1)
+	ally.hp = 10.0
+	ally._next = ally.waypoints.size()
+	ally.global_position = mend.global_position
+	await _seconds(3.0)
+	var got: float = ally.hp - 10.0
+	_check("A mending stone gives the constructs near it %.1f Health a second" % mend.tuning.mend_rate[0],
+			absf(got - 3.0 * mend.tuning.mend_rate[0]) < 0.3, "%.1f in 3 s" % got)
+
+
+## A commander the constructs or a tower killed opens no bargain; Taln's does.
+func _check_commander_kills() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var commander: SwarmType = map.region_tuning.commander_type
+	var menu: Node = map.get_node("BoonOfferMenu")
+	var offers: Array[bool] = []
+	(map.get_node("Boons") as Boons).offered.connect(func(_offer: Array[BoonDef]) -> void: offers.append(true))
+	var tower: SetupSpot = _spot(SetupSpot.Kind.TOWER)
+	_raise(tower, 1)
+	var slot: int = swarm.spawn(commander, tower.standing.global_position + Vector3(7.0, 0.0, 0.0), 0.02, 1.0)
+	for i in 300:
+		await physics_frame
+		if not swarm.is_enemy_alive(slot):
+			break
+	await _frames(3)
+	_check("A commander a tower kills opens no bargain and pauses nothing", not swarm.is_enemy_alive(slot) and offers.is_empty()
+			and not paused and map.commanders_killed == 1, "offers %d, paused %s, killed %d, menu %s" % [offers.size(), paused, map.commanders_killed, menu != null])
+	_put(HIGH)
+	map._send_allies(map.regions[0])
+	var ally: AllyConstruct = map.allies()[0]
+	slot = swarm.spawn(commander, ally.global_position + Vector3(0.0, 0.0, -2.0), 0.02, 1.0)
+	for i in 300:
+		await physics_frame
+		if not swarm.is_enemy_alive(slot):
+			break
+	await _frames(3)
+	_check("Nor does one the constructs kill", not swarm.is_enemy_alive(slot) and offers.is_empty() and not paused
+			and map.commanders_killed == 2, "offers %d, killed %d" % [offers.size(), map.commanders_killed])
+	slot = swarm.spawn(commander, LANE_FLOOR + Vector3(0.0, 0.0, -30.0), 0.02, 1.0)
+	swarm.apply_damage_in_radius(LANE_FLOOR + Vector3(0.0, 0.0, -30.0), 3.0, 1000.0, Damage.Type.KINETIC)
+	await _ticks(3)
+	_check("One Taln kills still offers a bargain", offers.size() == 1 and map.commanders_killed == 3,
+			"offers %d, killed %d" % [offers.size(), map.commanders_killed])
+	paused = false
 
 
 # --- the slice keeps its Heave ----------------------------------------------------

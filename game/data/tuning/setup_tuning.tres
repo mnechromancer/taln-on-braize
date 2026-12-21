@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SetupTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/setup_tuning.gd" id="1_setup"]
+
+[resource]
+script = ExtResource("1_setup")
+spot_radius = 3.5
+pin_radius = 1.2
+edge_share = 0.4
+min_speed = 6.0
+full_speed = 23.0
+rest_seconds = 8.0
+level_work = Array[float]([0.5, 1.5, 2.5])
+repair_share = 0.6
+tower_hp = Array[float]([180.0, 280.0, 400.0])
+tower_damage = Array[float]([10.0, 16.0, 24.0])
+tower_interval = 1.4
+tower_range = 14.0
+tower_burst_radius = 1.6
+tower_pull_radius = 3.0
+tower_body_radius = 0.9
+wall_hp = Array[float]([360.0, 600.0, 900.0])
+wall_posts = 4
+wall_post_radius = 1.1
+wall_pull_radius = 5.0
+mend_hp = Array[float]([140.0, 220.0, 320.0])
+mend_rate = Array[float]([2.0, 3.5, 5.0])
+mend_radius = 10.0
+mend_pull_radius = 2.5
+mend_body_radius = 0.7

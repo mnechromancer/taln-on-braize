@@ -33,6 +33,18 @@ const LANES := [
 ## Well pools on the lane's floor.
 const POOLS: Array[Vector3] = [Vector3(-7.0, 0.0, -30.0), Vector3(7.0, 0.0, -5.0), Vector3(-20.0, 0.0, 30.0)]
 
+## Setup spots (spec v1.24): name, kind, the ring's middle, where the setup
+## stands from it. Beside the lane's middle line, each setup out of the ring;
+## a wall stands across its side of the lane, ahead of the tower behind it.
+const SPOTS := [
+	["SpotTowerNear", SetupSpot.Kind.TOWER, Vector3(-7.0, 0.0, 6.0), Vector3(-4.5, 0.0, 0.0)],
+	["SpotMendNear", SetupSpot.Kind.MEND, Vector3(7.0, 0.0, 6.0), Vector3(4.5, 0.0, 0.0)],
+	["SpotWallMiddle", SetupSpot.Kind.WALL, Vector3(-7.0, 0.0, -9.0), Vector3(-2.2, 0.0, -4.5)],
+	["SpotTowerMiddle", SetupSpot.Kind.TOWER, Vector3(7.0, 0.0, -14.0), Vector3(4.5, 0.0, 0.0)],
+	["SpotMendFar", SetupSpot.Kind.MEND, Vector3(-7.0, 0.0, -29.0), Vector3(-4.5, 0.0, 0.0)],
+	["SpotWallFar", SetupSpot.Kind.WALL, Vector3(7.0, 0.0, -29.0), Vector3(2.2, 0.0, -4.5)],
+]
+
 
 func _out_path() -> String:
 	return LANE_PATH
@@ -109,6 +121,26 @@ func _add_regions(tuning: RegionTuning) -> void:
 	weight.set("tuning", lane_tuning)
 	weight.set("taln", _root.get_node("Taln"))
 	_own(weight, _root)
+	_add_spots()
+
+
+func _add_spots() -> void:
+	var setup_tuning: SetupTuning = load("res://data/tuning/setup_tuning.tres")
+	for entry: Array in SPOTS:
+		var spot := Node3D.new()
+		spot.name = entry[0]
+		spot.set_script(load("res://scripts/map/setup_spot.gd"))
+		spot.set("tuning", setup_tuning)
+		spot.set("kind", entry[1])
+		spot.set("stands_at", entry[3])
+		spot.position = entry[2]
+		_own(spot, _root)
+	var labels := CanvasLayer.new()
+	labels.name = "SetupLabels"
+	labels.set_script(load("res://scripts/ui/setup_labels.gd"))
+	labels.set("map", _root)
+	labels.set("rig", _root.get_node("CameraRig"))
+	_own(labels, _root)
 
 
 func _add_gates() -> Array[GateDef]:

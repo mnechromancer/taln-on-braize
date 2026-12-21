@@ -62,6 +62,7 @@ func _act(delta: float) -> void:
 		if gap <= strike_radius and _cooldown <= 0.0:
 			# A blow at the one it faces, not a ring: a crowd can swamp it.
 			var toward := Vector3(foe.x - global_position.x, 0.0, foe.z - global_position.z).normalized()
+			striking.emit()
 			var hits: int = swarm.apply_damage_in_cone(global_position, toward, strike_angle, strike_radius, damage,
 					Damage.Type.KINETIC)
 			_cooldown = interval

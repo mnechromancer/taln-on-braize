@@ -20,6 +20,8 @@ signal wave_sent(index: int)
 signal well_fell
 
 const SCENT_KIND := &"scent"
+## What the map itself fights with: a commander they kill is not Taln's kill.
+const MAP_FIGHTERS: Array[StringName] = [AllyConstruct.KIND, &"setup_tower"]
 
 @export var lane_tuning: LaneTuning
 ## Where the Well's heart stands.
@@ -35,6 +37,13 @@ var heart: WellHeart
 ## False keeps the Well's constructs home (checks of the waves alone).
 var allies_on: bool = true
 
+## The setup spots on the map (spec v1.24).
+var spots: Array[SetupSpot] = []
+
+## Commanders on their feet when a construct or a tower began its blow, and
+## those that blow felled (by slot): their deaths offer Taln no bargain.
+var _before_blow: Array[int] = []
+var _felled_by_map: Array[int] = []
 ## What draws walkers to Taln: a lure that follows him.
 var _scent: Structure
 var _pressure: Dictionary[Region, Dictionary] = {}
@@ -46,6 +55,11 @@ func _ready() -> void:
 	var swarm_tuning: SwarmTuning = _swarm.tuning.duplicate()
 	swarm_tuning.despawn_distance = lane_tuning.despawn_distance
 	_swarm.tuning = swarm_tuning
+	for node: Node in get_children():
+		if node is SetupSpot:
+			spots.append(node)
+	_structures.raised.connect(_on_structure_raised)
+	_taln.landed.connect(_on_landed_on_spot)
 	if get_tree().current_scene == self:
 		Cycle.director().scene_override = scene_file_path
 	super._ready()
@@ -65,6 +79,9 @@ func reset_for_cycle() -> void:
 		hold_left[lane] = lane_tuning.breaker_hold_seconds
 	_pressure.clear()
 	_probe_left = 0.0
+	_felled_by_map.clear()
+	for spot in spots:
+		spot.reset(_structures)
 	_raise_heart()
 	_raise_scent()
 	_swarm.set_use_awareness(true)
@@ -116,6 +133,8 @@ func _run_map(delta: float) -> void:
 		_probe()
 	if _spawner.frozen or _spawner.paused:
 		return
+	for spot in spots:
+		spot.tick(delta)
 	wave_left -= delta
 	if wave_left <= 0.0:
 		wave_left += lane_tuning.wave_interval
@@ -199,6 +218,49 @@ func allies(lane: Region = null) -> Array[AllyConstruct]:
 		if lane == null or (not ally.waypoints.is_empty() and ally.waypoints[-1].is_equal_approx(lane.site.global_position)):
 			out.append(ally)
 	return out
+
+
+# --- setups and the map's own fighters ----------------------------------------------
+
+## A landing works the setup spot it lands in.
+func _on_landed_on_spot(fall_speed: float, at: Vector3) -> void:
+	if Cycle.director().outcome != Cycle.Outcome.NONE:
+		return
+	for spot in spots:
+		if spot.land(at, fall_speed) > 0.0:
+			return
+
+
+func _on_structure_raised(structure: Structure) -> void:
+	if structure.kind in MAP_FIGHTERS:
+		structure.striking.connect(_on_map_striking)
+		structure.struck.connect(_on_map_struck)
+
+
+func _on_map_striking() -> void:
+	_before_blow.clear()
+	for slot: int in _swarm.get_commander_slots():
+		if _swarm.get_enemy_hp(slot) > 0.0:
+			_before_blow.append(slot)
+
+
+func _on_map_struck(_hits: int, _damage: float) -> void:
+	for slot in _before_blow:
+		if _swarm.get_enemy_hp(slot) <= 0.0:
+			_felled_by_map.append(slot)
+	_before_blow.clear()
+
+
+## A commander the constructs or a tower killed counts, but only Taln's own
+## kill is a commander_killed: that is what offers him a bargain, and the
+## offer pauses the run wherever he is.
+func _on_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
+	if rewarded and not _felled_by_map.is_empty() and region_tuning.commander_type \
+			and type_id == region_tuning.commander_type.id:
+		_felled_by_map.pop_back()
+		commanders_killed += 1
+		return
+	super(type_id, at, rewarded)
 
 
 ## Takes seconds off lane's hold; at 0 its breaker falls.

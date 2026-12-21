@@ -36,3 +36,4 @@ aim_blend_rate = 10.0
 wide_pitch_deg = -75.0
 wide_margin = 1.08
 wide_blend_rate = 5.0
+wide_clears_fog = true

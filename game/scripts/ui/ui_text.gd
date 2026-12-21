@@ -55,6 +55,12 @@ const LANE_BREAKER_AT := "breaker needs %d s  %d m  %s"
 const LANE_HOLDING := "holding, %d s to go"
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
+## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
+const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
+const SETUP_BARE := "%s  %d%%"
+const SETUP_LEVEL := "%s %d"
+const SETUP_NEXT := "  next %d%%"
+const SETUP_HEALTH := "\nHealth %d%%"
 ## Direction to a point relative to the camera, clockwise from straight ahead.
 const ARROWS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
 # Awareness (P2-13), by Awareness.State; then the nearest commander, standing

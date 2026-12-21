@@ -77,6 +77,8 @@ var _return_yaw: float = 0.0
 var wide_view: bool = false
 var _wide_weight: float = 0.0
 var _wide_bounds: Rect2 = Rect2()
+## The world's own fog density while the wide view thins it (-1: untouched).
+var _fog_density: float = -1.0
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
 ## whether the stick drove it last, its ground point this frame.
@@ -170,6 +172,7 @@ func _process(delta: float) -> void:
 			tuning.airborne_zoom_rate * delta)
 	_update_lock(delta)
 	_apply_pitch_and_zoom()
+	_thin_fog()
 
 	if target:
 		var weight: float = 1.0 - exp(-tuning.follow_lerp_rate * delta)
@@ -507,6 +510,21 @@ func end_wide_view() -> void:
 ## 0 in the profile's framing, 1 fully in the wide view (eased).
 func wide_weight() -> float:
 	return smoothstep(0.0, 1.0, _wide_weight)
+
+
+## Fog hides by distance, and the wide view stands ten times farther off: its
+## density falls as the arm grows, and goes back with the view.
+func _thin_fog() -> void:
+	var environment: Environment = get_world_3d().environment
+	if environment == null or not tuning.wide_clears_fog:
+		return
+	if wide_weight() > 0.0:
+		if _fog_density < 0.0:
+			_fog_density = environment.fog_density
+		environment.fog_density = _fog_density / marker_scale()
+	elif _fog_density >= 0.0:
+		environment.fog_density = _fog_density
+		_fog_density = -1.0
 
 
 ## How much more ground the view shows than the profile's default framing

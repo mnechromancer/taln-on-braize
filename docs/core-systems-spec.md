@@ -896,7 +896,24 @@ Not built, and not decided: allied minions, outposts, camps, fog of war, a minim
 | 4 | **The breaker's hold is 60 s** (v1.21 #5 had 25) | `lane_tuning.tres` | One breaker ends the cycle now; constructs wear it too |
 | 5 | **The HUD's lane row** adds the Well's constructs on the lane and how far the foremost has got | `Hud._lane_lines`, `UiText.LANE_OURS`, `LaneMap.pressure` | The line's place is the thing to read |
 
-Known and left: a commander killed by constructs still offers Taln a bargain (the menu pauses the run wherever he is). With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen lane sends no wave" are not reached on this map and their checks are gone with the other lanes.
+With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen lane sends no wave" are not reached on this map and their checks are gone with the other lanes.
+
+### v1.24 — 2026-12-21 (P2-33, fourth part: setups on fixed spots, raised by landing on them)
+
+**Ruled 2026-12-21**: "focus on adding in particular setups. Maybe not as RTS in terms of building placement, but more of a tower defense", and, of three forms offered, "Land a Heave on the spot". Every number is a placeholder in `setup_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Six fixed spots** on the lane, two each for a tower, a wall and a mending stone, 40 to 75 m from the Well. A spot is a 3.5 m ring; its setup stands beside the ring, not in it | `SetupSpot`, `SPOTS` in `tools/build_lane_map.gd` | Ruled: setups in fixed places, no free placement |
+| 2 | **Landing is building**: a landing inside the ring does work, 1 for a fall of 23 m/s or more within 1.2 m of the middle, less in proportion to a softer fall and down to 0.4 of it at the ring's edge. Level 1 takes 0.5 (one good plain Heave), level 2 another 1.5, level 3 another 2.5. A spot rests 8 s after a landing. It costs no Investiture | `SetupTuning.work_for`, `SetupSpot.land` | The far shot gets greens to aim at: accuracy and height both count, and the rest sends him to the next spot |
+| 3 | **A landing repairs** 0.6 of the setup's Health per 1 work; a level raised is raised whole. The swarm breaking a setup takes its spot back to bare ground | `SetupSpot.land`, `_on_crumbled` | Upkeep is the same act as building |
+| 4 | **The setups**: the tower strikes the nearest enemy within 14 m every 1.4 s for 10, 16 or 24 by level in a 1.6 m burst; the wall is four posts sharing 360, 600 or 900 Health that hold walkers near it while the Well's constructs walk through; the mending stone gives every construct within 10 m 2, 3.5 or 5 Health a second. All are lures with Health | `SentinelTower`, `SetupWall`, `MendingStone` | Kill, hold, sustain: the smallest set where the pairing matters |
+| 5 | **Names on the spots**: setup, level, how far the next is, its Health when hurt, at the window's resolution in the play view and the whole-map view | `SetupLabels`, `UiText.SETUP_*` | The far shot is aimed by them |
+| 6 | **A commander the constructs or a tower kill offers no bargain** (changes v1.23, which left it): it still counts and drops its mote. Only Taln's own kill is a `commander_killed` | `LaneMap._on_died`, `Structure.striking` | The offer paused the run wherever he was, for a kill he had no part in |
+| 7 | **The whole-map view is as bright as the play view** (changes v1.22 #1): the fog thins as the camera pulls out and comes back with it | `CameraRig._thin_fog`, `CameraTuning.wide_clears_fog` | Fog hides by distance; from the far camera it hid the walls, the constructs and the lane's edges |
+| 8 | **Waves are 10 walkers, +1.5 a wave** (v1.21 #2 had 8, +1), and **a construct wears a breaker 0.02 s a second** (v1.23 #2 had 0.05) | `lane_tuning.tres` | On one seed in two the constructs felled the breaker by themselves in 7 minutes with Taln away; the line has to need him |
+
+**Measured, with Taln himself away** (a throwaway probe, placeholders not a tuned pace): with no setups the Well fell at 7:08 and 8:00 on seeds 1 and 3. With one middling landing every 15 s on the neediest spot (0.65 of a fall's full speed, 1.8 m off the middle) the Well still stood at 15:00 on seeds 1 and 2, down to 119 and 274 of 900 Health, with 33 and 38 setups broken on the way. Neither case fells the breaker (at most 17 of its 60 s worn). How it plays with a person fighting is not measured.
 
 ---
 

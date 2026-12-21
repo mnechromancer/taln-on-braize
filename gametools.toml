@@ -515,7 +515,7 @@ watch = [
 
 [suites.p2_33]
 script = "game/tools/checks/p2_33_checks.gd"
-about = "the lane map (spec v1.21 to v1.23): a lane, waves to the Well, the Well's constructs, the Well's Health, the breaker worn by holding, Held and Closed; Heave's charged shot and the landing's weight there"
+about = "the lane map (spec v1.21 to v1.24): a lane, waves to the Well, the Well's constructs, the Well's Health, the breaker worn by holding, Held and Closed; Heave's charged shot and the landing's weight there; the setup spots"
 watch = [
     "game/scripts/map/",
     "game/scenes/lane_map.tscn",
@@ -523,6 +523,9 @@ watch = [
     "game/tools/build_braize_slice.gd",
     "game/scripts/tuning/lane_tuning.gd",
     "game/data/tuning/lane_tuning.tres",
+    "game/scripts/tuning/setup_tuning.gd",
+    "game/data/tuning/setup_tuning.tres",
+    "game/scripts/ui/setup_labels.gd",
     "game/scripts/structures/",
     "game/scripts/skills/heave.gd",
     "game/scripts/skills/impact.gd",

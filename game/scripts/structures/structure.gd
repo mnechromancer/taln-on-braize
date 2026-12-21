@@ -8,6 +8,8 @@ extends Node3D
 signal crumbled(structure: Structure, by_swarm: bool)
 ## Something it struck: how many enemies, for how much.
 signal struck(hits: int, damage: float)
+## It is about to strike (struck follows): who falls between the two fell to it.
+signal striking
 
 const STONE := Color("8a7f6e")
 
