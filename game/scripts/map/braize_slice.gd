@@ -131,6 +131,12 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if current == null or Cycle.director().outcome != Cycle.Outcome.NONE:
 		return
+	_run_map(delta)
+
+
+## One physics frame of the map's own rules, while a cycle runs. The lane map
+## (P2-33) replaces it.
+func _run_map(delta: float) -> void:
 	_follow_taln()
 	if state != State.FALLEN and not _spawner.frozen and not _spawner.paused:
 		commander_left -= delta

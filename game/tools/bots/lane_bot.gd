@@ -1,0 +1,84 @@
+class_name LaneBot
+extends MeteorBot
+## Plays Meteor on the lane map (P2-33): a plain policy, to see whether a run
+## can be held at all, not to tune by. While any walker is within defend_lead
+## of the Well it walks at the one nearest the Well and Heaves onto packs on
+## the way (MeteorBot); otherwise it walks to the standing breaker nearest to
+## falling and stands in its site. It walks around the high ground through
+## the court, never over it.
+
+## Walkers nearer the Well than this are answered before any breaker.
+@export var defend_lead: float = 55.0
+## Where the lanes open into the court (z), and how far past it to turn.
+@export var court_z: float = 16.0
+@export var court_margin: float = 6.0
+## How far off a lane's line (x) still counts as on it.
+@export var lane_slack: float = 9.0
+
+## How far ahead of a pack, toward the Well, a Heave is aimed, and Heave's binding.
+@export var lead_distance: float = 4.5
+@export var heave_binding: int = 1
+
+var heaves: int = 0
+var lanes: LaneMap
+
+
+func _ready() -> void:
+	super._ready()
+	lanes = slice as LaneMap
+	# Lane walkers go for the Well, not for him: nothing to kite or flee.
+	threat_radius = 0.0
+
+
+## Heave at where the pack will be when he lands: walkers keep walking.
+func _act_kit(nearest: Vector3, nearest_dist: float, _delta: float) -> void:
+	if taln.airborne or nearest == Vector3.INF or nearest_dist > heave_trigger + lead_distance:
+		return
+	var heave: SurgeBehavior = taln.loadout.get_surge_behavior(heave_binding)
+	if heave == null or not heave.is_ready() or swarm.query_count_in_radius(nearest, 4.0) < min_pack:
+		return
+	var to_well: Vector3 = lanes.well_position - nearest
+	to_well.y = 0.0
+	var aim: Vector3 = nearest + to_well.normalized() * lead_distance
+	_face(aim)
+	camera_rig.set_cursor_world(aim)
+	if _cast(heave_binding):
+		heaves += 1
+
+
+func _objective() -> Vector3:
+	if lanes == null:
+		return Vector3.INF
+	var well: Vector3 = lanes.well_position
+	var threat: Vector3 = swarm.find_nearest(well, 1000.0)
+	if threat != Vector3.INF and _flat(threat - well).length() <= defend_lead:
+		return _route(threat)
+	var best: Region = null
+	for lane in lanes.standing_lanes():
+		if best == null or lanes.hold_left[lane] < lanes.hold_left[best]:
+			best = lane
+	return _route(best.site.global_position) if best else Vector3.INF
+
+
+## The next point on the way to target: straight there on the same lane or
+## across the court, otherwise down to the court and along it first.
+func _route(target: Vector3) -> Vector3:
+	var at: Vector3 = taln.global_position
+	var turn_z: float = court_z + court_margin
+	if absf(at.x - target.x) <= lane_slack or (at.z >= court_z and target.z >= court_z):
+		return target
+	if at.z < turn_z - 1.0:
+		# Still on a lane: south to the court, along the lane's own line.
+		return Vector3(_lane_x(at.x), 0.0, turn_z)
+	return Vector3(target.x, 0.0, turn_z)
+
+
+func _lane_x(x: float) -> float:
+	var best: float = x
+	var best_d: float = INF
+	for lane in lanes.regions:
+		var d: float = absf(lane.site.global_position.x - x)
+		if d < best_d:
+			best_d = d
+			best = lane.site.global_position.x
+	return best

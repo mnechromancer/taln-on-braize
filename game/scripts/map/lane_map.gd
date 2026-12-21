@@ -1,0 +1,249 @@
+class_name LaneMap
+extends BraizeSlice
+## The P2-33 lane map (spec v1.21): the first playable of Taln as a
+## single-player MOBA (ruled 2026-12-20). The Well's heart stands at one end,
+## three breakers at the other, a lane between each breaker and the Well and
+## high ground between the lanes. Every wave_interval each standing breaker
+## sends a wave down its lane; the swarm walks to the Well, not to Taln, and
+## turns on him only when he stands near it at lane level. Standing in a
+## breaker's site wears it down, and a kit break made there wears it faster.
+## The cycle ends Held when all three breakers have fallen and Closed when
+## the swarm breaks the Well's heart.
+##
+## Each lane is a Region (tier 1) with its BreakerSite, so the HUD, the kit
+## offer and the telemetry read it as they read the slice. `current` is the
+## lane Taln is in. There is no Awareness node: the lane map hands the swarm
+## the heart as its known position every frame.
+
+signal wave_sent(index: int)
+## The swarm broke the Well's heart.
+signal well_fell
+
+const SCENT_KIND := &"scent"
+
+@export var lane_tuning: LaneTuning
+## Where the Well's heart stands.
+@export var well_position: Vector3 = Vector3.ZERO
+
+## Waves sent this cycle.
+var wave_index: int = 0
+## Seconds until the next wave.
+var wave_left: float = 0.0
+## Seconds of hold each lane's breaker still needs; 0 once it has fallen.
+var hold_left: Dictionary[Region, float] = {}
+var heart: WellHeart
+
+## What draws walkers to Taln: a lure that follows him.
+var _scent: Structure
+var _pressure: Dictionary[Region, Dictionary] = {}
+var _probe_left: float = 0.0
+
+
+func _ready() -> void:
+	# Before the station wires the swarm up: nothing is left behind on a lane.
+	var swarm_tuning: SwarmTuning = _swarm.tuning.duplicate()
+	swarm_tuning.despawn_distance = lane_tuning.despawn_distance
+	_swarm.tuning = swarm_tuning
+	if get_tree().current_scene == self:
+		Cycle.director().scene_override = scene_file_path
+	super._ready()
+
+
+func reset_for_cycle() -> void:
+	regions.sort_custom(func(a: Region, b: Region) -> bool: return a.bounds.position.x < b.bounds.position.x)
+	super.reset_for_cycle()
+	# Waves are the only spawns; the spawner keeps Braize's clock and the pack maths.
+	_spawner.budget_scale = 0.0
+	_spawner.area = Rect2()
+	_well.area = Rect2()
+	wave_index = 0
+	wave_left = lane_tuning.first_wave_delay
+	hold_left.clear()
+	for lane in regions:
+		hold_left[lane] = lane_tuning.breaker_hold_seconds
+	_pressure.clear()
+	_probe_left = 0.0
+	_raise_heart()
+	_raise_scent()
+	_swarm.set_use_awareness(true)
+	_point_swarm()
+	var breaks: BreakPayout = _taln.loadout.breaks
+	if breaks and not breaks.closed.is_connected(_on_break_closed):
+		breaks.closed.connect(_on_break_closed)
+	var heave := _taln.loadout.get_behavior(&"heave") as Heave
+	if heave:
+		heave.charge_rate = lane_tuning.heave_charge_rate
+		heave.charge_min_apex = lane_tuning.heave_charge_min_apex
+
+
+## Whether lane's breaker has fallen.
+func is_fallen(lane: Region) -> bool:
+	return hold_left.get(lane, 0.0) <= 0.0
+
+
+func standing_lanes() -> Array[Region]:
+	return regions.filter(func(lane: Region) -> bool: return not is_fallen(lane))
+
+
+## A lane's crowd for the HUD: {count, lead}. lead is how far its nearest
+## walker is from the Well along the lane (m), or -1 with none on it.
+func pressure(lane: Region) -> Dictionary:
+	return _pressure.get(lane, {"count": 0, "lead": -1.0})
+
+
+func _run_map(delta: float) -> void:
+	_follow_taln()
+	_point_swarm()
+	_move_scent()
+	_probe_left -= delta
+	if _probe_left <= 0.0:
+		_probe_left = lane_tuning.probe_interval
+		_probe()
+	if _spawner.frozen or _spawner.paused:
+		return
+	wave_left -= delta
+	if wave_left <= 0.0:
+		wave_left += lane_tuning.wave_interval
+		send_wave()
+	var holding: bool = not is_fallen(current) and not _taln.frozen \
+			and current.site.is_inside(_taln.global_position)
+	for lane in regions:
+		if is_fallen(lane):
+			continue
+		var held: bool = holding and lane == current
+		var shown: BreakerSite.State = BreakerSite.State.SIEGE if held else BreakerSite.State.WAITING
+		if lane.site.state != shown:
+			lane.site.set_state(shown)
+			if held:
+				siege_began.emit(lane)
+	if holding:
+		_wear(current, delta)
+	# The slice's state and siege clock, for the HUD and the telemetry.
+	siege_left = hold_left.get(current, 0.0)
+	state = State.FALLEN if is_fallen(current) else (State.SIEGE if holding else State.EXPLORING)
+	_taln.agony.breaker_active = holding and not is_fallen(current)
+
+
+## A wave down every lane whose breaker stands: wave_size + wave_growth per
+## wave already sent, at the spawner's clock multipliers, and a commander
+## with every commander_every-th.
+func send_wave() -> void:
+	var count: int = lane_tuning.wave_size + floori(lane_tuning.wave_growth * wave_index)
+	var with_commander: bool = lane_tuning.commander_every > 0 \
+			and (wave_index + 1) % lane_tuning.commander_every == 0 and region_tuning.commander_type != null
+	for lane in standing_lanes():
+		var at: Vector3 = lane.site.global_position
+		var escort: Array[int] = _spawner.spawn_pack(_spawner.swarm_type, count, at)
+		if with_commander:
+			var slots: Array[int] = _spawner.spawn_pack(region_tuning.commander_type, 1, at)
+			if not slots.is_empty():
+				commander_spawned.emit(slots[0], escort)
+	wave_index += 1
+	wave_sent.emit(wave_index)
+
+
+## Takes seconds off lane's hold; at 0 its breaker falls.
+func _wear(lane: Region, seconds: float) -> void:
+	if is_fallen(lane):
+		return
+	hold_left[lane] = maxf(hold_left[lane] - seconds, 0.0)
+	if hold_left[lane] <= 0.0:
+		_fell(lane)
+
+
+func _fell(lane: Region) -> void:
+	hold_left[lane] = 0.0
+	lane.site.set_state(BreakerSite.State.FALLEN)
+	_taln.investiture.add(region_tuning.breaker_income, &"breaker")
+	breaker_fell.emit(lane)
+	if standing_lanes().is_empty():
+		_taln.agony.breaker_active = false
+		Cycle.director().end_cycle(Cycle.Outcome.HELD)
+		return
+	var offer: Array[SkillDef] = draw_offer()
+	if not offer.is_empty():
+		kit_offered.emit(offer)
+
+
+## A kit break made inside a standing breaker's site wears it by its kills.
+func _on_break_closed(at: Vector3, kills: int, _bonus: float) -> void:
+	if kills <= 0 or Cycle.director().outcome != Cycle.Outcome.NONE:
+		return
+	for lane in standing_lanes():
+		if lane.site.is_inside(at):
+			_wear(lane, kills * lane_tuning.break_cut_per_kill)
+			return
+
+
+func _raise_heart() -> void:
+	heart = WellHeart.new()
+	heart.max_hp = lane_tuning.well_hp
+	heart.pull_radius = lane_tuning.well_pull_radius
+	heart.body_radius = lane_tuning.well_body_radius
+	heart.crumbled.connect(_on_heart_crumbled)
+	_structures.add(heart, well_position, 0)
+
+
+func _raise_scent() -> void:
+	_scent = Structure.new()
+	_scent.kind = SCENT_KIND
+	_scent.counted = false
+	_scent.lifetime_left = INF
+	_structures.add(_scent, _taln.global_position, 0)
+
+
+func _on_heart_crumbled(_structure: Structure, by_swarm: bool) -> void:
+	if not by_swarm:
+		return  # A new cycle cleared it.
+	well_fell.emit()
+	Cycle.director().end_cycle(Cycle.Outcome.CLOSED)
+
+
+## The swarm's goal is the Well's heart.
+func _point_swarm() -> void:
+	_swarm.set_known_position(well_position)
+	_swarm.set_known(true)
+
+
+## The scent follows Taln; it pulls only while he stands at lane level.
+func _move_scent() -> void:
+	if not is_instance_valid(_scent):
+		return
+	var at: Vector3 = _taln.global_position
+	_scent.global_position = at
+	var on_lane: bool = not _taln.airborne and not _taln.frozen and at.y <= lane_tuning.aggro_height
+	_scent.pull_radius = lane_tuning.aggro_radius if on_lane else 0.0
+
+
+## Counts each lane in discs from its breaker to the Well.
+func _probe() -> void:
+	for lane in regions:
+		var from: Vector3 = lane.site.global_position
+		var length: float = absf(well_position.z - from.z)
+		var steps: int = maxi(ceili(length / lane_tuning.probe_step), 1)
+		var count: int = 0
+		var lead: float = -1.0
+		for i in steps + 1:
+			var z: float = lerpf(from.z, well_position.z, float(i) / steps)
+			# The last discs sit in the court the lanes share, toward the Well.
+			var x: float = from.x if i < steps else lerpf(from.x, well_position.x, 0.5)
+			var here: int = _swarm.query_count_in_radius(Vector3(x, 0.0, z), lane_tuning.probe_radius)
+			count += here
+			if here > 0:
+				lead = absf(well_position.z - z)
+		_pressure[lane] = {"count": count, "lead": lead}
+
+
+## The lane Taln is in (the nearest by its breaker's x when between two).
+func _follow_taln() -> void:
+	var here: Region = region_at(_taln.global_position)
+	if here == null:
+		var best: float = INF
+		for lane in regions:
+			var d: float = absf(lane.site.global_position.x - _taln.global_position.x)
+			if d < best:
+				best = d
+				here = lane
+	if here != null and here != current:
+		current = here
+		region_entered.emit(current)

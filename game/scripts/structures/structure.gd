@@ -21,6 +21,9 @@ var lifetime_left: float = 0.0
 ## means they ignore it. They're pushed out of body_radius and hit it there.
 var pull_radius: float = 0.0
 var body_radius: float = 0.0
+## False for what the map itself stands up (the lane map's Well heart): the
+## HUD's count of structures leaves it out.
+var counted: bool = true
 var taln: Taln
 var swarm: SwarmServer
 var ground: StationGround

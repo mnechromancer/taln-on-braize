@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LaneTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/lane_tuning.gd" id="1_lane"]
+
+[resource]
+script = ExtResource("1_lane")
+first_wave_delay = 8.0
+wave_interval = 30.0
+wave_size = 8
+wave_growth = 1.0
+commander_every = 4
+despawn_distance = 0.0
+well_hp = 900.0
+well_pull_radius = 6.0
+well_body_radius = 2.5
+breaker_hold_seconds = 25.0
+break_cut_per_kill = 0.5
+aggro_radius = 7.0
+aggro_height = 1.0
+probe_step = 20.0
+probe_radius = 11.0
+probe_interval = 0.25
+heave_charge_rate = 9.0
+heave_charge_min_apex = 0.35
+hit_stop_min_hits = 4
+hit_stop_seconds = 0.07
+hit_stop_scale = 0.05
+crater_share = 0.7
+crater_seconds = 6.0
+count_seconds = 1.4

@@ -513,6 +513,30 @@ watch = [
     "game/scripts/map/braize_slice.gd",
 ]
 
+[suites.p2_33]
+script = "game/tools/checks/p2_33_checks.gd"
+about = "the lane map (spec v1.21): three lanes, waves to the Well, the Well's Health, breakers worn by holding, Held and Closed; Heave's charged shot and the landing's weight there"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/tools/build_lane_map.gd",
+    "game/tools/build_braize_slice.gd",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/structures/",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/skills/impact.gd",
+    "game/data/skills/heave.tres",
+    "game/data/skills/impact.tres",
+    "game/scripts/swarm/spawn_director.gd",
+    "game/scripts/cycle/",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/data/swarm/",
+    "game/data/tuning/swarm_tuning.tres",
+    "src/swarm/",
+]
+
 [suites.p3_01]
 script = "game/tools/checks/p3_01_checks.gd"
 about = "the art workshop: the palette JSON, its generated resource and the Art Direction's hexes agree; the agents', skills' and workshop's files exist"

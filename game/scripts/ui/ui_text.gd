@@ -42,6 +42,18 @@ const REGION := "%s   Tier %d   Clock %d"
 const BREAKER_SITE := "Breaker site  %d m  %s"
 const SIEGE := "Siege  %d s"
 const SEALS_OPEN := "Seals open: Tier %d ahead"
+## The lane map (P2-33): the Well's Health and the next wave; one row per lane.
+const LANE_WELL := "Well  %d / %d   Wave %d in %d s"
+const LANE_ROW := "%s %s   %s   %s"
+const LANE_HERE := ">"
+const LANE_AWAY := " "
+const LANE_CROWD := "%d on it, nearest %d m from the Well"
+const LANE_CLEAR := "clear"
+const LANE_BREAKER := "breaker needs %d s"
+const LANE_BREAKER_AT := "breaker needs %d s  %d m  %s"
+const LANE_HOLDING := "holding, %d s to go"
+const LANE_FALLEN := "breaker fallen"
+const LANDING_COUNT := "%d struck"
 ## Direction to a point relative to the camera, clockwise from straight ahead.
 const ARROWS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
 # Awareness (P2-13), by Awareness.State; then the nearest commander, standing

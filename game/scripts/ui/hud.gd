@@ -107,7 +107,12 @@ func _process(delta: float) -> void:
 		var f: float = clampf(toauma.strain - i, 0.0, 1.0)
 		_pip_fills[i].size.x = PIP_SIZE.x * f
 	var slice := spawner.get_parent() as BraizeSlice
-	if slice and slice.current:
+	if slice is LaneMap and slice.current:
+		_wave.text = _lane_lines(slice as LaneMap)
+		var lane_field: String = _field_line(slice)
+		if not lane_field.is_empty():
+			_wave.text += "\n" + lane_field
+	elif slice and slice.current:
 		_wave.text = "%s\n%s" % [UiText.REGION % [slice.current.display_name, slice.current.tier, spawner.wave + 1],
 				_objective(slice)]
 		var field: String = _field_line(slice)
@@ -172,6 +177,33 @@ func _show_agony() -> void:
 		_segment_fills[i].color = AGONY_SPENT if consumed else (AGONY_LIT if meter.is_locked else AGONY)
 
 
+## The lane map's lines (P2-33): the Well and the next wave, then each lane's
+## crowd and its breaker; the lane Taln is in is marked and shows the way to
+## its breaker.
+func _lane_lines(lanes: LaneMap) -> String:
+	var hp: float = lanes.heart.hp if is_instance_valid(lanes.heart) else 0.0
+	var rows: Array[String] = [UiText.LANE_WELL % [ceili(maxf(hp, 0.0)), roundi(lanes.lane_tuning.well_hp),
+			lanes.wave_index + 1, ceili(maxf(lanes.wave_left, 0.0))]]
+	for lane: Region in lanes.regions:
+		var here: bool = lane == lanes.current
+		var crowd: Dictionary = lanes.pressure(lane)
+		var crowd_text: String = UiText.LANE_CLEAR if crowd.count == 0 \
+				else UiText.LANE_CROWD % [crowd.count, roundi(crowd.lead)]
+		var breaker: String
+		if lanes.is_fallen(lane):
+			breaker = UiText.LANE_FALLEN
+		elif here and lanes.state == BraizeSlice.State.SIEGE:
+			breaker = UiText.LANE_HOLDING % ceili(lanes.hold_left[lane])
+		elif here:
+			breaker = UiText.LANE_BREAKER_AT % [ceili(lanes.hold_left[lane]), roundi(lanes.distance_to_site()),
+					_arrow_to(lane.site.global_position)]
+		else:
+			breaker = UiText.LANE_BREAKER % ceili(lanes.hold_left[lane])
+		rows.append(UiText.LANE_ROW % [UiText.LANE_HERE if here else UiText.LANE_AWAY, lane.display_name,
+				crowd_text, breaker])
+	return "\n".join(rows)
+
+
 ## The Braize slice's objective line: the way to the breaker site, the
 ## siege's time left, or the open seals.
 func _objective(slice: BraizeSlice) -> String:
@@ -202,8 +234,10 @@ func _field_line(slice: BraizeSlice) -> String:
 		var d: float = Vector2(commander.x - taln.global_position.x, commander.z - taln.global_position.z).length()
 		parts.append(UiText.COMMANDER % [roundi(d), _arrow_to(commander)])
 	var structures: Structures = taln.loadout.structures
-	if structures and not structures.standing().is_empty():
-		parts.append(UiText.STRUCTURES % structures.standing().size())
+	var standing: int = structures.standing().filter(func(s: Structure) -> bool: return s.counted).size() \
+			if structures else 0
+	if standing > 0:
+		parts.append(UiText.STRUCTURES % standing)
 	var infected: int = taln.loadout.swarm.get_infected_count() if taln.loadout.swarm else 0
 	if infected > 0:
 		parts.append(UiText.INFECTED % infected)

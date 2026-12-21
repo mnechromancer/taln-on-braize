@@ -14,6 +14,13 @@ extends SurgeBehavior
 ## overcharge_mult, the arc's apex rising with it; release throws. Off the
 ## loop, or with no cursor, it flies its full reach along the aim as before.
 ##
+## The charged shot (P2-33, spec v1.21; on while charge_rate > 0, which the
+## lane map sets): held, there is no aim view. The throw follows the cursor
+## and its landing runs out from min_reach at charge_rate, through reach and
+## on into the overcharge, until release. The arc of a charged shot peaks at
+## apex × (distance / reach), no lower than charge_min_apex of it: a longer
+## shot flies higher and lands harder, and the ring shows Impact's strike.
+##
 ## level_params keys: distance (m, the reach before mass), apex (m).
 
 const AIM: HeaveAimTuning = preload("res://data/tuning/heave_aim_tuning.tres")
@@ -28,8 +35,13 @@ const RING_INNER := 0.85
 ## The held aim: its yaw (as CameraRig rotation.y) and landing distance.
 var aim_yaw: float = 0.0
 var aim_reach: float = 0.0
+## The charged shot's rate (m/s; 0: the aim view) and its lowest arc.
+var charge_rate: float = 0.0
+var charge_min_apex: float = 1.0
 
 var _aiming: bool = false
+## True while a charged shot is held and thrown: its arc scales with its power.
+var _charged: bool = false
 ## Set for the one cast a release makes: the throw's direction and distance.
 var _pending_dir: Vector3 = Vector3.ZERO
 var _pending_reach: float = -1.0
@@ -66,7 +78,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _aiming:
-		_steer_with_stick(delta)
+		if _charged:
+			_charge(delta)
+		else:
+			_steer_with_stick(delta)
 		if not is_ready():
 			cancel_aim()
 		else:
@@ -83,7 +98,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _aiming or not (event is InputEventMouseMotion):
+	if not _aiming or _charged or not (event is InputEventMouseMotion):
 		return
 	var motion: InputEventMouseMotion = event
 	_steer(-motion.relative.x * deg_to_rad(AIM.yaw_per_px), -motion.relative.y * AIM.reach_per_px)
@@ -138,7 +153,29 @@ func launch_velocity_to(direction: Vector3, distance: float) -> Vector3:
 
 
 func apex_for(distance: float) -> float:
-	return params().apex * maxf(1.0, distance / maxf(reach(), 0.01))
+	var share: float = distance / maxf(reach(), 0.01)
+	return params().apex * maxf(charge_min_apex if _charged else 1.0, share)
+
+
+## Whether a hold charges the shot instead of opening the aim view.
+func charges() -> bool:
+	return charge_rate > 0.0 and shared_loop()
+
+
+## How far the held shot is toward its longest, 0–1.
+func charge_progress() -> float:
+	if not _aiming or not _charged:
+		return 0.0
+	var low: float = minf(AIM.min_reach, reach())
+	return clampf((aim_reach - low) / maxf(max_reach() - low, 0.01), 0.0, 1.0)
+
+
+## One frame of a held charge: the aim follows the cursor, the landing runs out.
+func _charge(delta: float) -> void:
+	var at: Dictionary = cursor_throw()
+	if not at.is_empty():
+		aim_yaw = atan2(-(at.dir as Vector3).x, -(at.dir as Vector3).z)
+	aim_reach = minf(aim_reach + charge_rate * delta, max_reach())
 
 
 ## Where a tap throws: toward the cursor, as far as it is within
@@ -200,7 +237,10 @@ func begin_aim() -> void:
 	aim_yaw = atan2(-(start.dir as Vector3).x, -(start.dir as Vector3).z)
 	aim_reach = start.reach
 	_aiming = true
-	if rig:
+	_charged = charges()
+	if _charged:
+		aim_reach = minf(AIM.min_reach, reach())
+	elif rig:
 		rig.begin_aim_view(aim_yaw)
 	_show_arc()
 
@@ -215,12 +255,14 @@ func release_aim() -> void:
 	try_cast(is_overcharge(aim_reach))
 	_pending_dir = Vector3.ZERO
 	_pending_reach = -1.0
+	_charged = false
 
 
 ## Closes the aim without throwing (Taln left the ground).
 func cancel_aim() -> void:
 	if _aiming:
 		_close_aim()
+		_charged = false
 
 
 ## Turns the aim by yaw radians and moves the landing by reach meters.
@@ -247,7 +289,7 @@ func _close_aim() -> void:
 	_arc.visible = false
 	_ring.visible = false
 	var rig: CameraRig = taln.loadout.camera_rig
-	if rig:
+	if rig and not _charged:
 		rig.end_aim_view()
 
 
