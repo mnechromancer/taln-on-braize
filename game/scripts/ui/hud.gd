@@ -19,6 +19,7 @@ const STONEWARD := Color("d9a55b")
 const VOID_CORE := Color("6b3fa0")
 const VOID_RIM := Color("7fe3d6")
 const EMPTY := Color("0b0b0e", 0.7)
+const PANEL_GAP := 8.0
 const AGONY := Color("e0581f")
 const AGONY_LIT := Color("ff8a3d")
 const AGONY_SPENT := Color("e0581f", 0.3)
@@ -54,6 +55,15 @@ var _notice: Label
 var _notice_left: float = 0.0
 var _effect: Label
 var _effect_left: float = 0.0
+## The last break that caught kills, shown for notice_time (spec v1.19 #2).
+var _break_kills: int = 0
+var _break_left: float = 0.0
+var _breaks: BreakPayout
+## The bottom panels: the Surge rows sit centred unless the status panel
+## reaches under them, then just right of it (spec v1.19 #4).
+var _status_panel: Control
+var _abilities_panel: Control
+var _wave_panel: Control
 
 
 func _ready() -> void:
@@ -86,6 +96,13 @@ func _process(delta: float) -> void:
 	_show_agony()
 	_notice_left = maxf(_notice_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
 	_notice.get_parent().get_parent().visible = _notice_left > 0.0
+	_break_left = maxf(_break_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
+	if _breaks == null and taln.loadout.breaks:
+		_breaks = taln.loadout.breaks
+		_breaks.closed.connect(func(_at: Vector3, kills: int, bonus: float) -> void:
+			if bonus > 0.0:
+				_break_kills = kills
+				_break_left = notice_time)
 	var health: Health = taln.health
 	var ratio: float = health.current / taln.tuning.max_health if taln.tuning.max_health > 0.0 else 0.0
 	_health_fill.size.x = BAR_SIZE.x * clampf(ratio, 0.0, 1.0)
@@ -96,6 +113,7 @@ func _process(delta: float) -> void:
 	_ready_mark.visible = taln.leveling.can_invest()
 
 	_show_surges()
+	_place_abilities()
 	var toauma: Toauma = taln.toauma
 	_draw_name.get_parent().visible = toauma.draw_enabled()
 	_draw_name.text = UiText.DRAW_AMOUNT % roundi(toauma.draw_amount())
@@ -113,6 +131,8 @@ func _process(delta: float) -> void:
 		var field: String = _field_line(slice)
 		if not field.is_empty():
 			_wave.text += "\n" + field
+		if _break_left > 0.0:
+			_wave.text += "\n" + UiText.BREAK_CAUGHT % _break_kills
 	else:
 		var stations: String = UiText.STATION % [spawner.station_index + 1, _cycle_stations()]
 		_wave.text = "%s   %s" % [stations, UiText.LULL if spawner.lull else UiText.WAVE % [spawner.wave + 1, spawner.tuning.waves]]
@@ -125,13 +145,17 @@ func _show_surges() -> void:
 	for i in _surge_names.size():
 		var surge: SurgeBehavior = taln.loadout.get_surge_behavior(i)
 		if surge == null:
-			_surge_names[i].text = UiText.SURGE_EMPTY % UiText.SURGE_KEYS[i]
-			_surge_names[i].add_theme_color_override(&"font_color", DIM)
+			var passive: SkillDef = taln.loadout.passive_break() if i == SkillDef.Role.BREAK - 1 \
+					and Cycle.director().aspect().shared_loop else null
+			_surge_names[i].text = (UiText.BREAK_ROW_PASSIVE % [passive.display_name,
+					UiText.BREAK_TRIGGERS.get(passive.id, "")]).strip_edges() if passive \
+					else UiText.SURGE_EMPTY % UiText.SURGE_KEYS[i]
+			_surge_names[i].add_theme_color_override(&"font_color", TEXT if passive else DIM)
 			_surge_states[i].text = ""
 			_surge_fills[i].size.x = 0.0
 			continue
 		if surge.shared_loop() and surge.skill.role != SkillDef.Role.NONE:
-			_surge_names[i].text = UiText.SURGE_ROW_LOOP_ROLE % [UiText.ROLES[surge.skill.role],
+			_surge_names[i].text = (UiText.SURGE_ROW_LOOP_AIM if surge.holds_to_aim() else UiText.SURGE_ROW_LOOP_ROLE) % [UiText.ROLES[surge.skill.role],
 					surge.skill.display_name, UiText.SURGE_KEYS[i]]
 		elif surge.shared_loop():
 			_surge_names[i].text = UiText.SURGE_ROW_LOOP % [surge.skill.display_name, UiText.SURGE_KEYS[i]]
@@ -145,6 +169,15 @@ func _show_surges() -> void:
 			_surge_states[i].text = UiText.OVERCHARGING
 			_surge_fills[i].size.x = BAR_SIZE.x * 0.5 * hold
 		_surge_names[i].add_theme_color_override(&"font_color", TEXT if affordable else DIM)
+
+
+func _place_abilities() -> void:
+	# The notice sits under the field panel however many lines that has.
+	var notice_panel: Control = _notice.get_parent().get_parent()
+	notice_panel.position.y = _wave_panel.position.y + _wave_panel.size.y + PANEL_GAP
+	var view: float = _abilities_panel.get_parent_area_size().x
+	var centred: float = (view - _abilities_panel.size.x) * 0.5
+	_abilities_panel.position.x = maxf(centred, _status_panel.position.x + _status_panel.size.x + PANEL_GAP)
 
 
 ## The side effect Toa'uma rolled shows for notice_time beside the Strain pips.
@@ -300,6 +333,7 @@ func _bar(parent: Control, color: Color, size: Vector2) -> ColorRect:
 
 func _build_status(root: Control) -> void:
 	var box: VBoxContainer = _panel(root, Control.PRESET_BOTTOM_LEFT)
+	_status_panel = box.get_parent()
 	var health: HBoxContainer = _row(box)
 	_label(health, UiText.HEALTH, TEXT)
 	_health_fill = _bar(health, STONEWARD, BAR_SIZE)
@@ -335,6 +369,7 @@ func _build_status(root: Control) -> void:
 
 func _build_abilities(root: Control) -> void:
 	var box: VBoxContainer = _panel(root, Control.PRESET_CENTER_BOTTOM)
+	_abilities_panel = box.get_parent()
 	for i in mini(taln.loadout.tuning.surge_bindings, UiText.SURGE_KEYS.size()):
 		var surge: HBoxContainer = _row(box)
 		_surge_names.append(_label(surge, "", TEXT))
@@ -373,4 +408,5 @@ func _build_wave(root: Control) -> void:
 	_wave = _label(box, "", TEXT, 18)
 	var notice: VBoxContainer = _panel(root, Control.PRESET_CENTER_TOP)
 	(notice.get_parent() as Control).position.y += 56.0
+	_wave_panel = box.get_parent()
 	_notice = _label(notice, "", AGONY_LIT, 18)

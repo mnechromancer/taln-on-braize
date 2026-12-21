@@ -13,6 +13,9 @@ extends Node
 signal closed(at: Vector3, kills: int, bonus: float)
 
 const TUNING: LoopTuning = preload("res://data/tuning/loop_tuning.tres")
+## The bonus mote's tag, so its income (and its loss) is logged apart from
+## kills (spec v1.19 #2). Past SwarmType.MoteTag's values.
+const MOTE_TAG: int = 16
 
 var swarm: SwarmServer
 var motes: MoteServer
@@ -47,7 +50,7 @@ func _physics_process(delta: float) -> void:
 			_open.remove_at(i)
 			var bonus: float = bonus_for(b.kills) if pays else 0.0
 			if bonus > 0.0 and motes:
-				motes.spawn(bonus_drop_at(b.at), bonus)
+				motes.spawn(bonus_drop_at(b.at), bonus, MOTE_TAG)
 			closed.emit(b.at, b.kills, bonus)
 
 
