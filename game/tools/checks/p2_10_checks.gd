@@ -99,6 +99,14 @@ func _ticks(count: int) -> void:
 		await physics_frame
 
 
+## An offer row as the menu writes it: the option, and the Surge it would
+## replace when its role's button is taken (the pool rule, P2-31).
+func _offer_row(number: int, skill: SkillDef) -> String:
+	var text: String = KitOfferMenu.option_text(number, skill)
+	var displaced: SkillDef = taln.loadout.displaced_by(skill)
+	return text + UiText.KIT_REPLACES % displaced.display_name if displaced else text
+
+
 func _frames(count: int) -> void:
 	for i in count:
 		await process_frame
@@ -453,7 +461,7 @@ func _check_kit_offer() -> void:
 		return pool.has(sk) and offer.count(sk) == 1)
 	var texts: Array[String] = menu.option_texts()
 	var opened: bool = menu.is_open and paused and distinct and texts.size() == 3 \
-			and texts[0] == KitOfferMenu.option_text(1, offer[0])
+			and texts[0] == _offer_row(1, offer[0])
 	_check("A felled Tier I breaker offers 3 distinct pool skills Taln doesn't own, in a paused menu",
 			opened, "open %s, paused %s, offer %s, '%s'" % [menu.is_open, paused,
 			offer.map(func(sk: SkillDef) -> StringName: return sk.id), texts[0] if not texts.is_empty() else ""])
