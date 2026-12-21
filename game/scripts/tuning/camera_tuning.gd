@@ -57,3 +57,12 @@ extends Resource
 @export_range(-5.0, 5.0, 0.05, "suffix:m") var aim_shoulder_offset: float = 0.0
 ## How fast the camera blends into and out of the aim view.
 @export_range(0.0, 50.0, 0.5, "suffix:/s") var aim_blend_rate: float = 0.0
+
+@export_group("Wide view")
+## A charged Heave on the lane map (spec v1.22 #1): the camera pulls out
+## until the whole map is in frame, at this pitch, with this much room around
+## it (1 = edge to edge).
+@export_range(-90.0, 0.0, 0.5, "suffix:°") var wide_pitch_deg: float = 0.0
+@export_range(1.0, 2.0, 0.01) var wide_margin: float = 1.0
+## How fast the camera blends into and out of the wide view.
+@export_range(0.0, 50.0, 0.5, "suffix:/s") var wide_blend_rate: float = 0.0

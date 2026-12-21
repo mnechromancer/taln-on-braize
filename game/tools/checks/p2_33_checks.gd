@@ -150,6 +150,9 @@ func _charged_throw(seconds: float, dz: float = -6.0) -> Dictionary:
 	await process_frame
 	out.reach = _heave().aim_reach
 	out.progress = _heave().charge_progress()
+	out.wide = rig.wide_view
+	out.wide_weight = rig.wide_weight()
+	out.size = rig.view_camera().size
 	taln.landed.connect(on_landed)
 	_press(&"surge_2", false)
 	for i in 600:
@@ -395,7 +398,7 @@ func _check_charged_shot() -> void:
 	_check("On the lane map Heave charges at %.0f m/s" % tuning.heave_charge_rate,
 			heave.charges() and is_equal_approx(heave.charge_rate, tuning.heave_charge_rate), "charge_rate %.1f" % heave.charge_rate)
 	var short: Dictionary = await _charged_throw(0.3)
-	var short_want: float = Heave.AIM.min_reach + 0.3 * tuning.heave_charge_rate
+	var short_want: float = Heave.AIM.min_reach + 0.3 * tuning.heave_charge_rate + 0.5 * tuning.heave_charge_accel * 0.3 * 0.3
 	var short_flown: float = Vector2(short.at.x - short.start.x, short.at.z - short.start.z).length()
 	_check("Held, there is no aim view: the landing runs out from %.0f m along the cursor's line" % Heave.AIM.min_reach,
 			short.aiming and not short.view and absf(short.reach - short_want) < 0.6, "aiming %s, view %s, reach %.2f (want %.2f)" % [short.aiming, short.view, short.reach, short_want])
@@ -407,10 +410,26 @@ func _check_charged_shot() -> void:
 	var strain: float = taln.toauma.strain
 	var long: Dictionary = await _charged_throw(5.0)
 	var long_flown: float = Vector2(long.at.x - long.start.x, long.at.z - long.start.z).length()
-	_check("The charge stops at the overcharge's reach (%.1f m) and the throw is the overcharge" % heave.max_reach(),
-			absf(long.reach - heave.max_reach()) < 0.01 and is_equal_approx(long.progress, 1.0)
-			and absf(long_flown - long.reach) < 1.0 and taln.toauma.strain > strain,
-			"reach %.2f, flew %.2f, Strain +%.2f" % [long.reach, long_flown, taln.toauma.strain - strain])
+	# The far shot (spec v1.22): held long it crosses the map and stops at its edge.
+	var edge: float = absf(map.map_bounds().position.y + Heave.BOUNDS_INSET - long.start.z)
+	_check("Held long, the charge runs far past the overcharge's reach (%.1f m) to the map's edge (%.1f m), and the throw is the overcharge" % [heave.max_reach(), edge],
+			is_equal_approx(heave.charge_limit(), tuning.heave_charge_max_reach) and absf(long.reach - edge) < 0.01
+			and long.reach > heave.max_reach() * 2.0 and absf(long_flown - long.reach) < 1.5 and taln.toauma.strain > strain,
+			"limit %.0f, reach %.2f, flew %.2f, Strain +%.2f" % [heave.charge_limit(), long.reach, long_flown, taln.toauma.strain - strain])
+	var bounds: Rect2 = map.map_bounds()
+	var window: Vector2 = root.get_visible_rect().size
+	var rig_now: CameraRig = taln.loadout.camera_rig
+	var fits: bool = not rig_now.orthographic or (long.size >= bounds.size.x / (window.x / window.y) and long.size >= bounds.size.y * sin(deg_to_rad(-rig_now.tuning.wide_pitch_deg)))
+	_check("While it charges the camera pulls out to the whole map (%.0f x %.0f m)" % [bounds.size.x, bounds.size.y],
+			long.wide and long.wide_weight > 0.99 and fits and short.wide,
+			"wide %s, weight %.2f, view height %.1f m, orthographic %s" % [long.wide, long.wide_weight, long.size, rig_now.orthographic])
+	await _seconds(1.0)
+	_check("Landed, the camera comes back to Taln", not rig_now.wide_view and rig_now.wide_weight() < 0.2
+			and Vector2(rig_now.global_position.x - taln.global_position.x, rig_now.global_position.z - taln.global_position.z).length() < 3.0,
+			"wide %s, weight %.2f" % [rig_now.wide_view, rig_now.wide_weight()])
+	_check("A far shot's arc stops rising at %.0f m" % tuning.heave_charge_apex_cap,
+			long.speed <= sqrt(2.0 * taln.tuning.gravity * tuning.heave_charge_apex_cap) + 0.5,
+			"fell at %.1f m/s (cap %.1f)" % [long.speed, sqrt(2.0 * taln.tuning.gravity * tuning.heave_charge_apex_cap)])
 	var short_strike: Vector2 = _impact().strike_for(short.speed)
 	var long_strike: Vector2 = _impact().strike_for(long.speed)
 	_check("More power is a harder landing and a wider strike", long.speed > short.speed + 3.0 and long_strike.y > short_strike.y

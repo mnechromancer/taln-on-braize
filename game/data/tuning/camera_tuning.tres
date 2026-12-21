@@ -33,3 +33,6 @@ aim_fov_deg = 60.0
 aim_target_height = 2.0
 aim_shoulder_offset = 1.2
 aim_blend_rate = 10.0
+wide_pitch_deg = -75.0
+wide_margin = 1.08
+wide_blend_rate = 5.0

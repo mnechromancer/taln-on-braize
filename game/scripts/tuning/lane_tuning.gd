@@ -73,6 +73,15 @@ extends Resource
 ## A charged shot's arc peaks at apex × (distance / reach), no lower than
 ## this share of apex: power is height, and height is the landing's weight.
 @export_range(0.05, 1.0, 0.01) var heave_charge_min_apex: float = 1.0
+## The far shot (spec v1.22, a test): the charge's rate grows this fast while
+## held, so a long hold crosses the map.
+@export_range(0.0, 500.0, 0.5, "suffix:m/s²") var heave_charge_accel: float = 0.0
+## The farthest a charged shot lands (0: the overcharge's reach).
+@export_range(0.0, 500.0, 1.0, "suffix:m") var heave_charge_max_reach: float = 0.0
+## The highest a charged shot's arc peaks (0: no cap).
+@export_range(0.0, 200.0, 0.5, "suffix:m") var heave_charge_apex_cap: float = 0.0
+## While charging, the camera pulls out to the whole map and stays there until he lands.
+@export var heave_charge_wide_view: bool = false
 
 @export_group("Landing weight")
 ## A landing that hits at least this many holds the world for hit_stop_seconds

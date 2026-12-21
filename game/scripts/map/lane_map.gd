@@ -76,6 +76,18 @@ func reset_for_cycle() -> void:
 	if heave:
 		heave.charge_rate = lane_tuning.heave_charge_rate
 		heave.charge_min_apex = lane_tuning.heave_charge_min_apex
+		heave.charge_accel = lane_tuning.heave_charge_accel
+		heave.charge_max_reach = lane_tuning.heave_charge_max_reach
+		heave.charge_apex_cap = lane_tuning.heave_charge_apex_cap
+		heave.charge_bounds = map_bounds() if lane_tuning.heave_charge_wide_view else Rect2()
+
+
+## The ground the lanes cover (x, z).
+func map_bounds() -> Rect2:
+	var bounds := Rect2()
+	for lane in regions:
+		bounds = lane.bounds if not bounds.has_area() else bounds.merge(lane.bounds)
+	return bounds
 
 
 ## Whether lane's breaker has fallen.
