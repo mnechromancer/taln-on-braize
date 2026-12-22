@@ -65,6 +65,11 @@ const LANE_OURS := "%s   ours %d, %d m out"
 const LANE_BREAKER := "breaker needs %d s"
 const LANE_BREAKER_AT := "breaker needs %d s  %d m  %s"
 const LANE_HOLDING := "holding, %d s to go"
+## The outpost that must fall next (spec v1.25): which, its Health, what it needs, the way.
+const LANE_OUTPOST := "outpost %d of %d  %d%%  %s  %d m  %s"
+const OUTPOST_NAME := "Outpost  %d%%"
+const OUTPOST_SHUT := "bring constructs"
+const OUTPOST_OPEN := "land on it"
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.

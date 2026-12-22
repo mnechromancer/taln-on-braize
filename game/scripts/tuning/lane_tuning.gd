@@ -54,6 +54,34 @@ extends Resource
 ## Each kill of a kit break made inside the site takes this off the hold.
 @export_range(0.0, 10.0, 0.05, "suffix:s") var break_cut_per_kill: float = 0.0
 
+@export_group("Outposts")
+## An outpost's Health, and how near its middle constructs open it and landings wear it.
+@export_range(1.0, 10000.0, 1.0) var outpost_hp: float = 1.0
+@export_range(0.1, 30.0, 0.1, "suffix:m") var outpost_radius: float = 0.1
+## Each construct in the ring of the outpost in front wears it this much a second.
+@export_range(0.0, 100.0, 0.05) var outpost_ally_wear: float = 0.0
+## A landing on the middle falling at outpost_land_full_speed or faster wears
+## it this much; slower, in proportion; at the ring's edge, outpost_land_edge_share of it;
+## under outpost_land_min_speed, nothing.
+@export_range(0.0, 1000.0, 0.5) var outpost_land_wear: float = 0.0
+@export_range(0.0, 1.0, 0.01) var outpost_land_edge_share: float = 0.0
+@export_range(0.0, 60.0, 0.1, "suffix:m/s") var outpost_land_min_speed: float = 0.0
+@export_range(0.1, 60.0, 0.1, "suffix:m/s") var outpost_land_full_speed: float = 1.0
+## Seconds after a landing before the next one wears it.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var outpost_land_rest: float = 0.0
+## Investiture an outpost pays when it falls (income_scale applies).
+@export_range(0.0, 1000.0, 1.0) var outpost_income: float = 0.0
+
+@export_group("Guards")
+## Outposts and standing breakers strike: this far, this often, this long
+## after marking the ground, this wide.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var guard_range: float = 0.0
+@export_range(0.05, 30.0, 0.05, "suffix:s") var guard_interval: float = 1.0
+@export_range(0.0, 10.0, 0.05, "suffix:s") var guard_windup: float = 0.0
+@export_range(0.0, 10.0, 0.1, "suffix:m") var guard_burst_radius: float = 0.0
+@export_range(0.0, 1000.0, 0.5) var guard_damage_ally: float = 0.0
+@export_range(0.0, 1000.0, 0.5) var guard_damage_taln: float = 0.0
+
 @export_group("Taln on a lane")
 ## Walkers within this distance of Taln turn on him while he stands at lane
 ## level; above aggro_height (on the high ground between lanes) they pass by.

@@ -5,7 +5,9 @@ extends BraizeSlice
 ## a breaker at the other end of each lane (one lane for now, v1.23) and high
 ## ground beside the lanes. Every wave_interval each standing breaker sends a
 ## wave down its lane and the Well sends its constructs up it to meet it; the swarm walks to the Well, not to Taln, and
-## turns on him only when he stands near it at lane level. Standing in a
+## turns on him only when he stands near it at lane level. Outposts stand
+## before the breaker (spec v1.25): it can't be worn until they have fallen,
+## and they are worn only with constructs in their ring. Standing in a
 ## breaker's site wears it down, and a kit break made there wears it faster.
 ## The cycle ends Held when all three breakers have fallen and Closed when
 ## the swarm breaks the Well's heart.
@@ -18,6 +20,10 @@ extends BraizeSlice
 signal wave_sent(index: int)
 ## The swarm broke the Well's heart.
 signal well_fell
+## An outpost fell, and a landing wore one (spec v1.25).
+signal outpost_fell(outpost: LaneOutpost)
+signal outpost_worked(outpost: LaneOutpost, amount: float)
+signal spot_worked(spot: SetupSpot, amount: float)
 
 const SCENT_KIND := &"scent"
 ## What the map itself fights with: a commander they kill is not Taln's kill.
@@ -40,6 +46,10 @@ var allies_on: bool = true
 ## The setup spots on the map (spec v1.24).
 var spots: Array[SetupSpot] = []
 
+## Each lane's outposts, the nearest to the Well first (spec v1.25).
+var outposts: Dictionary[Region, Array] = {}
+var _site_guards: Dictionary[Region, LaneGuard] = {}
+
 ## Commanders on their feet when a construct or a tower began its blow, and
 ## those that blow felled (by slot): their deaths offer Taln no bargain.
 var _before_blow: Array[int] = []
@@ -58,6 +68,7 @@ func _ready() -> void:
 	for node: Node in get_children():
 		if node is SetupSpot:
 			spots.append(node)
+			(node as SetupSpot).worked.connect(func(spot: SetupSpot, amount: float) -> void: spot_worked.emit(spot, amount))
 	_structures.raised.connect(_on_structure_raised)
 	_taln.landed.connect(_on_landed_on_spot)
 	if get_tree().current_scene == self:
@@ -68,6 +79,8 @@ func _ready() -> void:
 func reset_for_cycle() -> void:
 	regions.sort_custom(func(a: Region, b: Region) -> bool: return a.bounds.position.x < b.bounds.position.x)
 	super.reset_for_cycle()
+	if outposts.is_empty():
+		_gather_outposts()
 	# Waves are the only spawns; the spawner keeps Braize's clock and the pack maths.
 	_spawner.budget_scale = 0.0
 	_spawner.area = Rect2()
@@ -77,6 +90,9 @@ func reset_for_cycle() -> void:
 	hold_left.clear()
 	for lane in regions:
 		hold_left[lane] = lane_tuning.breaker_hold_seconds
+		_site_guards[lane].rest()
+		for outpost: LaneOutpost in outposts[lane]:
+			outpost.reset()
 	_pressure.clear()
 	_probe_left = 0.0
 	_felled_by_map.clear()
@@ -112,6 +128,19 @@ func is_fallen(lane: Region) -> bool:
 	return hold_left.get(lane, 0.0) <= 0.0
 
 
+## The outpost of lane that must fall next; null once none stands.
+func front_outpost(lane: Region) -> LaneOutpost:
+	for outpost: LaneOutpost in outposts.get(lane, []):
+		if outpost.is_standing():
+			return outpost
+	return null
+
+
+## Whether lane's breaker can be worn: it stands and its outposts have fallen.
+func is_open(lane: Region) -> bool:
+	return not is_fallen(lane) and front_outpost(lane) == null
+
+
 func standing_lanes() -> Array[Region]:
 	return regions.filter(func(lane: Region) -> bool: return not is_fallen(lane))
 
@@ -139,7 +168,8 @@ func _run_map(delta: float) -> void:
 	if wave_left <= 0.0:
 		wave_left += lane_tuning.wave_interval
 		send_wave()
-	var holding: bool = not is_fallen(current) and not _taln.frozen \
+	_run_outposts(delta)
+	var holding: bool = is_open(current) and not _taln.frozen \
 			and current.site.is_inside(_taln.global_position)
 	for lane in regions:
 		if is_fallen(lane):
@@ -156,7 +186,7 @@ func _run_map(delta: float) -> void:
 	if lane_tuning.ally_wear_rate > 0.0:
 		for ally in allies():
 			for lane in standing_lanes():
-				if lane.site.is_inside(ally.global_position):
+				if is_open(lane) and lane.site.is_inside(ally.global_position):
 					_wear(lane, lane_tuning.ally_wear_rate * delta)
 					break
 	# The slice's state and siege clock, for the HUD and the telemetry.
@@ -205,7 +235,10 @@ func _send_allies(lane: Region) -> void:
 		ally.speed = t.ally_speed
 		ally.pull_radius = t.ally_pull_radius
 		ally.body_radius = t.ally_body_radius
-		ally.waypoints = [mouth, site]
+		ally.lane = lane
+		var route: Array[Vector3] = [mouth]
+		route.append_array(_route(lane))
+		ally.waypoints = route
 		var across: float = (k - (count - 1) * 0.5) * t.ally_spacing
 		_structures.add(ally, muster + Vector3(across, 0.0, 0.0), 0)
 
@@ -215,20 +248,72 @@ func allies(lane: Region = null) -> Array[AllyConstruct]:
 	var out: Array[AllyConstruct] = []
 	for structure: Structure in _structures.of_kind(AllyConstruct.KIND):
 		var ally := structure as AllyConstruct
-		if lane == null or (not ally.waypoints.is_empty() and ally.waypoints[-1].is_equal_approx(lane.site.global_position)):
+		if lane == null or ally.lane == lane:
 			out.append(ally)
 	return out
 
 
 # --- setups and the map's own fighters ----------------------------------------------
 
-## A landing works the setup spot it lands in.
+## A landing wears the outpost or works the setup spot it lands in.
 func _on_landed_on_spot(fall_speed: float, at: Vector3) -> void:
 	if Cycle.director().outcome != Cycle.Outcome.NONE:
 		return
+	for lane in regions:
+		var outpost: LaneOutpost = front_outpost(lane)
+		if outpost and outpost.land(at, fall_speed) > 0.0:
+			return
 	for spot in spots:
 		if spot.land(at, fall_speed) > 0.0:
 			return
+
+
+# --- outposts -----------------------------------------------------------------------
+
+func _gather_outposts() -> void:
+	for lane in regions:
+		var here: Array = []
+		for node: Node in lane.get_children():
+			if node is LaneOutpost:
+				here.append(node)
+				(node as LaneOutpost).fell.connect(_on_outpost_fell.bind(lane))
+				(node as LaneOutpost).worked.connect(func(outpost: LaneOutpost, amount: float) -> void: outpost_worked.emit(outpost, amount))
+		here.sort_custom(func(a: LaneOutpost, b: LaneOutpost) -> bool:
+			return a.global_position.distance_to(well_position) < b.global_position.distance_to(well_position))
+		outposts[lane] = here
+		var guard := LaneGuard.new()
+		guard.name = "Guard"
+		guard.tuning = lane_tuning
+		lane.site.add_child(guard)
+		_site_guards[lane] = guard
+
+
+## Where lane's constructs march: up the lane's middle, so the wave meets
+## them, to the ring of the outpost in front; with none standing, the breaker.
+func _route(lane: Region) -> Array[Vector3]:
+	var site: Vector3 = lane.site.global_position
+	var outpost: LaneOutpost = front_outpost(lane)
+	if outpost == null:
+		return [site]
+	var at: Vector3 = outpost.global_position
+	var back: float = signf(well_position.z - at.z) * lane_tuning.outpost_radius
+	return [Vector3(site.x, 0.0, at.z + back), at]
+
+
+func _run_outposts(delta: float) -> void:
+	for lane in standing_lanes():
+		var ours: Array[AllyConstruct] = allies(lane)
+		var front: LaneOutpost = front_outpost(lane)
+		for outpost: LaneOutpost in outposts[lane]:
+			outpost.tick(delta, ours, _taln, outpost == front)
+		_site_guards[lane].tick(delta, ours, _taln)
+
+
+func _on_outpost_fell(outpost: LaneOutpost, lane: Region) -> void:
+	_taln.investiture.add(lane_tuning.outpost_income, &"outpost")
+	for ally in allies(lane):
+		ally.march(_route(lane))
+	outpost_fell.emit(outpost)
 
 
 func _on_structure_raised(structure: Structure) -> void:
@@ -291,7 +376,7 @@ func _on_break_closed(at: Vector3, kills: int, _bonus: float) -> void:
 	if kills <= 0 or Cycle.director().outcome != Cycle.Outcome.NONE:
 		return
 	for lane in standing_lanes():
-		if lane.site.is_inside(at):
+		if is_open(lane) and lane.site.is_inside(at):
 			_wear(lane, kills * lane_tuning.break_cut_per_kill)
 			return
 

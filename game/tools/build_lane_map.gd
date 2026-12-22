@@ -4,7 +4,7 @@ extends "res://tools/build_braize_slice.gd"
 ## heart in the south, a breaker site in the north, one 28 m lane from the
 ## breaker down to an open court before the Well (one lane for now, ruled
 ## 2026-12-21; LANES takes more), and high ground beside the lane that blocks the swarm and that Taln reaches
-## only by a Heave. No outposts, no camps, no gates, no launch pads. Reuses
+## only by a Heave. Two outposts (v1.25); no camps, no gates, no launch pads. Reuses
 ## the slice builder's wiring; each lane is a Region. Rerunning it overwrites
 ## manual edits to that scene. It is not the main scene.
 ##
@@ -43,6 +43,14 @@ const SPOTS := [
 	["SpotTowerMiddle", SetupSpot.Kind.TOWER, Vector3(7.0, 0.0, -14.0), Vector3(4.5, 0.0, 0.0)],
 	["SpotMendFar", SetupSpot.Kind.MEND, Vector3(-7.0, 0.0, -29.0), Vector3(-4.5, 0.0, 0.0)],
 	["SpotWallFar", SetupSpot.Kind.WALL, Vector3(7.0, 0.0, -29.0), Vector3(2.2, 0.0, -4.5)],
+]
+
+
+## Braize's outposts on the lane (spec v1.25): lane id, name, where. On
+## alternate sides, each with the setup spots before it.
+const OUTPOSTS := [
+	[&"the_run", "OutpostNear", Vector3(-7.0, 0.0, -20.0)],
+	[&"the_run", "OutpostFar", Vector3(7.0, 0.0, -40.0)],
 ]
 
 
@@ -112,6 +120,14 @@ func _add_regions(tuning: RegionTuning) -> void:
 		site.set("tuning", tuning)
 		site.position = entry[3]
 		_own(site, lane)
+		for post: Array in OUTPOSTS:
+			if post[0] == entry[0]:
+				var outpost := Node3D.new()
+				outpost.name = post[1]
+				outpost.set_script(load("res://scripts/map/lane_outpost.gd"))
+				outpost.set("tuning", lane_tuning)
+				outpost.position = post[2]
+				_own(outpost, lane)
 		var seals := Node3D.new()
 		seals.name = "Seals"
 		_own(seals, lane)

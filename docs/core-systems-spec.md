@@ -942,6 +942,21 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 
 **Measured, with Taln himself away** (a throwaway probe, placeholders not a tuned pace): with no setups the Well fell at 7:08 and 8:00 on seeds 1 and 3. With one middling landing every 15 s on the neediest spot (0.65 of a fall's full speed, 1.8 m off the middle) the Well still stood at 15:00 on seeds 1 and 2, down to 119 and 274 of 900 Health, with 33 and 38 setups broken on the way. Neither case fells the breaker (at most 17 of its 60 s worn). How it plays with a person fighting is not measured.
 
+### v1.25 — 2026-12-22 (P2-33, fifth part: outposts before the breaker)
+
+**Ruled 2026-12-22**: after a run that felled the breaker in 85 s with no setup raised ("Was v easy"), "We can build things out slowly", and, of the bits offered, "Outposts on the lane" first. Every number is a placeholder in `lane_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Two outposts** stand on the lane, 66 and 86 m from the Well along it, on alternate sides, each with setup spots before it. **The breaker can't be worn while either stands** (changes v1.21 #5), by holding, by a kit break or by constructs | `LaneOutpost`, `OUTPOSTS` in `tools/build_lane_map.gd`, `LaneMap.is_open` | Walking straight to the breaker skipped the map |
+| 2 | **An outpost is shut until a construct stands in its 6 m ring.** It has 90 Health. Open, a landing in the ring wears it by up to 14 (a fall of 23 m/s on the middle; softer in proportion, 0.4 of it at the edge), then it rests 4 s; each construct there wears it 0.1 a second. What is worn stays worn. They fall in order, the one nearer the Well first, and each pays 90 Investiture before `income_scale` | `LaneOutpost.land`, `tick` | The line has to get there, and Taln has to be there with it |
+| 3 | **Outposts and standing breakers strike**: every 1.5 s, within 10 m, they mark a 1.8 m circle under the nearest construct, or under Taln when none is in range, and strike it 0.7 s later for 12 on constructs and 18 on Taln. He is safe in the air, on the high ground and out of the mark | `LaneGuard` | Constructs draw the fire, so going in without them costs; the mark can be stepped out of |
+| 4 | **Constructs march to the outpost in front** and hold there, up the lane's middle, and on to the next when it falls (changes v1.23 #2) | `LaneMap._route`, `AllyConstruct.march` | The front is where the next thing to break is |
+| 5 | **The HUD's lane row and the names on screen** give the outpost in front, its Health and what it needs: "bring constructs", or "land on it" | `UiText.LANE_OUTPOST`, `OUTPOST_*`, `SetupLabels` | The rule has to be readable in play |
+| 6 | **The telemetry** adds landings on outposts and setup spots, an outpost's fall, and to the lane map's snapshots where Taln is, the Well's Health, the outpost in front and the hold left | `TelemetryRecorder` | The 85 s run could not say where he stood |
+
+**Measured with the lane bot and Taln unhurt** (`--unhurt`, so a bot's clumsiness doesn't end the run; plain Heaves only, seeds 1 and 2): following the constructs, Held at 10:10 on both, the Well at 717 and 757 of 900. Going straight to the breaker and staying (`--rush`), Closed at 12:02 and 10:03 with one outpost down. Without `--unhurt`, at earlier outpost numbers, the bot died out in 3.5 to 5 minutes either way. A person's time is not measured; the target is 8 to 10 minutes.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

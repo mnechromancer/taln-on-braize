@@ -227,6 +227,13 @@ func _lane_lines(lanes: LaneMap) -> String:
 		var breaker: String
 		if lanes.is_fallen(lane):
 			breaker = UiText.LANE_FALLEN
+		elif lanes.front_outpost(lane):
+			var outpost: LaneOutpost = lanes.front_outpost(lane)
+			var all: Array = lanes.outposts[lane]
+			breaker = UiText.LANE_OUTPOST % [all.find(outpost) + 1, all.size(), ceili(outpost.health_share() * 100.0),
+					UiText.OUTPOST_OPEN if outpost.open else UiText.OUTPOST_SHUT,
+					roundi(Vector2(outpost.global_position.x - taln.global_position.x, outpost.global_position.z - taln.global_position.z).length()),
+					_arrow_to(outpost.global_position)]
 		elif here and lanes.state == BraizeSlice.State.SIEGE:
 			breaker = UiText.LANE_HOLDING % ceili(lanes.hold_left[lane])
 		elif here:

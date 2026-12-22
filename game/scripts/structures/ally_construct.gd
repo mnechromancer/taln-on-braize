@@ -21,6 +21,8 @@ var engage_radius: float = 0.0
 var speed: float = 0.0
 ## Where it walks, in order; it holds at the last.
 var waypoints: Array[Vector3] = []
+## The lane it was sent down.
+var lane: Region
 var stop_distance: float = 0.5
 
 var _cooldown: float = 0.0
@@ -50,6 +52,12 @@ func _ready() -> void:
 ## Whether it has reached its last waypoint.
 func arrived() -> bool:
 	return _next >= waypoints.size()
+
+
+## New orders: it walks points from the first.
+func march(points: Array[Vector3]) -> void:
+	waypoints = points
+	_next = 0
 
 
 func _act(delta: float) -> void:

@@ -43,6 +43,8 @@ func _run() -> void:
 	await _check_well()
 	await _check_closed()
 	await _check_aggro()
+	await _check_outposts()
+	await _check_guards()
 	await _check_breakers()
 	await _check_break_cut()
 	await _check_charged_shot()
@@ -114,6 +116,23 @@ func _press(action: StringName, pressed: bool) -> void:
 	event.action = action
 	event.pressed = pressed
 	Input.parse_input_event(event)
+
+
+## Takes every outpost down, as if worn.
+func _fell_outposts() -> void:
+	for lane in map.regions:
+		for outpost: LaneOutpost in map.outposts[lane]:
+			outpost._wear(outpost.hp)
+
+
+## Sends constructs and stands them at at, holding there.
+func _stand_allies(at: Vector3) -> Array[AllyConstruct]:
+	map._send_allies(map.regions[0])
+	var ours: Array[AllyConstruct] = map.allies(map.regions[0])
+	for ally in ours:
+		ally._next = ally.waypoints.size()
+		ally.global_position = at
+	return ours
 
 
 func _heave() -> Heave:
@@ -192,7 +211,7 @@ func _check_scene() -> void:
 	await _frames(3)
 	var text: String = (hud.get("_wave") as Label).text
 	_check("The HUD shows the Well, the next wave and the lane's row",
-			text.contains("Well") and text.contains("The Run") and text.contains("breaker needs"), text.replace("\n", " | "))
+			text.contains("Well") and text.contains("The Run") and text.contains("outpost 1 of 2") and text.contains(UiText.OUTPOST_SHUT), text.replace("\n", " | "))
 
 
 # --- waves ----------------------------------------------------------------------
@@ -260,6 +279,8 @@ func _check_allies() -> void:
 			"kills %d, walkers left %d, constructs left %d" % [kills[0], swarm.get_alive_count(), map.allies(lane).size()])
 	# Constructs in the breaker's site wear it.
 	await _fresh()
+	_fell_outposts()
+	map._site_guards[map.regions[0]].tuning = _harmless()
 	map.wave_left = 100000.0
 	map._send_allies(map.regions[0])
 	var sent: Array[AllyConstruct] = map.allies(map.regions[0])
@@ -333,11 +354,135 @@ func _check_aggro() -> void:
 			"walker z %.1f to %.1f" % [from.z, to.z])
 
 
+# --- outposts and guards ----------------------------------------------------------
+
+## The lane's tuning with guards that hurt nothing.
+func _harmless() -> LaneTuning:
+	var out: LaneTuning = tuning.duplicate()
+	out.guard_damage_ally = 0.0
+	out.guard_damage_taln = 0.0
+	return out
+
+
+func _check_outposts() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var lane: Region = map.regions[0]
+	var posts: Array = map.outposts[lane]
+	var clear: bool = posts.size() == 2
+	for post: LaneOutpost in posts:
+		clear = clear and post.is_standing() and not post.open and not ground.is_blocked_at(post.global_position.x, post.global_position.z)
+	_check("Two outposts stand on the lane before the breaker, whole and shut, the one nearer the Well in front",
+			clear and map.front_outpost(lane) == posts[0] and posts[0].global_position.z > posts[1].global_position.z
+			and not map.is_open(lane), "outposts %d" % posts.size())
+	var near: LaneOutpost = posts[0]
+	var far: LaneOutpost = posts[1]
+	_put(lane.site.global_position)
+	await _seconds(2.0)
+	var held: float = map.hold_left[lane]
+	taln.loadout.breaks.open(lane.site.global_position, 4.0)
+	swarm.spawn(load(ASH_WALKER), lane.site.global_position + Vector3(1.0, 0.0, 0.0), 1.0, 1.0)
+	swarm.apply_damage_in_radius(lane.site.global_position, 4.0, 1000.0, Damage.Type.KINETIC)
+	await _seconds(1.0)
+	_check("While they stand the breaker can't be worn, by holding or by a kit break", is_equal_approx(held, tuning.breaker_hold_seconds)
+			and is_equal_approx(map.hold_left[lane], held) and map.state != BraizeSlice.State.SIEGE, "hold %.1f" % map.hold_left[lane])
+	_put(HIGH)
+	_check("Shut, a landing in its ring wears nothing", near.land(near.global_position, tuning.outpost_land_full_speed) == 0.0
+			and is_equal_approx(near.hp, tuning.outpost_hp), "Health %.0f" % near.hp)
+	near.guard.tuning = _harmless()
+	var ours: Array[AllyConstruct] = _stand_allies(near.global_position + Vector3(0.0, 0.0, 2.0))
+	var before: float = near.hp
+	await _seconds(3.0)
+	var worn: float = before - near.hp
+	_check("Constructs in its ring open it and each wears it %.2f a second; the one behind stays shut" % tuning.outpost_ally_wear,
+			near.open and not far.open and absf(worn - 3.0 * ours.size() * tuning.outpost_ally_wear) < 0.1, "%d constructs wore %.2f in 3 s" % [ours.size(), worn])
+	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	_check("The HUD says to land on it", text.contains(UiText.OUTPOST_OPEN), text.replace("\n", " | "))
+	# A real Heave onto it.
+	_put(near.global_position + Vector3(0.0, 0.0, 8.0))
+	await _ticks(5)
+	var done: Array[float] = []
+	near.worked.connect(func(_o: LaneOutpost, amount: float) -> void: done.append(amount))
+	taln.loadout.camera_rig.set_cursor_world(near.global_position)
+	_heave().try_cast()
+	for i in 300:
+		await physics_frame
+		if not done.is_empty():
+			break
+	_check("Open, a plain Heave onto it wears it by its fall", done.size() == 1 and done[0] > 0.4 * tuning.outpost_land_wear
+			and done[0] < tuning.outpost_land_wear, "wore %s" % [done])
+	var again: float = near.land(near.global_position, tuning.outpost_land_full_speed)
+	near.rest_left = 0.0
+	var whole: float = near.land(near.global_position, tuning.outpost_land_full_speed)
+	near.rest_left = 0.0
+	var edge: float = near.land(near.global_position + Vector3(tuning.outpost_radius - 0.01, 0.0, 0.0), tuning.outpost_land_full_speed)
+	near.rest_left = 0.0
+	var out: float = near.land(near.global_position + Vector3(tuning.outpost_radius + 0.1, 0.0, 0.0), tuning.outpost_land_full_speed)
+	_check("Then it rests %.0f s; a full fall on the middle wears %.0f, at the edge %.2f of that, outside nothing" % [tuning.outpost_land_rest, tuning.outpost_land_wear, tuning.outpost_land_edge_share],
+			again == 0.0 and is_equal_approx(whole, tuning.outpost_land_wear) and absf(edge - whole * tuning.outpost_land_edge_share) < 0.1 and out == 0.0,
+			"again %.1f, middle %.1f, edge %.1f, outside %.1f" % [again, whole, edge, out])
+	var fallen: Array[StringName] = []
+	map.outpost_fell.connect(func(post: LaneOutpost) -> void: fallen.append(post.name))
+	var income: float = taln.investiture.current
+	near._wear(near.hp)
+	_check("At 0 it falls and pays, the next is in front, and the constructs march on to it", fallen == [&"OutpostNear"]
+			and map.front_outpost(lane) == far and taln.investiture.current > income and not ours.is_empty()
+			and ours[0].waypoints[-1].is_equal_approx(far.global_position) and not ours[0].arrived() and cycle.outcome == Cycle.Outcome.NONE,
+			"fallen %s, Investiture %.1f to %.1f" % [fallen, income, taln.investiture.current])
+	far._wear(far.hp)
+	_check("With both down the breaker can be worn", map.is_open(lane) and ours[0].waypoints[-1].is_equal_approx(lane.site.global_position),
+			"open %s" % map.is_open(lane))
+	map.reset_for_cycle()
+	await _ticks(2)
+	_check("A new cycle stands them again", map.front_outpost(lane) == near and is_equal_approx(near.hp, tuning.outpost_hp)
+			and is_equal_approx(far.hp, tuning.outpost_hp), "Health %.0f, %.0f" % [near.hp, far.hp])
+
+
+func _check_guards() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var near: LaneOutpost = map.front_outpost(map.regions[0])
+	var spot: Vector3 = near.global_position + Vector3(0.0, 0.0, 4.0)
+	var beat: float = tuning.guard_interval + tuning.guard_windup + 0.1
+	_put(spot)
+	await _seconds(tuning.guard_interval + 0.1)
+	var marked: bool = near.guard.is_marking() and is_equal_approx(taln.health.current, taln.tuning.max_health)
+	await _seconds(tuning.guard_windup)
+	_check("Taln alone by an outpost is marked, then struck where the mark was", marked and taln.health.current < taln.tuning.max_health,
+			"marked %s, Health %.0f" % [marked, taln.health.current])
+	await _fresh()
+	map.wave_left = 100000.0
+	near = map.front_outpost(map.regions[0])
+	_put(spot)
+	await _seconds(tuning.guard_interval + 0.1)
+	_put(spot + Vector3(tuning.guard_burst_radius + 1.0, 0.0, 0.0))
+	await _seconds(tuning.guard_windup)
+	_check("Stepping out of the mark in its %.1f s is safe" % tuning.guard_windup, is_equal_approx(taln.health.current, taln.tuning.max_health),
+			"Health %.0f" % taln.health.current)
+	var ours: Array[AllyConstruct] = _stand_allies(near.global_position + Vector3(0.0, 0.0, -2.0))
+	near.guard.rest()
+	await _seconds(beat)
+	_check("With constructs there it strikes them and not him", is_equal_approx(taln.health.current, taln.tuning.max_health)
+			and ours[0].hp < tuning.ally_hp, "Taln %.0f, construct %.0f of %.0f" % [taln.health.current, ours[0].hp, tuning.ally_hp])
+	await _fresh()
+	map.wave_left = 100000.0
+	var site: Vector3 = map.regions[0].site.global_position
+	_put(site)
+	await _seconds(beat)
+	var hurt: bool = taln.health.current < taln.tuning.max_health
+	taln.health.refill()
+	_put(Vector3(HIGH.x - 9.0, HIGH.y, site.z))
+	await _seconds(beat * 2.0)
+	_check("The breaker strikes the same way, and neither reaches him on the high ground", hurt
+			and is_equal_approx(taln.health.current, taln.tuning.max_health), "hurt at the site %s, Health above %.0f" % [hurt, taln.health.current])
+
+
 # --- breakers -------------------------------------------------------------------
 
 func _check_breakers() -> void:
 	await _fresh()
 	map.wave_left = 100000.0  # No wave while he holds.
+	_fell_outposts()
 	var lane: Region = map.regions[0]
 	var income: float = taln.investiture.current
 	_put(lane.site.global_position)
@@ -366,6 +511,7 @@ func _check_breakers() -> void:
 func _check_break_cut() -> void:
 	await _fresh()
 	map.wave_left = 100000.0
+	_fell_outposts()
 	var lane: Region = map.regions[0]
 	var site: Vector3 = lane.site.global_position
 	var ash: SwarmType = load(ASH_WALKER)
@@ -617,6 +763,7 @@ func _check_setup_effects() -> void:
 		held += 1 if swarm.is_enemy_alive(s) and swarm.get_enemy_position(s).z < wall.global_position.z + 0.5 else 0
 	_check("A wall holds the walkers that come at it, and they wear its one Health", held == 4 and wall.hp < wall.max_hp
 			and wall.posts.size() == spot.tuning.wall_posts, "held %d of 4, Health %.0f of %.0f" % [held, wall.hp, wall.max_hp])
+	_fell_outposts()
 	map._send_allies(map.regions[0])
 	var ally: AllyConstruct = map.allies()[0]
 	swarm.clear_all()

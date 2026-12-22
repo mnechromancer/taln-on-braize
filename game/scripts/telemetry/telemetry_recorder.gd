@@ -256,6 +256,15 @@ func _hook() -> void:
 					"affinity": offer.map(func(s: SkillDef) -> bool: return Affinity.has_affinity(taln.aspect, s.tags))}))
 		_connect(slice.kit_taken, func(skill: SkillDef) -> void:
 			_write({"ev": "kit_take", "skill": skill.id, "affinity": Affinity.has_affinity(taln.aspect, skill.tags)}))
+		if slice is LaneMap:  # P2-33: outposts, and landings that built or broke something.
+			var lanes: LaneMap = slice
+			_connect(lanes.outpost_fell, func(o: LaneOutpost) -> void:
+				_flush_income()
+				_write({"ev": "outpost_fell", "id": o.name}))
+			_connect(lanes.outpost_worked, func(o: LaneOutpost, amount: float) -> void:
+				_write({"ev": "outpost_hit", "id": o.name, "amount": snappedf(amount, 0.01)}))
+			_connect(lanes.spot_worked, func(s: SetupSpot, amount: float) -> void:
+				_write({"ev": "setup_work", "id": s.name, "amount": snappedf(amount, 0.01), "level": s.level}))
 		# P2-13: commanders coming and going.
 		_connect(slice.commander_spawned, func(_slot: int, escort: Array[int]) -> void:
 			_write({"ev": "commander", "escort": escort.size()}))
@@ -363,12 +372,20 @@ func _snapshot() -> void:
 	var span: float = maxf(now - _snapshot_t, 0.001)
 	_snapshot_t = now
 	_infected_peak = maxi(_infected_peak, swarm.get_infected_count())
-	_write({"ev": "snapshot", "alive": swarm.get_alive_count(), "infected": swarm.get_infected_count(),
+	var event: Dictionary = {"ev": "snapshot", "alive": swarm.get_alive_count(), "infected": swarm.get_infected_count(),
 			"commanders": swarm.get_commander_slots().size(),
 			"kill_rate": snappedf((kills - _kills_at_snapshot) / span * 60.0, 0.01),
 			"investiture": snappedf(taln.investiture.current, 0.01), "health": snappedf(taln.health.current, 0.01),
 			"agony": snappedf(taln.agony.value, 0.01), "strain": taln.toauma.strain,
-			"station": _station.station_index(), "wave": (_station.get_node("SpawnDirector") as SpawnDirector).wave})
+			"station": _station.station_index(), "wave": (_station.get_node("SpawnDirector") as SpawnDirector).wave}
+	if _station is LaneMap:  # Where he fights, and how the two ends stand.
+		var lanes: LaneMap = _station
+		event["at"] = [snappedf(taln.global_position.x, 0.1), snappedf(taln.global_position.z, 0.1)]
+		event["well"] = ceili(maxf(lanes.heart.hp, 0.0)) if is_instance_valid(lanes.heart) else 0
+		var front: LaneOutpost = lanes.front_outpost(lanes.current)
+		event["outpost"] = [front.name, snappedf(front.hp, 0.1)] if front else []
+		event["hold"] = snappedf(lanes.hold_left.get(lanes.current, 0.0), 0.1)
+	_write(event)
 	_kills_at_snapshot = kills
 
 
