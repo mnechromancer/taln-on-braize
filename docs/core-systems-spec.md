@@ -969,7 +969,8 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 | 4 | **They hold apart**: abreast up the lane, then 2.3 m from each other on the Well's side of an outpost's ring, so one strike hits one of them (until a group outgrows the arc) | `LaneMap._route`, `ally_hold_spacing` | One strike hit the whole group, so a bigger group would have died as fast |
 | 5 | **Rebalanced for twice the constructs**: waves grow by 2.2 (v1.24 #8 had 1.5), an outpost has 120 Health (v1.25 #2 had 90) and a construct wears it 0.03 a second (had 0.1) | `lane_tuning.tres` | With the old numbers the map fell to 3:30 and going straight to the breaker worked again |
 | 6 | **A commander his landing hit in the last 10 s is his kill**, whoever ends it (changes v1.24 #6) | `LaneMap._on_landed_by_commander`, `assist_seconds` | He fought one for 10 s and a construct took the last blow and the bargain |
-| 7 | **The telemetry** adds what struck him, in the snapshots and as he stands up | `TelemetryRecorder` | The log could only suggest what killed him |
+| 7 | **Every enemy that reaches the Well costs it a hit** (fixes v1.21 #4): one that came in on the same tick as another was spent without its hit counting | `WellHeart.take_damage` | A check caught it, once in five runs |
+| 8 | **The telemetry** adds what struck him, in the snapshots and as he stands up | `TelemetryRecorder` | The log could only suggest what killed him |
 
 **Measured with the lane bot** (one cycle a seed, plain Heaves only, Taln unhurt). Following the constructs: Held at 7:23, 11:23 and 9:09 on seeds 1 to 3. Going straight to the breaker and staying: Closed at 14:05 on seed 1, Held at 12:10 on seed 2, so slower than playing the lane and needing him never to be hurt there. With Taln away the Well falls at 9:07 (seed 1). The spread between runs is wide, and a person's time is not measured.
 

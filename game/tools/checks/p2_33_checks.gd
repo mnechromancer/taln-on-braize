@@ -318,6 +318,15 @@ func _check_well() -> void:
 	_check("Five walkers reach the Well: each hits it once (%.0f) and is spent, paying nothing" % ash.contact_damage,
 			swarm.get_alive_count() == 0 and is_equal_approx(map.heart.hp, want) and died.size() == 5 and not died.has(true)
 			and cycle.outcome == Cycle.Outcome.NONE, "alive %d, Well %.0f (want %.0f), deaths %s" % [swarm.get_alive_count(), map.heart.hp, want, died])
+	# Two on the same tick, one of them spent before its own hit is counted.
+	var before: float = map.heart.hp
+	for k in 2:
+		swarm.spawn(ash, map.well_position + Vector3(k * 0.8, 0.0, -tuning.well_body_radius), 1.0, 1.0)
+	map.heart.take_damage(ash.contact_damage)
+	_check("Two that come in on one tick both count", is_equal_approx(before - map.heart.hp, 2.0 * ash.contact_damage)
+			and swarm.get_alive_count() == 0, "Well lost %.0f" % (before - map.heart.hp))
+	want = map.heart.hp
+	await _frames(2)
 	var text: String = (map.get_node("Hud").get("_wave") as Label).text
 	_check("The HUD shows the Well's Health", text.contains("%d / %d" % [roundi(want), roundi(tuning.well_hp)]), text.split("\n")[0])
 

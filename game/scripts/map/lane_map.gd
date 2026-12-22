@@ -451,6 +451,9 @@ func _raise_heart() -> void:
 	heart.max_hp = lane_tuning.well_hp
 	heart.pull_radius = lane_tuning.well_pull_radius
 	heart.body_radius = lane_tuning.well_body_radius
+	for type: SwarmType in [_spawner.swarm_type, region_tuning.commander_type, region_tuning.siege_pack_type]:
+		if type:
+			heart.hit_of[type.id] = type.contact_damage
 	heart.crumbled.connect(_on_heart_crumbled)
 	_structures.add(heart, well_position, 0)
 

@@ -12,6 +12,10 @@ const HEIGHT := 1.6
 ## enemies are taken from this far past it.
 const SPENT_MARGIN := 0.02
 
+## What one hit of each enemy type does, by type id.
+var hit_of: Dictionary[StringName, float] = {}
+
+var _owed: float = 0.0
 var _material := StandardMaterial3D.new()
 
 
@@ -38,12 +42,20 @@ func _ready() -> void:
 
 
 ## Whatever reaches the heart spends itself on it: one hit each, and it is
-## gone (not a kill: no mote).
+## gone (not a kill: no mote). One that comes in on the same tick is spent
+## with the others before its own hit is counted, so the hit is owed.
 func take_damage(amount: float) -> void:
 	if swarm:
+		_owed = 0.0
+		swarm.enemy_died.connect(_on_spent)
 		swarm.kill_in_radius(global_position, body_radius + SPENT_MARGIN, INF)
-	super.take_damage(amount)
+		swarm.enemy_died.disconnect(_on_spent)
+	super.take_damage(maxf(amount, _owed))
 	_show_health()
+
+
+func _on_spent(type_id: StringName, _at: Vector3, _rewarded: bool) -> void:
+	_owed += hit_of.get(type_id, 0.0)
 
 
 ## The Well's glow dims to the ground's colour as its Health goes.
