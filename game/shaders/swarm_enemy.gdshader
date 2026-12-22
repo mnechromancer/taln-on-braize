@@ -5,6 +5,8 @@ shader_type spatial;
 // ends). No lights on enemies (spec §12): the eyes are emissive only.
 
 uniform vec3 body_color : source_color = vec3(0.353, 0.337, 0.310);
+// How much of the body's colour shows without light (0: none, as walkers).
+uniform float body_glow = 0.0;
 uniform vec3 eye_color : source_color = vec3(0.761, 0.094, 0.357);
 uniform float eye_energy = 3.0;
 // Rooted enemies turn to stone: the body desaturates toward stone_color and
@@ -65,7 +67,8 @@ void fragment() {
 	ALBEDO = mix(mix(body, stone, rooted), vec3(1.0), flash);
 	ROUGHNESS = 1.0;
 	vec3 eyes = mix(eye_color, buff_eye_color, buffed) * eye_energy * mix(1.0, buff_eye_scale, buffed);
-	EMISSION = eyes * mix(1.0, rooted_eye_scale, rooted) * eye + vec3(flash * flash_energy);
+	EMISSION = eyes * mix(1.0, rooted_eye_scale, rooted) * eye + vec3(flash * flash_energy)
+			+ body * body_glow * (1.0 - eye);
 	// Dithered fade-in keeps enemies in the opaque pass.
 	ALPHA = clamp(custom.z / fade_in_time, 0.0, 1.0);
 	ALPHA_HASH_SCALE = 1.0;

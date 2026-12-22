@@ -46,6 +46,8 @@ const MAP_FIGHTERS: Array[StringName] = [AllyConstruct.KIND, &"setup_tower"]
 
 ## Waves sent this cycle.
 var wave_index: int = 0
+## What of the waves sent has yet to walk out: {left, type, count, lane, across}.
+var _coming: Array[Dictionary] = []
 ## Seconds until the next wave.
 var wave_left: float = 0.0
 ## Seconds until the Well next sends constructs.
@@ -110,6 +112,7 @@ func reset_for_cycle() -> void:
 	_well.area = Rect2()
 	wave_index = 0
 	wave_left = lane_tuning.first_wave_delay
+	_coming.clear()
 	ally_left = 0.0
 	struck_by.clear()
 	_touched.clear()
@@ -194,6 +197,8 @@ func _run_map(delta: float) -> void:
 	if wave_left <= 0.0:
 		wave_left += lane_tuning.wave_interval
 		send_wave()
+	_walk_out(delta)
+	_mark_wanted()
 	ally_left -= delta
 	if ally_left <= 0.0:
 		ally_left += lane_tuning.ally_send_interval
@@ -227,22 +232,59 @@ func _run_map(delta: float) -> void:
 	_taln.agony.breaker_active = holding and not is_fallen(current)
 
 
-## A wave down every lane whose breaker stands: wave_size + wave_growth per
-## wave already sent, at the spawner's clock multipliers, and a commander
-## with every commander_every-th.
+## A wave down every lane whose breaker stands, at the spawner's clock
+## multipliers: its walkers in groups over wave_spread seconds, the other
+## enemies of the wave plan on their own times, and a commander with every
+## commander_every-th (spec v1.27).
 func send_wave() -> void:
-	var count: int = lane_tuning.wave_size + floori(lane_tuning.wave_growth * wave_index)
-	var with_commander: bool = lane_tuning.commander_every > 0 \
-			and (wave_index + 1) % lane_tuning.commander_every == 0 and region_tuning.commander_type != null
+	var t: LaneTuning = lane_tuning
 	for lane in standing_lanes():
-		var at: Vector3 = lane.site.global_position
-		var escort: Array[int] = _spawner.spawn_pack(_spawner.swarm_type, count, at)
-		if with_commander:
-			var slots: Array[int] = _spawner.spawn_pack(region_tuning.commander_type, 1, at)
-			if not slots.is_empty():
-				commander_spawned.emit(slots[0], escort)
+		var walkers: int = t.walkers_in(wave_index)
+		var groups: int = ceili(float(walkers) / t.wave_group)
+		for g in groups:
+			_queue(lane, _spawner.swarm_type, mini(t.wave_group, walkers - g * t.wave_group), t.wave_spread * g / groups)
+		var foes: Dictionary = t.foes_in(wave_index)
+		for id: StringName in foes:
+			var foe: LaneFoe = t.foe(id)
+			for k: int in foes[id]:
+				_queue(lane, foe.type, 1, foe.lag + foe.spread * k / foes[id])
+		if t.commander_in(wave_index) and region_tuning.commander_type:
+			_queue(lane, region_tuning.commander_type, 1, 0.0)
 	wave_index += 1
 	wave_sent.emit(wave_index)
+	_walk_out(0.0)
+
+
+func _queue(lane: Region, type: SwarmType, count: int, left: float) -> void:
+	_coming.append({"left": left, "type": type, "count": count, "lane": lane,
+			"across": randf_range(-1.0, 1.0) * lane_tuning.wave_half_width})
+
+
+## Enemies of the waves sent that have yet to walk out.
+func still_coming() -> int:
+	return _coming.reduce(func(sum: int, due: Dictionary) -> int: return sum + due.count, 0)
+
+
+func _walk_out(delta: float) -> void:
+	for due in _coming:
+		due.left -= delta
+	for due: Dictionary in _coming.filter(func(d: Dictionary) -> bool: return d.left <= 0.0):
+		_coming.erase(due)
+		var type: SwarmType = due.type
+		var slots: Array[int] = _spawner.spawn_pack(type, due.count,
+				(due.lane as Region).site.global_position + Vector3(due.across, 0.0, 0.0))
+		if type == region_tuning.commander_type and not slots.is_empty():
+			var escort: Array[int] = []
+			commander_spawned.emit(slots[0], escort)
+
+
+## Marks the setup spots that answer something in the next wave.
+func _mark_wanted() -> void:
+	var answers: Array[int] = []
+	for id: StringName in lane_tuning.foes_in(wave_index):
+		answers.append(lane_tuning.foe(id).answer)
+	for spot in spots:
+		spot.wanted = spot.kind in answers
 
 
 ## The Well's constructs, mustered in front of the heart, on the lane's side
@@ -267,12 +309,16 @@ func _send_allies(lane: Region) -> void:
 		ally.pull_radius = t.ally_pull_radius
 		ally.body_radius = t.ally_body_radius
 		ally.lane = lane
-		var across: float = (k - (count - 1) * 0.5) * t.ally_spacing
+		var rank: int = k / t.ally_abreast
+		var in_rank: int = mini(t.ally_abreast, count - rank * t.ally_abreast)
+		var across: float = (k % t.ally_abreast - (in_rank - 1) * 0.5) * t.ally_spacing
+		var place := Vector3(across, 0.0, -north * rank * t.ally_spacing)
 		ally.across = across
-		var route: Array[Vector3] = [mouth + Vector3(across, 0.0, 0.0)]
-		route.append_array(_route(lane, across))
+		ally.rank = rank
+		var route: Array[Vector3] = [mouth + place]
+		route.append_array(_route(lane, across, rank))
 		ally.waypoints = route
-		_structures.add(ally, muster + Vector3(across, 0.0, 0.0), 0)
+		_structures.add(ally, muster + place, 0)
 
 
 ## The Well's constructs standing now (on lane, or on every lane).
@@ -325,15 +371,16 @@ func _gather_outposts() -> void:
 
 ## Where lane's constructs march: up the lane's middle, so the wave meets
 ## them, to the ring of the outpost in front; with none standing, the breaker.
-func _route(lane: Region, across: float = 0.0) -> Array[Vector3]:
+func _route(lane: Region, across: float = 0.0, rank: int = 0) -> Array[Vector3]:
 	var site: Vector3 = lane.site.global_position
 	var outpost: LaneOutpost = front_outpost(lane)
 	if outpost == null:
 		return [site + Vector3(across, 0.0, 0.0).limit_length(region_tuning.site_radius * HOLD_SHARE)]
 	var at: Vector3 = outpost.global_position
 	var back: float = signf(well_position.z - at.z) * lane_tuning.outpost_radius
-	# In the ring they hold on an arc on the Well's side of it.
-	var reach: float = lane_tuning.outpost_radius * HOLD_SHARE
+	# In the ring they hold on an arc on the Well's side of it, a later rank
+	# nearer the middle.
+	var reach: float = maxf(lane_tuning.outpost_radius * HOLD_SHARE - rank * lane_tuning.ally_spacing, LaneOutpost.FOOT_RADIUS * 2.0)
 	var turn: float = clampf(across / lane_tuning.ally_spacing * lane_tuning.ally_hold_spacing / reach, -MAX_TURN, MAX_TURN)
 	return [Vector3(site.x + across, 0.0, at.z + back), at + Vector3(sin(turn), 0.0, cos(turn) * signf(back)) * reach]
 
@@ -350,7 +397,7 @@ func _run_outposts(delta: float) -> void:
 func _on_outpost_fell(outpost: LaneOutpost, lane: Region) -> void:
 	_taln.investiture.add(lane_tuning.outpost_income, &"outpost")
 	for ally in allies(lane):
-		ally.march(_route(lane, ally.across))
+		ally.march(_route(lane, ally.across, ally.rank))
 	outpost_fell.emit(outpost)
 
 
@@ -454,6 +501,8 @@ func _raise_heart() -> void:
 	for type: SwarmType in [_spawner.swarm_type, region_tuning.commander_type, region_tuning.siege_pack_type]:
 		if type:
 			heart.hit_of[type.id] = type.contact_damage
+	for foe in lane_tuning.foes:
+		heart.hit_of[foe.type.id] = foe.well_damage
 	heart.crumbled.connect(_on_heart_crumbled)
 	_structures.add(heart, well_position, 0)
 
@@ -461,6 +510,7 @@ func _raise_heart() -> void:
 func _raise_scent() -> void:
 	_scent = Structure.new()
 	_scent.kind = SCENT_KIND
+	_scent.lure_group = Structure.GROUP_TALN
 	_scent.counted = false
 	_scent.lifetime_left = INF
 	_structures.add(_scent, _taln.global_position, 0)

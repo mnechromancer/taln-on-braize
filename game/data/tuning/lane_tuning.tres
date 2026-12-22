@@ -1,18 +1,53 @@
 [gd_resource type="Resource" script_class="LaneTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/tuning/lane_tuning.gd" id="1_lane"]
+[ext_resource type="Script" path="res://scripts/tuning/lane_foe.gd" id="2_foe"]
+[ext_resource type="SwarmType" path="res://data/swarm/brute.tres" id="3_brute"]
+[ext_resource type="SwarmType" path="res://data/swarm/runner.tres" id="4_runner"]
+[ext_resource type="SwarmType" path="res://data/swarm/slinger.tres" id="5_slinger"]
+
+[sub_resource type="Resource" id="foe_brute"]
+script = ExtResource("2_foe")
+type = ExtResource("3_brute")
+lag = 1.0
+spread = 14.0
+well_damage = 48.0
+answer = 0
+
+[sub_resource type="Resource" id="foe_runner"]
+script = ExtResource("2_foe")
+type = ExtResource("4_runner")
+lag = 2.0
+spread = 3.0
+well_damage = 20.0
+answer = 1
+
+[sub_resource type="Resource" id="foe_slinger"]
+script = ExtResource("2_foe")
+type = ExtResource("5_slinger")
+lag = 3.0
+spread = 14.0
+well_damage = 7.0
+answer = 2
 
 [resource]
 script = ExtResource("1_lane")
 first_wave_delay = 8.0
 wave_interval = 30.0
+wave_spread = 14.0
+wave_group = 4
+wave_half_width = 10.0
 wave_size = 10
-wave_growth = 2.2
-commander_every = 4
+wave_growth = 1.5
+foes = Array[ExtResource("2_foe")]([SubResource("foe_brute"), SubResource("foe_runner"), SubResource("foe_slinger")])
+wave_plan = Array[Dictionary]([{}, {&"runner": 6}, {&"slinger": 3}, {&"brute": 2}, {&"runner": 8, &"slinger": 2}, {&"slinger": 4, &"brute": 1}, {&"brute": 2, &"runner": 6}, {&"runner": 10, &"slinger": 3}, {&"slinger": 5, &"brute": 2}, {&"brute": 3, &"runner": 8, &"slinger": 3}])
+plan_repeat = 3
+plan_growth = 1.1
+commander_every = 5
 despawn_distance = 0.0
 ally_send_interval = 15.0
 ally_wave_size = 4
-ally_wave_growth = 0.5
+ally_wave_growth = 1.0
 ally_hp = 48.0
 ally_damage = 8.0
 ally_interval = 1.0
@@ -24,6 +59,7 @@ ally_pull_radius = 4.0
 ally_body_radius = 0.4
 ally_muster_ahead = 8.0
 ally_spacing = 1.6
+ally_abreast = 8
 ally_hold_spacing = 2.3
 ally_wear_rate = 0.02
 well_hp = 900.0
@@ -31,9 +67,9 @@ well_pull_radius = 6.0
 well_body_radius = 2.5
 breaker_hold_seconds = 60.0
 break_cut_per_kill = 0.5
-outpost_hp = 120.0
+outpost_hp = 100.0
 outpost_radius = 6.0
-outpost_ally_wear = 0.03
+outpost_ally_wear = 0.04
 outpost_land_wear = 14.0
 outpost_land_edge_share = 0.4
 outpost_land_min_speed = 5.0

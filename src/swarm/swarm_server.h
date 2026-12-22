@@ -136,6 +136,9 @@ public:
 	// the last set (an empty set clears them).
 	void set_lures(const PackedVector3Array &p_positions, const PackedFloat32Array &p_pull_radii,
 			const PackedFloat32Array &p_body_radii);
+	// One group bit per lure of the last set (1 until told); an enemy type
+	// passes by the groups in its ignores_lures.
+	void set_lure_groups(const PackedInt32Array &p_groups);
 	// Commanders alive, by slot; the nearest live enemy of a tier within a
 	// radius (INF if none).
 	PackedInt32Array get_commander_slots() const;
@@ -204,6 +207,17 @@ private:
 		real_t pull;
 		real_t body;
 		double damage;
+		int group;
+	};
+
+	// An enemy (by index) throwing at a lure this step, and where it went.
+	struct Throw {
+		int index;
+		int lure;
+	};
+	struct Thrown {
+		Vector3 from;
+		Vector3 to;
 	};
 
 	void _allocate();

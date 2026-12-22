@@ -230,6 +230,8 @@ func _lane_lines(lanes: LaneMap) -> String:
 	var hp: float = lanes.heart.hp if is_instance_valid(lanes.heart) else 0.0
 	var rows: Array[String] = [UiText.LANE_WELL % [ceili(maxf(hp, 0.0)), roundi(lanes.lane_tuning.well_hp),
 			lanes.wave_index + 1, ceili(maxf(lanes.wave_left, 0.0))]]
+	rows.append(UiText.LANE_NEXT % [UiText.wave_text(lanes.lane_tuning, lanes.wave_index),
+			UiText.wave_text(lanes.lane_tuning, lanes.wave_index + 1)])
 	for lane: Region in lanes.regions:
 		var here: bool = lane == lanes.current
 		var crowd: Dictionary = lanes.pressure(lane)

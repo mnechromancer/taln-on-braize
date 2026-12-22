@@ -33,6 +33,7 @@ func _physics_process(delta: float) -> void:
 	var positions := PackedVector3Array()
 	var pulls := PackedFloat32Array()
 	var bodies := PackedFloat32Array()
+	var groups := PackedInt32Array()
 	_lured.clear()
 	for structure: Structure in standing():
 		if structure.pull_radius <= 0.0 and structure.body_radius <= 0.0:
@@ -40,8 +41,10 @@ func _physics_process(delta: float) -> void:
 		positions.append(structure.global_position)
 		pulls.append(structure.pull_radius)
 		bodies.append(structure.body_radius)
+		groups.append(structure.lure_group)
 		_lured.append(structure)
 	swarm.set_lures(positions, pulls, bodies)
+	swarm.set_lure_groups(groups)
 
 
 ## The Aspect's mote gathering (P2-22): every structure_mote_interval, each

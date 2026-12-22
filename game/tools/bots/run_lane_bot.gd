@@ -3,14 +3,21 @@ extends SceneTree
 ## prints how each went. It reports; it never tunes. Meta state and telemetry
 ## go beside the other bots' (user://bot_meta.json, user://telemetry_bot/lanes).
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_lane_bot.gd -- --seeds=1,2,3 [--limit=<s>] [--rush] [--unhurt] [--away]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_lane_bot.gd -- --seeds=1,2,3 [--limit=<s>] [--rush] [--unhurt] [--away] [--build=all|tower,wall,mend] [--crowd=<x>]
+## --crowd: every wave x times as big, to see where a run tips over.
+## --build: it raises and mends setups of those kinds. With --away they are
+## given at level 2 and never mended.
 ## --away: no player at all, Taln off on the high ground.
 ## --unhurt: nothing hurts Taln, a floor for how fast a careful player can go.
 
 const MAP := "res://scenes/lane_map.tscn"
 ## On the high ground beside the court, out of everything's way.
 const AWAY := Vector3(40.0, 2.0, -20.0)
+const BUILDS := {"tower": SetupSpot.Kind.TOWER, "wall": SetupSpot.Kind.WALL, "mend": SetupSpot.Kind.MEND}
 const BOT_META := "user://bot_meta.json"
+
+## Held here so the scaled waves outlast the call that scales them.
+var tuning: LaneTuning
 
 
 func _init() -> void:
@@ -25,6 +32,7 @@ func _run() -> void:
 	var rush: bool = false
 	var unhurt: bool = false
 	var away: bool = false
+	var builds: Array[int] = []
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--seeds="):
 			seeds.clear()
@@ -38,21 +46,40 @@ func _run() -> void:
 			unhurt = true
 		elif arg == "--away":
 			away = true
+		elif arg.begins_with("--crowd="):
+			_crowd(float(arg.trim_prefix("--crowd=")))
+		elif arg.begins_with("--build="):
+			for kind: String in BUILDS:
+				if arg == "--build=all" or kind in arg.trim_prefix("--build=").split(","):
+					builds.append(BUILDS[kind])
 	var meta: Meta = Meta.state()
 	meta.redirect(BOT_META)
 	Telemetry.recorder().directory = "user://telemetry_bot/lanes"
-	print("seed  outcome     time   waves  outposts  breakers  Well  Returns  levels  casts")
+	print("seed  outcome     time   waves  outposts  breakers  Well  Returns  levels  casts  raised")
 	for run_seed in seeds:
 		meta.wipe()
 		meta.set_aspect(&"meteor")
-		var run: Dictionary = await _one(run_seed, limit, rush, unhurt, away)
-		print("%4d  %-10s %5.0f s  %5d  %8d  %8d  %4d  %7d  %6d  %5d" % [run_seed, run.outcome, run.time, run.waves,
-				run.outposts, run.breakers, run.well, run.returns, run.levels, run.casts])
+		var run: Dictionary = await _one(run_seed, limit, rush, unhurt, away, builds)
+		print("%4d  %-10s %5.0f s  %5d  %8d  %8d  %4d  %7d  %6d  %5d  %6d" % [run_seed, run.outcome, run.time, run.waves,
+				run.outposts, run.breakers, run.well, run.returns, run.levels, run.casts, run.raised])
 	meta.wipe()
 	quit()
 
 
-func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool) -> Dictionary:
+func _crowd(times: float) -> void:
+	tuning = load("res://data/tuning/lane_tuning.tres")
+	tuning.wave_size = roundi(tuning.wave_size * times)
+	tuning.wave_growth *= times
+	var plan: Array[Dictionary] = []
+	for wave: Dictionary in tuning.wave_plan:
+		var scaled: Dictionary = {}
+		for id: StringName in wave:
+			scaled[id] = maxi(roundi(wave[id] * times), 1)
+		plan.append(scaled)
+	tuning.wave_plan = plan
+
+
+func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool, builds: Array[int]) -> Dictionary:
 	var cycle: Cycle = Cycle.director()
 	cycle.next_seed = run_seed
 	var map: LaneMap = (load(MAP) as PackedScene).instantiate()
@@ -60,6 +87,7 @@ func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool) -> 
 	var taln: Taln = map.get_node("Taln")
 	var bot := LaneBot.new()
 	bot.rush = rush
+	bot.builds = builds
 	bot.slice = map
 	bot.taln = taln
 	bot.swarm = map.get_node("SwarmServer")
@@ -75,8 +103,15 @@ func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool) -> 
 		map.add_child(bot)
 	if unhurt:
 		taln.health.set_invulnerable(&"bot", true)
+	var raised: Array[int] = [0]
+	for spot in map.spots:
+		spot.raised.connect(func(_spot: SetupSpot) -> void: raised[0] += 1)
 	await (map.get_node("StationGround") as StationGround).ground_changed
 	if away:
+		for spot in map.spots:
+			if spot.kind in builds:
+				for i in 2:
+					spot._raise(i + 1)
 		taln.global_position = AWAY
 		taln.reset_physics_interpolation()
 	while cycle.outcome == Cycle.Outcome.NONE and cycle.play_time < limit:
@@ -85,7 +120,7 @@ func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool) -> 
 			"time": cycle.play_time, "waves": map.wave_index, "breakers": map.regions.size() - map.standing_lanes().size(),
 			"outposts": _fallen_outposts(map),
 			"well": ceili(maxf(map.heart.hp, 0.0)) if is_instance_valid(map.heart) else 0, "returns": cycle.returns,
-			"levels": taln.leveling.levels_taken, "casts": bot.kit_casts}
+			"levels": taln.leveling.levels_taken, "casts": bot.kit_casts, "raised": raised[0]}
 	if away:
 		bot.free()
 	paused = false

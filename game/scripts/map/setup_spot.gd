@@ -20,6 +20,8 @@ const RING_LIFT := 0.05
 const TINT_BARE := &"well_glow"
 const TINT_STANDING := &"honor"
 const TINT_RESTING := &"ground_mid"
+## Bare, and it answers something in the next wave.
+const TINT_WANTED := &"threat"
 
 @export var kind: Kind = Kind.TOWER
 @export var tuning: SetupTuning
@@ -33,6 +35,8 @@ var work: float = 0.0
 ## Seconds before a landing works it again.
 var rest_left: float = 0.0
 var standing: Structure
+## The next wave brings what this setup answers (the lane map says).
+var wanted: bool = false
 
 var _structures: Structures
 var _ring: MeshInstance3D
@@ -162,7 +166,7 @@ func _on_crumbled(_structure: Structure, by_swarm: bool) -> void:
 
 
 func _tint() -> void:
-	var role: StringName = TINT_RESTING if rest_left > 0.0 else (TINT_STANDING if level > 0 else TINT_BARE)
+	var role: StringName = TINT_RESTING if rest_left > 0.0 else (TINT_STANDING if level > 0 else (TINT_WANTED if wanted else TINT_BARE))
 	_material.albedo_color = PALETTE.color(role)
 
 

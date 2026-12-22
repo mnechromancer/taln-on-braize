@@ -56,6 +56,12 @@ const SIEGE := "Siege  %d s"
 const SEALS_OPEN := "Seals open: Tier %d ahead"
 ## The lane map (P2-33): the Well's Health and the next wave; one row per lane.
 const LANE_WELL := "Well  %d / %d   Wave %d in %d s"
+## What the next wave and the one after bring (spec v1.27): each enemy with the setup that answers it.
+const LANE_NEXT := "Next: %s   Then: %s"
+const WAVE_WALKERS := "%d walkers"
+const WAVE_COMMANDER := "a commander"
+const FOE_COUNT := "%d %s (%s)"
+const FOE_NAMES: Dictionary[StringName, Array] = {&"brute": ["brute", "brutes"], &"runner": ["runner", "runners"], &"slinger": ["slinger", "slingers"]}
 const LANE_ROW := "%s %s   %s   %s"
 const LANE_HERE := ">"
 const LANE_AWAY := " "
@@ -81,6 +87,7 @@ const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
 const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
+const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]
 const SETUP_BARE := "%s  %d%%"
 const SETUP_LEVEL := "%s %d"
 const SETUP_NEXT := "  next %d%%"
@@ -181,3 +188,14 @@ static func struck_down(by: Dictionary[StringName, float]) -> String:
 	for source in sources:
 		parts.append(STRUCK_PART % [FOES[source], roundi(by[source])])
 	return STRUCK_DOWN % ", ".join(parts)
+
+
+## The wave of this index (from 0) in words.
+static func wave_text(tuning: LaneTuning, index: int) -> String:
+	var parts: Array[String] = [WAVE_WALKERS % tuning.walkers_in(index)]
+	var foes: Dictionary = tuning.foes_in(index)
+	for id: StringName in foes:
+		parts.append(FOE_COUNT % [foes[id], FOE_NAMES[id][0 if foes[id] == 1 else 1], SETUP_ANSWERS[tuning.foe(id).answer]])
+	if tuning.commander_in(index):
+		parts.append(WAVE_COMMANDER)
+	return ", ".join(parts)

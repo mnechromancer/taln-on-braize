@@ -25,6 +25,8 @@ var waypoints: Array[Vector3] = []
 var lane: Region
 ## Its place in the line, across the lane (m).
 var across: float = 0.0
+## Its rank, 0 the front one.
+var rank: int = 0
 var stop_distance: float = 0.5
 
 var _cooldown: float = 0.0
@@ -33,6 +35,7 @@ var _next: int = 0
 
 func _init() -> void:
 	kind = KIND
+	lure_group = GROUP_CONSTRUCT
 	counted = false
 	lifetime_left = INF
 

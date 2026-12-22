@@ -137,6 +137,11 @@ func _add_regions(tuning: RegionTuning) -> void:
 	weight.set("tuning", lane_tuning)
 	weight.set("taln", _root.get_node("Taln"))
 	_own(weight, _root)
+	var throws := Node3D.new()
+	throws.name = "LaneThrows"
+	throws.set_script(load("res://scripts/map/lane_throws.gd"))
+	throws.set("swarm", _root.get_node("SwarmServer"))
+	_own(throws, _root)
 	_add_spots()
 
 

@@ -39,6 +39,8 @@ func _run() -> void:
 	cycle = Cycle.director()
 	await _check_scene()
 	await _check_waves()
+	await _check_plan()
+	await _check_foes()
 	await _check_allies()
 	await _check_well()
 	await _check_closed()
@@ -219,25 +221,135 @@ func _check_scene() -> void:
 
 func _check_waves() -> void:
 	await _fresh()
-	var site: Vector3 = map.regions[0].site.global_position
+	var lane: Region = map.regions[0]
+	var site: Vector3 = lane.site.global_position
+	var first: int = tuning.walkers_in(0)
 	await _seconds(tuning.first_wave_delay + 0.5)
-	var at_site: int = _near(site, 12.0)
-	_check("After %.0f s the breaker sends %d walkers down the lane" % [tuning.first_wave_delay, tuning.wave_size],
-			map.wave_index == 1 and at_site == tuning.wave_size and swarm.get_alive_count() == tuning.wave_size,
-			"wave %d, at the site %d, alive %d" % [map.wave_index, at_site, swarm.get_alive_count()])
-	await _seconds(12.0)
-	_check("The walkers walk to the Well, not to Taln (he stands %0.f m off on the high ground), and none is left behind" % HIGH.distance_to(site),
-			_near(site, 12.0) == 0 and swarm.get_alive_count() == tuning.wave_size and _near(HIGH, 8.0) == 0
-			and is_equal_approx(taln.health.current, taln.tuning.max_health),
-			"at the site %d, alive %d, near Taln %d" % [_near(site, 12.0), swarm.get_alive_count(), _near(HIGH, 8.0)])
-	var crowd: Dictionary = map.pressure(map.regions[0])
-	_check("The lane readout counts them", crowd.count >= tuning.wave_size - 2 and crowd.lead > 0.0,
+	var out_now: int = swarm.get_alive_count()
+	_check("After %.0f s the breaker's first wave starts down the lane, a group at a time" % tuning.first_wave_delay,
+			map.wave_index == 1 and out_now == tuning.wave_group and map.still_coming() == first - out_now
+			and _near(site, tuning.wave_half_width + 4.0) == out_now, "wave %d, out %d, still coming %d" % [map.wave_index, out_now, map.still_coming()])
+	await _seconds(tuning.wave_spread)
+	_check("Over %.0f s all %d walk out" % [tuning.wave_spread, first], map.still_coming() == 0 and swarm.get_alive_count() == first,
+			"alive %d, still coming %d" % [swarm.get_alive_count(), map.still_coming()])
+	var crowd: Dictionary = map.pressure(lane)
+	_check("The lane readout counts them", crowd.count >= first - 2 and crowd.lead > 0.0,
 			"counted %d of %d, nearest %.0f m from the Well" % [crowd.count, swarm.get_alive_count(), crowd.lead])
-	await _seconds(tuning.wave_interval - 12.0)
-	var second: int = tuning.wave_size + floori(tuning.wave_growth)
-	at_site = _near(site, 12.0)
-	_check("The second wave comes %.0f s after the first, %d strong" % [tuning.wave_interval, second],
-			map.wave_index == 2 and at_site == second, "wave %d, at the site %d" % [map.wave_index, at_site])
+	await _seconds(6.0)
+	_check("The walkers walk to the Well, not to Taln (he stands on the high ground), and none is left behind",
+			_near(site, 10.0) == 0 and swarm.get_alive_count() + roundi((tuning.well_hp - map.heart.hp) / 6.0) == first
+			and _near(HIGH, 8.0) == 0 and is_equal_approx(taln.health.current, taln.tuning.max_health),
+			"at the site %d, alive %d, near Taln %d" % [_near(site, 10.0), swarm.get_alive_count(), _near(HIGH, 8.0)])
+	var died: Dictionary = {}
+	await _seconds(tuning.wave_interval - tuning.wave_spread - 6.0)
+	_check("The second wave comes %.0f s after the first" % tuning.wave_interval, map.wave_index == 2, "wave %d" % map.wave_index)
+	await _seconds(tuning.wave_spread + 0.5)
+	var runners: int = 0
+	for k in swarm.get_capacity():
+		died[swarm.get_enemy_type_id(k) if swarm.is_enemy_alive(k) else &""] = true
+	runners = tuning.foes_in(1).get(&"runner", 0)
+	_check("It brings %d walkers and the %d runners the plan says" % [tuning.walkers_in(1), runners],
+			tuning.walkers_in(1) == tuning.wave_size + floori(tuning.wave_growth) and runners > 0 and map.still_coming() == 0
+			and tuning.foes_in(0).is_empty(), "kinds seen %s" % [died.keys()])
+
+
+# --- the enemies that need setups ---------------------------------------------------
+
+func _foe(id: StringName) -> SwarmType:
+	return tuning.foe(id).type
+
+
+func _check_plan() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var size: int = tuning.wave_plan.size()
+	var base: Dictionary = tuning.wave_plan[size - tuning.plan_repeat]
+	var again: Dictionary = tuning.foes_in(size)
+	var grown: bool = not base.is_empty() and base.keys() == again.keys()
+	for id: StringName in base:
+		grown = grown and again[id] == roundi(base[id] * tuning.plan_growth)
+	_check("Past its last wave the plan's last %d come round again, larger" % tuning.plan_repeat, grown, "%s, then %s" % [base, again])
+	map.wave_index = 3
+	await _frames(3)
+	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	var wants: Array[bool] = []
+	for spot in map.spots:
+		wants.append(spot.wanted == (spot.kind == SetupSpot.Kind.TOWER))
+	_check("The HUD tells the next wave and the one after, each enemy with its setup, and marks that setup's spots",
+			text.contains("Next: %s" % UiText.wave_text(tuning, 3)) and text.contains("Then: %s" % UiText.wave_text(tuning, 4))
+			and UiText.wave_text(tuning, 3).contains("2 brutes (tower)") and not wants.has(false), text.split("\n")[1])
+
+
+func _check_foes() -> void:
+	# Taln on the lane floor, a construct beside him: the runner passes both.
+	await _fresh(LANE_FLOOR)
+	map.wave_left = 100000.0
+	map._send_allies(map.regions[0])
+	for ally in map.allies():
+		ally.damage = 0.0
+		ally._next = ally.waypoints.size()
+		ally.engage_radius = 0.1
+		ally.global_position = LANE_FLOOR + Vector3(2.0, 0.0, 3.0)
+	var start := LANE_FLOOR + Vector3(4.0, 0.0, -20.0)
+	var slot: int = swarm.spawn(_foe(&"runner"), start, 1.0, 1.0)
+	await _seconds(2.0)
+	var ran: float = swarm.get_enemy_position(slot).z - start.z
+	await _seconds(8.5)
+	_check("A runner outruns Taln (%.0f m/s), passes him and the constructs, and takes %.0f off the Well" % [taln.tuning.move_speed, tuning.foe(&"runner").well_damage],
+			ran / 2.0 > taln.tuning.move_speed and is_equal_approx(taln.health.current, taln.tuning.max_health)
+			and is_equal_approx(map.heart.hp, tuning.well_hp - tuning.foe(&"runner").well_damage),
+			"%.1f m/s, Well %.0f, Health %.0f" % [ran / 2.0, map.heart.hp, taln.health.current])
+	await _fresh()
+	map.wave_left = 100000.0
+	var spot: SetupSpot = _spot(SetupSpot.Kind.WALL)
+	_raise(spot, 1)
+	var wall: SetupWall = spot.standing
+	slot = swarm.spawn(_foe(&"runner"), wall.global_position + Vector3(6.0, 0.0, -20.0), 1.0, 1.0)
+	await _seconds(8.0)
+	var worn: float = wall.max_hp - wall.hp
+	_check("A wall stops a runner that comes down its side, and it hardly wears it", swarm.is_enemy_alive(slot)
+			and swarm.get_enemy_position(slot).distance_to(wall.global_position) < 7.0 and worn > 0.0 and worn < 30.0,
+			"%.1f m from it, wore %.0f" % [swarm.get_enemy_position(slot).distance_to(wall.global_position), worn])
+	swarm.clear_all()
+	wall.hp = wall.max_hp
+	slot = swarm.spawn(_foe(&"brute"), wall.global_position + Vector3(0.0, 0.0, -4.0), 1.0, 1.0)
+	await _seconds(5.0)
+	var brute: SwarmType = _foe(&"brute")
+	_check("A brute breaks walls: %.0f a blow" % (brute.contact_damage * brute.structure_damage_mult),
+			not is_instance_valid(wall) or wall.max_hp - wall.hp >= 3.0 * brute.contact_damage * brute.structure_damage_mult,
+			"Health %.0f" % (wall.hp if is_instance_valid(wall) else 0.0))
+	# It never turns on Taln, and one plain landing doesn't fell it.
+	await _fresh(LANE_FLOOR)
+	map.wave_left = 100000.0
+	slot = swarm.spawn(brute, LANE_FLOOR + Vector3(5.0, 0.0, -2.0), 1.0, 1.0)
+	await _seconds(3.0)
+	_check("A brute goes past Taln, and stands a landing", is_equal_approx(taln.health.current, taln.tuning.max_health)
+			and swarm.get_enemy_position(slot).z > LANE_FLOOR.z + 2.0 and brute.hp > _impact().strike_for(24.0).x * 2.0,
+			"brute z %.1f, Health %.0f" % [swarm.get_enemy_position(slot).z, taln.health.current])
+	await _check_slinger()
+
+
+func _check_slinger() -> void:
+	await _fresh(LANE_FLOOR)
+	map.wave_left = 100000.0
+	var slinger: SwarmType = _foe(&"slinger")
+	var spot: SetupSpot = _spot(SetupSpot.Kind.MEND)
+	_raise(spot, 1)
+	var stone: Structure = spot.standing
+	var threw: Array[Vector3] = []
+	swarm.enemy_threw.connect(func(_from: Vector3, to: Vector3) -> void: threw.append(to))
+	var slot: int = swarm.spawn(slinger, stone.global_position + Vector3(-4.0, 0.0, -18.0), 1.0, 1.0)
+	_put(Vector3(5.0, 0.0, stone.global_position.z - 12.0))  # In its way, nearer than what it wants.
+	var shown: int = 0
+	for i in 600:
+		await physics_frame
+		shown = maxi(shown, (map.get_node("LaneThrows") as LaneThrows).flying())
+	var gap: float = LaneGuard._gap(swarm.get_enemy_position(slot), stone.global_position)
+	_check("A slinger stops %.0f m short of a setup and wears it from there, and never throws at Taln" % slinger.throw_range,
+			absf(gap - slinger.throw_range - stone.body_radius) < 1.0 and stone.hp < stone.max_hp and not threw.is_empty()
+			and threw.all(func(at: Vector3) -> bool: return LaneGuard._gap(at, stone.global_position) < 0.1)
+			and is_equal_approx(taln.health.current, taln.tuning.max_health) and shown > 0,
+			"%.1f m off, %d throws, stone %.0f of %.0f, Health %.0f" % [gap, threw.size(), stone.hp, stone.max_hp, taln.health.current])
 
 
 # --- the Well's constructs --------------------------------------------------------
@@ -266,7 +378,7 @@ func _check_allies() -> void:
 			"constructs %d, waves %d" % [map._structures.of_kind(AllyConstruct.KIND).size(), map.wave_index])
 	map.allies_on = false
 	text = (map.get_node("Hud").get("_wave") as Label).text
-	_check("The HUD's lane row counts them", text.contains("ours %d" % (tuning.ally_wave_size * 2)), text.replace("\n", " | "))
+	_check("The HUD's lane row counts them", text.contains("ours %d," % map.allies(lane).size()), text.replace("\n", " | "))
 	# The two sides meet: walkers die to constructs and constructs take hits.
 	var kills: Array[int] = [0]
 	swarm.enemy_died.connect(func(_id: StringName, _at: Vector3, rewarded: bool) -> void:
@@ -275,7 +387,7 @@ func _check_allies() -> void:
 	map.wave_left = 100000.0
 	for i in 1500:
 		await physics_frame
-		if swarm.get_alive_count() == 0 or map.allies(lane).is_empty():
+		if (swarm.get_alive_count() == 0 and map.still_coming() == 0) or map.allies(lane).is_empty():
 			break
 	var hurt: bool = map.allies(lane).size() < tuning.ally_wave_size * 2  # Two sendings.
 	for ally in map.allies(lane):
@@ -512,6 +624,20 @@ func _check_guards() -> void:
 	var inside: bool = line.all(func(a: AllyConstruct) -> bool: return a.arrived() and near.is_inside(a.global_position))
 	_check("Constructs hold apart in the ring: one strike hits one of them", inside and line.size() == tuning.ally_wave_size
 			and most == 1, "%d of %d within one strike" % [most, line.size()])
+	for ally in line:
+		ally.crumble(false)
+	await _ticks(2)
+	# Late in a run the groups are big: they walk in ranks, clear of the walls.
+	map.wave_index = 20
+	map._send_allies(map.regions[0])
+	line = map.allies(map.regions[0])
+	await _seconds(12.0)
+	var ranks: int = ceili(float(line.size()) / tuning.ally_abreast)
+	var behind: int = line.filter(func(a: AllyConstruct) -> bool:
+		return map.well_position.z - a.global_position.z < tuning.ally_muster_ahead + 9.0 * tuning.ally_speed).size()
+	_check("A group of %d walks in %d ranks and none sticks at the lane's walls" % [line.size(), ranks],
+			line.size() == tuning.ally_wave_size + floori(tuning.ally_wave_growth * 20) and ranks > 1 and behind == 0, "%d left behind" % behind)
+	map.wave_index = 0
 	for ally in line:
 		ally.crumble(false)
 	await _ticks(2)

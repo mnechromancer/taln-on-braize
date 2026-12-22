@@ -1,85 +1,86 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/map/lane_map.gd" id="1_2jdxv"]
-[ext_resource type="Resource" path="res://data/tuning/lane_tuning.tres" id="2_ndkkm"]
-[ext_resource type="Resource" path="res://data/tuning/region_tuning.tres" id="3_345vm"]
-[ext_resource type="Script" path="res://scripts/station/station_ground.gd" id="4_rbhsi"]
-[ext_resource type="Shader" path="res://shaders/braize_flat.gdshader" id="5_xxur7"]
-[ext_resource type="Resource" path="res://data/tuning/station_ground_tuning.tres" id="6_vah0m"]
-[ext_resource type="PackedScene" path="res://scenes/well_pool.tscn" id="7_dckco"]
-[ext_resource type="Resource" path="res://data/tuning/well_pool_tuning.tres" id="9_l41cc"]
-[ext_resource type="Resource" path="res://data/tuning/render_tuning.tres" id="10_12sbf"]
-[ext_resource type="PackedScene" path="res://scenes/taln.tscn" id="11_nox7w"]
-[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="14_p6s88"]
-[ext_resource type="Script" path="res://scripts/render/pixel_view.gd" id="17_fjuey"]
-[ext_resource type="SwarmTuning" path="res://data/tuning/swarm_tuning.tres" id="18_y77sg"]
-[ext_resource type="Script" path="res://scripts/swarm/spawn_director.gd" id="19_e4vis"]
-[ext_resource type="Resource" path="res://data/tuning/spawn_tuning.tres" id="20_d3y1n"]
-[ext_resource type="SwarmType" path="res://data/swarm/ash_walker.tres" id="21_8d7er"]
-[ext_resource type="Script" path="res://scripts/station/station_context.gd" id="22_oiv5t"]
-[ext_resource type="Resource" path="res://data/tuning/investiture_tuning.tres" id="23_foy7m"]
-[ext_resource type="MoteTuning" path="res://data/tuning/mote_tuning.tres" id="24_03y00"]
-[ext_resource type="QuadMesh" path="res://data/motes/mote_mesh.tres" id="25_5ymob"]
-[ext_resource type="Material" path="res://data/motes/mote_material.tres" id="26_wt1tx"]
-[ext_resource type="Script" path="res://scripts/station/well.gd" id="27_8kvby"]
-[ext_resource type="Script" path="res://scripts/agony/catalysis.gd" id="28_cw22t"]
-[ext_resource type="Resource" path="res://data/tuning/agony_tuning.tres" id="29_tx0l1"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="30_is82t"]
-[ext_resource type="Script" path="res://scripts/ui/level_up_menu.gd" id="31_u6g4n"]
-[ext_resource type="Script" path="res://scripts/ui/catalyze_ui.gd" id="32_amito"]
-[ext_resource type="Script" path="res://scripts/cycle/return_sequence.gd" id="33_h1kwc"]
-[ext_resource type="Resource" path="res://data/tuning/return_tuning.tres" id="34_l4ga8"]
-[ext_resource type="Script" path="res://scripts/ui/between_run_screen.gd" id="35_w24ya"]
-[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="36_x3847"]
-[ext_resource type="Resource" path="res://data/skills/breaking_stroke.tres" id="37_muh1s"]
-[ext_resource type="Resource" path="res://data/skills/settle.tres" id="38_wapp2"]
-[ext_resource type="Resource" path="res://data/skills/bearer_of_agonies.tres" id="39_ygur8"]
-[ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="40_02bdl"]
-[ext_resource type="Resource" path="res://data/skills/spring_stone.tres" id="41_bpwbq"]
-[ext_resource type="Resource" path="res://data/skills/collapse.tres" id="42_vnfji"]
-[ext_resource type="Resource" path="res://data/skills/impact.tres" id="43_xn86j"]
-[ext_resource type="Resource" path="res://data/skills/cairn.tres" id="44_e1nf3"]
-[ext_resource type="Resource" path="res://data/skills/heave.tres" id="45_wpooi"]
-[ext_resource type="Resource" path="res://data/skills/rend.tres" id="46_gftyi"]
-[ext_resource type="Resource" path="res://data/skills/pitfall.tres" id="47_mae41"]
-[ext_resource type="Resource" path="res://data/skills/lunge.tres" id="48_6wjyu"]
-[ext_resource type="Resource" path="res://data/skills/culture.tres" id="49_q0ab7"]
-[ext_resource type="Resource" path="res://data/skills/spore_burst.tres" id="50_4o71q"]
-[ext_resource type="Resource" path="res://data/skills/fade.tres" id="51_3vkf4"]
-[ext_resource type="Resource" path="res://data/skills/bloom.tres" id="52_q520s"]
-[ext_resource type="Resource" path="res://data/skills/shardfall.tres" id="53_j61bb"]
-[ext_resource type="Resource" path="res://data/skills/tremor.tres" id="54_eyaen"]
-[ext_resource type="Resource" path="res://data/skills/upheave.tres" id="55_3ijax"]
-[ext_resource type="Resource" path="res://data/skills/stone_skin.tres" id="56_qrc11"]
-[ext_resource type="Resource" path="res://data/skills/second_wind.tres" id="57_7vl46"]
-[ext_resource type="Resource" path="res://data/skills/rampart_pulse.tres" id="58_ric4k"]
-[ext_resource type="Resource" path="res://data/skills/palisade.tres" id="59_ruu6v"]
-[ext_resource type="Resource" path="res://data/skills/sentinel.tres" id="60_vkt8e"]
-[ext_resource type="Resource" path="res://data/skills/mend_stone.tres" id="61_4ak6m"]
-[ext_resource type="Resource" path="res://data/skills/aftershock.tres" id="62_qnenn"]
-[ext_resource type="Resource" path="res://data/skills/skyfall.tres" id="63_eapeo"]
-[ext_resource type="Resource" path="res://data/skills/harrow.tres" id="64_5goyq"]
-[ext_resource type="Resource" path="res://data/skills/scatter.tres" id="65_rf5g2"]
-[ext_resource type="Resource" path="res://data/skills/miasma.tres" id="66_s48ba"]
-[ext_resource type="Resource" path="res://data/skills/carrion_call.tres" id="67_tq83t"]
-[ext_resource type="Resource" path="res://data/skills/spore_cloud.tres" id="68_c8i38"]
-[ext_resource type="Resource" path="res://data/skills/warden.tres" id="69_17i8w"]
-[ext_resource type="PackedScene" path="res://scenes/debug_overlay.tscn" id="70_vy4ua"]
-[ext_resource type="Script" path="res://scripts/map/region.gd" id="72_xgsap"]
-[ext_resource type="Script" path="res://scripts/map/breaker_site.gd" id="73_ajks5"]
-[ext_resource type="Script" path="res://scripts/map/lane_outpost.gd" id="74_oeee7"]
-[ext_resource type="Script" path="res://scripts/map/landing_weight.gd" id="75_grl8l"]
-[ext_resource type="Script" path="res://scripts/map/setup_spot.gd" id="76_smusa"]
-[ext_resource type="Resource" path="res://data/tuning/setup_tuning.tres" id="77_kltmb"]
-[ext_resource type="Script" path="res://scripts/ui/setup_labels.gd" id="78_yxad3"]
-[ext_resource type="Script" path="res://scripts/structures/structures.gd" id="79_a6bfl"]
-[ext_resource type="Script" path="res://scripts/boons/boons.gd" id="80_ilsyd"]
-[ext_resource type="Resource" path="res://data/tuning/boon_tuning.tres" id="81_0c65k"]
-[ext_resource type="Script" path="res://scripts/ui/start_screen.gd" id="82_dq7o4"]
-[ext_resource type="Script" path="res://scripts/ui/kit_offer_menu.gd" id="83_2evxe"]
-[ext_resource type="Script" path="res://scripts/ui/boon_offer_menu.gd" id="84_rjwem"]
+[ext_resource type="Script" path="res://scripts/map/lane_map.gd" id="1_ndkkm"]
+[ext_resource type="Resource" path="res://data/tuning/lane_tuning.tres" id="2_345vm"]
+[ext_resource type="Resource" path="res://data/tuning/region_tuning.tres" id="3_rbhsi"]
+[ext_resource type="Script" path="res://scripts/station/station_ground.gd" id="4_xxur7"]
+[ext_resource type="Shader" path="res://shaders/braize_flat.gdshader" id="5_vah0m"]
+[ext_resource type="Resource" path="res://data/tuning/station_ground_tuning.tres" id="6_dckco"]
+[ext_resource type="PackedScene" path="res://scenes/well_pool.tscn" id="7_kp7bh"]
+[ext_resource type="Resource" path="res://data/tuning/well_pool_tuning.tres" id="9_12sbf"]
+[ext_resource type="Resource" path="res://data/tuning/render_tuning.tres" id="10_nox7w"]
+[ext_resource type="PackedScene" path="res://scenes/taln.tscn" id="11_4ra3c"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="14_rybaf"]
+[ext_resource type="Script" path="res://scripts/render/pixel_view.gd" id="17_y77sg"]
+[ext_resource type="SwarmTuning" path="res://data/tuning/swarm_tuning.tres" id="18_e4vis"]
+[ext_resource type="Script" path="res://scripts/swarm/spawn_director.gd" id="19_d3y1n"]
+[ext_resource type="Resource" path="res://data/tuning/spawn_tuning.tres" id="20_8d7er"]
+[ext_resource type="SwarmType" path="res://data/swarm/ash_walker.tres" id="21_oiv5t"]
+[ext_resource type="Script" path="res://scripts/station/station_context.gd" id="22_foy7m"]
+[ext_resource type="Resource" path="res://data/tuning/investiture_tuning.tres" id="23_03y00"]
+[ext_resource type="MoteTuning" path="res://data/tuning/mote_tuning.tres" id="24_5ymob"]
+[ext_resource type="QuadMesh" path="res://data/motes/mote_mesh.tres" id="25_wt1tx"]
+[ext_resource type="Material" path="res://data/motes/mote_material.tres" id="26_8kvby"]
+[ext_resource type="Script" path="res://scripts/station/well.gd" id="27_cw22t"]
+[ext_resource type="Script" path="res://scripts/agony/catalysis.gd" id="28_tx0l1"]
+[ext_resource type="Resource" path="res://data/tuning/agony_tuning.tres" id="29_is82t"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="30_u6g4n"]
+[ext_resource type="Script" path="res://scripts/ui/level_up_menu.gd" id="31_amito"]
+[ext_resource type="Script" path="res://scripts/ui/catalyze_ui.gd" id="32_h1kwc"]
+[ext_resource type="Script" path="res://scripts/cycle/return_sequence.gd" id="33_l4ga8"]
+[ext_resource type="Resource" path="res://data/tuning/return_tuning.tres" id="34_w24ya"]
+[ext_resource type="Script" path="res://scripts/ui/between_run_screen.gd" id="35_x3847"]
+[ext_resource type="Script" path="res://scripts/skills/skill_def.gd" id="36_muh1s"]
+[ext_resource type="Resource" path="res://data/skills/breaking_stroke.tres" id="37_wapp2"]
+[ext_resource type="Resource" path="res://data/skills/settle.tres" id="38_ygur8"]
+[ext_resource type="Resource" path="res://data/skills/bearer_of_agonies.tres" id="39_02bdl"]
+[ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="40_bpwbq"]
+[ext_resource type="Resource" path="res://data/skills/spring_stone.tres" id="41_vnfji"]
+[ext_resource type="Resource" path="res://data/skills/collapse.tres" id="42_xn86j"]
+[ext_resource type="Resource" path="res://data/skills/impact.tres" id="43_e1nf3"]
+[ext_resource type="Resource" path="res://data/skills/cairn.tres" id="44_wpooi"]
+[ext_resource type="Resource" path="res://data/skills/heave.tres" id="45_gftyi"]
+[ext_resource type="Resource" path="res://data/skills/rend.tres" id="46_mae41"]
+[ext_resource type="Resource" path="res://data/skills/pitfall.tres" id="47_6wjyu"]
+[ext_resource type="Resource" path="res://data/skills/lunge.tres" id="48_q0ab7"]
+[ext_resource type="Resource" path="res://data/skills/culture.tres" id="49_4o71q"]
+[ext_resource type="Resource" path="res://data/skills/spore_burst.tres" id="50_3vkf4"]
+[ext_resource type="Resource" path="res://data/skills/fade.tres" id="51_q520s"]
+[ext_resource type="Resource" path="res://data/skills/bloom.tres" id="52_j61bb"]
+[ext_resource type="Resource" path="res://data/skills/shardfall.tres" id="53_eyaen"]
+[ext_resource type="Resource" path="res://data/skills/tremor.tres" id="54_3ijax"]
+[ext_resource type="Resource" path="res://data/skills/upheave.tres" id="55_qrc11"]
+[ext_resource type="Resource" path="res://data/skills/stone_skin.tres" id="56_7vl46"]
+[ext_resource type="Resource" path="res://data/skills/second_wind.tres" id="57_ric4k"]
+[ext_resource type="Resource" path="res://data/skills/rampart_pulse.tres" id="58_ruu6v"]
+[ext_resource type="Resource" path="res://data/skills/palisade.tres" id="59_vkt8e"]
+[ext_resource type="Resource" path="res://data/skills/sentinel.tres" id="60_4ak6m"]
+[ext_resource type="Resource" path="res://data/skills/mend_stone.tres" id="61_qnenn"]
+[ext_resource type="Resource" path="res://data/skills/aftershock.tres" id="62_eapeo"]
+[ext_resource type="Resource" path="res://data/skills/skyfall.tres" id="63_5goyq"]
+[ext_resource type="Resource" path="res://data/skills/harrow.tres" id="64_rf5g2"]
+[ext_resource type="Resource" path="res://data/skills/scatter.tres" id="65_s48ba"]
+[ext_resource type="Resource" path="res://data/skills/miasma.tres" id="66_tq83t"]
+[ext_resource type="Resource" path="res://data/skills/carrion_call.tres" id="67_c8i38"]
+[ext_resource type="Resource" path="res://data/skills/spore_cloud.tres" id="68_17i8w"]
+[ext_resource type="Resource" path="res://data/skills/warden.tres" id="69_vy4ua"]
+[ext_resource type="PackedScene" path="res://scenes/debug_overlay.tscn" id="70_54x0k"]
+[ext_resource type="Script" path="res://scripts/map/region.gd" id="72_ajks5"]
+[ext_resource type="Script" path="res://scripts/map/breaker_site.gd" id="73_oeee7"]
+[ext_resource type="Script" path="res://scripts/map/lane_outpost.gd" id="74_grl8l"]
+[ext_resource type="Script" path="res://scripts/map/landing_weight.gd" id="75_smusa"]
+[ext_resource type="Script" path="res://scripts/map/lane_throws.gd" id="76_kltmb"]
+[ext_resource type="Script" path="res://scripts/map/setup_spot.gd" id="77_yxad3"]
+[ext_resource type="Resource" path="res://data/tuning/setup_tuning.tres" id="78_a6bfl"]
+[ext_resource type="Script" path="res://scripts/ui/setup_labels.gd" id="79_ilsyd"]
+[ext_resource type="Script" path="res://scripts/structures/structures.gd" id="80_0c65k"]
+[ext_resource type="Script" path="res://scripts/boons/boons.gd" id="81_dq7o4"]
+[ext_resource type="Resource" path="res://data/tuning/boon_tuning.tres" id="82_2evxe"]
+[ext_resource type="Script" path="res://scripts/ui/start_screen.gd" id="83_rjwem"]
+[ext_resource type="Script" path="res://scripts/ui/kit_offer_menu.gd" id="84_t45qc"]
+[ext_resource type="Script" path="res://scripts/ui/boon_offer_menu.gd" id="85_ntjyr"]
 
-[sub_resource type="Environment" id="Environment_t45qc"]
+[sub_resource type="Environment" id="Environment_12om8"]
 background_mode = 1
 background_color = Color(0.043137256, 0.043137256, 0.05490196, 1)
 ambient_light_source = 2
@@ -89,159 +90,159 @@ fog_enabled = true
 fog_light_color = Color(0, 0, 0, 1)
 fog_density = 0.02
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ntjyr"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4ouru"]
 render_priority = 0
-shader = ExtResource("5_xxur7")
+shader = ExtResource("5_vah0m")
 shader_parameter/base = Color(0.16470589, 0.15686275, 0.14509805, 1)
 shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
 shader_parameter/seams = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_12om8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6wc7y"]
 render_priority = 0
-shader = ExtResource("5_xxur7")
+shader = ExtResource("5_vah0m")
 shader_parameter/base = Color(0.16470589, 0.15686275, 0.14509805, 1)
 shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
 shader_parameter/seams = false
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4ouru"]
-size = Vector3(130, 20, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_6wc7y"]
-size = Vector3(130, 20, 1)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_t68h3"]
-size = Vector3(1, 20, 130)
+size = Vector3(130, 20, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2jure"]
+size = Vector3(130, 20, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vt0de"]
 size = Vector3(1, 20, 130)
 
-[node name="LaneMap" type="Node3D" unique_id=279658140]
-script = ExtResource("1_2jdxv")
-lane_tuning = ExtResource("2_ndkkm")
+[sub_resource type="BoxShape3D" id="BoxShape3D_f6cfw"]
+size = Vector3(1, 20, 130)
+
+[node name="LaneMap" type="Node3D" unique_id=1435207529]
+script = ExtResource("1_ndkkm")
+lane_tuning = ExtResource("2_345vm")
 well_position = Vector3(0, 0, 46)
-region_tuning = ExtResource("3_345vm")
+region_tuning = ExtResource("3_rbhsi")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=206459874]
-environment = SubResource("Environment_t45qc")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=548579005]
+environment = SubResource("Environment_12om8")
 
-[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=667345784]
+[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=1721559410]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
 visible = false
 shadow_enabled = true
 
-[node name="StationGround" type="StaticBody3D" parent="." unique_id=861263209]
-script = ExtResource("4_rbhsi")
-material = SubResource("ShaderMaterial_ntjyr")
-tuning = ExtResource("6_vah0m")
+[node name="StationGround" type="StaticBody3D" parent="." unique_id=1557329690]
+script = ExtResource("4_xxur7")
+material = SubResource("ShaderMaterial_4ouru")
+tuning = ExtResource("6_dckco")
 
-[node name="RaisedGeometry" type="CSGCombiner3D" parent="." unique_id=1849352884]
-material_override = SubResource("ShaderMaterial_12om8")
+[node name="RaisedGeometry" type="CSGCombiner3D" parent="." unique_id=1590221339]
+material_override = SubResource("ShaderMaterial_6wc7y")
 use_collision = true
 
-[node name="HighGroundWest" type="CSGBox3D" parent="RaisedGeometry" unique_id=639593660 groups=["wall_block"]]
+[node name="HighGroundWest" type="CSGBox3D" parent="RaisedGeometry" unique_id=830440022 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 1, -24)
 size = Vector3(50, 2, 80)
 
-[node name="HighGroundEast" type="CSGBox3D" parent="RaisedGeometry" unique_id=1988183260 groups=["wall_block"]]
+[node name="HighGroundEast" type="CSGBox3D" parent="RaisedGeometry" unique_id=1748354321 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 1, -24)
 size = Vector3(50, 2, 80)
 
-[node name="BoundaryWalls" type="StaticBody3D" parent="." unique_id=292994589]
+[node name="BoundaryWalls" type="StaticBody3D" parent="." unique_id=609495659]
 
-[node name="North" type="CollisionShape3D" parent="BoundaryWalls" unique_id=843454195]
+[node name="North" type="CollisionShape3D" parent="BoundaryWalls" unique_id=332870361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -64.5)
-shape = SubResource("BoxShape3D_4ouru")
-
-[node name="South" type="CollisionShape3D" parent="BoundaryWalls" unique_id=388510455]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 64.5)
-shape = SubResource("BoxShape3D_6wc7y")
-
-[node name="West" type="CollisionShape3D" parent="BoundaryWalls" unique_id=2100869819]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.5, 10, 0)
 shape = SubResource("BoxShape3D_t68h3")
 
-[node name="East" type="CollisionShape3D" parent="BoundaryWalls" unique_id=1213623150]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 10, 0)
+[node name="South" type="CollisionShape3D" parent="BoundaryWalls" unique_id=574046640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 64.5)
 shape = SubResource("BoxShape3D_2jure")
 
-[node name="WellPool1" type="Area3D" parent="." unique_id=1325075453 instance=ExtResource("7_dckco")]
+[node name="West" type="CollisionShape3D" parent="BoundaryWalls" unique_id=260844707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.5, 10, 0)
+shape = SubResource("BoxShape3D_vt0de")
+
+[node name="East" type="CollisionShape3D" parent="BoundaryWalls" unique_id=1378085508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 10, 0)
+shape = SubResource("BoxShape3D_f6cfw")
+
+[node name="WellPool1" type="Area3D" parent="." unique_id=2108652468 instance=ExtResource("7_kp7bh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -30)
-render = ExtResource("10_12sbf")
+render = ExtResource("10_nox7w")
 
-[node name="WellPool2" type="Area3D" parent="." unique_id=506223580 instance=ExtResource("7_dckco")]
+[node name="WellPool2" type="Area3D" parent="." unique_id=2073680568 instance=ExtResource("7_kp7bh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -5)
-render = ExtResource("10_12sbf")
+render = ExtResource("10_nox7w")
 
-[node name="WellPool3" type="Area3D" parent="." unique_id=1518514023 instance=ExtResource("7_dckco")]
+[node name="WellPool3" type="Area3D" parent="." unique_id=1254728255 instance=ExtResource("7_kp7bh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 30)
-render = ExtResource("10_12sbf")
+render = ExtResource("10_nox7w")
 
-[node name="TalnSpawn" type="Marker3D" parent="." unique_id=333481609]
+[node name="TalnSpawn" type="Marker3D" parent="." unique_id=962737394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 36)
 
-[node name="Taln" type="CharacterBody3D" parent="." unique_id=240906107 groups=["taln"] instance=ExtResource("11_nox7w")]
+[node name="Taln" type="CharacterBody3D" parent="." unique_id=673140349 groups=["taln"] instance=ExtResource("11_4ra3c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 36)
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=993955583 node_paths=PackedStringArray("target") instance=ExtResource("14_p6s88")]
+[node name="CameraRig" type="Node3D" parent="." unique_id=1524303777 node_paths=PackedStringArray("target") instance=ExtResource("14_rybaf")]
 top_level = true
 target = NodePath("../Taln")
 
-[node name="PixelView" type="Node" parent="." unique_id=30698650 node_paths=PackedStringArray("rig")]
-script = ExtResource("17_fjuey")
-tuning = ExtResource("10_12sbf")
+[node name="PixelView" type="Node" parent="." unique_id=1616371958 node_paths=PackedStringArray("rig")]
+script = ExtResource("17_y77sg")
+tuning = ExtResource("10_nox7w")
 rig = NodePath("../CameraRig")
 
-[node name="SwarmServer" type="SwarmServer" parent="." unique_id=1013235669]
-tuning = ExtResource("18_y77sg")
+[node name="SwarmServer" type="SwarmServer" parent="." unique_id=82650559]
+tuning = ExtResource("18_e4vis")
 
-[node name="SpawnDirector" type="Node" parent="." unique_id=1335680633 node_paths=PackedStringArray("swarm", "ground", "target")]
-script = ExtResource("19_e4vis")
-tuning = ExtResource("20_d3y1n")
-swarm_type = ExtResource("21_8d7er")
+[node name="SpawnDirector" type="Node" parent="." unique_id=1723705608 node_paths=PackedStringArray("swarm", "ground", "target")]
+script = ExtResource("19_d3y1n")
+tuning = ExtResource("20_8d7er")
+swarm_type = ExtResource("21_oiv5t")
 swarm = NodePath("../SwarmServer")
 ground = NodePath("../StationGround")
 target = NodePath("../Taln")
 
-[node name="StationContext" type="Node" parent="." unique_id=820425669]
-script = ExtResource("22_oiv5t")
-tuning = ExtResource("23_foy7m")
+[node name="StationContext" type="Node" parent="." unique_id=1104756472]
+script = ExtResource("22_foy7m")
+tuning = ExtResource("23_03y00")
 
-[node name="MoteServer" type="MoteServer" parent="." unique_id=1761123987]
-tuning = ExtResource("24_03y00")
-mesh = ExtResource("25_5ymob")
-material = ExtResource("26_wt1tx")
+[node name="MoteServer" type="MoteServer" parent="." unique_id=1609856202]
+tuning = ExtResource("24_5ymob")
+mesh = ExtResource("25_wt1tx")
+material = ExtResource("26_8kvby")
 
-[node name="Well" type="Node" parent="." unique_id=873124615 node_paths=PackedStringArray("taln", "spawner", "ground")]
-script = ExtResource("27_8kvby")
-tuning = ExtResource("9_l41cc")
+[node name="Well" type="Node" parent="." unique_id=337361897 node_paths=PackedStringArray("taln", "spawner", "ground")]
+script = ExtResource("27_cw22t")
+tuning = ExtResource("9_12sbf")
 taln = NodePath("../Taln")
 spawner = NodePath("../SpawnDirector")
 ground = NodePath("../StationGround")
 
-[node name="Catalysis" type="Node" parent="." unique_id=1794429532 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
-script = ExtResource("28_cw22t")
-tuning = ExtResource("29_tx0l1")
+[node name="Catalysis" type="Node" parent="." unique_id=1272407339 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
+script = ExtResource("28_tx0l1")
+tuning = ExtResource("29_is82t")
 taln = NodePath("../Taln")
 menu = NodePath("../LevelUpMenu")
 camera_rig = NodePath("../CameraRig")
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=1464072510 node_paths=PackedStringArray("taln", "spawner", "catalysis")]
-script = ExtResource("30_is82t")
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1362481915 node_paths=PackedStringArray("taln", "spawner", "catalysis")]
+script = ExtResource("30_u6g4n")
 taln = NodePath("../Taln")
 spawner = NodePath("../SpawnDirector")
 catalysis = NodePath("../Catalysis")
 
-[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=1674711722 node_paths=PackedStringArray("taln")]
-script = ExtResource("31_u6g4n")
+[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=1504587175 node_paths=PackedStringArray("taln")]
+script = ExtResource("31_amito")
 taln = NodePath("../Taln")
 
-[node name="CatalyzeUi" type="CanvasLayer" parent="." unique_id=46474937 node_paths=PackedStringArray("catalysis")]
-script = ExtResource("32_amito")
+[node name="CatalyzeUi" type="CanvasLayer" parent="." unique_id=1481005788 node_paths=PackedStringArray("catalysis")]
+script = ExtResource("32_h1kwc")
 catalysis = NodePath("../Catalysis")
 
-[node name="ReturnSequence" type="CanvasLayer" parent="." unique_id=1100980466 node_paths=PackedStringArray("taln", "swarm", "motes", "spawner", "well", "catalysis", "menu", "ground")]
-script = ExtResource("33_h1kwc")
-tuning = ExtResource("34_l4ga8")
+[node name="ReturnSequence" type="CanvasLayer" parent="." unique_id=19729952 node_paths=PackedStringArray("taln", "swarm", "motes", "spawner", "well", "catalysis", "menu", "ground")]
+script = ExtResource("33_l4ga8")
+tuning = ExtResource("34_w24ya")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 motes = NodePath("../MoteServer")
@@ -251,119 +252,123 @@ catalysis = NodePath("../Catalysis")
 menu = NodePath("../LevelUpMenu")
 ground = NodePath("../StationGround")
 
-[node name="BetweenRunScreen" type="CanvasLayer" parent="." unique_id=694100468]
-script = ExtResource("35_w24ya")
-cap_skills = Array[ExtResource("36_x3847")]([ExtResource("37_muh1s"), ExtResource("38_wapp2"), ExtResource("39_ygur8"), ExtResource("40_02bdl"), ExtResource("41_bpwbq"), ExtResource("42_vnfji"), ExtResource("43_xn86j"), ExtResource("44_e1nf3"), ExtResource("45_wpooi"), ExtResource("46_gftyi"), ExtResource("47_mae41"), ExtResource("48_6wjyu"), ExtResource("49_q0ab7"), ExtResource("50_4o71q"), ExtResource("51_3vkf4"), ExtResource("52_q520s"), ExtResource("53_j61bb"), ExtResource("54_eyaen"), ExtResource("55_3ijax"), ExtResource("56_qrc11"), ExtResource("57_7vl46"), ExtResource("58_ric4k"), ExtResource("59_ruu6v"), ExtResource("60_vkt8e"), ExtResource("61_4ak6m"), ExtResource("62_qnenn"), ExtResource("63_eapeo"), ExtResource("64_5goyq"), ExtResource("65_rf5g2"), ExtResource("66_s48ba"), ExtResource("67_tq83t"), ExtResource("68_c8i38"), ExtResource("69_17i8w")])
+[node name="BetweenRunScreen" type="CanvasLayer" parent="." unique_id=1252714639]
+script = ExtResource("35_x3847")
+cap_skills = Array[ExtResource("36_muh1s")]([ExtResource("37_wapp2"), ExtResource("38_ygur8"), ExtResource("39_02bdl"), ExtResource("40_bpwbq"), ExtResource("41_vnfji"), ExtResource("42_xn86j"), ExtResource("43_e1nf3"), ExtResource("44_wpooi"), ExtResource("45_gftyi"), ExtResource("46_mae41"), ExtResource("47_6wjyu"), ExtResource("48_q0ab7"), ExtResource("49_4o71q"), ExtResource("50_3vkf4"), ExtResource("51_q520s"), ExtResource("52_j61bb"), ExtResource("53_eyaen"), ExtResource("54_3ijax"), ExtResource("55_qrc11"), ExtResource("56_7vl46"), ExtResource("57_ric4k"), ExtResource("58_ruu6v"), ExtResource("59_vkt8e"), ExtResource("60_4ak6m"), ExtResource("61_qnenn"), ExtResource("62_eapeo"), ExtResource("63_5goyq"), ExtResource("64_rf5g2"), ExtResource("65_s48ba"), ExtResource("66_tq83t"), ExtResource("67_c8i38"), ExtResource("68_17i8w"), ExtResource("69_vy4ua")])
 
-[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=267926091 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("70_vy4ua")]
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=183429097 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("70_54x0k")]
 layer = 10
 taln = NodePath("../Taln")
 camera_rig = NodePath("../CameraRig")
 swarm = NodePath("../SwarmServer")
 spawner = NodePath("../SpawnDirector")
-agony_tuning = ExtResource("29_tx0l1")
+agony_tuning = ExtResource("29_is82t")
 
-[node name="TheRun" type="Node3D" parent="." unique_id=1010217999]
-script = ExtResource("72_xgsap")
+[node name="TheRun" type="Node3D" parent="." unique_id=686235580]
+script = ExtResource("72_ajks5")
 id = &"the_run"
 display_name = "The Run"
 bounds = Rect2(-64, -64, 128, 128)
 
-[node name="BreakerSite" type="Node3D" parent="TheRun" unique_id=1516703221]
+[node name="BreakerSite" type="Node3D" parent="TheRun" unique_id=2066162076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52)
-script = ExtResource("73_ajks5")
-tuning = ExtResource("3_345vm")
+script = ExtResource("73_oeee7")
+tuning = ExtResource("3_rbhsi")
 
-[node name="OutpostNear" type="Node3D" parent="TheRun" unique_id=532799184]
+[node name="OutpostNear" type="Node3D" parent="TheRun" unique_id=344710010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -20)
-script = ExtResource("74_oeee7")
-tuning = ExtResource("2_ndkkm")
+script = ExtResource("74_grl8l")
+tuning = ExtResource("2_345vm")
 
-[node name="OutpostFar" type="Node3D" parent="TheRun" unique_id=864824773]
+[node name="OutpostFar" type="Node3D" parent="TheRun" unique_id=1505190767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -40)
-script = ExtResource("74_oeee7")
-tuning = ExtResource("2_ndkkm")
+script = ExtResource("74_grl8l")
+tuning = ExtResource("2_345vm")
 
-[node name="Seals" type="Node3D" parent="TheRun" unique_id=498498003]
+[node name="Seals" type="Node3D" parent="TheRun" unique_id=1727548700]
 
-[node name="LandingWeight" type="Node3D" parent="." unique_id=261191106 node_paths=PackedStringArray("taln")]
-script = ExtResource("75_grl8l")
-tuning = ExtResource("2_ndkkm")
+[node name="LandingWeight" type="Node3D" parent="." unique_id=2126774374 node_paths=PackedStringArray("taln")]
+script = ExtResource("75_smusa")
+tuning = ExtResource("2_345vm")
 taln = NodePath("../Taln")
 
-[node name="SpotTowerNear" type="Node3D" parent="." unique_id=1167218424]
+[node name="LaneThrows" type="Node3D" parent="." unique_id=398873335 node_paths=PackedStringArray("swarm")]
+script = ExtResource("76_kltmb")
+swarm = NodePath("../SwarmServer")
+
+[node name="SpotTowerNear" type="Node3D" parent="." unique_id=680156361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 6)
-script = ExtResource("76_smusa")
-tuning = ExtResource("77_kltmb")
+script = ExtResource("77_yxad3")
+tuning = ExtResource("78_a6bfl")
 stands_at = Vector3(-4.5, 0, 0)
 
-[node name="SpotMendNear" type="Node3D" parent="." unique_id=1324035569]
+[node name="SpotMendNear" type="Node3D" parent="." unique_id=1144872917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 6)
-script = ExtResource("76_smusa")
+script = ExtResource("77_yxad3")
 kind = 2
-tuning = ExtResource("77_kltmb")
+tuning = ExtResource("78_a6bfl")
 stands_at = Vector3(4.5, 0, 0)
 
-[node name="SpotWallMiddle" type="Node3D" parent="." unique_id=1709765996]
+[node name="SpotWallMiddle" type="Node3D" parent="." unique_id=977487800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -9)
-script = ExtResource("76_smusa")
+script = ExtResource("77_yxad3")
 kind = 1
-tuning = ExtResource("77_kltmb")
+tuning = ExtResource("78_a6bfl")
 stands_at = Vector3(-2.2, 0, -4.5)
 
-[node name="SpotTowerMiddle" type="Node3D" parent="." unique_id=874685714]
+[node name="SpotTowerMiddle" type="Node3D" parent="." unique_id=1007232442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -14)
-script = ExtResource("76_smusa")
-tuning = ExtResource("77_kltmb")
+script = ExtResource("77_yxad3")
+tuning = ExtResource("78_a6bfl")
 stands_at = Vector3(4.5, 0, 0)
 
-[node name="SpotMendFar" type="Node3D" parent="." unique_id=360670672]
+[node name="SpotMendFar" type="Node3D" parent="." unique_id=955169481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -29)
-script = ExtResource("76_smusa")
+script = ExtResource("77_yxad3")
 kind = 2
-tuning = ExtResource("77_kltmb")
+tuning = ExtResource("78_a6bfl")
 stands_at = Vector3(-4.5, 0, 0)
 
-[node name="SpotWallFar" type="Node3D" parent="." unique_id=998400375]
+[node name="SpotWallFar" type="Node3D" parent="." unique_id=577324872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -29)
-script = ExtResource("76_smusa")
+script = ExtResource("77_yxad3")
 kind = 1
-tuning = ExtResource("77_kltmb")
+tuning = ExtResource("78_a6bfl")
 stands_at = Vector3(2.2, 0, -4.5)
 
-[node name="SetupLabels" type="CanvasLayer" parent="." unique_id=70156468 node_paths=PackedStringArray("map", "rig")]
-script = ExtResource("78_yxad3")
+[node name="SetupLabels" type="CanvasLayer" parent="." unique_id=1533655973 node_paths=PackedStringArray("map", "rig")]
+script = ExtResource("79_ilsyd")
 map = NodePath("..")
 rig = NodePath("../CameraRig")
 
-[node name="Structures" type="Node3D" parent="." unique_id=298269920 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
-script = ExtResource("79_a6bfl")
+[node name="Structures" type="Node3D" parent="." unique_id=218746046 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
+script = ExtResource("80_0c65k")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 ground = NodePath("../StationGround")
 motes = NodePath("../MoteServer")
 
-[node name="Boons" type="Node" parent="." unique_id=1174380613 node_paths=PackedStringArray("taln", "swarm", "structures", "slice")]
-script = ExtResource("80_ilsyd")
-tuning = ExtResource("81_0c65k")
+[node name="Boons" type="Node" parent="." unique_id=155650734 node_paths=PackedStringArray("taln", "swarm", "structures", "slice")]
+script = ExtResource("81_dq7o4")
+tuning = ExtResource("82_2evxe")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 structures = NodePath("../Structures")
 slice = NodePath("..")
 
-[node name="StartScreen" type="CanvasLayer" parent="." unique_id=1136618990 node_paths=PackedStringArray("slice")]
-script = ExtResource("82_dq7o4")
+[node name="StartScreen" type="CanvasLayer" parent="." unique_id=373539903 node_paths=PackedStringArray("slice")]
+script = ExtResource("83_rjwem")
 slice = NodePath("..")
 
-[node name="KitOfferMenu" type="CanvasLayer" parent="." unique_id=1945382408 node_paths=PackedStringArray("slice", "taln", "catalysis", "level_menu")]
-script = ExtResource("83_2evxe")
+[node name="KitOfferMenu" type="CanvasLayer" parent="." unique_id=1881034269 node_paths=PackedStringArray("slice", "taln", "catalysis", "level_menu")]
+script = ExtResource("84_t45qc")
 slice = NodePath("..")
 taln = NodePath("../Taln")
 catalysis = NodePath("../Catalysis")
 level_menu = NodePath("../LevelUpMenu")
 
-[node name="BoonOfferMenu" type="CanvasLayer" parent="." unique_id=1655051191 node_paths=PackedStringArray("boons", "taln", "catalysis", "level_menu", "kit_menu")]
-script = ExtResource("84_rjwem")
+[node name="BoonOfferMenu" type="CanvasLayer" parent="." unique_id=620451119 node_paths=PackedStringArray("boons", "taln", "catalysis", "level_menu", "kit_menu")]
+script = ExtResource("85_ntjyr")
 boons = NodePath("../Boons")
 taln = NodePath("../Taln")
 catalysis = NodePath("../Catalysis")

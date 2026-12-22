@@ -11,9 +11,21 @@ extends Resource
 @export_range(0.0, 120.0, 0.5, "suffix:s") var first_wave_delay: float = 0.0
 ## Seconds between waves; every standing breaker sends one at once.
 @export_range(1.0, 300.0, 0.5, "suffix:s") var wave_interval: float = 1.0
+## A wave walks out over this long, across the lane, not in one clump (spec v1.27).
+@export_range(0.0, 60.0, 0.5, "suffix:s") var wave_spread: float = 0.0
+## Its walkers come this many together, up to this far to either side of the lane's middle.
+@export_range(1, 50, 1) var wave_group: int = 1
+@export_range(0.0, 60.0, 0.5, "suffix:m") var wave_half_width: float = 0.0
 ## Walkers in a lane's first wave, and how many each later wave adds.
 @export_range(0, 200, 1) var wave_size: int = 0
 @export_range(0.0, 50.0, 0.1) var wave_growth: float = 0.0
+## The enemies that come beside the walkers, and how many of each in each
+## wave (type id to number), from the first. Past its end the last
+## plan_repeat waves come round again, plan_growth times as many each round.
+@export var foes: Array[LaneFoe] = []
+@export var wave_plan: Array[Dictionary] = []
+@export_range(1, 20, 1) var plan_repeat: int = 1
+@export_range(1.0, 5.0, 0.05) var plan_growth: float = 1.0
 ## Every nth wave brings a commander down each lane (0: never).
 @export_range(0, 50, 1) var commander_every: int = 0
 ## 0 keeps every walker alive however far Taln is (the slice despawns them).
@@ -42,6 +54,9 @@ extends Resource
 ## They form up this far in front of the Well, this far apart.
 @export_range(0.0, 60.0, 0.5, "suffix:m") var ally_muster_ahead: float = 0.0
 @export_range(0.1, 10.0, 0.1, "suffix:m") var ally_spacing: float = 0.1
+## At most this many abreast; more walk in ranks behind, so none is pushed
+## into the lane's walls.
+@export_range(1, 40, 1) var ally_abreast: int = 1
 ## In an outpost's ring they hold this far apart (more than a guard's strike is wide from its middle).
 @export_range(0.1, 10.0, 0.1, "suffix:m") var ally_hold_spacing: float = 0.1
 ## Each construct standing in a breaker's site wears it this many seconds a second.
@@ -129,3 +144,33 @@ extends Resource
 @export_range(0.0, 60.0, 0.5, "suffix:s") var crater_seconds: float = 0.0
 ## How long the landing's count stays on screen.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var count_seconds: float = 0.0
+
+
+## Walkers in the wave of this index (from 0).
+func walkers_in(index: int) -> int:
+	return wave_size + floori(wave_growth * index)
+
+
+## The other enemies in the wave of this index: type id to number.
+func foes_in(index: int) -> Dictionary:
+	if index < wave_plan.size() or wave_plan.is_empty():
+		return wave_plan[index] if index < wave_plan.size() else {}
+	var past: int = index - wave_plan.size()
+	var again: int = mini(plan_repeat, wave_plan.size())
+	var out: Dictionary = {}
+	var base: Dictionary = wave_plan[wave_plan.size() - again + past % again]
+	for id: StringName in base:
+		out[id] = roundi(base[id] * pow(plan_growth, floori(float(past) / again) + 1))
+	return out
+
+
+func commander_in(index: int) -> bool:
+	return commander_every > 0 and (index + 1) % commander_every == 0
+
+
+## The enemy of this type id; null for a walker.
+func foe(id: StringName) -> LaneFoe:
+	for entry in foes:
+		if entry.type.id == id:
+			return entry
+	return null

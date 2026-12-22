@@ -974,6 +974,25 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 
 **Measured with the lane bot** (one cycle a seed, plain Heaves only, Taln unhurt). Following the constructs: Held at 7:23, 11:23 and 9:09 on seeds 1 to 3. Going straight to the breaker and staying: Closed at 14:05 on seed 1, Held at 12:10 on seed 2, so slower than playing the lane and needing him never to be hurt there. With Taln away the Well falls at 9:07 (seed 1). The spread between runs is wide, and a person's time is not measured.
 
+### v1.27 — 2026-12-22 (P2-33, seventh part: enemies that need setups)
+
+**Ruled 2026-12-22** (Jamison): "Build enemies first", over playing v1.26 again, then of the playable demo of this part (https://claude.ai/artifact/2z6ou87ggivoowp8i5QuBs) "Okay ay that's fun I like it". The game's numbers are not the demo's: with the demo's wave sizes the Well fell in 3 to 5 minutes here. Every number is a placeholder in `lane_tuning.tres`, `setup_tuning.tres` and `game/data/swarm/`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A wave walks out over 14 s**, 4 walkers at a time across 20 m of the lane (changes v1.21 #2: all at once). It is 10 walkers, +1.5 a wave (v1.26 #5 had 2.2), a commander with every 5th (had 4th) | `LaneMap.send_wave`, `LaneTuning.wave_spread`, `wave_group`, `wave_half_width` | One landing cleared a whole wave, so nothing else was needed |
+| 2 | **The brute**: 200 Health, 2.2 to 2.4 m/s, 3 times its damage to structures (48 a blow), 48 to the Well. It never turns on Taln. The tower answers it | `brute.tres`, `SwarmType.structure_damage_mult`, `ignores_lures` | Too much Health for one landing |
+| 3 | **The runner**: 20 Health, about 8 m/s, faster than Taln, 20 to the Well. It passes Taln and the constructs; only a wall, a tower or a mending stone stops it, and it hardly wears them (0.08 of its damage). The wall answers it | `runner.tres`, `SwarmType.outruns` | Gets past him while he is elsewhere |
+| 4 | **The slinger**: 30 Health, stops 11 m short of a structure, a construct or the Well and throws every 1.5 s for 7. It never throws at Taln. The mending stone answers it | `slinger.tres`, `SwarmType.throw_range`, `throw_interval`, `SwarmServer.enemy_threw`, `LaneThrows` | Wears down what stands without coming near it |
+| 5 | **The waves are planned**: which enemies come with each of the first ten; after those the last three come round again, a tenth larger each time. Wave 2 is the first runners, 3 slingers, 4 brutes | `LaneTuning.wave_plan`, `plan_repeat`, `plan_growth`, `LaneFoe` | Each is met alone before they mix |
+| 6 | **The HUD tells the next wave and the one after**, each enemy with the setup that answers it, and a bare spot that answers the next wave turns the threat colour | `UiText.wave_text`, `SetupSpot.wanted` | Time to choose what to build |
+| 7 | **Setups are stronger** (changes v1.24): tower 300/450/650 Health and 20/30/45 damage in 2.2 m; wall 800/1300/2000 Health, drawing enemies from 9 m (had 5); mending stone 240/360/520 Health, 4/7/10 a second within 16 m (had 10) | `setup_tuning.tres` | At the old numbers a built lane lasted no longer than a bare one |
+| 8 | **Constructs walk in ranks of at most 8**, and each wave already sent adds 1 to a group (v1.26 #3 had 0.5) | `LaneTuning.ally_abreast`, `LaneMap._send_allies` | A late group was wider than the lane and stood stuck at its walls |
+| 9 | **An outpost has 100 Health and a construct wears it 0.04 a second** (v1.26 #5 had 120 and 0.03) | `lane_tuning.tres` | With the new enemies the second outpost was out of reach |
+| 10 | **What an enemy takes off the Well is its own** in the table of foes; the others as before | `LaneFoe.well_damage`, `WellHeart.hit_of` | A brute has to cost more than a walker |
+
+**Measured with the lane bot.** Taln away, seeds 1 and 2: the Well falls at 6:52 and 5:14 with nothing built, at 9:45 and 10:10 with all six setups given at level 2 and never mended. Playing, Taln unhurt, never building: Held at 6:43 on seed 1, Closed at 8:11 on seed 2. Playing and building (`--build=all`), stopped at 13:08 and 14:08: the Well at 740 and 580 of 900, one outpost down on each. So building keeps the Well up, and this bot spends so long building that it doesn't finish the push. Whether a person has to build, and whether the choice of spot matters, is not measured.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

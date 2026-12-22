@@ -5,11 +5,16 @@ extends MeteorBot
 ## of the Well it walks at the one nearest the Well and Heaves onto packs on
 ## the way (MeteorBot); otherwise it follows the constructs to the outpost in
 ## front and Heaves onto it while it is open, and once none stands holds the
-## breaker's site. With rush it goes straight to the breaker and stays there. It walks around the high ground through
-## the court, never over it.
+## breaker's site. With builds it first raises the setups of those kinds, the
+## ones the next wave calls for before the others, and mends them, whenever
+## no walker is within build_lead of the Well. With rush it goes straight to
+## the breaker and stays there. It walks around the high ground through the
+## court, never over it.
 
 ## Walkers nearer the Well than this are answered before any breaker.
 @export var defend_lead: float = 55.0
+## The same once no outpost stands: the breaker is worth leaving the lane for.
+@export var siege_lead: float = 25.0
 ## Where the lanes open into the court (z), and how far past it to turn.
 @export var court_z: float = 16.0
 @export var court_margin: float = 6.0
@@ -25,7 +30,12 @@ extends MeteorBot
 ## How far from an outpost it waits for the constructs, out of its strikes.
 @export var wait_distance: float = 14.0
 
-## The outpost it is in the air toward: it steers for that until it lands.
+## The kinds of setup it raises (SetupSpot.Kind), and to which level.
+@export var builds: Array[int] = []
+@export var build_level: int = 3
+@export var build_lead: float = 35.0
+
+## The outpost or setup spot it is in the air toward: it steers for that until it lands.
 var _shot_at := Vector3.INF
 
 var heaves: int = 0
@@ -42,12 +52,16 @@ func _ready() -> void:
 
 ## Heave at where the pack will be when he lands: walkers keep walking.
 func _act_kit(nearest: Vector3, nearest_dist: float, _delta: float) -> void:
-	if _land_on_outpost():
+	if _land_on_spot() or _land_on_outpost():
 		return
 	if taln.airborne or nearest == Vector3.INF or nearest_dist > heave_trigger + lead_distance:
 		return
 	var heave: SurgeBehavior = taln.loadout.get_surge_behavior(heave_binding)
-	if heave == null or not heave.is_ready() or swarm.query_count_in_radius(nearest, 4.0) < min_pack:
+	if heave == null or not heave.is_ready():
+		return
+	# A few near the Well are worth a landing too: a brute comes alone.
+	var pressed: bool = _flat(nearest - lanes.well_position).length() <= defend_lead
+	if swarm.query_count_in_radius(nearest, 4.0) < (1 if pressed else min_pack):
 		return
 	var to_well: Vector3 = lanes.well_position - nearest
 	to_well.y = 0.0
@@ -58,6 +72,42 @@ func _act_kit(nearest: Vector3, nearest_dist: float, _delta: float) -> void:
 		heaves += 1
 
 
+## The setup spot to land on next; null while the Well is pressed or none needs it.
+func _spot() -> SetupSpot:
+	if builds.is_empty() or lanes == null:
+		return null
+	var threat: Vector3 = swarm.find_nearest(lanes.well_position, build_lead)
+	if threat != Vector3.INF:
+		return null
+	# An open outpost comes before everything but what the next wave calls for.
+	var post: LaneOutpost = _front()
+	if post == null:
+		return null  # Nothing left to do but hold the breaker.
+	var busy: bool = post.open
+	var best: SetupSpot = null
+	var best_score: float = INF
+	for spot in lanes.spots:
+		if not (spot.kind in builds) or spot.rest_left > 1.0 \
+				or (spot.level >= build_level and spot.health_share() > 0.5):
+			continue
+		if busy and (spot.level > 0 or not spot.wanted):
+			continue
+		# From the Well outward: a setup past the front stands alone.
+		var score: float = _flat(spot.global_position - lanes.well_position).length() + spot.level * 30.0 \
+				- (15.0 if spot.wanted and spot.level == 0 else 0.0)
+		if score < best_score:
+			best_score = score
+			best = spot
+	return best
+
+
+func _land_on_spot() -> bool:
+	var spot: SetupSpot = _spot()
+	if spot == null or taln.airborne or spot.rest_left > 0.0:
+		return false
+	return _throw_at(spot.global_position)
+
+
 func _front() -> LaneOutpost:
 	return lanes.front_outpost(lanes.current) if lanes and lanes.current and not rush else null
 
@@ -65,14 +115,20 @@ func _front() -> LaneOutpost:
 ## Heave onto the open outpost in front, from within a plain Heave.
 func _land_on_outpost() -> bool:
 	var post: LaneOutpost = _front()
-	if post == null or not post.open or post.rest_left > 0.0 or taln.airborne \
-			or _flat(post.global_position - taln.global_position).length() > heave_trigger:
+	if post == null or not post.open or post.rest_left > 0.0 or taln.airborne:
 		return false
-	_face(post.global_position)
-	camera_rig.set_cursor_world(post.global_position)
+	return _throw_at(post.global_position)
+
+
+## A plain Heave onto at, when it is in reach.
+func _throw_at(at: Vector3) -> bool:
+	if _flat(at - taln.global_position).length() > heave_trigger:
+		return false
+	_face(at)
+	camera_rig.set_cursor_world(at)
 	if not _cast(heave_binding):
 		return false
-	_shot_at = post.global_position
+	_shot_at = at
 	heaves += 1
 	return true
 
@@ -84,11 +140,14 @@ func _objective() -> Vector3:
 		return _shot_at
 	if rush:
 		return lanes.current.site.global_position if lanes.current else Vector3.INF
+	var spot: SetupSpot = _spot()
+	if spot:
+		return _route(spot.global_position)
 	var well: Vector3 = lanes.well_position
-	var threat: Vector3 = swarm.find_nearest(well, 1000.0)
-	if threat != Vector3.INF and _flat(threat - well).length() <= defend_lead:
-		return _route(threat)
 	var post: LaneOutpost = _front()
+	var threat: Vector3 = swarm.find_nearest(well, 1000.0)
+	if threat != Vector3.INF and _flat(threat - well).length() <= (defend_lead if post else siege_lead):
+		return _route(threat)
 	if post:
 		var back: Vector3 = well - post.global_position
 		back.y = 0.0

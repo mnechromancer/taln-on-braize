@@ -414,17 +414,31 @@ void SwarmServer::set_lures(const PackedVector3Array &p_positions, const PackedF
 			"Every lure needs a position, a pull radius and a body radius.");
 	lures.resize(size_t(p_positions.size()));
 	for (int k = 0; k < p_positions.size(); ++k) {
-		lures[k] = { p_positions[k], real_t(p_pull_radii[k]), real_t(p_body_radii[k]), 0.0 };
+		lures[k] = { p_positions[k], real_t(p_pull_radii[k]), real_t(p_body_radii[k]), 0.0, 1 };
+	}
+}
+
+void SwarmServer::set_lure_groups(const PackedInt32Array &p_groups) {
+	ERR_FAIL_COND_MSG(p_groups.size() != int64_t(lures.size()), "Every lure needs a group.");
+	for (int k = 0; k < p_groups.size(); ++k) {
+		lures[k].group = p_groups[k];
 	}
 }
 
 int SwarmServer::_lure_for(int p_index) const {
+	const Ref<SwarmType> &type = types[type_index[p_index]].type;
+	const int ignores = type->get_ignores_lures();
+	const real_t thrown = real_t(type->get_throw_range());
 	int best = -1;
 	real_t best_dist_sq = INFINITY;
 	for (size_t k = 0; k < lures.size(); ++k) {
+		if ((lures[k].group & ignores) != 0 || lures[k].pull <= 0.0f) {
+			continue;
+		}
+		const real_t pull = thrown > 0.0f ? std::max(lures[k].pull, thrown + lures[k].body) : lures[k].pull;
 		const Vector2 d(position[p_index].x - lures[k].position.x, position[p_index].z - lures[k].position.z);
 		const real_t dist_sq = d.length_squared();
-		if (dist_sq <= lures[k].pull * lures[k].pull && dist_sq < best_dist_sq) {
+		if (dist_sq <= pull * pull && dist_sq < best_dist_sq) {
 			best = int(k);
 			best_dist_sq = dist_sq;
 		}
@@ -923,6 +937,7 @@ void SwarmServer::_step(double p_dt) {
 	_apply_commanders(p_dt);
 	_apply_blight(p_dt);
 
+	std::vector<Throw> throws;
 	// Steer: seek the goal (or a lure, or wander) at the enemy's own speed, plus separation, plus impulse.
 	for (int i = 0; i < capacity; ++i) {
 		if (!alive[i]) {
@@ -947,7 +962,9 @@ void SwarmServer::_step(double p_dt) {
 		}
 
 		// Buffs multiply after the cap: a commander's or the disease's crowd outruns Taln.
-		real_t max_speed = real_t(std::min(speed[i], top_speed) * slow_mult[i] * buff_speed[i]);
+		const Ref<SwarmType> &own = types[type_index[i]].type;
+		const double capped = own->get_outruns() ? speed[i] : std::min(speed[i], top_speed);
+		real_t max_speed = real_t(capped * slow_mult[i] * buff_speed[i]);
 		if (infected[i]) {
 			max_speed *= blight_speed;
 		}
@@ -956,6 +973,14 @@ void SwarmServer::_step(double p_dt) {
 		if (lure >= 0) {
 			const Vector2 to(lures[lure].position.x - position[i].x, lures[lure].position.z - position[i].z);
 			seek = to.length() > kTiny ? to.normalized() : Vector2();
+			if (own->get_throw_range() > 0.0 && to.length() <= real_t(own->get_throw_range()) + lures[lure].body) {
+				// Near enough to throw: it stands, facing it.
+				facing[i] = std::atan2(to.x, to.y);
+				seek = Vector2();
+				if (contact_cooldown[i] <= 0.0 && hp[i] > 0.0) {
+					throws.push_back({ i, lure });
+				}
+			}
 		} else if (has_goal) {
 			seek = _seek_direction(position[i], goal);
 		} else if (use_awareness && wander_ratio > 0.0f) {
@@ -968,7 +993,7 @@ void SwarmServer::_step(double p_dt) {
 			}
 			seek = wander_dir[i] * wander_ratio;
 		}
-		const real_t weight = real_t(types[type_index[i]].type->get_separation_weight());
+		const real_t weight = real_t(own->get_separation_weight());
 		const Vector2 steer = ((seek + _separation(i) * weight) * max_speed).limit_length(max_speed);
 		velocity[i] = Vector3(steer.x, 0.0f, steer.y) + impulse[i];
 		impulse[i] *= decay;
@@ -1018,10 +1043,13 @@ void SwarmServer::_step(double p_dt) {
 		}
 	}
 	// The same against every lure: pushed out of its body, hitting it on the contact cooldown.
+	const auto lure_damage = [&](int i) {
+		return contact_damage(i) * types[type_index[i]].type->get_structure_damage_mult();
+	};
 	for (Lure &lure : lures) {
 		lure.damage = 0.0;
 		_for_each_near(lure.position.x, lure.position.z, lure.body + max_radius, [&](int i) {
-			if (hp[i] <= 0.0) {
+			if (hp[i] <= 0.0 || (lure.group & types[type_index[i]].type->get_ignores_lures()) != 0) {
 				return;
 			}
 			const real_t touch = lure.body + _radius(i);
@@ -1033,13 +1061,24 @@ void SwarmServer::_step(double p_dt) {
 			const Vector2 out = (dist > kTiny ? d / dist : fallback_direction(i)) * (touch - dist);
 			_slide(i, out.x, out.y);
 			if (contact_cooldown[i] <= 0.0) {
-				lure.damage += contact_damage(i);
+				lure.damage += lure_damage(i);
 				contact_cooldown[i] = tuning->get_contact_cooldown();
 				if (lure_infects && !infected[i]) {
 					_infect(i);
 				}
 			}
 		});
+	}
+
+	// What was thrown lands at once.
+	std::vector<Thrown> landed;
+	for (const Throw &thrown : throws) {
+		if (contact_cooldown[thrown.index] > 0.0) {
+			continue;  // It hit something at arm's length this tick.
+		}
+		lures[thrown.lure].damage += lure_damage(thrown.index);
+		contact_cooldown[thrown.index] = types[type_index[thrown.index]].type->get_throw_interval();
+		landed.push_back({ position[thrown.index], lures[thrown.lure].position });
 	}
 
 	// Kills are rewarded: they drop their mote. Expiries and despawns aren't (spec v1.2 #5).
@@ -1078,6 +1117,9 @@ void SwarmServer::_step(double p_dt) {
 	// Signals last, so listeners that call back in see a finished step.
 	for (const Contact &contact : contacts) {
 		emit_signal("taln_contacted", contact.damage, contact.type);
+	}
+	for (const Thrown &thrown : landed) {
+		emit_signal("enemy_threw", thrown.from, thrown.to);
 	}
 	for (size_t k = 0; k < lures.size(); ++k) {
 		if (lures[k].damage > 0.0) {
@@ -1576,6 +1618,7 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("count_spotters_seeing", "position", "range_mult"),
 			&SwarmServer::count_spotters_seeing);
 	ClassDB::bind_method(D_METHOD("set_lures", "positions", "pull_radii", "body_radii"), &SwarmServer::set_lures);
+	ClassDB::bind_method(D_METHOD("set_lure_groups", "groups"), &SwarmServer::set_lure_groups);
 	ClassDB::bind_method(D_METHOD("get_commander_slots"), &SwarmServer::get_commander_slots);
 	ClassDB::bind_method(D_METHOD("find_nearest_of_tier", "center", "radius", "tier"),
 			&SwarmServer::find_nearest_of_tier);
@@ -1612,6 +1655,8 @@ void SwarmServer::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("enemy_died", PropertyInfo(Variant::STRING_NAME, "type_id"),
 			PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::BOOL, "rewarded")));
 	ADD_SIGNAL(MethodInfo("taln_contacted", PropertyInfo(Variant::FLOAT, "damage"), PropertyInfo(Variant::INT, "type")));
+	// An enemy with a throw_range threw at a lure; the damage is in lure_contacted.
+	ADD_SIGNAL(MethodInfo("enemy_threw", PropertyInfo(Variant::VECTOR3, "from"), PropertyInfo(Variant::VECTOR3, "to")));
 	// A lure (by index in the last set_lures) took this much contact damage this step.
 	ADD_SIGNAL(MethodInfo("lure_contacted", PropertyInfo(Variant::INT, "index"), PropertyInfo(Variant::FLOAT, "damage")));
 	// The disease took this enemy; its enemy_died (rewarded) follows at once.
