@@ -55,7 +55,9 @@ func _place(label: Label, camera: Camera3D, ring_at: Vector3, radius: float, lif
 static func outpost_text(outpost: LaneOutpost, front: LaneOutpost) -> String:
 	var text: String = UiText.OUTPOST_NAME % ceili(outpost.health_share() * 100.0)
 	if outpost == front:
-		text += "\n" + (UiText.OUTPOST_OPEN if outpost.open else UiText.OUTPOST_SHUT)
+		text += "\n" + UiText.outpost_need(outpost.open, outpost.on_taln)
+	elif outpost.on_taln:
+		text += "\n" + UiText.OUTPOST_ON_TALN
 	return text
 
 

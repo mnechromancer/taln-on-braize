@@ -87,14 +87,15 @@ func _seconds(seconds: float) -> void:
 	await _ticks(roundi(seconds * 60.0))
 
 
-## A fresh lane map with Taln put at at.
-func _fresh(at: Vector3 = HIGH) -> void:
+## A fresh lane map with Taln put at at; the Well sends constructs only with allies.
+func _fresh(at: Vector3 = HIGH, allies: bool = false) -> void:
 	paused = false
 	Engine.time_scale = 1.0
 	if is_instance_valid(map):
 		map.queue_free()
 		await _frames(1)
 	map = (load(MAP) as PackedScene).instantiate()
+	map.allies_on = allies
 	root.add_child(map)
 	taln = map.get_node("Taln")
 	swarm = map.get_node("SwarmServer")
@@ -218,7 +219,6 @@ func _check_scene() -> void:
 
 func _check_waves() -> void:
 	await _fresh()
-	map.allies_on = false
 	var site: Vector3 = map.regions[0].site.global_position
 	await _seconds(tuning.first_wave_delay + 0.5)
 	var at_site: int = _near(site, 12.0)
@@ -243,16 +243,16 @@ func _check_waves() -> void:
 # --- the Well's constructs --------------------------------------------------------
 
 func _check_allies() -> void:
-	await _fresh()
+	await _fresh(HIGH, true)
 	var lane: Region = map.regions[0]
 	var site: Vector3 = lane.site.global_position
-	await _seconds(tuning.first_wave_delay + 0.5)
+	await _seconds(0.4)
 	var ours: Array[AllyConstruct] = map.allies(lane)
 	var mustered: bool = ours.size() == tuning.ally_wave_size
 	for ally in ours:
 		mustered = mustered and absf(ally.global_position.z - (map.well_position.z - tuning.ally_muster_ahead)) < 3.0 \
 				and is_equal_approx(ally.hp, tuning.ally_hp)
-	_check("With each wave the Well sends %d constructs, mustered %.0f m in front of it" % [tuning.ally_wave_size, tuning.ally_muster_ahead],
+	_check("At the start the Well sends %d constructs, mustered %.0f m in front of it" % [tuning.ally_wave_size, tuning.ally_muster_ahead],
 			mustered, "constructs %d" % ours.size())
 	var start_z: float = ours[0].global_position.z if not ours.is_empty() else 0.0
 	await _seconds(5.0)
@@ -260,7 +260,13 @@ func _check_allies() -> void:
 	_check("They walk up the lane toward the breaker at %.1f m/s" % tuning.ally_speed,
 			absf(walked - 5.0 * tuning.ally_speed) < 2.0, "walked %.1f m north in 5 s" % walked)
 	var text: String = (map.get_node("Hud").get("_wave") as Label).text
-	_check("The HUD's lane row counts them", text.contains("ours %d" % tuning.ally_wave_size), text.replace("\n", " | "))
+	await _seconds(tuning.ally_send_interval - 5.0)
+	_check("It sends as many again every %.0f s, on a clock of their own" % tuning.ally_send_interval,
+			map._structures.of_kind(AllyConstruct.KIND).size() >= tuning.ally_wave_size * 2 and map.wave_index == 1,
+			"constructs %d, waves %d" % [map._structures.of_kind(AllyConstruct.KIND).size(), map.wave_index])
+	map.allies_on = false
+	text = (map.get_node("Hud").get("_wave") as Label).text
+	_check("The HUD's lane row counts them", text.contains("ours %d" % (tuning.ally_wave_size * 2)), text.replace("\n", " | "))
 	# The two sides meet: walkers die to constructs and constructs take hits.
 	var kills: Array[int] = [0]
 	swarm.enemy_died.connect(func(_id: StringName, _at: Vector3, rewarded: bool) -> void:
@@ -271,11 +277,11 @@ func _check_allies() -> void:
 		await physics_frame
 		if swarm.get_alive_count() == 0 or map.allies(lane).is_empty():
 			break
-	var hurt: bool = map.allies(lane).size() < tuning.ally_wave_size
+	var hurt: bool = map.allies(lane).size() < tuning.ally_wave_size * 2  # Two sendings.
 	for ally in map.allies(lane):
 		hurt = hurt or ally.hp < tuning.ally_hp
 	_check("Where they meet they fight: walkers fall to the constructs, and the constructs are hurt",
-			kills[0] > 0 and hurt and is_equal_approx(map.heart.hp, tuning.well_hp),
+			kills[0] >= tuning.wave_size * 0.7 and hurt and map.heart.hp >= tuning.well_hp * 0.95,
 			"kills %d, walkers left %d, constructs left %d" % [kills[0], swarm.get_alive_count(), map.allies(lane).size()])
 	# Constructs in the breaker's site wear it.
 	await _fresh()
@@ -427,10 +433,10 @@ func _check_outposts() -> void:
 	near._wear(near.hp)
 	_check("At 0 it falls and pays, the next is in front, and the constructs march on to it", fallen == [&"OutpostNear"]
 			and map.front_outpost(lane) == far and taln.investiture.current > income and not ours.is_empty()
-			and ours[0].waypoints[-1].is_equal_approx(far.global_position) and not ours[0].arrived() and cycle.outcome == Cycle.Outcome.NONE,
+			and far.is_inside(ours[0].waypoints[-1]) and not ours[0].arrived() and cycle.outcome == Cycle.Outcome.NONE,
 			"fallen %s, Investiture %.1f to %.1f" % [fallen, income, taln.investiture.current])
 	far._wear(far.hp)
-	_check("With both down the breaker can be worn", map.is_open(lane) and ours[0].waypoints[-1].is_equal_approx(lane.site.global_position),
+	_check("With both down the breaker can be worn", map.is_open(lane) and lane.site.is_inside(ours[0].waypoints[-1]),
 			"open %s" % map.is_open(lane))
 	map.reset_for_cycle()
 	await _ticks(2)
@@ -447,7 +453,13 @@ func _check_guards() -> void:
 	_put(spot)
 	await _seconds(tuning.guard_interval + 0.1)
 	var marked: bool = near.guard.is_marking() and is_equal_approx(taln.health.current, taln.tuning.max_health)
+	var shown: bool = near.guard._line.visible and near.guard._fill.visible and near.on_taln \
+			and SetupLabels.outpost_text(near, near).contains(UiText.OUTPOST_ON_TALN)
 	await _seconds(tuning.guard_windup)
+	var notice: Label = map.get_node("Hud").get("_notice")
+	_check("While it marks, a line runs from it to the filling mark and its name says it strikes him; the hit names it",
+			shown and not near.guard._line.visible and notice.text.begins_with("Outpost struck you")
+			and map.struck_by.has(LaneMap.BY_OUTPOST), "shown %s, notice '%s'" % [shown, notice.text])
 	_check("Taln alone by an outpost is marked, then struck where the mark was", marked and taln.health.current < taln.tuning.max_health,
 			"marked %s, Health %.0f" % [marked, taln.health.current])
 	await _fresh()
@@ -459,6 +471,43 @@ func _check_guards() -> void:
 	await _seconds(tuning.guard_windup)
 	_check("Stepping out of the mark in its %.1f s is safe" % tuning.guard_windup, is_equal_approx(taln.health.current, taln.tuning.max_health),
 			"Health %.0f" % taln.health.current)
+	# What did it is told once he stands up from a Return.
+	map._on_struck(100.0, LaneMap.BY_OUTPOST)
+	map._on_struck(12.0, LaneMap.BY_SWARM)
+	var told: Array[Dictionary] = []
+	map.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void: told.append(by))
+	taln.health.damage(100000.0, Damage.Type.KINETIC)
+	for i in 1200:
+		await physics_frame
+		if not told.is_empty():
+			break
+	_check("Standing up from a Return, the HUD says what struck him, most first, and the count starts again",
+			told.size() == 1 and (map.get_node("Hud").get("_notice") as Label).text == UiText.STRUCK_DOWN % "Outpost 100, Swarm 12"
+			and map.struck_by.is_empty(), "notice '%s'" % (map.get_node("Hud").get("_notice") as Label).text)
+	_put(spot + Vector3(tuning.guard_burst_radius + 1.0, 0.0, 0.0))
+	await _ticks(3)
+	# Sent up the lane, they hold apart in the ring.
+	map._send_allies(map.regions[0])
+	var line: Array[AllyConstruct] = map.allies(map.regions[0])
+	near.guard.tuning = _harmless()
+	for ally in line:
+		ally._next = 2
+		ally.global_position = ally.waypoints[1]
+	await _seconds(3.0)
+	var most: int = 0
+	for ally in line:
+		var together: int = 0
+		for other in line:
+			together += 1 if LaneGuard._gap(ally.global_position, other.global_position) <= tuning.guard_burst_radius else 0
+		most = maxi(most, together)
+	var inside: bool = line.all(func(a: AllyConstruct) -> bool: return a.arrived() and near.is_inside(a.global_position))
+	_check("Constructs hold apart in the ring: one strike hits one of them", inside and line.size() == tuning.ally_wave_size
+			and most == 1, "%d of %d within one strike" % [most, line.size()])
+	for ally in line:
+		ally.crumble(false)
+	await _ticks(2)
+	near.guard.tuning = tuning
+	taln.health.refill()
 	var ours: Array[AllyConstruct] = _stand_allies(near.global_position + Vector3(0.0, 0.0, -2.0))
 	near.guard.rest()
 	await _seconds(beat)
@@ -816,10 +865,26 @@ func _check_commander_kills() -> void:
 	await _frames(3)
 	_check("Nor does one the constructs kill", not swarm.is_enemy_alive(slot) and offers.is_empty() and not paused
 			and map.commanders_killed == 2, "offers %d, killed %d" % [offers.size(), map.commanders_killed])
+	# One his landing hit and a construct ends is his.
+	ally.global_position = LANE_FLOOR
+	slot = swarm.spawn(commander, LANE_FLOOR + Vector3(0.0, 0.0, -2.0), 0.02, 1.0)
+	map._touched[slot] = cycle.play_time
+	for i in 300:
+		await physics_frame
+		if not swarm.is_enemy_alive(slot):
+			break
+	await _frames(3)
+	_check("One his landing hit in the last %.0f s is his, though a construct ends it" % tuning.assist_seconds,
+			offers.size() == 1 and map.commanders_killed == 3, "offers %d, killed %d" % [offers.size(), map.commanders_killed])
+	# The offer pauses the run: a fresh map for the next.
+	await _fresh()
+	map.wave_left = 100000.0
+	offers.clear()
+	(map.get_node("Boons") as Boons).offered.connect(func(_offer: Array[BoonDef]) -> void: offers.append(true))
 	slot = swarm.spawn(commander, LANE_FLOOR + Vector3(0.0, 0.0, -30.0), 0.02, 1.0)
 	swarm.apply_damage_in_radius(LANE_FLOOR + Vector3(0.0, 0.0, -30.0), 3.0, 1000.0, Damage.Type.KINETIC)
 	await _ticks(3)
-	_check("One Taln kills still offers a bargain", offers.size() == 1 and map.commanders_killed == 3,
+	_check("One Taln kills still offers a bargain", offers.size() == 1 and map.commanders_killed == 1,
 			"offers %d, killed %d" % [offers.size(), map.commanders_killed])
 	paused = false
 

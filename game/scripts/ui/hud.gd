@@ -33,6 +33,8 @@ const PIP_SIZE := Vector2(14.0, 14.0)
 ## For the committed notches and the banked notice; optional.
 @export var catalysis: Catalysis
 @export_range(0.0, 10.0, 0.1, "suffix:s") var notice_time: float = 2.5
+## What struck him down stays longer: it is read once, standing up (spec v1.26).
+@export_range(0.0, 20.0, 0.1, "suffix:s") var struck_down_time: float = 6.0
 
 var _health_fill: ColorRect
 var _health_value: Label
@@ -90,6 +92,17 @@ func _ready() -> void:
 		slice.gate_revealed.connect(func(def: GateDef) -> void:
 			_notice.text = UiText.GATE_REVEALED % [def.display_name, def.cost]
 			_notice_left = notice_time)
+	if slice is LaneMap:
+		var lanes: LaneMap = slice
+		lanes.taln_struck.connect(func(source: StringName, amount: float) -> void:
+			# The swarm shows itself; what strikes from afar has to be named.
+			if source != LaneMap.BY_SWARM:
+				_notice.text = UiText.STRUCK_BY % [UiText.FOES[source], roundi(amount)]
+				_notice_left = notice_time)
+		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
+			if not by.is_empty():
+				_notice.text = UiText.struck_down(by)
+				_notice_left = struck_down_time)
 
 
 func _process(delta: float) -> void:
@@ -231,7 +244,7 @@ func _lane_lines(lanes: LaneMap) -> String:
 			var outpost: LaneOutpost = lanes.front_outpost(lane)
 			var all: Array = lanes.outposts[lane]
 			breaker = UiText.LANE_OUTPOST % [all.find(outpost) + 1, all.size(), ceili(outpost.health_share() * 100.0),
-					UiText.OUTPOST_OPEN if outpost.open else UiText.OUTPOST_SHUT,
+					UiText.outpost_need(outpost.open, outpost.on_taln),
 					roundi(Vector2(outpost.global_position.x - taln.global_position.x, outpost.global_position.z - taln.global_position.z).length()),
 					_arrow_to(outpost.global_position)]
 		elif here and lanes.state == BraizeSlice.State.SIEGE:

@@ -28,6 +28,8 @@ const TINT_FALLEN := &"ground_base"
 
 var hp: float = 0.0
 var open: bool = false
+## It strikes Taln, for want of constructs near (what the names on screen say).
+var on_taln: bool = false
 ## Seconds before a landing wears it again.
 var rest_left: float = 0.0
 var guard: LaneGuard
@@ -41,6 +43,7 @@ func _ready() -> void:
 	guard = LaneGuard.new()
 	guard.name = "Guard"
 	guard.tuning = tuning
+	guard.muzzle = HEIGHT
 	add_child(guard)
 	_pillar = MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
@@ -66,6 +69,7 @@ func _ready() -> void:
 func reset() -> void:
 	hp = tuning.outpost_hp
 	open = false
+	on_taln = false
 	rest_left = 0.0
 	guard.rest()
 	_tint()
@@ -94,6 +98,7 @@ func tick(delta: float, allies: Array[AllyConstruct], taln: Taln, in_front: bool
 		for ally in allies:
 			here += 1 if is_inside(ally.global_position) else 0
 	open = here > 0
+	on_taln = guard.threatens(allies, taln)
 	guard.tick(delta, allies, taln)
 	_wear(here * tuning.outpost_ally_wear * delta)
 	_tint()
@@ -119,6 +124,7 @@ func _wear(amount: float) -> void:
 	hp = maxf(hp - amount, 0.0)
 	if not is_standing():
 		open = false
+		on_taln = false
 		guard.rest()
 		_tint()
 		fell.emit(self)

@@ -4,7 +4,7 @@ extends BraizeSlice
 ## single-player MOBA (ruled 2026-12-20). The Well's heart stands at one end,
 ## a breaker at the other end of each lane (one lane for now, v1.23) and high
 ## ground beside the lanes. Every wave_interval each standing breaker sends a
-## wave down its lane and the Well sends its constructs up it to meet it; the swarm walks to the Well, not to Taln, and
+## wave down its lane, and the Well sends its constructs up it on a clock of their own; the swarm walks to the Well, not to Taln, and
 ## turns on him only when he stands near it at lane level. Outposts stand
 ## before the breaker (spec v1.25): it can't be worn until they have fallen,
 ## and they are worn only with constructs in their ring. Standing in a
@@ -23,10 +23,21 @@ signal well_fell
 ## An outpost fell, and a landing wore one (spec v1.25).
 signal outpost_fell(outpost: LaneOutpost)
 signal outpost_worked(outpost: LaneOutpost, amount: float)
+## Taln lost amount Health to source (BY_*); and he stood up from a Return,
+## with what he lost to each since he last did (spec v1.26).
+signal taln_struck(source: StringName, amount: float)
+signal taln_stood_up(by: Dictionary[StringName, float])
 signal spot_worked(spot: SetupSpot, amount: float)
 
+const BY_SWARM := &"swarm"
+const BY_OUTPOST := &"outpost"
+const BY_BREAKER := &"breaker"
 const SCENT_KIND := &"scent"
 ## What the map itself fights with: a commander they kill is not Taln's kill.
+## Constructs hold this far out in a ring, as a share of it, and at most this
+## far round it (radians) from the Well's side.
+const HOLD_SHARE := 0.65
+const MAX_TURN := 1.9
 const MAP_FIGHTERS: Array[StringName] = [AllyConstruct.KIND, &"setup_tower"]
 
 @export var lane_tuning: LaneTuning
@@ -37,6 +48,10 @@ const MAP_FIGHTERS: Array[StringName] = [AllyConstruct.KIND, &"setup_tower"]
 var wave_index: int = 0
 ## Seconds until the next wave.
 var wave_left: float = 0.0
+## Seconds until the Well next sends constructs.
+var ally_left: float = 0.0
+## Health lost by source since he last stood up.
+var struck_by: Dictionary[StringName, float] = {}
 ## Seconds of hold each lane's breaker still needs; 0 once it has fallen.
 var hold_left: Dictionary[Region, float] = {}
 var heart: WellHeart
@@ -54,6 +69,8 @@ var _site_guards: Dictionary[Region, LaneGuard] = {}
 ## those that blow felled (by slot): their deaths offer Taln no bargain.
 var _before_blow: Array[int] = []
 var _felled_by_map: Array[int] = []
+## When Taln's landing last hit a commander (by slot, play time).
+var _touched: Dictionary[int, float] = {}
 ## What draws walkers to Taln: a lure that follows him.
 var _scent: Structure
 var _pressure: Dictionary[Region, Dictionary] = {}
@@ -71,6 +88,12 @@ func _ready() -> void:
 			(node as SetupSpot).worked.connect(func(spot: SetupSpot, amount: float) -> void: spot_worked.emit(spot, amount))
 	_structures.raised.connect(_on_structure_raised)
 	_taln.landed.connect(_on_landed_on_spot)
+	_taln.landed.connect(_on_landed_by_commander)
+	var sequence := get_node_or_null(^"ReturnSequence") as ReturnSequence
+	if sequence:
+		sequence.reformed.connect(func(_at: Vector3) -> void:
+			taln_stood_up.emit(struck_by.duplicate())
+			struck_by.clear())
 	if get_tree().current_scene == self:
 		Cycle.director().scene_override = scene_file_path
 	super._ready()
@@ -87,6 +110,9 @@ func reset_for_cycle() -> void:
 	_well.area = Rect2()
 	wave_index = 0
 	wave_left = lane_tuning.first_wave_delay
+	ally_left = 0.0
+	struck_by.clear()
+	_touched.clear()
 	hold_left.clear()
 	for lane in regions:
 		hold_left[lane] = lane_tuning.breaker_hold_seconds
@@ -168,6 +194,12 @@ func _run_map(delta: float) -> void:
 	if wave_left <= 0.0:
 		wave_left += lane_tuning.wave_interval
 		send_wave()
+	ally_left -= delta
+	if ally_left <= 0.0:
+		ally_left += lane_tuning.ally_send_interval
+		if allies_on:
+			for lane in standing_lanes():
+				_send_allies(lane)
 	_run_outposts(delta)
 	var holding: bool = is_open(current) and not _taln.frozen \
 			and current.site.is_inside(_taln.global_position)
@@ -209,14 +241,13 @@ func send_wave() -> void:
 			var slots: Array[int] = _spawner.spawn_pack(region_tuning.commander_type, 1, at)
 			if not slots.is_empty():
 				commander_spawned.emit(slots[0], escort)
-		if allies_on:
-			_send_allies(lane)
 	wave_index += 1
 	wave_sent.emit(wave_index)
 
 
-## The Well's answer to a wave: constructs mustered in front of the heart, on
-## the lane's side of it, that walk the lane to its breaker.
+## The Well's constructs, mustered in front of the heart, on the lane's side
+## of it. They walk the lane abreast and hold apart, so one strike doesn't
+## take them all (spec v1.26).
 func _send_allies(lane: Region) -> void:
 	var t: LaneTuning = lane_tuning
 	var count: int = t.ally_wave_size + floori(t.ally_wave_growth * wave_index)
@@ -236,10 +267,11 @@ func _send_allies(lane: Region) -> void:
 		ally.pull_radius = t.ally_pull_radius
 		ally.body_radius = t.ally_body_radius
 		ally.lane = lane
-		var route: Array[Vector3] = [mouth]
-		route.append_array(_route(lane))
-		ally.waypoints = route
 		var across: float = (k - (count - 1) * 0.5) * t.ally_spacing
+		ally.across = across
+		var route: Array[Vector3] = [mouth + Vector3(across, 0.0, 0.0)]
+		route.append_array(_route(lane, across))
+		ally.waypoints = route
 		_structures.add(ally, muster + Vector3(across, 0.0, 0.0), 0)
 
 
@@ -276,6 +308,7 @@ func _gather_outposts() -> void:
 		for node: Node in lane.get_children():
 			if node is LaneOutpost:
 				here.append(node)
+				(node as LaneOutpost).guard.struck_taln.connect(_on_struck.bind(BY_OUTPOST))
 				(node as LaneOutpost).fell.connect(_on_outpost_fell.bind(lane))
 				(node as LaneOutpost).worked.connect(func(outpost: LaneOutpost, amount: float) -> void: outpost_worked.emit(outpost, amount))
 		here.sort_custom(func(a: LaneOutpost, b: LaneOutpost) -> bool:
@@ -284,20 +317,25 @@ func _gather_outposts() -> void:
 		var guard := LaneGuard.new()
 		guard.name = "Guard"
 		guard.tuning = lane_tuning
+		guard.muzzle = LaneOutpost.HEIGHT
+		guard.struck_taln.connect(_on_struck.bind(BY_BREAKER))
 		lane.site.add_child(guard)
 		_site_guards[lane] = guard
 
 
 ## Where lane's constructs march: up the lane's middle, so the wave meets
 ## them, to the ring of the outpost in front; with none standing, the breaker.
-func _route(lane: Region) -> Array[Vector3]:
+func _route(lane: Region, across: float = 0.0) -> Array[Vector3]:
 	var site: Vector3 = lane.site.global_position
 	var outpost: LaneOutpost = front_outpost(lane)
 	if outpost == null:
-		return [site]
+		return [site + Vector3(across, 0.0, 0.0).limit_length(region_tuning.site_radius * HOLD_SHARE)]
 	var at: Vector3 = outpost.global_position
 	var back: float = signf(well_position.z - at.z) * lane_tuning.outpost_radius
-	return [Vector3(site.x, 0.0, at.z + back), at]
+	# In the ring they hold on an arc on the Well's side of it.
+	var reach: float = lane_tuning.outpost_radius * HOLD_SHARE
+	var turn: float = clampf(across / lane_tuning.ally_spacing * lane_tuning.ally_hold_spacing / reach, -MAX_TURN, MAX_TURN)
+	return [Vector3(site.x + across, 0.0, at.z + back), at + Vector3(sin(turn), 0.0, cos(turn) * signf(back)) * reach]
 
 
 func _run_outposts(delta: float) -> void:
@@ -312,7 +350,7 @@ func _run_outposts(delta: float) -> void:
 func _on_outpost_fell(outpost: LaneOutpost, lane: Region) -> void:
 	_taln.investiture.add(lane_tuning.outpost_income, &"outpost")
 	for ally in allies(lane):
-		ally.march(_route(lane))
+		ally.march(_route(lane, ally.across))
 	outpost_fell.emit(outpost)
 
 
@@ -332,13 +370,40 @@ func _on_map_striking() -> void:
 func _on_map_struck(_hits: int, _damage: float) -> void:
 	for slot in _before_blow:
 		if _swarm.get_enemy_hp(slot) <= 0.0:
-			_felled_by_map.append(slot)
+			var since: float = Cycle.director().play_time - _touched.get(slot, -INF)
+			_touched.erase(slot)
+			if since > lane_tuning.assist_seconds:
+				_felled_by_map.append(slot)
 	_before_blow.clear()
 
 
-## A commander the constructs or a tower killed counts, but only Taln's own
-## kill is a commander_killed: that is what offers him a bargain, and the
-## offer pauses the run wherever he is.
+## A landing marks the commanders it hits: for assist_seconds one that a
+## construct or a tower finishes is still Taln's kill (spec v1.26).
+func _on_landed_by_commander(fall_speed: float, at: Vector3) -> void:
+	var impact := _taln.loadout.get_behavior(&"impact") as Impact
+	if impact == null:
+		return
+	var reach: float = impact.strike_for(fall_speed).y
+	for slot: int in _swarm.get_commander_slots():
+		var gap: Vector3 = _swarm.get_enemy_position(slot) - at
+		if Vector2(gap.x, gap.z).length() <= reach:
+			_touched[slot] = Cycle.director().play_time
+
+
+func _on_taln_contacted(damage: float, type: int) -> void:
+	_on_struck(_taln.health.damage(damage, type as Damage.Type), BY_SWARM)
+
+
+func _on_struck(amount: float, source: StringName) -> void:
+	if amount <= 0.0:
+		return
+	struck_by[source] = struck_by.get(source, 0.0) + amount
+	taln_struck.emit(source, amount)
+
+
+## A commander the constructs or a tower killed counts, but only a kill Taln
+## had a hand in is a commander_killed: that is what offers him a bargain,
+## and the offer pauses the run wherever he is.
 func _on_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
 	if rewarded and not _felled_by_map.is_empty() and region_tuning.commander_type \
 			and type_id == region_tuning.commander_type.id:

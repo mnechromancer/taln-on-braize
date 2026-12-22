@@ -70,6 +70,13 @@ const LANE_OUTPOST := "outpost %d of %d  %d%%  %s  %d m  %s"
 const OUTPOST_NAME := "Outpost  %d%%"
 const OUTPOST_SHUT := "bring constructs"
 const OUTPOST_OPEN := "land on it"
+## It has no construct in reach, so it strikes Taln (spec v1.26).
+const OUTPOST_ON_TALN := "strikes you until constructs come"
+## Damage from an outpost or a breaker as it lands, and after a Return what did it.
+const STRUCK_BY := "%s struck you  -%d"
+const STRUCK_DOWN := "What struck you:  %s"
+const STRUCK_PART := "%s %d"
+const FOES: Dictionary[StringName, String] = {&"outpost": "Outpost", &"breaker": "Breaker", &"swarm": "Swarm"}
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
@@ -157,3 +164,20 @@ const INVEST_OPTION := "%d   %s   level %d → %d"
 const INVEST_CONSOLIDATE := "%d   Consolidate   restore %d%% Health"
 const INVEST_HINT := "1–3, click, or D-pad and A"
 const INVEST_HEAL := "Each level restores %d%% Health"
+
+
+## What the outpost in front needs, or what it is doing to Taln.
+static func outpost_need(open: bool, on_taln: bool) -> String:
+	if on_taln:
+		return OUTPOST_ON_TALN
+	return OUTPOST_OPEN if open else OUTPOST_SHUT
+
+
+## What struck Taln since he last stood up, most first, by LaneMap's source names.
+static func struck_down(by: Dictionary[StringName, float]) -> String:
+	var sources: Array[StringName] = by.keys()
+	sources.sort_custom(func(a: StringName, b: StringName) -> bool: return by[a] > by[b])
+	var parts: Array[String] = []
+	for source in sources:
+		parts.append(STRUCK_PART % [FOES[source], roundi(by[source])])
+	return STRUCK_DOWN % ", ".join(parts)

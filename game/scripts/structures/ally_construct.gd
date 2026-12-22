@@ -23,6 +23,8 @@ var speed: float = 0.0
 var waypoints: Array[Vector3] = []
 ## The lane it was sent down.
 var lane: Region
+## Its place in the line, across the lane (m).
+var across: float = 0.0
 var stop_distance: float = 0.5
 
 var _cooldown: float = 0.0

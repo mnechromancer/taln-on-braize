@@ -261,6 +261,8 @@ func _hook() -> void:
 			_connect(lanes.outpost_fell, func(o: LaneOutpost) -> void:
 				_flush_income()
 				_write({"ev": "outpost_fell", "id": o.name}))
+			_connect(lanes.taln_stood_up, func(by: Dictionary[StringName, float]) -> void:
+				_write({"ev": "struck_down", "by": _as_strings(by)}))
 			_connect(lanes.outpost_worked, func(o: LaneOutpost, amount: float) -> void:
 				_write({"ev": "outpost_hit", "id": o.name, "amount": snappedf(amount, 0.01)}))
 			_connect(lanes.spot_worked, func(s: SetupSpot, amount: float) -> void:
@@ -384,6 +386,7 @@ func _snapshot() -> void:
 		event["well"] = ceili(maxf(lanes.heart.hp, 0.0)) if is_instance_valid(lanes.heart) else 0
 		var front: LaneOutpost = lanes.front_outpost(lanes.current)
 		event["outpost"] = [front.name, snappedf(front.hp, 0.1)] if front else []
+		event["struck_by"] = _as_strings(lanes.struck_by)
 		event["hold"] = snappedf(lanes.hold_left.get(lanes.current, 0.0), 0.1)
 	_write(event)
 	_kills_at_snapshot = kills

@@ -20,8 +20,11 @@ extends Resource
 @export_range(0.0, 500.0, 1.0, "suffix:m") var despawn_distance: float = 0.0
 
 @export_group("Allied constructs")
-## Constructs the Well sends down each standing lane with every wave, and how
-## many each later wave adds (0 and 0: Taln holds alone).
+## Seconds between the Well's sendings of constructs, the first at once
+## (spec v1.26: on their own clock, apart from the waves).
+@export_range(1.0, 300.0, 0.5, "suffix:s") var ally_send_interval: float = 1.0
+## Constructs in each, down each standing lane, and how many each wave
+## already sent adds (0 and 0: Taln holds alone).
 @export_range(0, 100, 1) var ally_wave_size: int = 0
 @export_range(0.0, 50.0, 0.1) var ally_wave_growth: float = 0.0
 @export_range(1.0, 10000.0, 1.0) var ally_hp: float = 1.0
@@ -39,6 +42,8 @@ extends Resource
 ## They form up this far in front of the Well, this far apart.
 @export_range(0.0, 60.0, 0.5, "suffix:m") var ally_muster_ahead: float = 0.0
 @export_range(0.1, 10.0, 0.1, "suffix:m") var ally_spacing: float = 0.1
+## In an outpost's ring they hold this far apart (more than a guard's strike is wide from its middle).
+@export_range(0.1, 10.0, 0.1, "suffix:m") var ally_hold_spacing: float = 0.1
 ## Each construct standing in a breaker's site wears it this many seconds a second.
 @export_range(0.0, 5.0, 0.01) var ally_wear_rate: float = 0.0
 
@@ -83,6 +88,8 @@ extends Resource
 @export_range(0.0, 1000.0, 0.5) var guard_damage_taln: float = 0.0
 
 @export_group("Taln on a lane")
+## A commander Taln's landing hit this lately is his kill, whoever ends it.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var assist_seconds: float = 0.0
 ## Walkers within this distance of Taln turn on him while he stands at lane
 ## level; above aggro_height (on the high ground between lanes) they pass by.
 @export_range(0.0, 30.0, 0.1, "suffix:m") var aggro_radius: float = 0.0

@@ -957,6 +957,22 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 
 **Measured with the lane bot and Taln unhurt** (`--unhurt`, so a bot's clumsiness doesn't end the run; plain Heaves only, seeds 1 and 2): following the constructs, Held at 10:10 on both, the Well at 717 and 757 of 900. Going straight to the breaker and staying (`--rush`), Closed at 12:02 and 10:03 with one outpost down. Without `--unhurt`, at earlier outpost numbers, the bot died out in 3.5 to 5 minutes either way. A person's time is not measured; the target is 8 to 10 minutes.
 
+### v1.26 — 2026-12-22 (P2-33, sixth part: what strikes him is shown, constructs come more often)
+
+**From Jamison's run of v1.25** (3:59, three Returns, the near outpost down at 3:45, no setup raised): "Wasn't sure why I was dying at first, and minions are a bit slow in coming. Might want a few more or for them to spawn more frequently", and "In general a good addition to the loop". The log shows most of his Health going in steps of 18, an outpost's strike, while he waited beside it for constructs; each group of constructs died to the same strikes at one moment. Numbers are placeholders in `lane_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A strike shows where it comes from**: while an outpost or a breaker marks, a line runs from its top to the mark and the mark fills | `LaneGuard._show_mark` | A ring alone did not say what was hitting him |
+| 2 | **What strikes him is named**: "Outpost struck you -18" as it lands, "strikes you until constructs come" on the outpost while it has no construct in reach, and, standing up from a Return, what struck him since the last one, most first | `LaneMap.taln_struck`, `taln_stood_up`, `UiText.STRUCK_*`, `Hud` | Dying has to be readable |
+| 3 | **Constructs come on a clock of their own**: 4 every 15 s from the start of the cycle, +0.5 for each wave already sent (changes v1.23 #2, with each wave) | `LaneTuning.ally_send_interval`, `LaneMap._run_map` | Asked for |
+| 4 | **They hold apart**: abreast up the lane, then 2.3 m from each other on the Well's side of an outpost's ring, so one strike hits one of them (until a group outgrows the arc) | `LaneMap._route`, `ally_hold_spacing` | One strike hit the whole group, so a bigger group would have died as fast |
+| 5 | **Rebalanced for twice the constructs**: waves grow by 2.2 (v1.24 #8 had 1.5), an outpost has 120 Health (v1.25 #2 had 90) and a construct wears it 0.03 a second (had 0.1) | `lane_tuning.tres` | With the old numbers the map fell to 3:30 and going straight to the breaker worked again |
+| 6 | **A commander his landing hit in the last 10 s is his kill**, whoever ends it (changes v1.24 #6) | `LaneMap._on_landed_by_commander`, `assist_seconds` | He fought one for 10 s and a construct took the last blow and the bargain |
+| 7 | **The telemetry** adds what struck him, in the snapshots and as he stands up | `TelemetryRecorder` | The log could only suggest what killed him |
+
+**Measured with the lane bot** (one cycle a seed, plain Heaves only, Taln unhurt). Following the constructs: Held at 7:23, 11:23 and 9:09 on seeds 1 to 3. Going straight to the breaker and staying: Closed at 14:05 on seed 1, Held at 12:10 on seed 2, so slower than playing the lane and needing him never to be hurt there. With Taln away the Well falls at 9:07 (seed 1). The spread between runs is wide, and a person's time is not measured.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
