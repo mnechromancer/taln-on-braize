@@ -1039,6 +1039,7 @@ func _check_setups() -> void:
 	var labels: SetupLabels = map.get_node("SetupLabels")
 	_check("Each spot is named on screen, with its level", labels._labels.size() == 6
 			and labels._labels[tower].text.begins_with("Tower 3"), "'%s'" % labels._labels[tower].text)
+	_check_names_clear(labels)
 	taln.toauma.used.emit(false, Toauma.Effect.NONE)
 	await _frames(2)
 	var quiet: bool = not labels._felt_label.visible
@@ -1059,6 +1060,26 @@ func _check_setups() -> void:
 	await _ticks(2)
 	_check("A new cycle clears the setups", tower.level == 0 and map._structures.of_kind(&"setup_tower").is_empty()
 			and broken.size() == 1, "level %d" % tower.level)
+
+
+## The names over the setup spots and the HUD's panels (spec v1.33).
+func _check_names_clear(labels: SetupLabels) -> void:
+	var view := Rect2(0.0, 0.0, 1280.0, 720.0)
+	var panels: Array[Rect2] = [Rect2(340.0, 20.0, 600.0, 120.0), Rect2(20.0, 540.0, 380.0, 160.0)]
+	var gap: float = SetupLabels.CLEAR
+	var off: Vector2 = SetupLabels.clear_of(Rect2(600.0, 300.0, 80.0, 40.0), Vector2(640.0, 360.0), panels, view)
+	var beside: Vector2 = SetupLabels.clear_of(Rect2(300.0, 90.0, 80.0, 40.0), Vector2(330.0, 180.0), panels, view)
+	var over: Vector2 = SetupLabels.clear_of(Rect2(200.0, 560.0, 80.0, 40.0), Vector2(240.0, 710.0), panels, view)
+	_check("A setup's name under a HUD panel moves the shortest way clear of it", off == Vector2.ZERO
+			and beside.is_equal_approx(Vector2(-40.0 - gap, 0.0)) and over.is_equal_approx(Vector2(0.0, -60.0 - gap)),
+			"untouched %s, beside %s, over %s" % [off, beside, over])
+	var hidden: Vector2 = SetupLabels.clear_of(Rect2(600.0, 40.0, 80.0, 40.0), Vector2(640.0, 100.0), panels, view)
+	var gone: Vector2 = SetupLabels.clear_of(Rect2(200.0, 660.0, 80.0, 40.0), Vector2(240.0, 780.0), panels, view)
+	var far: Vector2 = SetupLabels.clear_of(Rect2(200.0, 600.0, 80.0, 40.0), Vector2(240.0, 710.0), panels, view)
+	_check("With its ring under a panel or off the screen, or too far to move, it isn't shown", not hidden.is_finite()
+			and not gone.is_finite() and not far.is_finite(), "%s, %s, %s" % [hidden, gone, far])
+	_check("The lane map's names know the HUD", labels.hud != null and labels.hud.covers().size() >= 3,
+			"%d panels" % (labels.hud.covers().size() if labels.hud else 0))
 
 
 func _check_setup_effects() -> void:

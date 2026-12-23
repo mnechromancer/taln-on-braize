@@ -176,6 +176,7 @@ func _add_spots() -> void:
 	labels.set_script(load("res://scripts/ui/setup_labels.gd"))
 	labels.set("map", _root)
 	labels.set("rig", _root.get_node("CameraRig"))
+	labels.set("hud", _root.get_node("Hud"))
 	_own(labels, _root)
 
 

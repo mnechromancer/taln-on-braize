@@ -224,6 +224,16 @@ func _place_abilities() -> void:
 	_abilities_panel.modulate.a = left
 
 
+## Where the panels lie on the screen, those that show. The names over the
+## setup spots keep clear of them (spec v1.33).
+func covers() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for panel: Control in [_status_panel, _abilities_panel, _wave_panel, _notice.get_parent().get_parent()]:
+		if visible and panel.is_visible_in_tree() and panel.modulate.a > 0.5:
+			found.append(panel.get_global_rect())
+	return found
+
+
 ## The side effect Toa'uma rolled shows for notice_time beside the Strain pips.
 func _on_toauma_used(is_draw: bool, effect: Toauma.Effect) -> void:
 	if effect == Toauma.Effect.NONE:

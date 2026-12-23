@@ -1072,6 +1072,14 @@ A far throw gains the bot nothing anywhere and may cost it a little; ten runs of
 | 2 | **After a run on the lane map it also says what ended it** (the breaker fell, the Well fell, or the last Return closed it), the wave, outposts fallen, setups raised from nothing and the Well's Health, **and what struck Taln over the whole run**, most first | `LaneMap.summary_lines`, `struck_in_all`, `setups_raised`, `UiText.LANE_END_*`, `LANE_SUMMARY` | A player asked why he was dying (v1.26 #1). The line after a Return is up for 6 s; this one can be read |
 | 3 | **The HUD is off while the launch pick or the between-run screen is up, and the map behind the pick is covered** | `Hud._process`, `StartScreen._backdrop` | Behind the pick it showed "Station 1 / 3  Wave 1 / 9", the first Aspect's kit and an unplaced camera's view, none of it true of the run to come. Behind the between-run screen its lines ran through the summary's |
 
+### v1.33 — 2026-12-23 (P2-33, twelfth part: the setups' names keep clear of the HUD)
+
+**Not ruled**, on the same branch as v1.28 to v1.30 and v1.32. Seen in stills of every menu a run can bring: "Wall, land here" was half under the lane strip, and two more names lay under the panels at the bottom.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A name over a setup spot or an outpost moves the shortest way clear of the HUD's panels**, 72 px at most. If its ring is itself under a panel or off the screen, or it would have to go further, it isn't shown | `SetupLabels.clear_of`, `CLEAR`, `CLEAR_MOST`, `Hud.covers` | A name behind a panel can't be read and muddles what the panel says. Far from its ring it would name bare floor |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
