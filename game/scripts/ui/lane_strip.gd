@@ -156,10 +156,29 @@ func _draw_ends() -> void:
 	var fallen: bool = map.is_fallen(lane)
 	var corners := PackedVector2Array([at + Vector2.UP * BREAKER_R, at + Vector2.RIGHT * BREAKER_R,
 			at + Vector2.DOWN * BREAKER_R, at + Vector2.LEFT * BREAKER_R])
+	var whole: float = map.lane_tuning.breaker_hold_seconds
+	var left: float = map.hold_left.get(lane, 0.0) / whole if whole > 0.0 else 0.0
 	if not fallen:
-		draw_colored_polygon(corners, THREAT)
+		draw_colored_polygon(corners, TRACK)
+		draw_colored_polygon(Transform2D(0.0, at) * diamond(left), THREAT)
 	corners.append(corners[0])
 	draw_polyline(corners, WELL if fallen else (OURS if map.is_open(lane) else THREAT), 2.0)
+
+
+## The lower part of the breaker's mark, around its middle: whole at 1, a
+## sliver at 0. share is of its height.
+static func diamond(share: float) -> PackedVector2Array:
+	var top: float = BREAKER_R * (1.0 - 2.0 * clampf(share, 0.05, 1.0))
+	var half: float = BREAKER_R - absf(top)
+	# Past its widest place; corners that touch can't be drawn.
+	var wide: bool = top < -0.01
+	var points := PackedVector2Array([Vector2(half, top), Vector2(-half, top)]) if half > 0.01 else PackedVector2Array([Vector2(0.0, top)])
+	if wide:
+		points.append(Vector2.LEFT * BREAKER_R)
+	points.append(Vector2.DOWN * BREAKER_R)
+	if wide:
+		points.append(Vector2.RIGHT * BREAKER_R)
+	return points
 
 
 func _draw_taln() -> void:
