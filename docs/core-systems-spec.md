@@ -1163,10 +1163,11 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 | # | Change | Where | Why |
 |---|---|---|---|
 | 1 | **A full bar isn't banked. It waits, and Meteor's next held Heave is a falling star**: no charge, the landing goes straight to the cursor anywhere on the map, 26 m up and down at three times his weight in 1.9 s, no Strain | `FallingStar`, `Heave.star_ready`, `Catalysis.keep` | On the lane no Meteor skill is a catalyst and no kit offer comes before the breaker falls, so every full bar banked itself (§3.4) and Agony did nothing he could see. A tap is still a plain Heave and keeps the star |
-| 2 | It strikes 13 m wide for at least 220, counts for four landings on an open outpost, resting or not, and the ground burns 10 m wide for 10 s at 14 a second | `LaneTuning.star_*`, `Impact.star_strike`, `LaneOutpost.land` | It has to be worth the bar. A closed outpost still takes nothing: constructs come first (v1.27) |
-| 3 | While it is on Agony comes 8 times as fast | `LaneTuning.star_agony_mult`, `AgonyMeter.gain_mult` | At the usual rate a bar takes longer than most runs. At 8 the first is full within 2 minutes, sooner if he is hurt, and a Return gives most of one |
+| 2 | It strikes within 10 m as hard as the fall makes it (171 at Impact's first level, 212 at its second, never less than 90), counts for two landings on an open outpost, resting or not, and the ground burns for 10 s at 4 a second | `LaneTuning.star_*`, `Impact.star_strike`, `LaneOutpost.land` | It has to be worth the bar. A brute has 200 Health and lives only through an early one. A closed outpost still takes nothing: constructs come first (v1.27) |
+| 3 | While it is on Agony comes 5 times as fast | `LaneTuning.star_agony_mult`, `AgonyMeter.gain_mult` | At the usual rate a bar takes longer than most runs. At 5 the lane bot throws one every minute or so |
 | 4 | A star not thrown by the end of the cycle banks its bar after all | `Catalysis.bank_kept` | Keeping it is never worse than having none |
-| 5 | A kit without Heave and Impact is as before: its bar banks, or asks to be Welcomed | `FallingStar` | This is Meteor's own answer; each other kit would get its own |
+| 5 | A kit without Heave and Impact is as before: its bar banks, or asks to be Welcomed, and its waves are the usual size | `FallingStar` | This is Meteor's own answer; each other kit would get its own |
+| 6 | While it is on every wave is 35% bigger | `LaneTuning.star_wave_scale`, `wave_times` | One landing that clears the lane at the right moment wins this map: the constructs walk on and take the outposts. As first built (13 m, 220, four landings, Agony 8 times as fast, the usual waves) the lane bot held 10 of 10 runs with nothing built against waves 20% bigger, and 9 of 10 at 50%. As it is now it holds 9 of 10 with towers and mending stones and 2 of 10 with nothing. The same waves without the star: 2 of 10 with towers and mending stones |
 
 ---
 

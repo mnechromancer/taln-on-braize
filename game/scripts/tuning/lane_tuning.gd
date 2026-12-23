@@ -145,6 +145,8 @@ extends Resource
 ## How much harder than his own weight a star is pulled down.
 @export_range(1.0, 10.0, 0.1) var star_gravity: float = 1.0
 @export_range(0.0, 60.0, 0.5, "suffix:m") var star_radius: float = 0.0
+## The least it strikes for. Impact's own damage for so hard a fall is more at
+## these numbers (171 at its first level), and then that counts.
 @export_range(0.0, 2000.0, 1.0) var star_damage: float = 0.0
 ## The landings it counts for on an open outpost.
 @export_range(1.0, 20.0, 0.5) var star_outpost_worth: float = 1.0
@@ -153,6 +155,10 @@ extends Resource
 ## Damage a second to whatever stands in the fire.
 @export_range(0.0, 500.0, 1.0) var star_burn_damage: float = 0.0
 @export_range(0.0, 1.0, 0.05) var star_trauma: float = 0.0
+## While it is on every wave is this many times as big, on top of wave_scale:
+## a star is worth more than a tower and a mending stone, and against the usual
+## waves nothing would need building.
+@export_range(0.1, 10.0, 0.05) var star_wave_scale: float = 1.0
 
 @export_group("Bargains")
 ## A commander's offer leaves out what would give this kit nothing on the lane
@@ -181,16 +187,19 @@ extends Resource
 ## How long the landing's count stays on screen.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var count_seconds: float = 0.0
 
+## star_wave_scale while a FallingStar is on, or 1. Not saved: it sets this.
+var wave_times: float = 1.0
+
 
 ## Walkers in the wave of this index (from 0).
 func walkers_in(index: int) -> int:
-	return roundi((wave_size + floori(wave_growth * index)) * wave_scale)
+	return roundi((wave_size + floori(wave_growth * index)) * wave_scale * wave_times)
 
 
 ## The other enemies in the wave of this index: type id to number.
 func foes_in(index: int) -> Dictionary:
 	var base: Dictionary = {}
-	var times: float = wave_scale
+	var times: float = wave_scale * wave_times
 	if index < wave_plan.size():
 		base = wave_plan[index]
 	elif not wave_plan.is_empty():

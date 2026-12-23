@@ -151,10 +151,22 @@ func _check_off() -> void:
 	_check("Off, nothing changes: a full bar banks itself and Heave has no star", not map.star.on and not map.star.ready_to_fall
 			and not _heave().star_ready and taln.agony.value < 1.0 and meta.banked_agony == banked + 1 and is_equal_approx(taln.agony.gain_mult, 1.0),
 			"bar %.0f, banked %d" % [taln.agony.value, meta.banked_agony - banked])
+	_check("Off, the waves are their usual size", _walkers() == roundi(tuning.wave_size * tuning.wave_scale), "%d walkers" % _walkers())
+
+
+## Walkers in the first wave, as the map sends it and the HUD tells it.
+func _walkers() -> int:
+	return tuning.walkers_in(0)
 
 
 func _check_ready() -> void:
+	var usual: Dictionary = tuning.foes_in(3)
 	await _fresh(true)
+	var bigger: Dictionary = tuning.foes_in(3)
+	_check("On, every wave is %.2f times as big, walkers and the others alike" % tuning.star_wave_scale, tuning.star_wave_scale > 1.0
+			and _walkers() == roundi(tuning.wave_size * tuning.wave_scale * tuning.star_wave_scale)
+			and usual.keys().all(func(id: StringName) -> bool: return bigger[id] >= usual[id]) and bigger != usual,
+			"%d walkers, %s for %s" % [_walkers(), bigger, usual])
 	taln.agony.add(10.0, &"debug")
 	_check("On, Agony comes %.0f times as fast" % tuning.star_agony_mult, tuning.star_agony_mult > 1.0
 			and absf(taln.agony.value - 10.0 * tuning.star_agony_mult) < 1.0, "10 gave %.0f" % taln.agony.value)
@@ -272,5 +284,6 @@ func _check_other_kit() -> void:
 	await _ticks(5)
 	var catalysis: Catalysis = map.get_node("Catalysis")
 	_check("The Earthshaper, with a catalyst and no Heave, is asked to Welcome it as before", _heave() == null and not map.star.ready_to_fall
-			and catalysis.state == Catalysis.State.PROMPT and is_equal_approx(taln.agony.gain_mult, 1.0), "state %d" % catalysis.state)
+			and catalysis.state == Catalysis.State.PROMPT and is_equal_approx(taln.agony.gain_mult, 1.0)
+			and _walkers() == roundi(tuning.wave_size * tuning.wave_scale), "state %d, %d walkers" % [catalysis.state, _walkers()])
 	catalysis.force_bank()

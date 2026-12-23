@@ -6,7 +6,7 @@ extends Node3D
 ## wide, worth star_outpost_worth landings on an open outpost, and the ground
 ## burns for star_burn_seconds. Without it a full bar banks itself, since no
 ## Meteor skill on the lane is a catalyst. A tap still throws a plain Heave and
-## keeps the star.
+## keeps the star. While it is on the waves are star_wave_scale times as big.
 ##
 ## On with LaneTuning.star_on, or with --star after -- on the command line.
 ## Ctrl+8 (debug_grant_agony) fills the bar.
@@ -66,6 +66,7 @@ var _glow: OmniLight3D
 func _ready() -> void:
 	on = tuning.star_on or FLAG in OS.get_cmdline_user_args()
 	_build()
+	tuning.wave_times = 1.0
 	if not on:
 		set_process(false)
 		set_physics_process(false)
@@ -103,6 +104,7 @@ func _watch() -> void:
 	# A full bar waits for the star. Another kit's banks itself, as before.
 	catalysis.keep(HOLD, _can())
 	taln.agony.gain_mult = tuning.star_agony_mult if _can() else 1.0
+	tuning.wave_times = tuning.star_wave_scale if _can() else 1.0
 	if not _can():
 		return
 	_heave.star_apex = tuning.star_apex
