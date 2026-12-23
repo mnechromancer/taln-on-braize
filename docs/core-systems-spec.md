@@ -1170,7 +1170,7 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
 
-### v1.48 — 2026-12-23 (P2-33: four small faults)
+### v1.48 — 2026-12-23 (P2-33: four small faults, and the waves by hand)
 
 **Not ruled.** v1.45 to v1.47 are tests on branches of their own.
 
@@ -1180,6 +1180,8 @@ v1.42 is the falling star's, a test on its own branch.
 | 2 | On the lane's strip each setup is a small picture, a tower, a brick wall or a cross, where its first letter stood; two abreast stand further apart | `LaneStrip.setup_mark`, `SETUP_GAP` | T, W and M told new readers nothing |
 | 3 | Over a setup that stands: "Tower, level 1", and under it "land here for level 2  40%" | `UiText.SETUP_LEVEL`, `SETUP_NEXT` | It was "Tower 1  next 40%". Three fresh readers took "Level 2: 40% built" for something that builds itself; three others read this one right |
 | 4 | When every random try for a Notice's pack lands off the lane, the ring round him is searched for a place | `SpawnDirector._sweep_point` | The lane is narrow: 5 of 140 packs asked for along it found none, so the HUD said hunters were coming and none did |
+| 5 | `--waves=1.2` after `--` on the command line makes every wave that many times as big for that start of the game, in place of `LaneTuning.wave_scale` | `LaneMap.waves_asked` | The first playtest was "v easy". A run that is too easy can be tried bigger at once, without a new build |
+| 6 | The telemetry's first line logs what the game was started with and the wave size | `TelemetryRecorder` | A run is worth nothing later if it doesn't say what was on |
 
 ---
 
