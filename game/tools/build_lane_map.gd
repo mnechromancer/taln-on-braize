@@ -151,6 +151,7 @@ func _add_regions(tuning: RegionTuning) -> void:
 	weight.set_script(load("res://scripts/map/landing_weight.gd"))
 	weight.set("tuning", lane_tuning)
 	weight.set("taln", _root.get_node("Taln"))
+	weight.set("hud", _root.get_node("Hud"))
 	_own(weight, _root)
 	var star := Node3D.new()
 	star.name = "FallingStar"

@@ -15,12 +15,16 @@ const COUNT_Y := 190.0
 ## How far under the landing it stands, in pixels, clear of Taln's feet.
 const COUNT_UNDER := 26.0
 const COUNT_OUTLINE := 6
+## How far it keeps from a panel of the HUD.
+const COUNT_CLEAR := 6.0
 
 @export var tuning: LaneTuning
 @export var taln: Taln
 ## The count stands under the landing it counts (spec v1.36). Off, it is at the
 ## top of the screen.
 @export var count_at_landing: bool = true
+## Whose panels the count keeps clear of (spec v1.43).
+@export var hud: Hud
 
 ## The last landing's hits (0 before any), for the HUD's count and the checks.
 var last_hits: int = 0
@@ -92,6 +96,13 @@ func _place_count() -> void:
 	var room: Vector2 = _label.get_viewport_rect().size - _label.size
 	var at: Vector2 = rig.view_camera().unproject_position(count_at) + Vector2(-_label.size.x * 0.5, COUNT_UNDER)
 	_label.position = at.clamp(Vector2.ZERO, room.max(Vector2.ZERO))
+	if hud == null:
+		return
+	# He walks on, the landing slides down the screen, and a panel would cover it.
+	for panel: Rect2 in hud.covers():
+		if panel.grow(COUNT_CLEAR).intersects(Rect2(_label.position, _label.size)):
+			var above: bool = panel.get_center().y > _label.get_viewport_rect().get_center().y
+			_label.position.y = panel.position.y - _label.size.y - COUNT_CLEAR if above else panel.end.y + COUNT_CLEAR
 
 
 func _on_impacted(fall_speed: float, hits: int) -> void:

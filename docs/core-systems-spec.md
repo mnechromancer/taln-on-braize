@@ -1168,6 +1168,16 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 | 4 | A star not thrown by the end of the cycle banks its bar after all | `Catalysis.bank_kept` | Keeping it is never worse than having none |
 | 5 | A kit without Heave and Impact is as before: its bar banks, or asks to be Welcomed, and its waves are the usual size | `FallingStar` | This is Meteor's own answer; each other kit would get its own |
 | 6 | While it is on every wave is 35% bigger | `LaneTuning.star_wave_scale`, `wave_times` | One landing that clears the lane at the right moment wins this map: the constructs walk on and take the outposts. As first built (13 m, 220, four landings, Agony 8 times as fast, the usual waves) the lane bot held 10 of 10 runs with nothing built against waves 20% bigger, and 9 of 10 at 50%. As it is now it holds 9 of 10 with towers and mending stones and 2 of 10 with nothing. The same waves without the star: 2 of 10 with towers and mending stones |
+| 7 | The fire is 23 small fires, 15 of them round its rim, and under the landing's count stands "The fire burns them, not you" | `FallingStar.EDGE`, `UiText.STAR_COUNT` | It was 46 lone spikes. Three of three fresh readers took them for enemies, and none could tell whether the fire hurts him |
+| 8 | The notice goes once he points | `FallingStar.pointing` | It stood over the far half of the lane he points at |
+
+### v1.43 — 2026-12-23 (P2-33: the count keeps clear of the HUD)
+
+v1.42 is the falling star's, a test on its own branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "N struck" stands above a HUD panel its landing has slid under (or below one at the top) | `LandingWeight.hud`, `Hud.covers` | He walks on up the lane, the landing goes down the screen, and the count was written across the Surge rows, readable in neither |
 
 ---
 

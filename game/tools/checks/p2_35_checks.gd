@@ -125,6 +125,7 @@ func _throw(at: Vector3) -> Dictionary:
 	rig.set_cursor_world(at)
 	await process_frame
 	out.held = heave._charge_time
+	out.notice = (map.get_node("Hud") as Hud)._notice_left
 	out.wide = rig.wide_view
 	out.reach = heave.aim_reach
 	out.over = heave.is_overcharge(heave.aim_reach)
@@ -190,12 +191,14 @@ func _check_fall() -> void:
 	await _ticks(2)
 	var many: int = swarm.get_alive_count() - ids_before
 	var strain: float = taln.toauma.strain
+	(map.get_node("Hud") as Hud)._notice_left = 5.0
 	var hits: Array[int] = [0]
 	map.star.fell.connect(func(_at: Vector3, count: int) -> void: hits[0] = count)
 	var out: Dictionary = await _throw(at)
 	var missed: float = Vector2(out.at.x - at.x, out.at.z - at.z).length()
 	_check("Held, the landing goes straight to the cursor, %.0f m off, with no charge" % LANE_FLOOR.distance_to(at),
 			is_zero_approx(out.held) and out.wide and absf(out.reach - LANE_FLOOR.distance_to(at)) < 0.5, "charged %.2f s, reach %.1f, whole map %s" % [out.held, out.reach, out.wide])
+	_check("The notice is off the lane while he points", out.notice == 0.0, "%.1f s left" % out.notice)
 	_check("He lands there", out.landed and missed < 1.5, "%.2f m off after %.2f s" % [missed, out.seconds])
 	_check("It comes down hard and quick", out.speed > 40.0 and out.seconds < 2.5, "%.0f m/s, %.2f s" % [out.speed, out.seconds])
 	_check("It is no overcharge and costs no Strain", not out.over and is_equal_approx(taln.toauma.strain, strain), "Strain +%.2f" % (taln.toauma.strain - strain))
@@ -204,6 +207,13 @@ func _check_fall() -> void:
 	_check("The bar is empty and the next Heave is a plain one", taln.agony.value < 60.0 and not taln.agony.is_locked and not _heave().star_ready
 			and not map.star.falling and _impact().star_strike == Vector2.ZERO, "bar %.0f" % taln.agony.value)
 	_check("The ground burns for %.0f s" % tuning.star_burn_seconds, map.star.burn_left > tuning.star_burn_seconds - 0.5 and map.star._fire.visible, "%.1f s left" % map.star.burn_left)
+	var told: Label = (map.get_node("LandingWeight") as LandingWeight).get("_label")
+	_check("Under the count it says whom the fire burns", told.text == UiText.STAR_COUNT % hits[0], told.text.replace("\n", " / "))
+	swarm.set_frozen(true)
+	var whole: float = taln.health.current
+	await _seconds(1.0)
+	_check("It doesn't burn him", taln.health.current == whole and taln.global_position.distance_to(map.star.burning_at) < tuning.star_burn_radius, "Health %.0f of %.0f" % [taln.health.current, whole])
+	swarm.set_frozen(false)
 	var burnt: Array[int] = [0]
 	for i in 6:
 		swarm.spawn(load(ASH_WALKER), at + Vector3(3.0, 0.0, i - 3.0), 1.0, 1.0)
