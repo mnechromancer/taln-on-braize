@@ -1073,6 +1073,16 @@ func _check_landing_weight() -> void:
 			weight.last_hits == count and weight.crater_count() == 1 and shown and weight.hit_stops == 1
 			and is_equal_approx(slowest[0], tuning.hit_stop_scale),
 			"hits %d, craters %d, count '%s', hit-stops %d, time scale %.2f" % [weight.last_hits, weight.crater_count(), label.text, weight.hit_stops, slowest[0]])
+	var window: Vector2i = root.size
+	root.size = Vector2i(1280, 720)  # Headless opens a window 64 px high.
+	# The signal comes before the frame's own work: the count is placed in the first, looked at in the second.
+	await process_frame
+	await process_frame
+	var under: Vector2 = label.position + Vector2(label.size.x * 0.5, 0.0) - rig.view_camera().unproject_position(weight.count_at)
+	_check("The count stands under the landing", weight.count_at.distance_to(land_at) < 1.0 and absf(under.x) < 1.0
+			and absf(under.y - LandingWeight.COUNT_UNDER) < 1.0,
+			"landed %.1f m off the mark, count at %s from it" % [weight.count_at.distance_to(land_at), under])
+	root.size = window
 	swarm.set_frozen(false)
 	for i in 120:
 		await process_frame
