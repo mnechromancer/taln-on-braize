@@ -107,8 +107,9 @@ static func risen_text(risen: RisenBreaker) -> String:
 	return UiText.RISEN_HIT % [left, roundi(risen.last_hit)] if risen.hit_left > 0.0 else UiText.RISEN_NAME % left
 
 
-## Over the first of the Well's constructs on the lane, until an outpost has
-## fallen (spec v1.41): that they are his, and what the outpost's line asks for.
+## Over the first of the Well's constructs still on its way up the lane, until
+## an outpost has fallen (spec v1.41): that they are his, and what the outpost's
+## line asks for. One that stands there already isn't walking (spec v1.48).
 func _show_ours(camera: Camera3D) -> void:
 	if _ours_label == null:
 		_ours_label = _add_label()
@@ -118,7 +119,7 @@ func _show_ours(camera: Camera3D) -> void:
 		return
 	var first: AllyConstruct = null
 	for ally in map.allies(map.current):
-		if first == null or ally.global_position.z < first.global_position.z:
+		if not ally.arrived() and (first == null or ally.global_position.z < first.global_position.z):
 			first = ally
 	if first:
 		_place(_ours_label, camera, first.global_position, 0.0, OURS_LIFT, UiText.OUR_CONSTRUCTS)

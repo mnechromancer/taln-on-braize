@@ -140,7 +140,7 @@ const LOOK_SKIP := "any key: begin"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
 const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
 const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]
-const SETUP_BARE := "%s  %d%%"
+const SETUP_BARE := "%s\nland here  %d%%"
 const SETUP_LAND := "%s\nland here"
 ## Over the lane's two ends in the whole-map view.
 const MAP_WELL := "Well  %d"
