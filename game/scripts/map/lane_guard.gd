@@ -9,6 +9,8 @@ extends Node3D
 ## circle fills and a line runs to it from the top of what strikes (v1.26).
 
 signal struck_taln(damage: float)
+## It marked the ground there; the strike follows in guard_windup.
+signal marked(at: Vector3)
 
 const FLASH_ROLE := &"threat"
 const FLASH_TIME := 0.2
@@ -103,6 +105,7 @@ func tick(delta: float, allies: Array[AllyConstruct], taln: Taln) -> void:
 	_ring.time = tuning.guard_windup
 	_ring.show_at(_mark, tuning.guard_burst_radius)
 	_show_mark()
+	marked.emit(_mark)
 
 
 func _pick(allies: Array[AllyConstruct], taln: Taln) -> Vector3:

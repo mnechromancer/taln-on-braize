@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LaneSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/lane_sound_tuning.gd" id="1_sound"]
+
+[resource]
+script = ExtResource("1_sound")
+levels = Dictionary[StringName, float]({
+&"ally": -9.3,
+&"broke": 2.8,
+&"charge": -4.1,
+&"fell": 4.5,
+&"gone": 3.5,
+&"hurt": 1.9,
+&"kill": -1.8,
+&"land": 4.2,
+&"place": -10.1,
+&"raise": 1.0,
+&"shot": -4.1,
+&"strike": -0.6,
+&"swarm": -8.5,
+&"throw": 0.5,
+&"wave": 1.5,
+&"well": 3.5
+})
+big_types = Array[StringName]([&"brute", &"ash_commander"])

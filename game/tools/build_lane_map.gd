@@ -179,6 +179,22 @@ func _add_spots() -> void:
 	_own(labels, _root)
 
 
+## Last: the sounds listen to everything else.
+func _add_extras() -> void:
+	super._add_extras()
+	var sounds := Node.new()
+	sounds.name = "LaneSounds"
+	sounds.set_script(load("res://scripts/audio/lane_sounds.gd"))
+	sounds.set("tuning", load("res://data/tuning/lane_sound_tuning.tres"))
+	sounds.set("map", _root)
+	sounds.set("rig", _root.get_node("CameraRig"))
+	sounds.set("taln", _root.get_node("Taln"))
+	sounds.set("swarm", _root.get_node("SwarmServer"))
+	sounds.set("structures", _root.get_node("Structures"))
+	sounds.set("sequence", _root.get_node("ReturnSequence"))
+	_own(sounds, _root)
+
+
 func _add_gates() -> Array[GateDef]:
 	return []
 

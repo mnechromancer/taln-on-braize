@@ -43,6 +43,7 @@ func _init() -> void:
 		"catalyze_commit": [_pad(JOY_BUTTON_A)],
 		"catalyze_release": [_key(KEY_R), _pad(JOY_BUTTON_Y)],
 		"toggle_look": [_key(KEY_F2)],
+		"toggle_sound": [_key(KEY_M)],
 		"debug_overlay": [_key(KEY_F3)],
 		"debug_inspect_light": [_key(KEY_F4)],
 		"debug_blast": [_key(KEY_1, true)],

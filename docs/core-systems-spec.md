@@ -1062,6 +1062,22 @@ So: building pays at every size of wave, towers and mending stones most. A wall 
 
 A far throw gains the bot nothing anywhere and may cost it a little; ten runs of each are too few to say how much. Two things work against it. Winding up, flying and waiting for the next Heave take about as long as walking 25 to 30 m (30 m: 4.5 s against 5.0; 60 m: 5.6 against 10; 100 m: 6.7 against 16.7), and each one past the overcharge's reach adds 1 Strain that nothing in a run takes off. Whether Strain should come off is open.
 
+### v1.31 — 2026-12-23 (P2-34: the lane has sound)
+
+**Not ruled**, and on a branch of its own over v1.30's. No spec section defined sound; the Art Direction gives three words to each skill tree (Tree visual identities, "Sound cue") and those are kept to.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The lane map plays 16 sounds.** Taln: winding up a throw, the throw, the landing, being struck, going down. His side: a setup raised, a tower's throw, a construct's blow, a setup broken, an outpost or the breaker falling, the Well hit. The swarm: a wave setting out, an outpost marking the ground, an enemy dying, and a noise of its own that grows with how many are near. And the wind | `LaneSounds`, `game/art/sounds/lane/`, `LaneSoundTuning` | He died at the first outpost not knowing why, and a hit on the Well while he is up the lane had no sign but a number |
+| 2 | **Distance and side are heard.** A sound is half as loud 45 m off and leans to the side of the screen it is on. The Well, an outpost falling and a wave setting out are heard whole from anywhere | `LaneSoundTuning.carry`, `side_distance`, `side_most` | The lane is longer than the screen |
+| 3 | **A strike's sound rises for as long as the ground is marked and lands with the blow** | `LaneGuard.marked`, `LaneMap.guard_marked`, `LaneSounds.STRIKE_LANDS` | It can be stepped out of by ear |
+| 4 | **A longer fall lands louder and lower**, and a full one quiets the swarm and the wind for a moment | `land_speed_from`, `land_speed_full`, `duck_share` | The landing is Meteor's break |
+| 5 | **Many deaths at once are heard as eight at most**, spread over 0.13 s; brutes and commanders die lower | `kills_heard`, `kills_spread`, `big_types` | One landing can kill forty |
+| 6 | **M turns the sound off and on** | `toggle_sound`, the Lane bus | There is no settings menu |
+| 7 | **The swarm gets dry sounds** (a skitter, drums, a rising whine), not wet, hissing or breathing ones | `art/sound/lane/picks.json` | The Art Direction keeps those for the Ashynite tree, and the Plaguebringer will stand on this lane |
+
+Every sound is made by arithmetic in `art/sound/lane/src/synth.js`, no recordings. Each has three takes; which one the game plays is in `picks.json`, chosen on the sound page (https://claude.ai/artifact/XF1umnntEgFBrUfXP8rdnM). The takes and their levels are guesses until Jamison has heard them: they were measured, not listened to. Not covered: Toa'uma's side effects, the menus, the slingers' throws, the other three kits, the slice, any music.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

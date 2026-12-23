@@ -564,6 +564,31 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_33_sound]
+script = "game/tools/checks/p2_33_sound_checks.gd"
+about = "the lane's sound (P2-34, spec v1.31): the files, their picks, levels and loops, what plays each one, sides and distance, the swarm's and the place's level, how many at once, M to turn it off"
+watch = [
+    "game/scripts/audio/",
+    "game/art/sounds/",
+    "art/sound/",
+    "game/scripts/tuning/lane_sound_tuning.gd",
+    "game/data/tuning/lane_sound_tuning.tres",
+    "game/default_bus_layout.tres",
+    "game/scripts/map/lane_map.gd",
+    "game/scripts/map/lane_guard.gd",
+    "game/scripts/map/lane_outpost.gd",
+    "game/scripts/map/setup_spot.gd",
+    "game/scenes/lane_map.tscn",
+    "game/tools/build_lane_map.gd",
+    "game/tools/setup_input_map.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/structures/",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/skills/impact.gd",
+    "game/scripts/cycle/return_sequence.gd",
+    "src/swarm/",
+]
+
 [suites.p3_01]
 script = "game/tools/checks/p3_01_checks.gd"
 about = "the art workshop: the palette JSON, its generated resource and the Art Direction's hexes agree; the agents', skills' and workshop's files exist"

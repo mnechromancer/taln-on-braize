@@ -19,9 +19,16 @@ art/
     <asset>/
       src/build.py           draws the frames and writes the sheet
       README.md              what it is, frame size, frames, timing, where the game uses it
+  sound/                     sounds, made by arithmetic (Node, no packages)
+    <place>/
+      src/synth.js           every take of every sound
+      src/build.mjs          writes the picked takes
+      picks.json             which take of each the game plays
+      README.md              what each is, when it plays, how to swap one
 game/art/
   models/<asset>.glb         what the game loads
   sprites/<asset>.png        sprite sheets, with <asset>.json beside them: frame rects and timing
+  sounds/<place>/<key>.wav   sounds, one file for each thing that happens
 ```
 
 ## Contracts the game relies on

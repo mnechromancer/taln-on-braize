@@ -28,6 +28,8 @@ signal outpost_worked(outpost: LaneOutpost, amount: float)
 signal taln_struck(source: StringName, amount: float)
 signal taln_stood_up(by: Dictionary[StringName, float])
 signal spot_worked(spot: SetupSpot, amount: float)
+## An outpost or a breaker marked the ground there and is about to strike it.
+signal guard_marked(at: Vector3)
 
 const BY_SWARM := &"swarm"
 const BY_OUTPOST := &"outpost"
@@ -358,6 +360,7 @@ func _gather_outposts() -> void:
 			if node is LaneOutpost:
 				here.append(node)
 				(node as LaneOutpost).guard.struck_taln.connect(_on_struck.bind(BY_OUTPOST))
+				(node as LaneOutpost).guard.marked.connect(guard_marked.emit)
 				(node as LaneOutpost).fell.connect(_on_outpost_fell.bind(lane))
 				(node as LaneOutpost).worked.connect(func(outpost: LaneOutpost, amount: float) -> void: outpost_worked.emit(outpost, amount))
 		here.sort_custom(func(a: LaneOutpost, b: LaneOutpost) -> bool:
@@ -368,6 +371,7 @@ func _gather_outposts() -> void:
 		guard.tuning = lane_tuning
 		guard.muzzle = LaneOutpost.HEIGHT
 		guard.struck_taln.connect(_on_struck.bind(BY_BREAKER))
+		guard.marked.connect(guard_marked.emit)
 		lane.site.add_child(guard)
 		_site_guards[lane] = guard
 
