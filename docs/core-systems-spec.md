@@ -1251,7 +1251,7 @@ Clearing at an outpost comes at the wrong times: the first falls at 73 to 85 s, 
 
 **Two fresh readers of its four stills and one who saw only the first moment of play** (Haiku; stills, not play). Both with the look said the outposts come first and the breaker after, that the Well's fall closes the lane, that a ring is landed on and what goes up, and that constructs open an outpost before a landing counts. The one without it named the breaker and the Well from the notice, and did not know how an outpost comes down, what ends a run, or that anything could be built. All three still stumble on Strain, Set, Move and Break, and the strip's T, M and W.
 
-### v1.48 — 2026-12-23 (P2-33: four small faults)
+### v1.48 — 2026-12-23 (P2-33: four small faults, and the waves by hand)
 
 **Not ruled.** v1.45 to v1.47 are tests on branches of their own.
 
@@ -1261,6 +1261,8 @@ Clearing at an outpost comes at the wrong times: the first falls at 73 to 85 s, 
 | 2 | On the lane's strip each setup is a small picture, a tower, a brick wall or a cross, where its first letter stood; two abreast stand further apart | `LaneStrip.setup_mark`, `SETUP_GAP` | T, W and M told new readers nothing |
 | 3 | Over a setup that stands: "Tower, level 1", and under it "land here for level 2  40%" | `UiText.SETUP_LEVEL`, `SETUP_NEXT` | It was "Tower 1  next 40%". Three fresh readers took "Level 2: 40% built" for something that builds itself; three others read this one right |
 | 4 | When every random try for a Notice's pack lands off the lane, the ring round him is searched for a place | `SpawnDirector._sweep_point` | The lane is narrow: 5 of 140 packs asked for along it found none, so the HUD said hunters were coming and none did |
+| 5 | `--waves=1.2` after `--` on the command line makes every wave that many times as big for that start of the game, in place of `LaneTuning.wave_scale` | `LaneMap.waves_asked` | The first playtest was "v easy". A run that is too easy can be tried bigger at once, without a new build |
+| 6 | The telemetry's first line logs what the game was started with and the wave size | `TelemetryRecorder` | A run is worth nothing later if it doesn't say what was on |
 
 ---
 

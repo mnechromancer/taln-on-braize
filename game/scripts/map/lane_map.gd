@@ -49,6 +49,9 @@ const BY_SWARM := &"swarm"
 const BY_OUTPOST := &"outpost"
 const BY_BREAKER := &"breaker"
 const SCENT_KIND := &"scent"
+## On the command line after --: the size of every wave for this start of the
+## game, in place of LaneTuning.wave_scale (--waves=1.2, spec v1.48).
+const WAVES_FLAG := "--waves="
 ## What the map itself fights with: a commander they kill is not Taln's kill.
 ## Constructs hold this far out in a ring, as a share of it, and at most this
 ## far round it (radians) from the Well's side.
@@ -112,6 +115,9 @@ var _probe_left: float = 0.0
 
 
 func _ready() -> void:
+	var asked: float = waves_asked(OS.get_cmdline_user_args())
+	if asked > 0.0:
+		lane_tuning.wave_scale = asked
 	# Before the station wires the swarm up: nothing is left behind on a lane.
 	var swarm_tuning: SwarmTuning = _swarm.tuning.duplicate()
 	swarm_tuning.despawn_distance = lane_tuning.despawn_distance
@@ -133,6 +139,15 @@ func _ready() -> void:
 	if get_tree().current_scene == self:
 		Cycle.director().scene_override = scene_file_path
 	super._ready()
+
+
+## The wave size asked for on the command line, or 0 where none is, or one
+## that is no size.
+static func waves_asked(args: PackedStringArray) -> float:
+	for arg in args:
+		if arg.begins_with(WAVES_FLAG):
+			return clampf(arg.trim_prefix(WAVES_FLAG).to_float(), 0.0, 10.0)
+	return 0.0
 
 
 func reset_for_cycle() -> void:

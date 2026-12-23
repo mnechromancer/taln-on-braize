@@ -147,7 +147,9 @@ func _on_cycle_began(cycle_seed: int) -> void:
 			"wave_length": spawn.wave_length,
 			"waves": spawn.waves, "stations": Cycle.director().tuning.stations,
 			"lull_seconds": Cycle.director().tuning.lull_seconds, "level_cost_base": leveling.level_cost_base,
-			"level_cost_growth": leveling.level_cost_growth, "map": _station.scene_file_path.get_file().get_basename()})
+			"level_cost_growth": leveling.level_cost_growth, "map": _station.scene_file_path.get_file().get_basename(),
+			"flags": OS.get_cmdline_user_args(),
+			"wave_scale": (_station as LaneMap).lane_tuning.wave_scale if _station is LaneMap else 1.0})
 	_snapshot_t = 0.0
 	_hook()
 	# The slice's first region was entered before the cycle began.

@@ -296,6 +296,10 @@ func _check_plan() -> void:
 	_check("One number makes every wave bigger, walkers and the others alike", bigger.walkers_in(3) == 2 * tuning.walkers_in(3)
 			and bigger.foes_in(3).keys() == tuning.foes_in(3).keys() and bigger.foes_in(3).brute == 2 * tuning.foes_in(3).brute
 			and bigger.foes_in(0).is_empty(), "%d walkers, %s" % [bigger.walkers_in(3), bigger.foes_in(3)])
+	var asked: Array[float] = []
+	for args: PackedStringArray in [PackedStringArray(["--look", "--waves=1.2"]), PackedStringArray(["--look"]), PackedStringArray(["--waves=big"])]:
+		asked.append(LaneMap.waves_asked(args))
+	_check("The start of the game can ask for a wave size", asked == ([1.2, 0.0, 0.0] as Array[float]), str(asked))
 	map.wave_index = 3
 	await _frames(3)
 	var text: String = await _lines()
