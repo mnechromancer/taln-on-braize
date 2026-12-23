@@ -1286,6 +1286,13 @@ His words after the run of 2026-12-23: "A little janky with the transition and I
 | 4 | **The breaker stands on the lane**: the Shelf's model, at 0.55 of its size, behind the ring he holds. No collision | `LaneBreaker` | There was only a ring and a thin beacon, so nothing was seen to fall |
 | 5 | As each third of its hold goes the breaker shakes, leans further back and a ring flashes | `LaneMap.breaker_cracked`, `LaneFall.crack` | Holding the ring for 60 s showed no progress outside the HUD's line |
 
+### v1.51 — 2026-12-23 (P2-34, P2-39: the end is heard)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Two more sounds, three takes each: the breaker cracks as each third of its hold goes, the second time lower; and the light down the lane swells for the 1.6 s it takes and lands as it reaches the Well. A press that cuts the fall short cuts it too | `LaneSounds`, `crack.wav`, `light.wav`, `LaneFall.light_left` | v1.50 was made on a branch without sound, so the end had only the breaker's fall and then nothing |
+| 2 | While the breaker falls the swarm and the place are held to 0.35 of their level | `LaneSoundTuning.fall_share` | The world has all but stopped |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

@@ -1,6 +1,6 @@
 # The lane's sounds (P2-34)
 
-Sixteen sounds for the lane map, three takes of each, all made by arithmetic in `src/synth.js`: no recordings, no
+Eighteen sounds for the lane map, three takes of each, all made by arithmetic in `src/synth.js`: no recordings, no
 packages. The same file runs in the sound page (https://claude.ai/artifact/XF1umnntEgFBrUfXP8rdnM), where the takes can
 be switched while a small lane plays.
 
@@ -30,6 +30,8 @@ Then let Godot import them: `--headless --editor --quit --path game`.
 | `kill` | An enemy dies | Husk; Wet; Cinder |
 | `swarm` | Always, louder the more are near (loops) | Skitter; Breathing; Hiss |
 | `place` | Always (loops) | Wind; Low hum; Far stone |
+| `crack` | A third of the breaker's hold is worn away | Split; Groan; Deep bell |
+| `light` | The breaker is gone and the light runs to the Well, 1.6 s in | Rise, then bell; Rush by; Held chord |
 
 - 44.1 kHz, mono, 16 bit. A take always comes out the same: its seed is its name.
 - Every take is brought to one loudness, so the levels in `game/data/tuning/lane_sound_tuning.tres` are the mix.

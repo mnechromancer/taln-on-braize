@@ -571,7 +571,7 @@ watch = [
 
 [suites.p2_33_sound]
 script = "game/tools/checks/p2_33_sound_checks.gd"
-about = "the lane's sound (P2-34, spec v1.31): the files, their picks, levels and loops, what plays each one, sides and distance, the swarm's and the place's level, how many at once, M to turn it off"
+about = "the lane's sound (P2-34, spec v1.31): the files, their picks, levels and loops, what plays each one, the end's (spec v1.51), sides and distance, the swarm's and the place's level, how many at once, M to turn it off"
 watch = [
     "game/scripts/audio/",
     "game/art/sounds/",
@@ -580,6 +580,7 @@ watch = [
     "game/data/tuning/lane_sound_tuning.tres",
     "game/default_bus_layout.tres",
     "game/scripts/map/lane_map.gd",
+    "game/scripts/map/lane_fall.gd",
     "game/scripts/map/lane_guard.gd",
     "game/scripts/map/lane_outpost.gd",
     "game/scripts/map/setup_spot.gd",
@@ -628,6 +629,10 @@ watch = [
     "game/scripts/ui/lane_strip.gd",
     "game/scripts/ui/setup_labels.gd",
     "game/scripts/ui/ui_text.gd",
+    "game/art/models/shelf_breaker.glb",
+    "src/swarm/",
+]
+
 [suites.p2_39]
 script = "game/tools/checks/p2_39_checks.gd"
 about = "the end of a held run on the lane map (spec v1.50): the breaker as it stands there and cracks, its fall, the light that takes the lane and the end screen waiting for it; the camera going out to the whole map and back in even steps"

@@ -26,6 +26,8 @@ const STREAMS: Dictionary[StringName, AudioStream] = {
 	&"ally": preload("res://art/sounds/lane/ally.wav"),
 	&"broke": preload("res://art/sounds/lane/broke.wav"),
 	&"fell": preload("res://art/sounds/lane/fell.wav"),
+	&"crack": preload("res://art/sounds/lane/crack.wav"),
+	&"light": preload("res://art/sounds/lane/light.wav"),
 	&"well": preload("res://art/sounds/lane/well.wav"),
 	&"wave": preload("res://art/sounds/lane/wave.wav"),
 	&"strike": preload("res://art/sounds/lane/strike.wav"),
@@ -38,10 +40,13 @@ const BEDS: Array[StringName] = [&"swarm", &"place"]
 const WORTH: Dictionary[StringName, int] = {
 	&"ally": 0, &"kill": 0, &"shot": 0, &"wave": 1, &"raise": 1, &"broke": 1, &"throw": 1,
 	&"strike": 2, &"land": 2, &"charge": 2, &"hurt": 3, &"gone": 3, &"fell": 3, &"well": 3,
+	&"crack": 3, &"light": 3,
 }
 ## When the strike in strike.wav lands, seconds in: it is pitched so that is
 ## when the marked ground is struck.
 const STRIKE_LANDS := 0.7
+## The same for light.wav and the light at the end reaching the Well.
+const LIGHT_LANDS := 1.6
 ## A player's volume in the middle that sounds as the sound page does.
 const PAGE_LEVEL := 0.8
 const FADE := 0.05
@@ -110,6 +115,10 @@ func _ready() -> void:
 	map.breaker_fell.connect(func(lane: Region) -> void:
 		_stop(&"strike")
 		_play_event(&"fell", lane.site.global_position))
+	map.breaker_cracked.connect(func(lane: Region, thirds: int) -> void:
+		_play_event(&"crack", lane.site.global_position, 1.0 - tuning.crack_drop * (thirds - 1)))
+	# The map makes its fall after its children are ready.
+	map.ready.connect(_listen_to_fall, CONNECT_ONE_SHOT)
 	for node: Node in map.get_children():
 		if node is SetupSpot:
 			(node as SetupSpot).raised.connect(func(spot: SetupSpot) -> void: play(&"raise", spot.global_position, 1.0, _about(0.06)))
@@ -122,6 +131,14 @@ func _process(delta: float) -> void:
 	_flush_landing()
 	_flush_dead(delta)
 	_follow_beds(delta)
+
+
+func _listen_to_fall() -> void:
+	map.fall.light_left.connect(func() -> void:
+		_start(&"light", 1.0, LIGHT_LANDS / maxf(map.lane_tuning.fall_sweep_seconds, 0.05), 0.0))
+	map.fall.ended.connect(func(skipped: bool) -> void:
+		if skipped:
+			_stop(&"light"))
 
 
 func _exit_tree() -> void:
@@ -202,8 +219,8 @@ func _play_far_end(cue: StringName) -> void:
 
 
 ## Heard whole wherever he stands, from its side.
-func _play_event(cue: StringName, at: Vector3) -> void:
-	_start(cue, 1.0, 1.0, side_of(at))
+func _play_event(cue: StringName, at: Vector3, pitch: float = 1.0) -> void:
+	_start(cue, 1.0, pitch, side_of(at))
 
 
 # --- frame by frame -----------------------------------------------------------------
@@ -278,6 +295,8 @@ func _follow_beds(delta: float) -> void:
 	if _duck_left <= 0.0:
 		_duck *= exp(-delta / tuning.duck_return)
 	var held: float = (1.0 - _duck) * (tuning.paused_share if get_tree().paused else 1.0)
+	if map.fall.active:
+		held *= tuning.fall_share
 	var near: int = swarm.query_count_in_radius(taln.global_position, tuning.swarm_reach)
 	var want: Dictionary[StringName, float] = {
 		&"swarm": minf(tuning.swarm_most, sqrt(near / tuning.swarm_full)) * held,

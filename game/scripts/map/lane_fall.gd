@@ -9,6 +9,8 @@ extends CanvasLayer
 
 ## Over, after its full length or cut short by a press.
 signal ended(skipped: bool)
+## The light leaves the breaker; it is at the Well fall_sweep_seconds later.
+signal light_left
 
 const SOURCE := &"fall"
 const LIGHT := &"honor"
@@ -171,6 +173,8 @@ func _play() -> void:
 		rig.begin_wide_view(map.map_bounds())
 	var was: float = front
 	front = clampf((elapsed - t.fall_sweep_after) / t.fall_sweep_seconds, 0.0, 1.0)
+	if front > 0.0 and was <= 0.0:
+		light_left.emit()
 	if front > was:
 		_sweep(was, front)
 	if front >= 1.0 and was < 1.0:

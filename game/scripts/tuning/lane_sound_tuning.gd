@@ -52,8 +52,12 @@ extends Resource
 @export_range(5.0, 200.0, 1.0, "suffix:m") var swarm_reach: float = 45.0
 @export_range(1.0, 300.0, 1.0) var swarm_full: float = 30.0
 @export_range(0.5, 3.0, 0.05) var swarm_most: float = 1.25
-## The swarm and the place while a menu holds the game.
+## The swarm and the place while a menu holds the game, and while the breaker
+## falls at the end.
 @export_range(0.0, 1.0, 0.05) var paused_share: float = 0.35
+@export_range(0.0, 1.0, 0.05) var fall_share: float = 0.35
+## Each crack of the breaker is pitched this much lower than the one before.
+@export_range(0.0, 0.4, 0.01) var crack_drop: float = 0.14
 
 
 ## A sound's gain before what happened changes it.

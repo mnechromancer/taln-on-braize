@@ -40,6 +40,7 @@ func _run() -> void:
 	await _check_scene()
 	await _check_taln()
 	await _check_lane()
+	await _check_fall()
 	await _check_dead()
 	await _check_places()
 	await _check_beds()
@@ -242,6 +243,51 @@ func _check_lane() -> void:
 	map.heart.take_damage(10.0)
 	_check("The Well being hit is heard whole, from anywhere, at most every %.1f s" % sounds.tuning.well_gap,
 			_of(&"well").size() == 2 and _of(&"well").all(func(one: Dictionary) -> bool: return one.gain == 1.0 and one.side == 0.0), str(_of(&"well")))
+
+
+# --- the breaker ------------------------------------------------------------------
+
+func _check_fall() -> void:
+	await _fresh()
+	var lane: Region = map.regions[0]
+	var hold: float = map.lane_tuning.breaker_hold_seconds
+	map._wear(lane, hold * 0.3)
+	var early: int = _of(&"crack").size()
+	map._wear(lane, hold * 0.1)
+	map._wear(lane, hold * 0.3)
+	var cracks: Array[Dictionary] = _of(&"crack")
+	_check("The breaker is heard to crack as each third of its hold goes, the second lower", early == 0 and cracks.size() == 2
+			and cracks[1].pitch < cracks[0].pitch, str(cracks))
+	log_.clear()
+	map._wear(lane, hold)
+	await _frames(2)
+	var fell: int = _of(&"fell").size()
+	var before: int = _of(&"light").size()
+	var set_out: float = -1.0
+	var quiet: float = 1.0
+	while map.fall.active and map.fall.front < 1.0:
+		await process_frame
+		if set_out < 0.0 and not _of(&"light").is_empty():
+			set_out = map.fall.elapsed
+		quiet = minf(quiet, sounds.bed_gain(&"place"))
+	var reached: float = map.fall.elapsed
+	var lights: Array[Dictionary] = _of(&"light")
+	var lands_in: float = LaneSounds.LIGHT_LANDS / lights[0].pitch if lights else 0.0
+	_check("It falls, and the light's sound sets out with the light and lands as it reaches the Well", fell == 1 and before == 0
+			and lights.size() == 1 and absf(reached - set_out - lands_in) < 0.05, "sounds in %.2f s, there in %.2f s" % [lands_in, reached - set_out])
+	_check("The place is held down while it falls", quiet < sounds.tuning.fall_share + 0.05, "%.2f" % quiet)
+	await _fresh()
+	map._wear(map.regions[0], 1.0e6)
+	while map.fall.active and map.fall.front < 0.2:
+		await process_frame
+	var on: int = sounds.sounding(&"light")
+	_press(&"ui_accept", true)
+	_press(&"ui_accept", false)
+	while map.fall.active:
+		await process_frame
+	await _frames(10)
+	_check("A press that cuts the fall short cuts its sound too", on == 1 and sounds.sounding(&"light") == 0, "%d, then %d" % [on, sounds.sounding(&"light")])
+	paused = false
 
 
 # --- the dead ---------------------------------------------------------------------
