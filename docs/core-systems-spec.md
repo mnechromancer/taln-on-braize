@@ -1170,6 +1170,27 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
 
+### v1.46 — 2026-12-23 (P2-37, a test in two ways: Strain comes off within a run)
+
+**Not ruled, and both ways off.** On its own branch, on top of v1.44 (v1.45 and v1.47 are other tests on theirs); with both off nothing below happens. §5.2 says Strain does not come off within a cycle: taking either way for good changes that, and is the user's call. The small version to try first is the demo page "What a far throw costs".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **An outpost that falls takes all Strain off** (`LaneTuning.outpost_clears_strain`, or `--clear` after `--` on the command line), and the HUD says "Strain cleared" | `LaneMap._on_outpost_fell`, `Toauma.ease_strain` | Each far throw adds 1 and nothing took it off, so a player who throws far is at 9 for most of a run |
+| 2 | **Or Strain wears off**: 1 comes off once 20 s have gone by since it last changed (`LaneTuning.strain_fades`, `strain_fade_seconds`, or `--fade`) | `LaneMap._fade_strain` | Added after the bot's first runs with #1, which did little |
+| 3 | A Notice already given stays given: each pack still comes once a cycle | `Toauma.ease_strain` | Otherwise less Strain would bring more hunters |
+| 4 | The line beside the empty Strain pips says which is on: "far throws add to it, a fallen outpost clears it", "far throws add to it, then it wears off" | `UiText.STRAIN_HINT_*` | |
+
+**Measured with the lane bot** throwing far (`bot.far_from=35`), towers and mending stones to level 3, waves 35% bigger, seeds 11 to 20:
+
+| Strain | Runs held | Time at 9 | Burn, Misfire and Lurch a run | Runs where the pack of nine came |
+|---|---|---|---|---|
+| Stays, as now | 8 of 10 | 59% | 6.0 | 10 |
+| Clears when an outpost falls | 6 of 10 | 53% | 6.7 | 10 |
+| Wears off | 8 of 10 | 22% | 3.7 | 7 |
+
+Clearing at an outpost comes at the wrong times: the first falls at 73 to 85 s, with no Strain yet in nine runs of ten, and the second when the run is nearly over, or never. Wearing off does what was wanted, and holds no more runs, so it costs the waves nothing. The runs held are too few to tell apart, and the same seed does not play out the same twice.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

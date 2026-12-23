@@ -76,6 +76,7 @@ outpost_land_min_speed = 5.0
 outpost_land_full_speed = 23.0
 outpost_land_rest = 4.0
 outpost_income = 90.0
+strain_fade_seconds = 20.0
 guard_range = 10.0
 guard_interval = 1.5
 guard_windup = 0.7

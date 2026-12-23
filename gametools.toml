@@ -568,6 +568,21 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_37]
+script = "game/tools/checks/p2_37_checks.gd"
+about = "a test in two ways, off by default (spec v1.46): on the lane map a fallen outpost takes all Strain off, or it wears off by itself"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/taln/toauma.gd",
+    "game/data/tuning/toauma_tuning.tres",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "src/swarm/",
+]
+
 [suites.p3_01]
 script = "game/tools/checks/p3_01_checks.gd"
 about = "the art workshop: the palette JSON, its generated resource and the Art Direction's hexes agree; the agents', skills' and workshop's files exist"

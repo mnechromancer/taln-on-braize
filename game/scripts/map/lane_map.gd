@@ -23,11 +23,18 @@ signal well_fell
 ## An outpost fell, and a landing wore one (spec v1.25).
 signal outpost_fell(outpost: LaneOutpost)
 signal outpost_worked(outpost: LaneOutpost, amount: float)
+## An outpost's fall took this much Strain off (spec v1.46).
+signal strain_cleared(had: float)
 ## Taln lost amount Health to source (BY_*); and he stood up from a Return,
 ## with what he lost to each since he last did (spec v1.26).
 signal taln_struck(source: StringName, amount: float)
 signal taln_stood_up(by: Dictionary[StringName, float])
 signal spot_worked(spot: SetupSpot, amount: float)
+
+## After -- on the command line, for that run: an outpost's fall clears Strain,
+## or it comes off by itself.
+const CLEAR_FLAG := "--clear"
+const FADE_FLAG := "--fade"
 
 const BY_SWARM := &"swarm"
 const BY_OUTPOST := &"outpost"
@@ -63,6 +70,10 @@ var hold_left: Dictionary[Region, float] = {}
 var heart: WellHeart
 ## False keeps the Well's constructs home (checks of the waves alone).
 var allies_on: bool = true
+
+## Strain as it last was, and how long it has been that (the test of spec v1.46).
+var _strain_was: float = 0.0
+var _strain_still: float = 0.0
 
 ## The setup spots on the map (spec v1.24).
 var spots: Array[SetupSpot] = []
@@ -120,6 +131,8 @@ func reset_for_cycle() -> void:
 	wave_left = lane_tuning.first_wave_delay
 	_coming.clear()
 	ally_left = 0.0
+	_strain_was = 0.0
+	_strain_still = 0.0
 	struck_by.clear()
 	struck_in_all.clear()
 	setups_raised = 0
@@ -240,6 +253,7 @@ func _run_map(delta: float) -> void:
 			for lane in standing_lanes():
 				_send_allies(lane)
 	_run_outposts(delta)
+	_fade_strain(delta)
 	var holding: bool = is_open(current) and not _taln.frozen \
 			and current.site.is_inside(_taln.global_position)
 	for lane in regions:
@@ -432,7 +446,32 @@ func _on_outpost_fell(outpost: LaneOutpost, lane: Region) -> void:
 	_taln.investiture.add(lane_tuning.outpost_income, &"outpost")
 	for ally in allies(lane):
 		ally.march(_route(lane, ally.across, ally.rank))
+	if clears_strain() and _taln.toauma.strain > 0.0:
+		var had: float = _taln.toauma.strain
+		_taln.toauma.ease_strain()
+		strain_cleared.emit(had)
 	outpost_fell.emit(outpost)
+
+
+## The other way of the test: 1 off, a while after Strain last changed.
+func _fade_strain(delta: float) -> void:
+	var toauma: Toauma = _taln.toauma
+	if not fades_strain() or toauma.strain <= 0.0 or toauma.strain != _strain_was:
+		_strain_was = toauma.strain
+		_strain_still = 0.0
+		return
+	_strain_still += delta
+	if _strain_still >= lane_tuning.strain_fade_seconds:
+		toauma.ease_strain(1.0)
+
+
+func fades_strain() -> bool:
+	return lane_tuning.strain_fades or FADE_FLAG in OS.get_cmdline_user_args()
+
+
+## Whether an outpost's fall takes Strain off: a test, off by default (spec v1.46).
+func clears_strain() -> bool:
+	return lane_tuning.outpost_clears_strain or CLEAR_FLAG in OS.get_cmdline_user_args()
 
 
 func _on_structure_raised(structure: Structure) -> void:

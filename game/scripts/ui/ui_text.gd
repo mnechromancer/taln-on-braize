@@ -59,6 +59,10 @@ const EFFECT_FROM_TOAUMA := "Toa'uma"
 const STRAIN := "Strain"
 ## Beside its empty pips on the lane map, until the first is filled (spec v1.41).
 const STRAIN_HINT := "far throws add to it, then some go wrong"
+## The same with the test of spec v1.46 on, in its two ways, and its notice.
+const STRAIN_HINT_CLEARS := "far throws add to it, a fallen outpost clears it"
+const STRAIN_HINT_FADES := "far throws add to it, then it wears off"
+const STRAIN_CLEARED := "Strain cleared"
 const WAVE := "Wave %d / %d"
 const STATION := "Station %d / %d"
 const LULL := "Lull"
