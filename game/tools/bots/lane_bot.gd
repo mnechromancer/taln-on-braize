@@ -34,6 +34,8 @@ extends MeteorBot
 @export var builds: Array[int] = []
 @export var build_level: int = 3
 @export var build_lead: float = 35.0
+## Only spots this far from the Well, nearest and farthest: what a choice of spot is worth.
+@export var build_zone: Vector2 = Vector2(0.0, 1000.0)
 
 ## The outpost or setup spot it is in the air toward: it steers for that until it lands.
 var _shot_at := Vector3.INF
@@ -90,10 +92,13 @@ func _spot() -> SetupSpot:
 		if not (spot.kind in builds) or spot.rest_left > 1.0 \
 				or (spot.level >= build_level and spot.health_share() > 0.5):
 			continue
+		var out: float = _flat(spot.global_position - lanes.well_position).length()
+		if out < build_zone.x or out > build_zone.y:
+			continue
 		if busy and (spot.level > 0 or not spot.wanted):
 			continue
 		# From the Well outward: a setup past the front stands alone.
-		var score: float = _flat(spot.global_position - lanes.well_position).length() + spot.level * 30.0 \
+		var score: float = out + spot.level * 30.0 \
 				- (15.0 if spot.wanted and spot.level == 0 else 0.0)
 		if score < best_score:
 			best_score = score

@@ -78,6 +78,21 @@ func _is_main_scene() -> bool:
 	return false
 
 
+## The lane's floor stands lighter than the high ground beside it, so the lane
+## has an edge and the swarm's dark bodies show against it (spec v1.28).
+func _ground_material() -> ShaderMaterial:
+	var tuning: RenderTuning = load("res://data/tuning/render_tuning.tres")
+	var palette: Palette = load("res://data/art/palette.tres")
+	var mat: ShaderMaterial = super._ground_material()
+	mat.set_shader_parameter("base", palette.color(&"ground_base").lerp(palette.color(&"ground_mid"), tuning.lane_floor_lift))
+	mat.set_shader_parameter("albedo", palette.color(&"ground_mid").lerp(palette.color(&"bone"), tuning.lane_floor_lit_lift))
+	return mat
+
+
+func _fog_density() -> float:
+	return (load("res://data/tuning/render_tuning.tres") as RenderTuning).lane_fog_density
+
+
 func _add_raised_geometry() -> void:
 	var raised := CSGCombiner3D.new()
 	raised.name = "RaisedGeometry"

@@ -85,6 +85,14 @@ func _is_main_scene() -> bool:
 	return false
 
 
+func _ground_material() -> ShaderMaterial:
+	return _env_material(&"ground_base", &"ground_mid", true)
+
+
+func _fog_density() -> float:
+	return 0.02
+
+
 ## Anything else the scene needs, after the shared wiring.
 func _add_extras() -> void:
 	pass
@@ -150,7 +158,7 @@ func _add_lighting() -> void:
 	env.ambient_light_energy = 0.15
 	env.fog_enabled = true
 	env.fog_light_color = Color.BLACK
-	env.fog_density = 0.02
+	env.fog_density = _fog_density()
 	var world_env := WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
 	world_env.environment = env
@@ -169,7 +177,7 @@ func _add_ground() -> void:
 	ground.name = "StationGround"
 	ground.set_script(load("res://scripts/station/station_ground.gd"))
 	ground.set("size_m", _ground_size())
-	ground.set("material", _env_material(&"ground_base", &"ground_mid", true))
+	ground.set("material", _ground_material())
 	ground.set("tuning", load("res://data/tuning/station_ground_tuning.tres"))
 	_own(ground, _root)
 

@@ -88,13 +88,13 @@ ambient_light_color = Color(0.55, 0.55, 0.6, 1)
 ambient_light_energy = 0.15
 fog_enabled = true
 fog_light_color = Color(0, 0, 0, 1)
-fog_density = 0.02
+fog_density = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4ouru"]
 render_priority = 0
 shader = ExtResource("5_vah0m")
-shader_parameter/base = Color(0.16470589, 0.15686275, 0.14509805, 1)
-shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
+shader_parameter/base = Color(0.23058824, 0.22, 0.20274511, 1)
+shader_parameter/albedo = Color(0.39764708, 0.37960786, 0.347451, 1)
 shader_parameter/seams = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6wc7y"]

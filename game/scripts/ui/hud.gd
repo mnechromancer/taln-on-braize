@@ -12,6 +12,8 @@ extends CanvasLayer
 ## it shows every frame.
 
 const PANEL := Color("2a2825", 0.55)
+## Under the lane strip, which must read over rings and names behind it.
+const PANEL_SOLID := Color("1b1a18", 0.88)
 const TEXT := Color("a69e8f")
 const DIM := Color("5a564f")
 const HONOR := Color("cfe8ff")
@@ -35,6 +37,9 @@ const PIP_SIZE := Vector2(14.0, 14.0)
 @export_range(0.0, 10.0, 0.1, "suffix:s") var notice_time: float = 2.5
 ## What struck him down stays longer: it is read once, standing up (spec v1.26).
 @export_range(0.0, 20.0, 0.1, "suffix:s") var struck_down_time: float = 6.0
+## The lane map's field drawn as a strip with two short lines (spec v1.28);
+## off, the lines of text it had before.
+@export var lane_strip: bool = true
 
 var _health_fill: ColorRect
 var _health_value: Label
@@ -50,6 +55,9 @@ var _draw_fill: ColorRect
 var _pips: Array[ColorRect] = []
 var _pip_fills: Array[Panel] = []
 var _wave: Label
+var _strip: LaneStrip
+## The line under the strip: what to do next.
+var _lane_task: Label
 var _returns: Label
 var _segments: Array[ColorRect] = []
 var _segment_fills: Array[ColorRect] = []
@@ -138,7 +146,12 @@ func _process(delta: float) -> void:
 		var f: float = clampf(toauma.strain - i, 0.0, 1.0)
 		_pip_fills[i].size.x = PIP_SIZE.x * f
 	var slice := spawner.get_parent() as BraizeSlice
-	if slice is LaneMap and slice.current:
+	var strip_on: bool = lane_strip and slice is LaneMap and slice.current != null
+	_strip.visible = strip_on
+	_lane_task.visible = strip_on
+	if strip_on:
+		_show_strip(slice as LaneMap)
+	elif slice is LaneMap and slice.current:
 		_wave.text = _lane_lines(slice as LaneMap)
 		var lane_field: String = _field_line(slice)
 		if not lane_field.is_empty():
@@ -223,6 +236,38 @@ func _show_agony() -> void:
 		_segment_fills[i].color = AGONY_SPENT if consumed else (AGONY_LIT if meter.is_locked else AGONY)
 
 
+## The lane map's strip (spec v1.28): the next wave over it, and under it what
+## the lane Taln is in asks for next, then the commander and the bargains.
+func _show_strip(lanes: LaneMap) -> void:
+	_strip.map = lanes
+	_strip.lane = lanes.current
+	_strip.taln = taln
+	_strip.swarm = taln.loadout.swarm
+	_wave.text = UiText.STRIP_WAVE % [lanes.wave_index + 1, ceili(maxf(lanes.wave_left, 0.0)),
+			UiText.wave_text(lanes.lane_tuning, lanes.wave_index)]
+	_lane_task.text = _strip_task(lanes, lanes.current)
+	var field: String = _field_line(lanes, false)
+	if not field.is_empty():
+		_lane_task.text += "\n" + field
+
+
+func _strip_task(lanes: LaneMap, lane: Region) -> String:
+	if lanes.is_fallen(lane):
+		return UiText.STRIP_FALLEN
+	var outpost: LaneOutpost = lanes.front_outpost(lane)
+	if outpost:
+		var all: Array = lanes.outposts[lane]
+		return UiText.STRIP_OUTPOST % [all.find(outpost) + 1, all.size(), UiText.outpost_need(outpost.open, outpost.on_taln),
+				roundi(_flat_distance(outpost.global_position)), _arrow_to(outpost.global_position)]
+	if lanes.state == BraizeSlice.State.SIEGE:
+		return UiText.STRIP_HOLDING % ceili(lanes.hold_left[lane])
+	return UiText.STRIP_BREAKER % [ceili(lanes.hold_left[lane]), roundi(lanes.distance_to_site()), _arrow_to(lane.site.global_position)]
+
+
+func _flat_distance(at: Vector3) -> float:
+	return Vector2(at.x - taln.global_position.x, at.z - taln.global_position.z).length()
+
+
 ## The lane map's lines (P2-33): the Well and the next wave, then each lane's
 ## crowd and its breaker; the lane Taln is in is marked and shows the way to
 ## its breaker.
@@ -276,7 +321,7 @@ func _objective(slice: BraizeSlice) -> String:
 ## The slice's third line: whether the swarm sees Taln, the nearest
 ## commander, standing structures and the infected (each only when there is
 ## something to say).
-func _field_line(slice: BraizeSlice) -> String:
+func _field_line(slice: BraizeSlice, count_standing: bool = true) -> String:
 	var parts: Array[String] = []
 	var awareness: Awareness = taln.loadout.awareness
 	if awareness and awareness.enabled:
@@ -293,7 +338,7 @@ func _field_line(slice: BraizeSlice) -> String:
 	var structures: Structures = taln.loadout.structures
 	var standing: int = structures.standing().filter(func(s: Structure) -> bool: return s.counted).size() \
 			if structures else 0
-	if standing > 0:
+	if standing > 0 and count_standing:
 		parts.append(UiText.STRUCTURES % standing)
 	var infected: int = taln.loadout.swarm.get_infected_count() if taln.loadout.swarm else 0
 	if infected > 0:
@@ -464,6 +509,14 @@ func _build_abilities(root: Control) -> void:
 func _build_wave(root: Control) -> void:
 	var box: VBoxContainer = _panel(root, Control.PRESET_CENTER_TOP)
 	_wave = _label(box, "", TEXT, 18)
+	_strip = LaneStrip.new()
+	_strip.visible = false
+	_strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_strip.visibility_changed.connect(func() -> void:
+		((box.get_parent() as Control).get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color = PANEL_SOLID if _strip.visible else PANEL)
+	box.add_child(_strip)
+	_lane_task = _label(box, "", TEXT, 18)
+	_lane_task.visible = false
 	var notice: VBoxContainer = _panel(root, Control.PRESET_CENTER_TOP)
 	(notice.get_parent() as Control).position.y += 56.0
 	_wave_panel = box.get_parent()

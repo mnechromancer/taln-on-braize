@@ -83,6 +83,12 @@ const STRUCK_BY := "%s struck you  -%d"
 const STRUCK_DOWN := "What struck you:  %s"
 const STRUCK_PART := "%s %d"
 const FOES: Dictionary[StringName, String] = {&"outpost": "Outpost", &"breaker": "Breaker", &"swarm": "Swarm"}
+## The same with the lane drawn as a strip (spec v1.28): the next wave over it, what to do under it.
+const STRIP_WAVE := "Wave %d in %d s:  %s"
+const STRIP_OUTPOST := "Outpost %d of %d:  %s  %d m  %s"
+const STRIP_BREAKER := "Breaker:  stand in its ring, %d s  %d m  %s"
+const STRIP_HOLDING := "Breaker:  holding, %d s to go"
+const STRIP_FALLEN := "Breaker fallen"
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.

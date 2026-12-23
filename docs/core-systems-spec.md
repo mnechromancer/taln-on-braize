@@ -993,6 +993,30 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 
 **Measured with the lane bot.** Taln away, seeds 1 and 2: the Well falls at 6:52 and 5:14 with nothing built, at 9:45 and 10:10 with all six setups given at level 2 and never mended. Playing, Taln unhurt, never building: Held at 6:43 on seed 1, Closed at 8:11 on seed 2. Playing and building (`--build=all`), stopped at 13:08 and 14:08: the Well at 740 and 580 of 900, one outpost down on each. So building keeps the Well up, and this bot spends so long building that it doesn't finish the push. Whether a person has to build, and whether the choice of spot matters, is not measured.
 
+### v1.28 — 2026-12-23 (P2-33, eighth part: the lane can be read, walls draw from across it)
+
+**Not ruled.** Made on a branch of its own while Jamison was away, for him to take or leave after he plays v1.27. The looks can be compared on real stills at https://claude.ai/artifact/SPNo5kdY5wKFsR3czNScEW. Numbers are placeholders in `render_tuning.tres` and `setup_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The lane's floor is lighter than the high ground beside it**: 0.35 of the way from ground base to ground mid, its lit colour 0.15 of the way from ground mid to bone. **The lane map has no fog** (it had the station's, 0.02) | `RenderTuning.lane_floor_lift`, `lane_floor_lit_lift`, `lane_fog_density`, `tools/build_lane_map.gd` | Floor, high ground and walkers were all near black: the lane had no edge and walkers showed only in Taln's light |
+| 2 | **The HUD draws the lane** in place of three lines of text (changes how v1.21 to v1.27 show it): the Well's Health at the left, the breaker at the right, as far as the constructs reach, the swarm where it is thick, the outposts with their Health, the setup spots by letter (in the threat's colour while the next wave calls for one, filled once raised) and Taln. Over it the next wave, under it the one thing to do next | `LaneStrip`, `Hud.lane_strip` (off gives the text back), `UiText.STRIP_*` | The text covered the outpost ahead and had to be read number by number |
+| 3 | **The HUD tells only the next wave**, not the one after (changes v1.27 #6) | `UiText.STRIP_WAVE` | One line that can be read in a fight |
+| 4 | **A wall draws enemies from 14 m** (v1.27 #7 had 9), so from anywhere across its lane | `setup_tuning.tres` | At 9 m building walls did worse than building nothing: runners went by on the other side |
+
+**Measured with the lane bot** (Taln can be hurt, setups raised to level 1 and mended, seeds 11 to 20, 15 minutes at most):
+
+| It builds | Held | Median time when held | Well at the end, of 900 |
+|---|---|---|---|
+| Nothing | 6 of 10 | 6:58 | 553 |
+| Towers and mending stones | 10 of 10 | 3:45 | 896 |
+| Everything, walls at 9 m | 6 of 10, one still going at 15 minutes | 5:50 | 662 |
+| Everything, walls at 14 m | 7 of 10, one still going at 15 minutes | 5:19 | 813 |
+| Walls alone at 9 m | 3 of 10 | 6:19 | 311 |
+| Walls alone at 14 m | 7 of 10 | 6:12 | 481 |
+
+So building pays when it is light and early, towers and mending stones most, and a wall costs about what it gives. Raising everything to level 3 first loses runs: the push starts too late. A run the bot wins takes 4 to 6 minutes, short of the 8 to 10 planned. **Which spots**, one tower and one mending stone, seeds 11 to 18: the two nearest the Well held 6 of 8 (median 6:41), the ones farther up the lane 7 of 8 (5:19), too few runs to call it. This corrects v1.27's reading that building keeps the bot from finishing the push: that was building to level 3. A person's runs are not measured.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

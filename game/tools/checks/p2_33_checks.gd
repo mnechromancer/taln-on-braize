@@ -40,6 +40,7 @@ func _run() -> void:
 	await _check_scene()
 	await _check_waves()
 	await _check_plan()
+	await _check_strip()
 	await _check_foes()
 	await _check_allies()
 	await _check_well()
@@ -138,6 +139,17 @@ func _stand_allies(at: Vector3) -> Array[AllyConstruct]:
 	return ours
 
 
+## The HUD's lines of text, with the lane strip off for the read.
+func _lines() -> String:
+	var hud: Hud = map.get_node("Hud")
+	hud.lane_strip = false
+	await _frames(2)
+	var text: String = hud._wave.text
+	hud.lane_strip = true
+	await _frames(1)
+	return text
+
+
 func _heave() -> Heave:
 	return taln.loadout.get_behavior(&"heave")
 
@@ -210,9 +222,7 @@ func _check_scene() -> void:
 	_check("The slice is still the main scene, and a map added by hand sets no scene override",
 			ProjectSettings.get_setting("application/run/main_scene") == SLICE and cycle.scene_override.is_empty(),
 			"main %s, override '%s'" % [ProjectSettings.get_setting("application/run/main_scene"), cycle.scene_override])
-	var hud: Node = map.get_node("Hud")
-	await _frames(3)
-	var text: String = (hud.get("_wave") as Label).text
+	var text: String = await _lines()
 	_check("The HUD shows the Well, the next wave and the lane's row",
 			text.contains("Well") and text.contains("The Run") and text.contains("outpost 1 of 2") and text.contains(UiText.OUTPOST_SHUT), text.replace("\n", " | "))
 
@@ -271,13 +281,60 @@ func _check_plan() -> void:
 	_check("Past its last wave the plan's last %d come round again, larger" % tuning.plan_repeat, grown, "%s, then %s" % [base, again])
 	map.wave_index = 3
 	await _frames(3)
-	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	var text: String = await _lines()
 	var wants: Array[bool] = []
 	for spot in map.spots:
 		wants.append(spot.wanted == (spot.kind == SetupSpot.Kind.TOWER))
 	_check("The HUD tells the next wave and the one after, each enemy with its setup, and marks that setup's spots",
 			text.contains("Next: %s" % UiText.wave_text(tuning, 3)) and text.contains("Then: %s" % UiText.wave_text(tuning, 4))
 			and UiText.wave_text(tuning, 3).contains("2 brutes (tower)") and not wants.has(false), text.split("\n")[1])
+
+
+## The lane drawn on the HUD, and the floor under it (spec v1.28).
+func _check_strip() -> void:
+	await _fresh(LANE_FLOOR)
+	map._spawner.frozen = true
+	var hud: Hud = map.get_node("Hud")
+	var strip: LaneStrip = hud._strip
+	var lane: Region = map.regions[0]
+	await _frames(3)
+	_check("The lane is drawn on the HUD: the next wave over it, what to do under it",
+			strip.visible and hud._lane_task.visible and hud._wave.text.contains(UiText.wave_text(tuning, map.wave_index))
+			and hud._lane_task.text.begins_with("Outpost 1 of 2:  %s" % UiText.OUTPOST_SHUT), "%s / %s" % [hud._wave.text, hud._lane_task.text])
+	_check("The Well is its left end and the breaker its right, and the outposts sit between in order",
+			is_zero_approx(strip.share_of(map.well_position)) and is_equal_approx(strip.share_of(lane.site.global_position), 1.0)
+			and strip.share_of(map.outposts[lane][0].global_position) < strip.share_of(map.outposts[lane][1].global_position),
+			"outposts at %.2f and %.2f" % [strip.share_of(map.outposts[lane][0].global_position), strip.share_of(map.outposts[lane][1].global_position)])
+	var ash: SwarmType = load("res://data/swarm/ash_walker.tres")
+	var at := Vector3(3.0, 0.0, -30.0)
+	for k in 5:
+		swarm.spawn(ash, at + Vector3(k * 0.5, 0.0, 0.0), 1.0, 1.0)
+	strip.count_crowd()
+	var bin: int = int(strip.share_of(at) * LaneStrip.CROWD_BINS)
+	var there: int = 0
+	var all: int = 0
+	for i in strip.crowd.size():
+		all += strip.crowd[i]
+		if absi(i - bin) <= 1:
+			there += strip.crowd[i]
+	_check("Walkers on the lane show on the strip where they are", there == 5 and all == 5, "%d of %d there" % [there, all])
+	swarm.clear_all()
+	_fell_outposts()
+	await _frames(3)
+	var needs: String = hud._lane_task.text
+	map.hold_left[lane] = 0.0
+	await _frames(2)
+	_check("With the outposts down it says to stand in the breaker's ring, then that it has fallen",
+			needs.begins_with("Breaker:  stand in its ring") and hud._lane_task.text.begins_with(UiText.STRIP_FALLEN), "%s / %s" % [needs, hud._lane_task.text])
+	hud.lane_strip = false
+	await _frames(2)
+	_check("Off, it gives the lines of text back", not strip.visible and not hud._lane_task.visible and hud._wave.text.contains("The Run"),
+			hud._wave.text.split("\n")[0])
+	var floor_color: Color = (ground.material as ShaderMaterial).get_shader_parameter("base")
+	var high: Color = ((map.get_node("RaisedGeometry") as CSGCombiner3D).material_override as ShaderMaterial).get_shader_parameter("base")
+	var env: Environment = (map.get_node("WorldEnvironment") as WorldEnvironment).environment
+	_check("The lane's floor is lighter than the high ground beside it, darker than any signal, and no fog eats it",
+			floor_color.v > high.v * 1.2 and floor_color.v < 0.45 and is_zero_approx(env.fog_density), "floor %.2f, high ground %.2f" % [floor_color.v, high.v])
 
 
 func _check_foes() -> void:
@@ -304,10 +361,10 @@ func _check_foes() -> void:
 	var spot: SetupSpot = _spot(SetupSpot.Kind.WALL)
 	_raise(spot, 1)
 	var wall: SetupWall = spot.standing
-	slot = swarm.spawn(_foe(&"runner"), wall.global_position + Vector3(6.0, 0.0, -20.0), 1.0, 1.0)
+	slot = swarm.spawn(_foe(&"runner"), wall.global_position + Vector3(12.0, 0.0, -20.0), 1.0, 1.0)
 	await _seconds(8.0)
 	var worn: float = wall.max_hp - wall.hp
-	_check("A wall stops a runner that comes down its side, and it hardly wears it", swarm.is_enemy_alive(slot)
+	_check("A wall stops a runner that comes down the lane 12 m to its side, and it hardly wears it", swarm.is_enemy_alive(slot)
 			and swarm.get_enemy_position(slot).distance_to(wall.global_position) < 7.0 and worn > 0.0 and worn < 30.0,
 			"%.1f m from it, wore %.0f" % [swarm.get_enemy_position(slot).distance_to(wall.global_position), worn])
 	swarm.clear_all()
@@ -371,13 +428,13 @@ func _check_allies() -> void:
 	var walked: float = start_z - ours[0].global_position.z if not ours.is_empty() and is_instance_valid(ours[0]) else 0.0
 	_check("They walk up the lane toward the breaker at %.1f m/s" % tuning.ally_speed,
 			absf(walked - 5.0 * tuning.ally_speed) < 2.0, "walked %.1f m north in 5 s" % walked)
-	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	var text: String = await _lines()
 	await _seconds(tuning.ally_send_interval - 5.0)
 	_check("It sends as many again every %.0f s, on a clock of their own" % tuning.ally_send_interval,
 			map._structures.of_kind(AllyConstruct.KIND).size() >= tuning.ally_wave_size * 2 and map.wave_index == 1,
 			"constructs %d, waves %d" % [map._structures.of_kind(AllyConstruct.KIND).size(), map.wave_index])
 	map.allies_on = false
-	text = (map.get_node("Hud").get("_wave") as Label).text
+	text = await _lines()
 	_check("The HUD's lane row counts them", text.contains("ours %d," % map.allies(lane).size()), text.replace("\n", " | "))
 	# The two sides meet: walkers die to constructs and constructs take hits.
 	var kills: Array[int] = [0]
@@ -439,7 +496,7 @@ func _check_well() -> void:
 			and swarm.get_alive_count() == 0, "Well lost %.0f" % (before - map.heart.hp))
 	want = map.heart.hp
 	await _frames(2)
-	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	var text: String = await _lines()
 	_check("The HUD shows the Well's Health", text.contains("%d / %d" % [roundi(want), roundi(tuning.well_hp)]), text.split("\n")[0])
 
 
@@ -523,7 +580,7 @@ func _check_outposts() -> void:
 	var worn: float = before - near.hp
 	_check("Constructs in its ring open it and each wears it %.2f a second; the one behind stays shut" % tuning.outpost_ally_wear,
 			near.open and not far.open and absf(worn - 3.0 * ours.size() * tuning.outpost_ally_wear) < 0.1, "%d constructs wore %.2f in 3 s" % [ours.size(), worn])
-	var text: String = (map.get_node("Hud").get("_wave") as Label).text
+	var text: String = await _lines()
 	_check("The HUD says to land on it", text.contains(UiText.OUTPOST_OPEN), text.replace("\n", " | "))
 	# A real Heave onto it.
 	_put(near.global_position + Vector3(0.0, 0.0, 8.0))
@@ -671,11 +728,12 @@ func _check_breakers() -> void:
 	var income: float = taln.investiture.current
 	_put(lane.site.global_position)
 	await _seconds(5.0)
+	var says: String = await _lines()
 	var after_five: float = map.hold_left[lane]
 	_check("Standing in the breaker's site wears it down a second a second, and the HUD says so",
 			absf(after_five - (tuning.breaker_hold_seconds - 5.0)) < 0.2 and map.state == BraizeSlice.State.SIEGE
 			and lane.site.state == BreakerSite.State.SIEGE
-			and (map.get_node("Hud").get("_wave") as Label).text.contains("holding"),
+			and says.contains("holding"),
 			"hold left %.1f of %.0f" % [after_five, tuning.breaker_hold_seconds])
 	_put(HIGH)
 	await _seconds(2.0)
@@ -727,6 +785,8 @@ func _check_break_cut() -> void:
 func _check_charged_shot() -> void:
 	await _fresh(LANE_FLOOR)
 	map.wave_left = 100000.0
+	# The lane map has no fog of its own since v1.28; the wide view still thins a map's that has.
+	taln.loadout.camera_rig.get_world_3d().environment.fog_density = 0.02
 	var heave: Heave = _heave()
 	var reach: float = heave.reach()
 	_check("On the lane map Heave charges at %.0f m/s" % tuning.heave_charge_rate,

@@ -1,0 +1,170 @@
+class_name LaneStrip
+extends Control
+## A lane drawn flat on the HUD (P2-33, spec v1.28): the Well at the left, the
+## breaker at the right, and between them where the constructs stand, how thick
+## the swarm is along it, the outposts still up, the setups raised and Taln.
+## What was four numbers in a line of text is one picture; positions are the
+## share of the way from the Well to the breaker. Read-only.
+
+const SIZE := Vector2(560.0, 48.0)
+## The lane's line: its height in the strip and its thickness; the ends keep
+## room for the Well's and the breaker's marks.
+const LINE_Y := 22.0
+const LINE_H := 6.0
+const END := 46.0
+const OUTPOST_SIZE := Vector2(12.0, 22.0)
+const BREAKER_R := 9.0
+const WELL_SIZE := Vector2(34.0, 12.0)
+const SETUP_R := 8.0
+const SETUP_FONT := 12
+const TALN_R := 7.0
+## The swarm's thickest place draws this tall, a lone walker CROWD_MIN; fewer
+## than CROWD_FULL draw in between.
+const CROWD_H := 16.0
+const CROWD_MIN := 5.0
+const CROWD_FULL := 6.0
+## How many places along the lane it is counted in, and how often it is
+## counted and drawn again.
+const CROWD_BINS := 32
+const COUNT_EVERY := 0.1
+const TRACK := Color("0b0b0e", 0.8)
+const BARE := Color("a69e8f")
+const OURS := Color("cfe8ff")
+const THREAT := Color("c2185b")
+const WELL := Color("6f7486")
+const TALN := Color("ff8a3d")
+
+var map: LaneMap
+var lane: Region
+var taln: Taln
+var swarm: SwarmServer
+
+## Swarm counted at each place from the Well to the breaker.
+var crowd: PackedInt32Array = PackedInt32Array()
+var _count_left: float = 0.0
+
+
+func _ready() -> void:
+	crowd.resize(CROWD_BINS)
+	custom_minimum_size = SIZE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(delta: float) -> void:
+	if not visible or swarm == null:
+		return
+	_count_left -= delta
+	if _count_left <= 0.0:
+		_count_left = COUNT_EVERY
+		count_crowd()
+		queue_redraw()
+
+
+## Where the swarm in this lane stands now.
+func count_crowd() -> void:
+	crowd.fill(0)
+	var left: int = swarm.get_alive_count()
+	for slot in swarm.get_capacity():
+		if left <= 0:
+			return
+		if not swarm.is_enemy_alive(slot):
+			continue
+		left -= 1
+		var at: Vector3 = swarm.get_enemy_position(slot)
+		if map.region_at(at) == lane:
+			crowd[mini(int(share_of(at) * CROWD_BINS), CROWD_BINS - 1)] += 1
+
+
+## How far at is along the lane, 0 at the Well and 1 at the breaker.
+func share_of(at: Vector3) -> float:
+	var length: float = lane.site.global_position.z - map.well_position.z
+	return clampf((at.z - map.well_position.z) / length, 0.0, 1.0) if not is_zero_approx(length) else 0.0
+
+
+## Where a share of the way sits on the strip, in its own pixels.
+func x_of(share: float) -> float:
+	return lerpf(END, SIZE.x - END, share)
+
+
+func _draw() -> void:
+	if map == null or lane == null:
+		return
+	var ours: Dictionary = map.pressure(lane)
+	draw_rect(Rect2(x_of(0.0), LINE_Y - LINE_H * 0.5, x_of(1.0) - x_of(0.0), LINE_H), TRACK)
+	if ours.ours > 0:
+		var front: float = clampf(ours.front / _length(), 0.0, 1.0)
+		draw_rect(Rect2(x_of(0.0), LINE_Y - LINE_H * 0.5, x_of(front) - x_of(0.0), LINE_H), OURS)
+	_draw_crowd()
+	_draw_setups()
+	for outpost: LaneOutpost in map.outposts.get(lane, []):
+		_draw_outpost(outpost)
+	_draw_ends()
+	_draw_taln()
+
+
+## The swarm as bars over the line, one for each place it is counted in.
+func _draw_crowd() -> void:
+	var width: float = (x_of(1.0) - x_of(0.0)) / CROWD_BINS
+	for i in CROWD_BINS:
+		if crowd[i] > 0:
+			var tall: float = lerpf(CROWD_MIN, CROWD_H, clampf((crowd[i] - 1.0) / (CROWD_FULL - 1.0), 0.0, 1.0))
+			draw_rect(Rect2(x_of(float(i) / CROWD_BINS), LINE_Y - LINE_H * 0.5 - tall, width - 1.0, tall), THREAT)
+
+
+## Under the line: each setup spot by its first letter, on a filled square once
+## it stands, in the threat's colour while the next wave asks for it.
+func _draw_setups() -> void:
+	var font: Font = get_theme_default_font()
+	for spot in map.spots:
+		if map.region_at(spot.global_position) != lane:
+			continue
+		# Two spots can stand abreast, one on each side of the lane's middle.
+		var side: float = signf(spot.global_position.x - lane.site.global_position.x)
+		var at := Vector2(x_of(share_of(spot.global_position)) + side * (SETUP_R + 1.0), LINE_Y + LINE_H * 0.5 + SETUP_R + 4.0)
+		var box := Rect2(at - Vector2.ONE * SETUP_R, Vector2.ONE * SETUP_R * 2.0)
+		var color: Color = THREAT if spot.wanted else BARE
+		if spot.level > 0:
+			draw_rect(box, OURS)
+			color = TRACK
+		draw_string(font, box.position + Vector2(0.0, SETUP_R + SETUP_FONT * 0.36), UiText.SETUP_NAMES[spot.kind].left(1),
+				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, SETUP_FONT, color)
+
+
+func _draw_outpost(outpost: LaneOutpost) -> void:
+	var x: float = x_of(share_of(outpost.global_position))
+	var box := Rect2(Vector2(x, LINE_Y) - OUTPOST_SIZE * 0.5, OUTPOST_SIZE)
+	if not outpost.is_standing():
+		draw_rect(box, WELL, false, 1.0)
+		return
+	draw_rect(box, TRACK)
+	var left: float = box.size.y * clampf(outpost.health_share(), 0.0, 1.0)
+	draw_rect(Rect2(box.position.x, box.end.y - left, box.size.x, left), THREAT)
+	draw_rect(box, OURS if outpost.open else THREAT, false, 2.0)
+
+
+## The Well's Health as a bar at its end; the breaker as a diamond that empties
+## as it is worn.
+func _draw_ends() -> void:
+	var hp: float = map.heart.hp if is_instance_valid(map.heart) else 0.0
+	var well := Rect2(Vector2(2.0, LINE_Y - WELL_SIZE.y * 0.5), WELL_SIZE)
+	draw_rect(well, TRACK)
+	draw_rect(Rect2(well.position, Vector2(well.size.x * clampf(hp / map.lane_tuning.well_hp, 0.0, 1.0), well.size.y)), OURS)
+	draw_rect(well, WELL, false, 2.0)
+	var at := Vector2(x_of(1.0) + BREAKER_R + 6.0, LINE_Y)
+	var fallen: bool = map.is_fallen(lane)
+	var corners := PackedVector2Array([at + Vector2.UP * BREAKER_R, at + Vector2.RIGHT * BREAKER_R,
+			at + Vector2.DOWN * BREAKER_R, at + Vector2.LEFT * BREAKER_R])
+	if not fallen:
+		draw_colored_polygon(corners, THREAT)
+	corners.append(corners[0])
+	draw_polyline(corners, WELL if fallen else (OURS if map.is_open(lane) else THREAT), 2.0)
+
+
+func _draw_taln() -> void:
+	var at := Vector2(x_of(share_of(taln.global_position)), LINE_Y - LINE_H * 0.5 - 1.0)
+	draw_colored_polygon(PackedVector2Array([at, at + Vector2(-TALN_R * 0.8, -TALN_R * 1.5),
+			at + Vector2(TALN_R * 0.8, -TALN_R * 1.5)]), TALN)
+
+
+func _length() -> float:
+	return maxf(absf(lane.site.global_position.z - map.well_position.z), 0.001)
