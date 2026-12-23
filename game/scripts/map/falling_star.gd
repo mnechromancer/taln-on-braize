@@ -17,6 +17,8 @@ signal thrown
 ## He points one, or calls it off.
 signal pointing(aiming: bool)
 signal fell(at: Vector3, hits: int)
+## The ground has stopped burning.
+signal burnt_out
 
 const PALETTE: Palette = preload("res://data/art/palette.tres")
 const FLAG := "--star"
@@ -188,6 +190,8 @@ func _physics_process(delta: float) -> void:
 	if _tick_left <= 0.0:
 		_tick_left += BURN_TICK
 		swarm.apply_damage_in_radius(burning_at, tuning.star_burn_radius, tuning.star_burn_damage * BURN_TICK, Damage.Type.VOID)
+	if burn_left <= 0.0:
+		burnt_out.emit()
 
 
 func _process(_delta: float) -> void:

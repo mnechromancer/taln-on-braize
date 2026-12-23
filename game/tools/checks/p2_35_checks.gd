@@ -221,9 +221,13 @@ func _check_fall() -> void:
 	_put(Vector3(16.0, 2.0, 0.0))
 	burnt[0] = swarm.get_alive_count()
 	await _seconds(4.0)
+	var burnt_told: Array[String] = [""]
+	map.star.burnt_out.connect(func() -> void: burnt_told[0] = (map.get_node("Hud") as Hud)._notice.text)
 	_check("What walks into the fire burns", swarm.get_alive_count() < burnt[0], "%d of them left of %d" % [swarm.get_alive_count(), burnt[0]])
 	await _seconds(tuning.star_burn_seconds - 3.0)
 	_check("Then it goes out", map.star.burn_left == 0.0 and not map.star._fire.visible, "%.1f s left" % map.star.burn_left)
+	_check("After the first of a run the HUD says how the bar fills again", map.star.fallen == 1
+			and burnt_told[0] == UiText.NOTICE_STAR_AGAIN, burnt_told[0])
 
 
 func _impact() -> Impact:

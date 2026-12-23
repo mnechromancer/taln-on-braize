@@ -29,6 +29,8 @@ const SURGE_ROW_LOOP_CHARGE := "%s  %s  [%s]  jump; hold: farther"
 ## Heave while a falling star waits (spec v1.42).
 const SURGE_ROW_STAR := "%s  %s  [%s]  hold: fall like a star"
 const NOTICE_STAR := "Agony full. Hold %s and point: he falls like a star"
+## Once the first star of a run has burnt out: how to get another.
+const NOTICE_STAR_AGAIN := "Agony fills again when you are hit, or with a crowd round you"
 ## A kit whose break takes no button (Meteor's landing, the Doomhunter's
 ## commander kill, spec v1.19 #1): the Break row names it and what sets it off.
 const BREAK_ROW_PASSIVE := "Break  %s  %s"
