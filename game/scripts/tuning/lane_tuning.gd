@@ -162,6 +162,30 @@ extends Resource
 ## How long the landing's count stays on screen.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var count_seconds: float = 0.0
 
+@export_group("The fall")
+## A breaker shakes and flashes for this long as each third of its hold goes
+## (spec v1.50). 0: it doesn't.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var fall_crack_seconds: float = 0.0
+@export_range(0.0, 1.0, 0.01) var fall_crack_trauma: float = 0.0
+## When the last breaker falls the world all but stops for this long, at this speed.
+@export_range(0.0, 2.0, 0.01, "suffix:s") var fall_stop_seconds: float = 0.0
+@export_range(0.01, 1.0, 0.01) var fall_stop_scale: float = 1.0
+## Then the breaker sinks this far in this long.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var fall_sink_seconds: float = 1.0
+@export_range(0.0, 40.0, 0.5, "suffix:m") var fall_depth: float = 0.0
+## Counted from the fall: when the camera pulls out to the whole lane, when the
+## light leaves the breaker, how long it takes to the Well (0: no fall is shown,
+## the end screen comes at once), and how long the held lane stays in view.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var fall_view_after: float = 0.0
+@export_range(0.0, 5.0, 0.05, "suffix:s") var fall_sweep_after: float = 0.0
+@export_range(0.0, 10.0, 0.05, "suffix:s") var fall_sweep_seconds: float = 0.0
+@export_range(0.0, 10.0, 0.05, "suffix:s") var fall_rest_seconds: float = 0.0
+## The screen darkens this much before the end screen, over this long.
+@export_range(0.0, 1.0, 0.01) var fall_dark: float = 0.0
+@export_range(0.0, 3.0, 0.05, "suffix:s") var fall_dark_seconds: float = 0.0
+## Any press after this long cuts it short.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var fall_skip_after: float = 0.0
+
 
 ## Walkers in the wave of this index (from 0).
 func walkers_in(index: int) -> int:

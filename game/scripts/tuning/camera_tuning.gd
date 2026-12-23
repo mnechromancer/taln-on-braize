@@ -64,8 +64,9 @@ extends Resource
 ## it (1 = edge to edge).
 @export_range(-90.0, 0.0, 0.5, "suffix:°") var wide_pitch_deg: float = 0.0
 @export_range(1.0, 2.0, 0.01) var wide_margin: float = 1.0
-## How fast the camera blends into and out of the wide view.
-@export_range(0.0, 50.0, 0.5, "suffix:/s") var wide_blend_rate: float = 0.0
+## How long the camera takes out to the wide view and back (spec v1.50 #1).
+@export_range(0.01, 5.0, 0.05, "suffix:s") var wide_out_seconds: float = 1.0
+@export_range(0.01, 5.0, 0.05, "suffix:s") var wide_back_seconds: float = 1.0
 ## Thins the fog as the camera pulls out, so the whole map is as bright as the
 ## play view (spec v1.24 #7); off, the fog darkens it with distance.
 @export var wide_clears_fog: bool = false

@@ -56,6 +56,9 @@ var charge_bounds: Rect2 = Rect2()
 const BOUNDS_INSET := 1.0
 ## Seconds after a release to see Taln leave the ground before the wide view closes anyway.
 const WIDE_GRACE := 0.5
+## The wide view closes this long before he lands, so that the camera is most
+## of the way back on him when he strikes (spec v1.50 #2).
+const CLOSE_BEFORE := 0.4
 
 var _aiming: bool = false
 ## Seconds the charge has been held.
@@ -64,6 +67,8 @@ var _charge_time: float = 0.0
 var _wide: bool = false
 var _wide_flew: bool = false
 var _wide_grace: float = 0.0
+## The height he was thrown from.
+var _left_at: float = 0.0
 ## True while a charged shot is held and thrown: its arc scales with its power.
 var _charged: bool = false
 ## Set for the one cast a release makes: the throw's direction and distance.
@@ -119,6 +124,8 @@ func _process(delta: float) -> void:
 		_wide_grace -= delta
 		if taln.airborne:
 			_wide_flew = true
+			if _comes_down_within(CLOSE_BEFORE):
+				_end_wide()
 		elif _wide_flew or _wide_grace <= 0.0:
 			_end_wide()
 	if _pillar_left <= 0.0:
@@ -324,6 +331,7 @@ func release_aim() -> void:
 	_pending_reach = -1.0
 	_charged = false
 	_wide_grace = WIDE_GRACE
+	_left_at = taln.global_position.y
 	# In the wide view the ring stays where he will land until he does.
 	_ring.visible = _wide
 
@@ -334,6 +342,13 @@ func cancel_aim() -> void:
 		_close_aim()
 		_charged = false
 		_end_wide()
+
+
+## Whether he is falling and reaches the ground he left within seconds.
+func _comes_down_within(seconds: float) -> bool:
+	var fall: float = -taln.velocity.y
+	var height: float = maxf(taln.global_position.y - _left_at, 0.0)
+	return fall > 0.0 and fall * seconds + 0.5 * taln.tuning.gravity * seconds * seconds >= height
 
 
 func _end_wide() -> void:

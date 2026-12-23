@@ -1192,6 +1192,18 @@ v1.42 is the falling star's, a test on its own branch.
 | 1 | On the lane map, when a level can be bought the notice in the middle says so: "A level is ready. Tab stops the game while you pick" | HUD, `UiText.NOTICE_LEVEL` | In the run of 2026-12-23 the first level could be bought at 2:10 and was at 7:22, with up to 147 Investiture held. The mark in the corner was the only sign |
 | 2 | The telemetry logs where a structure was lost | `TelemetryRecorder`, `structure_lost`'s `at` | The swarm broke all 7 walls of that run, and the log couldn't say which wall stood how long |
 
+### v1.50 — 2026-12-23 (P2-39: the breaker's fall, and an even zoom)
+
+His words after the run of 2026-12-23: "A little janky with the transition and I feel like it'll need more juice in the final bit."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The camera goes out to the whole map and back in even steps**, 0.6 s each way: every moment makes the view so many times as big (changes v1.22 #1, blended at 5 /s) | `CameraRig`, `CameraTuning.wide_out_seconds`, `wide_back_seconds` | Grown metre by metre, the view doubled in its first two frames |
+| 2 | Thrown under the whole-map view, the camera starts back 0.4 s before he lands (v1.22 had it wait for the landing) | `Heave.CLOSE_BEFORE` | It is most of the way back on him when he strikes |
+| 3 | **A held run on the lane map ends with the fall.** The world all but stops for 0.35 s, the breaker goes into the ground, the camera pulls out to the whole lane, a light runs from the breaker to the Well in 1.6 s and takes every enemy, "Held" stands over it, and then the end screen comes: 5 s in all. Any press after 0.5 s cuts it short. The run is held and counted on the frame the breaker falls; what the light takes pays and counts for nothing, and nothing harms him meanwhile | `LaneFall`, `BetweenRunScreen`, `LaneTuning`'s fall group | The end screen covered the game on the very frame the breaker fell |
+| 4 | **The breaker stands on the lane**: the Shelf's model, at 0.55 of its size, behind the ring he holds. No collision | `LaneBreaker` | There was only a ring and a thin beacon, so nothing was seen to fall |
+| 5 | As each third of its hold goes the breaker shakes, leans further back and a ring flashes | `LaneMap.breaker_cracked`, `LaneFall.crack` | Holding the ring for 60 s showed no progress outside the HUD's line |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

@@ -59,7 +59,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_panel.visible = false
-	Cycle.director().cycle_ended.connect(show_summary)
+	Cycle.director().cycle_ended.connect(_on_cycle_ended)
 	Meta.state().changed.connect(_refresh_caps)
 
 
@@ -80,6 +80,16 @@ func _process(delta: float) -> void:
 	else:
 		_wipe_held = 0.0
 		_wiped = false
+
+
+## A held run on the lane map ends with its breaker's fall, and the screen
+## waits for it (spec v1.50).
+func _on_cycle_ended(outcome: Cycle.Outcome, summary: Dictionary) -> void:
+	var lanes := Cycle.director().station as LaneMap
+	if lanes and outcome == Cycle.Outcome.HELD and lanes.fall.begin():
+		lanes.fall.ended.connect(func(_skipped: bool) -> void: show_summary(outcome, summary), CONNECT_ONE_SHOT)
+		return
+	show_summary(outcome, summary)
 
 
 func show_summary(outcome: Cycle.Outcome, summary: Dictionary) -> void:
