@@ -4,7 +4,7 @@ extends SceneTree
 ## go beside the other bots' (user://bot_meta.json, user://telemetry_bot/lanes).
 ##
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_lane_bot.gd -- --seeds=1,2,3 [--limit=<s>] [--rush] [--unhurt] [--away] [--build=all|tower,wall,mend] [--given=all|tower,wall,mend] [--crowd=<x>] [--set=<lane|setup|walker|runner|slinger|brute|bot>.<key>=<value>]
-## --crowd: every wave x times as big, to see where a run tips over.
+## --crowd: every wave x times as big (the lane's wave_scale), to see where a run tips over.
 ## --set: a what-if for this run only: a number of lane_tuning.tres,
 ## setup_tuning.tres or an enemy, or one of the bot's own habits. Nothing is saved.
 ## --build: it raises and mends setups of those kinds.
@@ -110,15 +110,7 @@ func _set_number(what: String) -> void:
 
 func _crowd(times: float) -> void:
 	tuning = load("res://data/tuning/lane_tuning.tres")
-	tuning.wave_size = roundi(tuning.wave_size * times)
-	tuning.wave_growth *= times
-	var plan: Array[Dictionary] = []
-	for wave: Dictionary in tuning.wave_plan:
-		var scaled: Dictionary = {}
-		for id: StringName in wave:
-			scaled[id] = maxi(roundi(wave[id] * times), 1)
-		plan.append(scaled)
-	tuning.wave_plan = plan
+	tuning.wave_scale *= times
 
 
 func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool, builds: Array[int]) -> Dictionary:

@@ -191,6 +191,11 @@ func _charged_throw(seconds: float, dz: float = -6.0) -> Dictionary:
 	out.wide_weight = rig.wide_weight()
 	out.size = rig.view_camera().size
 	out.fog = rig.get_world_3d().environment.fog_density
+	var hud: Hud = map.get_node("Hud")
+	out.panels = maxf(hud._wave_panel.modulate.a, hud._abilities_panel.modulate.a)
+	var names: SetupLabels = map.get_node("SetupLabels")
+	out.ends = [names._well_label, names._breaker_labels[map.regions[0]]].filter(func(l: Label) -> bool:
+		return l.visible and root.get_visible_rect().has_point(l.position + Vector2(0.0, l.size.y * 0.5))).map(func(l: Label) -> String: return l.text)
 	taln.landed.connect(on_landed)
 	_press(&"surge_2", false)
 	for i in 600:
@@ -279,6 +284,11 @@ func _check_plan() -> void:
 	for id: StringName in base:
 		grown = grown and again[id] == roundi(base[id] * tuning.plan_growth)
 	_check("Past its last wave the plan's last %d come round again, larger" % tuning.plan_repeat, grown, "%s, then %s" % [base, again])
+	var bigger: LaneTuning = tuning.duplicate()
+	bigger.wave_scale = 2.0 * tuning.wave_scale
+	_check("One number makes every wave bigger, walkers and the others alike", bigger.walkers_in(3) == 2 * tuning.walkers_in(3)
+			and bigger.foes_in(3).keys() == tuning.foes_in(3).keys() and bigger.foes_in(3).brute == 2 * tuning.foes_in(3).brute
+			and bigger.foes_in(0).is_empty(), "%d walkers, %s" % [bigger.walkers_in(3), bigger.foes_in(3)])
 	map.wave_index = 3
 	await _frames(3)
 	var text: String = await _lines()
@@ -818,6 +828,12 @@ func _check_charged_shot() -> void:
 			long.wide and long.wide_weight > 0.99 and fits and short.wide,
 			"wide %s, weight %.2f, view height %.1f m, orthographic %s" % [long.wide, long.wide_weight, long.size, rig_now.orthographic])
 	await _seconds(3.0)
+	var hud: Hud = map.get_node("Hud")
+	_check("The field panel and the Surge rows leave the whole map clear, and come back after",
+			long.panels <= hud.wide_view_panels + 0.02 and minf(hud._wave_panel.modulate.a, hud._abilities_panel.modulate.a) > 0.8,
+			"%.2f in the wide view, %.2f after" % [long.panels, hud._wave_panel.modulate.a])
+	_check("There the Well and the breaker are named on screen, and nowhere else", long.ends == [UiText.MAP_WELL % ceili(map.heart.hp), UiText.MAP_BREAKER]
+			and not map.get_node("SetupLabels")._well_label.visible, str(long.ends))
 	var fog: float = rig_now.get_world_3d().environment.fog_density
 	_check("The fog thins with it, and comes back after", long.fog < fog * 0.3 and is_equal_approx(fog, 0.02),
 			"%.4f in the wide view, %.4f after" % [long.fog, fog])
@@ -935,6 +951,13 @@ func _check_setups() -> void:
 			and kinds == {0: 2, 1: 2, 2: 2}, "spots %d, kinds %s" % [map.spots.size(), kinds])
 	var tower: SetupSpot = _spot(SetupSpot.Kind.TOWER)
 	var t: SetupTuning = tower.tuning
+	tower.wanted = false
+	var told: Array[String] = [SetupLabels.text_for(tower, true), SetupLabels.text_for(tower)]
+	tower.wanted = true
+	told.append(SetupLabels.text_for(tower))
+	tower.wanted = false
+	_check("A bare spot says to land on it until a setup stands, and after that when the next wave calls for it",
+			told == ([UiText.SETUP_LAND % "Tower", "Tower", UiText.SETUP_LAND % "Tower"] as Array[String]), str(told))
 	_check("Work falls off from the pin to the ring's edge and with a softer fall; outside it, none",
 			is_equal_approx(t.work_for(0.0, t.full_speed), 1.0) and is_equal_approx(t.work_for(t.spot_radius, t.full_speed), t.edge_share)
 			and t.work_for(0.0, t.full_speed * 0.5) < 0.51 and t.work_for(t.spot_radius + 0.1, t.full_speed) == 0.0

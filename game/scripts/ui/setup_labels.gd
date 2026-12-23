@@ -3,13 +3,16 @@ extends CanvasLayer
 ## A name over each setup spot on the lane map (P2-33, spec v1.24): which
 ## setup it is for, its level and how far the next one is, its Health when
 ## hurt. At the window's resolution, over the pixel render, so the whole-map
-## view can be aimed by them.
+## view can be aimed by them; there the Well and the breakers are named too,
+## since the HUD's own lane is out of the way (spec v1.29).
 
 const LIFT := 3.6
 ## Over an outpost's top.
 const OUTPOST_LIFT := 1.0
 ## How far out a name stands in the whole-map view, in ring radii.
 const WIDE_OUT := 1.4
+## Where the Well's and a breaker's names stand there, metres right of them.
+const END_OUT := 6.0
 const FONT_SIZE := 14
 const OUTLINE := 4
 
@@ -18,17 +21,20 @@ const OUTLINE := 4
 
 var _outpost_labels: Dictionary[LaneOutpost, Label] = {}
 var _labels: Dictionary[SetupSpot, Label] = {}
+var _well_label: Label
+var _breaker_labels: Dictionary[Region, Label] = {}
 
 
 func _process(_delta: float) -> void:
 	if map == null or rig == null:
 		return
 	var camera: Camera3D = rig.view_camera()
+	var first: bool = not map.spots.any(func(s: SetupSpot) -> bool: return s.level > 0)
 	for spot in map.spots:
 		if not _labels.has(spot):
 			_labels[spot] = _add_label()
 		var label: Label = _labels[spot]
-		_place(label, camera, spot.global_position, spot.tuning.spot_radius, LIFT, text_for(spot))
+		_place(label, camera, spot.global_position, spot.tuning.spot_radius, LIFT, text_for(spot, first))
 	for lane in map.regions:
 		for outpost: LaneOutpost in map.outposts.get(lane, []):
 			if not _outpost_labels.has(outpost):
@@ -37,6 +43,23 @@ func _process(_delta: float) -> void:
 			_place(name_label, camera, outpost.global_position, outpost.tuning.outpost_radius,
 					LaneOutpost.HEIGHT + OUTPOST_LIFT, outpost_text(outpost, map.front_outpost(lane)))
 			name_label.visible = name_label.visible and outpost.is_standing()
+	if _well_label == null:
+		_well_label = _add_label()
+	var well: bool = is_instance_valid(map.heart)
+	_place_end(_well_label, camera, map.heart.global_position if well else Vector3.ZERO,
+			UiText.MAP_WELL % ceili(maxf(map.heart.hp, 0.0)) if well else "")
+	for lane in map.regions:
+		if not _breaker_labels.has(lane):
+			_breaker_labels[lane] = _add_label()
+		_place_end(_breaker_labels[lane], camera, lane.site.global_position, "" if map.is_fallen(lane) else UiText.MAP_BREAKER)
+
+
+## A name right of one of the lane's ends, in the whole-map view only.
+func _place_end(label: Label, camera: Camera3D, end_at: Vector3, text: String) -> void:
+	label.visible = rig.wide_weight() > 0.5 and not text.is_empty()
+	label.text = text
+	label.reset_size()
+	label.position = camera.unproject_position(end_at + Vector3(END_OUT, 0.0, 0.0)) - Vector2(0.0, label.size.y * 0.5)
 
 
 ## Puts a name over the ring at at; in the whole-map view the rings are small
@@ -61,8 +84,12 @@ static func outpost_text(outpost: LaneOutpost, front: LaneOutpost) -> String:
 	return text
 
 
-static func text_for(spot: SetupSpot) -> String:
+## A bare spot says how it is built until the first setup stands (first), and
+## after that while the next wave calls for it (spec v1.29).
+static func text_for(spot: SetupSpot, first: bool = false) -> String:
 	var name_text: String = UiText.SETUP_NAMES[spot.kind]
+	if spot.level == 0 and spot.work <= 0.0:
+		return UiText.SETUP_LAND % name_text if first or spot.wanted else name_text
 	if spot.level == 0:
 		return UiText.SETUP_BARE % [name_text, roundi(spot.progress() * 100.0)]
 	var text: String = UiText.SETUP_LEVEL % [name_text, spot.level]

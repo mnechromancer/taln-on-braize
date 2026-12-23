@@ -16,6 +16,8 @@ extends Resource
 ## Its walkers come this many together, up to this far to either side of the lane's middle.
 @export_range(1, 50, 1) var wave_group: int = 1
 @export_range(0.0, 60.0, 0.5, "suffix:m") var wave_half_width: float = 0.0
+## Every wave this many times as big, walkers and the others alike (spec v1.29).
+@export_range(0.1, 10.0, 0.05) var wave_scale: float = 1.0
 ## Walkers in a lane's first wave, and how many each later wave adds.
 @export_range(0, 200, 1) var wave_size: int = 0
 @export_range(0.0, 50.0, 0.1) var wave_growth: float = 0.0
@@ -148,19 +150,23 @@ extends Resource
 
 ## Walkers in the wave of this index (from 0).
 func walkers_in(index: int) -> int:
-	return wave_size + floori(wave_growth * index)
+	return roundi((wave_size + floori(wave_growth * index)) * wave_scale)
 
 
 ## The other enemies in the wave of this index: type id to number.
 func foes_in(index: int) -> Dictionary:
-	if index < wave_plan.size() or wave_plan.is_empty():
-		return wave_plan[index] if index < wave_plan.size() else {}
-	var past: int = index - wave_plan.size()
-	var again: int = mini(plan_repeat, wave_plan.size())
+	var base: Dictionary = {}
+	var times: float = wave_scale
+	if index < wave_plan.size():
+		base = wave_plan[index]
+	elif not wave_plan.is_empty():
+		var past: int = index - wave_plan.size()
+		var again: int = mini(plan_repeat, wave_plan.size())
+		base = wave_plan[wave_plan.size() - again + past % again]
+		times *= pow(plan_growth, floori(float(past) / again) + 1)
 	var out: Dictionary = {}
-	var base: Dictionary = wave_plan[wave_plan.size() - again + past % again]
 	for id: StringName in base:
-		out[id] = roundi(base[id] * pow(plan_growth, floori(float(past) / again) + 1))
+		out[id] = maxi(roundi(base[id] * times), 1)
 	return out
 
 

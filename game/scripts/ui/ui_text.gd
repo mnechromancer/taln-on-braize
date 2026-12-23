@@ -95,6 +95,10 @@ const LANDING_COUNT := "%d struck"
 const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
 const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]
 const SETUP_BARE := "%s  %d%%"
+const SETUP_LAND := "%s\nland here"
+## Over the lane's two ends in the whole-map view.
+const MAP_WELL := "Well  %d"
+const MAP_BREAKER := "Breaker"
 const SETUP_LEVEL := "%s %d"
 const SETUP_NEXT := "  next %d%%"
 const SETUP_HEALTH := "\nHealth %d%%"

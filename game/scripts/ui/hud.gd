@@ -40,6 +40,9 @@ const PIP_SIZE := Vector2(14.0, 14.0)
 ## The lane map's field drawn as a strip with two short lines (spec v1.28);
 ## off, the lines of text it had before.
 @export var lane_strip: bool = true
+## How much is left of the field panel and the Surge rows while the whole map
+## is up (spec v1.29): they lie over both ends of the lane.
+@export_range(0.0, 1.0, 0.05) var wide_view_panels: float = 0.0
 
 var _health_fill: ColorRect
 var _health_value: Label
@@ -209,6 +212,10 @@ func _place_abilities() -> void:
 	var view: float = _abilities_panel.get_parent_area_size().x
 	var centred: float = (view - _abilities_panel.size.x) * 0.5
 	_abilities_panel.position.x = maxf(centred, _status_panel.position.x + _status_panel.size.x + PANEL_GAP)
+	var rig: CameraRig = taln.loadout.camera_rig
+	var left: float = lerpf(1.0, wide_view_panels, rig.wide_weight()) if rig else 1.0
+	_wave_panel.modulate.a = left
+	_abilities_panel.modulate.a = left
 
 
 ## The side effect Toa'uma rolled shows for notice_time beside the Strain pips.

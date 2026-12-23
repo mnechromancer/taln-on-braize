@@ -1017,6 +1017,30 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 
 So building pays when it is light and early, towers and mending stones most, and a wall costs about what it gives. Raising everything to level 3 first loses runs: the push starts too late. A run the bot wins takes 4 to 6 minutes, short of the 8 to 10 planned. **Which spots**, one tower and one mending stone, seeds 11 to 18: the two nearest the Well held 6 of 8 (median 6:41), the ones farther up the lane 7 of 8 (5:19), too few runs to call it. This corrects v1.27's reading that building keeps the bot from finishing the push: that was building to level 3. A person's runs are not measured.
 
+### v1.29 — 2026-12-23 (P2-33, ninth part: the whole map clear, setups say how they are built, one number for the waves)
+
+**Not ruled**, like v1.28 and on the same branch. Nothing here changes how the lane plays: `wave_scale` is 1.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While the whole map is up, the field panel and the Surge rows are gone**; Health, Agony and Investiture stay. They come back as the camera does | `Hud.wide_view_panels` (0; 1 leaves them) | They lay over the breaker at one end of the lane and the Well at the other, in the view meant for aiming across it |
+| 2 | **In that view the Well, with its Health, and the breaker have names**, as the outposts and setups already did | `SetupLabels`, `UiText.MAP_WELL`, `MAP_BREAKER` | The drawn lane is out of the way then |
+| 3 | **A bare setup spot says "land here"** until a first setup stands, and after that only while the next wave calls for it; otherwise its name alone (changes v1.24, which showed "Tower 0%") | `SetupLabels.text_for`, `UiText.SETUP_LAND` | No setup has been raised in any run a person has played, and 0% did not say how |
+| 4 | **One number for the size of every wave**, walkers and the others alike. The lane bot's `--crowd` sets it | `LaneTuning.wave_scale` | Making the lane harder took a dozen edits |
+
+**Measured with the lane bot: where not building stops working** (Taln can be hurt, seeds 11 to 18, 15 minutes at most):
+
+| Waves | It builds | Held | Well at the end, of 900 | Returns used |
+|---|---|---|---|---|
+| As they are | Nothing | 6 of 10 (seeds 11 to 20) | 553 | 6.2 |
+| 15% bigger | Nothing | 2 of 8 | 605 | 7.9 |
+| 30% bigger | Nothing | 1 of 8 | 615 | 8.5 |
+| 30% bigger | Tower and mending stones, to level 1 | 7 of 8 | 767 | 3.4 |
+| 50% bigger | Tower and mending stones, to level 1 | 4 of 8 | 228 | 6.0 |
+| As they are | Nothing, and goes straight for the breaker | 0 of 8 | 739 | 9.0 |
+
+So the outposts have closed the way he held the first run (standing at the breaker), and between 15% and 30% bigger is where the bot has to build and still can. The waves stay as they are until a person has played v1.27. **Which spots**, 22 runs each (seeds 11 to 32), one tower and one mending stone: near the Well 18 held, median 6:10, Well 710, 4.5 Returns; far up the lane 20 held, 5:04, 820, 2.9. Far is quicker and safer; this replaces v1.28's count of 8.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
