@@ -128,7 +128,8 @@ func _process(delta: float) -> void:
 	# Nothing to read before the launch pick, when the cycle hasn't begun, or
 	# under the between-run screen, which says it all (spec v1.32).
 	var waiting := spawner.get_parent() as BraizeSlice
-	visible = (waiting == null or not waiting.waiting_for_start) and Cycle.director().outcome == Cycle.Outcome.NONE
+	visible = (waiting == null or not waiting.waiting_for_start) and Cycle.director().outcome == Cycle.Outcome.NONE \
+			and not (waiting is LaneMap and (waiting as LaneMap).is_looking())
 	if not visible:
 		return
 	_show_agony()

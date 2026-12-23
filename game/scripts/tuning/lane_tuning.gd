@@ -150,6 +150,22 @@ extends Resource
 @export var view_keeps_to_map: bool = false
 @export_range(0.0, 20.0, 0.25, "suffix:m") var view_past_edge: float = 0.0
 
+@export_group("First look")
+## A test, off (spec v1.47): before a run the camera starts at the breaker and
+## comes down the lane to Taln, naming what it passes. A press ends it.
+@export var first_look_on: bool = false
+## How long it stays with each thing, the way there included, and how long
+## that way takes.
+@export_range(0.1, 20.0, 0.1, "suffix:s") var first_look_stop_seconds: float = 1.0
+@export_range(0.0, 10.0, 0.1, "suffix:s") var first_look_glide_seconds: float = 0.0
+## How many times as far off as in play the camera stands meanwhile.
+@export_range(1.0, 5.0, 0.1) var first_look_zoom: float = 1.0
+## It frames the ground this much nearer the Well than what it shows, which
+## keeps that clear of the words along the bottom.
+@export_range(0.0, 20.0, 0.5, "suffix:m") var first_look_lift: float = 0.0
+## The setup spots nearest the Well it frames together.
+@export_range(1, 12) var first_look_spots: int = 1
+
 @export_group("Landing weight")
 ## A landing that hits at least this many holds the world for hit_stop_seconds
 ## (real time) at hit_stop_scale.

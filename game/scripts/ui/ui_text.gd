@@ -115,6 +115,12 @@ const STRIP_HOLDING := "Breaker:  holding, %d s to go"
 const STRIP_FALLEN := "Breaker fallen"
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
+## The first look down the lane (spec v1.47): what the camera passes and what to do about it.
+const LOOK_BREAKER: Array[String] = ["The breaker", "Bring it down and the lane is done."]
+const LOOK_OUTPOSTS: Array[String] = ["The outposts", "They go first. Your constructs open them, you land on them."]
+const LOOK_RINGS: Array[String] = ["The rings", "Land on one. A tower, a wall or a mending stone goes up."]
+const LOOK_WELL: Array[String] = ["The Well", "If it falls, the lane closes."]
+const LOOK_SKIP := "any key: begin"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
 const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
 const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]

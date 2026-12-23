@@ -1170,6 +1170,20 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
 
+### v1.47 — 2026-12-23 (P2-38, a test: a look down the lane before a run)
+
+**Not ruled, and off.** `LaneTuning.first_look_on`, or `--look` after `--` on the command line. Its own branch, on top of v1.44 (v1.45 and v1.46 are other tests on theirs); with it off nothing below happens. Its small version to try first is the demo page "The first two minutes".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Before a run begins the camera stands at the breaker and comes back down the lane to Taln in 7.6 s**, stopping at the breaker, the outposts, the rings nearest the Well and the Well, with a name and one line for each | `FirstLook`, `LaneTuning.first_look_*` | A run began on an empty floor with 88 m of lane out of sight. What he had to take, and what he could build, he found by walking into it |
+| 2 | Nothing moves until it is over: no wave comes nearer, no construct leaves, Taln stands, the HUD is away | `LaneMap.is_looking` | The look costs him nothing |
+| 3 | Any press ends it, and does nothing else | `FirstLook._input` | It comes before every run, and the tenth time nobody wants it |
+| 4 | The camera stands 1.6 times as far off as in play meanwhile, and frames the ground 4 m nearer the Well than what it shows, clear of the words | `CameraRig.look_elsewhere` | Both outposts, or four rings, in one picture |
+| 5 | The telemetry logs how long he looked and whether he cut it short | `TelemetryRecorder` | |
+
+**Two fresh readers of its four stills and one who saw only the first moment of play** (Haiku; stills, not play). Both with the look said the outposts come first and the breaker after, that the Well's fall closes the lane, that a ring is landed on and what goes up, and that constructs open an outpost before a landing counts. The one without it named the breaker and the Well from the notice, and did not know how an outpost comes down, what ends a run, or that anything could be built. All three still stumble on Strain, Set, Move and Break, and the strip's T, M and W.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

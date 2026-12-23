@@ -28,6 +28,8 @@ signal outpost_worked(outpost: LaneOutpost, amount: float)
 signal taln_struck(source: StringName, amount: float)
 signal taln_stood_up(by: Dictionary[StringName, float])
 signal spot_worked(spot: SetupSpot, amount: float)
+## The first look down the lane is over, after this long, or cut short (spec v1.47).
+signal looked(seconds: float, skipped: bool)
 
 const BY_SWARM := &"swarm"
 const BY_OUTPOST := &"outpost"
@@ -63,6 +65,9 @@ var hold_left: Dictionary[Region, float] = {}
 var heart: WellHeart
 ## False keeps the Well's constructs home (checks of the waves alone).
 var allies_on: bool = true
+
+## The camera's way down the lane before a run, when it is on (spec v1.47).
+var first_look: FirstLook
 
 ## The setup spots on the map (spec v1.24).
 var spots: Array[SetupSpot] = []
@@ -157,6 +162,23 @@ func reset_for_cycle() -> void:
 		_taln.loadout.camera_rig.past_edge = lane_tuning.view_past_edge
 
 
+	if FirstLook.wanted(lane_tuning):
+		if first_look == null:
+			first_look = FirstLook.new()
+			first_look.name = "FirstLook"
+			first_look.map = self
+			first_look.taln = _taln
+			first_look.rig = get_node(^"CameraRig")
+			first_look.ended.connect(func(seconds: float, skipped: bool) -> void: looked.emit(seconds, skipped))
+			add_child(first_look)
+		first_look.begin()
+
+
+## The camera is still coming down the lane: nothing has begun yet (spec v1.47).
+func is_looking() -> bool:
+	return first_look != null and first_look.active
+
+
 ## The ground the lanes cover (x, z).
 func map_bounds() -> Rect2:
 	var bounds := Rect2()
@@ -223,7 +245,7 @@ func _run_map(delta: float) -> void:
 	if _probe_left <= 0.0:
 		_probe_left = lane_tuning.probe_interval
 		_probe()
-	if _spawner.frozen or _spawner.paused:
+	if _spawner.frozen or _spawner.paused or is_looking():
 		return
 	for spot in spots:
 		spot.tick(delta)

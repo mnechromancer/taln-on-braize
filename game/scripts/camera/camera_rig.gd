@@ -87,6 +87,13 @@ var look_ahead: Vector3 = Vector3.ZERO
 ## (spec v1.40). No area: the camera follows him wherever he goes.
 var view_bounds: Rect2 = Rect2()
 var past_edge: float = 0.0
+## A look elsewhere (the lane map's first look, spec v1.47): while on, the rig
+## frames this ground in place of its target, from this many times as far off;
+## eased back to the target by _elsewhere_weight once it ends.
+var looks_elsewhere: bool = false
+var _elsewhere: Vector3 = Vector3.ZERO
+var _elsewhere_zoom: float = 1.0
+var _elsewhere_weight: float = 0.0
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
 ## whether the stick drove it last, its ground point this frame.
@@ -167,6 +174,10 @@ func _process(delta: float) -> void:
 	_wide_weight = lerpf(_wide_weight, 1.0 if wide_view else 0.0, 1.0 - exp(-tuning.wide_blend_rate * delta))
 	if not wide_view and _wide_weight < 0.005:
 		_wide_weight = 0.0
+	if not looks_elsewhere:
+		_elsewhere_weight = lerpf(_elsewhere_weight, 0.0, 1.0 - exp(-tuning.wide_blend_rate * delta))
+		if _elsewhere_weight < 0.005:
+			_elsewhere_weight = 0.0
 	if aim_view:
 		pass  # The stick steers the throw (Heave reads it).
 	elif has_free_cursor():
@@ -318,7 +329,7 @@ func _build_reticle() -> void:
 
 func _show_reticle() -> void:
 	var point: Variant = cursor_point()
-	_reticle.visible = point != null and not aim_view
+	_reticle.visible = point != null and not aim_view and not looks_elsewhere
 	if point != null:
 		_reticle.global_position = (point as Vector3) + Vector3.UP * RETICLE_LIFT
 		_reticle.scale = Vector3.ONE * marker_scale()
@@ -417,7 +428,7 @@ func _apply_pitch_and_zoom() -> void:
 	_pitch_deg = clampf(_pitch_deg, f.pitch_min_deg, f.pitch_max_deg)
 	_distance = clampf(_distance, f.zoom_min, f.zoom_max)
 	_pitch_pivot.rotation.x = deg_to_rad(clampf(_pitch_deg, -89.0, 0.0))
-	_spring_arm.spring_length = _distance + _air_zoom + _lock_zoom
+	_spring_arm.spring_length = _distance * _elsewhere_times() + _air_zoom + _lock_zoom
 	_camera.fov = f.fov_deg
 	var w: float = aim_weight()
 	if w > 0.0:
@@ -452,6 +463,8 @@ func _focus_point() -> Vector3:
 		var lock: Vector3 = lock_position()
 		at = at.lerp(Vector3(lock.x, at.y, lock.z), profile.lock_frame_bias)
 	at += look_ahead * (1.0 - aim_weight())
+	if _elsewhere_weight > 0.0:
+		at = at.lerp(Vector3(_elsewhere.x, at.y, _elsewhere.z), smoothstep(0.0, 1.0, _elsewhere_weight))
 	at = _kept_in_view(at)
 	var wide: float = wide_weight()
 	if wide > 0.0:
@@ -479,7 +492,7 @@ func _kept_in_view(at: Vector3) -> Vector3:
 
 ## The size (x, z) of the ground the profile's framing shows, at its own distance.
 func _ground_in_view() -> Vector2:
-	var high: float = CameraRig.ortho_size(_distance, _framing().fov_deg)
+	var high: float = CameraRig.ortho_size(_distance * _elsewhere_times(), _framing().fov_deg)
 	var window: Vector2 = get_viewport().get_visible_rect().size
 	var across: float = high * window.x / maxf(window.y, 1.0)
 	var deep: float = high / maxf(sin(-_view_pitch()), 0.1)
@@ -533,6 +546,31 @@ func _update_aim_view(delta: float) -> void:
 		if _aim_weight < 0.01:
 			_aim_weight = 0.0
 			rotation.y = _return_yaw
+
+
+# --- a look elsewhere (the lane map's first look) -----------------------------------------
+
+## Frames the ground at at in place of the target, zoom times as far off. The
+## first call jumps there; the next ones only move what is framed.
+func look_elsewhere(at: Vector3, zoom: float) -> void:
+	_elsewhere = at
+	_elsewhere_zoom = zoom
+	if looks_elsewhere:
+		return
+	looks_elsewhere = true
+	_elsewhere_weight = 1.0
+	_apply_pitch_and_zoom()
+	global_position = _focus_point()
+
+
+## Back to the target, eased.
+func end_look_elsewhere() -> void:
+	looks_elsewhere = false
+
+
+## How much farther off the rig stands for it now (1: not at all).
+func _elsewhere_times() -> float:
+	return lerpf(1.0, _elsewhere_zoom, smoothstep(0.0, 1.0, _elsewhere_weight))
 
 
 # --- the wide view (a charged Heave on the lane map) --------------------------------------

@@ -261,6 +261,8 @@ func _hook() -> void:
 			_connect(lanes.outpost_fell, func(o: LaneOutpost) -> void:
 				_flush_income()
 				_write({"ev": "outpost_fell", "id": o.name}))
+			_connect(lanes.looked, func(seconds: float, skipped: bool) -> void:
+				_write({"ev": "first_look", "seconds": snappedf(seconds, 0.1), "skipped": skipped}))
 			_connect(lanes.taln_stood_up, func(by: Dictionary[StringName, float]) -> void:
 				_write({"ev": "struck_down", "by": _as_strings(by)}))
 			_connect(lanes.outpost_worked, func(o: LaneOutpost, amount: float) -> void:
