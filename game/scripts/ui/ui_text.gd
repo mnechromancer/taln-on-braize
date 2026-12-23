@@ -26,6 +26,9 @@ const SURGE_ROW_LOOP_ROLE := "%s  %s  [%s]  hold: overcharge"
 const SURGE_ROW_LOOP_AIM := "%s  %s  [%s]  hold: aim"
 ## Heave on the lane map, where holding charges it (spec v1.41): what it does.
 const SURGE_ROW_LOOP_CHARGE := "%s  %s  [%s]  jump; hold: farther"
+## Heave while a falling star waits (spec v1.42).
+const SURGE_ROW_STAR := "%s  %s  [%s]  hold: fall like a star"
+const NOTICE_STAR := "Agony full. Hold %s and point: he falls like a star"
 ## A kit whose break takes no button (Meteor's landing, the Doomhunter's
 ## commander kill, spec v1.19 #1): the Break row names it and what sets it off.
 const BREAK_ROW_PASSIVE := "Break  %s  %s"
@@ -115,6 +118,8 @@ const STRIP_HOLDING := "Breaker:  holding, %d s to go"
 const STRIP_FALLEN := "Breaker fallen"
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
+## Under a falling star, whose ground burns on (spec v1.42).
+const STAR_COUNT := "%d struck\nThe fire burns them, not you"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
 const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
 const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]

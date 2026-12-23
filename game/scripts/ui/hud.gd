@@ -118,6 +118,13 @@ func _ready() -> void:
 			if struck_line and source != LaneMap.BY_SWARM:
 				_notice.text = UiText.STRUCK_BY % [UiText.FOES[source], roundi(amount)]
 				_notice_left = notice_time)
+		var star := lanes.get_node_or_null(^"FallingStar") as FallingStar
+		if star:
+			star.became_ready.connect(func() -> void:
+				_notice.text = UiText.NOTICE_STAR % UiText.SURGE_KEYS[1]
+				_notice_left = struck_down_time)
+			# It would stand over the very lane he points at.
+			star.pointing.connect(func(aiming: bool) -> void: _notice_left = 0.0 if aiming else _notice_left)
 		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
 			if not by.is_empty():
 				_notice.text = UiText.struck_down(by)
@@ -223,7 +230,7 @@ func _show_surges() -> void:
 		if hold > 0.0:
 			_surge_states[i].text = UiText.OVERCHARGING
 			_surge_fills[i].size.x = BAR_SIZE.x * 0.5 * hold
-		_surge_names[i].add_theme_color_override(&"font_color", TEXT if affordable else DIM)
+		_surge_names[i].add_theme_color_override(&"font_color", (AGONY_LIT if surge is Heave and (surge as Heave).star_ready else TEXT) if affordable else DIM)
 
 
 func _place_abilities() -> void:
@@ -264,6 +271,8 @@ func _loop_row(surge: SurgeBehavior) -> String:
 	if not surge.holds_to_aim():
 		return UiText.SURGE_ROW_LOOP_ROLE
 	var heave := surge as Heave
+	if heave and heave.star_ready:
+		return UiText.SURGE_ROW_STAR
 	return UiText.SURGE_ROW_LOOP_CHARGE if heave and heave.charges() else UiText.SURGE_ROW_LOOP_AIM
 
 

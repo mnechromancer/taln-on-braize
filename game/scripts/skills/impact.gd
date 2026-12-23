@@ -22,6 +22,14 @@ extends SkillBehavior
 
 signal impacted(fall_speed: float, hits: int)
 
+const PALETTE: Palette = preload("res://data/art/palette.tres")
+
+## A falling star's (damage, radius) while he points one or falls as one
+## (spec v1.42): his landing strikes with no less. Zero otherwise.
+var star_strike: Vector2 = Vector2.ZERO
+## What the last landing struck.
+var last_hits: int = 0
+
 @export var flash_color: Color = Color("#D9A55B")
 @export_range(0.0, 1.0, 0.01, "suffix:s") var flash_time: float = 0.0
 @export_group("Break payout")
@@ -65,7 +73,7 @@ func strike_for(fall_speed: float, crowd: int = 0) -> Vector2:
 	var over: float = fall_speed - p.min_speed
 	var reach: float = minf(p.radius + p.radius_per_speed * over, p.max_radius)
 	reach += minf(p.get("crowd_radius_per_enemy", 0.0) * crowd, p.get("crowd_radius_max", 0.0))
-	return Vector2((p.damage + p.damage_per_speed * over) * taln.mass, reach)
+	return Vector2((p.damage + p.damage_per_speed * over) * taln.mass, reach).max(star_strike)
 
 
 func _on_landed(fall_speed: float, at: Vector3) -> void:
@@ -83,7 +91,9 @@ func _on_landed(fall_speed: float, at: Vector3) -> void:
 		_breaks_open.append(at)
 	var hits: int = swarm.apply_damage_in_radius(at, strike.y, strike.x, Damage.Type.KINETIC)
 	swarm.apply_impulse_in_radius(at, strike.y, params().knockback * taln.mass)
+	_flash.color = PALETTE.color(&"agony_light") if star_strike.y > 0.0 else flash_color
 	_flash.show_at(at, strike.y)
+	last_hits = hits
 	impacted.emit(fall_speed, hits)
 
 

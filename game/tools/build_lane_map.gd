@@ -153,6 +153,14 @@ func _add_regions(tuning: RegionTuning) -> void:
 	weight.set("taln", _root.get_node("Taln"))
 	weight.set("hud", _root.get_node("Hud"))
 	_own(weight, _root)
+	var star := Node3D.new()
+	star.name = "FallingStar"
+	star.set_script(load("res://scripts/map/falling_star.gd"))
+	star.set("tuning", lane_tuning)
+	star.set("taln", _root.get_node("Taln"))
+	star.set("swarm", _root.get_node("SwarmServer"))
+	star.set("catalysis", _root.get_node("Catalysis"))
+	_own(star, _root)
 	var throws := Node3D.new()
 	throws.name = "LaneThrows"
 	throws.set_script(load("res://scripts/map/lane_throws.gd"))

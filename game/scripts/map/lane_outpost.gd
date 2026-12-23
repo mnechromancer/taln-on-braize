@@ -108,12 +108,14 @@ func tick(delta: float, allies: Array[AllyConstruct], taln: Taln, in_front: bool
 
 
 ## A landing at at, falling at fall_speed. Returns what it wore.
-func land(at: Vector3, fall_speed: float) -> float:
-	if not is_standing() or not open or rest_left > 0.0 or not is_inside(at) \
+## A falling star's counts for worth landings, and the rest between two
+## doesn't stop it (spec v1.42).
+func land(at: Vector3, fall_speed: float, worth: float = 1.0) -> float:
+	if not is_standing() or not open or (rest_left > 0.0 and worth <= 1.0) or not is_inside(at) \
 			or fall_speed < tuning.outpost_land_min_speed:
 		return 0.0
 	var off: float = Vector2(at.x - global_position.x, at.z - global_position.z).length() / tuning.outpost_radius
-	var amount: float = minf(tuning.outpost_land_wear * lerpf(1.0, tuning.outpost_land_edge_share, off) \
+	var amount: float = minf(tuning.outpost_land_wear * worth * lerpf(1.0, tuning.outpost_land_edge_share, off) \
 			* clampf(fall_speed / tuning.outpost_land_full_speed, 0.0, 1.0), hp)
 	rest_left = tuning.outpost_land_rest
 	worked.emit(self, amount)

@@ -68,13 +68,13 @@ func _run() -> void:
 	var meta: Meta = Meta.state()
 	meta.redirect(BOT_META)
 	Telemetry.recorder().directory = "user://telemetry_bot/lanes"
-	print("seed  outcome     time   waves  outposts  breakers  Well  Returns  levels  casts  far  raised")
+	print("seed  outcome     time   waves  outposts  breakers  Well  Returns  levels  casts  far  raised  stars")
 	for run_seed in seeds:
 		meta.wipe()
 		meta.set_aspect(&"meteor")
 		var run: Dictionary = await _one(run_seed, limit, rush, unhurt, away, builds)
-		print("%4d  %-10s %5.0f s  %5d  %8d  %8d  %4d  %7d  %6d  %5d  %3d  %6d" % [run_seed, run.outcome, run.time, run.waves,
-				run.outposts, run.breakers, run.well, run.returns, run.levels, run.casts, run.far, run.raised])
+		print("%4d  %-10s %5.0f s  %5d  %8d  %8d  %4d  %7d  %6d  %5d  %3d  %6d  %5d" % [run_seed, run.outcome, run.time, run.waves,
+				run.outposts, run.breakers, run.well, run.returns, run.levels, run.casts, run.far, run.raised, run.stars])
 	meta.wipe()
 	quit()
 
@@ -156,7 +156,7 @@ func _one(run_seed: int, limit: float, rush: bool, unhurt: bool, away: bool, bui
 			"time": cycle.play_time, "waves": map.wave_index, "breakers": map.regions.size() - map.standing_lanes().size(),
 			"outposts": _fallen_outposts(map),
 			"well": ceili(maxf(map.heart.hp, 0.0)) if is_instance_valid(map.heart) else 0, "returns": cycle.returns,
-			"levels": taln.leveling.levels_taken, "casts": bot.kit_casts, "far": bot.far_throws, "raised": raised[0]}
+			"levels": taln.leveling.levels_taken, "casts": bot.kit_casts, "far": bot.far_throws, "stars": bot.stars, "raised": raised[0]}
 	if away:
 		bot.free()
 	paused = false

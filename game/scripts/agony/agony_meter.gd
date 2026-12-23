@@ -23,6 +23,8 @@ var value: float = 0.0
 var is_locked: bool = false
 ## Set by whoever runs a breaker fight (none yet).
 var breaker_active: bool = false
+## Every gain this many times as big (the lane map's falling star, spec v1.42).
+var gain_mult: float = 1.0
 ## The swarm, for Pressed. Set by the station; null means never Pressed.
 var swarm: SwarmServer
 ## This cycle's gain so far, by source (&"damage", &"endurance", &"pressed",
@@ -56,7 +58,7 @@ func is_pressed() -> bool:
 func add(amount: float, source: StringName) -> float:
 	if amount <= 0.0 or is_locked or is_suspended():
 		return 0.0
-	var added: float = minf(amount, tuning.meter_max - value)
+	var added: float = minf(amount * gain_mult, tuning.meter_max - value)
 	value += added
 	gained_by_source[source] = gained_by_source.get(source, 0.0) + added
 	changed.emit(value)
