@@ -99,7 +99,7 @@ func _open(offer: Array) -> void:
 		if boon.role != SkillDef.Role.NONE:
 			head = UiText.BOON_OPTION_ROLE % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name,
 					UiText.ROLES[boon.role]]
-		var text: String = "%s\n%s" % [head, UiText.BOON_LINE % boon.line]
+		var text: String = "%s\n%s" % [head, UiText.BOON_LINE % boons.line_for(boon)]
 		if not boon.bane_line.is_empty() and (not boons.only_what_acts or boons.asks(boon)):
 			text += "\n" + UiText.BOON_BANE % boon.bane_line
 		_add_button(text, i)

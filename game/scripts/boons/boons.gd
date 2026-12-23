@@ -44,6 +44,9 @@ const COST := &"surge_strain_add"
 ## Keys that need Awareness on the map, and those that need something to spread the blight.
 const NEEDS_AWARENESS: Array[StringName] = [&"noise_mult", &"detection_mult"]
 const NEEDS_BLIGHT: Array[StringName] = [&"blight_dps_mult", &"blight_spread_mult"]
+## How a line begins on what a key does, for the keys that can do nothing here.
+const STAT_WORDS: Dictionary[StringName, String] = {&"noise_mult": "Noise radius", &"detection_mult": "Detection range",
+		&"lock_range_mult": "Lock range"}
 ## Keys that spread it, whatever the kit.
 const INFECTS: Array[StringName] = [&"hit_infect_chance", &"lure_infects", &"landing_infect_radius", &"overcharge_infect_radius"]
 
@@ -102,6 +105,18 @@ func gives(boon: BoonDef) -> bool:
 ## Whether its bane would cost him anything here.
 func asks(boon: BoonDef) -> bool:
 	return boon.bane.keys().any(acts)
+
+
+## Its line, less what does nothing here (spec v1.48): "Armor +15. Noise
+## radius ×1.3." is "Armor +15." where no one listens.
+func line_for(boon: BoonDef) -> String:
+	if not only_what_acts:
+		return boon.line
+	var kept: Array[String] = []
+	for part in boon.line.trim_suffix(".").split(". "):
+		if not STAT_WORDS.keys().any(func(key: StringName) -> bool: return part.begins_with(STAT_WORDS[key]) and not acts(key)):
+			kept.append(part)
+	return ". ".join(kept) + "."
 
 
 ## Whether a key changes anything on this map with what Taln has now.

@@ -1214,6 +1214,10 @@ func _check_setups() -> void:
 	var standing: String = SetupLabels.text_for(tower)
 	tower.level = 0
 	tower.work = 0.0
+	tower.work = t.level_work[0] * 0.74
+	var begun: String = SetupLabels.text_for(tower)
+	tower.work = 0.0
+	_check("One begun says to land on it, and how far it is", begun == "Tower\nland here  74%", begun.replace("\n", " / "))
 	_check("One that stands says its level, and on a line of its own what raises it and how far that is",
 			standing.begins_with("Tower, level 1\nland here for level 2  40%"), standing.replace("\n", " / "))
 	_check("Work falls off from the pin to the ring's edge and with a softer fall; outside it, none",
@@ -1354,13 +1358,17 @@ func _check_told() -> void:
 	var none: bool = not labels._ours_label.visible
 	_stand_allies(LANE_FLOOR + Vector3(3.0, 0.0, -4.0))
 	await _frames(3)
+	var there: bool = not labels._ours_label.visible
+	var walking: AllyConstruct = map.allies(map.regions[0])[0]
+	walking.march([walking.global_position + Vector3(0.0, 0.0, -20.0)] as Array[Vector3])
+	await _frames(3)
 	var named: bool = labels._ours_label.visible and labels._ours_label.text == UiText.OUR_CONSTRUCTS
 	var post: LaneOutpost = map.front_outpost(map.regions[0])
 	post._wear(post.hp)
 	_stand_allies(LANE_FLOOR + Vector3(3.0, 0.0, -4.0))
 	await _frames(3)
-	_check("The Well's constructs are named as his until an outpost has fallen", none and named and not labels._ours_label.visible,
-			"none yet %s, named %s, after %s" % [none, named, not labels._ours_label.visible])
+	_check("The Well's constructs are named as his while they walk, until an outpost has fallen", none and there and named and not labels._ours_label.visible,
+			"none yet %s, standing %s, named %s, after %s" % [none, there, named, not labels._ours_label.visible])
 
 
 func _check_setup_effects() -> void:
@@ -1495,6 +1503,14 @@ func _check_bargains() -> void:
 	var texts: Array[String] = menu.option_texts()
 	_check("A bane that asks nothing here isn't listed; one that does is", texts.size() == 3 and not texts[0].contains("Bane")
 			and texts[1].contains("Bane") and texts[2].contains("Bane"), " | ".join(texts).replace("\n", " / "))
+	var lines: Array[String] = []
+	for id: StringName in [&"hardened_walls", &"overcharged_stone"]:
+		lines.append(boons.line_for(pool.filter(func(b: BoonDef) -> bool: return b.id == id)[0]))
+	boons.only_what_acts = false
+	lines.append(boons.line_for(pool.filter(func(b: BoonDef) -> bool: return b.id == &"hardened_walls")[0]))
+	boons.only_what_acts = true
+	_check("What a bargain says about noise is left out where no one listens",
+			lines == (["Armor +15.", "Surge magnitude ×1.3. +0.25 Strain per Surge.", "Armor +15. Noise radius ×1.3."] as Array[String]), str(lines))
 	await _seconds(0.6)
 	menu.pick(2)
 	await _frames(3)

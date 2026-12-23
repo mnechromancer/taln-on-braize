@@ -1178,10 +1178,12 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | **A gamepad's A confirms in the paused menus**: the input table sets `ui_accept` to Enter, keypad Enter, Space and A. It confirms there only, as v1.3 #9 meant | `setup_input_map.gd`, `project.godot` | Godot 4.7.2's own `ui_accept` holds no gamepad button, so nothing could be picked with a pad: not the Aspect, a level or a bargain. The check pressed the action, not the button |
 | 2 | On the lane's strip each setup is a small picture, a tower, a brick wall or a cross, where its first letter stood; two abreast stand further apart | `LaneStrip.setup_mark`, `SETUP_GAP` | T, W and M told new readers nothing |
-| 3 | Over a setup that stands: "Tower, level 1", and under it "land here for level 2  40%" | `UiText.SETUP_LEVEL`, `SETUP_NEXT` | It was "Tower 1  next 40%". Three fresh readers took "Level 2: 40% built" for something that builds itself; three others read this one right |
+| 3 | Over a setup that stands: "Tower, level 1", and under it "land here for level 2  40%" | `UiText.SETUP_LEVEL`, `SETUP_NEXT` | It was "Tower 1  next 40%". Three fresh readers took "Level 2: 40% built" for something that builds itself; three others read this one right. One begun says "Wall, land here  74%" where it said "Wall  74%" |
 | 4 | When every random try for a Notice's pack lands off the lane, the ring round him is searched for a place | `SpawnDirector._sweep_point` | The lane is narrow: 5 of 140 packs asked for along it found none, so the HUD said hunters were coming and none did |
 | 5 | `--waves=1.2` after `--` on the command line makes every wave that many times as big for that start of the game, in place of `LaneTuning.wave_scale` | `LaneMap.waves_asked` | The first playtest was "v easy". A run that is too easy can be tried bigger at once, without a new build |
 | 6 | The telemetry's first line logs what the game was started with and the wave size | `TelemetryRecorder` | A run is worth nothing later if it doesn't say what was on |
+| 7 | "Your constructs, walking to the outpost" stands over one that is walking, not over one that has got there | `SetupLabels` | Seen in a run filmed with the bot: it stood over constructs already at the outpost |
+| 8 | On the lane a bargain's line leaves out what does nothing there: "Armor +15." and not "Armor +15. Noise radius ×1.3." | `Boons.line_for`, `STAT_WORDS` | No one listens for him on the lane (v1.41 #1). Six bargains cost noise or detection alone, so on the lane they are free: still open |
 
 ---
 
