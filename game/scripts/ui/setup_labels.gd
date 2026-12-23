@@ -16,6 +16,9 @@ const WIDE_OUT := 1.4
 const END_OUT := 6.0
 ## Over a construct's head.
 const OURS_LIFT := 2.4
+## Over a walking breaker (spec v1.45).
+const RISEN_LIFT := 6.5
+const RISEN_COLOR := Color("ff9ac4")
 ## Over Taln's head.
 const TALN_LIFT := 3.0
 const FONT_SIZE := 14
@@ -77,7 +80,12 @@ func _process(delta: float) -> void:
 	for lane in map.regions:
 		if not _breaker_labels.has(lane):
 			_breaker_labels[lane] = _add_label()
-		_place_end(_breaker_labels[lane], camera, lane.site.global_position, "" if map.is_fallen(lane) else UiText.MAP_BREAKER)
+		var risen: RisenBreaker = map.risen(lane)
+		if risen:
+			_breaker_labels[lane].add_theme_color_override(&"font_color", RISEN_COLOR)
+			_place(_breaker_labels[lane], camera, lane.site.global_position, 0.0, RISEN_LIFT, risen_text(risen), true)
+		else:
+			_place_end(_breaker_labels[lane], camera, lane.site.global_position, "" if map.is_fallen(lane) else UiText.MAP_BREAKER)
 	_show_ours(camera)
 	_felt_left = maxf(_felt_left - delta, 0.0)
 	_felt_label.visible = _felt_left > 0.0
@@ -91,6 +99,12 @@ func _on_toauma_used(_is_draw: bool, effect: Toauma.Effect) -> void:
 	if UiText.EFFECTS_FELT.has(effect):
 		_felt_label.text = UiText.EFFECTS_FELT[effect]
 		_felt_left = felt_time
+
+
+## A walking breaker's name: what is left of it, and what a landing just did.
+static func risen_text(risen: RisenBreaker) -> String:
+	var left: int = ceili(risen.health_share() * 100.0)
+	return UiText.RISEN_HIT % [left, roundi(risen.last_hit)] if risen.hit_left > 0.0 else UiText.RISEN_NAME % left
 
 
 ## Over the first of the Well's constructs on the lane, until an outpost has
@@ -119,10 +133,12 @@ func _place_end(label: Label, camera: Camera3D, end_at: Vector3, text: String) -
 
 
 ## Puts a name over the ring at at; in the whole-map view the rings are small
-## and close, so it stands outside its ring, away from the lane's middle.
-func _place(label: Label, camera: Camera3D, ring_at: Vector3, radius: float, lift: float, text: String) -> void:
+## and close, so it stands outside its ring, away from the lane's middle,
+## unless it is in_the_middle: the names beside the lane leave that free.
+func _place(label: Label, camera: Camera3D, ring_at: Vector3, radius: float, lift: float, text: String,
+		in_the_middle: bool = false) -> void:
 	var wide: bool = rig.wide_weight() > 0.5
-	var side: float = signf(ring_at.x - map.map_bounds().get_center().x)
+	var side: float = 0.0 if in_the_middle else signf(ring_at.x - map.map_bounds().get_center().x)
 	var at: Vector3 = ring_at + (Vector3(side * radius * WIDE_OUT, 0.0, 0.0) if wide else Vector3.UP * lift)
 	label.visible = not camera.is_position_behind(at)
 	label.text = text

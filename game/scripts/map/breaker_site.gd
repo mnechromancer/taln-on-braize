@@ -31,6 +31,7 @@ var state: State = State.WAITING
 
 var _material := StandardMaterial3D.new()
 var _ring: Decal
+var _beacon: MeshInstance3D
 
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_material.disable_fog = true
 	var base_y: float = _dress_breaker()
 	var beacon := MeshInstance3D.new()
+	_beacon = beacon
 	beacon.name = "Beacon"
 	var column := CylinderMesh.new()
 	column.top_radius = BEACON_RADIUS
@@ -68,6 +70,10 @@ func set_state(value: State) -> void:
 			_material.albedo_color = RENDER.palette.color(SIEGE_ROLE)
 		State.FALLEN:
 			_material.albedo_color = RENDER.palette.color(FALLEN_ROLE)
+
+
+func show_beacon(shown: bool) -> void:
+	_beacon.visible = shown
 
 
 ## True if at is within the trigger radius on XZ.

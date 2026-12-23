@@ -79,7 +79,7 @@ func count_crowd() -> void:
 
 ## How far at is along the lane, 0 at the Well and 1 at the breaker.
 func share_of(at: Vector3) -> float:
-	var length: float = lane.site.global_position.z - map.well_position.z
+	var length: float = map.site_home(lane).z - map.well_position.z
 	return clampf((at.z - map.well_position.z) / length, 0.0, 1.0) if not is_zero_approx(length) else 0.0
 
 
@@ -121,7 +121,7 @@ func _draw_setups() -> void:
 		if map.region_at(spot.global_position) != lane:
 			continue
 		# Two spots can stand abreast, one on each side of the lane's middle.
-		var side: float = signf(spot.global_position.x - lane.site.global_position.x)
+		var side: float = signf(spot.global_position.x - map.site_home(lane).x)
 		var at := Vector2(x_of(share_of(spot.global_position)) + side * (SETUP_R + 1.0), LINE_Y + LINE_H * 0.5 + SETUP_R + 4.0)
 		var box := Rect2(at - Vector2.ONE * SETUP_R, Vector2.ONE * SETUP_R * 2.0)
 		var color: Color = LAND if spot.wanted else BARE
@@ -152,7 +152,9 @@ func _draw_ends() -> void:
 	draw_rect(well, TRACK)
 	draw_rect(Rect2(well.position, Vector2(well.size.x * clampf(hp / map.lane_tuning.well_hp, 0.0, 1.0), well.size.y)), OURS)
 	draw_rect(well, WELL, false, 2.0)
-	var at := Vector2(x_of(1.0) + BREAKER_R + 6.0, LINE_Y)
+	# One that has got up (spec v1.45) comes down the line.
+	var way: float = share_of(lane.site.global_position)
+	var at := Vector2(x_of(way) + (BREAKER_R + 6.0) * way, LINE_Y)
 	var fallen: bool = map.is_fallen(lane)
 	var corners := PackedVector2Array([at + Vector2.UP * BREAKER_R, at + Vector2.RIGHT * BREAKER_R,
 			at + Vector2.DOWN * BREAKER_R, at + Vector2.LEFT * BREAKER_R])
@@ -188,4 +190,4 @@ func _draw_taln() -> void:
 
 
 func _length() -> float:
-	return maxf(absf(lane.site.global_position.z - map.well_position.z), 0.001)
+	return maxf(absf(map.site_home(lane).z - map.well_position.z), 0.001)

@@ -76,6 +76,32 @@ extends Resource
 ## Each kill of a kit break made inside the site takes this off the hold.
 @export_range(0.0, 10.0, 0.05, "suffix:s") var break_cut_per_kill: float = 0.0
 
+@export_group("Risen breaker")
+## A test, off (spec v1.45): once its outposts have fallen the breaker gets up
+## and walks to the Well, and has to be stopped on the way.
+@export var risen_on: bool = false
+@export_range(0.0, 30.0, 0.1, "suffix:s") var risen_rise_seconds: float = 0.0
+## What it takes to bring it down, against Impact's, the towers' and the constructs' own damage.
+@export_range(1.0, 100000.0, 1.0) var risen_hp: float = 1.0
+@export_range(0.0, 20.0, 0.05, "suffix:m/s") var risen_speed: float = 0.0
+## How fast it moves across the lane, toward a wall that draws it or back to the middle.
+@export_range(0.0, 20.0, 0.05, "suffix:m/s") var risen_turn_speed: float = 0.0
+## How far its body reaches from its middle, and how far past that it breaks what is in its way.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var risen_radius: float = 0.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var risen_reach: float = 0.0
+## A landing as far off as Impact still reaches it does this share of one on its middle.
+@export_range(0.0, 1.0, 0.01) var risen_edge_share: float = 0.0
+## A construct's blow at it is this share of its usual one; each at its feet slows it by this share.
+@export_range(0.0, 10.0, 0.01) var risen_ally_share: float = 0.0
+@export_range(0.0, 10.0, 0.01) var risen_ally_slow: float = 0.0
+## How wide the constructs stand before it, as a share of their line's width.
+@export_range(0.0, 2.0, 0.01) var risen_stand_spread: float = 0.0
+## Its blow at a setup in its way or at the Well, and how often.
+@export_range(0.0, 10000.0, 1.0) var risen_blow: float = 0.0
+@export_range(0.05, 30.0, 0.05, "suffix:s") var risen_blow_interval: float = 1.0
+## How hard the camera shakes as it gets up beside Taln; its steps, less.
+@export_range(0.0, 1.0, 0.05) var risen_trauma: float = 0.0
+
 @export_group("Outposts")
 ## An outpost's Health, and how near its middle constructs open it and landings wear it.
 @export_range(1.0, 10000.0, 1.0) var outpost_hp: float = 1.0

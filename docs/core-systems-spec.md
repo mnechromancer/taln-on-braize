@@ -1170,6 +1170,20 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
 
+### v1.45 — 2026-12-23 (P2-36, a test: the last breaker gets up and walks for the Well)
+
+**Not ruled, and off.** `LaneTuning.risen_on`, or `--walk` after `--` on the command line. Its own branch, on top of v1.44; with it off nothing below happens. Its small version to try first is the demo page "How the breaker falls".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Once both outposts are down the breaker takes 3 s to get up and walks to the Well at 1.5 m/s**, its ring, its strikes and its waves with it. Standing in its ring wears nothing any more | `RisenBreaker`, `LaneMap.risen` | A lane ended with a minute of standing still, the one part of a run where nothing is thrown and nothing built counts |
+| 2 | It has 2600 Health. A landing strikes it for what Impact does to anything, half of that at the edge of its reach; a tower in reach shoots it before the swarm; a construct with no swarm near strikes it for a quarter of its blow | `LaneTuning.risen_*`, `SentinelTower`, `AllyConstruct` | Each thing he did in the run counts against it. The lane bot at the usual waves, 10 runs each: with towers and mending stones it holds 10 of 10 and stops it 8 to 47 m from the Well, with nothing built 4 of 10. At 1400 both stopped it well up the lane, 10 and 8 of 10; at 2000, 10 and 8 |
+| 3 | Each construct at its feet slows it (four of them to two thirds). A wall draws it from as far as it draws the swarm, and it breaks whatever setup stands in its way, 90 a second, before it goes on | `RisenBreaker` | What was built buys time as well as damage |
+| 4 | At the Well it strikes the heart, 90 a second, until one of them falls | `RisenBreaker` | The lane closes as it always has: when the Well falls |
+| 5 | It is the Shelf's breaker at 62% of its size. Until it gets up it squats in the ground at the lane's end; walking, it tips from foot to foot as a tripod is walked across a floor. Its bowl goes thin while he is behind it, and the beacon goes out | `RisenBreaker`, `BreakerSite.show_beacon` | It is one mesh with no bones, and a walk needs none for a test. The beacon ran through its middle, and he vanished behind its bowl |
+| 6 | The HUD says it walks, how much is left of it and which way it is; on the strip its mark comes down the line; its name stands over it with what a landing just did | `Hud`, `LaneStrip`, `SetupLabels` | |
+| 7 | The telemetry logs when it gets up, each landing on it and how far it has to go | `TelemetryRecorder` | |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
