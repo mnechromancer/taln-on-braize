@@ -297,7 +297,8 @@ func _hook() -> void:
 			_structures_lost[s.kind] = _structures_lost.get(s.kind, 0) + 1
 			if by_swarm:
 				_structures_lost_to_swarm += 1
-			_write({"ev": "structure_lost", "kind": s.kind, "by_swarm": by_swarm}))
+			_write({"ev": "structure_lost", "kind": s.kind, "by_swarm": by_swarm,
+					"at": [snappedf(s.global_position.x, 0.1), snappedf(s.global_position.z, 0.1)]}))
 		_connect(structures.struck, func(kind: StringName, hits: int, damage: float) -> void:
 			_structure_damage[kind] = _structure_damage.get(kind, 0.0) + damage
 			_structure_hits[kind] = _structure_hits.get(kind, 0) + hits)

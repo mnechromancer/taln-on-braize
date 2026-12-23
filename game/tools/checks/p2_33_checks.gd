@@ -1351,6 +1351,15 @@ func _check_told() -> void:
 			hinted and still and not hud._investiture_hint.is_visible_in_tree(), "%s, %s, %.0f in" % [hinted, still, taln.investiture.income()])
 	await _seconds(hud.struck_down_time + 0.2)
 	_check("Then the goal goes, and isn't said again", not hud._notice.is_visible_in_tree(), "%.1f s left" % hud._notice_left)
+	taln.investiture.add(taln.leveling.next_cost(), &"debug")
+	await _frames(4)
+	var level_told: bool = hud._notice.is_visible_in_tree() and hud._notice.text == UiText.NOTICE_LEVEL
+	hud._notice_left = 0.0
+	await _frames(3)
+	var once: bool = not hud._notice.is_visible_in_tree() and hud._ready_mark.visible
+	taln.investiture.spend(taln.investiture.current)
+	await _frames(2)
+	_check("When a level can be bought the HUD says so in the middle, once", level_told and once, "%s, %s" % [level_told, once])
 	var labels: SetupLabels = map.get_node("SetupLabels")
 	# Headless the window is 64 px across, all of it under the HUD's panels.
 	labels.hud = null

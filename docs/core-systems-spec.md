@@ -1185,6 +1185,13 @@ v1.42 is the falling star's, a test on its own branch.
 | 7 | "Your constructs, walking to the outpost" stands over one that is walking, not over one that has got there | `SetupLabels` | Seen in a run filmed with the bot: it stood over constructs already at the outpost |
 | 8 | On the lane a bargain's line leaves out what does nothing there: "Armor +15." and not "Armor +15. Noise radius ×1.3." | `Boons.line_for`, `STAT_WORDS` | No one listens for him on the lane (v1.41 #1). Six bargains cost noise or detection alone, so on the lane they are free: still open |
 
+### v1.49 — 2026-12-23 (P2-33: from his run of 2026-12-23)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | On the lane map, when a level can be bought the notice in the middle says so: "A level is ready. Tab stops the game while you pick" | HUD, `UiText.NOTICE_LEVEL` | In the run of 2026-12-23 the first level could be bought at 2:10 and was at 7:22, with up to 147 Investiture held. The mark in the corner was the only sign |
+| 2 | The telemetry logs where a structure was lost | `TelemetryRecorder`, `structure_lost`'s `at` | The swarm broke all 7 walls of that run, and the log couldn't say which wall stood how long |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

@@ -13,6 +13,8 @@ const INVESTITURE := "Investiture"
 const INVESTITURE_HINT := "pick up the white sparks"
 const NEXT_LEVEL := "Next level %d"
 const INVEST_READY := "Invest  [Tab / Back]"
+## Each time a level can be bought on the lane map (spec v1.49).
+const NOTICE_LEVEL := "A level is ready. Tab stops the game while you pick"
 const DRAW := "Draw"
 ## The Draw row: Investiture it gives before the station value, and its key (P2-18).
 const DRAW_AMOUNT := "Draw  +%d  [E / X]"
