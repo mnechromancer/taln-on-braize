@@ -141,7 +141,7 @@ static func clear_of(name_rect: Rect2, ring: Vector2, covers: Array[Rect2], view
 static func outpost_text(outpost: LaneOutpost, front: LaneOutpost) -> String:
 	var text: String = UiText.OUTPOST_NAME % ceili(outpost.health_share() * 100.0)
 	if outpost == front:
-		text += "\n" + UiText.outpost_need(outpost.open, outpost.on_taln)
+		text += "\n" + UiText.outpost_need(outpost.open, outpost.on_taln, outpost.rest_left)
 	elif outpost.on_taln:
 		text += "\n" + UiText.OUTPOST_ON_TALN
 	return text

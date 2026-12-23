@@ -83,6 +83,8 @@ const LANE_OUTPOST := "outpost %d of %d  %d%%  %s  %d m  %s"
 const OUTPOST_NAME := "Outpost  %d%%"
 const OUTPOST_SHUT := "bring constructs"
 const OUTPOST_OPEN := "land on it"
+## Still resting from the last landing, when another would do nothing (spec v1.39).
+const OUTPOST_RESTS := "land again in %d s"
 ## It has no construct in reach, so it strikes Taln (spec v1.26).
 const OUTPOST_ON_TALN := "strikes you until constructs come"
 ## Damage from an outpost or a breaker as it lands, and after a Return what did it.
@@ -198,9 +200,11 @@ const INVEST_HEAL := "Each level restores %d%% Health"
 
 
 ## What the outpost in front needs, or what it is doing to Taln.
-static func outpost_need(open: bool, on_taln: bool) -> String:
+static func outpost_need(open: bool, on_taln: bool, rest: float) -> String:
 	if on_taln:
 		return OUTPOST_ON_TALN
+	if open and rest > 0.0:
+		return OUTPOST_RESTS % ceili(rest)
 	return OUTPOST_OPEN if open else OUTPOST_SHUT
 
 
