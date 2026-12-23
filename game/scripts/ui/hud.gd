@@ -45,10 +45,13 @@ const PIP_SIZE := Vector2(14.0, 14.0)
 ## How much is left of the field panel and the Surge rows while the whole map
 ## is up (spec v1.29): they lie over both ends of the lane.
 @export_range(0.0, 1.0, 0.05) var wide_view_panels: float = 0.0
+## The lane map says what Investiture is until this much has come in.
+@export_range(0.0, 1000.0, 1.0) var investiture_hint_until: float = 20.0
 
 var _health_fill: ColorRect
 var _health_value: Label
 var _investiture_value: Label
+var _investiture_hint: Label
 var _next_level: Label
 var _ready_mark: Label
 var _surge_names: Array[Label] = []
@@ -155,6 +158,7 @@ func _process(delta: float) -> void:
 	_health_value.text = "%d / %d" % [ceili(health.current), roundi(taln.tuning.max_health)]
 
 	_investiture_value.text = "%d" % floori(taln.investiture.current)
+	_investiture_hint.visible = spawner.get_parent() is LaneMap and taln.investiture.income() < investiture_hint_until
 	_next_level.text = UiText.NEXT_LEVEL % roundi(taln.leveling.next_cost())
 	_ready_mark.visible = taln.leveling.can_invest()
 
@@ -516,6 +520,7 @@ func _build_status(root: Control) -> void:
 	var inv: HBoxContainer = _row(box)
 	_label(inv, UiText.INVESTITURE, TEXT)
 	_investiture_value = _label(inv, "", HONOR, 24)
+	_investiture_hint = _label(inv, UiText.INVESTITURE_HINT, HONOR)
 	var level: HBoxContainer = _row(box)
 	_next_level = _label(level, "", TEXT)
 	_ready_mark = _label(level, UiText.INVEST_READY, HONOR)
