@@ -1186,6 +1186,7 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 | 6 | While it is on every wave is 35% bigger | `LaneTuning.star_wave_scale`, `wave_times` | One landing that clears the lane at the right moment wins this map: the constructs walk on and take the outposts. As first built (13 m, 220, four landings, Agony 8 times as fast, the usual waves) the lane bot held 10 of 10 runs with nothing built against waves 20% bigger, and 9 of 10 at 50%. As it is now it holds 9 of 10 with towers and mending stones and 2 of 10 with nothing. The same waves without the star: 2 of 10 with towers and mending stones |
 | 7 | The fire is 23 small fires, 15 of them round its rim, and under the landing's count stands "The fire burns them, not you" | `FallingStar.EDGE`, `UiText.STAR_COUNT` | It was 46 lone spikes. Three of three fresh readers took them for enemies, and none could tell whether the fire hurts him |
 | 8 | The notice goes once he points | `FallingStar.pointing` | It stood over the far half of the lane he points at |
+| 9 | When the first star of a run has burnt out the HUD says once: "Agony fills again when you are hit, or with a crowd round you" | `FallingStar.burnt_out`, `UiText.NOTICE_STAR_AGAIN` | None of three fresh readers could say how the bar fills again |
 
 ### v1.43 — 2026-12-23 (P2-33: the count keeps clear of the HUD)
 

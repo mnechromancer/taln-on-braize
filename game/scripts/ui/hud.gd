@@ -132,6 +132,10 @@ func _ready() -> void:
 			star.became_ready.connect(func() -> void:
 				_notice.text = UiText.NOTICE_STAR % UiText.SURGE_KEYS[1]
 				_notice_left = struck_down_time)
+			star.burnt_out.connect(func() -> void:
+				if star.fallen == 1:
+					_notice.text = UiText.NOTICE_STAR_AGAIN
+					_notice_left = struck_down_time)
 			# It would stand over the very lane he points at.
 			star.pointing.connect(func(aiming: bool) -> void: _notice_left = 0.0 if aiming else _notice_left)
 		lanes.breaker_rose.connect(func(_risen: RisenBreaker) -> void:
