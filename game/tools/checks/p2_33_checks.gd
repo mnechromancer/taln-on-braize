@@ -1116,6 +1116,14 @@ func _check_landing_weight() -> void:
 	_check("The count stands under the landing", weight.count_at.distance_to(land_at) < 1.0 and absf(under.x) < 1.0
 			and absf(under.y - LandingWeight.COUNT_UNDER) < 1.0,
 			"landed %.1f m off the mark, count at %s from it" % [weight.count_at.distance_to(land_at), under])
+	# He walks up the lane and the landing goes down the screen, under the HUD.
+	var panels: Hud = map.get_node("Hud")
+	weight.count_at = rig.view_camera().project_position(Vector2(640.0, 640.0), 30.0)
+	await process_frame
+	await process_frame
+	var hidden: Array = panels.covers().filter(func(panel: Rect2) -> bool: return panel.intersects(Rect2(label.position, label.size)))
+	_check("With the landing under a panel of the HUD, the count stands above it", weight.count_left > 0.0 and not panels.covers().is_empty()
+			and hidden.is_empty() and label.position.y > 360.0, "count at %s, %d panels, %d over it" % [label.position, panels.covers().size(), hidden.size()])
 	root.size = window
 	swarm.set_frozen(false)
 	for i in 120:
@@ -1283,6 +1291,15 @@ func _check_told() -> void:
 	taln.toauma.add_strain(1.0)
 	await _frames(2)
 	_check("With the first pip filled the words go", not hud._strain_hint.visible, "Strain %.0f" % taln.toauma.strain)
+	var hinted: bool = hud._investiture_hint.is_visible_in_tree()
+	taln.investiture.add(hud.investiture_hint_until * 0.5, &"debug")
+	await _frames(2)
+	var still: bool = hud._investiture_hint.is_visible_in_tree()
+	taln.investiture.add(hud.investiture_hint_until, &"debug")
+	taln.investiture.spend(taln.investiture.current)
+	await _frames(2)
+	_check("Beside Investiture it says what to pick up, until %.0f are in, spent or not" % hud.investiture_hint_until,
+			hinted and still and not hud._investiture_hint.is_visible_in_tree(), "%s, %s, %.0f in" % [hinted, still, taln.investiture.income()])
 	await _seconds(hud.struck_down_time + 0.2)
 	_check("Then the goal goes, and isn't said again", not hud._notice.is_visible_in_tree(), "%.1f s left" % hud._notice_left)
 	var labels: SetupLabels = map.get_node("SetupLabels")

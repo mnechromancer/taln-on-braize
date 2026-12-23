@@ -1172,6 +1172,20 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 | 6 | Heave's row on the lane: "jump; hold: farther" instead of "hold: aim". Beside the empty Strain pips, until the first fills: "far throws add to it, then some go wrong". The next wave's enemies: "2 brutes (build a tower)" instead of "(tower)" | `UiText.SURGE_ROW_LOOP_CHARGE`, `STRAIN_HINT`, `FOE_COUNT` | Nobody knew what landing meant or what Strain did, and most guessed at the brackets |
 | 7 | The launch pick lights one row, the one Enter begins. The mouse takes it along once it has moved | `StartScreen` | A mouse at rest lit a second row |
 
+### v1.43 — 2026-12-23 (P2-33: the count keeps clear of the HUD)
+
+v1.42 is the falling star's, a test on its own branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "N struck" stands above a HUD panel its landing has slid under (or below one at the top) | `LandingWeight.hud`, `Hud.covers` | He walks on up the lane, the landing goes down the screen, and the count was written across the Surge rows, readable in neither |
+
+### v1.44 — 2026-12-23 (P2-33: what to pick up)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

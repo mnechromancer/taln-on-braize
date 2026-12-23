@@ -8,6 +8,9 @@ extends RefCounted
 # HUD
 const HEALTH := "Health"
 const INVESTITURE := "Investiture"
+## Beside its count on the lane map until a few are in (spec v1.44): what falls
+## from the swarm was taken for more of the swarm.
+const INVESTITURE_HINT := "pick up the white sparks"
 const NEXT_LEVEL := "Next level %d"
 const INVEST_READY := "Invest  [Tab / Back]"
 const DRAW := "Draw"
