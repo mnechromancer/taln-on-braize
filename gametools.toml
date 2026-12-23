@@ -164,6 +164,7 @@ watch = [
     "game/scripts/station/",
     "game/scripts/meta/",
     "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/ui/start_screen.gd",
     "game/scripts/skills/",
     "game/data/skills/",
     "game/scenes/skills/",
@@ -532,9 +533,10 @@ watch = [
 
 [suites.p2_33]
 script = "game/tools/checks/p2_33_checks.gd"
-about = "the lane map (spec v1.21 to v1.30): a lane, waves to the Well, the Well's constructs, the Well's Health, the breaker worn by holding, Held and Closed; Heave's charged shot and the landing's weight there; the setup spots; the outposts before the breaker and their strikes; the planned waves, the brute, the runner and the slinger; the lane drawn on the HUD and the lane's floor; the camera looking up the lane; what Toa'uma did named over Taln"
+about = "the lane map (spec v1.21 to v1.32): a lane, waves to the Well, the Well's constructs, the Well's Health, the breaker worn by holding, Held and Closed; Heave's charged shot and the landing's weight there; the setup spots; the outposts before the breaker and their strikes; the planned waves, the brute, the runner and the slinger; the lane drawn on the HUD and the lane's floor; the camera looking up the lane; what Toa'uma did named over Taln; how a run went on the end screen"
 watch = [
     "game/scripts/map/",
+    "game/scripts/ui/between_run_screen.gd",
     "game/scenes/lane_map.tscn",
     "game/tools/build_lane_map.gd",
     "game/tools/build_braize_slice.gd",

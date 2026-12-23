@@ -1062,6 +1062,16 @@ So: building pays at every size of wave, towers and mending stones most. A wall 
 
 A far throw gains the bot nothing anywhere and may cost it a little; ten runs of each are too few to say how much. Two things work against it. Winding up, flying and waiting for the next Heave take about as long as walking 25 to 30 m (30 m: 4.5 s against 5.0; 60 m: 5.6 against 10; 100 m: 6.7 against 16.7), and each one past the overcharge's reach adds 1 Strain that nothing in a run takes off. Whether Strain should come off is open.
 
+### v1.32 — 2026-12-23 (P2-33, eleventh part: the end screen says how the run went, the launch pick is clear of the HUD)
+
+**Not ruled**, like v1.28 to v1.30 and on the same branch. (v1.31 is the lane's sound, on its own branch.) Found by playing v1.27 through with nothing but keys and the mouse, from the launch pick to the end screen and into the next run.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **How the cycle went stands over the between-run screen's rows, and "Begin the next cycle" under them; only the rows scroll.** The whole panel still keeps to 85% of the screen's height | `BetweenRunScreen._build`, `fixed_height` | The button takes the focus and the panel scrolled down to it, so in the default window the screen opened with the outcome, the time and the Returns out of sight above |
+| 2 | **After a run on the lane map it also says what ended it** (the breaker fell, the Well fell, or the last Return closed it), the wave, outposts fallen, setups raised from nothing and the Well's Health, **and what struck Taln over the whole run**, most first | `LaneMap.summary_lines`, `struck_in_all`, `setups_raised`, `UiText.LANE_END_*`, `LANE_SUMMARY` | A player asked why he was dying (v1.26 #1). The line after a Return is up for 6 s; this one can be read |
+| 3 | **The HUD is off while the launch pick or the between-run screen is up, and the map behind the pick is covered** | `Hud._process`, `StartScreen._backdrop` | Behind the pick it showed "Station 1 / 3  Wave 1 / 9", the first Aspect's kit and an unplaced camera's view, none of it true of the run to come. Behind the between-run screen its lines ran through the summary's |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

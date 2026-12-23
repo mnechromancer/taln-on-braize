@@ -45,6 +45,7 @@ func _run() -> void:
 	await _check_allies()
 	await _check_well()
 	await _check_closed()
+	await _check_end_screen()
 	await _check_aggro()
 	await _check_outposts()
 	await _check_guards()
@@ -522,6 +523,46 @@ func _check_closed() -> void:
 			break
 	_check("The swarm breaking the Well's heart ends the cycle Closed", cycle.outcome == Cycle.Outcome.CLOSED and fell.size() == 1,
 			"outcome %d, well_fell %d" % [cycle.outcome, fell.size()])
+
+
+## Spec v1.32: the end screen says what ended the run and what struck Taln, and neither that nor its button scrolls away.
+func _check_end_screen() -> void:
+	var window: Vector2i = root.size
+	root.size = Vector2i(1280, 720)  # Headless opens a window 64 px high.
+	var text: Dictionary[StringName, String] = {}
+	for how: StringName in [&"breaker", &"well", &"returns"]:
+		await _fresh()
+		map.wave_index = 7
+		(map.outposts[map.regions[0]][0] as LaneOutpost)._wear(1.0e6)
+		for level in 2:
+			map.spots[0]._raise(level + 1)
+		map._on_struck(40.0, LaneMap.BY_OUTPOST)
+		map._on_struck(90.0, LaneMap.BY_SWARM)
+		map.struck_by.clear()  # As standing up from a Return does; the run's own count stays.
+		map._on_struck(5.0, LaneMap.BY_OUTPOST)
+		map.heart.hp = 0.0 if how == &"well" else 640.0
+		cycle.end_cycle(Cycle.Outcome.HELD if how == &"breaker" else Cycle.Outcome.CLOSED)
+		text[how] = (map.get_node("BetweenRunScreen") as BetweenRunScreen)._lines.text
+	_check("The end screen says what ended the run: the breaker, the Well or the last Return",
+			text[&"breaker"].begins_with(UiText.LANE_END_BREAKER) and text[&"well"].begins_with(UiText.LANE_END_WELL)
+			and text[&"returns"].begins_with(UiText.LANE_END_RETURNS), "%s" % [text.values().map(func(t: String) -> String: return t.split("\n")[0])])
+	_check("It gives the wave, outposts, setups raised from nothing, the Well, and what struck Taln in the whole run, most first",
+			text[&"returns"].contains(UiText.LANE_SUMMARY % [7, 1, 2, 1, 640, 900]) and text[&"returns"].contains("Swarm 90, Outpost 45"),
+			text[&"returns"].replace("\n", " / "))
+	var screen: BetweenRunScreen = map.get_node("BetweenRunScreen")
+	await _frames(2)
+	_check("The HUD is off under it", not (map.get_node("Hud") as Hud).visible, "visible %s" % (map.get_node("Hud") as Hud).visible)
+	for row in screen._cap_rows:
+		row.visible = true
+	screen._fit_scroll()
+	await _frames(4)
+	var high: float = screen.get_viewport().get_visible_rect().size.y
+	var top: float = screen._title.get_global_rect().position.y
+	var bottom: float = screen._begin.get_global_rect().end.y
+	_check("With every row it can have, how the run went and the button to go on are both on the screen",
+			screen._scroll.get_v_scroll_bar().max_value > screen._scroll.size.y and top >= 0.0 and bottom <= high,
+			"rows %.0f px in %.0f, title from %.0f, button to %.0f of %.0f" % [screen._scroll.get_v_scroll_bar().max_value, screen._scroll.size.y, top, bottom, high])
+	root.size = window
 
 
 # --- Taln on a lane -------------------------------------------------------------
