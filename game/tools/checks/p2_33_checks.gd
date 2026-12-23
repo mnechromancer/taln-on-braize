@@ -896,14 +896,30 @@ func _check_charged_shot() -> void:
 	_check("The fog thins with it, and comes back after", long.fog < fog * 0.3 and is_equal_approx(fog, 0.02),
 			"%.4f in the wide view, %.4f after" % [long.fog, fog])
 	_check("Landed, the camera comes back to Taln", not rig_now.wide_view and rig_now.wide_weight() < 0.2
-			and Vector2(rig_now.global_position.x - taln.global_position.x, rig_now.global_position.z - taln.global_position.z + tuning.look_ahead).length() < 3.0,
+			and rig_now.global_position.distance_to(rig_now._focus_point()) < 3.0,
 			"wide %s, weight %.2f" % [rig_now.wide_view, rig_now.wide_weight()])
-	await _seconds(1.0)
+	var stood: Vector3 = taln.global_position
+	_put(LANE_FLOOR)
+	await _seconds(1.5)
 	var ahead: Vector3 = rig_now.global_position - taln.global_position
 	var low: float = rig_now.view_camera().unproject_position(taln.global_position).y / root.get_visible_rect().size.y
 	_check("Otherwise it looks %.1f m up the lane past him, and he stays over the bottom panels" % tuning.look_ahead, tuning.look_ahead > 0.0
 			and absf(ahead.z + tuning.look_ahead) < 0.2 and absf(ahead.x) < 0.2 and low > 0.55 and low < 0.75,
 			"%.2f m ahead, at %.2f of the screen's height" % [-ahead.z, low])
+	_put(Vector3(0.0, 0.0, map.map_bounds().position.y + 0.6))
+	await _seconds(1.5)
+	var screen: Vector2 = root.get_visible_rect().size
+	var camera: Camera3D = rig_now.view_camera()
+	var top: Vector3 = camera.project_ray_origin(Vector2(screen.x * 0.5, 0.0))
+	var down: Vector3 = camera.project_ray_normal(Vector2(screen.x * 0.5, 0.0))
+	var past: float = map.map_bounds().position.y - (top + down * (top.y / -down.y)).z
+	var he: float = camera.unproject_position(taln.global_position).y / screen.y
+	var site_at: float = camera.unproject_position(map.regions[0].site.global_position).y / screen.y
+	_check("At the map's end the camera stops: no more than %.1f m of nothing over him, and the breaker in view" % tuning.view_past_edge,
+			tuning.view_keeps_to_map and past <= tuning.view_past_edge + 0.3 and he > 0.2 and he < 0.5 and site_at > he and site_at < 0.9,
+			"%.1f m past the edge, he stands at %.2f of the screen's height, the breaker at %.2f" % [past, he, site_at])
+	_put(stood)
+	await _seconds(1.0)
 	_check("A far shot's arc stops rising at %.0f m" % tuning.heave_charge_apex_cap,
 			long.speed <= sqrt(2.0 * taln.tuning.gravity * tuning.heave_charge_apex_cap) + 0.5,
 			"fell at %.1f m/s (cap %.1f)" % [long.speed, sqrt(2.0 * taln.tuning.gravity * tuning.heave_charge_apex_cap)])

@@ -152,6 +152,8 @@ func reset_for_cycle() -> void:
 	# The lanes run north from the Well.
 	if _taln.loadout.camera_rig:
 		_taln.loadout.camera_rig.look_ahead = Vector3.FORWARD * lane_tuning.look_ahead
+		_taln.loadout.camera_rig.view_bounds = map_bounds() if lane_tuning.view_keeps_to_map else Rect2()
+		_taln.loadout.camera_rig.past_edge = lane_tuning.view_past_edge
 
 
 ## The ground the lanes cover (x, z).

@@ -1134,6 +1134,14 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 |---|---|---|---|
 | 1 | **While an outpost rests from a landing, its name and the HUD say "land again in 3 s"** instead of "land on it" | `UiText.outpost_need`, `OUTPOST_RESTS` | A landing in those 4 s wears nothing. Its ring already goes pale (v1.37 #2) while the words still sent him back |
 
+### v1.40 — 2026-12-23 (P2-33, nineteenth part: the map's end)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Near the map's edge the camera stops and he walks up the screen**, with 5.5 m past the edge in view at most, about what the lane's panel covers | `CameraRig.view_bounds`, `past_edge`; `LaneTuning.view_keeps_to_map`, `view_past_edge` | A first throw held up the lane to its limit lands him 1 m from the edge, behind the breaker. The camera went on 3.5 m past him (v1.30): two thirds of the screen was black and the breaker lay under the bottom panels. In the wide view and on the slice nothing changes |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

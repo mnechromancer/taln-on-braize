@@ -139,6 +139,11 @@ extends Resource
 ## How far up the lane, past Taln, the camera looks: what comes is worth more
 ## of the screen than what is behind him (spec v1.30).
 @export_range(0.0, 20.0, 0.25, "suffix:m") var look_ahead: float = 0.0
+## Near the map's edge the camera stops and he walks up the screen, with no
+## more than view_past_edge of nothing in view (spec v1.40). Off, it follows
+## him to the edge, and at the breaker most of the screen is empty.
+@export var view_keeps_to_map: bool = false
+@export_range(0.0, 20.0, 0.25, "suffix:m") var view_past_edge: float = 0.0
 
 @export_group("Landing weight")
 ## A landing that hits at least this many holds the world for hit_stop_seconds
