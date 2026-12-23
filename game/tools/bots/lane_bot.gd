@@ -14,6 +14,9 @@ extends MeteorBot
 ## way to the Well, or onto an open outpost.
 
 ## What it takes a walker's pace to be when it leads one with a far throw (m/s).
+## How many a falling star has to be worth, and the seconds it takes to land.
+const STAR_CROWD := 14
+const STAR_FLIGHT := 2.2
 const WALK_SPEED := 3.8
 
 ## Walkers nearer the Well than this are answered before any breaker.
@@ -53,7 +56,9 @@ const WALK_SPEED := 3.8
 ## Where the charge it is holding should land, and for how long it has held.
 var _far_at := Vector3.INF
 var _far_held: float = 0.0
+var _star_aim: bool = false
 var far_throws: int = 0
+var stars: int = 0
 
 ## The outpost or setup spot it is in the air toward: it steers for that until it lands.
 var _shot_at := Vector3.INF
@@ -166,13 +171,14 @@ func _throw_at(at: Vector3) -> bool:
 ## while it holds one.
 func _throw_far(delta: float) -> bool:
 	var heave := taln.loadout.get_behavior(&"heave") as Heave
-	if far_from <= 0.0 or heave == null:
+	if heave == null or (far_from <= 0.0 and not heave.star_ready and _far_at == Vector3.INF):
 		return false
 	if _far_at == Vector3.INF:
 		if not heave.is_ready():
 			return false
-		var at: Vector3 = _far_target(heave)
-		if at == Vector3.INF or _flat(at - taln.global_position).length() < far_from:
+		_star_aim = heave.star_ready
+		var at: Vector3 = _star_target() if _star_aim else _far_target(heave)
+		if at == Vector3.INF or (not _star_aim and _flat(at - taln.global_position).length() < far_from):
 			return false
 		_far_at = at
 		_far_held = 0.0
@@ -185,11 +191,35 @@ func _throw_far(delta: float) -> bool:
 		_hold(false)
 		if reached:
 			_shot_at = _far_at
-			far_throws += 1
+			far_throws += 0 if _star_aim else 1
+			stars += 1 if _star_aim else 0
 			heaves += 1
 		_far_at = Vector3.INF
 		return reached
 	return true
+
+
+## Where a falling star (spec v1.42) is worth throwing: an open outpost, or
+## the thickest of the swarm on the lane, where it will have walked to.
+func _star_target() -> Vector3:
+	var post: LaneOutpost = _front()
+	if post and post.open:
+		return post.global_position
+	var best := Vector3.INF
+	var most: int = STAR_CROWD - 1
+	var from: Vector3 = lanes.well_position
+	var to: Vector3 = lanes.current.site.global_position
+	for i in 13:
+		var at: Vector3 = from.lerp(to, i / 12.0)
+		var here: int = swarm.query_count_in_radius(at, lanes.lane_tuning.star_radius)
+		if here > most:
+			most = here
+			best = at
+	if best == Vector3.INF:
+		return best
+	var home: Vector3 = from - best
+	home.y = 0.0
+	return best + home.limit_length(WALK_SPEED * STAR_FLIGHT)
 
 
 func _far_target(heave: Heave) -> Vector3:

@@ -29,6 +29,14 @@ extends SurgeBehavior
 ##
 ## level_params keys: distance (m, the reach before mass), apex (m).
 
+## The falling star (spec v1.42, a test; FallingStar sets it): while
+## star_ready, a held charge needs no time. The landing goes straight to the
+## cursor, anywhere inside charge_bounds, on an arc star_apex high under
+## star_gravity times his weight, and Toa'uma has no part in it.
+
+signal star_aimed(aiming: bool)
+signal star_thrown
+
 const AIM: HeaveAimTuning = preload("res://data/tuning/heave_aim_tuning.tres")
 const PALETTE: Palette = preload("res://data/art/palette.tres")
 ## The landing ring's radii, as a share of its radius.
@@ -56,6 +64,17 @@ var charge_bounds: Rect2 = Rect2()
 const BOUNDS_INSET := 1.0
 ## Seconds after a release to see Taln leave the ground before the wide view closes anyway.
 const WIDE_GRACE := 0.5
+
+## The share of its height at which a falling star's wide view ends.
+const STAR_CLOSE_AT := 0.5
+
+var star_ready: bool = false
+var star_apex: float = 0.0
+var star_gravity: float = 1.0
+## The star is in the air: the wide view ends as it starts down.
+var star_close: bool = false
+## The shot being held, or thrown, is the star.
+var _star: bool = false
 
 var _aiming: bool = false
 ## Seconds the charge has been held.
@@ -114,6 +133,9 @@ func _process(delta: float) -> void:
 		else:
 			_show_arc()
 	_show_mark()
+	if not _aiming and _wide and star_close and taln.velocity.y < 0.0 and taln.global_position.y < star_apex * STAR_CLOSE_AT:
+		# The camera is on its way down when the star strikes, so its whole ring is seen.
+		_end_wide()
 	if not _aiming and _wide:
 		# Thrown: the whole map stays in view until he comes down.
 		_wide_grace -= delta
@@ -163,7 +185,7 @@ func max_reach() -> float:
 
 ## Whether a throw this far is past reach: the overcharge.
 func is_overcharge(distance: float) -> bool:
-	return distance > reach() + 0.01
+	return not _star and distance > reach() + 0.01
 
 
 ## The launch velocity for this level, along direction, at magnitude (the
@@ -180,14 +202,21 @@ func launch_velocity(direction: Vector3, magnitude: float) -> Vector3:
 ## The launch velocity that lands distance meters out along direction on
 ## level ground. Past reach the apex rises in proportion (the overcharge).
 func launch_velocity_to(direction: Vector3, distance: float) -> Vector3:
-	var g: float = taln.tuning.gravity
+	var g: float = _gravity()
 	var up: float = sqrt(2.0 * g * apex_for(distance))
 	var flight: float = 2.0 * up / g
 	var flat := Vector3(direction.x, 0.0, direction.z).normalized()
 	return flat * (distance / flight) + Vector3.UP * up
 
 
+## What pulls on him in this throw (m/s²).
+func _gravity() -> float:
+	return taln.tuning.gravity * (star_gravity if _star else 1.0)
+
+
 func apex_for(distance: float) -> float:
+	if _star:
+		return star_apex
 	var share: float = distance / maxf(reach(), 0.01)
 	var apex: float = params().apex * maxf(charge_min_apex if _charged else 1.0, share)
 	if _charged and charge_apex_cap > 0.0:
@@ -219,9 +248,21 @@ func _charge(delta: float) -> void:
 	var at: Dictionary = cursor_throw()
 	if not at.is_empty():
 		aim_yaw = atan2(-(at.dir as Vector3).x, -(at.dir as Vector3).z)
+	if _star:
+		aim_reach = _inside_bounds(_cursor_distance())
+		return
 	_charge_time += delta
 	var rate: float = charge_rate + charge_accel * _charge_time
 	aim_reach = _inside_bounds(minf(aim_reach + rate * delta, charge_limit()))
+
+
+## How far the cursor is, however far that is.
+func _cursor_distance() -> float:
+	var rig: CameraRig = taln.loadout.camera_rig
+	if rig == null or rig.cursor_point() == null:
+		return aim_reach
+	var at: Vector3 = rig.cursor_point()
+	return Vector2(at.x - taln.global_position.x, at.z - taln.global_position.z).length()
 
 
 ## distance along the aim, shortened to land inside charge_bounds.
@@ -266,7 +307,7 @@ func _fire(origin: Vector3, direction: Vector3, _through_toa_uma: bool, magnitud
 	if distance < 0.0 and shared_loop():
 		distance = cursor_throw().get("reach", -1.0)
 	if distance >= 0.0:
-		taln.launch(launch_velocity_to(direction, distance))
+		taln.launch(launch_velocity_to(direction, distance), star_gravity if _star else 1.0)
 	else:
 		taln.launch(launch_velocity(direction, magnitude))
 	_flash.show_at(origin, pillar_radius * 2.5)
@@ -300,6 +341,9 @@ func begin_aim() -> void:
 	aim_reach = start.reach
 	_aiming = true
 	_charged = charges()
+	_star = _charged and star_ready
+	if _star:
+		star_aimed.emit(true)
 	if _charged:
 		aim_reach = minf(AIM.min_reach, reach())
 		_charge_time = 0.0
@@ -319,11 +363,18 @@ func release_aim() -> void:
 	_close_aim()
 	_pending_dir = _yaw_dir(aim_yaw)
 	_pending_reach = aim_reach
-	try_cast(is_overcharge(aim_reach))
+	var star_was: bool = _star
+	var thrown: bool = try_cast(is_overcharge(aim_reach))
+	if _star:
+		star_aimed.emit(false)
+		if thrown:
+			star_thrown.emit()
 	_pending_dir = Vector3.ZERO
 	_pending_reach = -1.0
 	_charged = false
+	_star = false
 	_wide_grace = WIDE_GRACE
+	star_close = thrown and star_was
 	# In the wide view the ring stays where he will land until he does.
 	_ring.visible = _wide
 
@@ -333,6 +384,9 @@ func cancel_aim() -> void:
 	if _aiming:
 		_close_aim()
 		_charged = false
+		if _star:
+			_star = false
+			star_aimed.emit(false)
 		_end_wide()
 
 
@@ -427,10 +481,10 @@ func _build_arc() -> void:
 ## the size of Impact's strike there.
 func _show_arc() -> void:
 	var over: bool = is_overcharge(aim_reach)
-	_arc_material.albedo_color = PALETTE.color(AIM.overcharge_role if over else AIM.plain_role)
+	_arc_material.albedo_color = PALETTE.color(&"agony_light" if _star else (AIM.overcharge_role if over else AIM.plain_role))
 	var origin: Vector3 = taln.global_position
 	var velocity: Vector3 = launch_velocity_to(_yaw_dir(aim_yaw), aim_reach)
-	var g: float = taln.tuning.gravity
+	var g: float = _gravity()
 	var flight: float = 2.0 * velocity.y / g
 	var count: int = _arc.multimesh.instance_count
 	var rig: CameraRig = taln.loadout.camera_rig

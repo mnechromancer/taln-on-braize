@@ -21,6 +21,9 @@ const SURGE_ROW_LOOP := "%s  [%s]  hold: overcharge"
 const SURGE_ROW_LOOP_ROLE := "%s  %s  [%s]  hold: overcharge"
 ## A Surge that holds to aim instead (Heave, spec v1.13 #13).
 const SURGE_ROW_LOOP_AIM := "%s  %s  [%s]  hold: aim"
+## Heave while a falling star waits (spec v1.42).
+const SURGE_ROW_STAR := "%s  %s  [%s]  hold: fall like a star"
+const NOTICE_STAR := "Agony full. Hold %s and point: he falls like a star"
 ## A kit whose break takes no button (Meteor's landing, the Doomhunter's
 ## commander kill, spec v1.19 #1): the Break row names it and what sets it off.
 const BREAK_ROW_PASSIVE := "Break  %s  %s"

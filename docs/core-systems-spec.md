@@ -1142,6 +1142,18 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 |---|---|---|---|
 | 1 | **Near the map's edge the camera stops and he walks up the screen**, with 5.5 m past the edge in view at most, about what the lane's panel covers | `CameraRig.view_bounds`, `past_edge`; `LaneTuning.view_keeps_to_map`, `view_past_edge` | A first throw held up the lane to its limit lands him 1 m from the edge, behind the breaker. The camera went on 3.5 m past him (v1.30): two thirds of the screen was black and the breaker lay under the bottom panels. In the wide view and on the slice nothing changes |
 
+### v1.42 — 2026-12-23 (P2-35, a test: a full bar of Agony makes Meteor a falling star)
+
+**Not ruled, and off.** `LaneTuning.star_on`, or `--star` after `--` on the command line. Its own branch, on top of v1.40; with it off nothing below happens. (v1.41 is on the branch it stands on.) Its small version to try first is the demo page "What a full Agony bar does".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A full bar isn't banked. It waits, and Meteor's next held Heave is a falling star**: no charge, the landing goes straight to the cursor anywhere on the map, 26 m up and down at three times his weight in 1.9 s, no Strain | `FallingStar`, `Heave.star_ready`, `Catalysis.keep` | On the lane no Meteor skill is a catalyst and no kit offer comes before the breaker falls, so every full bar banked itself (§3.4) and Agony did nothing he could see. A tap is still a plain Heave and keeps the star |
+| 2 | It strikes 13 m wide for at least 220, counts for four landings on an open outpost, resting or not, and the ground burns 10 m wide for 10 s at 14 a second | `LaneTuning.star_*`, `Impact.star_strike`, `LaneOutpost.land` | It has to be worth the bar. A closed outpost still takes nothing: constructs come first (v1.27) |
+| 3 | While it is on Agony comes 8 times as fast | `LaneTuning.star_agony_mult`, `AgonyMeter.gain_mult` | At the usual rate a bar takes longer than most runs. At 8 the first is full within 2 minutes, sooner if he is hurt, and a Return gives most of one |
+| 4 | A star not thrown by the end of the cycle banks its bar after all | `Catalysis.bank_kept` | Keeping it is never worse than having none |
+| 5 | A kit without Heave and Impact is as before: its bar banks, or asks to be Welcomed | `FallingStar` | This is Meteor's own answer; each other kit would get its own |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

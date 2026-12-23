@@ -98,7 +98,9 @@ func end_cycle(how: Outcome, debug: bool = false) -> void:
 		return
 	# A fill still being decided banks first, so the summary counts it and no
 	# window runs on under the between-run screen.
-	(station.get_node(^"Catalysis") as Catalysis).force_bank()
+	var catalysis: Catalysis = station.get_node(^"Catalysis")
+	catalysis.force_bank()
+	catalysis.bank_kept()
 	outcome = how
 	var stats: Dictionary = summary()
 	stats["debug_end"] = debug

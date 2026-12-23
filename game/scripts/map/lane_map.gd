@@ -64,6 +64,9 @@ var heart: WellHeart
 ## False keeps the Well's constructs home (checks of the waves alone).
 var allies_on: bool = true
 
+## What a full bar of Agony does here, when it is on (spec v1.42).
+@onready var star: FallingStar = get_node_or_null(^"FallingStar")
+
 ## The setup spots on the map (spec v1.24).
 var spots: Array[SetupSpot] = []
 
@@ -119,6 +122,8 @@ func reset_for_cycle() -> void:
 	wave_left = lane_tuning.first_wave_delay
 	_coming.clear()
 	ally_left = 0.0
+	if star:
+		star.reset()
 	struck_by.clear()
 	struck_in_all.clear()
 	setups_raised = 0
@@ -372,7 +377,7 @@ func _on_landed_on_spot(fall_speed: float, at: Vector3) -> void:
 		return
 	for lane in regions:
 		var outpost: LaneOutpost = front_outpost(lane)
-		if outpost and outpost.land(at, fall_speed) > 0.0:
+		if outpost and outpost.land(at, fall_speed, star.worth() if star else 1.0) > 0.0:
 			return
 	for spot in spots:
 		if spot.land(at, fall_speed) > 0.0:

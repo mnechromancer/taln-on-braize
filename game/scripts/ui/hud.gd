@@ -112,6 +112,12 @@ func _ready() -> void:
 			if struck_line and source != LaneMap.BY_SWARM:
 				_notice.text = UiText.STRUCK_BY % [UiText.FOES[source], roundi(amount)]
 				_notice_left = notice_time)
+		var star := lanes.get_node_or_null(^"FallingStar") as FallingStar
+		if star:
+			star.became_ready.connect(func() -> void:
+				_notice.text = UiText.NOTICE_STAR % UiText.SURGE_KEYS[1]
+				_notice_left = struck_down_time)
+			star.thrown.connect(func() -> void: _notice_left = 0.0)
 		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
 			if not by.is_empty():
 				_notice.text = UiText.struck_down(by)
@@ -197,7 +203,8 @@ func _show_surges() -> void:
 			_surge_fills[i].size.x = 0.0
 			continue
 		if surge.shared_loop() and surge.skill.role != SkillDef.Role.NONE:
-			_surge_names[i].text = (UiText.SURGE_ROW_LOOP_AIM if surge.holds_to_aim() else UiText.SURGE_ROW_LOOP_ROLE) % [UiText.ROLES[surge.skill.role],
+			var star: bool = surge is Heave and (surge as Heave).star_ready
+			_surge_names[i].text = (UiText.SURGE_ROW_STAR if star else UiText.SURGE_ROW_LOOP_AIM if surge.holds_to_aim() else UiText.SURGE_ROW_LOOP_ROLE) % [UiText.ROLES[surge.skill.role],
 					surge.skill.display_name, UiText.SURGE_KEYS[i]]
 		elif surge.shared_loop():
 			_surge_names[i].text = UiText.SURGE_ROW_LOOP % [surge.skill.display_name, UiText.SURGE_KEYS[i]]
@@ -210,7 +217,7 @@ func _show_surges() -> void:
 		if hold > 0.0:
 			_surge_states[i].text = UiText.OVERCHARGING
 			_surge_fills[i].size.x = BAR_SIZE.x * 0.5 * hold
-		_surge_names[i].add_theme_color_override(&"font_color", TEXT if affordable else DIM)
+		_surge_names[i].add_theme_color_override(&"font_color", (AGONY_LIT if surge is Heave and (surge as Heave).star_ready else TEXT) if affordable else DIM)
 
 
 func _place_abilities() -> void:

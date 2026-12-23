@@ -135,6 +135,25 @@ extends Resource
 ## While charging, the camera pulls out to the whole map and stays there until he lands.
 @export var heave_charge_wide_view: bool = false
 
+@export_group("Falling star")
+## A test, off (spec v1.42): a full bar of Agony is not banked. It makes
+## Meteor's next held Heave a falling star, anywhere on the map.
+@export var star_on: bool = false
+## While it is on Agony comes this many times as fast: a bar every minute or two.
+@export_range(0.1, 20.0, 0.1) var star_agony_mult: float = 1.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var star_apex: float = 0.0
+## How much harder than his own weight a star is pulled down.
+@export_range(1.0, 10.0, 0.1) var star_gravity: float = 1.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var star_radius: float = 0.0
+@export_range(0.0, 2000.0, 1.0) var star_damage: float = 0.0
+## The landings it counts for on an open outpost.
+@export_range(1.0, 20.0, 0.5) var star_outpost_worth: float = 1.0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var star_burn_seconds: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var star_burn_radius: float = 0.0
+## Damage a second to whatever stands in the fire.
+@export_range(0.0, 500.0, 1.0) var star_burn_damage: float = 0.0
+@export_range(0.0, 1.0, 0.05) var star_trauma: float = 0.0
+
 @export_group("Camera")
 ## How far up the lane, past Taln, the camera looks: what comes is worth more
 ## of the screen than what is behind him (spec v1.30).

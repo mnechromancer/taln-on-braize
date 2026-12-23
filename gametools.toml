@@ -568,6 +568,25 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_35]
+script = "game/tools/checks/p2_35_checks.gd"
+about = "a test, off by default (spec v1.42): a full bar of Agony on the lane map makes Meteor's next held Heave a falling star"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/skills/impact.gd",
+    "game/scripts/agony/",
+    "game/data/tuning/agony_tuning.tres",
+    "game/scripts/cycle/cycle_director.gd",
+    "game/scripts/taln/taln.gd",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "src/swarm/",
+]
+
 [suites.p3_01]
 script = "game/tools/checks/p3_01_checks.gd"
 about = "the art workshop: the palette JSON, its generated resource and the Art Direction's hexes agree; the agents', skills' and workshop's files exist"
