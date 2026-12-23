@@ -1125,6 +1125,15 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 |---|---|---|---|
 | 1 | **How many a landing struck stands under the landing**, not at the top of the screen, and stays there as the camera moves on. It has a dark outline | `LandingWeight.count_at_landing` (off puts it back), `COUNT_UNDER` | At the top it covered the outpost's name and Health, which is what a landing up the lane is aimed at |
 
+### v1.37 — 2026-12-23 (P2-33, sixteenth part: where to land)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A bare setup spot the next wave calls for turns gold**, on the ground and on the HUD's lane (changes v1.27 #6 and v1.28 #2, which had it in the threat's colour) | `SetupSpot.TINT_WANTED`, `LaneStrip.LAND` | A pink ring with a pink middle is also how an outpost marks where it will strike: one says land here, the other says get off. The Art Direction keeps that colour for the enemy (signal rules 2 and 5) |
+| 2 | **An open outpost's ring is gold while a landing wears it**, and pale while it rests from the last one (it was pale the whole time it was open) | `LaneOutpost.TINT_OPEN`, `TINT_HELD` | Gold on the ground now always means that a landing there counts. The 4 s rest had no sign |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

@@ -56,6 +56,7 @@ func _run() -> void:
 	await _check_let_go()
 	await _check_landing_weight()
 	await _check_setups()
+	await _check_where_to_land()
 	await _check_setup_effects()
 	await _check_commander_kills()
 	await _check_slice_unchanged()
@@ -1204,6 +1205,35 @@ func _check_names_clear(labels: SetupLabels) -> void:
 			and not gone.is_finite() and not far.is_finite(), "%s, %s, %s" % [hidden, gone, far])
 	_check("The lane map's names know the HUD", labels.hud != null and labels.hud.covers().size() >= 3,
 			"%d panels" % (labels.hud.covers().size() if labels.hud else 0))
+
+
+## Gold on the ground is where a landing counts; the enemy's colour is kept
+## for what strikes (spec v1.37, Art Direction's signal rules 2 and 5).
+func _check_where_to_land() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var pal: Palette = SetupSpot.PALETTE
+	var spot: SetupSpot = _spot(SetupSpot.Kind.WALL)
+	var ground_says: Array[Color] = []
+	for wanted: bool in [false, true]:
+		spot.wanted = wanted
+		spot._tint()
+		ground_says.append(spot._material.albedo_color)
+	spot.wanted = false
+	_check("A bare spot the next wave calls for turns gold", ground_says == ([pal.color(&"well_glow"), pal.color(&"stoneward_light")] as Array[Color]),
+			str(ground_says))
+	var post: LaneOutpost = map.front_outpost(map.regions[0])
+	ground_says.clear()
+	for state: Vector2 in [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 2.0)]:
+		post.open = state.x > 0.0
+		post.rest_left = state.y
+		post._tint()
+		ground_says.append(post._ring_material.albedo_color)
+	post.reset()
+	_check("An outpost's ring is gold while a landing wears it, and the constructs' colour while it rests",
+			ground_says == ([pal.color(&"ground_mid"), pal.color(&"stoneward_light"), pal.color(&"honor")] as Array[Color]), str(ground_says))
+	var mark: Color = post.guard._ring.color
+	_check("Its strike is marked in the enemy's colour", Color(mark, 1.0) == pal.color(&"threat"), str(mark))
 
 
 func _check_setup_effects() -> void:
