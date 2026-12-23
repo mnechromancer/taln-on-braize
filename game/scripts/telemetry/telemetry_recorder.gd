@@ -265,6 +265,8 @@ func _hook() -> void:
 			_connect(lanes.breaker_struck, func(_risen: RisenBreaker, amount: float, by: StringName) -> void:
 				if by == RisenBreaker.BY_TALN:
 					_write({"ev": "breaker_hit", "amount": snappedf(amount, 0.1)}))
+			_connect(lanes.looked, func(seconds: float, skipped: bool) -> void:
+				_write({"ev": "first_look", "seconds": snappedf(seconds, 0.1), "skipped": skipped}))
 			_connect(lanes.taln_stood_up, func(by: Dictionary[StringName, float]) -> void:
 				_write({"ev": "struck_down", "by": _as_strings(by)}))
 			_connect(lanes.outpost_worked, func(o: LaneOutpost, amount: float) -> void:

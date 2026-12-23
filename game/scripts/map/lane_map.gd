@@ -35,6 +35,8 @@ signal guard_marked(at: Vector3)
 ## A lane's breaker got up, and something struck it (spec v1.45, a test).
 signal breaker_rose(risen: RisenBreaker)
 signal breaker_struck(risen: RisenBreaker, amount: float, by: StringName)
+## The first look down the lane is over, after this long, or cut short (spec v1.47).
+signal looked(seconds: float, skipped: bool)
 
 const BY_SWARM := &"swarm"
 const BY_OUTPOST := &"outpost"
@@ -73,6 +75,8 @@ var allies_on: bool = true
 
 ## What a full bar of Agony does here, when it is on (spec v1.42).
 @onready var star: FallingStar = get_node_or_null(^"FallingStar")
+## The camera's way down the lane before a run, when it is on (spec v1.47).
+var first_look: FirstLook
 
 ## The setup spots on the map (spec v1.24).
 var spots: Array[SetupSpot] = []
@@ -175,6 +179,23 @@ func reset_for_cycle() -> void:
 		_taln.loadout.camera_rig.past_edge = lane_tuning.view_past_edge
 
 
+	if FirstLook.wanted(lane_tuning):
+		if first_look == null:
+			first_look = FirstLook.new()
+			first_look.name = "FirstLook"
+			first_look.map = self
+			first_look.taln = _taln
+			first_look.rig = get_node(^"CameraRig")
+			first_look.ended.connect(func(seconds: float, skipped: bool) -> void: looked.emit(seconds, skipped))
+			add_child(first_look)
+		first_look.begin()
+
+
+## The camera is still coming down the lane: nothing has begun yet (spec v1.47).
+func is_looking() -> bool:
+	return first_look != null and first_look.active
+
+
 ## The ground the lanes cover (x, z).
 func map_bounds() -> Rect2:
 	var bounds := Rect2()
@@ -257,7 +278,7 @@ func _run_map(delta: float) -> void:
 	if _probe_left <= 0.0:
 		_probe_left = lane_tuning.probe_interval
 		_probe()
-	if _spawner.frozen or _spawner.paused:
+	if _spawner.frozen or _spawner.paused or is_looking():
 		return
 	for spot in spots:
 		spot.tick(delta)
