@@ -1142,9 +1142,23 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 |---|---|---|---|
 | 1 | **Near the map's edge the camera stops and he walks up the screen**, with 5.5 m past the edge in view at most, about what the lane's panel covers | `CameraRig.view_bounds`, `past_edge`; `LaneTuning.view_keeps_to_map`, `view_past_edge` | A first throw held up the lane to its limit lands him 1 m from the edge, behind the breaker. The camera went on 3.5 m past him (v1.30): two thirds of the screen was black and the breaker lay under the bottom panels. In the wide view and on the slice nothing changes |
 
+### v1.41 — 2026-12-23 (P2-33, twentieth part: what a first look didn't tell)
+
+**Not ruled.** On the same branch. Five fresh readers were shown nine stills of a run, from the launch pick to the end screen, and asked what they would do. Rows 2 to 7 are what most of them got wrong.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **On the lane a commander's offer leaves out bargains that would give this kit nothing there**, and lists no bane that asks nothing. For Meteor: Cold Trail, Shade's Patience, Silent Culture, and Patient Culture until something of his infects | `Boons.only_what_acts`, `gives`, `asks`; `LaneTuning.bargains_must_act` | Nothing searches for Taln on the lane, he has no lock and no blight. Shade's Patience was a cost alone, and so was Patient Culture. The slice's offers are as they were. Still open: noise and detection are also what some of Toa'uma's bargains cost, so on the lane those cost less than they say |
+| 2 | As a run begins the HUD says for 6 s: "Take the breaker at the far end. Keep the Well standing." | `UiText.LANE_GOAL`, `Hud` | None of the five could say what there was to do. All three later readers could |
+| 3 | The end screen's first line says both halves: "The breaker fell and the Well stands", "The Well fell. The breaker still stands", "No Returns left. The breaker still stands" | `UiText.LANE_END_*` | All five read "Held" and couldn't tell whether it had gone well. Held and Closed stay |
+| 4 | "Your constructs, walking to the outpost" over the first of them, until an outpost has fallen; an outpost "needs your constructs" instead of "bring constructs" | `SetupLabels`, `UiText.OUTPOST_SHUT` | They were read as enemies, and "bring" as something to carry. Shown the new words, three other readers knew whose they were; how they get to an outpost was the one thing none of the three knew, so the label says it |
+| 5 | Beside his Health: "Outpost hit you -18" instead of "-18 Outpost" | `UiText.BLOW` | It read as the outpost's loss |
+| 6 | Heave's row on the lane: "jump; hold: farther" instead of "hold: aim". Beside the empty Strain pips, until the first fills: "far throws add to it, then some go wrong". The next wave's enemies: "2 brutes (build a tower)" instead of "(tower)" | `UiText.SURGE_ROW_LOOP_CHARGE`, `STRAIN_HINT`, `FOE_COUNT` | Nobody knew what landing meant or what Strain did, and most guessed at the brackets |
+| 7 | The launch pick lights one row, the one Enter begins. The mouse takes it along once it has moved | `StartScreen` | A mouse at rest lit a second row |
+
 ### v1.42 — 2026-12-23 (P2-35, a test: a full bar of Agony makes Meteor a falling star)
 
-**Not ruled, and off.** `LaneTuning.star_on`, or `--star` after `--` on the command line. Its own branch, on top of v1.40; with it off nothing below happens. (v1.41 is on the branch it stands on.) Its small version to try first is the demo page "What a full Agony bar does".
+**Not ruled, and off.** `LaneTuning.star_on`, or `--star` after `--` on the command line. Its own branch, on top of v1.41; with it off nothing below happens. Its small version to try first is the demo page "What a full Agony bar does".
 
 | # | Change | Where | Why |
 |---|---|---|---|

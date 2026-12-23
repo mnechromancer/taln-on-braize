@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 	for i in ROWS:
 		_rows[i].visible = i < blows.size()
 		if _rows[i].visible:
-			_rows[i].text = UiText.BLOW % [roundi(blows[i].amount), UiText.FOES[blows[i].source]]
+			_rows[i].text = UiText.BLOW % [UiText.FOES[blows[i].source], roundi(blows[i].amount)]
 			_rows[i].reset_size()
 			_rows[i].position = Vector2(BAR.x + GAP, (BAR.y - _rows[i].size.y) * 0.5 + LINE * i)
 			_rows[i].modulate.a = clampf(blows[i].left / maxf(blow_time * 0.4, 0.01), 0.0, 1.0)

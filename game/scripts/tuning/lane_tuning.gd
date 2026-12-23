@@ -154,6 +154,11 @@ extends Resource
 @export_range(0.0, 500.0, 1.0) var star_burn_damage: float = 0.0
 @export_range(0.0, 1.0, 0.05) var star_trauma: float = 0.0
 
+@export_group("Bargains")
+## A commander's offer leaves out what would give this kit nothing on the lane
+## (spec v1.41): nothing there searches for Taln, for one.
+@export var bargains_must_act: bool = false
+
 @export_group("Camera")
 ## How far up the lane, past Taln, the camera looks: what comes is worth more
 ## of the screen than what is behind him (spec v1.30).

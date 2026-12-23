@@ -21,6 +21,8 @@ const SURGE_ROW_LOOP := "%s  [%s]  hold: overcharge"
 const SURGE_ROW_LOOP_ROLE := "%s  %s  [%s]  hold: overcharge"
 ## A Surge that holds to aim instead (Heave, spec v1.13 #13).
 const SURGE_ROW_LOOP_AIM := "%s  %s  [%s]  hold: aim"
+## Heave on the lane map, where holding charges it (spec v1.41): what it does.
+const SURGE_ROW_LOOP_CHARGE := "%s  %s  [%s]  jump; hold: farther"
 ## Heave while a falling star waits (spec v1.42).
 const SURGE_ROW_STAR := "%s  %s  [%s]  hold: fall like a star"
 const NOTICE_STAR := "Agony full. Hold %s and point: he falls like a star"
@@ -55,6 +57,8 @@ const EFFECT_FROM_DRAW := "Draw"
 const EFFECT_FROM_SURGE := "Surge"
 const EFFECT_FROM_TOAUMA := "Toa'uma"
 const STRAIN := "Strain"
+## Beside its empty pips on the lane map, until the first is filled (spec v1.41).
+const STRAIN_HINT := "far throws add to it, then some go wrong"
 const WAVE := "Wave %d / %d"
 const STATION := "Station %d / %d"
 const LULL := "Lull"
@@ -70,7 +74,8 @@ const LANE_WELL := "Well  %d / %d   Wave %d in %d s"
 const LANE_NEXT := "Next: %s   Then: %s"
 const WAVE_WALKERS := "%d walkers"
 const WAVE_COMMANDER := "a commander"
-const FOE_COUNT := "%d %s (%s)"
+## Each enemy kind with what to build against it (spec v1.41; it named the setup alone).
+const FOE_COUNT := "%d %s (build a %s)"
 const FOE_NAMES: Dictionary[StringName, Array] = {&"brute": ["brute", "brutes"], &"runner": ["runner", "runners"], &"slinger": ["slinger", "slingers"]}
 const LANE_ROW := "%s %s   %s   %s"
 const LANE_HERE := ">"
@@ -84,7 +89,11 @@ const LANE_HOLDING := "holding, %d s to go"
 ## The outpost that must fall next (spec v1.25): which, its Health, what it needs, the way.
 const LANE_OUTPOST := "outpost %d of %d  %d%%  %s  %d m  %s"
 const OUTPOST_NAME := "Outpost  %d%%"
-const OUTPOST_SHUT := "bring constructs"
+const OUTPOST_SHUT := "needs your constructs"
+## Over the first of them on the way up, until an outpost has fallen (spec v1.41).
+const OUR_CONSTRUCTS := "Your constructs\nwalking to the outpost"
+## As a run begins: what there is to do (spec v1.41).
+const LANE_GOAL := "Take the breaker at the far end. Keep the Well standing."
 const OUTPOST_OPEN := "land on it"
 ## Still resting from the last landing, when another would do nothing (spec v1.39).
 const OUTPOST_RESTS := "land again in %d s"
@@ -93,7 +102,8 @@ const OUTPOST_ON_TALN := "strikes you until constructs come"
 ## Damage from an outpost or a breaker as it lands, and after a Return what did it.
 const STRUCK_BY := "%s struck you  -%d"
 ## Beside his Health bar over the field (spec v1.35).
-const BLOW := "-%d %s"
+## Who did it comes first: "-18 Outpost" read as the outpost's loss (spec v1.41).
+const BLOW := "%s hit you  -%d"
 const STRUCK_DOWN := "What struck you:  %s"
 const STRUCK_PART := "%s %d"
 const FOES: Dictionary[StringName, String] = {&"outpost": "Outpost", &"breaker": "Breaker", &"swarm": "Swarm"}
@@ -160,9 +170,9 @@ const OUTCOME_HELD := "Held"
 const OUTCOME_CLOSED := "Closed"
 const SUMMARY_TIME := "Time  %d:%02d"
 ## The lane's lines on the end screen (spec v1.32): what ended it, and how far it got.
-const LANE_END_BREAKER := "The breaker fell"
-const LANE_END_WELL := "The Well fell"
-const LANE_END_RETURNS := "The last Return closed it"
+const LANE_END_BREAKER := "The breaker fell and the Well stands"
+const LANE_END_WELL := "The Well fell. The breaker still stands"
+const LANE_END_RETURNS := "No Returns left. The breaker still stands"
 const LANE_SUMMARY := "Wave %d   Outposts fallen %d of %d   Setups raised %d   Well %d of %d"
 const SUMMARY_KILLS := "Kills  %d"
 const SUMMARY_RETURNS := "Returns  %d"

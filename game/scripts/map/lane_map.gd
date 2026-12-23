@@ -97,6 +97,7 @@ func _ready() -> void:
 			(node as SetupSpot).worked.connect(func(spot: SetupSpot, amount: float) -> void: spot_worked.emit(spot, amount))
 			(node as SetupSpot).raised.connect(func(spot: SetupSpot) -> void: setups_raised += 1 if spot.level == 1 else 0)
 	_structures.raised.connect(_on_structure_raised)
+	(get_node(^"Boons") as Boons).only_what_acts = lane_tuning.bargains_must_act
 	_taln.landed.connect(_on_landed_on_spot)
 	_taln.landed.connect(_on_landed_by_commander)
 	var sequence := get_node_or_null(^"ReturnSequence") as ReturnSequence

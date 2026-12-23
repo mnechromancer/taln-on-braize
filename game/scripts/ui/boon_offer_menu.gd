@@ -100,7 +100,7 @@ func _open(offer: Array) -> void:
 			head = UiText.BOON_OPTION_ROLE % [i + 1, UiText.BOON_SOURCES[boon.source], boon.display_name,
 					UiText.ROLES[boon.role]]
 		var text: String = "%s\n%s" % [head, UiText.BOON_LINE % boon.line]
-		if not boon.bane_line.is_empty():
+		if not boon.bane_line.is_empty() and (not boons.only_what_acts or boons.asks(boon)):
 			text += "\n" + UiText.BOON_BANE % boon.bane_line
 		_add_button(text, i)
 	_buttons[0].grab_focus.call_deferred()

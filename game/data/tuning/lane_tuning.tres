@@ -104,6 +104,7 @@ star_burn_seconds = 10.0
 star_burn_radius = 10.0
 star_burn_damage = 14.0
 star_trauma = 0.8
+bargains_must_act = true
 look_ahead = 3.5
 view_keeps_to_map = true
 view_past_edge = 5.5

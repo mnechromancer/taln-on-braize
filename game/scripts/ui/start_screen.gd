@@ -17,7 +17,13 @@ const HONOR := Color("cfe8ff")
 @export var slice: BraizeSlice
 
 var is_open: bool = false
+## How far the mouse has to go before it takes the lit row along, in pixels.
+const MOUSE_WAKE := 6.0
+
 var _rows: Array[Button] = []
+## Where the mouse lay when the pick came up: a window opening under it sends a
+## motion of its own.
+var _mouse_rest := Vector2.INF
 var _panel: PanelContainer
 ## Over the map until the pick: nothing on it is set up yet (spec v1.32).
 var _backdrop: ColorRect
@@ -53,6 +59,12 @@ func option_texts() -> Array[String]:
 	for row in _rows:
 		texts.append(row.text)
 	return texts
+
+
+func _mouse_moved(at: Vector2) -> bool:
+	if not _mouse_rest.is_finite():
+		_mouse_rest = at
+	return at.distance_to(_mouse_rest) >= MOUSE_WAKE
 
 
 func _open_if_waiting() -> void:
@@ -98,23 +110,25 @@ func _build() -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(360.0, 42.0)
 		button.add_theme_color_override(&"font_color", TEXT)
-		button.add_theme_color_override(&"font_hover_color", HONOR)
+		# One row is lit: the one Enter begins. The mouse takes it along when it
+		# moves; resting over a row it lights nothing (spec v1.41).
+		button.add_theme_color_override(&"font_hover_color", TEXT)
 		button.add_theme_color_override(&"font_focus_color", HONOR)
 		button.add_theme_font_size_override(&"font_size", 20)
-		for state: StringName in [&"normal", &"pressed", &"disabled"]:
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 			var flat := StyleBoxFlat.new()
 			flat.bg_color = Color("2a2825", 0.6)
 			flat.content_margin_left = 14.0
 			button.add_theme_stylebox_override(state, flat)
-		var hover := StyleBoxFlat.new()
-		hover.bg_color = Color("5a564f", 0.6)
-		hover.content_margin_left = 14.0
-		button.add_theme_stylebox_override(&"hover", hover)
 		var focus := StyleBoxFlat.new()
 		focus.draw_center = false
 		focus.border_color = HONOR
 		focus.set_border_width_all(2)
 		button.add_theme_stylebox_override(&"focus", focus)
+		button.gui_input.connect(func(event: InputEvent) -> void:
+			var motion := event as InputEventMouseMotion
+			if motion and _mouse_moved(motion.global_position) and not button.has_focus():
+				button.grab_focus())
 		button.pressed.connect(pick.bind(i))
 		box.add_child(button)
 		_rows.append(button)
