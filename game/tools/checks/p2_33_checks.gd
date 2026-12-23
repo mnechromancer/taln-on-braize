@@ -47,6 +47,7 @@ func _run() -> void:
 	await _check_closed()
 	await _check_end_screen()
 	await _check_aggro()
+	await _check_pack_place()
 	await _check_outposts()
 	await _check_guards()
 	await _check_breakers()
@@ -351,6 +352,14 @@ func _check_strip() -> void:
 	_check("The breaker's mark is whole at first and empties from the top as it is worn",
 			is_equal_approx(tops[0], -LaneStrip.BREAKER_R) and is_equal_approx(tops[1], -LaneStrip.BREAKER_R * 0.2)
 			and is_equal_approx(tops[2], LaneStrip.BREAKER_R * 0.5), "top at %.1f, %.1f, %.1f" % tops)
+	var square := Rect2(-Vector2.ONE * LaneStrip.SETUP_R, Vector2.ONE * LaneStrip.SETUP_R * 2.0)
+	var marks: Array[Array] = []
+	var inside: bool = true
+	for kind: SetupSpot.Kind in [SetupSpot.Kind.TOWER, SetupSpot.Kind.WALL, SetupSpot.Kind.MEND]:
+		marks.append(LaneStrip.setup_mark(kind))
+		inside = inside and LaneStrip.setup_mark(kind).all(func(r: Rect2) -> bool: return square.encloses(r))
+	_check("Each setup has its own picture on the strip, inside its square",
+			inside and marks[0] != marks[1] and marks[1] != marks[2] and marks[0] != marks[2], "inside %s" % inside)
 	hud.lane_strip = false
 	await _frames(2)
 	_check("Off, it gives the lines of text back", not strip.visible and not hud._lane_task.visible and hud._wave.text.contains("The Run"),
@@ -611,6 +620,31 @@ func _harmless() -> LaneTuning:
 	out.guard_damage_ally = 0.0
 	out.guard_damage_taln = 0.0
 	return out
+
+
+## A Notice's pack finds its place wherever on the lane he stands (spec v1.48).
+func _check_pack_place() -> void:
+	await _fresh(LANE_FLOOR)
+	map._spawner.frozen = true
+	var spawner: SpawnDirector = map._spawner
+	var hunter: SwarmType = map.get_node("Taln").toauma.tuning.notice_hunter_type
+	var lane: Region = map.regions[0]
+	var asked: int = 0
+	var missed: int = 0
+	var wrong: int = 0
+	for z: float in [0.0, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0]:
+		_put(Vector3(lane.site.global_position.x, 0.0, lerpf(map.well_position.z + 6.0, lane.site.global_position.z + 6.0, z)))
+		await _ticks(2)
+		for k in 20:
+			asked += 1
+			var slots: Array[int] = spawner.spawn_pack(hunter, 1)
+			missed += 1 if slots.is_empty() else 0
+			for slot in slots:
+				var at: Vector3 = swarm.get_enemy_position(slot)
+				wrong += 1 if map.region_at(at) != lane or spawner.ground.is_blocked_at(at.x, at.z) else 0
+			swarm.clear_all()
+	_check("A Notice's hunters find a place to come from anywhere on the lane", missed == 0 and wrong == 0,
+			"%d asked, %d found none, %d stood wrong" % [asked, missed, wrong])
 
 
 func _check_outposts() -> void:
@@ -1171,6 +1205,13 @@ func _check_setups() -> void:
 	tower.wanted = false
 	_check("A bare spot says to land on it until a setup stands, and after that when the next wave calls for it",
 			told == ([UiText.SETUP_LAND % "Tower", "Tower", UiText.SETUP_LAND % "Tower"] as Array[String]), str(told))
+	tower.level = 1
+	tower.work = t.level_work[1] * 0.4
+	var standing: String = SetupLabels.text_for(tower)
+	tower.level = 0
+	tower.work = 0.0
+	_check("One that stands says its level, and on a line of its own what raises it and how far that is",
+			standing.begins_with("Tower, level 1\nland here for level 2  40%"), standing.replace("\n", " / "))
 	_check("Work falls off from the pin to the ring's edge and with a softer fall; outside it, none",
 			is_equal_approx(t.work_for(0.0, t.full_speed), 1.0) and is_equal_approx(t.work_for(t.spot_radius, t.full_speed), t.edge_share)
 			and t.work_for(0.0, t.full_speed * 0.5) < 0.51 and t.work_for(t.spot_radius + 0.1, t.full_speed) == 0.0
@@ -1204,7 +1245,7 @@ func _check_setups() -> void:
 	await _frames(2)
 	var labels: SetupLabels = map.get_node("SetupLabels")
 	_check("Each spot is named on screen, with its level", labels._labels.size() == 6
-			and labels._labels[tower].text.begins_with("Tower 3"), "'%s'" % labels._labels[tower].text)
+			and labels._labels[tower].text.begins_with("Tower, level 3"), "'%s'" % labels._labels[tower].text)
 	_check_names_clear(labels)
 	taln.toauma.used.emit(false, Toauma.Effect.NONE)
 	await _frames(2)

@@ -104,6 +104,7 @@ watch = [
     "game/data/tuning/meta_tuning.tres",
     "game/scripts/tuning/well_pool_tuning.gd",
     "game/data/tuning/well_pool_tuning.tres",
+    "game/tools/setup_input_map.gd",
 ]
 
 [suites.p2_06]

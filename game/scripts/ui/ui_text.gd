@@ -143,8 +143,11 @@ const SETUP_LAND := "%s\nland here"
 ## Over the lane's two ends in the whole-map view.
 const MAP_WELL := "Well  %d"
 const MAP_BREAKER := "Breaker"
-const SETUP_LEVEL := "%s %d"
-const SETUP_NEXT := "  next %d%%"
+## What stands, then what raises it and how far that is, on a line of its own
+## (spec v1.48: "Tower 1  next 0%" told a new player nothing, and "Level 2: 40%
+## built" that it builds itself).
+const SETUP_LEVEL := "%s, level %d"
+const SETUP_NEXT := "\nland here for level %d  %d%%"
 const SETUP_HEALTH := "\nHealth %d%%"
 ## Direction to a point relative to the camera, clockwise from straight ahead.
 const ARROWS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]

@@ -468,13 +468,21 @@ func _check_invest_other_inputs() -> void:
 	(menu._buttons[1] as Button).pressed.emit()
 	await process_frame
 	var clicked: bool = not menu.is_open and taln.loadout.get_level(offer[1].id) == second + 1
-	# D-pad and A: focus sits on the first option; ui_accept (pad A) presses it.
+	# D-pad and A: focus sits on the first option; the pad's own A button presses
+	# it (as an event: ui_accept held no gamepad button until spec v1.48).
 	await _tap(&"invest")
 	await _wait_real(menu.taln.leveling.tuning.menu_input_delay)
 	offer = menu._offer.duplicate()
 	var first: int = taln.loadout.get_level(offer[0].id)
 	var focused: bool = menu._buttons[0].has_focus()
-	await _tap(&"ui_accept")
+	for down: bool in [true, false]:
+		var pad_a := InputEventJoypadButton.new()
+		pad_a.button_index = JOY_BUTTON_A
+		pad_a.pressed = down
+		pad_a.pressure = 1.0 if down else 0.0
+		Input.parse_input_event(pad_a)
+		await process_frame
+		await process_frame
 	var accepted: bool = not menu.is_open and taln.loadout.get_level(offer[0].id) == first + 1
 	# Invest again closes without spending.
 	await _tap(&"invest")
