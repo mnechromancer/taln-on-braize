@@ -1142,6 +1142,14 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 |---|---|---|---|
 | 1 | **The breaker's diamond on the HUD's lane empties from the top as it is worn** | `LaneStrip.diamond` | v1.28 meant it to, and it stayed full until the end. The seconds left stand under the lane; the mark shows them at a glance |
 
+### v1.39 — 2026-12-23 (P2-33, eighteenth part: when to land again)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While an outpost rests from a landing, its name and the HUD say "land again in 3 s"** instead of "land on it" | `UiText.outpost_need`, `OUTPOST_RESTS` | A landing in those 4 s wears nothing. Its ring already goes pale (v1.37 #2) while the words still sent him back |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

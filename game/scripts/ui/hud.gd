@@ -282,7 +282,7 @@ func _strip_task(lanes: LaneMap, lane: Region) -> String:
 	var outpost: LaneOutpost = lanes.front_outpost(lane)
 	if outpost:
 		var all: Array = lanes.outposts[lane]
-		return UiText.STRIP_OUTPOST % [all.find(outpost) + 1, all.size(), UiText.outpost_need(outpost.open, outpost.on_taln),
+		return UiText.STRIP_OUTPOST % [all.find(outpost) + 1, all.size(), UiText.outpost_need(outpost.open, outpost.on_taln, outpost.rest_left),
 				roundi(_flat_distance(outpost.global_position)), _arrow_to(outpost.global_position)]
 	if lanes.state == BraizeSlice.State.SIEGE:
 		return UiText.STRIP_HOLDING % ceili(lanes.hold_left[lane])
@@ -316,7 +316,7 @@ func _lane_lines(lanes: LaneMap) -> String:
 			var outpost: LaneOutpost = lanes.front_outpost(lane)
 			var all: Array = lanes.outposts[lane]
 			breaker = UiText.LANE_OUTPOST % [all.find(outpost) + 1, all.size(), ceili(outpost.health_share() * 100.0),
-					UiText.outpost_need(outpost.open, outpost.on_taln),
+					UiText.outpost_need(outpost.open, outpost.on_taln, outpost.rest_left),
 					roundi(Vector2(outpost.global_position.x - taln.global_position.x, outpost.global_position.z - taln.global_position.z).length()),
 					_arrow_to(outpost.global_position)]
 		elif here and lanes.state == BraizeSlice.State.SIEGE:

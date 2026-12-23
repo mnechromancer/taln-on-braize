@@ -659,6 +659,10 @@ func _check_outposts() -> void:
 	_check("Open, a plain Heave onto it wears it by its fall", done.size() == 1 and done[0] > 0.4 * tuning.outpost_land_wear
 			and done[0] < tuning.outpost_land_wear, "wore %s" % [done])
 	var again: float = near.land(near.global_position, tuning.outpost_land_full_speed)
+	text = await _lines()
+	_check("While it rests from a landing the HUD and its name say how long, not to land on it",
+			text.contains(UiText.OUTPOST_RESTS % ceili(near.rest_left)) and not text.contains(UiText.OUTPOST_OPEN)
+			and SetupLabels.outpost_text(near, near).contains(UiText.OUTPOST_RESTS % ceili(near.rest_left)), text.replace("\n", " | "))
 	near.rest_left = 0.0
 	var whole: float = near.land(near.global_position, tuning.outpost_land_full_speed)
 	near.rest_left = 0.0
