@@ -120,7 +120,8 @@ func _ready() -> void:
 			star.became_ready.connect(func() -> void:
 				_notice.text = UiText.NOTICE_STAR % UiText.SURGE_KEYS[1]
 				_notice_left = struck_down_time)
-			star.thrown.connect(func() -> void: _notice_left = 0.0)
+			# It would stand over the very lane he points at.
+			star.pointing.connect(func(aiming: bool) -> void: _notice_left = 0.0 if aiming else _notice_left)
 		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
 			if not by.is_empty():
 				_notice.text = UiText.struck_down(by)

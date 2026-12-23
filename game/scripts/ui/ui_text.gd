@@ -115,6 +115,8 @@ const STRIP_HOLDING := "Breaker:  holding, %d s to go"
 const STRIP_FALLEN := "Breaker fallen"
 const LANE_FALLEN := "breaker fallen"
 const LANDING_COUNT := "%d struck"
+## Under a falling star, whose ground burns on (spec v1.42).
+const STAR_COUNT := "%d struck\nThe fire burns them, not you"
 ## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
 const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
 const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]

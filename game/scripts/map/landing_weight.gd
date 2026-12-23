@@ -104,7 +104,7 @@ func _on_impacted(fall_speed: float, hits: int) -> void:
 	last_hits = hits
 	count_at = at
 	count_left = tuning.count_seconds
-	_label.text = UiText.LANDING_COUNT % hits
+	_label.text = (UiText.STAR_COUNT if _impact.star_strike.y > 0.0 else UiText.LANDING_COUNT) % hits
 	if hits >= tuning.hit_stop_min_hits and tuning.hit_stop_seconds > 0.0 and is_equal_approx(Engine.time_scale, 1.0):
 		hit_stops += 1
 		Engine.time_scale = tuning.hit_stop_scale

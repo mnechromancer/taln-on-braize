@@ -14,6 +14,8 @@ extends Node3D
 ## The star is ready, and he fell: at, and how many it struck.
 signal became_ready
 signal thrown
+## He points one, or calls it off.
+signal pointing(aiming: bool)
 signal fell(at: Vector3, hits: int)
 
 const PALETTE: Palette = preload("res://data/art/palette.tres")
@@ -21,11 +23,18 @@ const FLAG := "--star"
 const HOLD := &"falling_star"
 const FIRE_ROLE := &"agony_dark"
 const FIRE_LIFT := 0.05
-## The scorched floor's opacity; over it stand FLAMES tongues of fire, each this
-## wide and tall at most, leaping at about FLICKER_RATE.
+## The scorched floor's opacity. On it burn fires, EDGE of them round the rim
+## and INSIDE within it, each three tongues leaping at about FLICKER_RATE and
+## leaning LEAN from upright, to face the camera. Three tongues and not lone
+## spikes: from above those were taken for enemies.
 const FIRE_ALPHA := 0.24
-const FLAMES := 46
-const FLAME_SIZE := Vector2(0.42, 1.5)
+const EDGE := 15
+const INSIDE := 8
+const TONGUES: Array[Vector3] = [Vector3(-0.62, 0.8, 1.2), Vector3(0.6, 0.75, 1.0), Vector3(0.0, 1.1, 2.0)]
+const TONGUE := [Vector2(-0.34, 0.0), Vector2(-0.5, 0.26), Vector2(-0.3, 0.6), Vector2(0.12, 1.0), Vector2(0.2, 0.62), Vector2(0.5, 0.3), Vector2(0.34, 0.0)]
+## The bright heart of a tongue, as a share of it.
+const HEART := 0.55
+const LEAN := 0.7
 const FLICKER_RATE := 9.0
 ## Seconds the fire takes to die down at the end.
 const DYING := 2.0
@@ -135,6 +144,7 @@ func _set_ready(value: bool) -> void:
 ## While he points, Impact answers with the star's strike, so Heave's ring shows it.
 func _on_aimed(aiming: bool) -> void:
 	_impact.star_strike = Vector2(tuning.star_damage, tuning.star_radius) if aiming else Vector2.ZERO
+	pointing.emit(aiming)
 
 
 func _on_thrown() -> void:
@@ -187,10 +197,12 @@ func _process(_delta: float) -> void:
 		var left: float = clampf(burn_left / DYING, 0.0, 1.0)
 		_fire_material.albedo_color.a = FIRE_ALPHA * left
 		for i in _flame_spots.size():
-			# Each leaps to its own beat.
-			var leap: float = 0.6 + 0.4 * sin(burn_left * (FLICKER_RATE + i % 5) + i * 1.7)
-			var wide: float = 0.6 + 0.5 * fposmod(i * 0.618, 1.0)
-			_flames.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(wide, maxf(leap * left * wide, 0.01), wide)), _flame_spots[i]))
+			# Each leaps to its own beat, and turns over as it does.
+			var beat: float = burn_left * (FLICKER_RATE + i % 5) + i * 1.7
+			var size: float = (0.75 + 0.45 * fposmod(i * 0.618, 1.0)) * left
+			var side: float = size * (1.0 if sin(beat * 0.5) > 0.0 else -1.0)
+			_flames.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT, -LEAN)
+					* Basis.from_scale(Vector3(side, maxf(size * (0.8 + 0.25 * sin(beat)), 0.01), maxf(size, 0.01))), _flame_spots[i]))
 	_streak.visible = falling and taln.velocity.y < 0.0
 	if _streak.visible:
 		var back: Vector3 = -taln.velocity.normalized()
@@ -229,16 +241,13 @@ func _build() -> void:
 	_flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.use_colors = true
-	many.mesh = _spike(FLAME_SIZE)
-	many.instance_count = FLAMES
+	many.mesh = _burning()
+	many.instance_count = EDGE + INSIDE
+	for i in EDGE:
+		_flame_spots.append(Vector3.RIGHT.rotated(Vector3.UP, i * TAU / EDGE) * tuning.star_burn_radius * 0.94)
 	# Spread evenly from the middle out, the same every time.
-	for i in FLAMES:
-		var turn: float = i * TAU * 0.381966
-		var out: float = tuning.star_burn_radius * 0.95 * sqrt((i + 0.5) / FLAMES)
-		_flame_spots.append(Vector3(cos(turn) * out, 0.0, sin(turn) * out))
-		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, _flame_spots[i]))
-		many.set_instance_color(i, PALETTE.color(&"agony_light" if i % 3 else FIRE_ROLE))
+	for i in INSIDE:
+		_flame_spots.append(Vector3.RIGHT.rotated(Vector3.UP, i * TAU * 0.381966) * tuning.star_burn_radius * 0.75 * sqrt((i + 0.5) / INSIDE))
 	_flames.multimesh = many
 	_flames.material_override = _flat(Color.WHITE)
 	add_child(_flames)
@@ -264,17 +273,23 @@ func _build() -> void:
 	add_child(_glow)
 
 
-## A four-sided spike standing on the floor: size.x across at the foot, size.y tall.
-func _spike(size: Vector2) -> ArrayMesh:
+## One fire, upright and flat: three tongues, each with a bright heart before it.
+func _burning() -> ArrayMesh:
 	var made := SurfaceTool.new()
 	made.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 4:
-		var a: float = i * TAU / 4.0
-		var b: float = (i + 1) * TAU / 4.0
-		made.add_vertex(Vector3(cos(a) * size.x, 0.0, sin(a) * size.x))
-		made.add_vertex(Vector3(0.0, size.y, 0.0))
-		made.add_vertex(Vector3(cos(b) * size.x, 0.0, sin(b) * size.x))
+	for k in TONGUES.size():
+		var tongue: Vector3 = TONGUES[k]
+		_tongue(made, tongue, 0.04 * k, PALETTE.color(FIRE_ROLE))
+		_tongue(made, Vector3(tongue.x, tongue.y * HEART, tongue.z * HEART), 0.04 * k + 0.02, PALETTE.color(&"agony_light"))
 	return made.commit()
+
+
+## at: where across, how wide, how tall.
+func _tongue(made: SurfaceTool, at: Vector3, z: float, color: Color) -> void:
+	made.set_color(color)
+	for i in TONGUE.size():
+		for corner: Vector2 in [Vector2(0.0, 0.25), TONGUE[i], TONGUE[(i + 1) % TONGUE.size()]]:
+			made.add_vertex(Vector3(at.x + corner.x * at.y, corner.y * at.z, z))
 
 
 func _flat(color: Color) -> StandardMaterial3D:
