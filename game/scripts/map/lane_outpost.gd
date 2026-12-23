@@ -20,7 +20,10 @@ const TOP_RADIUS := 0.5
 const RING_INNER := 0.93
 const RING_LIFT := 0.05
 const TINT_SHUT := &"ground_mid"
-const TINT_OPEN := &"honor"
+## Open, and a landing wears it now: gold, as a setup spot the next wave calls for.
+const TINT_OPEN := &"stoneward_light"
+## Open, but it rests from the last landing.
+const TINT_HELD := &"honor"
 const TINT_STANDING := &"threat"
 const TINT_FALLEN := &"ground_base"
 
@@ -133,7 +136,10 @@ func _wear(amount: float) -> void:
 func _tint() -> void:
 	var up: bool = is_standing()
 	_pillar_material.albedo_color = PALETTE.color(TINT_STANDING if up else TINT_FALLEN)
-	_ring_material.albedo_color = PALETTE.color(TINT_OPEN if open else (TINT_SHUT if up else TINT_FALLEN))
+	var ring: StringName = TINT_SHUT if up else TINT_FALLEN
+	if open:
+		ring = TINT_HELD if rest_left > 0.0 else TINT_OPEN
+	_ring_material.albedo_color = PALETTE.color(ring)
 	var height: float = lerpf(HEIGHT * 0.4, HEIGHT, health_share()) if up else FALLEN_HEIGHT
 	_pillar.scale.y = height
 	_pillar.position.y = height * 0.5

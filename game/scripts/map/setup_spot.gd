@@ -20,8 +20,9 @@ const RING_LIFT := 0.05
 const TINT_BARE := &"well_glow"
 const TINT_STANDING := &"honor"
 const TINT_RESTING := &"ground_mid"
-## Bare, and it answers something in the next wave.
-const TINT_WANTED := &"threat"
+## Bare, and it answers something in the next wave: gold, Taln's colour, is
+## where a landing counts. The enemy's is kept for what strikes him.
+const TINT_WANTED := &"stoneward_light"
 
 @export var kind: Kind = Kind.TOWER
 @export var tuning: SetupTuning

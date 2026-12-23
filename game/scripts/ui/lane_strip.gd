@@ -31,6 +31,8 @@ const TRACK := Color("0b0b0e", 0.8)
 const BARE := Color("a69e8f")
 const OURS := Color("cfe8ff")
 const THREAT := Color("c2185b")
+## Where a landing counts, as the rings on the ground.
+const LAND := Color("d9a55b")
 const WELL := Color("6f7486")
 const TALN := Color("ff8a3d")
 
@@ -112,7 +114,7 @@ func _draw_crowd() -> void:
 
 
 ## Under the line: each setup spot by its first letter, on a filled square once
-## it stands, in the threat's colour while the next wave asks for it.
+## it stands, in gold while the next wave asks for it.
 func _draw_setups() -> void:
 	var font: Font = get_theme_default_font()
 	for spot in map.spots:
@@ -122,7 +124,7 @@ func _draw_setups() -> void:
 		var side: float = signf(spot.global_position.x - lane.site.global_position.x)
 		var at := Vector2(x_of(share_of(spot.global_position)) + side * (SETUP_R + 1.0), LINE_Y + LINE_H * 0.5 + SETUP_R + 4.0)
 		var box := Rect2(at - Vector2.ONE * SETUP_R, Vector2.ONE * SETUP_R * 2.0)
-		var color: Color = THREAT if spot.wanted else BARE
+		var color: Color = LAND if spot.wanted else BARE
 		if spot.level > 0:
 			draw_rect(box, OURS)
 			color = TRACK
@@ -139,7 +141,7 @@ func _draw_outpost(outpost: LaneOutpost) -> void:
 	draw_rect(box, TRACK)
 	var left: float = box.size.y * clampf(outpost.health_share(), 0.0, 1.0)
 	draw_rect(Rect2(box.position.x, box.end.y - left, box.size.x, left), THREAT)
-	draw_rect(box, OURS if outpost.open else THREAT, false, 2.0)
+	draw_rect(box, THREAT if not outpost.open else (OURS if outpost.rest_left > 0.0 else LAND), false, 2.0)
 
 
 ## The Well's Health as a bar at its end; the breaker as a diamond that empties
