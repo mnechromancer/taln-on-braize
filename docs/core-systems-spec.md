@@ -1170,6 +1170,17 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
 
+### v1.48 — 2026-12-23 (P2-33: four small faults)
+
+**Not ruled.** v1.45 to v1.47 are tests on branches of their own.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A gamepad's A confirms in the paused menus**: the input table sets `ui_accept` to Enter, keypad Enter, Space and A. It confirms there only, as v1.3 #9 meant | `setup_input_map.gd`, `project.godot` | Godot 4.7.2's own `ui_accept` holds no gamepad button, so nothing could be picked with a pad: not the Aspect, a level or a bargain. The check pressed the action, not the button |
+| 2 | On the lane's strip each setup is a small picture, a tower, a brick wall or a cross, where its first letter stood; two abreast stand further apart | `LaneStrip.setup_mark`, `SETUP_GAP` | T, W and M told new readers nothing |
+| 3 | Over a setup that stands: "Tower, level 1", and under it "land here for level 2  40%" | `UiText.SETUP_LEVEL`, `SETUP_NEXT` | It was "Tower 1  next 40%". Three fresh readers took "Level 2: 40% built" for something that builds itself; three others read this one right |
+| 4 | When every random try for a Notice's pack lands off the lane, the ring round him is searched for a place | `SpawnDirector._sweep_point` | The lane is narrow: 5 of 140 packs asked for along it found none, so the HUD said hunters were coming and none did |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

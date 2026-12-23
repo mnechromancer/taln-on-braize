@@ -1,11 +1,11 @@
 extends SceneTree
 ## Writes the game's input map (P2-01 step 10) into project.godot. This table
 ## is the single source for game actions: actions not listed here are removed
-## (Godot's built-in ui_* actions are left alone). Mouse orbit and click-to-
-## recapture read mouse events directly in CameraRig, so they have no action.
-## Gamepad A is bound only to what the spec reserved it for, Welcome the
-## Agony and Catalyze; paused menus also confirm with it through Godot's
-## built-in ui_accept (P2-05 handoff).
+## (Godot's built-in ui_* actions are left alone, but for ui_accept). Mouse
+## orbit and click-to-recapture read mouse events directly in CameraRig, so
+## they have no action. Gamepad A is bound only to what the spec reserved it
+## for, Welcome the Agony and Catalyze, and to ui_accept, which confirms in the
+## paused menus: Godot's own ui_accept holds no gamepad button (spec v1.48).
 ##
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tools/setup_input_map.gd
 
@@ -42,6 +42,7 @@ func _init() -> void:
 		"bank": [_key(KEY_2), _pad(JOY_BUTTON_B)],
 		"catalyze_commit": [_pad(JOY_BUTTON_A)],
 		"catalyze_release": [_key(KEY_R), _pad(JOY_BUTTON_Y)],
+		"ui_accept": [_key(KEY_ENTER), _key(KEY_KP_ENTER), _key(KEY_SPACE), _pad(JOY_BUTTON_A)],
 		"toggle_look": [_key(KEY_F2)],
 		"debug_overlay": [_key(KEY_F3)],
 		"debug_inspect_light": [_key(KEY_F4)],

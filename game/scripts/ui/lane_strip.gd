@@ -16,7 +16,8 @@ const OUTPOST_SIZE := Vector2(12.0, 22.0)
 const BREAKER_R := 9.0
 const WELL_SIZE := Vector2(34.0, 12.0)
 const SETUP_R := 8.0
-const SETUP_FONT := 12
+## Between two setups that stand abreast.
+const SETUP_GAP := 8.0
 const TALN_R := 7.0
 ## The swarm's thickest place draws this tall, a lone walker CROWD_MIN; fewer
 ## than CROWD_FULL draw in between.
@@ -113,23 +114,38 @@ func _draw_crowd() -> void:
 			draw_rect(Rect2(x_of(float(i) / CROWD_BINS), LINE_Y - LINE_H * 0.5 - tall, width - 1.0, tall), THREAT)
 
 
-## Under the line: each setup spot by its first letter, on a filled square once
-## it stands, in gold while the next wave asks for it.
+## Under the line: each setup spot by a small picture of what goes there, on a
+## filled square once it stands, in gold while the next wave asks for it.
 func _draw_setups() -> void:
-	var font: Font = get_theme_default_font()
 	for spot in map.spots:
 		if map.region_at(spot.global_position) != lane:
 			continue
 		# Two spots can stand abreast, one on each side of the lane's middle.
 		var side: float = signf(spot.global_position.x - lane.site.global_position.x)
-		var at := Vector2(x_of(share_of(spot.global_position)) + side * (SETUP_R + 1.0), LINE_Y + LINE_H * 0.5 + SETUP_R + 4.0)
+		var at := Vector2(x_of(share_of(spot.global_position)) + side * (SETUP_R + SETUP_GAP * 0.5), LINE_Y + LINE_H * 0.5 + SETUP_R + 4.0).round()
 		var box := Rect2(at - Vector2.ONE * SETUP_R, Vector2.ONE * SETUP_R * 2.0)
 		var color: Color = LAND if spot.wanted else BARE
 		if spot.level > 0:
 			draw_rect(box, OURS)
 			color = TRACK
-		draw_string(font, box.position + Vector2(0.0, SETUP_R + SETUP_FONT * 0.36), UiText.SETUP_NAMES[spot.kind].left(1),
-				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, SETUP_FONT, color)
+		for part in setup_mark(spot.kind):
+			draw_rect(Rect2(at + part.position, part.size), color)
+
+
+## What a setup looks like, small, around its square's middle, in whole pixels:
+## a tower with its battlements, a wall of bricks, a cross for the stone that
+## mends. First letters (T, M, W) told a new player nothing (spec v1.48).
+static func setup_mark(kind: SetupSpot.Kind) -> Array[Rect2]:
+	match kind:
+		SetupSpot.Kind.TOWER:
+			return [Rect2(-5.0, -6.0, 2.0, 2.0), Rect2(-1.0, -6.0, 2.0, 2.0), Rect2(3.0, -6.0, 2.0, 2.0),
+					Rect2(-5.0, -4.0, 10.0, 3.0), Rect2(-3.0, -1.0, 6.0, 7.0)]
+		SetupSpot.Kind.WALL:
+			return [Rect2(-6.0, -5.0, 5.0, 3.0), Rect2(0.0, -5.0, 6.0, 3.0),
+					Rect2(-6.0, -1.0, 2.0, 3.0), Rect2(-3.0, -1.0, 6.0, 3.0), Rect2(4.0, -1.0, 2.0, 3.0),
+					Rect2(-6.0, 3.0, 5.0, 3.0), Rect2(0.0, 3.0, 6.0, 3.0)]
+		_:
+			return [Rect2(-2.0, -6.0, 4.0, 12.0), Rect2(-6.0, -2.0, 12.0, 4.0)]
 
 
 func _draw_outpost(outpost: LaneOutpost) -> void:

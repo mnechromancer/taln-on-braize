@@ -178,7 +178,7 @@ static func text_for(spot: SetupSpot, first: bool = false) -> String:
 		return UiText.SETUP_BARE % [name_text, roundi(spot.progress() * 100.0)]
 	var text: String = UiText.SETUP_LEVEL % [name_text, spot.level]
 	if not spot.is_maxed():
-		text += UiText.SETUP_NEXT % roundi(spot.progress() * 100.0)
+		text += UiText.SETUP_NEXT % [spot.level + 1, roundi(spot.progress() * 100.0)]
 	if spot.health_share() < 0.995:
 		text += UiText.SETUP_HEALTH % ceili(spot.health_share() * 100.0)
 	return text
