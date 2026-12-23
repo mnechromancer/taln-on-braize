@@ -177,7 +177,11 @@ func _process(delta: float) -> void:
 	_investiture_value.text = "%d" % floori(taln.investiture.current)
 	_investiture_hint.visible = spawner.get_parent() is LaneMap and taln.investiture.income() < investiture_hint_until
 	_next_level.text = UiText.NEXT_LEVEL % roundi(taln.leveling.next_cost())
-	_ready_mark.visible = taln.leveling.can_invest()
+	var ready_now: bool = taln.leveling.can_invest()
+	if ready_now and not _ready_mark.visible and spawner.get_parent() is LaneMap:
+		_notice.text = UiText.NOTICE_LEVEL
+		_notice_left = struck_down_time
+	_ready_mark.visible = ready_now
 
 	_show_surges()
 	_place_abilities()

@@ -76,6 +76,8 @@ var _return_yaw: float = 0.0
 ## wide_view, blended by _wide_weight; the ground it frames (x, z).
 var wide_view: bool = false
 var _wide_weight: float = 0.0
+## How much of the way from its own size to the wide view's the view has grown.
+var _wide_share: float = 0.0
 var _wide_bounds: Rect2 = Rect2()
 ## The world's own fog density while the wide view thins it (-1: untouched).
 var _fog_density: float = -1.0
@@ -171,11 +173,10 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = recovered
 	var stick: Vector2 = Input.get_vector("cam_orbit_left", "cam_orbit_right", "cam_orbit_up", "cam_orbit_down")
 	_update_aim_view(delta)
-	_wide_weight = lerpf(_wide_weight, 1.0 if wide_view else 0.0, 1.0 - exp(-tuning.wide_blend_rate * delta))
-	if not wide_view and _wide_weight < 0.005:
-		_wide_weight = 0.0
+	_wide_weight = move_toward(_wide_weight, 1.0 if wide_view else 0.0,
+			delta / (tuning.wide_out_seconds if wide_view else tuning.wide_back_seconds))
 	if not looks_elsewhere:
-		_elsewhere_weight = lerpf(_elsewhere_weight, 0.0, 1.0 - exp(-tuning.wide_blend_rate * delta))
+		_elsewhere_weight = lerpf(_elsewhere_weight, 0.0, 1.0 - exp(-tuning.elsewhere_blend_rate * delta))
 		if _elsewhere_weight < 0.005:
 			_elsewhere_weight = 0.0
 	if aim_view:
@@ -329,7 +330,8 @@ func _build_reticle() -> void:
 
 func _show_reticle() -> void:
 	var point: Variant = cursor_point()
-	_reticle.visible = point != null and not aim_view and not looks_elsewhere
+	var held_still: bool = target is Taln and (target as Taln).control_locked
+	_reticle.visible = point != null and not aim_view and not held_still and not looks_elsewhere
 	if point != null:
 		_reticle.global_position = (point as Vector3) + Vector3.UP * RETICLE_LIFT
 		_reticle.scale = Vector3.ONE * marker_scale()
@@ -438,7 +440,14 @@ func _apply_pitch_and_zoom() -> void:
 	var wide: float = wide_weight()
 	if wide > 0.0:
 		_pitch_pivot.rotation.x = lerp_angle(_pitch_pivot.rotation.x, deg_to_rad(tuning.wide_pitch_deg), wide)
-		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, _wide_arm(), wide)
+		# In even steps: each moment makes the view so many times as big. Added
+		# metre by metre it doubled in its first two frames (spec v1.50 #1).
+		var near: float = _spring_arm.spring_length
+		var far: float = _wide_arm()
+		_spring_arm.spring_length = near * pow(far / maxf(near, 0.01), wide)
+		_wide_share = clampf((_spring_arm.spring_length - near) / maxf(far - near, 0.01), 0.0, 1.0)
+	else:
+		_wide_share = 0.0
 	if orthographic and w <= 0.0:
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_camera.size = CameraRig.ortho_size(_spring_arm.spring_length, _camera.fov)
@@ -466,10 +475,10 @@ func _focus_point() -> Vector3:
 	if _elsewhere_weight > 0.0:
 		at = at.lerp(Vector3(_elsewhere.x, at.y, _elsewhere.z), smoothstep(0.0, 1.0, _elsewhere_weight))
 	at = _kept_in_view(at)
-	var wide: float = wide_weight()
-	if wide > 0.0:
+	if _wide_share > 0.0:
+		# With the view's size, so that the ground slides one way as it grows.
 		var centre: Vector2 = _wide_bounds.get_center()
-		at = at.lerp(Vector3(centre.x, at.y, centre.y), wide)
+		at = at.lerp(Vector3(centre.x, at.y, centre.y), _wide_share)
 	return at + Vector3.UP * lerpf(_framing().target_height, tuning.aim_target_height, aim_weight())
 
 

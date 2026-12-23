@@ -628,6 +628,20 @@ watch = [
     "game/scripts/ui/lane_strip.gd",
     "game/scripts/ui/setup_labels.gd",
     "game/scripts/ui/ui_text.gd",
+[suites.p2_39]
+script = "game/tools/checks/p2_39_checks.gd"
+about = "the end of a held run on the lane map (spec v1.50): the breaker as it stands there and cracks, its fall, the light that takes the lane and the end screen waiting for it; the camera going out to the whole map and back in even steps"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/tuning/camera_tuning.gd",
+    "game/data/tuning/camera_tuning.tres",
+    "game/scripts/camera/",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/cycle/",
     "game/art/models/shelf_breaker.glb",
     "src/swarm/",
 ]
