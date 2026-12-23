@@ -275,6 +275,9 @@ func _hook() -> void:
 				_write({"ev": "outpost_hit", "id": o.name, "amount": snappedf(amount, 0.01)}))
 			_connect(lanes.spot_worked, func(s: SetupSpot, amount: float) -> void:
 				_write({"ev": "setup_work", "id": s.name, "amount": snappedf(amount, 0.01), "level": s.level}))
+			if lanes.star:
+				_connect(lanes.star.fell, func(at: Vector3, hits: int) -> void:
+					_write({"ev": "star_fell", "at": [snappedf(at.x, 0.1), snappedf(at.z, 0.1)], "hits": hits}))
 		# P2-13: commanders coming and going.
 		_connect(slice.commander_spawned, func(_slot: int, escort: Array[int]) -> void:
 			_write({"ev": "commander", "escort": escort.size()}))
