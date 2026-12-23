@@ -340,6 +340,15 @@ func _check_strip() -> void:
 	await _frames(2)
 	_check("With the outposts down it says to stand in the breaker's ring, then that it has fallen",
 			needs.begins_with("Breaker:  stand in its ring") and hud._lane_task.text.begins_with(UiText.STRIP_FALLEN), "%s / %s" % [needs, hud._lane_task.text])
+	var tops: Array[float] = []
+	for share: float in [1.0, 0.6, 0.25]:
+		var top: float = INF
+		for point in LaneStrip.diamond(share):
+			top = minf(top, point.y)
+		tops.append(top)
+	_check("The breaker's mark is whole at first and empties from the top as it is worn",
+			is_equal_approx(tops[0], -LaneStrip.BREAKER_R) and is_equal_approx(tops[1], -LaneStrip.BREAKER_R * 0.2)
+			and is_equal_approx(tops[2], LaneStrip.BREAKER_R * 0.5), "top at %.1f, %.1f, %.1f" % tops)
 	hud.lane_strip = false
 	await _frames(2)
 	_check("Off, it gives the lines of text back", not strip.visible and not hud._lane_task.visible and hud._wave.text.contains("The Run"),

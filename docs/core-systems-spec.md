@@ -1118,6 +1118,14 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 | 1 | **A bare setup spot the next wave calls for turns gold**, on the ground and on the HUD's lane (changes v1.27 #6 and v1.28 #2, which had it in the threat's colour) | `SetupSpot.TINT_WANTED`, `LaneStrip.LAND` | A pink ring with a pink middle is also how an outpost marks where it will strike: one says land here, the other says get off. The Art Direction keeps that colour for the enemy (signal rules 2 and 5) |
 | 2 | **An open outpost's ring is gold while a landing wears it**, and pale while it rests from the last one (it was pale the whole time it was open) | `LaneOutpost.TINT_OPEN`, `TINT_HELD` | Gold on the ground now always means that a landing there counts. The 4 s rest had no sign |
 
+### v1.38 — 2026-12-23 (P2-33, seventeenth part: the breaker's mark)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The breaker's diamond on the HUD's lane empties from the top as it is worn** | `LaneStrip.diamond` | v1.28 meant it to, and it stayed full until the end. The seconds left stand under the lane; the mark shows them at a glance |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
