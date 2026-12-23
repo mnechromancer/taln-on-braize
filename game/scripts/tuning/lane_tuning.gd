@@ -119,6 +119,12 @@ extends Resource
 @export_range(0.0, 60.0, 0.5, "suffix:s") var outpost_land_rest: float = 0.0
 ## Investiture an outpost pays when it falls (income_scale applies).
 @export_range(0.0, 1000.0, 1.0) var outpost_income: float = 0.0
+## A test, off (spec v1.46): an outpost's fall takes all Strain off.
+@export var outpost_clears_strain: bool = false
+## The other way of the same test, off: 1 Strain comes off once this long has
+## gone by since Strain last changed.
+@export var strain_fades: bool = false
+@export_range(0.5, 120.0, 0.5, "suffix:s") var strain_fade_seconds: float = 1.0
 
 @export_group("Guards")
 ## Outposts and standing breakers strike: this far, this often, this long

@@ -74,6 +74,7 @@ var _notice_left: float = 0.0
 ## The lane map's goal, said once as its run begins (spec v1.41).
 var _goal_told: bool = false
 var _strain_hint: Label
+var _strain_hint_text: String = UiText.STRAIN_HINT
 var _effect: Label
 var _effect_left: float = 0.0
 ## The last break that caught kills, shown for notice_time (spec v1.19 #2).
@@ -95,6 +96,11 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	var lane_map := spawner.get_parent() as LaneMap
+	if lane_map and lane_map.clears_strain():
+		_strain_hint_text = UiText.STRAIN_HINT_CLEARS
+	elif lane_map and lane_map.fades_strain():
+		_strain_hint_text = UiText.STRAIN_HINT_FADES
 	_build_status(root)
 	_build_abilities(root)
 	_build_wave(root)
@@ -113,6 +119,9 @@ func _ready() -> void:
 			_notice_left = notice_time)
 	if slice is LaneMap:
 		var lanes: LaneMap = slice
+		lanes.strain_cleared.connect(func(_had: float) -> void:
+			_notice.text = UiText.STRAIN_CLEARED
+			_notice_left = notice_time)
 		lanes.taln_struck.connect(func(source: StringName, amount: float) -> void:
 			# The swarm shows itself; what strikes from afar has to be named.
 			if struck_line and source != LaneMap.BY_SWARM:
@@ -566,7 +575,7 @@ func _build_abilities(root: Control) -> void:
 		_pips.append(pip)
 		_pip_fills.append(fill)
 	_effect = _label(strain, "", VOID_RIM)
-	_strain_hint = _label(strain, UiText.STRAIN_HINT, DIM)
+	_strain_hint = _label(strain, _strain_hint_text, DIM)
 	_effect.visible = false
 
 

@@ -1215,6 +1215,27 @@ v1.42 is the falling star's, a test on its own branch.
 | 6 | The HUD says it walks, how much is left of it and which way it is; on the strip its mark comes down the line; its name stands over it with what a landing just did | `Hud`, `LaneStrip`, `SetupLabels` | Three of three fresh readers of its stills said what it is, that it goes for the Well and that landing on it brings it down. None could say what happens when it gets there |
 | 7 | The telemetry logs when it gets up, each landing on it and how far it has to go | `TelemetryRecorder` | |
 
+### v1.46 — 2026-12-23 (P2-37, a test in two ways: Strain comes off within a run)
+
+**Not ruled, and both ways off.** On its own branch, on top of v1.44 (v1.45 and v1.47 are other tests on theirs); with both off nothing below happens. §5.2 says Strain does not come off within a cycle: taking either way for good changes that, and is the user's call. The small version to try first is the demo page "What a far throw costs".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **An outpost that falls takes all Strain off** (`LaneTuning.outpost_clears_strain`, or `--clear` after `--` on the command line), and the HUD says "Strain cleared" | `LaneMap._on_outpost_fell`, `Toauma.ease_strain` | Each far throw adds 1 and nothing took it off, so a player who throws far is at 9 for most of a run |
+| 2 | **Or Strain wears off**: 1 comes off once 20 s have gone by since it last changed (`LaneTuning.strain_fades`, `strain_fade_seconds`, or `--fade`) | `LaneMap._fade_strain` | Added after the bot's first runs with #1, which did little |
+| 3 | A Notice already given stays given: each pack still comes once a cycle | `Toauma.ease_strain` | Otherwise less Strain would bring more hunters |
+| 4 | The line beside the empty Strain pips says which is on: "far throws add to it, a fallen outpost clears it", "far throws add to it, then it wears off" | `UiText.STRAIN_HINT_*` | |
+
+**Measured with the lane bot** throwing far (`bot.far_from=35`), towers and mending stones to level 3, waves 35% bigger, seeds 11 to 20:
+
+| Strain | Runs held | Time at 9 | Burn, Misfire and Lurch a run | Runs where the pack of nine came |
+|---|---|---|---|---|
+| Stays, as now | 8 of 10 | 59% | 6.0 | 10 |
+| Clears when an outpost falls | 6 of 10 | 53% | 6.7 | 10 |
+| Wears off | 8 of 10 | 22% | 3.7 | 7 |
+
+Clearing at an outpost comes at the wrong times: the first falls at 73 to 85 s, with no Strain yet in nine runs of ten, and the second when the run is nearly over, or never. Wearing off does what was wanted, and holds no more runs, so it costs the waves nothing. The runs held are too few to tell apart, and the same seed does not play out the same twice.
+
 ### v1.47 — 2026-12-23 (P2-38, a test: a look down the lane before a run)
 
 **Not ruled, and off.** `LaneTuning.first_look_on`, or `--look` after `--` on the command line. Its own branch, on top of v1.44 (v1.45 and v1.46 are other tests on theirs); with it off nothing below happens. Its small version to try first is the demo page "The first two minutes".

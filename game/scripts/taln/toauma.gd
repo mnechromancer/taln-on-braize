@@ -186,6 +186,13 @@ func next_notice_threshold() -> float:
 	return next
 
 
+## Takes Strain off within a cycle, all of it unless told how much. A Notice
+## already given stays given: each comes once a cycle (spec §5.3).
+func ease_strain(amount: float = INF) -> void:
+	strain = maxf(strain - amount, 0.0)
+	strain_changed.emit(strain)
+
+
 ## Back to a fresh cycle: Strain 0 and every Notice armed again.
 func reset_strain() -> void:
 	strain = 0.0

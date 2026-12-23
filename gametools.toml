@@ -631,6 +631,21 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_37]
+script = "game/tools/checks/p2_37_checks.gd"
+about = "a test in two ways, off by default (spec v1.46): on the lane map a fallen outpost takes all Strain off, or it wears off by itself"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/taln/toauma.gd",
+    "game/data/tuning/toauma_tuning.tres",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "src/swarm/",
+]
+
 [suites.p2_38]
 script = "game/tools/checks/p2_38_checks.gd"
 about = "a test, off by default (spec v1.47): before a run on the lane map the camera comes down the lane from the breaker to Taln, naming what it passes"
