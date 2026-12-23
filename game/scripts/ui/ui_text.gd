@@ -87,6 +87,8 @@ const OUTPOST_OPEN := "land on it"
 const OUTPOST_ON_TALN := "strikes you until constructs come"
 ## Damage from an outpost or a breaker as it lands, and after a Return what did it.
 const STRUCK_BY := "%s struck you  -%d"
+## Beside his Health bar over the field (spec v1.35).
+const BLOW := "-%d %s"
 const STRUCK_DOWN := "What struck you:  %s"
 const STRUCK_PART := "%s %d"
 const FOES: Dictionary[StringName, String] = {&"outpost": "Outpost", &"breaker": "Breaker", &"swarm": "Swarm"}

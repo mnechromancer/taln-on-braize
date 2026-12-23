@@ -178,6 +178,13 @@ func _add_spots() -> void:
 	labels.set("rig", _root.get_node("CameraRig"))
 	labels.set("hud", _root.get_node("Hud"))
 	_own(labels, _root)
+	var plate := CanvasLayer.new()
+	plate.name = "TalnPlate"
+	plate.set_script(load("res://scripts/ui/taln_plate.gd"))
+	plate.set("map", _root)
+	plate.set("rig", _root.get_node("CameraRig"))
+	_own(plate, _root)
+	_root.get_node("Hud").set("struck_line", false)
 
 
 ## Last: the sounds listen to everything else.

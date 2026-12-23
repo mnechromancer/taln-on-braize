@@ -1040,6 +1040,8 @@ The lane bot's counts that stood here are in v1.30, made again.
 | As they are | Walls alone at 14 m | 9 of 10 | 5:56 | 691 | 3.1 |
 | As they are | Walls alone at 9 m | 3 of 10, three still going | 6:48 | 160 | 4.9 |
 | 15% bigger | Nothing | 2 of 10 | 8:07 | 527 | 7.8 |
+| 20% bigger (added later that night) | Nothing | 0 of 10 | | 473 | 9.0 |
+| 20% bigger (the same) | Towers and mending stones | 10 of 10 | 4:45 | 851 | 2.5 |
 | 30% bigger | Nothing | 0 of 10 | | 440 | 8.4 |
 | 30% bigger | Towers and mending stones | 8 of 10, one still going | 5:59 | 587 | 3.7 |
 | 30% bigger | One tower and one mending stone, nearest the Well | 2 of 10 | 7:51 | 607 | 8.1 |
@@ -1104,6 +1106,16 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 |---|---|---|---|
 | 1 | **A Surge let go under a menu that pauses the game is dropped, uncast. One still held goes on** | `Loadout._notification`, `_drop_holds`, `SurgeBehavior.cancel_aim` | The Loadout hears no button while the game is paused. Afterwards a throw went on charging by itself with the whole map up, and a tapped Cairn was cast overcharged, for 1 Strain |
 | 2 | **What he holds as he is struck down is dropped at once**, and the whole-map view with it | The same | The same during the Return: he stood up charging a throw nobody held |
+
+### v1.35 — 2026-12-23 (P2-33, fourteenth part: his Health is over him)
+
+**Not ruled.** On the same branch. A page to try it first, against three other screens: "What hit you", https://claude.ai/artifact/QnCyfxPabZDSzcm1GrNJTQ.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While Taln is hurt, his Health is also a bar over his head on the lane map.** Under a third of it the bar blinks. Not in the whole-map view, and not while he is down | `TalnPlate` (`shown`, `low_share`) | On the first lane run the player didn't know why he was dying, and the only sign was a bar in the corner. Art Direction puts Taln's Health second in the readability order |
+| 2 | **What struck him shows beside the bar for 1.1 s**, the swarm too: "-18 Outpost". Blows from one source add up | `TalnPlate.blow_time`, `UiText.BLOW` | The swarm's blows were not told at all |
+| 3 | **The line under the lane no longer tells a strike**, on the lane map only. What struck him down is still told there as he stands up | `Hud.struck_line` | One strike was told in two places |
 
 ---
 
