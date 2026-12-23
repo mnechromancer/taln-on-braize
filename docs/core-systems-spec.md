@@ -1050,6 +1050,18 @@ The lane bot's counts that stood here are in v1.30, made again.
 
 So: building pays at every size of wave, towers and mending stones most. A wall that draws from 14 m is worth building and one that draws from 9 m is worse than none. Between 15% and 30% bigger is where the bot has to build and still can; the waves stay as they are until a person has played v1.27. Two setups are not enough at 30% bigger, wherever they stand, and ten runs do not settle which spots are better. A run the bot holds takes 4 to 7 minutes, short of the 8 to 10 planned. A person's runs are not measured.
 
+**The same with far throws** (`bot.far_from=35`: 35 m off and up, it throws itself at the setup spot it wants, at six or more enemies or any within 30 m of the Well, or at an outpost it can wear; 50 runs, the same seeds):
+
+| Waves | It builds | Held, far throws | Held, none | Median time when held | Far throws a run |
+|---|---|---|---|---|---|
+| As they are | Nothing | 4 of 10, one still going | 7 of 10 | 10:07 | 7 |
+| As they are | Towers and mending stones | 10 of 10 | 10 of 10 | 4:28 | 2 |
+| 30% bigger | Nothing | 0 of 10 | 0 of 10 | | 3 |
+| 30% bigger | Towers and mending stones | 7 of 10 | 8 of 10, one still going | 6:01 | 11 |
+| 50% bigger | Towers and mending stones | 2 of 10 | 4 of 10 | 5:20 | 16 |
+
+A far throw gains the bot nothing anywhere and may cost it a little; ten runs of each are too few to say how much. Two things work against it. Winding up, flying and waiting for the next Heave take about as long as walking 25 to 30 m (30 m: 4.5 s against 5.0; 60 m: 5.6 against 10; 100 m: 6.7 against 16.7), and each one past the overcharge's reach adds 1 Strain that nothing in a run takes off. Whether Strain should come off is open.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
