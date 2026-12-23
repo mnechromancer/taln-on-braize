@@ -135,6 +135,11 @@ extends Resource
 ## While charging, the camera pulls out to the whole map and stays there until he lands.
 @export var heave_charge_wide_view: bool = false
 
+@export_group("Camera")
+## How far up the lane, past Taln, the camera looks: what comes is worth more
+## of the screen than what is behind him (spec v1.30).
+@export_range(0.0, 20.0, 0.25, "suffix:m") var look_ahead: float = 0.0
+
 @export_group("Landing weight")
 ## A landing that hits at least this many holds the world for hit_stop_seconds
 ## (real time) at hit_stop_scale.

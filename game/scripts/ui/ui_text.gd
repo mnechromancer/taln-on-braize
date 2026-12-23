@@ -40,6 +40,13 @@ const SURGE_EMPTY := "—  [%s]"
 const SURGE_KEYS: Array[String] = ["LMB / RT", "RMB / LT", "Q / Y"]
 ## The side effect Toa'uma just rolled, by Toauma.Effect (NONE is never shown), and what rolled it.
 const EFFECTS: Array[String] = ["", "Overcharge", "Burn", "Misfire", "Lurch", "Echo", "Speaks"]
+## The same where Taln stands, on the lane map (spec v1.30): what it did. Only the ones a player feels.
+const EFFECTS_FELT: Dictionary[Toauma.Effect, String] = {
+	Toauma.Effect.BURN: "Burn: it cost Health",
+	Toauma.Effect.MISFIRE: "Misfire: off your line",
+	Toauma.Effect.LURCH: "Lurch: slowed",
+	Toauma.Effect.ECHO: "Echo: once more",
+}
 const EFFECT_NOTE := "%s  (%s)"
 const EFFECT_FROM_DRAW := "Draw"
 const EFFECT_FROM_SURGE := "Surge"

@@ -9,7 +9,12 @@ extends MeteorBot
 ## ones the next wave calls for before the others, and mends them, whenever
 ## no walker is within build_lead of the Well. With rush it goes straight to
 ## the breaker and stays there. It walks around the high ground through the
-## court, never over it.
+## court, never over it. With far_from it also throws himself across the lane,
+## holding Heave until the shot reaches: onto a setup spot, onto a crowd on its
+## way to the Well, or onto an open outpost.
+
+## What it takes a walker's pace to be when it leads one with a far throw (m/s).
+const WALK_SPEED := 3.8
 
 ## Walkers nearer the Well than this are answered before any breaker.
 @export var defend_lead: float = 55.0
@@ -37,6 +42,19 @@ extends MeteorBot
 ## Only spots this far from the Well, nearest and farthest: what a choice of spot is worth.
 @export var build_zone: Vector2 = Vector2(0.0, 1000.0)
 
+## What is at least this far off gets a charged Heave (0: never), and how big a
+## crowd has to be for one, unless it is within far_near of the Well.
+@export var far_from: float = 0.0
+@export var far_pack: int = 6
+@export var far_near: float = 30.0
+## It lets go after this long, reached or not.
+@export var far_hold_max: float = 6.0
+
+## Where the charge it is holding should land, and for how long it has held.
+var _far_at := Vector3.INF
+var _far_held: float = 0.0
+var far_throws: int = 0
+
 ## The outpost or setup spot it is in the air toward: it steers for that until it lands.
 var _shot_at := Vector3.INF
 
@@ -50,10 +68,16 @@ func _ready() -> void:
 	taln.landed.connect(func(_speed: float, _at: Vector3) -> void: _shot_at = Vector3.INF)
 	# Lane walkers go for the Well, not for him: nothing to kite or flee.
 	threat_radius = 0.0
+	# A tapped Heave has no Strain of its own, but some bargains put it on every
+	# cast, and nothing takes it off in a run: with the slice's budget he
+	# stopped throwing for good at 9 (spec v1.30).
+	strain_budget = INF
 
 
 ## Heave at where the pack will be when he lands: walkers keep walking.
-func _act_kit(nearest: Vector3, nearest_dist: float, _delta: float) -> void:
+func _act_kit(nearest: Vector3, nearest_dist: float, delta: float) -> void:
+	if _throw_far(delta):
+		return
 	if _land_on_spot() or _land_on_outpost():
 		return
 	if taln.airborne or nearest == Vector3.INF or nearest_dist > heave_trigger + lead_distance:
@@ -138,9 +162,69 @@ func _throw_at(at: Vector3) -> bool:
 	return true
 
 
+## Holds a charge at _far_at until the shot reaches it, then lets go. True
+## while it holds one.
+func _throw_far(delta: float) -> bool:
+	var heave := taln.loadout.get_behavior(&"heave") as Heave
+	if far_from <= 0.0 or heave == null:
+		return false
+	if _far_at == Vector3.INF:
+		if not heave.is_ready():
+			return false
+		var at: Vector3 = _far_target(heave)
+		if at == Vector3.INF or _flat(at - taln.global_position).length() < far_from:
+			return false
+		_far_at = at
+		_far_held = 0.0
+		_hold(true)
+	_far_held += delta
+	camera_rig.set_cursor_world(_far_at)
+	var reached: bool = heave.is_aiming() \
+			and heave.aim_reach >= _flat(_far_at - taln.global_position).length() - 0.5
+	if reached or taln.airborne or taln.frozen or _far_held > far_hold_max:
+		_hold(false)
+		if reached:
+			_shot_at = _far_at
+			far_throws += 1
+			heaves += 1
+		_far_at = Vector3.INF
+		return reached
+	return true
+
+
+func _far_target(heave: Heave) -> Vector3:
+	var spot: SetupSpot = _spot()
+	if spot and spot.rest_left <= 0.0:
+		return spot.global_position
+	var well: Vector3 = lanes.well_position
+	var threat: Vector3 = swarm.find_nearest(well, defend_lead)
+	if threat != Vector3.INF and (_flat(threat - well).length() <= far_near
+			or swarm.query_count_in_radius(threat, 5.0) >= far_pack):
+		# Where they will be once the shot has charged and flown.
+		var reach: float = _flat(threat - taln.global_position).length()
+		var wait: float = (sqrt(heave.charge_rate ** 2 + 2.0 * heave.charge_accel * reach) - heave.charge_rate) \
+				/ heave.charge_accel + 2.0 * sqrt(2.0 * heave.apex_for(reach) / taln.tuning.gravity)
+		var home: Vector3 = well - threat
+		home.y = 0.0
+		return threat + home.limit_length(WALK_SPEED * wait)
+	var post: LaneOutpost = _front()
+	if post and post.open and post.rest_left <= 0.0:
+		return post.global_position
+	return Vector3.INF
+
+
+func _hold(down: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = Loadout.SURGE_ACTIONS[heave_binding]
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
 func _objective() -> Vector3:
 	if lanes == null:
 		return Vector3.INF
+	if _far_at != Vector3.INF:
+		return taln.global_position
 	if _shot_at != Vector3.INF and taln.airborne:
 		return _shot_at
 	if rush:

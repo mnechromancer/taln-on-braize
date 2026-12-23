@@ -142,6 +142,9 @@ func reset_for_cycle() -> void:
 		heave.charge_max_reach = lane_tuning.heave_charge_max_reach
 		heave.charge_apex_cap = lane_tuning.heave_charge_apex_cap
 		heave.charge_bounds = map_bounds() if lane_tuning.heave_charge_wide_view else Rect2()
+	# The lanes run north from the Well.
+	if _taln.loadout.camera_rig:
+		_taln.loadout.camera_rig.look_ahead = Vector3.FORWARD * lane_tuning.look_ahead
 
 
 ## The ground the lanes cover (x, z).

@@ -94,6 +94,7 @@ heave_charge_accel = 8.0
 heave_charge_max_reach = 180.0
 heave_charge_apex_cap = 14.0
 heave_charge_wide_view = true
+look_ahead = 3.5
 hit_stop_min_hits = 4
 hit_stop_seconds = 0.07
 hit_stop_scale = 0.05

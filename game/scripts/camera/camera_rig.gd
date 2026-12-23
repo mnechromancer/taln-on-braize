@@ -79,6 +79,9 @@ var _wide_weight: float = 0.0
 var _wide_bounds: Rect2 = Rect2()
 ## The world's own fog density while the wide view thins it (-1: untouched).
 var _fog_density: float = -1.0
+## Added to what the rig frames, in the world's axes: the lane map looks up
+## its lane (spec v1.30). Gone in the wide view.
+var look_ahead: Vector3 = Vector3.ZERO
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
 ## whether the stick drove it last, its ground point this frame.
@@ -443,6 +446,7 @@ func _focus_point() -> Vector3:
 	if is_locked():
 		var lock: Vector3 = lock_position()
 		at = at.lerp(Vector3(lock.x, at.y, lock.z), profile.lock_frame_bias)
+	at += look_ahead * (1.0 - aim_weight())
 	var wide: float = wide_weight()
 	if wide > 0.0:
 		var centre: Vector2 = _wide_bounds.get_center()

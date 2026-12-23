@@ -1004,18 +1004,7 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 | 3 | **The HUD tells only the next wave**, not the one after (changes v1.27 #6) | `UiText.STRIP_WAVE` | One line that can be read in a fight |
 | 4 | **A wall draws enemies from 14 m** (v1.27 #7 had 9), so from anywhere across its lane | `setup_tuning.tres` | At 9 m building walls did worse than building nothing: runners went by on the other side |
 
-**Measured with the lane bot** (Taln can be hurt, setups raised to level 1 and mended, seeds 11 to 20, 15 minutes at most):
-
-| It builds | Held | Median time when held | Well at the end, of 900 |
-|---|---|---|---|
-| Nothing | 6 of 10 | 6:58 | 553 |
-| Towers and mending stones | 10 of 10 | 3:45 | 896 |
-| Everything, walls at 9 m | 6 of 10, one still going at 15 minutes | 5:50 | 662 |
-| Everything, walls at 14 m | 7 of 10, one still going at 15 minutes | 5:19 | 813 |
-| Walls alone at 9 m | 3 of 10 | 6:19 | 311 |
-| Walls alone at 14 m | 7 of 10 | 6:12 | 481 |
-
-So building pays when it is light and early, towers and mending stones most, and a wall costs about what it gives. Raising everything to level 3 first loses runs: the push starts too late. A run the bot wins takes 4 to 6 minutes, short of the 8 to 10 planned. **Which spots**, one tower and one mending stone, seeds 11 to 18: the two nearest the Well held 6 of 8 (median 6:41), the ones farther up the lane 7 of 8 (5:19), too few runs to call it. This corrects v1.27's reading that building keeps the bot from finishing the push: that was building to level 3. A person's runs are not measured.
+The lane bot's counts that stood here were made with a bot that stops throwing at Strain 9. v1.30 has them again.
 
 ### v1.29 — 2026-12-23 (P2-33, ninth part: the whole map clear, setups say how they are built, one number for the waves)
 
@@ -1028,18 +1017,38 @@ So building pays when it is light and early, towers and mending stones most, and
 | 3 | **A bare setup spot says "land here"** until a first setup stands, and after that only while the next wave calls for it; otherwise its name alone (changes v1.24, which showed "Tower 0%") | `SetupLabels.text_for`, `UiText.SETUP_LAND` | No setup has been raised in any run a person has played, and 0% did not say how |
 | 4 | **One number for the size of every wave**, walkers and the others alike. The lane bot's `--crowd` sets it | `LaneTuning.wave_scale` | Making the lane harder took a dozen edits |
 
-**Measured with the lane bot: where not building stops working** (Taln can be hurt, seeds 11 to 18, 15 minutes at most):
+The lane bot's counts that stood here are in v1.30, made again.
 
-| Waves | It builds | Held | Well at the end, of 900 | Returns used |
-|---|---|---|---|---|
-| As they are | Nothing | 6 of 10 (seeds 11 to 20) | 553 | 6.2 |
-| 15% bigger | Nothing | 2 of 8 | 605 | 7.9 |
-| 30% bigger | Nothing | 1 of 8 | 615 | 8.5 |
-| 30% bigger | Tower and mending stones, to level 1 | 7 of 8 | 767 | 3.4 |
-| 50% bigger | Tower and mending stones, to level 1 | 4 of 8 | 228 | 6.0 |
-| As they are | Nothing, and goes straight for the breaker | 0 of 8 | 739 | 9.0 |
+### v1.30 — 2026-12-23 (P2-33, tenth part: the camera looks up the lane, Strain says what it did, the bot's runs counted again)
 
-So the outposts have closed the way he held the first run (standing at the breaker), and between 15% and 30% bigger is where the bot has to build and still can. The waves stay as they are until a person has played v1.27. **Which spots**, 22 runs each (seeds 11 to 32), one tower and one mending stone: near the Well 18 held, median 6:10, Well 710, 4.5 Returns; far up the lane 20 held, 5:04, 820, 2.9. Far is quicker and safer; this replaces v1.28's count of 8.
+**Not ruled**, like v1.28 and v1.29 and on the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **On the lane map the camera looks 3.5 m up the lane past Taln.** Not in the aim view or the whole-map view | `LaneTuning.look_ahead` (0 centres him again), `CameraRig.look_ahead` | What was coming sat under the top panel, and as much of the screen went to the ground behind him |
+| 2 | **What Toa'uma did to him shows over Taln for 2 s on the lane map**: Burn, Misfire, Lurch, Echo, each with what it does in three words | `SetupLabels.felt_time`, `UiText.EFFECTS_FELT` | A throw can land up to 45° off the aim (Misfire, spec §5.3), and the only sign was a word beside the Strain pips |
+| 3 | **The lane bot throws at any Strain** | `LaneBot`, `strain_budget` | It kept the slice bots' limit of 9. Nothing takes Strain off in a run and some bargains add it on every cast, so late in a run it stopped throwing for good and died |
+| 4 | **The lane bot can make far throws**, off unless asked for | `LaneBot.far_from`, `far_pack`, `far_near` | It only tapped, so nothing measured the throw the map is built around |
+
+**Measured with the lane bot** (Taln can be hurt, setups raised to level 1 and mended, seeds 11 to 20, 15 minutes at most, no far throws). These replace every count v1.28 and v1.29 gave, except the run straight for the breaker, which the fault did not touch:
+
+| Waves | It builds | Held | Median time when held | Well at the end, of 900 | Returns used |
+|---|---|---|---|---|---|
+| As they are | Nothing | 7 of 10 | 6:44 | 632 | 6.1 |
+| As they are | Towers and mending stones | 10 of 10 | 3:55 | 898 | 2.1 |
+| As they are | Everything, walls at 14 m | 9 of 10, one still going | 5:15 | 791 | 2.4 |
+| As they are | Walls alone at 14 m | 9 of 10 | 5:56 | 691 | 3.1 |
+| As they are | Walls alone at 9 m | 3 of 10, three still going | 6:48 | 160 | 4.9 |
+| 15% bigger | Nothing | 2 of 10 | 8:07 | 527 | 7.8 |
+| 30% bigger | Nothing | 0 of 10 | | 440 | 8.4 |
+| 30% bigger | Towers and mending stones | 8 of 10, one still going | 5:59 | 587 | 3.7 |
+| 30% bigger | One tower and one mending stone, nearest the Well | 2 of 10 | 7:51 | 607 | 8.1 |
+| 30% bigger | One tower and one mending stone, farther up the lane | 4 of 10 | 6:14 | 349 | 6.0 |
+| 50% bigger | Nothing | 0 of 10 | | 468 | 8.6 |
+| 50% bigger | Towers and mending stones | 4 of 10 | 6:17 | 201 | 6.0 |
+| As they are | Nothing, and goes straight for the breaker (seeds 11 to 18) | 0 of 8 | | 739 | 9.0 |
+
+So: building pays at every size of wave, towers and mending stones most. A wall that draws from 14 m is worth building and one that draws from 9 m is worse than none. Between 15% and 30% bigger is where the bot has to build and still can; the waves stay as they are until a person has played v1.27. Two setups are not enough at 30% bigger, wherever they stand, and ten runs do not settle which spots are better. A run the bot holds takes 4 to 7 minutes, short of the 8 to 10 planned. A person's runs are not measured.
 
 ---
 

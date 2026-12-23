@@ -4,7 +4,8 @@ extends CanvasLayer
 ## setup it is for, its level and how far the next one is, its Health when
 ## hurt. At the window's resolution, over the pixel render, so the whole-map
 ## view can be aimed by them; there the Well and the breakers are named too,
-## since the HUD's own lane is out of the way (spec v1.29).
+## since the HUD's own lane is out of the way (spec v1.29). Over Taln, what
+## Toa'uma just did to a throw (spec v1.30).
 
 const LIFT := 3.6
 ## Over an outpost's top.
@@ -13,19 +14,35 @@ const OUTPOST_LIFT := 1.0
 const WIDE_OUT := 1.4
 ## Where the Well's and a breaker's names stand there, metres right of them.
 const END_OUT := 6.0
+## Over Taln's head.
+const TALN_LIFT := 3.0
 const FONT_SIZE := 14
 const OUTLINE := 4
 
 @export var map: LaneMap
 @export var rig: CameraRig
+## How long a side effect's words stay over Taln.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var felt_time: float = 2.0
 
 var _outpost_labels: Dictionary[LaneOutpost, Label] = {}
 var _labels: Dictionary[SetupSpot, Label] = {}
 var _well_label: Label
 var _breaker_labels: Dictionary[Region, Label] = {}
+var _felt_label: Label
+var _felt_left: float = 0.0
 
 
-func _process(_delta: float) -> void:
+func _ready() -> void:
+	_felt_label = _add_label()
+	_felt_label.visible = false
+	_felt_label.z_index = 1
+	_felt_label.add_theme_color_override(&"font_color", Hud.VOID_RIM)
+	var taln: Taln = rig.target as Taln if rig else null
+	if taln:
+		taln.toauma.used.connect(_on_toauma_used)
+
+
+func _process(delta: float) -> void:
 	if map == null or rig == null:
 		return
 	var camera: Camera3D = rig.view_camera()
@@ -52,6 +69,18 @@ func _process(_delta: float) -> void:
 		if not _breaker_labels.has(lane):
 			_breaker_labels[lane] = _add_label()
 		_place_end(_breaker_labels[lane], camera, lane.site.global_position, "" if map.is_fallen(lane) else UiText.MAP_BREAKER)
+	_felt_left = maxf(_felt_left - delta, 0.0)
+	_felt_label.visible = _felt_left > 0.0
+	if _felt_label.visible:
+		_felt_label.reset_size()
+		_felt_label.position = camera.unproject_position(rig.target.global_position + Vector3.UP * TALN_LIFT) \
+				- _felt_label.size * Vector2(0.5, 1.0)
+
+
+func _on_toauma_used(_is_draw: bool, effect: Toauma.Effect) -> void:
+	if UiText.EFFECTS_FELT.has(effect):
+		_felt_label.text = UiText.EFFECTS_FELT[effect]
+		_felt_left = felt_time
 
 
 ## A name right of one of the lane's ends, in the whole-map view only.

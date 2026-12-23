@@ -838,8 +838,14 @@ func _check_charged_shot() -> void:
 	_check("The fog thins with it, and comes back after", long.fog < fog * 0.3 and is_equal_approx(fog, 0.02),
 			"%.4f in the wide view, %.4f after" % [long.fog, fog])
 	_check("Landed, the camera comes back to Taln", not rig_now.wide_view and rig_now.wide_weight() < 0.2
-			and Vector2(rig_now.global_position.x - taln.global_position.x, rig_now.global_position.z - taln.global_position.z).length() < 3.0,
+			and Vector2(rig_now.global_position.x - taln.global_position.x, rig_now.global_position.z - taln.global_position.z + tuning.look_ahead).length() < 3.0,
 			"wide %s, weight %.2f" % [rig_now.wide_view, rig_now.wide_weight()])
+	await _seconds(1.0)
+	var ahead: Vector3 = rig_now.global_position - taln.global_position
+	var low: float = rig_now.view_camera().unproject_position(taln.global_position).y / root.get_visible_rect().size.y
+	_check("Otherwise it looks %.1f m up the lane past him, and he stays over the bottom panels" % tuning.look_ahead, tuning.look_ahead > 0.0
+			and absf(ahead.z + tuning.look_ahead) < 0.2 and absf(ahead.x) < 0.2 and low > 0.55 and low < 0.75,
+			"%.2f m ahead, at %.2f of the screen's height" % [-ahead.z, low])
 	_check("A far shot's arc stops rising at %.0f m" % tuning.heave_charge_apex_cap,
 			long.speed <= sqrt(2.0 * taln.tuning.gravity * tuning.heave_charge_apex_cap) + 0.5,
 			"fell at %.1f m/s (cap %.1f)" % [long.speed, sqrt(2.0 * taln.tuning.gravity * tuning.heave_charge_apex_cap)])
@@ -992,6 +998,15 @@ func _check_setups() -> void:
 	var labels: SetupLabels = map.get_node("SetupLabels")
 	_check("Each spot is named on screen, with its level", labels._labels.size() == 6
 			and labels._labels[tower].text.begins_with("Tower 3"), "'%s'" % labels._labels[tower].text)
+	taln.toauma.used.emit(false, Toauma.Effect.NONE)
+	await _frames(2)
+	var quiet: bool = not labels._felt_label.visible
+	taln.toauma.used.emit(false, Toauma.Effect.MISFIRE)
+	await _frames(2)
+	var felt: String = labels._felt_label.text if labels._felt_label.visible else ""
+	await _seconds(labels.felt_time + 0.1)
+	_check("A throw Toa'uma turns says so over Taln, for %.0f s" % labels.felt_time, quiet and felt.contains("Misfire")
+			and not labels._felt_label.visible, "'%s'" % felt)
 	var broken: Array[bool] = []
 	tower.broken.connect(func(_s: SetupSpot) -> void: broken.append(true))
 	tower.standing.take_damage(100000.0)
