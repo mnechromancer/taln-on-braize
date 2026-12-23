@@ -731,6 +731,18 @@ func _check_start_screen() -> void:
 	_check("Launched as the first scene, the slice waits paused on the Aspect pick before its cycle begins",
 			waiting, "waiting %s, open %s, paused %s, rows %s" % [first.waiting_for_start, screen_node.is_open,
 			paused, screen_node.option_texts()])
+	var row: Button = screen_node._rows[3]
+	var plain: bool = (row.get_theme_stylebox(&"hover") as StyleBoxFlat).bg_color == (row.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color \
+			and row.get_theme_color(&"font_hover_color") == row.get_theme_color(&"font_color") and not row.has_focus()
+	var motion := InputEventMouseMotion.new()
+	motion.global_position = Vector2(300.0, 200.0)
+	row.gui_input.emit(motion)
+	plain = plain and not row.has_focus()
+	motion.global_position += Vector2(StartScreen.MOUSE_WAKE, 0.0)
+	row.gui_input.emit(motion)
+	_check("One row of the pick is lit, the one Enter begins: a resting mouse lights none, a moving one takes it along (spec v1.41)",
+			plain and row.has_focus() and screen_node._rows.filter(func(b: Button) -> bool: return b.has_focus()).size() == 1,
+			"plain under the mouse %s, focus after it moves %s" % [plain, row.has_focus()])
 	# Same Aspect as Taln has (the default): the cycle begins here, no reload.
 	screen_node.pick(0)
 	await _frames(2)

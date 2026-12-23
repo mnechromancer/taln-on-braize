@@ -96,6 +96,7 @@ func _ready() -> void:
 			(node as SetupSpot).worked.connect(func(spot: SetupSpot, amount: float) -> void: spot_worked.emit(spot, amount))
 			(node as SetupSpot).raised.connect(func(spot: SetupSpot) -> void: setups_raised += 1 if spot.level == 1 else 0)
 	_structures.raised.connect(_on_structure_raised)
+	(get_node(^"Boons") as Boons).only_what_acts = lane_tuning.bargains_must_act
 	_taln.landed.connect(_on_landed_on_spot)
 	_taln.landed.connect(_on_landed_by_commander)
 	var sequence := get_node_or_null(^"ReturnSequence") as ReturnSequence
@@ -154,6 +155,8 @@ func reset_for_cycle() -> void:
 	# The lanes run north from the Well.
 	if _taln.loadout.camera_rig:
 		_taln.loadout.camera_rig.look_ahead = Vector3.FORWARD * lane_tuning.look_ahead
+		_taln.loadout.camera_rig.view_bounds = map_bounds() if lane_tuning.view_keeps_to_map else Rect2()
+		_taln.loadout.camera_rig.past_edge = lane_tuning.view_past_edge
 
 
 ## The ground the lanes cover (x, z).

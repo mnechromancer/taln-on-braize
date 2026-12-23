@@ -22,6 +22,12 @@ extends Node
 ## it are weighted boon_affinity_weight, and each offer keeps at least
 ## off_aspect_min that don't, at a seeded row.
 
+##
+## On the lane map (spec v1.41, only_what_acts) an offer leaves out bargains
+## that would give this kit nothing there: no one searches for Taln, so being
+## quieter or harder to spot is no gain, and neither is a stronger blight with
+## nothing to spread it.
+
 signal offered(offer: Array[BoonDef])
 signal taken(boon: BoonDef)
 
@@ -32,6 +38,18 @@ signal taken(boon: BoonDef)
 @export var structures: Structures
 @export var slice: BraizeSlice
 
+## Keys whose gain is less of something, and the one that is only ever a cost.
+const LESS_IS_MORE: Array[StringName] = [&"noise_mult", &"detection_mult", &"damage_taken_mult"]
+const COST := &"surge_strain_add"
+## Keys that need Awareness on the map, and those that need something to spread the blight.
+const NEEDS_AWARENESS: Array[StringName] = [&"noise_mult", &"detection_mult"]
+const NEEDS_BLIGHT: Array[StringName] = [&"blight_dps_mult", &"blight_spread_mult"]
+## Keys that spread it, whatever the kit.
+const INFECTS: Array[StringName] = [&"hit_infect_chance", &"lure_infects", &"landing_infect_radius", &"overcharge_infect_radius"]
+
+## Set by a map where some bargains do nothing (the lane map): offers leave
+## those out, and don't list a bane that asks nothing there.
+var only_what_acts: bool = false
 var owned: Array[BoonDef] = []
 ## Seeded from the cycle (spec §11.5).
 var rng := RandomNumberGenerator.new()
@@ -56,7 +74,7 @@ func offer() -> Array[BoonDef]:
 ## off_aspect_min drawn from those off the Aspect first, the rest weighted
 ## toward it, the off-Aspect picks put at seeded rows.
 func draw_offer() -> Array[BoonDef]:
-	var left: Array[BoonDef] = tuning.pool.filter(func(b: BoonDef) -> bool: return not has(b.id))
+	var left: Array[BoonDef] = tuning.pool.filter(func(b: BoonDef) -> bool: return not has(b.id) and (not only_what_acts or gives(b)))
 	var aspect: AspectDef = taln.aspect
 	var off: Array[BoonDef] = left.filter(func(b: BoonDef) -> bool: return not Affinity.has_affinity(aspect, b.tags))
 	var guaranteed: Array = []
@@ -74,6 +92,43 @@ func draw_offer() -> Array[BoonDef]:
 	for pick: BoonDef in guaranteed:
 		draw.insert(rng.randi_range(0, draw.size()), pick)
 	return draw
+
+
+## Whether anything in it would be a gain here, for this kit.
+func gives(boon: BoonDef) -> bool:
+	return boon.effects.keys().any(func(key: StringName) -> bool: return _is_gain(key, float(boon.effects[key])) and acts(key))
+
+
+## Whether its bane would cost him anything here.
+func asks(boon: BoonDef) -> bool:
+	return boon.bane.keys().any(acts)
+
+
+## Whether a key changes anything on this map with what Taln has now.
+func acts(key: StringName) -> bool:
+	if key in NEEDS_AWARENESS:
+		return awareness != null
+	if key == &"lock_range_mult":
+		var rig: CameraRig = taln.loadout.camera_rig
+		return rig != null and rig.profile != null and rig.profile.lock_aid
+	if key == &"structure_lifetime_mult":
+		# The lane's setups stand until they are broken; what he raises himself doesn't.
+		return _has_skill_tagged(&"structure") or _has_skill_tagged(&"lure")
+	if key in NEEDS_BLIGHT:
+		return _has_skill_tagged(&"blight") or owned.any(func(b: BoonDef) -> bool: return INFECTS.any(func(k: StringName) -> bool: return b.all_effects().has(k)))
+	return true
+
+
+func _is_gain(key: StringName, value: float) -> bool:
+	if key == COST:
+		return false
+	if key in LESS_IS_MORE:
+		return value < 1.0
+	return value > 1.0 if String(key).ends_with("_mult") or key in [&"surge_magnitude", &"overcharge_magnitude"] else value > 0.0
+
+
+func _has_skill_tagged(tag: StringName) -> bool:
+	return taln.loadout.owned().any(func(s: SkillDef) -> bool: return tag in s.tags)
 
 
 func has(id: StringName) -> bool:

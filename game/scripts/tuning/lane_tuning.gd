@@ -135,10 +135,20 @@ extends Resource
 ## While charging, the camera pulls out to the whole map and stays there until he lands.
 @export var heave_charge_wide_view: bool = false
 
+@export_group("Bargains")
+## A commander's offer leaves out what would give this kit nothing on the lane
+## (spec v1.41): nothing there searches for Taln, for one.
+@export var bargains_must_act: bool = false
+
 @export_group("Camera")
 ## How far up the lane, past Taln, the camera looks: what comes is worth more
 ## of the screen than what is behind him (spec v1.30).
 @export_range(0.0, 20.0, 0.25, "suffix:m") var look_ahead: float = 0.0
+## Near the map's edge the camera stops and he walks up the screen, with no
+## more than view_past_edge of nothing in view (spec v1.40). Off, it follows
+## him to the edge, and at the breaker most of the screen is empty.
+@export var view_keeps_to_map: bool = false
+@export_range(0.0, 20.0, 0.25, "suffix:m") var view_past_edge: float = 0.0
 
 @export_group("Landing weight")
 ## A landing that hits at least this many holds the world for hit_stop_seconds

@@ -82,6 +82,11 @@ var _fog_density: float = -1.0
 ## Added to what the rig frames, in the world's axes: the lane map looks up
 ## its lane (spec v1.30). Gone in the wide view.
 var look_ahead: Vector3 = Vector3.ZERO
+## The ground (x, z) the view keeps to: near its edge the camera stops and he
+## walks up the screen, with no more than past_edge metres of nothing in view
+## (spec v1.40). No area: the camera follows him wherever he goes.
+var view_bounds: Rect2 = Rect2()
+var past_edge: float = 0.0
 var _locked_type: StringName = &""
 ## The cursor: set by checks and bots (wins over the mouse and the stick),
 ## whether the stick drove it last, its ground point this frame.
@@ -447,11 +452,43 @@ func _focus_point() -> Vector3:
 		var lock: Vector3 = lock_position()
 		at = at.lerp(Vector3(lock.x, at.y, lock.z), profile.lock_frame_bias)
 	at += look_ahead * (1.0 - aim_weight())
+	at = _kept_in_view(at)
 	var wide: float = wide_weight()
 	if wide > 0.0:
 		var centre: Vector2 = _wide_bounds.get_center()
 		at = at.lerp(Vector3(centre.x, at.y, centre.y), wide)
 	return at + Vector3.UP * lerpf(_framing().target_height, tuning.aim_target_height, aim_weight())
+
+
+## at, moved so that the ground in view around it keeps to view_bounds. Along
+## an axis too short to fill the screen it stays where it is.
+func _kept_in_view(at: Vector3) -> Vector3:
+	if not view_bounds.has_area() or aim_weight() > 0.0:
+		return at
+	var half: Vector2 = _ground_in_view() * 0.5
+	var inner: Rect2 = view_bounds.grow(past_edge)
+	# The rig frames a point over the ground; the ground at the screen's middle lies this much farther up it.
+	var on: Vector2 = Vector2(-sin(rotation.y), -cos(rotation.y)) * _framing().target_height / tan(-_view_pitch())
+	for axis in 2:
+		var low: float = inner.position[axis] + half[axis] - on[axis]
+		var high: float = inner.end[axis] - half[axis] - on[axis]
+		if low <= high:
+			at[axis * 2] = clampf(at[axis * 2], low, high)
+	return at
+
+
+## The size (x, z) of the ground the profile's framing shows, at its own distance.
+func _ground_in_view() -> Vector2:
+	var high: float = CameraRig.ortho_size(_distance, _framing().fov_deg)
+	var window: Vector2 = get_viewport().get_visible_rect().size
+	var across: float = high * window.x / maxf(window.y, 1.0)
+	var deep: float = high / maxf(sin(-_view_pitch()), 0.1)
+	var turn := Vector2(absf(cos(rotation.y)), absf(sin(rotation.y)))
+	return Vector2(turn.x * across + turn.y * deep, turn.y * across + turn.x * deep)
+
+
+func _view_pitch() -> float:
+	return deg_to_rad(clampf(_pitch_deg, -89.0, 0.0))
 
 
 # --- the aim view (a held Heave) ----------------------------------------------------------
