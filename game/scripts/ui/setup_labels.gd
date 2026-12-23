@@ -14,6 +14,8 @@ const OUTPOST_LIFT := 1.0
 const WIDE_OUT := 1.4
 ## Where the Well's and a breaker's names stand there, metres right of them.
 const END_OUT := 6.0
+## Over a construct's head.
+const OURS_LIFT := 2.4
 ## Over Taln's head.
 const TALN_LIFT := 3.0
 const FONT_SIZE := 14
@@ -34,6 +36,7 @@ var _outpost_labels: Dictionary[LaneOutpost, Label] = {}
 var _labels: Dictionary[SetupSpot, Label] = {}
 var _well_label: Label
 var _breaker_labels: Dictionary[Region, Label] = {}
+var _ours_label: Label
 var _felt_label: Label
 var _felt_left: float = 0.0
 
@@ -75,6 +78,7 @@ func _process(delta: float) -> void:
 		if not _breaker_labels.has(lane):
 			_breaker_labels[lane] = _add_label()
 		_place_end(_breaker_labels[lane], camera, lane.site.global_position, "" if map.is_fallen(lane) else UiText.MAP_BREAKER)
+	_show_ours(camera)
 	_felt_left = maxf(_felt_left - delta, 0.0)
 	_felt_label.visible = _felt_left > 0.0
 	if _felt_label.visible:
@@ -87,6 +91,23 @@ func _on_toauma_used(_is_draw: bool, effect: Toauma.Effect) -> void:
 	if UiText.EFFECTS_FELT.has(effect):
 		_felt_label.text = UiText.EFFECTS_FELT[effect]
 		_felt_left = felt_time
+
+
+## Over the first of the Well's constructs on the lane, until an outpost has
+## fallen (spec v1.41): that they are his, and what the outpost's line asks for.
+func _show_ours(camera: Camera3D) -> void:
+	if _ours_label == null:
+		_ours_label = _add_label()
+	_ours_label.visible = false
+	if map.current == null or rig.wide_weight() > 0.5 \
+			or map.outposts.get(map.current, []).any(func(o: LaneOutpost) -> bool: return not o.is_standing()):
+		return
+	var first: AllyConstruct = null
+	for ally in map.allies(map.current):
+		if first == null or ally.global_position.z < first.global_position.z:
+			first = ally
+	if first:
+		_place(_ours_label, camera, first.global_position, 0.0, OURS_LIFT, UiText.OUR_CONSTRUCTS)
 
 
 ## A name right of one of the lane's ends, in the whole-map view only.

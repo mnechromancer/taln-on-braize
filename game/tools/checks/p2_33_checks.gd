@@ -57,8 +57,10 @@ func _run() -> void:
 	await _check_landing_weight()
 	await _check_setups()
 	await _check_where_to_land()
+	await _check_told()
 	await _check_setup_effects()
 	await _check_commander_kills()
+	await _check_bargains()
 	await _check_slice_unchanged()
 	print("")
 	print("MANUAL  The lanes, the high ground, the Well's heart and the crater reading at the pixel render; the charged shot's feel in the hand; the hit-stop's length.")
@@ -301,7 +303,7 @@ func _check_plan() -> void:
 		wants.append(spot.wanted == (spot.kind == SetupSpot.Kind.TOWER))
 	_check("The HUD tells the next wave and the one after, each enemy with its setup, and marks that setup's spots",
 			text.contains("Next: %s" % UiText.wave_text(tuning, 3)) and text.contains("Then: %s" % UiText.wave_text(tuning, 4))
-			and UiText.wave_text(tuning, 3).contains("2 brutes (tower)") and not wants.has(false), text.split("\n")[1])
+			and UiText.wave_text(tuning, 3).contains("2 brutes (build a tower)") and not wants.has(false), text.split("\n")[1])
 
 
 ## The lane drawn on the HUD, and the floor under it (spec v1.28).
@@ -704,7 +706,7 @@ func _check_guards() -> void:
 	var plate: TalnPlate = map.get_node("TalnPlate")
 	var hit: String = plate._rows[0].text if plate._rows[0].visible else ""
 	_check("While it marks, a line runs from it to the filling mark and its name says it strikes him; the hit names it",
-			shown and not near.guard._line.visible and hit.ends_with(UiText.FOES[LaneMap.BY_OUTPOST])
+			shown and not near.guard._line.visible and hit.begins_with(UiText.FOES[LaneMap.BY_OUTPOST])
 			and map.struck_by.has(LaneMap.BY_OUTPOST), "shown %s, beside him '%s'" % [shown, hit])
 	_check("Taln alone by an outpost is marked, then struck where the mark was", marked and taln.health.current < taln.tuning.max_health,
 			"marked %s, Health %.0f" % [marked, taln.health.current])
@@ -971,6 +973,8 @@ func _check_plate() -> void:
 	await _frames(2)
 	var whole: bool = plate._box.visible
 	taln.health.damage(60.0, Damage.Type.KINETIC, true)
+	# The goal, said as the run began, is still up (spec v1.41).
+	(map.get_node("Hud") as Hud)._notice_left = 0.0
 	map._on_struck(18.0, LaneMap.BY_OUTPOST)
 	map._on_struck(6.0, LaneMap.BY_SWARM)
 	map._on_struck(6.0, LaneMap.BY_SWARM)
@@ -979,7 +983,7 @@ func _check_plate() -> void:
 	var bar: float = plate._fill.size.x / TalnPlate.BAR.x
 	var over: Vector2 = plate._box.position - (map.get_node("CameraRig") as CameraRig).view_camera().unproject_position(taln.global_position)
 	_check("Unhurt, nothing is over him; hurt, his Health is, with what struck him beside it", not whole and plate._box.visible
-			and is_equal_approx(bar, TalnPlate.share(taln)) and rows == ["-12 Swarm", "-18 Outpost"] and over.y < 0.0
+			and is_equal_approx(bar, TalnPlate.share(taln)) and rows == [UiText.BLOW % ["Swarm", 12], UiText.BLOW % ["Outpost", 18]] and over.y < 0.0
 			and absf(over.x + TalnPlate.BAR.x * 0.5) < 4.0, "whole %s, bar %.2f of %.2f, %s, at %s" % [whole, bar, TalnPlate.share(taln), rows, over])
 	_check("A strike is told in one place: not in a line under the lane too", hud._notice_left <= 0.0, "'%s' %.1f s" % [hud._notice.text, hud._notice_left])
 	await _seconds(plate.blow_time + 0.2)
@@ -1265,6 +1269,38 @@ func _check_where_to_land() -> void:
 	_check("Its strike is marked in the enemy's colour", Color(mark, 1.0) == pal.color(&"threat"), str(mark))
 
 
+## What five fresh readers of the screen didn't know (spec v1.41): what there is
+## to do, which of them are his, what Heave does, what Strain is.
+func _check_told() -> void:
+	await _fresh(LANE_FLOOR)
+	map.wave_left = 100000.0
+	await _frames(2)
+	var hud: Hud = map.get_node("Hud")
+	_check("As a run begins the HUD says what there is to do, for %.0f s" % hud.struck_down_time, hud._notice.text == UiText.LANE_GOAL
+			and hud._notice.is_visible_in_tree() and hud._notice_left > hud.struck_down_time - 1.0, "'%s'" % hud._notice.text)
+	_check("Heave's row says what it does here, and the empty Strain pips what fills them",
+			hud._surge_names[1].text == "Move  Heave  [RMB / LT]  jump; hold: farther" and hud._strain_hint.visible, hud._surge_names[1].text)
+	taln.toauma.add_strain(1.0)
+	await _frames(2)
+	_check("With the first pip filled the words go", not hud._strain_hint.visible, "Strain %.0f" % taln.toauma.strain)
+	await _seconds(hud.struck_down_time + 0.2)
+	_check("Then the goal goes, and isn't said again", not hud._notice.is_visible_in_tree(), "%.1f s left" % hud._notice_left)
+	var labels: SetupLabels = map.get_node("SetupLabels")
+	# Headless the window is 64 px across, all of it under the HUD's panels.
+	labels.hud = null
+	await _frames(2)
+	var none: bool = not labels._ours_label.visible
+	_stand_allies(LANE_FLOOR + Vector3(3.0, 0.0, -4.0))
+	await _frames(3)
+	var named: bool = labels._ours_label.visible and labels._ours_label.text == UiText.OUR_CONSTRUCTS
+	var post: LaneOutpost = map.front_outpost(map.regions[0])
+	post._wear(post.hp)
+	_stand_allies(LANE_FLOOR + Vector3(3.0, 0.0, -4.0))
+	await _frames(3)
+	_check("The Well's constructs are named as his until an outpost has fallen", none and named and not labels._ours_label.visible,
+			"none yet %s, named %s, after %s" % [none, named, not labels._ours_label.visible])
+
+
 func _check_setup_effects() -> void:
 	var ash: SwarmType = load(ASH_WALKER)
 	await _fresh()
@@ -1368,6 +1404,42 @@ func _check_commander_kills() -> void:
 
 
 # --- the slice keeps its Heave ----------------------------------------------------
+
+## A commander's offer has nothing in it that would do nothing here (spec v1.41).
+func _check_bargains() -> void:
+	await _fresh()
+	map.wave_left = 100000.0
+	var boons: Boons = map.get_node("Boons")
+	var pool: Array[BoonDef] = boons.tuning.pool
+	var out: Array = pool.filter(func(b: BoonDef) -> bool: return not boons.gives(b)).map(func(b: BoonDef) -> String: return String(b.id))
+	out.sort()
+	_check("For Meteor on the lane four of the %d bargains would give nothing" % pool.size(),
+			tuning.bargains_must_act and out == ["cold_trail", "patient_culture", "shades_patience", "silent_culture"], str(out))
+	var seen: Dictionary[StringName, int] = {}
+	var full: bool = true
+	for i in 300:
+		var offer: Array[BoonDef] = boons.draw_offer()
+		full = full and offer.size() == boons.tuning.offer_size
+		for boon in offer:
+			seen[boon.id] = seen.get(boon.id, 0) + 1
+	_check("They are never offered, and every other one can be", full and seen.size() == pool.size() - out.size()
+			and not out.any(func(id: StringName) -> bool: return seen.has(id)), "%d kinds in 300 offers" % seen.size())
+	var menu: BoonOfferMenu = map.get_node("BoonOfferMenu")
+	var shown: Array[BoonDef] = []
+	for id: StringName in [&"deep_foundations", &"rooted_landing", &"spore_step"]:
+		shown.append(pool.filter(func(b: BoonDef) -> bool: return b.id == id)[0])
+	boons.offered.emit(shown)
+	await _frames(3)
+	var texts: Array[String] = menu.option_texts()
+	_check("A bane that asks nothing here isn't listed; one that does is", texts.size() == 3 and not texts[0].contains("Bane")
+			and texts[1].contains("Bane") and texts[2].contains("Bane"), " | ".join(texts).replace("\n", " / "))
+	await _seconds(0.6)
+	menu.pick(2)
+	await _frames(3)
+	var blight: BoonDef = pool.filter(func(b: BoonDef) -> bool: return b.id == &"patient_culture")[0]
+	_check("With a bargain that infects, the ones that feed the blight come into the offers", boons.has(&"spore_step") and boons.gives(blight), "owned %d" % boons.owned.size())
+	boons.reset()
+
 
 func _check_slice_unchanged() -> void:
 	if is_instance_valid(map):

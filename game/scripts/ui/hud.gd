@@ -68,6 +68,9 @@ var _segments: Array[ColorRect] = []
 var _segment_fills: Array[ColorRect] = []
 var _notice: Label
 var _notice_left: float = 0.0
+## The lane map's goal, said once as its run begins (spec v1.41).
+var _goal_told: bool = false
+var _strain_hint: Label
 var _effect: Label
 var _effect_left: float = 0.0
 ## The last break that caught kills, shown for notice_time (spec v1.19 #2).
@@ -126,6 +129,10 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_show_agony()
+	if not _goal_told and waiting is LaneMap:
+		_goal_told = true
+		_notice.text = UiText.LANE_GOAL
+		_notice_left = struck_down_time
 	_notice_left = maxf(_notice_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
 	_notice.get_parent().get_parent().visible = _notice_left > 0.0
 	_break_left = maxf(_break_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
@@ -152,6 +159,8 @@ func _process(delta: float) -> void:
 	_show_timer(_draw_state, _draw_fill, toauma.draw_cooldown_left, toauma.tuning.draw_cooldown)
 	_effect_left = maxf(_effect_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
 	_effect.visible = _effect_left > 0.0
+	var heave := taln.loadout.get_behavior(&"heave") as Heave
+	_strain_hint.visible = not _effect.visible and toauma.strain < 1.0 and heave != null and heave.charges()
 
 	for i in _pips.size():
 		var f: float = clampf(toauma.strain - i, 0.0, 1.0)
@@ -197,7 +206,7 @@ func _show_surges() -> void:
 			_surge_fills[i].size.x = 0.0
 			continue
 		if surge.shared_loop() and surge.skill.role != SkillDef.Role.NONE:
-			_surge_names[i].text = (UiText.SURGE_ROW_LOOP_AIM if surge.holds_to_aim() else UiText.SURGE_ROW_LOOP_ROLE) % [UiText.ROLES[surge.skill.role],
+			_surge_names[i].text = _loop_row(surge) % [UiText.ROLES[surge.skill.role],
 					surge.skill.display_name, UiText.SURGE_KEYS[i]]
 		elif surge.shared_loop():
 			_surge_names[i].text = UiText.SURGE_ROW_LOOP % [surge.skill.display_name, UiText.SURGE_KEYS[i]]
@@ -244,6 +253,14 @@ func _on_toauma_used(is_draw: bool, effect: Toauma.Effect) -> void:
 			UiText.EFFECT_FROM_DRAW if is_draw else (UiText.EFFECT_FROM_TOAUMA if Cycle.director().aspect().shared_loop
 					else UiText.EFFECT_FROM_SURGE)]
 	_effect_left = notice_time
+
+
+## What holding a Surge's button does, in its row.
+func _loop_row(surge: SurgeBehavior) -> String:
+	if not surge.holds_to_aim():
+		return UiText.SURGE_ROW_LOOP_ROLE
+	var heave := surge as Heave
+	return UiText.SURGE_ROW_LOOP_CHARGE if heave and heave.charges() else UiText.SURGE_ROW_LOOP_AIM
 
 
 ## Nine segments filling in Agony hue; the last full ones brighten. During
@@ -528,6 +545,7 @@ func _build_abilities(root: Control) -> void:
 		_pips.append(pip)
 		_pip_fills.append(fill)
 	_effect = _label(strain, "", VOID_RIM)
+	_strain_hint = _label(strain, UiText.STRAIN_HINT, DIM)
 	_effect.visible = false
 
 

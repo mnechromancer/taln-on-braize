@@ -135,6 +135,11 @@ extends Resource
 ## While charging, the camera pulls out to the whole map and stays there until he lands.
 @export var heave_charge_wide_view: bool = false
 
+@export_group("Bargains")
+## A commander's offer leaves out what would give this kit nothing on the lane
+## (spec v1.41): nothing there searches for Taln, for one.
+@export var bargains_must_act: bool = false
+
 @export_group("Camera")
 ## How far up the lane, past Taln, the camera looks: what comes is worth more
 ## of the screen than what is behind him (spec v1.30).
