@@ -333,6 +333,15 @@ func _check_voices() -> void:
 		sounds.play(&"kill", taln.global_position)
 	_check("At most %d sound at once; the Well takes a small one's place and keeps it" % sounds.tuning.voices,
 			full <= sounds.tuning.voices and well == 1 and sounds.sounding(&"well") == 1, "%d small, %d Well" % [full, sounds.sounding(&"well")])
+	await _fresh()
+	for i in sounds.tuning.voices:
+		sounds.play(&"strike", taln.global_position)
+	sounds._stop(&"strike")
+	var taken: AudioStreamPlayer2D = sounds.play(&"fell", taln.global_position)
+	var level: float = taken.volume_db
+	await _seconds(0.3)
+	_check("A sound given a voice that was fading out is not cut with it", taken.playing and is_equal_approx(taken.volume_db, level),
+			"%.1f dB, then %.1f, %d strikes left" % [level, taken.volume_db, sounds.sounding(&"strike")])
 
 
 func _check_off() -> void:

@@ -62,6 +62,7 @@ var _dice := RandomNumberGenerator.new()
 var _voices: Array[AudioStreamPlayer2D] = []
 var _beds: Dictionary[StringName, AudioStreamPlayer2D] = {}
 var _bed_gain: Dictionary[StringName, float] = {}
+var _fades: Dictionary[AudioStreamPlayer2D, Tween] = {}
 var _clock: float = 0.0
 var _last: Dictionary[StringName, float] = {}
 var _charge: AudioStreamPlayer2D
@@ -236,13 +237,14 @@ func _flush_landing() -> void:
 		if impact:
 			impact.impacted.connect(func(_speed: float, hits: int) -> void: _hits += hits)
 	var fall: float = _fall
+	var hits: int = _hits
 	_fall = 0.0
+	_hits = 0
 	if fall < tuning.land_speed_from:
 		return
 	var full: float = clampf(inverse_lerp(tuning.land_speed_from, tuning.land_speed_full, fall), 0.0, 1.0)
-	_start(&"land", 0.5 + 0.6 * full + minf(_hits * tuning.land_per_hit, tuning.land_hits_most),
+	_start(&"land", 0.5 + 0.6 * full + minf(hits * tuning.land_per_hit, tuning.land_hits_most),
 			(1.2 - 0.38 * full) * _about(0.03), 0.0)
-	_hits = 0
 	_duck = tuning.duck_share * full
 	_duck_left = tuning.duck_time
 
@@ -306,6 +308,7 @@ func _start(cue: StringName, gain: float, pitch: float, side: float) -> AudioStr
 	played.emit(cue, gain, pitch, side)
 	if voice == null:
 		return null
+	_end_fade(voice)
 	voice.set_meta(&"cue", cue)
 	voice.set_meta(&"since", _clock)
 	voice.stream = STREAMS[cue]
@@ -354,9 +357,18 @@ func _stop(cue: StringName) -> void:
 
 
 func _fade(voice: AudioStreamPlayer2D) -> void:
+	_end_fade(voice)
 	var tween: Tween = create_tween()
 	tween.tween_property(voice, ^"volume_db", linear_to_db(SILENT), FADE)
 	tween.tween_callback(voice.stop)
+	_fades[voice] = tween
+
+
+## A voice given to another sound while it fades is that sound's from then on.
+func _end_fade(voice: AudioStreamPlayer2D) -> void:
+	if _fades.has(voice):
+		_fades[voice].kill()
+		_fades.erase(voice)
 
 
 func _again(cue: StringName, gap: float) -> bool:
