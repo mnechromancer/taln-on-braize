@@ -1117,6 +1117,14 @@ A fault fix, on the same branch. Found by playing the lane with keys and the mou
 | 2 | **What struck him shows beside the bar for 1.1 s**, the swarm too: "-18 Outpost". Blows from one source add up | `TalnPlate.blow_time`, `UiText.BLOW` | The swarm's blows were not told at all |
 | 3 | **The line under the lane no longer tells a strike**, on the lane map only. What struck him down is still told there as he stands up | `Hud.struck_line` | One strike was told in two places |
 
+### v1.36 — 2026-12-23 (P2-33, fifteenth part: the landing's count)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **How many a landing struck stands under the landing**, not at the top of the screen, and stays there as the camera moves on. It has a dark outline | `LandingWeight.count_at_landing` (off puts it back), `COUNT_UNDER` | At the top it covered the outpost's name and Health, which is what a landing up the lane is aimed at |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

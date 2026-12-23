@@ -10,16 +10,24 @@ const CRATER_ROLE := &"sky"
 const CRATER_LIFT := 0.04
 ## A fresh crater's opacity: a scorch on the ground, not a hole in it.
 const CRATER_ALPHA := 0.55
-## The count's place on screen: under the HUD's lane rows.
+## The count's place on screen when it isn't at the landing: under the HUD's lane rows.
 const COUNT_Y := 190.0
+## How far under the landing it stands, in pixels, clear of Taln's feet.
+const COUNT_UNDER := 26.0
+const COUNT_OUTLINE := 6
 
 @export var tuning: LaneTuning
 @export var taln: Taln
+## The count stands under the landing it counts (spec v1.36). Off, it is at the
+## top of the screen.
+@export var count_at_landing: bool = true
 
 ## The last landing's hits (0 before any), for the HUD's count and the checks.
 var last_hits: int = 0
 ## Seconds the count still shows.
 var count_left: float = 0.0
+## Where that landing was.
+var count_at: Vector3 = Vector3.ZERO
 ## Landings that held the world this cycle.
 var hit_stops: int = 0
 
@@ -39,6 +47,8 @@ func _ready() -> void:
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.position.y = COUNT_Y
 	_label.add_theme_font_size_override(&"font_size", 28)
+	_label.add_theme_constant_override(&"outline_size", COUNT_OUTLINE)
+	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_label.visible = false
 	layer.add_child(_label)
 	_watch()
@@ -61,6 +71,8 @@ func _process(delta: float) -> void:
 	count_left = maxf(count_left - real, 0.0)
 	_label.visible = count_left > 0.0
 	_label.modulate.a = clampf(count_left / maxf(tuning.count_seconds * 0.4, 0.01), 0.0, 1.0)
+	if _label.visible:
+		_place_count()
 	for crater: MeshInstance3D in _craters.duplicate():
 		var left: float = float(crater.get_meta(&"left")) - delta
 		crater.set_meta(&"left", left)
@@ -71,6 +83,17 @@ func _process(delta: float) -> void:
 			(crater.material_override as StandardMaterial3D).albedo_color.a = CRATER_ALPHA * clampf(left / tuning.crater_seconds, 0.0, 1.0)
 
 
+## Under the landing, wherever the camera has gone since, and on the screen.
+func _place_count() -> void:
+	var rig: CameraRig = taln.loadout.camera_rig
+	if not count_at_landing or rig == null:
+		return
+	_label.reset_size()
+	var room: Vector2 = _label.get_viewport_rect().size - _label.size
+	var at: Vector2 = rig.view_camera().unproject_position(count_at) + Vector2(-_label.size.x * 0.5, COUNT_UNDER)
+	_label.position = at.clamp(Vector2.ZERO, room.max(Vector2.ZERO))
+
+
 func _on_impacted(fall_speed: float, hits: int) -> void:
 	var at: Vector3 = taln.global_position
 	var radius: float = _impact.strike_for(fall_speed, hits).y
@@ -79,6 +102,7 @@ func _on_impacted(fall_speed: float, hits: int) -> void:
 	if hits <= 0:
 		return
 	last_hits = hits
+	count_at = at
 	count_left = tuning.count_seconds
 	_label.text = UiText.LANDING_COUNT % hits
 	if hits >= tuning.hit_stop_min_hits and tuning.hit_stop_seconds > 0.0 and is_equal_approx(Engine.time_scale, 1.0):
