@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 	_felt_label.visible = _felt_left > 0.0
 	if _felt_label.visible:
 		_felt_label.reset_size()
-		_felt_label.position = camera.unproject_position(rig.target.global_position + Vector3.UP * TALN_LIFT) \
+		_felt_label.position = camera.unproject_position(rig.target.get_global_transform_interpolated().origin + Vector3.UP * TALN_LIFT) \
 				- _felt_label.size * Vector2(0.5, 1.0)
 
 

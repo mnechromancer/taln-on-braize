@@ -52,6 +52,7 @@ func _run() -> void:
 	await _check_breakers()
 	await _check_break_cut()
 	await _check_charged_shot()
+	await _check_plate()
 	await _check_let_go()
 	await _check_landing_weight()
 	await _check_setups()
@@ -686,10 +687,11 @@ func _check_guards() -> void:
 	var shown: bool = near.guard._line.visible and near.guard._fill.visible and near.on_taln \
 			and SetupLabels.outpost_text(near, near).contains(UiText.OUTPOST_ON_TALN)
 	await _seconds(tuning.guard_windup)
-	var notice: Label = map.get_node("Hud").get("_notice")
+	var plate: TalnPlate = map.get_node("TalnPlate")
+	var hit: String = plate._rows[0].text if plate._rows[0].visible else ""
 	_check("While it marks, a line runs from it to the filling mark and its name says it strikes him; the hit names it",
-			shown and not near.guard._line.visible and notice.text.begins_with("Outpost struck you")
-			and map.struck_by.has(LaneMap.BY_OUTPOST), "shown %s, notice '%s'" % [shown, notice.text])
+			shown and not near.guard._line.visible and hit.ends_with(UiText.FOES[LaneMap.BY_OUTPOST])
+			and map.struck_by.has(LaneMap.BY_OUTPOST), "shown %s, beside him '%s'" % [shown, hit])
 	_check("Taln alone by an outpost is marked, then struck where the mark was", marked and taln.health.current < taln.tuning.max_health,
 			"marked %s, Health %.0f" % [marked, taln.health.current])
 	await _fresh()
@@ -930,6 +932,59 @@ func _check_charged_shot() -> void:
 
 # --- the landing's weight ---------------------------------------------------------
 
+## Taln's Health over his head while he is hurt, and what struck him beside it (spec v1.35).
+func _check_plate() -> void:
+	await _fresh(LANE_FLOOR)
+	map.wave_left = 100000.0
+	var plate: TalnPlate = map.get_node("TalnPlate")
+	var hud: Hud = map.get_node("Hud")
+	await _frames(2)
+	var whole: bool = plate._box.visible
+	taln.health.damage(60.0, Damage.Type.KINETIC, true)
+	map._on_struck(18.0, LaneMap.BY_OUTPOST)
+	map._on_struck(6.0, LaneMap.BY_SWARM)
+	map._on_struck(6.0, LaneMap.BY_SWARM)
+	await _frames(2)
+	var rows: Array = plate._rows.map(func(r: Label) -> String: return r.text if r.visible else "")
+	var bar: float = plate._fill.size.x / TalnPlate.BAR.x
+	var over: Vector2 = plate._box.position - (map.get_node("CameraRig") as CameraRig).view_camera().unproject_position(taln.global_position)
+	_check("Unhurt, nothing is over him; hurt, his Health is, with what struck him beside it", not whole and plate._box.visible
+			and is_equal_approx(bar, TalnPlate.share(taln)) and rows == ["-12 Swarm", "-18 Outpost"] and over.y < 0.0
+			and absf(over.x + TalnPlate.BAR.x * 0.5) < 4.0, "whole %s, bar %.2f of %.2f, %s, at %s" % [whole, bar, TalnPlate.share(taln), rows, over])
+	_check("A strike is told in one place: not in a line under the lane too", hud._notice_left <= 0.0, "'%s' %.1f s" % [hud._notice.text, hud._notice_left])
+	await _seconds(plate.blow_time + 0.2)
+	var gone: bool = plate.blows.is_empty() and not plate._rows[0].visible
+	var calm: bool = not plate.is_low(taln)
+	taln.health.damage(taln.health.current - taln.tuning.max_health * 0.2, Damage.Type.KINETIC, true)
+	var colors: Dictionary[Color, bool] = {}
+	for i in 60:
+		await process_frame
+		colors[plate._fill.color] = true
+	_check("The words go after a moment, and under a third of his Health the bar blinks", gone and calm and plate.is_low(taln)
+			and colors.size() == 2, "gone %s, calm before %s, low %s, %d colours" % [gone, calm, plate.is_low(taln), colors.size()])
+	_press(&"surge_2", true)
+	await _seconds(Toauma.LOOP.overcharge_hold + 1.5)
+	var wide: bool = plate._box.visible
+	_heave().cancel_aim()
+	taln.loadout._aiming.clear()
+	_press(&"surge_2", false)
+	await _seconds(1.0)
+	var back: bool = plate._box.visible
+	taln.health.damage(100000.0, Damage.Type.KINETIC, true)
+	await _frames(3)
+	_check("It is out of the way in the whole-map view and while he is down", not wide and back and not plate._box.visible,
+			"whole map %s, after it %s, down %s" % [wide, back, plate._box.visible])
+	await _until_up()
+
+
+func _until_up() -> void:
+	var sequence: ReturnSequence = map.get_node("ReturnSequence")
+	for i in 900:
+		if not sequence.active:
+			return
+		await process_frame
+
+
 ## Letting go of a held Surge where the Loadout can't hear it: under a menu that
 ## pauses the game, or while he is down (spec v1.34).
 func _check_let_go() -> void:
@@ -960,11 +1015,7 @@ func _check_let_go() -> void:
 	await _seconds(0.5)
 	var down: bool = _heave().is_aiming() or rig.wide_view
 	_press(&"surge_2", false)
-	var sequence: ReturnSequence = map.get_node("ReturnSequence")
-	for i in 900:
-		if not sequence.active:
-			break
-		await process_frame
+	await _until_up()
 	await _seconds(0.5)
 	_check("Struck down while charging, the throw is dropped with him", charging and not down and not _heave().is_aiming()
 			and not rig.wide_view and not taln.airborne, "charging %s, still while down %s, after %s" % [charging, down, _heave().is_aiming()])

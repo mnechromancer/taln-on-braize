@@ -37,6 +37,8 @@ const PIP_SIZE := Vector2(14.0, 14.0)
 @export_range(0.0, 10.0, 0.1, "suffix:s") var notice_time: float = 2.5
 ## What struck him down stays longer: it is read once, standing up (spec v1.26).
 @export_range(0.0, 20.0, 0.1, "suffix:s") var struck_down_time: float = 6.0
+## A strike from afar told in a line under the lane. Off where TalnPlate tells it beside him (spec v1.35).
+@export var struck_line: bool = true
 ## The lane map's field drawn as a strip with two short lines (spec v1.28);
 ## off, the lines of text it had before.
 @export var lane_strip: bool = true
@@ -107,7 +109,7 @@ func _ready() -> void:
 		var lanes: LaneMap = slice
 		lanes.taln_struck.connect(func(source: StringName, amount: float) -> void:
 			# The swarm shows itself; what strikes from afar has to be named.
-			if source != LaneMap.BY_SWARM:
+			if struck_line and source != LaneMap.BY_SWARM:
 				_notice.text = UiText.STRUCK_BY % [UiText.FOES[source], roundi(amount)]
 				_notice_left = notice_time)
 		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
