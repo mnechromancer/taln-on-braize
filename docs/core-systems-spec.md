@@ -1164,6 +1164,12 @@ v1.42 is the falling star's, a test on its own branch.
 |---|---|---|---|
 | 1 | "N struck" stands above a HUD panel its landing has slid under (or below one at the top) | `LandingWeight.hud`, `Hud.covers` | He walks on up the lane, the landing goes down the screen, and the count was written across the Surge rows, readable in neither |
 
+### v1.44 — 2026-12-23 (P2-33: what to pick up)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
