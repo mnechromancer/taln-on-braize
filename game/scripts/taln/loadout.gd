@@ -93,6 +93,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
+## It hears no button while a menu pauses the game or he is down (the Return
+## switches it off). What was let go under a menu is dropped as play goes on;
+## what he held as he fell is dropped at once (spec v1.34).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_drop_holds(func(index: int) -> bool: return not Input.is_action_pressed(SURGE_ACTIONS[index]))
+	elif what == NOTIFICATION_DISABLED:
+		_drop_holds(func(_index: int) -> bool: return true)
+
+
+## Forgets the held bindings that gone says yes to, and closes their aims.
+func _drop_holds(gone: Callable) -> void:
+	for index: int in _held.keys():
+		if gone.call(index):
+			_held.erase(index)
+	for index: int in _aiming.keys():
+		if gone.call(index):
+			_aiming.erase(index)
+			var surge: SurgeBehavior = get_surge_behavior(index)
+			if surge:
+				surge.cancel_aim()
+
+
 ## The shared loop: a binding held past overcharge_hold casts overcharged at
 ## once, or opens its Surge's aim if it aims while held.
 func _process(delta: float) -> void:

@@ -1080,6 +1080,15 @@ A far throw gains the bot nothing anywhere and may cost it a little; ten runs of
 |---|---|---|---|
 | 1 | **A name over a setup spot or an outpost moves the shortest way clear of the HUD's panels**, 72 px at most. If its ring is itself under a panel or off the screen, or it would have to go further, it isn't shown | `SetupLabels.clear_of`, `CLEAR`, `CLEAR_MOST`, `Hud.covers` | A name behind a panel can't be read and muddles what the panel says. Far from its ring it would name bare floor |
 
+### v1.34 — 2026-12-23 (P2-33, thirteenth part: a held Surge let go out of hearing)
+
+A fault fix, on the same branch. Found by playing the lane with keys and the mouse alone.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A Surge let go under a menu that pauses the game is dropped, uncast. One still held goes on** | `Loadout._notification`, `_drop_holds`, `SurgeBehavior.cancel_aim` | The Loadout hears no button while the game is paused. Afterwards a throw went on charging by itself with the whole map up, and a tapped Cairn was cast overcharged, for 1 Strain |
+| 2 | **What he holds as he is struck down is dropped at once**, and the whole-map view with it | The same | The same during the Return: he stood up charging a throw nobody held |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

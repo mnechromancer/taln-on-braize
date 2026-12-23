@@ -52,6 +52,7 @@ func _run() -> void:
 	await _check_breakers()
 	await _check_break_cut()
 	await _check_charged_shot()
+	await _check_let_go()
 	await _check_landing_weight()
 	await _check_setups()
 	await _check_setup_effects()
@@ -928,6 +929,68 @@ func _check_charged_shot() -> void:
 
 
 # --- the landing's weight ---------------------------------------------------------
+
+## Letting go of a held Surge where the Loadout can't hear it: under a menu that
+## pauses the game, or while he is down (spec v1.34).
+func _check_let_go() -> void:
+	await _fresh(LANE_FLOOR)
+	map.wave_left = 100000.0
+	var rig: CameraRig = taln.loadout.camera_rig
+	rig.set_cursor_world(LANE_FLOOR + Vector3(0.0, 0.0, -6.0))
+	var kept: Array[bool] = await _hold_through_pause(&"surge_2", false)
+	var went: Array[bool] = await _hold_through_pause(&"surge_2", true)
+	_check("A throw charged into a menu goes on if the button is still down, and is dropped if it was let go",
+			kept[0] and kept[1] and went[0] and not went[1] and not rig.wide_view and not taln.airborne,
+			"held: %s, let go: %s, whole map %s" % [kept, went, rig.wide_view])
+	var strain: float = taln.toauma.strain
+	var cairn: SurgeBehavior = taln.loadout.get_surge_behavior(0)
+	_press(&"surge_1", true)
+	await _frames(1)
+	paused = true
+	_press(&"surge_1", false)
+	await _frames(3)
+	paused = false
+	await _seconds(Toauma.LOOP.overcharge_hold + 0.3)
+	_check("A Surge pressed into a menu and let go there isn't cast after it", cairn.is_ready() and is_equal_approx(taln.toauma.strain, strain),
+			"cooldown %.1f s, Strain +%.2f" % [cairn.cooldown_left, taln.toauma.strain - strain])
+	_press(&"surge_2", true)
+	await _seconds(Toauma.LOOP.overcharge_hold + 0.3)
+	var charging: bool = _heave().is_aiming()
+	taln.health.damage(100000.0, Damage.Type.KINETIC)
+	await _seconds(0.5)
+	var down: bool = _heave().is_aiming() or rig.wide_view
+	_press(&"surge_2", false)
+	var sequence: ReturnSequence = map.get_node("ReturnSequence")
+	for i in 900:
+		if not sequence.active:
+			break
+		await process_frame
+	await _seconds(0.5)
+	_check("Struck down while charging, the throw is dropped with him", charging and not down and not _heave().is_aiming()
+			and not rig.wide_view and not taln.airborne, "charging %s, still while down %s, after %s" % [charging, down, _heave().is_aiming()])
+
+
+## Holds action into its aim, pauses as a menu does, lets go there or after,
+## and gives [aiming before the pause, aiming after it].
+func _hold_through_pause(action: StringName, let_go: bool) -> Array[bool]:
+	_press(action, true)
+	await _seconds(Toauma.LOOP.overcharge_hold + 0.3)
+	var before: bool = _heave().is_aiming()
+	paused = true
+	await _frames(2)
+	if let_go:
+		_press(action, false)
+	await _frames(2)
+	paused = false
+	await _frames(3)
+	var after: bool = _heave().is_aiming()
+	_heave().cancel_aim()
+	taln.loadout._aiming.clear()
+	if not let_go:
+		_press(action, false)
+	await _frames(2)
+	return [before, after]
+
 
 func _check_landing_weight() -> void:
 	await _fresh(LANE_FLOOR)
