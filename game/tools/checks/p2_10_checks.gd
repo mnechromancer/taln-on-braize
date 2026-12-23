@@ -638,11 +638,15 @@ func _check_screen() -> void:
 			and screen._aspect_rows[2].text == "Doomhunter (Shade)" and screen._aspect_rows[4].text == "Plaguebringer" \
 			and screen._aspect_rows[5].text == "Unaspected" \
 			and screen._gate_rows[1].disabled and screen._gate_rows[1].text == "The short way down   (costs 3)"
-	var cap: float = screen.get_viewport().get_visible_rect().size.y * BetweenRunScreen.MAX_HEIGHT_FRACTION
+	var window: Vector2i = root.size
+	root.size = Vector2i(1280, 720)  # Headless opens a window 64 px high.
+	screen._fit_scroll()
+	var cap: float = 720.0 * BetweenRunScreen.MAX_HEIGHT_FRACTION - screen.fixed_height()
 	var rows: float = screen._box.get_combined_minimum_size().y
 	var fits: bool = absf(screen._scroll.custom_minimum_size.y - minf(rows, cap)) < 0.5
 	_check("The between-run screen scrolls once its rows outgrow 85% of the screen's height", fits,
 			"rows %.0f px, cap %.0f px, scroll area %.0f px" % [rows, cap, screen._scroll.custom_minimum_size.y])
+	root.size = window
 	screen.choose_aspect(5)
 	var chose: bool = meta.aspect == &"unaspected" and screen._aspect_rows[5].text == "Unaspected   (next cycle)"
 	meta.grant(3)
@@ -721,6 +725,7 @@ func _check_start_screen() -> void:
 	await _frames(4)
 	var first := current_scene as BraizeSlice
 	var screen_node: StartScreen = first.get_node("StartScreen")
+	var hidden: bool = not (first.get_node("Hud") as Hud).visible
 	var waiting: bool = first.waiting_for_start and screen_node.is_open and paused and cycle.station != first \
 			and screen_node.option_texts() == ["Earthshaper", "Meteor", "Doomhunter (Shade)", "Doomhunter (Bastion)", "Plaguebringer", "Unaspected"]
 	_check("Launched as the first scene, the slice waits paused on the Aspect pick before its cycle begins",
@@ -731,6 +736,8 @@ func _check_start_screen() -> void:
 	await _frames(2)
 	var same: bool = cycle.station == first and not paused and cycle.cycle_seed != seed_before \
 			and is_instance_valid(first) and cycle.start_chosen
+	_check("The HUD stays off the launch pick and comes up with the cycle (spec v1.32)", hidden and (first.get_node("Hud") as Hud).visible,
+			"hidden while waiting %s, shown after %s" % [hidden, (first.get_node("Hud") as Hud).visible])
 	# A different one: the slice loads again with that kit, and doesn't ask again.
 	cycle.start_chosen = false
 	change_scene_to_file(SLICE)

@@ -19,6 +19,8 @@ const HONOR := Color("cfe8ff")
 var is_open: bool = false
 var _rows: Array[Button] = []
 var _panel: PanelContainer
+## Over the map until the pick: nothing on it is set up yet (spec v1.32).
+var _backdrop: ColorRect
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_panel.visible = false
+	_backdrop.visible = false
 	# The slice decides whether to wait in its own _ready, after this one.
 	_open_if_waiting.call_deferred()
 
@@ -37,6 +40,7 @@ func pick(index: int) -> void:
 	var aspect: AspectDef = Cycle.director().tuning.aspects[index]
 	is_open = false
 	_panel.visible = false
+	_backdrop.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	picked.emit(aspect)
@@ -56,6 +60,7 @@ func _open_if_waiting() -> void:
 		return
 	is_open = true
 	_panel.visible = true
+	_backdrop.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var chosen: int = Cycle.director().tuning.aspects.find(Cycle.director().aspect())
@@ -63,6 +68,11 @@ func _open_if_waiting() -> void:
 
 
 func _build() -> void:
+	_backdrop = ColorRect.new()
+	_backdrop.color = Color(PANEL, 1.0)
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop)
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)

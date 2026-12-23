@@ -56,6 +56,10 @@ var wave_left: float = 0.0
 var ally_left: float = 0.0
 ## Health lost by source since he last stood up.
 var struck_by: Dictionary[StringName, float] = {}
+## The same over the whole cycle, for the end screen (spec v1.32), and how
+## many setups he has raised from nothing.
+var struck_in_all: Dictionary[StringName, float] = {}
+var setups_raised: int = 0
 ## Seconds of hold each lane's breaker still needs; 0 once it has fallen.
 var hold_left: Dictionary[Region, float] = {}
 var heart: WellHeart
@@ -90,6 +94,7 @@ func _ready() -> void:
 		if node is SetupSpot:
 			spots.append(node)
 			(node as SetupSpot).worked.connect(func(spot: SetupSpot, amount: float) -> void: spot_worked.emit(spot, amount))
+			(node as SetupSpot).raised.connect(func(spot: SetupSpot) -> void: setups_raised += 1 if spot.level == 1 else 0)
 	_structures.raised.connect(_on_structure_raised)
 	_taln.landed.connect(_on_landed_on_spot)
 	_taln.landed.connect(_on_landed_by_commander)
@@ -117,6 +122,8 @@ func reset_for_cycle() -> void:
 	_coming.clear()
 	ally_left = 0.0
 	struck_by.clear()
+	struck_in_all.clear()
+	setups_raised = 0
 	_touched.clear()
 	hold_left.clear()
 	for lane in regions:
@@ -177,6 +184,27 @@ func is_open(lane: Region) -> bool:
 
 func standing_lanes() -> Array[Region]:
 	return regions.filter(func(lane: Region) -> bool: return not is_fallen(lane))
+
+
+## How this cycle went, for the end screen (spec v1.32): what ended it, how far
+## it got, and what struck Taln over all of it.
+func summary_lines(outcome: Cycle.Outcome) -> Array[String]:
+	var fallen: int = 0
+	var all: int = 0
+	for lane in regions:
+		for outpost: LaneOutpost in outposts[lane]:
+			all += 1
+			fallen += 0 if outpost.is_standing() else 1
+	var well: float = maxf(heart.hp, 0.0) if is_instance_valid(heart) else 0.0
+	var end: String = UiText.LANE_END_RETURNS
+	if outcome == Cycle.Outcome.HELD:
+		end = UiText.LANE_END_BREAKER
+	elif well <= 0.0:
+		end = UiText.LANE_END_WELL
+	var lines: Array[String] = [end, UiText.LANE_SUMMARY % [wave_index, fallen, all, setups_raised, ceili(well), roundi(lane_tuning.well_hp)]]
+	if not struck_in_all.is_empty():
+		lines.append(UiText.struck_down(struck_in_all))
+	return lines
 
 
 ## A lane's crowd for the HUD: {count, lead, ours, front}. lead is how far its
@@ -452,6 +480,7 @@ func _on_struck(amount: float, source: StringName) -> void:
 	if amount <= 0.0:
 		return
 	struck_by[source] = struck_by.get(source, 0.0) + amount
+	struck_in_all[source] = struck_in_all.get(source, 0.0) + amount
 	taln_struck.emit(source, amount)
 
 

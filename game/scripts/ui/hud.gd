@@ -117,6 +117,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Nothing to read before the launch pick, when the cycle hasn't begun, or
+	# under the between-run screen, which says it all (spec v1.32).
+	var waiting := spawner.get_parent() as BraizeSlice
+	visible = (waiting == null or not waiting.waiting_for_start) and Cycle.director().outcome == Cycle.Outcome.NONE
+	if not visible:
+		return
 	_show_agony()
 	_notice_left = maxf(_notice_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
 	_notice.get_parent().get_parent().visible = _notice_left > 0.0
