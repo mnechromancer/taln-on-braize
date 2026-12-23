@@ -36,6 +36,8 @@ var counted: bool = true
 var taln: Taln
 var swarm: SwarmServer
 var ground: StationGround
+## The lane's breaker, where it may get up and walk (spec v1.45, a test).
+var risen: RisenBreaker
 var _gone: bool = false
 
 

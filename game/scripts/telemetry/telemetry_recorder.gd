@@ -261,6 +261,10 @@ func _hook() -> void:
 			_connect(lanes.outpost_fell, func(o: LaneOutpost) -> void:
 				_flush_income()
 				_write({"ev": "outpost_fell", "id": o.name}))
+			_connect(lanes.breaker_rose, func(_risen: RisenBreaker) -> void: _write({"ev": "breaker_rose"}))
+			_connect(lanes.breaker_struck, func(_risen: RisenBreaker, amount: float, by: StringName) -> void:
+				if by == RisenBreaker.BY_TALN:
+					_write({"ev": "breaker_hit", "amount": snappedf(amount, 0.1)}))
 			_connect(lanes.taln_stood_up, func(by: Dictionary[StringName, float]) -> void:
 				_write({"ev": "struck_down", "by": _as_strings(by)}))
 			_connect(lanes.outpost_worked, func(o: LaneOutpost, amount: float) -> void:
@@ -388,6 +392,8 @@ func _snapshot() -> void:
 		event["outpost"] = [front.name, snappedf(front.hp, 0.1)] if front else []
 		event["struck_by"] = _as_strings(lanes.struck_by)
 		event["hold"] = snappedf(lanes.hold_left.get(lanes.current, 0.0), 0.1)
+		if lanes.risen(lanes.current):  # How far it still has to go to the Well.
+			event["risen"] = snappedf(lanes.risen(lanes.current).way_left(), 0.1)
 	_write(event)
 	_kills_at_snapshot = kills
 

@@ -83,7 +83,7 @@ func _ready() -> void:
 func _act_kit(nearest: Vector3, nearest_dist: float, delta: float) -> void:
 	if _throw_far(delta):
 		return
-	if _land_on_spot() or _land_on_outpost():
+	if _land_on_spot() or _land_on_outpost() or _land_on_breaker():
 		return
 	if taln.airborne or nearest == Vector3.INF or nearest_dist > heave_trigger + lead_distance:
 		return
@@ -152,6 +152,17 @@ func _land_on_outpost() -> bool:
 	if post == null or not post.open or post.rest_left > 0.0 or taln.airborne:
 		return false
 	return _throw_at(post.global_position)
+
+
+## Heave onto a breaker that walks (spec v1.45), where it will be. With the
+## swarm on him he answers that first, unless it is near the Well.
+func _land_on_breaker() -> bool:
+	var risen: RisenBreaker = lanes.risen(lanes.current) if lanes and lanes.current else null
+	if risen == null or taln.airborne:
+		return false
+	var ahead: Vector3 = lanes.well_position - risen.global_position
+	ahead.y = 0.0
+	return _throw_at(risen.global_position + ahead.normalized() * risen.pace)
 
 
 ## A plain Heave onto at, when it is in reach.
@@ -271,6 +282,12 @@ func _objective() -> Vector3:
 		var back: Vector3 = well - post.global_position
 		back.y = 0.0
 		return post.global_position + back.normalized() * (heave_trigger * 0.8 if post.open else wait_distance)
+	var risen: RisenBreaker = lanes.risen(lanes.current)
+	if risen:
+		# On the Well's side of it, a throw away.
+		var home: Vector3 = well - risen.global_position
+		home.y = 0.0
+		return _route(risen.global_position + home.normalized() * heave_trigger * 0.8)
 	var best: Region = null
 	for lane in lanes.standing_lanes():
 		if best == null or lanes.hold_left[lane] < lanes.hold_left[best]:

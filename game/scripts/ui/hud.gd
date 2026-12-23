@@ -125,6 +125,9 @@ func _ready() -> void:
 				_notice_left = struck_down_time)
 			# It would stand over the very lane he points at.
 			star.pointing.connect(func(aiming: bool) -> void: _notice_left = 0.0 if aiming else _notice_left)
+		lanes.breaker_rose.connect(func(_risen: RisenBreaker) -> void:
+			_notice.text = UiText.NOTICE_RISEN
+			_notice_left = struck_down_time)
 		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
 			if not by.is_empty():
 				_notice.text = UiText.struck_down(by)
@@ -314,6 +317,9 @@ func _strip_task(lanes: LaneMap, lane: Region) -> String:
 		var all: Array = lanes.outposts[lane]
 		return UiText.STRIP_OUTPOST % [all.find(outpost) + 1, all.size(), UiText.outpost_need(outpost.open, outpost.on_taln, outpost.rest_left),
 				roundi(_flat_distance(outpost.global_position)), _arrow_to(outpost.global_position)]
+	if lanes.risen(lane):
+		return UiText.STRIP_RISEN % [ceili(lanes.risen(lane).health_share() * 100.0), roundi(lanes.distance_to_site()),
+				_arrow_to(lane.site.global_position)]
 	if lanes.state == BraizeSlice.State.SIEGE:
 		return UiText.STRIP_HOLDING % ceili(lanes.hold_left[lane])
 	return UiText.STRIP_BREAKER % [ceili(lanes.hold_left[lane]), roundi(lanes.distance_to_site()), _arrow_to(lane.site.global_position)]

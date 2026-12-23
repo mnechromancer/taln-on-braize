@@ -44,7 +44,9 @@ func _act(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	if _cooldown > 0.0 or swarm == null:
 		return
-	var target: Vector3 = swarm.find_nearest(global_position, range)
+	# A breaker that walks comes before the swarm around it (spec v1.45).
+	var at_risen: bool = risen != null and risen.is_reached(global_position, range)
+	var target: Vector3 = risen.global_position if at_risen else swarm.find_nearest(global_position, range)
 	if target == Vector3.INF:
 		return
 	striking.emit()
@@ -52,3 +54,5 @@ func _act(delta: float) -> void:
 	_cooldown = interval
 	_flash.show_at(target, burst_radius)
 	struck.emit(hits, damage * hits)
+	if at_risen:
+		risen.strike(damage, RisenBreaker.BY_TOWER)
