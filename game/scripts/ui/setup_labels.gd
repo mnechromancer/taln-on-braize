@@ -17,10 +17,16 @@ const END_OUT := 6.0
 ## Over Taln's head.
 const TALN_LIFT := 3.0
 const FONT_SIZE := 14
+## Between a name and a HUD panel it keeps clear of, in pixels.
+const CLEAR := 4.0
+## The furthest it moves for one, in pixels. Further off it would no longer
+## stand by its ring.
+const CLEAR_MOST := 72.0
 const OUTLINE := 4
 
 @export var map: LaneMap
 @export var rig: CameraRig
+@export var hud: Hud
 ## How long a side effect's words stay over Taln.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var felt_time: float = 2.0
 
@@ -101,6 +107,34 @@ func _place(label: Label, camera: Camera3D, ring_at: Vector3, radius: float, lif
 	label.text = text
 	label.reset_size()
 	label.position = camera.unproject_position(at) - label.size * Vector2((0.5 - side * 0.5) if wide else 0.5, 0.5)
+	if label.visible and hud:
+		var clear: Vector2 = clear_of(Rect2(label.position, label.size), camera.unproject_position(ring_at),
+				hud.covers(), Rect2(Vector2.ZERO, label.get_viewport_rect().size))
+		label.visible = clear.is_finite()
+		if label.visible:
+			label.position += clear
+
+
+## How far a name has to move to stand clear of every panel, the shortest way
+## (spec v1.33). Infinite when it has nowhere to go within CLEAR_MOST, or
+## its ring, whose middle is at ring, is itself under a panel or off the
+## screen: then it isn't shown.
+static func clear_of(name_rect: Rect2, ring: Vector2, covers: Array[Rect2], view: Rect2) -> Vector2:
+	var at: Rect2 = name_rect.grow(CLEAR)
+	if not covers.any(func(c: Rect2) -> bool: return c.intersects(at)):
+		return Vector2.ZERO
+	var best := Vector2.INF
+	if not view.has_point(ring) or covers.any(func(c: Rect2) -> bool: return c.has_point(ring)):
+		return best
+	for cover in covers:
+		for move: Vector2 in [Vector2(cover.position.x - at.end.x, 0.0), Vector2(cover.end.x - at.position.x, 0.0),
+				Vector2(0.0, cover.position.y - at.end.y), Vector2(0.0, cover.end.y - at.position.y)]:
+			var moved := Rect2(at.position + move, at.size)
+			# A hair smaller, so that standing flush against a panel is clear of it.
+			if view.encloses(moved) and move.length() < minf(best.length(), CLEAR_MOST) \
+					and not covers.any(func(c: Rect2) -> bool: return c.intersects(moved.grow(-0.1))):
+				best = move
+	return best
 
 
 ## An outpost's Health; the one in front also says what it needs.
