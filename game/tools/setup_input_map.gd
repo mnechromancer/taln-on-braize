@@ -34,6 +34,9 @@ func _init() -> void:
 		"surge_3": [_key(KEY_Q), _pad(JOY_BUTTON_Y)],
 		"draw": [_key(KEY_E), _pad(JOY_BUTTON_X)],
 		"mouse_release": [_key(KEY_ESCAPE)],
+		# Esc also frees the mouse, where the game can't stop yet (spec v1.52).
+		"pause": [_key(KEY_ESCAPE), _key(KEY_P), _pad(JOY_BUTTON_START)],
+		"report_bug": [_key(KEY_F1)],
 		"invest": [_key(KEY_TAB), _pad(JOY_BUTTON_BACK)],
 		"pick_1": [_key(KEY_1)],
 		"pick_2": [_key(KEY_2)],

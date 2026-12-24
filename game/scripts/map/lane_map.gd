@@ -317,6 +317,19 @@ func summary_lines(outcome: Cycle.Outcome) -> Array[String]:
 	return lines
 
 
+func report_facts() -> Dictionary[String, Variant]:
+	var facts: Dictionary[String, Variant] = super()
+	var posts: Array[String] = []
+	for lane in regions:
+		for outpost: LaneOutpost in outposts[lane]:
+			posts.append("up" if outpost.is_standing() else "down")
+	facts["wave"] = wave_index
+	facts["well"] = ceili(maxf(heart.hp, 0.0)) if is_instance_valid(heart) else 0
+	facts["outposts"] = ", ".join(posts)
+	facts["setups"] = setups_raised
+	return facts
+
+
 ## A lane's crowd for the HUD: {count, lead, ours, front}. lead is how far its
 ## nearest walker is from the Well along the lane (m), or -1 with none on it;
 ## ours is the Well's constructs on it and front how far the foremost has got.

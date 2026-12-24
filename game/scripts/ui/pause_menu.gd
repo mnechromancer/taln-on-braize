@@ -1,0 +1,153 @@
+class_name PauseMenu
+extends CanvasLayer
+## The pause (spec v1.52), on every map: Esc, P or the pad's Start stops the
+## game and shows Go on, Report a bug, Start over and Quit. The same button
+## goes on again. Pressed while the game can't stop (the Return, a Welcome or
+## Catalyze window, the breaker's fall) it stops as soon as that is over, or
+## not at all if pressed again first. Under another paused menu it does
+## nothing: the game stands still already. Start over and Quit take two
+## presses, since both throw the run away. F1 opens the report from anywhere
+## the game stands still or can. The station makes one of these.
+
+signal opened
+signal closed
+
+const WIDTH := 360.0
+const SHADE := 0.45
+
+@export var tuning: ReportTuning = preload("res://data/tuning/report_tuning.tres")
+
+var station: GrayboxStation
+var taln: Taln
+var catalysis: Catalysis
+var report: BugReport
+
+var is_open: bool = false
+## Asked for while the game couldn't stop.
+var pending: bool = false
+
+var _cover: ColorRect
+var _rows: Dictionary[StringName, Button] = {}
+## The row that waits for its second press, and for how long yet.
+var _armed: StringName = &""
+var _armed_left: float = 0.0
+
+
+func _ready() -> void:
+	layer = 50
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	_cover.visible = false
+	report = BugReport.new()
+	report.name = "BugReport"
+	report.tuning = tuning
+	report.station = station
+	add_child(report)
+	report.closed.connect(func() -> void:
+		if is_open:
+			_rows[&"report"].grab_focus())
+
+
+func _process(delta: float) -> void:
+	if _armed_left > 0.0:
+		_armed_left -= delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+		if _armed_left <= 0.0:
+			_disarm()
+	if pending and not get_tree().paused and can_open():
+		open()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if report.is_open:
+		return
+	if event.is_action_pressed("pause"):
+		if is_open:
+			close()
+		elif get_tree().paused:
+			return
+		elif can_open():
+			open()
+		else:
+			# Left for whatever is running: any press may cut it short.
+			pending = not pending
+			return
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("report_bug") and (get_tree().paused or can_open()):
+		report.open()
+		get_viewport().set_input_as_handled()
+
+
+## False while something runs that doesn't stop with the game.
+func can_open() -> bool:
+	return not get_tree().paused and not taln.frozen and catalysis.state == Catalysis.State.IDLE \
+			and Cycle.director().outcome == Cycle.Outcome.NONE
+
+
+func open() -> void:
+	pending = false
+	is_open = true
+	_disarm()
+	_cover.visible = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_rows[&"go_on"].grab_focus()
+	opened.emit()
+
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	_disarm()
+	_cover.visible = false
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	closed.emit()
+
+
+## Presses a row: go_on, report, start_over or quit.
+func press(id: StringName) -> void:
+	match id:
+		&"go_on":
+			close()
+		&"report":
+			_disarm()
+			report.open()
+		_:
+			if _armed != id:
+				_disarm()
+				_armed = id
+				_armed_left = tuning.arm_seconds
+				_rows[id].text = UiText.PAUSE_AGAIN % UiText.PAUSE_ROWS[id]
+			elif id == &"start_over":
+				close()
+				Cycle.director().begin_next_cycle(0, true)
+			else:
+				get_tree().quit()
+
+
+## What the rows say, in order (for checks).
+func row_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for id in _rows:
+		texts.append(_rows[id].text)
+	return texts
+
+
+func _disarm() -> void:
+	if _armed != &"":
+		_rows[_armed].text = UiText.PAUSE_ROWS[_armed]
+	_armed = &""
+	_armed_left = 0.0
+
+
+func _build() -> void:
+	var column: VBoxContainer = MenuLook.panel(self, SHADE)
+	_cover = MenuLook.cover_of(column)
+	column.add_child(MenuLook.label(UiText.PAUSE_TITLE, 30, MenuLook.HONOR))
+	for id: StringName in UiText.PAUSE_ROWS:
+		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH)
+		row.pressed.connect(press.bind(id))
+		column.add_child(row)
+		_rows[id] = row
+	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

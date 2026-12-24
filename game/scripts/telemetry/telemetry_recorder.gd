@@ -75,6 +75,7 @@ static func recorder() -> Telemetry:
 
 
 func _ready() -> void:
+	ErrorLog.start()
 	var main: Script = (Engine.get_main_loop() as Object).get_script()
 	if main and main.resource_path.begins_with("res://tools/checks/"):
 		enabled = false

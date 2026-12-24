@@ -651,6 +651,29 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_40]
+script = "game/tools/checks/p2_40_checks.gd"
+about = "the pause menu on every map and the bug report it opens (spec v1.52): when it opens and when it waits, two presses to start over or quit, what goes with a report, sending, being turned away, and the text kept"
+watch = [
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/bug_report.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/ui/level_up_menu.gd",
+    "game/scripts/ui/start_screen.gd",
+    "game/scripts/telemetry/report_facts.gd",
+    "game/scripts/telemetry/error_log.gd",
+    "game/scripts/tuning/report_tuning.gd",
+    "game/data/tuning/report_tuning.tres",
+    "game/scripts/station/graybox_station.gd",
+    "game/scripts/map/braize_slice.gd",
+    "game/scripts/map/lane_map.gd",
+    "game/scripts/cycle/cycle_director.gd",
+    "game/scripts/agony/catalysis.gd",
+    "game/tools/setup_input_map.gd",
+    "game/project.godot",
+]
+
 [suites.p2_37]
 script = "game/tools/checks/p2_37_checks.gd"
 about = "a test in two ways, off by default (spec v1.46): on the lane map a fallen outpost takes all Strain off, or it wears off by itself"

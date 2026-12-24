@@ -132,10 +132,11 @@ func summary() -> Dictionary:
 	}
 
 
-## Loads a fresh station for the next cycle.
-func begin_next_cycle(seed_override: int = 0) -> void:
+## Loads a fresh station for the next cycle. pick true waits at the start
+## screen for an Aspect again, as at launch (Start over, spec v1.52).
+func begin_next_cycle(seed_override: int = 0, pick: bool = false) -> void:
 	next_seed = seed_override
-	start_chosen = true
+	start_chosen = not pick
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	var old: GrayboxStation = station

@@ -1293,6 +1293,17 @@ His words after the run of 2026-12-23: "A little janky with the transition and I
 | 1 | Two more sounds, three takes each: the breaker cracks as each third of its hold goes, the second time lower; and the light down the lane swells for the 1.6 s it takes and lands as it reaches the Well. A press that cuts the fall short cuts it too | `LaneSounds`, `crack.wav`, `light.wav`, `LaneFall.light_left` | v1.50 was made on a branch without sound, so the end had only the breaker's fall and then nothing |
 | 2 | While the breaker falls the swarm and the place are held to 0.35 of their level | `LaneSoundTuning.fall_share` | The world has all but stopped |
 
+### v1.52 — 2026-12-24 (P2-40: a pause, and a bug report that files itself)
+
+His words, 2026-12-24: "build in bug reports to rivermaker, taln, and night box (and pause option for each)".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Esc, P or the pad's Start stops the game** on every map and shows Go on, Report a bug, Start over and Quit; the same button goes on. Pressed during the Return, a Welcome or Catalyze window or the breaker's fall, it stops as soon as that is over. Under another paused menu it does nothing. Esc still frees the mouse where the game can't stop | `PauseMenu`, made by the station; input actions `pause`, `report_bug` | The game could only be stopped by opening Invest, which needs the Investiture for a level |
+| 2 | Start over loads the same map and asks for a kit again. It and Quit take a second press within 4 s. Agony still in the meter is not banked; what was banked stays | `PauseMenu.press`, `Cycle.begin_next_cycle(seed, pick)`, `ReportTuning.arm_seconds` | Both throw the run away |
+| 3 | **Report a bug** (also F1, over any paused menu or in play): a box for the player's words, with what goes along shown under it before it is sent: the commit, map, kit, seed, time, how the run stands, frame rate, screen, system, graphics card and the last three error lines, with no name and no folder of the player's machine. The form says that it goes on GitHub where anyone can read it. What was written stays until it has been sent, through closing the form and starting over | `BugReport`, `ReportFacts`, `GrayboxStation.report_facts` (maps add theirs), `ErrorLog`, started by `Telemetry` | A report without the seed and the build can't be followed up |
+| 4 | It is sent to an address that files the issue and holds the key to GitHub, so the game carries none. At most 16 KB, 5 an hour from one player and 40 a day for the game; past that the form says so and keeps the text | `ReportTuning` (`report_tuning.tres`) | A key inside a game that is handed out is a key handed out |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

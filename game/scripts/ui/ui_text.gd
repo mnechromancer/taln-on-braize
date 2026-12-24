@@ -212,6 +212,7 @@ const BEGIN_NEXT := "Begin the next cycle"
 const ASPECT_TITLE := "Aspect"
 # Launch pick (Braize slice)
 const START_TITLE := "Begin the cycle as"
+const START_HINT := "Esc pauses. F1 reports a bug"
 const ASPECT_OPTION := "%s"
 const ASPECT_CHOSEN := "%s   (next cycle)"
 const GATES_TITLE := "Open a way"
@@ -237,6 +238,39 @@ const INVEST_OPTION := "%d   %s   level %d → %d"
 const INVEST_CONSOLIDATE := "%d   Consolidate   restore %d%% Health"
 const INVEST_HINT := "1–3, click, or D-pad and A"
 const INVEST_HEAL := "Each level restores %d%% Health"
+
+# The pause and the bug report (spec v1.52)
+const PAUSE_TITLE := "Paused"
+## By row, in order.
+const PAUSE_ROWS: Dictionary[StringName, String] = {
+	&"go_on": "Go on",
+	&"report": "Report a bug",
+	&"start_over": "Start over",
+	&"quit": "Quit",
+}
+## Start over and Quit, once pressed.
+const PAUSE_AGAIN := "%s: press again. It ends this run"
+const PAUSE_HINT := "Esc, P or Start goes on. F1 reports a bug from any menu"
+const REPORT_TITLE := "Report a bug"
+const REPORT_PUBLIC := "This goes on GitHub, where anyone can read it."
+const REPORT_PLACEHOLDER := "What happened, and what you expected"
+const REPORT_FACTS := "Sent with it"
+const REPORT_SEND := "Send   [Ctrl+Enter]"
+const REPORT_BACK := "Back   [Esc]"
+const REPORT_SENDING := "Sending"
+const REPORT_SENT := "Sent"
+const REPORT_NOT_SENT := "Not sent. The text is kept. Send again"
+const REPORT_TOO_MANY := "Too many reports this hour. The text is kept. Send it later"
+const REPORT_TOO_LONG := "%d letters too long"
+
+
+## What goes with a report, as the form shows it: a short fact stays on one line.
+static func report_facts(facts: Dictionary[String, Variant]) -> String:
+	var parts: Array[String] = []
+	for key in facts:
+		var fact: String = "%s: %s" % [key, facts[key]]
+		parts.append(fact.replace(" ", "\u00a0") if fact.length() <= 24 else fact)
+	return "   ".join(parts)
 
 
 ## What the outpost in front needs, or what it is doing to Taln.
