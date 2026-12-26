@@ -67,7 +67,7 @@ func _ready() -> void:
 	_trail.initial_velocity_max = 1.2
 	_trail.gravity = Vector3.ZERO
 	add_child(_trail)
-	_ribbon = KitLook.trail(Color.WHITE, 1.1, 0.45)
+	_ribbon = KitLook.trail(Color.WHITE, 0.4, 0.45)
 	add_child(_ribbon)
 	for i in STREAKS:
 		var streak := KitLook.part(KitLook.box(Vector3.ONE), KitLook.bright(Color.WHITE, 0.99))
@@ -185,7 +185,8 @@ func trail(at: Vector3, on: bool, color: Color) -> void:
 	_trail.emitting = on
 	(_trail.material_override as StandardMaterial3D).albedo_color = color
 	_ribbon.global_position = at
-	_ribbon.color = color
+	# Thin and see-through: the camera is right behind him.
+	_ribbon.color = Color(color, 0.45)
 	if _ribbon.emitting != on:
 		_ribbon.emitting = on
 
