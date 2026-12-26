@@ -27,6 +27,8 @@ signal combo_done(id: StringName, at: Vector3, first: bool)
 signal said(text: String)
 signal popped(text: String, at: Vector3)
 signal ended(outcome: Cycle.Outcome)
+## Past the start screen, with this kit or with everything.
+signal began(first: StringName, everything: bool)
 
 const WALL_LAYER := 1
 ## Along each road, from the Well out: -1 left, 1 right.
@@ -152,6 +154,7 @@ func begin(first: StringName, everything: bool = false) -> void:
 	# Down from the whole map to behind his shoulder.
 	camera().show_all()
 	camera().set_view(KitCamera.View.BEHIND)
+	began.emit(first, everything)
 
 
 func reset_for_cycle() -> void:

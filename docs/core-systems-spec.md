@@ -1393,6 +1393,15 @@ His words, 2026-12-26: "we can also make another thread for refurbishing the mod
 
 **Not measured yet**: a frame on a graphics card. In the cloud (three cores drawing, 720 lines) with 200 enemies walking at him, after the first second, a frame waits 0.6 ms for new pictures on average and 1.4 ms at worst, and nobody waits for his; with all 200 round him and the view turning fast, it is 2.9 ms at worst and fewer than one in ten of those in sight are a frame or two late.
 
+### v1.59 — 2026-12-26 (P2-45: what the log of a four-kit run says)
+
+No rule and no number of play changes. The four-kit run logged kills, landings and his Health, and nothing of what his next playtest is about: whether new things come too fast.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The log of a run says **what he was given, when, and when he used it first**; which kit was in his hand and which wait for him; the waves and quiet spells; when the outposts fell and the breaker opened and got up; when he went down; each first combo | `KitRunLog`, owned by the TelemetryRecorder; `KitRun.began` | To hold his words about the pace against his run |
+| 2 | A snapshot also has where he is, his view, the Well, Braize's stones, what he and his kits used since the last one, and **how long the frames took** (mean, p99, worst, how many over 33.4 ms), pauses left out. The summary has the sums | the same | No graphics card has drawn this look yet, and a slow spot should show without a second run |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
