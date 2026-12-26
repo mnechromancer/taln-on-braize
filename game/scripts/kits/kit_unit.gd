@@ -56,6 +56,7 @@ var _stuck: float = 0.0
 var _wake: float = 0.0
 var _flash: float = 0.0
 var _act_left: float = 0.0
+var _card: FigureCard
 var _model: Node3D
 var _legs: Array[Node3D] = []
 var _material: ShaderMaterial
@@ -388,9 +389,15 @@ func _charge(delta: float) -> bool:
 	return true
 
 
-# --- how it looks: blocks, until the graphics pass -------------------------------
+# --- how it looks ----------------------------------------------------------------
 
+## As pictures of its figure (P2-44), or as blocks where those are off.
 func _build() -> void:
+	_card = run.figures.card_for(sort)
+	if _card:
+		_card.scale = Vector3.ONE * big
+		add_child(_card)
+		return
 	var color: Color = KitLook.kit_color(&"summon")
 	if sort == &"guard":
 		color = KitLook.PALETTE.color(&"honor")
@@ -450,6 +457,9 @@ func _leg(size: Vector3, hip: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 6.0)
+	if _card:
+		_show(delta)
+		return
 	_model.rotation.y = face
 	_model.rotation.x = -0.25 * minf(1.0, _act_left * 4.0)
 	_model.scale = Vector3(big, maxf(_up, 0.02) * big, big)
@@ -460,3 +470,15 @@ func _process(delta: float) -> void:
 	if carry_left > 0.0:
 		worn = worn.lerp(KitLook.kit_color(&"plague") * 0.6, 0.5)
 	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))
+
+
+## It comes up out of the ground, walks by the metre, and goes gray as it is worn down.
+func _show(delta: float) -> void:
+	_card.scale = Vector3.ONE * big
+	_card.position.y = -(1.0 - _up) * def.height * big
+	_card.face = face
+	_card.flash = _flash * 0.6
+	_card.rooted = 0.8 * (1.0 - hp / maxf(max_hp, 0.01)) + (20.0 if carry_left > 0.0 else 0.0)
+	var doing: StringName = &"act" if _act_left > 0.0 else &"walk" if Vector2(velocity.x, velocity.z).length() > 0.4 else &"stand"
+	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend)
+	_card.show_now(delta)

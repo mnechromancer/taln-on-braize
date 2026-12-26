@@ -1,0 +1,33 @@
+class_name KitFigureTuning
+extends Resource
+## How the four-kit run's figures are shown (P2-44, spec v1.58): Taln, his army
+## and the swarm as small pictures that face the eye, drawn as they are needed.
+## Values live in data/tuning/kits/kit_figure_tuning.tres.
+
+@export_group("Pictures")
+## Off: everybody is drawn as before.
+@export var on: bool = false
+## Metres to a pixel up close; it doubles farther off.
+@export_range(0.01, 0.2, 0.005, "suffix:m") var grain: float = 0.03
+## Sides somebody is drawn from, all the way round.
+@export_range(4, 64) var sides: int = 8
+## Degrees between two heights he is drawn from.
+@export_range(5.0, 45.0, 1.0, "suffix:°") var lift_step: float = 30.0
+## Poses in one stride (two steps).
+@export_range(2, 48) var beats: int = 4
+## Pictures kept, in layers of 256 x 256 pixels (a quarter of a megabyte each).
+@export_range(8, 1024) var layers: int = 64
+## How long a frame may wait for the swarm's new ones, which are drawn on several cores; whoever has to wait keeps the last.
+@export_range(0.1, 10.0, 0.1, "suffix:ms") var ms_a_frame: float = 1.0
+
+@export_group("Taln")
+## How much of his marks shows while he stands, and at his top speed.
+@export_range(0.0, 2.0, 0.05) var ember_rest: float = 0.0
+@export_range(0.0, 4.0, 0.05) var ember_fast: float = 0.0
+## Seconds from one pose to the next.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var blend: float = 0.0
+## How long he stays down after a landing, and how long a gesture shows.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var land_seconds: float = 0.0
+@export_range(0.0, 1.0, 0.01, "suffix:s") var gesture_seconds: float = 0.0
+## Metres he covers in a stride, for legs that keep up with him: this many times what his legs reach.
+@export_range(0.5, 4.0, 0.05) var stride_mult: float = 1.0

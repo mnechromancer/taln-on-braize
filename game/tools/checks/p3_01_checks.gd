@@ -23,8 +23,8 @@ var failures: int = 0
 
 func _init() -> void:
 	var source: Dictionary = BuildPalette.read_json()
-	_check("art/palette.json reads: 5 environment and 9 signal roles",
-			source.get("environment", {}).size() == 5 and source.get("signal", {}).size() == 9,
+	_check("art/palette.json reads: 5 environment and 9 signal roles, and Taln's skin",
+			source.get("environment", {}).size() == 5 and source.get("signal", {}).size() == 9 and source.get("taln", {}).keys() == ["skin"],
 			"%s" % [source.keys()])
 	_check_resource(source)
 	_check_art_direction(source)
@@ -47,7 +47,9 @@ func _check_resource(source: Dictionary) -> void:
 	var palette: Palette = load(PALETTE)
 	var env: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("environment", {}))
 	var sig: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("signal", {}))
-	var ok: bool = palette != null and palette.environment.size() == env.size() and palette.signals.size() == sig.size()
+	var own: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("taln", {}))
+	var ok: bool = palette != null and palette.environment.size() == env.size() and palette.signals.size() == sig.size() \
+			and palette.taln.size() == own.size()
 	var off: Array[String] = []
 	if palette:
 		for role: StringName in env:
@@ -56,12 +58,16 @@ func _check_resource(source: Dictionary) -> void:
 		for role: StringName in sig:
 			if not palette.signals.has(role) or not palette.signals[role].is_equal_approx(sig[role]):
 				off.append(role)
+		for role: StringName in own:
+			if not palette.taln.has(role) or not palette.taln[role].is_equal_approx(own[role]):
+				off.append(role)
 	_check("data/art/palette.tres matches art/palette.json role for role (rerun tools/build_palette.gd if not)",
 			ok and off.is_empty(), "differs: %s" % [off])
 	if palette:
-		_check("Palette.color reads either group; is_signal tells them apart",
+		_check("Palette.color reads any group; is_signal tells the signals apart",
 				palette.color(&"bone") == env[&"bone"] and palette.color(&"threat") == sig[&"threat"]
-				and palette.is_signal(&"honor") and not palette.is_signal(&"well_glow"), "")
+				and palette.color(&"skin") == own[&"skin"]
+				and palette.is_signal(&"honor") and not palette.is_signal(&"well_glow") and not palette.is_signal(&"skin"), "")
 
 
 ## Every hex in the Art Direction's Palette system section is a palette.json
@@ -76,7 +82,7 @@ func _check_art_direction(source: Dictionary) -> void:
 	for m: RegExMatch in regex.search_all(section):
 		in_doc[m.get_string().to_upper()] = true
 	var in_json: Dictionary = {}
-	for group: String in ["environment", "signal"]:
+	for group: String in ["environment", "signal", "taln"]:
 		for role: String in source.get(group, {}):
 			in_json[String(source[group][role]).to_upper()] = true
 	var missing: Array = in_doc.keys().filter(func(h: String) -> bool: return not in_json.has(h))

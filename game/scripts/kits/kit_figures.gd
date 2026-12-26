@@ -1,0 +1,149 @@
+class_name KitFigures
+extends Node
+## Everybody on the four-kit run as pixel pictures (P2-44, spec v1.58): reads
+## the models of Taln, the swarm and the army, says how each of them moves, and
+## hands them to FigurePictures, which draws a picture when somebody is first
+## seen that way. The swarm shows its own (SwarmType.figure); Taln has a
+## KitTalnCard and a KitUnit a FigureCard.
+##
+## `--look=plain` after `--` leaves all of it out, and so does the tuning.
+
+const FOES: PackedScene = preload("res://art/models/kit_foes.glb")
+const ARMY: PackedScene = preload("res://art/models/kit_army.glb")
+const TALN: PackedScene = preload("res://art/models/taln.glb")
+const SHADER: Shader = preload("res://shaders/kit_card.gdshader")
+const BREATHS := 8
+const BLOWS := 8
+
+@export var tuning: KitFigureTuning = preload("res://data/tuning/kits/kit_figure_tuning.tres")
+
+var run: KitRun
+## Null while everybody is drawn as before.
+var pictures: FigurePictures
+var material: ShaderMaterial
+var card: KitTalnCard
+
+var _view: PixelView
+## Poses of the army, by sort: "walk" (the gait), "stand", "act", and its stride.
+var _moves: Dictionary[StringName, Dictionary] = {}
+
+
+func set_up(of: KitRun) -> void:
+	run = of
+	# After everybody has asked for theirs, and the camera has moved.
+	process_priority = 900
+	if not tuning.on or OS.get_cmdline_user_args().has("--look=plain"):
+		return
+	pictures = FigurePictures.new()
+	pictures.set_room(tuning.layers, tuning.ms_a_frame)
+	pictures.set_grain(tuning.grain)
+	pictures.set_sides(tuning.sides)
+	pictures.set_lift_step(tuning.lift_step)
+	material = ShaderMaterial.new()
+	material.shader = SHADER
+	material.set_shader_parameter("pictures", pictures.get_texture())
+	material.set_shader_parameter("inks", pictures.get_inks())
+	material.set_shader_parameter("grain", tuning.grain)
+	pictures.set_card(QuadMesh.new(), material)
+	_read_foes()
+	_read_army()
+	_add(&"taln", TALN, ["Taln", "Gem"])
+	for node: Node in run.find_children("*", "PixelView", true, false):
+		_view = node as PixelView
+	run.swarm().set_pictures(pictures)
+	card = KitTalnCard.new()
+	card.name = "Card"
+	card.show_him(self)
+	RenderingServer.frame_pre_draw.connect(pictures.flush)
+
+
+func _exit_tree() -> void:
+	if pictures and RenderingServer.frame_pre_draw.is_connected(pictures.flush):
+		RenderingServer.frame_pre_draw.disconnect(pictures.flush)
+
+
+func _process(_delta: float) -> void:
+	if pictures == null:
+		return
+	var eye: Camera3D = run.camera().view_camera()
+	var seen: Vector2 = Vector2(_view.internal_size) if _view and _view.pixel_on and _view.internal_size.y > 0 else get_viewport().get_visible_rect().size
+	var half: float = tan(deg_to_rad(eye.fov) * 0.5)
+	pictures.look(eye.global_position, seen.y / (2.0 * half))
+	# As far to the side as the picture's corners.
+	pictures.set_sight(-eye.global_basis.z, cos(atan(half * Vector2(seen.x / seen.y, 1.0).length())))
+
+
+## A card for one of the army, or null while everybody is drawn as before.
+func card_for(sort: StringName) -> FigureCard:
+	if pictures == null or not _moves.has(sort):
+		return null
+	var out := FigureCard.new()
+	out.set_up(pictures, StringName("kit_%s" % sort))
+	return out
+
+
+## What one of the army looks like now. walked: metres since it got up.
+func pose_of(sort: StringName, doing: StringName, walked: float) -> PackedFloat32Array:
+	var moves: Dictionary = _moves[sort]
+	if doing != &"walk":
+		return moves[doing]
+	var beat: float = floorf(fposmod(walked / float(moves["stride"]), 1.0) * tuning.beats)
+	return FigurePoses.step(moves["walk"], (beat + 0.5) / tuning.beats * TAU)
+
+
+func _add(called: StringName, scene: PackedScene, nodes: PackedStringArray, coarse: int = 0) -> FigureModel:
+	var model: FigureModel = FigureModel.read(scene, nodes, pictures)
+	pictures.add_figure(called, model.corners, model.inks, model.parts, model.joints, coarse)
+	return model
+
+
+# --- the swarm -------------------------------------------------------------------
+
+func _read_foes() -> void:
+	var stand: PackedFloat32Array = FigurePoses.pose(Vector2.ZERO, Vector2(-0.05, -0.05), Vector2.ZERO, Vector2(0.1, 0.1))
+	var limp: PackedFloat32Array = FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75)
+	var reach: PackedFloat32Array = FigurePoses.pose(Vector2(0.35, -0.3), Vector2(-0.25, -0.15), Vector2(1.75, 1.35), Vector2(0.45, 0.55), 0.0, 0.0, 0.28)
+	_foe(&"kit_walker", "KitWalker", FigurePoses.Gait.new(), stand, reach, limp)
+	_foe(&"kit_brute", "KitBrute", FigurePoses.Gait.new(0.5, 0.45, 0.06), stand, reach, limp)
+	_foe(&"kit_slinger", "KitSlinger", FigurePoses.Gait.new(0.45, 0.2), stand,
+			FigurePoses.pose(Vector2(0.25, -0.25), Vector2(-0.15, -0.1), Vector2(0.25, 1.1), Vector2(0.35, 0.55), 0.0, 0.0, 0.22), limp)
+	_foe(&"kit_runner", "KitRunner", FigurePoses.Gait.new(0.6, 0.62, 0.0, 0.0, 0.8), FigurePoses.pose(),
+			FigurePoses.pose(Vector2(-0.45, -0.35), Vector2(-0.15, -0.2), Vector2(0.95, 0.75), Vector2(-0.25, -0.35), -0.35, 0.0, 0.0, 0.1),
+			FigurePoses.pose(Vector2(-0.85, 0.75), Vector2(-0.85, -0.55), Vector2(1.15, -0.65), Vector2(-0.65, -0.45), -0.45))
+
+
+func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array) -> void:
+	_add(called, FOES, [node])
+	var figure: int = pictures.find_figure(called)
+	var up: PackedFloat32Array = stand.duplicate()
+	up[FigurePoses.RAISED] += 0.015
+	up[4] += 0.05
+	up[5] += 0.05
+	pictures.set_frames(figure, FigurePictures.DOING_WALK, FigurePoses.flat(FigurePoses.stride(gait, tuning.beats)))
+	pictures.set_frames(figure, FigurePictures.DOING_STAND, FigurePoses.flat(FigurePoses.breath(stand, up, BREATHS)))
+	pictures.set_frames(figure, FigurePictures.DOING_STRIKE, FigurePoses.flat(FigurePoses.there_and_back(stand, blow, BLOWS)))
+	pictures.set_frames(figure, FigurePictures.DOING_THROWN, limp)
+
+
+# --- the army --------------------------------------------------------------------
+
+func _read_army() -> void:
+	var steady := FigurePoses.Gait.new(0.4, 0.3)
+	var two := FigurePoses.Gait.new()
+	var four := FigurePoses.Gait.new(0.6, 0.62, 0.0, 0.0, 0.8)
+	var shove: PackedFloat32Array = FigurePoses.pose(Vector2(0.4, -0.35), Vector2(-0.25, -0.15), Vector2(1.05, 1.05), Vector2(0.35, 0.35), 0.0, 0.0, 0.22)
+	var overhead: PackedFloat32Array = FigurePoses.pose(Vector2(0.35, -0.25), Vector2(-0.25, -0.1), Vector2(1.95, 1.65), Vector2(0.35, 0.45), 0.0, 0.0, 0.25)
+	_ally(&"shield", "KitShield", steady, shove)
+	_ally(&"hound", "KitHound", four, FigurePoses.pose(Vector2(-0.45, -0.35), Vector2(-0.15, -0.2), Vector2(0.95, 0.75), Vector2(-0.25, -0.35), -0.35, 0.0, 0.0, 0.1))
+	_ally(&"sling", "KitSling", two, shove)
+	_ally(&"bull", "KitBull", four, FigurePoses.pose(Vector2(-0.35, -0.25), Vector2(-0.1, -0.15), Vector2(0.45, 0.3), Vector2(-0.15, -0.2), 0.35))
+	_ally(&"lantern", "KitLantern", two, FigurePoses.pose(Vector2.ZERO, Vector2.ZERO, Vector2(2.35, 2.35), Vector2(0.35, 0.35)))
+	# Four metres of giant: its pixels are twice as big, like everything about it.
+	_ally(&"giant", "KitGiant", steady, overhead, 1)
+	_ally(&"guard", "KitGuard", two, shove)
+	_ally(&"warden", "KitWarden", steady, overhead)
+
+
+func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, coarse: int = 0) -> void:
+	var model: FigureModel = _add(StringName("kit_%s" % sort), ARMY, [node], coarse)
+	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act}

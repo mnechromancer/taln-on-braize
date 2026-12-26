@@ -8,6 +8,7 @@
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 
+#include "figure_pictures.h"
 #include "flow_field.h"
 #include "mote_server.h"
 #include "swarm_tuning.h"
@@ -59,6 +60,11 @@ public:
 	void set_target(Node3D *p_target);
 	Node3D *get_target() const;
 	// Rewarded kills drop a mote of their type's investiture_drop here.
+	// Types that name a figure in it are drawn as its pictures (P2-44); without it, as their meshes.
+	void set_pictures(const Ref<FigurePictures> &p_pictures);
+	Ref<FigurePictures> get_pictures() const { return pictures; }
+	// What an enemy drawn as pictures was last shown doing (FigurePictures::Doing), or -1.
+	int get_enemy_doing(int p_index) const;
 	void set_mote_server(MoteServer *p_motes);
 	MoteServer *get_mote_server() const;
 
@@ -231,6 +237,9 @@ private:
 		Ref<MultiMesh> multimesh;
 		PackedFloat32Array buffer;
 		int drawn = 0;
+		// Its figure in pictures (-1: drawn as its mesh), and how much there is to say about each instance.
+		int figure = -1;
+		int floats = 16;
 	};
 
 	struct Contact {
@@ -265,6 +274,8 @@ private:
 
 	void _allocate();
 	int _type_index(const Ref<SwarmType> &p_type);
+	void _dress(TypeSlot &p_slot);
+	void _want_picture(int p_index, const TypeSlot &p_slot, const Vector3 &p_at, double p_delta);
 	void _size_multimesh(TypeSlot &p_slot);
 	void _step(double p_dt);
 	// p_step_due: a step runs this tick, so any rebuild waits for the next one.
@@ -313,6 +324,7 @@ private:
 	Ref<SwarmTuning> tuning;
 	ObjectID target_id;
 	ObjectID motes_id;
+	Ref<FigurePictures> pictures;
 	double target_move_speed = 0.0;
 	double target_radius = 0.0;
 
@@ -329,6 +341,13 @@ private:
 	std::vector<double> contact_cooldown;
 	std::vector<double> hit_flash;
 	std::vector<float> phase;
+	// For those drawn as pictures: from where it is seen, the picture shown last, and seconds since its last blow.
+	std::vector<FigurePictures::View> seen;
+	std::vector<uint64_t> shown;
+	std::vector<double> since_blow;
+	std::vector<uint8_t> doing;
+	std::vector<uint64_t> wanted; // 0: out of sight.
+	std::vector<uint8_t> waited; // Frames without the picture it wants.
 	std::vector<double> age;
 	std::vector<float> facing;
 	// Rooted enemies don't seek or separate and ignore impulses; they still

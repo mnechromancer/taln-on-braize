@@ -14,8 +14,14 @@ namespace {
 constexpr double kTau = 6.28318530717958647692;
 // After a hitch, drop simulation time rather than spiral trying to catch up.
 constexpr int kMaxStepsPerFrame = 4;
-// MultiMesh buffer layout: a 3x4 transform, then custom data (phase, flash, age, rooted).
+// MultiMesh buffer layout: a 3x4 transform, then custom data (phase, flash, age, rooted). Between the two, for those
+// drawn as pictures, a colour that says where the picture is (figure_pictures.h).
 constexpr int kFloatsPerInstance = 16;
+constexpr int kFloatsPerPicture = 20;
+// Drawn as pictures: how long a blow shows (s), slower than this it stands (m/s), and breaths a second then.
+constexpr double kBlowShows = 0.35;
+constexpr real_t kStands = 0.35f;
+constexpr double kBreaths = 0.5;
 // Below these, a distance or speed counts as zero.
 constexpr real_t kTiny = 1e-5f;
 constexpr real_t kFacingSpeed = 0.05f;
@@ -97,14 +103,29 @@ void SwarmServer::_process(double p_delta) {
 		writers[t] = types[t].buffer.ptrw();
 		types[t].drawn = 0;
 	}
+	// Everybody drawn as pictures first says which one, so that the missing ones are drawn together.
+	if (pictures.is_valid()) {
+		for (int i = 0; i < capacity; ++i) {
+			if (alive[i] && types[type_index[i]].figure >= 0) {
+				_want_picture(i, types[type_index[i]], previous_position[i].lerp(position[i], alpha), p_delta);
+			}
+		}
+		pictures->draw_wanted();
+	}
 	for (int i = 0; i < capacity; ++i) {
 		if (!alive[i]) {
 			continue;
 		}
 		TypeSlot &slot = types[type_index[i]];
-		float *w = writers[type_index[i]] + slot.drawn * kFloatsPerInstance;
-		++slot.drawn;
+		float *w = writers[type_index[i]] + slot.drawn * slot.floats;
 		const Vector3 p = previous_position[i].lerp(position[i], alpha);
+		if (slot.figure >= 0) {
+			if (wanted[i] == 0 || !pictures->place_wanted(wanted[i], shown[i], w + kFloatsPerInstance - 4)) {
+				continue;
+			}
+			waited[i] = shown[i] == wanted[i] ? 0 : uint8_t(std::min(int(waited[i]) + 1, 250));
+		}
+		++slot.drawn;
 		// Yaw about Y so the mesh's +Z (its front) points along facing.
 		const float s = std::sin(facing[i]);
 		const float c = std::cos(facing[i]);
@@ -120,6 +141,7 @@ void SwarmServer::_process(double p_delta) {
 		w[9] = 0.0f;
 		w[10] = c;
 		w[11] = p.z;
+		w += slot.floats - kFloatsPerInstance;
 		w[12] = phase[i];
 		w[13] = flash_time > 0.0 ? float(hit_flash[i] / flash_time) : 0.0f;
 		w[14] = float(std::max(0.0, age[i] - (1.0 - alpha) * step));
@@ -135,6 +157,40 @@ void SwarmServer::_process(double p_delta) {
 		slot.multimesh->set_buffer(slot.buffer);
 		slot.multimesh->set_visible_instance_count(slot.drawn);
 	}
+}
+
+// What somebody looks like now, from where the eye is: which of his figure's
+// pictures. His legs go by the metre, not by the clock.
+void SwarmServer::_want_picture(int p_index, const TypeSlot &p_slot, const Vector3 &p_at, double p_delta) {
+	const int i = p_index;
+	const real_t pace = Vector2(velocity[i].x, velocity[i].z).length();
+	const double stride = p_slot.type->get_stride();
+	const bool helpless = air[i] > 0.0f || stagger_time[i] > 0.0;
+	const bool walks = !helpless && root_time[i] <= 0.0 && pace > kStands;
+	if (walks && stride > 0.0 && !frozen) {
+		phase[i] = float(std::fmod(phase[i] + kTau * pace * p_delta / stride, kTau));
+	}
+	FigurePictures::Doing now = FigurePictures::DOING_STAND;
+	double share = age[i] * kBreaths + phase[i] / kTau;
+	if (helpless) {
+		now = FigurePictures::DOING_THROWN;
+	} else if (since_blow[i] < kBlowShows) {
+		now = FigurePictures::DOING_STRIKE;
+		share = since_blow[i] / kBlowShows;
+	} else if (walks) {
+		now = FigurePictures::DOING_WALK;
+		share = phase[i] / kTau;
+	}
+	doing[i] = uint8_t(now);
+	if (!pictures->in_sight(p_at)) {
+		wanted[i] = 0;
+		return;
+	}
+	// A figure faces -Z; facing is measured from +Z.
+	pictures->view_of(p_slot.figure, p_at, facing[i] + float(kTau * 0.5), 1.0f, seen[i]);
+	// The nearest first, but nobody waits long.
+	const float first = pictures->away(p_at) / float(1 + waited[i]);
+	wanted[i] = pictures->want(p_slot.figure, now, float(share), seen[i], first);
 }
 
 // --- API ---------------------------------------------------------------------
@@ -222,6 +278,9 @@ int SwarmServer::spawn(const Ref<SwarmType> &p_type, const Vector3 &p_position, 
 	hit_flash[i] = 0.0;
 	phase[i] = std::uniform_real_distribution<float>(0.0f, float(kTau))(rng);
 	age[i] = 0.0;
+	seen[i] = FigurePictures::View();
+	shown[i] = 0;
+	since_blow[i] = kBlowShows;
 	facing[i] = 0.0f;
 	root_time[i] = 0.0;
 	slow_mult[i] = 1.0;
@@ -1223,6 +1282,7 @@ void SwarmServer::_step(double p_dt) {
 		}
 		previous_position[i] = position[i];
 		contact_cooldown[i] -= p_dt;
+		since_blow[i] += p_dt;
 		hit_flash[i] = std::max(0.0, hit_flash[i] - p_dt);
 		age[i] += p_dt;
 		if (slow_time[i] > 0.0) {
@@ -1335,6 +1395,7 @@ void SwarmServer::_step(double p_dt) {
 			if (contact_cooldown[i] <= 0.0 && !helpless(i)) {
 				contacts.push_back({ contact_damage(i), types[type_index[i]].type->get_contact_damage_type() });
 				contact_cooldown[i] = tuning->get_contact_cooldown();
+				since_blow[i] = 0.0;
 			}
 		}
 	}
@@ -1359,6 +1420,7 @@ void SwarmServer::_step(double p_dt) {
 			if (contact_cooldown[i] <= 0.0 && !helpless(i)) {
 				lure.damage += lure_damage(i);
 				contact_cooldown[i] = tuning->get_contact_cooldown();
+				since_blow[i] = 0.0;
 				if (lure_infects && !infected[i]) {
 					_infect(i, _full_steps());
 				}
@@ -1376,6 +1438,7 @@ void SwarmServer::_step(double p_dt) {
 			lures[thrown.lure].damage += lure_damage(thrown.index);
 		}
 		contact_cooldown[thrown.index] = types[type_index[thrown.index]].type->get_throw_interval();
+		since_blow[thrown.index] = 0.0;
 		landed.push_back({ position[thrown.index], lures[thrown.lure].position });
 	}
 
@@ -1774,6 +1837,12 @@ void SwarmServer::_allocate() {
 	contact_cooldown.assign(n, 0.0);
 	hit_flash.assign(n, 0.0);
 	phase.assign(n, 0.0f);
+	seen.assign(n, FigurePictures::View());
+	shown.assign(n, 0);
+	since_blow.assign(n, 0.0);
+	doing.assign(n, FigurePictures::DOING_STAND);
+	wanted.assign(n, 0);
+	waited.assign(n, 0);
 	age.assign(n, 0.0);
 	facing.assign(n, 0.0f);
 	root_time.assign(n, 0.0);
@@ -1821,11 +1890,9 @@ int SwarmServer::_type_index(const Ref<SwarmType> &p_type) {
 	slot.multimesh.instantiate();
 	slot.multimesh->set_transform_format(MultiMesh::TRANSFORM_3D);
 	slot.multimesh->set_use_custom_data(true);
-	slot.multimesh->set_mesh(p_type->get_mesh());
 	if (has_ground) {
 		slot.multimesh->set_custom_aabb(ground_bounds);
 	}
-	_size_multimesh(slot);
 
 	slot.instance = memnew(MultiMeshInstance3D);
 	slot.instance->set_name(String(p_type->get_id()));
@@ -1838,18 +1905,45 @@ int SwarmServer::_type_index(const Ref<SwarmType> &p_type) {
 	// flicker seen in P2-03.
 	slot.instance->set_physics_interpolation_mode(Node::PHYSICS_INTERPOLATION_MODE_OFF);
 	slot.instance->set_multimesh(slot.multimesh);
-	slot.instance->set_material_override(p_type->get_material());
 	add_child(slot.instance);
+	_dress(slot);
 
 	max_radius = std::max(max_radius, real_t(p_type->get_radius()));
 	types.push_back(slot);
 	return int(types.size() - 1);
 }
 
+// As its mesh, or as pictures of its figure.
+void SwarmServer::_dress(TypeSlot &p_slot) {
+	const StringName figure = p_slot.type->get_figure();
+	p_slot.figure = pictures.is_valid() && !figure.is_empty() ? pictures->find_figure(figure) : -1;
+	const bool drawn = p_slot.figure >= 0;
+	p_slot.floats = drawn ? kFloatsPerPicture : kFloatsPerInstance;
+	p_slot.multimesh->set_instance_count(0);
+	p_slot.multimesh->set_use_colors(drawn);
+	p_slot.multimesh->set_mesh(drawn ? pictures->get_card_mesh() : p_slot.type->get_mesh());
+	p_slot.instance->set_material_override(drawn ? pictures->get_card_material() : p_slot.type->get_material());
+	_size_multimesh(p_slot);
+}
+
+void SwarmServer::set_pictures(const Ref<FigurePictures> &p_pictures) {
+	pictures = p_pictures;
+	for (TypeSlot &slot : types) {
+		_dress(slot);
+	}
+}
+
+int SwarmServer::get_enemy_doing(int p_index) const {
+	if (p_index < 0 || p_index >= capacity || !alive[p_index] || types[type_index[p_index]].figure < 0) {
+		return -1;
+	}
+	return doing[p_index];
+}
+
 void SwarmServer::_size_multimesh(TypeSlot &p_slot) {
 	p_slot.multimesh->set_instance_count(capacity);
 	p_slot.multimesh->set_visible_instance_count(0);
-	p_slot.buffer.resize(int64_t(capacity) * kFloatsPerInstance);
+	p_slot.buffer.resize(int64_t(capacity) * p_slot.floats);
 	p_slot.buffer.fill(0.0f);
 }
 
@@ -1866,6 +1960,9 @@ void SwarmServer::_bind_methods() {
 			&SwarmServer::set_ground);
 	ClassDB::bind_method(D_METHOD("set_target", "node"), &SwarmServer::set_target);
 	ClassDB::bind_method(D_METHOD("get_target"), &SwarmServer::get_target);
+	ClassDB::bind_method(D_METHOD("set_pictures", "pictures"), &SwarmServer::set_pictures);
+	ClassDB::bind_method(D_METHOD("get_pictures"), &SwarmServer::get_pictures);
+	ClassDB::bind_method(D_METHOD("get_enemy_doing", "index"), &SwarmServer::get_enemy_doing);
 	ClassDB::bind_method(D_METHOD("set_mote_server", "motes"), &SwarmServer::set_mote_server);
 	ClassDB::bind_method(D_METHOD("get_mote_server"), &SwarmServer::get_mote_server);
 	ClassDB::bind_method(D_METHOD("spawn", "type", "position", "hp_mult", "dmg_mult"), &SwarmServer::spawn);

@@ -816,6 +816,25 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_44]
+script = "game/tools/checks/p2_44_checks.gd"
+about = "Taln, the swarm and the army as pixel pictures on the four-kit run: the models' budgets, joints and light, what a picture holds, which side, height and size is shown, how many are kept, what everybody is shown doing, the switch back to meshes"
+watch = [
+    "src/swarm/",
+    "game/scripts/render/figure_*",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_taln_card.gd",
+    "game/scripts/kits/kit_unit.gd",
+    "game/scripts/tuning/kit_figure_tuning.gd",
+    "game/data/tuning/kits/kit_figure_tuning.tres",
+    "game/data/swarm/kits/",
+    "game/art/models/",
+    "art/blender/",
+    "game/scenes/taln.tscn",
+    "game/scenes/kit_run.tscn",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_41_kits]
 script = "game/tools/checks/p2_41_kits_checks.gd"
 about = "each of the four kits' abilities pressed by its button, what each kit does by itself, and the twelve named pairs of what two kits do together"

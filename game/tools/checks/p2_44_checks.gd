@@ -1,0 +1,414 @@
+extends "res://tools/checks/p2_41_base.gd"
+## P2-44 (Taln, the swarm and the army as pixel pictures on the four-kit run,
+## spec v1.58) checks: the models, what a picture holds, which one is shown,
+## how many are kept, what the swarm, Taln and his army are shown doing.
+##
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_44_checks.gd
+
+const FOES: Array[StringName] = [&"kit_walker", &"kit_runner", &"kit_slinger", &"kit_brute"]
+const ARMY: Array[StringName] = [&"shield", &"hound", &"sling", &"bull", &"lantern", &"giant", &"guard", &"warden"]
+const FOE_BUDGET := 1500
+const ARMY_BUDGET := 3000
+const STANDS := 1
+
+var pictures: FigurePictures
+var figures: KitFigures
+
+
+func _run() -> void:
+	_check_models()
+	# As big as the game's window, or every pixel would be a wide one.
+	root.size = Vector2i(1280, 720)
+	await _fresh()
+	figures = run.figures
+	pictures = figures.pictures
+	_check_read()
+	_check_picture()
+	_check_view()
+	_check_room()
+	await _check_swarm()
+	await _check_taln()
+	await _check_army()
+	_check_turned_off()
+	print("")
+	print("MANUAL  a film of him running, throwing himself and landing among a wave, on a graphics card.")
+
+
+# --- the models ------------------------------------------------------------------
+
+func _check_models() -> void:
+	for spec: Array in [[KitFigures.FOES, FOE_BUDGET, &"threat"], [KitFigures.ARMY, ARMY_BUDGET, &""]]:
+		var scene: Node = (spec[0] as PackedScene).instantiate()
+		var faults: Array[String] = []
+		var counts: Array[String] = []
+		for node: MeshInstance3D in scene.get_children():
+			var many: int = 0
+			for i in node.mesh.get_surface_count():
+				many += (node.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				var material: BaseMaterial3D = node.mesh.surface_get_material(i)
+				var red: bool = _is(material.albedo_color, &"threat")
+				if (spec[2] == &"threat") != (red if material.emission_enabled else spec[2] == &"threat"):
+					faults.append("%s %s" % [node.name, material.resource_name])
+			counts.append("%s %d" % [node.name, many])
+			if many > int(spec[1]) or not node.has_meta("extras") or (node.get_meta("extras") as Dictionary)["joints"].size() != 12:
+				faults.append(node.name)
+		_check("%s: each within %d triangles, with its joints; what glows is %s" % [spec[0].resource_path.get_file(), spec[1],
+				"threat red" if spec[2] == &"threat" else "never the enemy's red"], faults.is_empty(), "%s; faults %s" % [", ".join(counts), faults])
+		scene.free()
+
+
+func _is(color: Color, role: StringName) -> bool:
+	var other: Color = KitLook.PALETTE.color(role)
+	return absf(color.h - other.h) < 0.02 and color.s > 0.3
+
+
+func _check_read() -> void:
+	var heights: Array[String] = []
+	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + ARMY.size() + 1
+	for type: SwarmType in [run.walker, run.runner, run.slinger, run.brute]:
+		var high: float = pictures.get_height(pictures.find_figure(type.figure))
+		heights.append("%s %.2f of %.2f" % [type.id, high, type.body_height])
+		ok = ok and type.figure == type.id and type.stride > 0.0 and absf(high / type.body_height - 1.0) < 0.35
+	for sort in ARMY:
+		ok = ok and pictures.find_figure("kit_%s" % sort) >= 0
+	_check("Taln, four enemies and eight of the army are read; an enemy is about as tall as what a shot can hit", ok, ", ".join(heights))
+
+
+# --- a picture -------------------------------------------------------------------
+
+## Its texels, bottom row first, as [ink, right, up, forward].
+func _texels(place: Color, of: FigurePictures = pictures) -> Dictionary:
+	var at := Vector2i(int(place.r) % 256, int(place.r) / 256)
+	var size := Vector2i(int(place.g) % 256, int(place.g) / 256)
+	var from := Vector2i(int(place.a) % 256 - 128, int(place.a) / 256 - 128)
+	var image: Image = of.layer_image(int(place.b) % 4096).get_region(Rect2i(at, size))
+	return {"image": image, "size": size, "from": from, "doubled": int(place.b) / 4096}
+
+
+func _check_picture() -> void:
+	var figure: int = pictures.find_figure(&"taln")
+	var still: PackedFloat32Array = FigurePoses.pose()
+	var behind: Dictionary = _texels(pictures.place(figure, still, 0, 0, 0))
+	var high: float = pictures.get_height(figure)
+	var size: Vector2i = behind.size
+	_check("A picture is as tall as its figure at 3 cm a pixel, and stands on its feet",
+			absi(size.y - roundi(high / pictures.get_grain())) <= 2 and absi((behind.from as Vector2i).y) <= 1
+			and absi((behind.from as Vector2i).x + size.x / 2) <= 6, "%s from %s, %.2f m" % [size, behind.from, high])
+	var image: Image = behind.image
+	var filled: int = 0
+	var inks: Dictionary[int, bool] = {}
+	var wrong: int = 0
+	for y in size.y:
+		for x in size.x:
+			var texel: Color = image.get_pixel(x, y)
+			if texel.r8 == 0:
+				wrong += int(texel.a8 != 0)
+				continue
+			filled += 1
+			inks[texel.r8] = true
+			wrong += int(texel.a8 == 0 or Vector2(texel.g8 - 128, texel.b8 - 128).length() > 129.0)
+	_check("Each pixel has one ink, a way it looks and a place in depth, or nothing at all", wrong == 0 and inks.size() >= 5
+			and filled > size.x * size.y / 4, "%d of %d filled, %d inks, %d wrong" % [filled, size.x * size.y, inks.size(), wrong])
+	# His gem is on his chest: seen from the front, not from behind.
+	var gem: int = _ink_like(KitLook.PALETTE.color(&"stoneward_light"), FigureModel.Kind.HALF_LIT)
+	var front: Dictionary = _texels(pictures.place(figure, still, pictures.get_sides() / 2, 0, 0))
+	_check("Side 0 is his back and half way round his front: the gem on his chest shows only there",
+			gem > 0 and _count(front.image, gem) >= 4 and _count(image, gem) == 0, "ink %d: %d and %d pixels" % [gem, _count(front.image, gem), _count(image, gem)])
+	var twice: Color = pictures.place(figure, still, 0, 0, 0)
+	var had: int = pictures.counts().drawn
+	var again: Color = pictures.place(figure, still, 0, 0, 0)
+	var other: Color = pictures.place(figure, FigurePoses.step(FigurePoses.Gait.new(), 1.0), 0, 0, 0)
+	_check("The same view is drawn once and kept; another pose is another picture", twice == again and other != again
+			and int(pictures.counts().drawn) == had + 1, "%s, %s" % [again, other])
+	var half: Dictionary = _texels(pictures.place(figure, still, 0, 0, 1))
+	_check("One size on, a pixel is twice as wide", half.doubled == 1 and absi((half.size as Vector2i).y * 2 - size.y) <= 3, "%s for %s" % [half.size, size])
+	var giant: Dictionary = _texels(pictures.place(pictures.find_figure(&"kit_giant"), still, 0, 0, 0))
+	_check("The giant's pixels are twice as wide to begin with", giant.doubled == 1, "%s" % [giant.size])
+
+
+func _count(image: Image, ink: int) -> int:
+	var out: int = 0
+	for y in image.get_height():
+		for x in image.get_width():
+			out += int(image.get_pixel(x, y).r8 == ink)
+	return out
+
+
+## An ink there is by its colour: asking for it again gives its number and adds nothing.
+func _ink_like(color: Color, kind: FigureModel.Kind) -> int:
+	return pictures.add_ink(color, kind, kind >= FigureModel.Kind.HALF_LIT)
+
+
+# --- which one -------------------------------------------------------------------
+
+func _check_view() -> void:
+	var figure: int = pictures.find_figure(&"kit_walker")
+	var none := Vector3i(-1, 0, -1)
+	var sides: int = pictures.get_sides()
+	pictures.look(Vector3(0.0, 0.8, 5.0), 400.0)
+	var back: Vector3i = pictures.view(figure, Vector3.ZERO, 0.0, 1.0, none)
+	var front: Vector3i = pictures.view(figure, Vector3.ZERO, PI, 1.0, none)
+	_check("%d sides: whoever walks off shows his back, whoever comes his front" % sides, sides == 32 and back.x == 0 and front.x == sides / 2
+			and back.y == 0, "%s, %s" % [back, front])
+	# Turned a little past the middle between two sides, and back again.
+	var a_side: float = TAU / sides
+	var seen: Vector3i = back
+	var changes: int = 0
+	for i in 40:
+		var now: Vector3i = pictures.view(figure, Vector3.ZERO, a_side * (0.5 + 0.08 * sin(i * 1.7)), 1.0, seen)
+		changes += int(now != seen)
+		seen = now
+	_check("Nobody flickers between two sides", changes <= 1, "%d changes" % changes)
+	pictures.look(Vector3(0.0, 12.0, 1.0), 400.0)
+	var over: Vector3i = pictures.view(figure, Vector3.ZERO, 0.0, 1.0, none)
+	pictures.look(Vector3(0.0, -12.0, 1.0), 400.0)
+	var under: Vector3i = pictures.view(figure, Vector3.ZERO, 0.0, 1.0, none)
+	_check("From over the map he is drawn from above, from under it from below", over.y > 4 and under.y < -4, "%d and %d steps of %d degrees" % [over.y, under.y, pictures.get_lift_step()])
+	var sizes: Array[int] = []
+	var ok: bool = true
+	for away: float in [5.0, 10.0, 20.0, 40.0, 80.0]:
+		pictures.look(Vector3(0.0, 0.8, away), 400.0)
+		sizes.append(pictures.view(figure, Vector3.ZERO, 0.0, 1.0, none).z)
+		# Never finer than the screen, as far as the sizes go.
+		var lines: float = pictures.get_grain() * (1 << sizes[-1]) * 400.0 / away
+		ok = ok and (lines >= 0.9 or sizes[-1] == FigurePictures.SIZES - 1)
+	_check("Far off a pixel is wider, so none is under one of the screen's", ok and sizes[0] == 0 and sizes[-1] > 0, "%s" % [sizes])
+
+
+func _check_room() -> void:
+	var small := FigurePictures.new()
+	small.set_room(3, 100.0)
+	small.set_card(QuadMesh.new(), null)
+	var model: FigureModel = FigureModel.read(KitFigures.FOES, ["KitWalker"], small)
+	small.add_figure(&"walker", model.corners, model.inks, model.parts, model.joints, 0)
+	small.set_frames(0, FigurePictures.DOING_WALK, FigurePoses.flat(FigurePoses.stride(FigurePoses.Gait.new(), 24)))
+	var lost: int = 0
+	for i in 60:
+		small.look(Vector3(0.0, 0.8, 5.0), 400.0)
+		var kept: Color = small.place(0, FigurePoses.pose(), 0, 0, 0)
+		var was: PackedByteArray = small.layer_image(int(kept.b) % 4096).get_region(Rect2i(int(kept.r) % 256, int(kept.r) / 256, int(kept.g) % 256, int(kept.g) / 256)).get_data()
+		for k in 8:
+			small.place(0, FigurePoses.step(FigurePoses.Gait.new(), k * 0.7), (i * 5 + k) % 32, i % 5, 0)
+		var now: PackedByteArray = small.layer_image(int(kept.b) % 4096).get_region(Rect2i(int(kept.r) % 256, int(kept.r) / 256, int(kept.g) % 256, int(kept.g) / 256)).get_data()
+		lost += int(was != now)
+	var counts: Dictionary = small.counts()
+	_check("Past its room the oldest pictures go, never one on the screen", lost == 0 and counts.layers <= 3 and counts.drawn > counts.pictures
+			and counts.refused == 0, "%s; %d lost" % [counts, lost])
+
+
+# --- the swarm -------------------------------------------------------------------
+
+func _check_swarm() -> void:
+	_quiet()
+	await _ticks(2)
+	var stands: int = _put(run.walker, OPEN + Vector3(3, 0, -6))
+	var walks: int = _put(run.walker, OPEN + Vector3(-3, 0, -8), false)
+	var flies: int = _put(run.runner, OPEN + Vector3(0, 0, -9))
+	await _ticks(20)
+	var node: MultiMeshInstance3D = swarm.get_node(^"kit_walker")
+	_check("The swarm shows its figures: one quad and one material for all of them", node.multimesh.use_colors
+			and node.multimesh.mesh is QuadMesh and node.material_override == figures.material
+			and (swarm.get_node(^"kit_runner") as MultiMeshInstance3D).material_override == figures.material, "%s" % [node.multimesh.mesh])
+	swarm.lift_enemy(flies, 8.0)
+	await _ticks(6)
+	var in_air: int = swarm.get_enemy_doing(flies)
+	_check("Whoever walks is shown walking, whoever stands standing, whoever is thrown limp",
+			swarm.get_enemy_doing(stands) == FigurePictures.DOING_STAND and swarm.get_enemy_doing(walks) == FigurePictures.DOING_WALK
+			and in_air == FigurePictures.DOING_THROWN, "%d, %d, %d" % [swarm.get_enemy_doing(stands), swarm.get_enemy_doing(walks), in_air])
+	# One at a time: how many different pictures a stride takes.
+	swarm.clear_all()
+	await _ticks(2)
+	walks = _put(run.walker, OPEN + Vector3(0, 0, -14), false)
+	await _ticks(10)
+	var from: Vector3 = swarm.get_enemy_position(walks)
+	var had: int = pictures.counts().drawn
+	await _ticks(50)
+	var went: float = swarm.get_enemy_position(walks).distance_to(from)
+	var drawn: int = int(pictures.counts().drawn) - had
+	var most: int = ceili(went / run.walker.stride * figures.tuning.beats)
+	_check("His legs go by the metre: %d poses in %.1f m" % [figures.tuning.beats, run.walker.stride], went > 0.8
+			and drawn <= most * 3 and drawn >= 6, "%d new pictures in %.1f m" % [drawn, went])
+	_check_cores()
+	# Nothing is drawn for whoever is behind the eye.
+	swarm.clear_all()
+	await _ticks(2)
+	var eye: Camera3D = camera.view_camera()
+	var behind: Vector3 = eye.global_position + eye.global_basis.z * 15.0
+	_put(run.walker, Vector3(behind.x, 0.0, behind.z), false)
+	await _ticks(10)
+	had = pictures.counts().drawn
+	await _ticks(40)
+	drawn = int(pictures.counts().drawn) - had
+	var shown: int = node.multimesh.visible_instance_count
+	camera.yaw += PI
+	await _ticks(20)
+	_check("Whoever is out of sight costs nothing, and shows when the view turns", drawn == 0 and shown == 0
+			and node.multimesh.visible_instance_count == 1, "%d new pictures, %d shown, then %d" % [drawn, shown, node.multimesh.visible_instance_count])
+	camera.recenter()
+	swarm.clear_all()
+	taln.health.set_invulnerable(&"check", true)
+	var near: int = _put(run.walker, taln.global_position + Vector3(0.7, 0, 0))
+	var struck: bool = false
+	for i in 60:
+		await physics_frame
+		struck = struck or swarm.get_enemy_doing(near) == FigurePictures.DOING_STRIKE
+	_check("A blow shows", struck, "")
+	taln.health.set_invulnerable(&"check", false)
+	# With no time at all for new ones, he keeps his last.
+	pictures.set_room(figures.tuning.layers, 0.0)
+	await _ticks(4)
+	var refused: int = pictures.counts().refused
+	_check("With no time left nobody new is drawn", refused > 0 and pictures.counts().pictures <= 2, "%s" % [pictures.counts()])
+	pictures.set_room(figures.tuning.layers, figures.tuning.ms_a_frame)
+	figures.material.set_shader_parameter("pictures", pictures.get_texture())
+	swarm.clear_all()
+
+
+## The swarm's pictures are drawn on several cores at once: each must be what one core draws by itself.
+func _check_cores() -> void:
+	var alone := FigurePictures.new()
+	alone.set_room(8, 0.0)
+	alone.set_sides(pictures.get_sides())
+	alone.set_lift_step(pictures.get_lift_step())
+	var model: FigureModel = FigureModel.read(KitFigures.FOES, ["KitWalker"], alone)
+	alone.add_figure(&"walker", model.corners, model.inks, model.parts, model.joints, 0)
+	var figure: int = pictures.find_figure(&"kit_walker")
+	var same: int = 0
+	var other: int = 0
+	for pose: PackedFloat32Array in FigurePoses.stride(FigurePoses.Gait.new(), figures.tuning.beats):
+		for side in pictures.get_sides():
+			for lift in 3:
+				var had: int = pictures.counts().drawn
+				var place: Color = pictures.place(figure, pose, side, lift, 0)
+				if int(pictures.counts().drawn) != had:
+					continue
+				var a: Dictionary = _texels(place)
+				var b: Dictionary = _texels(alone.place(0, pose, side, lift, 0), alone)
+				# The two number their inks differently: what else a pixel says has to agree.
+				var alike: bool = a.size == b.size and a.from == b.from
+				if alike:
+					var one: PackedByteArray = (a.image as Image).get_data()
+					var two: PackedByteArray = (b.image as Image).get_data()
+					for i in one.size():
+						if i % 4 != 0 and one[i] != two[i] or (one[i] == 0) != (two[i] == 0) and i % 4 == 0:
+							alike = false
+							break
+				same += int(alike)
+				other += int(not alike)
+	_check("What several cores draw at once is what one draws alone", same >= 6 and other == 0, "%d pictures alike, %d not" % [same, other])
+
+
+# --- Taln ------------------------------------------------------------------------
+
+func _check_taln() -> void:
+	_quiet()
+	await _ticks(30)
+	var card: KitTalnCard = figures.card
+	var body: MeshInstance3D = taln.get_node(^"Body")
+	_check("He is shown as pictures; his mesh isn't drawn, and the pictures go where it goes", card.get_parent() == body and body.layers == 0
+			and card.is_visible_in_tree() and not (body.get_node(^"Gem") as Node3D).visible, "")
+	var told: Array[String] = []
+	var ok: bool = _is_doing(&"stand", told)
+	hands.walk(Vector2(0, 1))
+	await _ticks(20)
+	ok = _is_doing(&"run", told) and ok
+	hands.walk(Vector2.ZERO)
+	await _ticks(30)
+	hands.press(&"right")
+	await _ticks(12)
+	ok = _is_doing(&"wind", told) and ok
+	hands.release(&"right")
+	await _ticks(8)
+	ok = _is_doing(&"fly", told, [&"rise"]) and ok
+	taln.drop()
+	await _ticks(2)
+	ok = _is_doing(&"slam", told) and ok
+	await _until_down()
+	await _ticks(2)
+	ok = _is_doing(&"land", told) and ok
+	taln.go_under()
+	await _ticks(30)
+	ok = _is_doing(&"stand", told, [&"run"]) and ok
+	_check("Down under the map his pictures go with him", body.position.y < -1.0 and is_equal_approx(card.global_position.y, body.global_position.y), "%.1f" % body.position.y)
+	taln.rise()
+	await _until_down()
+	run.plague().known[&"spores"] = true
+	await _ticks(20)
+	hands.take(run.plague())
+	run.plague().set_sight(true)
+	await _ticks(4)
+	ok = _is_doing(&"aim", told) and ok
+	run.plague().set_sight(false)
+	hands.take(run.meteor())
+	taln.health.set_invulnerable(&"back", false)
+	taln._safe_left = 0.0
+	taln.health.set_invulnerable(&"kit", false)
+	taln.health.damage(10000.0, Damage.Type.KINETIC)
+	await _ticks(4)
+	ok = _is_doing(&"down", told) and ok
+	_check("He is shown doing what he does", ok, ", ".join(told))
+	# From one pose to the next he takes a few pictures on the way.
+	_quiet()
+	await _ticks(20)
+	var poses: Dictionary[PackedFloat32Array, bool] = {}
+	hands.press(&"right")
+	for i in 12:
+		await process_frame
+		poses[card.shown_pose()] = true
+	hands.release(&"right")
+	_check("He goes from one pose to the next by a few in between", poses.size() >= 4, "%d poses in 0.2 s" % poses.size())
+	await _until_down()
+
+
+func _is_doing(what: StringName, told: Array[String], or_this: Array[StringName] = []) -> bool:
+	var now: StringName = figures.card.what()
+	told.append("%s: %s" % [what, now])
+	return now == what or now in or_this
+
+
+# --- the army --------------------------------------------------------------------
+
+func _check_army() -> void:
+	_quiet()
+	run.take_kit(run.summon())
+	var units: Array[KitUnit] = []
+	for i in ARMY.size():
+		var def: KitUnitTuning = load("res://data/tuning/kits/units/%s.tres" % ARMY[i])
+		var unit: KitUnit = run.add_unit(ARMY[i], def, OPEN + Vector3(-7.0 + i * 2.0, 0, -5), INF, 1.0)
+		unit.army = run.summon()
+		unit.is_free = ARMY[i] in [&"guard", &"warden"]
+		if unit.is_free:
+			unit.road = -1
+		units.append(unit)
+	await process_frame
+	await process_frame
+	var low: float = units[0]._card.position.y
+	await _ticks(40)
+	var faults: Array[String] = []
+	for unit in units:
+		if unit._card == null or unit._model != null or unit._card.figure != pictures.find_figure("kit_%s" % unit.sort) \
+				or not is_zero_approx(unit._card.position.y) or unit._card.shown_pose().size() != FigurePoses.NUMBERS:
+			faults.append(unit.sort)
+	_check("Each of the army is shown as its own figure, and comes up out of the ground", faults.is_empty() and low < -0.5, "%.2f m; faults %s" % [low, faults])
+	var hurt: KitUnit = units[0]
+	hurt.hp = hurt.max_hp * 0.5
+	await process_frame
+	await process_frame
+	_check("Whoever is worn down goes gray", hurt._card.rooted > 0.3 and units[1]._card.rooted < 0.05, "%.2f" % hurt._card.rooted)
+
+
+# --- off -------------------------------------------------------------------------
+
+func _check_turned_off() -> void:
+	var off: KitFigureTuning = figures.tuning.duplicate()
+	off.on = false
+	var other := KitFigures.new()
+	other.tuning = off
+	other.set_up(run)
+	swarm.set_pictures(null)
+	var node: MultiMeshInstance3D = swarm.get_node(^"kit_walker")
+	_check("Turned off, everybody is drawn as before: the swarm by its meshes, the army by its blocks", other.pictures == null
+			and other.card_for(&"shield") == null and node.multimesh.mesh == run.walker.mesh and not node.multimesh.use_colors
+			and node.material_override == run.walker.material, "")
+	swarm.set_pictures(pictures)
+	other.free()

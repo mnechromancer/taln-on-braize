@@ -195,7 +195,7 @@ func _add_extras() -> void:
 	structures.set("swarm", _root.get_node("SwarmServer"))
 	structures.set("ground", _root.get_node("StationGround"))
 	structures.set("motes", _root.get_node("MoteServer"))
-	for spec: Array in [["KitClock", "kit_clock"], ["KitHands", "kit_hands"], ["KitProgress", "kit_progress"]]:
+	for spec: Array in [["KitClock", "kit_clock"], ["KitHands", "kit_hands"], ["KitProgress", "kit_progress"], ["KitFigures", "kit_figures"]]:
 		_scripted(Node.new(), spec[0], "res://scripts/kits/%s.gd" % spec[1], _root)
 	for spec: Array in [["KitFx", "kit_fx"], ["KitShots", "kit_shots"], ["KitSounds", "kit_sounds"]]:
 		_scripted(Node3D.new(), spec[0], "res://scripts/kits/%s.gd" % spec[1], _root)

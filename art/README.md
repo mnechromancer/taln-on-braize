@@ -9,6 +9,7 @@ art/
   palette.json               the Art Direction palette by role: the only colours any script may use
   blender/                   3D models (Blendini)
     common/helpers.py        palette materials, the mesh builder, vertex-colour masks, export, preview renders
+    common/figures.py        shapes, body parts and joints for figures that walk (Taln, kit_foes, kit_army)
     <asset>/
       src/build_all.py       builds the model and exports it
       <asset>.blend          its Blender file, written by the build
@@ -38,7 +39,8 @@ game/art/
 - **Models**: metres; Blender is Z-up and exports use `export_yup=True`, so Blender (x, y, z) becomes Godot (x, z, −y).
   Props face −Y in Blender (+Z in Godot). Origin on the floor at the model's footprint centre. Flat named materials
   (`Env_GroundBase`, `Sig_Honor`, ...), no textures, no UVs. Vertex colour `COLOR_0` carries masks where a shader needs
-  one (Taln's ember cracks, the swarm's eye band); each asset's README says which channel means what.
+  one (Taln's ember cracks, the swarm's eye band); each asset's README says which channel means what. On a figure from
+  `figures.py`, `COLOR_0`'s alpha is the body part, and the node's extras hold `joints` and `front`.
 - **Triangle budgets** (Art Direction, Technical art constraints): swarm enemy ≤ 1,500; Taln ≤ 20,000; miniboss
   ≤ 10,000; breaker ≤ 30,000; kit pieces ≤ 2,000.
 - **Names are a contract**: node and material names that game code or checks look up are never renamed.

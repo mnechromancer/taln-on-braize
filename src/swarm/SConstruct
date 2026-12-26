@@ -3,7 +3,15 @@
 env = SConscript("../../extern/godot-cpp/SConstruct", {"api_version": "4.7"})
 
 env.Append(CPPPATH=["."])
-sources = Glob("*.cpp")
+sources = [f for f in Glob("*.cpp") if f.name != "figure_pictures.cpp"]
+
+# dev_build compiles without optimizing, and FigurePictures draws triangles by
+# hand: ten times slower that way. That one file is always optimized.
+quick = env.Clone()
+for flags in ("CCFLAGS", "CXXFLAGS"):
+    quick[flags] = [f for f in quick[flags] if str(f) not in ("/Od", "/RTC1", "-O0", "-Og")]
+quick.Append(CCFLAGS=["/O2"] if env.get("is_msvc", False) else ["-O2"])
+sources += quick.SharedObject("figure_pictures.cpp")
 
 # dev_build adds ".dev" to the suffix; drop it so swarm.gdextension finds
 # the DLL under one name for dev and plain debug builds.
