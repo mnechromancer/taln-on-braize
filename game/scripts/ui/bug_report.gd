@@ -2,7 +2,7 @@ class_name BugReport
 extends CanvasLayer
 ## The bug report (spec v1.52): a box for the player's words, what goes with
 ## them (ReportFacts) shown before it is sent, and Send. The address in
-## ReportTuning files it as a public issue on GitHub, and the form says so.
+## ReportTuning files it as an issue only the maker can see, and the form says so.
 ## It opens over the pause menu or over any other paused menu, and gives the
 ## game, the mouse and the focus back as they were. What was written stays
 ## until it has been sent, through closing the form and starting over.
@@ -165,7 +165,7 @@ func _build() -> void:
 	var column: VBoxContainer = MenuLook.panel(self, SHADE)
 	_cover = MenuLook.cover_of(column)
 	column.add_child(MenuLook.label(UiText.REPORT_TITLE, 30, MenuLook.HONOR))
-	column.add_child(MenuLook.label(UiText.REPORT_PUBLIC, 16, MenuLook.TEXT))
+	column.add_child(MenuLook.label(UiText.REPORT_WHERE, 16, MenuLook.TEXT))
 	_text = TextEdit.new()
 	_text.placeholder_text = UiText.REPORT_PLACEHOLDER
 	_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY

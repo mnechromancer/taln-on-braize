@@ -2,7 +2,7 @@ class_name ErrorLog
 extends Logger
 ## Keeps the engine's last few error lines for a bug report (spec v1.52).
 ## Telemetry starts it with the game. Lines are kept once each, newest last,
-## with the player's own folders taken out: a report is public.
+## with the player's own folders taken out: a report leaves their machine.
 
 const TUNING: ReportTuning = preload("res://data/tuning/report_tuning.tres")
 

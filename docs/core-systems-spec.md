@@ -1304,6 +1304,12 @@ His words, 2026-12-24: "build in bug reports to rivermaker, taln, and night box 
 | 3 | **Report a bug** (also F1, over any paused menu or in play): a box for the player's words, with what goes along shown under it before it is sent: the commit, map, kit, seed, time, how the run stands, frame rate, screen, system, graphics card and the last three error lines, with no name and no folder of the player's machine. The form says that it goes on GitHub where anyone can read it. What was written stays until it has been sent, through closing the form and starting over | `BugReport`, `ReportFacts`, `GrayboxStation.report_facts` (maps add theirs), `ErrorLog`, started by `Telemetry` | A report without the seed and the build can't be followed up |
 | 4 | It is sent to an address that files the issue and holds the key to GitHub, so the game carries none. At most 16 KB, 5 an hour from one player and 40 a day for the game; past that the form says so and keeps the text | `ReportTuning` (`report_tuning.tres`) | A key inside a game that is handed out is a key handed out |
 
+### v1.53 — 2026-12-26 (P2-40: a report isn't published)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A bug report is filed where only the game's maker sees it, no longer as a public issue (changes v1.52 #3). The form says: "This goes to the game's maker. It isn't published." What goes with it and how it is sent stay the same | `UiText.REPORT_WHERE`; the address in `ReportTuning` files it, so nothing else in the game changed | The address was changed on 2026-12-25: what a stranger types shouldn't appear in public under the maker's name |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
