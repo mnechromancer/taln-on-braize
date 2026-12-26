@@ -35,7 +35,7 @@ func set_up(of: KitRun) -> void:
 	if not tuning.on or OS.get_cmdline_user_args().has("--look=plain"):
 		return
 	pictures = FigurePictures.new()
-	pictures.set_room(tuning.layers, tuning.new_a_frame)
+	pictures.set_room(tuning.layers, tuning.ms_a_frame)
 	pictures.set_grain(tuning.grain)
 	pictures.set_sides(tuning.sides)
 	pictures.set_lift_step(tuning.lift_step)

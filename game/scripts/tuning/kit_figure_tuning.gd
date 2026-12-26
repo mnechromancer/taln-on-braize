@@ -17,8 +17,8 @@ extends Resource
 @export_range(2, 48) var beats: int = 4
 ## Pictures kept, in layers of 256 x 256 pixels (a quarter of a megabyte each).
 @export_range(8, 1024) var layers: int = 64
-## New ones drawn in a frame for the swarm; whoever has to wait keeps his last.
-@export_range(1, 400) var new_a_frame: int = 16
+## How long drawing new ones for the swarm may take in a frame; whoever has to wait keeps the last.
+@export_range(0.1, 10.0, 0.1, "suffix:ms") var ms_a_frame: float = 1.0
 
 @export_group("Taln")
 ## How much of his marks shows while he stands, and at his top speed.

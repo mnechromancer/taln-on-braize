@@ -58,8 +58,8 @@ public:
 		int8_t size = -1;
 	};
 
-	// How many layers the array holds, and how many new pictures may be drawn in one frame.
-	void set_room(int p_layers, int p_new_a_frame);
+	// How many layers the array holds, and how long new pictures for the swarm may take in one frame.
+	void set_room(int p_layers, double p_ms_a_frame);
 	void set_grain(double p_metres);
 	double get_grain() const { return grain; }
 	void set_sides(int p_sides);
@@ -123,9 +123,11 @@ private:
 	};
 	struct Figure {
 		StringName name;
-		std::vector<Corner> corners; // Three a triangle.
-		std::vector<uint8_t> inks; // One a triangle.
+		// Each place once for each part it belongs to, and three of them a triangle.
+		std::vector<Corner> points;
 		std::vector<uint8_t> parts;
+		std::vector<uint16_t> corners;
+		std::vector<uint8_t> inks; // One a triangle.
 		float joints[12];
 		int coarse = 0;
 		float height = 0.0f;
@@ -150,7 +152,11 @@ private:
 		PackedByteArray texels;
 	};
 
-	void _pose(const Figure &p_figure, const Pose &p_pose);
+	// How each part is moved, in the plane it walks in: y and z out of y and z.
+	struct Move {
+		float yy, yz, y, zy, zz, z;
+	};
+	static void _moves(const Figure &p_figure, const Pose &p_pose, Move *r_moves);
 	// Draws into cut (w * h * 4 bytes, bottom row first).
 	void _draw(const Figure &p_figure, const Pose &p_pose, int p_side, int p_lift, int p_size, Slot &r_slot);
 	bool _find_room(Slot &r_slot);
@@ -161,8 +167,8 @@ private:
 	double grain = 0.03;
 	int sides = 32;
 	double lift_step = 15.0;
-	int new_a_frame = 24;
-	int left = 0;
+	uint64_t usec_a_frame = 2000;
+	uint64_t spent = 0;
 	Vector3 eye;
 	float pixels = 400.0f;
 	uint64_t frame = 1;
@@ -184,7 +190,6 @@ private:
 	uint64_t draw_usec = 0;
 
 	// Kept between pictures so nothing is allocated for one.
-	std::vector<Corner> posed;
 	std::vector<Corner> turned;
 	std::vector<Corner> looks;
 	std::vector<float> depth;

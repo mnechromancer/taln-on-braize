@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <string>
 
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -26,21 +27,27 @@ constexpr float kSizeStick = 0.12f;
 // A pixel of a picture covers at least about this many of the screen's.
 constexpr float kLeastPixels = 1.0f;
 
-enum Part { BODY, THIGH_L, THIGH_R, SHIN_L, SHIN_R, ARM_L, ARM_R, FORE_L, FORE_R, HEAD, CLOTH };
+enum Part { BODY, THIGH_L, THIGH_R, SHIN_L, SHIN_R, ARM_L, ARM_R, FORE_L, FORE_R, HEAD, CLOTH, PARTS };
 enum Number { P_THIGH = 0, P_SHIN = 2, P_ARM = 4, P_FORE = 6, P_HEAD = 8, P_CLOTH = 9, P_LEAN = 10, P_RAISED = 11 };
+
+// The next whole number, for what is not under -1.
+inline int up_to(float p_at) {
+	const int whole = int(p_at);
+	return whole + (p_at > float(whole));
+}
 
 } // namespace
 
 FigurePictures::FigurePictures() {
 	inks.push_back(Color(0, 0, 0, 0));
 	lit.push_back(0);
-	set_room(64, 24);
+	set_room(64, 2.0);
 }
 
-void FigurePictures::set_room(int p_layers, int p_new_a_frame) {
+void FigurePictures::set_room(int p_layers, double p_ms_a_frame) {
 	ERR_FAIL_COND(p_layers < 1 || p_layers > 2048);
-	new_a_frame = std::max(1, p_new_a_frame);
-	left = new_a_frame;
+	usec_a_frame = uint64_t(std::max(p_ms_a_frame, 0.0) * 1000.0);
+	spent = 0;
 	known.clear();
 	layers.assign(p_layers, Layer());
 	TypedArray<Image> images;
@@ -114,14 +121,26 @@ int FigurePictures::add_figure(const StringName &p_name, const PackedVector3Arra
 	Figure figure;
 	figure.name = p_name;
 	figure.coarse = std::clamp(p_coarse, 0, SIZES - 1);
-	figure.corners.reserve(p_corners.size());
+	figure.inks.assign(p_inks.ptr(), p_inks.ptr() + faces);
+	std::unordered_map<std::string, uint16_t> met;
 	for (int i = 0; i < int(p_corners.size()); ++i) {
 		const Vector3 at = p_corners[i];
-		figure.corners.push_back({ float(at.x), float(at.y), float(at.z) });
-		figure.height = std::max(figure.height, float(at.y));
+		const Corner point = { float(at.x), float(at.y), float(at.z) };
+		const uint8_t part = std::min<uint8_t>(p_parts[i / 3], CLOTH);
+		std::string key(reinterpret_cast<const char *>(&point), sizeof(point));
+		key.push_back(char(part));
+		const auto found = met.find(key);
+		if (found != met.end()) {
+			figure.corners.push_back(found->second);
+			continue;
+		}
+		ERR_FAIL_COND_V_MSG(figure.points.size() >= 65535, -1, "A figure has no more than 65535 corners.");
+		met[key] = uint16_t(figure.points.size());
+		figure.corners.push_back(uint16_t(figure.points.size()));
+		figure.points.push_back(point);
+		figure.parts.push_back(part);
+		figure.height = std::max(figure.height, point.y);
 	}
-	figure.inks.assign(p_inks.ptr(), p_inks.ptr() + faces);
-	figure.parts.assign(p_parts.ptr(), p_parts.ptr() + faces);
 	for (int i = 0; i < 12; ++i) {
 		figure.joints[i] = p_joints[i];
 	}
@@ -161,7 +180,7 @@ void FigurePictures::set_frames(int p_figure, int p_doing, const PackedFloat32Ar
 void FigurePictures::look(const Vector3 &p_eye, double p_pixels) {
 	eye = p_eye;
 	pixels = float(std::max(p_pixels, 1.0));
-	left = new_a_frame;
+	spent = 0;
 	++frame;
 }
 
@@ -226,11 +245,10 @@ const FigurePictures::Slot *FigurePictures::_picture(uint64_t p_key, int p_figur
 		layers[at->second.layer].seen = frame;
 		return &at->second;
 	}
-	if (left <= 0 && !p_now) {
+	if (spent >= usec_a_frame && !p_now) {
 		++refused;
 		return nullptr;
 	}
-	--left;
 	const uint64_t start = Time::get_singleton()->get_ticks_usec();
 	Pose pose;
 	for (int i = 0; i < POSE_NUMBERS; ++i) {
@@ -252,7 +270,9 @@ const FigurePictures::Slot *FigurePictures::_picture(uint64_t p_key, int p_figur
 	layer.seen = frame;
 	layer.keys.push_back(p_key);
 	++drawn;
-	draw_usec += Time::get_singleton()->get_ticks_usec() - start;
+	const uint64_t took = Time::get_singleton()->get_ticks_usec() - start;
+	draw_usec += took;
+	spent += took;
 	return &(known[p_key] = slot);
 }
 
@@ -356,71 +376,57 @@ bool FigurePictures::place_frame(int p_figure, int p_doing, float p_share, const
 
 // --- drawing one -------------------------------------------------------------
 
-void FigurePictures::_pose(const Figure &p_figure, const Pose &p_pose) {
+void FigurePictures::_moves(const Figure &p_figure, const Pose &p_pose, Move *r_moves) {
 	const float *j = p_figure.joints;
 	const float *hip = j, *knee = j + 2, *shoulder = j + 4, *elbow = j + 6, *neck = j + 8, *cloth = j + 10;
-	// About a joint (y, z) in the plane it walks in: more is forward and up.
-	const auto turn = [](Corner &p, const float *p_joint, float c, float s) {
-		const float y = p.y - p_joint[0];
-		const float z = p.z - p_joint[1];
-		p.z = p_joint[1] + c * z + s * y;
-		p.y = p_joint[0] - s * z + c * y;
+	// About a joint (y, z): more is forward and up.
+	const auto turn = [](Move &m, const float *p_joint, float p_angle) {
+		const float c = std::cos(p_angle), s = std::sin(p_angle);
+		const float y = m.y - p_joint[0], z = m.z - p_joint[1];
+		m = { c * m.yy - s * m.zy, c * m.yz - s * m.zz, p_joint[0] + c * y - s * z, s * m.yy + c * m.zy,
+			s * m.yz + c * m.zz, p_joint[1] + s * y + c * z };
 	};
-	float cosines[POSE_NUMBERS], sines[POSE_NUMBERS];
-	for (int i = 0; i < POSE_NUMBERS; ++i) {
-		cosines[i] = std::cos(p_pose.n[i]);
-		sines[i] = std::sin(p_pose.n[i]);
-	}
-	const float up = p_pose.n[P_RAISED] * hip[0];
-	posed.resize(p_figure.corners.size());
-	for (size_t f = 0; f < p_figure.parts.size(); ++f) {
-		const int part = p_figure.parts[f];
-		for (int k = 0; k < 3; ++k) {
-			Corner p = p_figure.corners[f * 3 + k];
-			const auto by = [&](const float *p_joint, int p_number) { turn(p, p_joint, cosines[p_number], sines[p_number]); };
-			bool leg = false;
-			switch (part) {
-				case SHIN_L:
-				case SHIN_R:
-					by(knee, P_SHIN + part - SHIN_L);
-					by(hip, P_THIGH + part - SHIN_L);
-					leg = true;
-					break;
-				case THIGH_L:
-				case THIGH_R:
-					by(hip, P_THIGH + part - THIGH_L);
-					leg = true;
-					break;
-				case FORE_L:
-				case FORE_R:
-					by(elbow, P_FORE + part - FORE_L);
-					by(shoulder, P_ARM + part - FORE_L);
-					break;
-				case ARM_L:
-				case ARM_R:
-					by(shoulder, P_ARM + part - ARM_L);
-					break;
-				case HEAD:
-					by(neck, P_HEAD);
-					break;
-				case CLOTH:
-					by(cloth, P_CLOTH);
-					break;
-				default:
-					break;
-			}
-			if (!leg) {
-				// Tipping forward takes what is above the hip toward -Z.
-				turn(p, hip, cosines[P_LEAN], -sines[P_LEAN]);
-			}
-			p.y += up;
-			posed[f * 3 + k] = p;
+	for (int part = BODY; part < PARTS; ++part) {
+		Move &m = r_moves[part];
+		m = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
+		const int side = part == BODY || part >= HEAD ? 0 : (part - 1) % 2;
+		switch (part) {
+			case SHIN_L:
+			case SHIN_R:
+				turn(m, knee, p_pose.n[P_SHIN + side]);
+				[[fallthrough]];
+			case THIGH_L:
+			case THIGH_R:
+				turn(m, hip, p_pose.n[P_THIGH + side]);
+				break;
+			case FORE_L:
+			case FORE_R:
+				turn(m, elbow, p_pose.n[P_FORE + side]);
+				[[fallthrough]];
+			case ARM_L:
+			case ARM_R:
+				turn(m, shoulder, p_pose.n[P_ARM + side]);
+				break;
+			case HEAD:
+				turn(m, neck, p_pose.n[P_HEAD]);
+				break;
+			case CLOTH:
+				turn(m, cloth, p_pose.n[P_CLOTH]);
+				break;
+			default:
+				break;
 		}
+		if (part < THIGH_L || part > SHIN_R) {
+			// Tipping forward takes what is above the hip toward -Z.
+			turn(m, hip, -p_pose.n[P_LEAN]);
+		}
+		m.y += p_pose.n[P_RAISED] * hip[0];
 	}
 }
 
 void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_side, int p_lift, int p_size, Slot &r_slot) {
-	_pose(p_figure, p_pose);
+	Move moves[PARTS];
+	_moves(p_figure, p_pose, moves);
 	const float a = float(p_side) / float(sides) * kTau;
 	const float e = float(p_lift) * float(lift_step) / 360.0f * kTau;
 	const Corner back = { std::sin(a) * std::cos(e), std::sin(e), std::cos(a) * std::cos(e) };
@@ -429,10 +435,14 @@ void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_sid
 	const float pixel = float(grain) * float(1 << (p_size + p_figure.coarse));
 	const float fine = float(kFine) / pixel;
 
-	turned.resize(posed.size());
+	turned.resize(p_figure.points.size());
 	float low_x = 1e9f, low_y = 1e9f, high_x = -1e9f, high_y = -1e9f;
-	for (size_t i = 0; i < posed.size(); ++i) {
-		const Corner &p = posed[i];
+	for (size_t i = 0; i < p_figure.points.size(); ++i) {
+		const Move &m = moves[p_figure.parts[i]];
+		Corner p = p_figure.points[i];
+		const float y = m.yy * p.y + m.yz * p.z + m.y;
+		p.z = m.zy * p.y + m.zz * p.z + m.z;
+		p.y = y;
 		Corner &t = turned[i];
 		t.x = (p.x * right.x + p.z * right.z) * fine;
 		t.y = (p.x * up.x + p.y * up.y + p.z * up.z) * fine;
@@ -456,7 +466,7 @@ void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_sid
 	const float shift_x = float(first_x * kFine);
 	const float shift_y = float(first_y * kFine);
 	for (int f = 0; f < faces; ++f) {
-		Corner p0 = turned[f * 3], p1 = turned[f * 3 + 1], p2 = turned[f * 3 + 2];
+		Corner p0 = turned[p_figure.corners[f * 3]], p1 = turned[p_figure.corners[f * 3 + 1]], p2 = turned[p_figure.corners[f * 3 + 2]];
 		const float area = (p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y);
 		// Which way it looks, in the card's own axes (metres, not samples), toward the eye.
 		const float ax = (p1.x - p0.x) / fine, ay = (p1.y - p0.y) / fine, az = p1.z - p0.z;
@@ -464,7 +474,7 @@ void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_sid
 		Corner n = { ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx };
 		const float length = std::max(std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z), 1e-12f) * (n.z < 0.0f ? -1.0f : 1.0f);
 		looks[f] = { n.x / length, n.y / length, n.z / length };
-		if (std::fabs(area) < 1e-7f) {
+		if (area > -1e-7f) {  // Edge on, or its back: Godot winds what faces us clockwise.
 			continue;
 		}
 		p0.x -= shift_x;
@@ -473,23 +483,49 @@ void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_sid
 		p0.y -= shift_y;
 		p1.y -= shift_y;
 		p2.y -= shift_y;
-		const int x0 = int(std::floor(std::min({ p0.x, p1.x, p2.x }))), x1 = int(std::ceil(std::max({ p0.x, p1.x, p2.x })));
-		const int y0 = int(std::floor(std::min({ p0.y, p1.y, p2.y }))), y1 = int(std::ceil(std::max({ p0.y, p1.y, p2.y })));
+		// Rows whose middle it covers. Everything is over zero here, so whole numbers cut down.
+		const int y0 = up_to(std::min(p0.y, std::min(p1.y, p2.y)) - 0.5f), y1 = int(std::max(p0.y, std::max(p1.y, p2.y)) + 0.5f);
+		const float least = std::min(p0.x, std::min(p1.x, p2.x)) - 0.5f, most = std::max(p0.x, std::max(p1.x, p2.x)) - 0.5f;
+		if (y0 >= y1 || least > most) {
+			continue;
+		}
 		const float whole = 1.0f / area;
+		// Where a sample is between the corners (u toward p1, v toward p2), for each step across and up.
 		const float ux = (p2.y - p0.y) * whole, uy = -(p2.x - p0.x) * whole;
 		const float vx = -(p1.y - p0.y) * whole, vy = (p1.x - p0.x) * whole;
+		const float wx = -ux - vx;
+		const float zu = p1.z - p0.z, zv = p2.z - p0.z;
+		const float zx = ux * zu + vx * zv;
+		// A row starts and stops where one of the three runs out.
+		const float edges[3] = { ux, vx, wx };
+		float runs[3];
+		for (int i = 0; i < 3; ++i) {
+			runs[i] = std::fabs(edges[i]) < 1e-9f ? 0.0f : -1.0f / edges[i];
+		}
+		const float sx = 0.5f - p0.x;
 		for (int y = y0; y < y1; ++y) {
 			const float sy = float(y) + 0.5f - p0.y;
+			const float u0 = sx * ux + sy * uy;
+			const float v0 = sx * vx + sy * vy;
+			const float at[3] = { u0, v0, 1.0f - u0 - v0 };
+			float from = least, to = most;
+			for (int i = 0; i < 3; ++i) {
+				if (runs[i] < 0.0f) {
+					from = std::max(from, at[i] * runs[i]);
+				} else if (runs[i] > 0.0f) {
+					to = std::min(to, at[i] * runs[i]);
+				} else if (at[i] < 0.0f) {
+					to = -1.0f;
+				}
+			}
+			if (from > to || to < 0.0f) {
+				continue;
+			}
+			const int first = up_to(from), last = int(to);
+			float z = p0.z + (u0 + float(first) * ux) * zu + (v0 + float(first) * vx) * zv;
 			float *deep = depth.data() + size_t(y) * columns;
 			int *whose = face.data() + size_t(y) * columns;
-			for (int x = x0; x < x1; ++x) {
-				const float sx = float(x) + 0.5f - p0.x;
-				const float u = sx * ux + sy * uy;
-				const float v = sx * vx + sy * vy;
-				if (u < 0.0f || v < 0.0f || u + v > 1.0f) {
-					continue;
-				}
-				const float z = p0.z + u * (p1.z - p0.z) + v * (p2.z - p0.z);
+			for (int x = first; x <= last; ++x, z += zx) {
 				if (z > deep[x]) {
 					deep[x] = z;
 					whose[x] = f;
@@ -507,28 +543,36 @@ void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_sid
 			int whose[kNine];
 			uint8_t ink[kNine];
 			int covered = 0, shining = 0;
-			for (int i = 0; i < kNine; ++i) {
-				whose[i] = face[size_t(y * kFine + i / kFine) * columns + x * kFine + i % kFine];
-				ink[i] = whose[i] < 0 ? 0 : p_figure.inks[whose[i]];
-				covered += whose[i] >= 0;
-				shining += lit[ink[i]];
+			bool alike = true;
+			for (int row = 0; row < kFine; ++row) {
+				const int *from = face.data() + size_t(y * kFine + row) * columns + x * kFine;
+				for (int k = 0; k < kFine; ++k) {
+					const int i = row * kFine + k;
+					whose[i] = from[k];
+					ink[i] = whose[i] < 0 ? 0 : p_figure.inks[whose[i]];
+					covered += whose[i] >= 0;
+					shining += lit[ink[i]];
+					alike &= ink[i] == ink[0];
+				}
 			}
 			if (covered < kCovered && shining < kLitEnough) {
 				continue;
 			}
-			int best = -1;
-			float most = 0.0f;
-			for (const int i : kOrder) {
-				if (whose[i] < 0) {
-					continue;
-				}
-				float votes = kLitCounts * lit[ink[i]];
-				for (int k = 0; k < kNine; ++k) {
-					votes += whose[k] >= 0 && ink[k] == ink[i];
-				}
-				if (votes > most) {
-					most = votes;
-					best = i;
+			int best = kNine / 2;
+			if (!alike || covered < kNine) {
+				float most = 0.0f;
+				for (const int i : kOrder) {
+					if (whose[i] < 0) {
+						continue;
+					}
+					float votes = kLitCounts * lit[ink[i]];
+					for (int k = 0; k < kNine; ++k) {
+						votes += ink[k] == ink[i];
+					}
+					if (votes > most) {
+						most = votes;
+						best = i;
+					}
 				}
 			}
 			const Corner &n = looks[whose[best]];
@@ -595,7 +639,7 @@ Dictionary FigurePictures::counts() const {
 }
 
 void FigurePictures::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("set_room", "layers", "new_a_frame"), &FigurePictures::set_room);
+	ClassDB::bind_method(D_METHOD("set_room", "layers", "ms_a_frame"), &FigurePictures::set_room);
 	ClassDB::bind_method(D_METHOD("set_grain", "metres"), &FigurePictures::set_grain);
 	ClassDB::bind_method(D_METHOD("get_grain"), &FigurePictures::get_grain);
 	ClassDB::bind_method(D_METHOD("set_sides", "sides"), &FigurePictures::set_sides);
