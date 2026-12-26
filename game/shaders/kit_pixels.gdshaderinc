@@ -2,10 +2,13 @@
 // ground, is cut into squares of kit_texel metres, and everything about a square
 // is worked out at its middle: where it is, its light, its shadow, its shade. So
 // the picture is made of pixels and none of them crawls when the view turns. Far
-// off the squares double until one covers a pixel of the screen. KitPlace sets
+// off the squares double until one covers a line of the picture at its 720. KitPlace sets
 // these; kit_texel 0 is no pixels at all.
 
 global uniform float kit_texel;
+// How many lines the picture has for each one it was meant to have, 1 or more:
+// a square covers as much of a big window as of a small one.
+global uniform float kit_finer;
 // Steps from black to white, how far the pattern pushes a pixel over a step, and
 // how much one square differs from the next.
 global uniform float kit_shades;
@@ -23,7 +26,7 @@ float texel_side(float moves) {
 // From here on a surface to the middle of its square. on: metres along two ways
 // of the surface. side: how big the square is. texel: which one.
 vec2 to_texel(vec2 on, out vec2 side, out vec2 texel) {
-	vec2 moves = abs(dFdx(on)) + abs(dFdy(on));
+	vec2 moves = (abs(dFdx(on)) + abs(dFdy(on))) * max(kit_finer, 1.0);
 	side = vec2(texel_side(moves.x), texel_side(moves.y));
 	texel = floor(on / side);
 	return (texel + 0.5) * side - on;

@@ -83,6 +83,7 @@ func _exit_tree() -> void:
 	# Every other scene draws with these at nothing.
 	_push(&"kit_below", 0.0)
 	_push(&"kit_texel", 0.0)
+	_push(&"kit_finer", 1.0)
 	for name_of: StringName in GLOBALS:
 		_push(name_of, Vector4(0.0, 0.0, 1.0, 0.0))
 	RenderingServer.global_shader_parameter_set(&"kit_marks", null)
@@ -211,6 +212,7 @@ func _process(delta: float) -> void:
 	marks.close(delta, tuning.strike_seconds)
 	# F2 takes the pixels off, here as in every station.
 	_push(&"kit_texel", texel if light == KitPlaceTuning.Light.CRACKS and (_picture == null or _picture.pixel_on) else 0.0)
+	_push(&"kit_finer", _picture.finer() if _picture else 1.0)
 	var eye: Vector3 = run.camera().view_camera().global_position
 	var below: bool = eye.y < -0.05
 	if light == KitPlaceTuning.Light.CRACKS:
