@@ -1,0 +1,32 @@
+class_name KitCairn
+extends Structure
+## Meteor's Cairn on the four-kit run (P2-41): a stone they crowd round. He
+## lands on it, or comes off it, and it bursts and throws him on.
+
+const RADIUS := 0.8
+const HEIGHT := 1.7
+
+var body: StaticBody3D
+
+
+func _init() -> void:
+	kind = &"kit_cairn"
+	body_radius = RADIUS
+
+
+func _ready() -> void:
+	body = StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var post := CylinderShape3D.new()
+	post.radius = RADIUS
+	post.height = HEIGHT
+	shape.shape = post
+	shape.position.y = HEIGHT * 0.5
+	body.add_child(shape)
+	add_child(body)
+	var material: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"bone"), KitLook.kit_color(&"meteor"))
+	for i in 3:
+		add_child(KitLook.part(KitLook.box(Vector3(1.3 - i * 0.35, 0.5, 1.2 - i * 0.3)), material,
+				Vector3.UP * (0.25 + i * 0.5), Vector3(0.0, i * 0.7, 0.0)))
+	add_child(KitLook.part(KitLook.ring(0.95), KitLook.bright(KitLook.kit_color(&"meteor"), 0.5), Vector3.UP * 0.05))
+	(get_child(get_child_count() - 1) as Node3D).scale = Vector3(2.6, 1.0, 2.6)

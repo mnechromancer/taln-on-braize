@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="KitUnitTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_unit_tuning.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+cost = 5.0
+count = 1
+row = 2
+share = 2
+hp = 30.0
+speed = 4.6
+radius = 0.42
+height = 1.8
+damage = 13.0
+interval = 2.1
+reach = 25.0
+throws = true
+throw_radius = 2.0
+push = 5.0

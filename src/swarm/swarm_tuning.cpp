@@ -26,6 +26,9 @@ void SwarmTuning::_bind_methods() {
 	SWARM_BIND_PROPERTY(SwarmTuning, Variant::FLOAT, blight_dps, PROPERTY_HINT_RANGE, "0,1000,0.1,suffix:/s");
 	SWARM_BIND_PROPERTY(SwarmTuning, Variant::FLOAT, blight_spread_radius, PROPERTY_HINT_RANGE, "0,10,0.05,suffix:m");
 	SWARM_BIND_PROPERTY(SwarmTuning, Variant::FLOAT, blight_spread_rate, PROPERTY_HINT_RANGE, "0,10,0.01,suffix:/s");
+	SWARM_BIND_PROPERTY(SwarmTuning, Variant::FLOAT, blight_spread_interval, PROPERTY_HINT_RANGE,
+			"0,10,0.01,suffix:s");
+	SWARM_BIND_PROPERTY(SwarmTuning, Variant::INT, blight_max_steps, PROPERTY_HINT_RANGE, "0,20,1");
 	SWARM_BIND_PROPERTY(SwarmTuning, Variant::FLOAT, blight_speed_mult, PROPERTY_HINT_RANGE, "0,5,0.05");
 	SWARM_BIND_PROPERTY(SwarmTuning, Variant::FLOAT, blight_damage_mult, PROPERTY_HINT_RANGE, "0,5,0.05");
 }

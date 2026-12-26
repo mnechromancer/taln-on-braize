@@ -1,5 +1,7 @@
 # Unbroken: Taln on Braize
-### Design Doc — v2.1 (v2.0 approved 2026-10-17; v2.1 ruled 2026-12-02)
+### Design Doc — v2.2 (v2.0 approved 2026-10-17; v2.1 ruled 2026-12-02; v2.2 ruled 2026-12-25)
+
+*v2.2, ruled 2026-12-23 to 2026-12-25 from the playable demo pages: one Taln carries every kit, one in his hand and the others going on by themselves; the Doomhunter is replaced by the Summoner; each kit has its own view and its own basic and special attack. It is appended as §13, which wins where it disagrees with §2, §10 or §12.*
 
 *v2.1, ruled 2026-12-02 from the look-dev playtest: one shared loop for every Aspect (gather, then break), Surges on cooldown, the Draw cut, Toa'uma as the overcharge, fixed button roles, one camera behaviour. It is appended as §12, which wins where it disagrees with §3, §5 or §10.*
 
@@ -239,4 +241,53 @@ One camera behaviour for every Aspect; an Aspect changes only its framing and ai
 
 ---
 
-*v1.0 approved as the Phase 1 Initial Design Doc. v2.1 ruled 2026-12-02 (§12). v2.0 approved 2026-10-17: the grayboxes (roadmap P2-10 onward) build against it. Next system-level work builds on this baseline — see the Roadmap doc.*
+## 13. Every kit on one Taln *(v2.2)*
+
+*Ruled by the project owner, 2026-12-23 to 2026-12-25, after playing the kits on their own and mixed on demo pages. Where this section disagrees with §2 (Pillar 5), §10 or §12, this section wins. It is built as its own run (roadmap P2-41, spec v1.54); the Braize slice and the lane map still play the older rules.*
+
+### Four kits, one body
+
+| Kit | What it is about |
+|---|---|
+| **Meteor** | Momentum. He throws himself, keeps his speed off stone, and hits by how fast he comes down |
+| **Plaguebringer** | Well-placed shots from a distance, and an illness that goes from one to the next |
+| **Earthshaper** | Where he puts things: walls, towers, and the ground itself |
+| **Summoner** | Real-time tactics with an army of different kinds. It takes the Doomhunter's place |
+
+- **He can have all of them.** A run starts with one and he gets the others along the way. Having everything at once should be too much for somebody who hasn't practised. This changes Pillar 5's "each Aspect's own kit stays small" to: each kit stays small, and the depth is in what two of them do together.
+- **Kits combine.** Twelve named pairs so far (a leap that leaves spores, a hound that carries a stone, a wall that throws him on).
+- **Each kit has a colour**, on its buttons, its effects and what it made.
+
+### One in his hand, the others by themselves
+
+- The kit in his hand answers to his buttons. A kit he puts away **goes on by itself**; he can tell it to wait.
+- By themselves they are good, but they never take over: they don't move him, turn his view or slow the world.
+
+### Buttons
+
+| Button | What it does |
+|---|---|
+| Left | The basic attack of the kit in his hand |
+| Right | Its special: Meteor throws, Plaguebringer looks down the sight, Earthshaper raises a wall, Summoner sends the army |
+| Q, E, R, F | The kit's other abilities |
+| Shift, held | Under the map |
+| Tab | The whole map from above, and back |
+| Wheel | The next kit |
+| 1 to 4 | That kit goes on by itself, or waits |
+| Space | Out of there: a leap, a drop in the air, up from under |
+
+This replaces §12's one input grammar (Set, Move, Break) on this run.
+
+### Camera
+
+Over the shoulder, in perspective, for every kit; and each kit's special may bring its own view (Meteor the whole map while he aims a throw, Plaguebringer the sight). This replaces §12's one camera behaviour, and the flat projection, on this run. **The view turns only when the player turns it.** Under the map is the view to keep working on: the owner likes it a lot and thinks it's new.
+
+### What is still open
+
+- **Progression**: which kit comes when, what a run gives, what stays between runs. The first version came too fast; new things are now kept apart (spec v1.54). Agony, Strain, Investiture levels and bargains are switched off on this run until then.
+- **Looks**: models, environment and effects for the over-the-shoulder view.
+- Whether F, and the keys a kit leaves free, belong to the kit or to every kit.
+
+---
+
+*v1.0 approved as the Phase 1 Initial Design Doc. v2.2 ruled 2026-12-25 (§13). v2.1 ruled 2026-12-02 (§12). v2.0 approved 2026-10-17: the grayboxes (roadmap P2-10 onward) build against it. Next system-level work builds on this baseline — see the Roadmap doc.*

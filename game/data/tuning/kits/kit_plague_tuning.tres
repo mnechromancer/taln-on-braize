@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="KitPlagueTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_plague_tuning.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+thorn_interval = 0.42
+thorn_interval_sighted = 0.5
+thorn_reach = 230.0
+thorn_body = 4.0
+thorn_eye = 34.0
+thorn_push = 12.0
+thorn_stagger = 0.15
+thorn_stone = 9.0
+thorn_stone_eye = 24.0
+thorn_stone_eye_full = 44.0
+draw_seconds = 0.8
+full_mult = 2.0
+sight_pace = 0.42
+burst_damage = 999.0
+burst_big = 45.0
+burst_chain = 3.6
+burst_chain_big = 5.0
+burst_splash = 7.0
+burst_splash_radius = 2.4
+burst_splash_big = 4.5
+burst_cooldown = 12.0
+spore_radius = 4.2
+spore_seconds = 6.5
+spore_slow = 0.45
+spore_cooldown = 9.0
+spore_range = 48.0
+husk_pull = 18.0
+husk_seconds = 3.4
+husk_radius = 4.2
+husk_stagger = 0.5
+husk_cooldown = 8.0
+auto_interval = 1.7
+auto_range = 26.0
+auto_burst_at = 6
+auto_burst_cooldown = 26.0
+auto_spore_crowd = 4

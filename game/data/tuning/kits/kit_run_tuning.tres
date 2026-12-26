@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="KitRunTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_run_tuning.gd" id="1_run"]
+
+[resource]
+script = ExtResource("1_run")
+first_wave = 5.0
+wave_interval = 16.0
+walkers = 8.0
+walkers_per_wave = 0.9
+walkers_most = 24
+runners_from = 4
+runners = 3.0
+runners_per_wave = 0.3
+slingers_from = 5
+slingers_pair_from = 9
+brutes_from = 7
+brutes_both_from = 13
+tougher_per_wave = 0.05
+most_alive = 170
+taln_pull = 9.0
+well_health = 100.0
+well_radius = 5.0
+well_cost = 1.5
+well_cost_big = 10.0
+big_mass = 5.0
+guards = 2
+guards_most = 6
+outpost_health = 800.0
+outpost_throw_interval = 1.7
+outpost_range = 25.0
+outpost_stone_damage = 13.0
+outpost_stone_radius = 2.0
+breaker_health = 2600.0
+everything_health = 1.8
+slam_interval = 6.0
+slam_interval_walking = 5.0
+slam_warning = 1.7
+slam_range = 20.0
+slam_radius = 5.0
+slam_damage = 36.0
+slam_ally_damage = 60.0
+rises_at = 0.6
+walk_speed = 1.35
+tread_damage = 60.0
+sling_damage = 11.0
+sling_radius = 1.7
+light_first = 14.0
+light_more = 10.0
+light_most = 70.0
+light_big = 6.0
+quiet = 30.0
+kit_gap = 60.0
+kit_latest = 150.0
+step_power = 0.3
+steps_most = 3

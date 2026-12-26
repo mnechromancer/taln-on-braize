@@ -58,6 +58,12 @@ void SwarmType::_bind_methods() {
 	SWARM_BIND_PROPERTY(SwarmType, Variant::BOOL, outruns, PROPERTY_HINT_NONE, "");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, throw_range, PROPERTY_HINT_RANGE, "0,50,0.5,suffix:m");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, throw_interval, PROPERTY_HINT_RANGE, "0.05,20,0.05,suffix:s");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::BOOL, lobs, PROPERTY_HINT_NONE, "");
+	ADD_GROUP("Aim", "");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, body_height, PROPERTY_HINT_RANGE, "0,10,0.05,suffix:m");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, eye_height, PROPERTY_HINT_RANGE, "0,10,0.05,suffix:m");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, eye_ahead, PROPERTY_HINT_RANGE, "0,5,0.05,suffix:m");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, eye_radius, PROPERTY_HINT_RANGE, "0,5,0.01,suffix:m");
 	ADD_GROUP("Rendering", "");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::OBJECT, mesh, PROPERTY_HINT_RESOURCE_TYPE, "Mesh");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::OBJECT, material, PROPERTY_HINT_RESOURCE_TYPE, "Material");

@@ -204,7 +204,8 @@ func _hook() -> void:
 	var swarm: SwarmServer = _station.get_node("SwarmServer")
 	var spawner: SpawnDirector = _station.get_node("SpawnDirector")
 	var catalysis: Catalysis = _station.get_node("Catalysis")
-	var sequence: ReturnSequence = _station.get_node("ReturnSequence")
+	# The four-kit run has no Return (P2-41).
+	var sequence: ReturnSequence = _station.get_node_or_null("ReturnSequence")
 	_connect(swarm.enemy_died, func(id: StringName, _at: Vector3, rewarded: bool) -> void:
 		_write({"ev": "kill", "type": id, "rewarded": rewarded}))
 	_connect(taln.investiture.gained, func(amount: float, source: StringName) -> void:
@@ -230,14 +231,15 @@ func _hook() -> void:
 	_connect(catalysis.resolved, func(choice: StringName, fired: Array[SkillDef], held: Array[SkillDef]) -> void:
 		_write({"ev": "fill", "choice": choice, "fired": fired.map(func(s: SkillDef) -> StringName: return s.id),
 				"committed": held.map(func(s: SkillDef) -> StringName: return s.id), "station": _station.station_index()}))
-	_connect(sequence.began, func(closing: bool) -> void:
-		var event: Dictionary = {"ev": "return", "n": Cycle.director().returns, "closing": closing,
-				"station": _station.station_index()}
-		if _station is BraizeSlice and (_station as BraizeSlice).current:
-			event["region"] = (_station as BraizeSlice).current.id
-			event["into"] = snappedf(Cycle.director().play_time - _region_t, 0.01)
-		_write(event))
-	_connect(sequence.reformed, func(_at: Vector3) -> void: _write({"ev": "reform"}))
+	if sequence:
+		_connect(sequence.began, func(closing: bool) -> void:
+			var event: Dictionary = {"ev": "return", "n": Cycle.director().returns, "closing": closing,
+					"station": _station.station_index()}
+			if _station is BraizeSlice and (_station as BraizeSlice).current:
+				event["region"] = (_station as BraizeSlice).current.id
+				event["into"] = snappedf(Cycle.director().play_time - _region_t, 0.01)
+			_write(event))
+		_connect(sequence.reformed, func(_at: Vector3) -> void: _write({"ev": "reform"}))
 	_connect(taln.toauma.strain_changed, func(strain: float) -> void:
 		if strain != _last_strain:
 			_last_strain = strain

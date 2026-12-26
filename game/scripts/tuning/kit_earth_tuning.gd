@@ -1,0 +1,84 @@
+class_name KitEarthTuning
+extends Resource
+## Earthshaper on the four-kit run (P2-41, spec v1.54): walls, towers, and
+## the stone they cost.
+## Values live in data/tuning/kits/kit_earth_tuning.tres; the defaults here are zero.
+
+@export_group("Stone")
+@export_range(0.0, 10000.0, 0.01) var stone_start: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var stone_most: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var stone_per_second: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var stone_per_kill: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var stone_per_big: float = 0.0
+
+@export_group("Spikes")
+## A short row of stone in front of him.
+@export_range(0.0, 1000.0, 0.01, "suffix:s") var spikes_interval: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var spikes_damage: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var spikes_length: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var spikes_width: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m/s") var spikes_lift: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var spikes_stone: float = 0.0
+
+@export_group("Wall")
+@export_range(0.0, 10000.0, 0.01) var block_hp: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var block_radius: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var block_height: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var block_gap: float = 0.0
+## A tap; the longest drawn one.
+@export_range(0, 1000, 1) var wall_blocks: int = 0
+@export_range(0, 1000, 1) var wall_most: int = 0
+## How far off he can raise one; from under the map.
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var wall_range: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var wall_range_under: float = 0.0
+## Whoever stands where it comes up.
+@export_range(0.0, 10000.0, 0.01) var raise_damage: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m/s") var raise_lift: float = 0.0
+
+@export_group("Push")
+@export_range(0.0, 1000.0, 0.01, "suffix:m/s") var push_speed: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var push_far: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:s") var push_cooldown: float = 0.0
+## The wall he faces, no farther than this.
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var push_find: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:s") var push_stagger: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var push_damage: float = 0.0
+## Between it and the next stone.
+@export_range(0.0, 10000.0, 0.01) var crush: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var crush_big: float = 0.0
+## Each block into one of Braize's stones.
+@export_range(0.0, 10000.0, 0.01) var push_stone_damage: float = 0.0
+## What a block loses when it meets stone.
+@export_range(0.0, 10000.0, 0.01) var push_wear: float = 0.0
+
+@export_group("Towers")
+## How near to a seam he must look.
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var tower_find: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m/s") var walk_speed: float = 0.0
+## Whom a walking tower steps on, and where it sits down.
+@export_range(0.0, 10000.0, 0.01) var tread_damage: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var sit_damage: float = 0.0
+## Towers against Braize's stones.
+@export_range(0.0, 20.0, 0.01) var tower_stone_mult: float = 0.0
+
+@export_group("What falls gets up")
+## Stones of what they broke fight on for a while.
+@export_range(0, 1000, 1) var wardens_most: int = 0
+
+@export_group("Coming up")
+## He mends what stands near when he comes up, and chips stone.
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var rise_mend_radius: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var rise_mend_block: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var rise_mend_tower: float = 0.0
+@export_range(0.0, 10000.0, 0.01) var rise_stone: float = 0.0
+
+@export_group("On its own")
+## A wall between him and the crowd.
+@export_range(0.0, 1000.0, 0.01, "suffix:s") var auto_interval: float = 0.0
+@export_range(0, 1000, 1) var auto_crowd: int = 0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var auto_range: float = 0.0
+## No more than this many stand at once.
+@export_range(0, 1000, 1) var auto_walls: int = 0
+## Stone it leaves for him.
+@export_range(0.0, 10000.0, 0.01) var auto_keep: float = 0.0
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var auto_seam: float = 0.0

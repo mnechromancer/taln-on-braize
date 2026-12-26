@@ -1,0 +1,191 @@
+extends SceneTree
+## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
+## end screen, and prints how each went. It reports; it never tunes.
+##
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--told] [--set=<run|body|meteor|plague|earth|summon|bot>.<key>=<value>]
+## --first: the kit it starts with; all: the row with all four; each: one run per kit and seed.
+## --away: nobody at the buttons. He stands where he starts, the kits do what they do by themselves.
+## --beat: seconds between two things the bot decides to do (0.45); 1.2 is somebody with slow hands.
+## --stay: it keeps the kit it was handed last.
+## --autos=off: every kit waits for him.
+## --auto=<kit,kit>: only these go on by themselves, to see what one is worth.
+## --told: prints when each new thing came.
+## --set: a what-if for this run only. Nothing is saved.
+
+const RUN := "res://scenes/kit_run.tscn"
+const BOT_META := "user://bot_meta.json"
+## A tick this long is one he would see, in ms.
+const HITCH := 30.0
+const KITS: Array[StringName] = [&"meteor", &"plague", &"earth", &"summon"]
+const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "res://data/tuning/kits/kit_body_tuning.tres",
+		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
+		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres"}
+
+var limit: float = 900.0
+var away: bool = false
+var told: bool = false
+## The kits that may go on by themselves; all, if empty.
+var alone: Array[StringName] = []
+var habits: Dictionary[StringName, Variant] = {}
+## Held here so what --set changes outlasts the call that changes it.
+var held: Array[Resource] = []
+var failed: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await process_frame
+	var seeds: Array[int] = [1, 2, 3]
+	var firsts: Array[StringName] = [&"meteor"]
+	for arg: String in OS.get_cmdline_user_args():
+		var value: String = arg.get_slice("=", 1)
+		if arg.begins_with("--seeds="):
+			seeds.assign(Array(value.split(",")).map(func(part: String) -> int: return int(part)))
+		elif arg.begins_with("--first="):
+			firsts.assign(KITS if value == "each" else [StringName(value)])
+		elif arg.begins_with("--limit="):
+			limit = float(value)
+		elif arg == "--away":
+			away = true
+		elif arg.begins_with("--beat="):
+			habits[&"beat"] = float(value)
+		elif arg.begins_with("--skill="):
+			habits[&"skill"] = float(value)
+		elif arg == "--stay":
+			habits[&"changes_every"] = 0.0
+		elif arg == "--autos=off":
+			habits[&"autos"] = false
+		elif arg.begins_with("--auto="):
+			alone.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
+		elif arg == "--told":
+			told = true
+		elif arg.begins_with("--set="):
+			_set_number(arg.trim_prefix("--set="))
+	var meta: MetaState = Meta.state()
+	meta.redirect(BOT_META)
+	Telemetry.recorder().directory = "user://telemetry_bot/kits"
+	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
+	for first in firsts:
+		for run_seed in seeds:
+			meta.wipe()
+			await _one(first, run_seed)
+	meta.wipe()
+	quit(failed)
+
+
+## what is <run|body|kit|bot>.<key>=<value>, the value written as GDScript would.
+func _set_number(what: String) -> void:
+	var owner_name: String = what.get_slice(".", 0)
+	var key: String = what.trim_prefix(owner_name + ".").get_slice("=", 0)
+	var value: Variant = str_to_var(what.get_slice("=", 1))
+	if owner_name == "bot":
+		habits[key] = value
+		return
+	var resource: Resource = load(TUNING[owner_name])
+	if not key in resource:
+		push_error("No number named %s in %s." % [key, TUNING[owner_name]])
+		return
+	resource.set(key, value)
+	held.append(resource)
+
+
+func _one(first: StringName, run_seed: int) -> void:
+	var cycle: Cycle = Cycle.director()
+	cycle.next_seed = run_seed
+	var run: KitRun = (load(RUN) as PackedScene).instantiate()
+	root.add_child(run)
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	var bot := KitBot.new()
+	for habit in habits:
+		bot.set(habit, habits[habit])
+	bot.set_up(run, run_seed)
+	# The others in an order of this seed's own.
+	bot.picks.assign(KITS)
+	for i in range(bot.picks.size() - 1, 0, -1):
+		var j: int = bot.rng.randi() % (i + 1)
+		var kept: StringName = bot.picks[i]
+		bot.picks[i] = bot.picks[j]
+		bot.picks[j] = kept
+	if not away:
+		run.add_child(bot)
+
+	var falls: Array[String] = []
+	var kits_at: Array[String] = []
+	var times: Array[float] = []
+	var at := {"opens": "-", "rises": "-"}
+	var lines: Array[String] = []
+	var new_thing := func(what: String) -> void:
+		times.append(cycle.play_time)
+		lines.append("      %4d s  %s" % [cycle.play_time, what])
+	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void: falls.append(str(int(cycle.play_time))))
+	run.breaker_opened.connect(func() -> void: at.opens = str(int(cycle.play_time)))
+	run.breaker_rose.connect(func() -> void: at.rises = str(int(cycle.play_time)))
+	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
+	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))
+	run.progress.hinted.connect(func(text: String) -> void: new_thing.call("told: " + text))
+	run.progress.took.connect(func(kit: Kit) -> void:
+		new_thing.call("takes " + kit.id)
+		kits_at.append(str(int(cycle.play_time))))
+
+	# The start screen, answered as a person would.
+	for i in 40:
+		await process_frame
+	if menu.asks != &"start":
+		push_error("No start screen.")
+		failed += 1
+	menu.press(KITS.find(first) if first != &"all" else KITS.size())
+	await process_frame
+	if run.hand == null:
+		push_error("The run didn't begin.")
+		failed += 1
+		run.queue_free()
+		return
+
+	for kit in run.kits:
+		kit.auto_on = alone.is_empty() or kit.id in alone
+	var most: int = 0
+	var ticks: Array[float] = []
+	# The longest waits between two ticks, by when they came.
+	var hitches: Array[Dictionary] = []
+	var since: int = Time.get_ticks_usec()
+	while menu.asks != &"end" and cycle.play_time < limit:
+		await physics_frame
+		if away and menu.asks == &"next":
+			menu.press(0)
+		var now: int = Time.get_ticks_usec()
+		if not paused:
+			most = maxi(most, run.swarm().get_alive_count())
+			ticks.append((now - since) / 1000.0)
+			if ticks.back() > HITCH:
+				hitches.append({"at": cycle.play_time, "ms": ticks.back()})
+		since = now
+	ticks.sort()
+	var closest: float = INF
+	for i in range(1, times.size()):
+		closest = minf(closest, times[i] - times[i - 1])
+	var pressed: int = 0
+	for button in bot.presses:
+		pressed += bot.presses[button]
+	var how: String = "time"
+	if menu.asks == &"end":
+		how = "held" if cycle.outcome == Cycle.Outcome.HELD else "closed"
+	print("%-8s %4d  %-6s %5d  %4d  %5d  %4d  %5d  %-14s  %5s  %5s  %-15s  %10d  %7s  %6d  %8d  %4d  %.1f (%.1f)" % [first, run_seed, how,
+			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,
+			" ".join(kits_at), times.size(), "-" if closest == INF else str(int(closest)), run.combos.size(),
+			pressed / maxf(cycle.play_time / 60.0, 0.1), most, ticks[ticks.size() / 2], ticks[int(ticks.size() * 0.99)]])
+	if told:
+		for line in lines:
+			print(line)
+		print("      together: ", run.combos)
+		print("      buttons: ", bot.presses)
+		print("      long ticks: ", " ".join(hitches.map(func(one: Dictionary) -> String: return "%d s %d ms" % [one.at, one.ms])))
+	if away:
+		bot.free()
+	paused = false
+	run.queue_free()
+	await process_frame
+	await process_frame
+	Engine.time_scale = 1.0

@@ -172,6 +172,49 @@ public:
 	void set_blight_floor(double p_share);
 	double get_blight_floor() const;
 
+	// One enemy at a time (P2-41): the kits pick out single enemies by slot, for
+	// a thorn through an eye or a wall pushed into a line of them. A slot that
+	// holds nobody (or somebody already down) does nothing.
+	// Damage plus a push (m/s for a mass of 1; a heavier enemy moves less);
+	// true if it brought the enemy down.
+	bool strike(int p_index, double p_amount, int p_type, const Vector3 &p_push);
+	// A blow around a point: full at the center and a fifth more, falling to
+	// half at the edge; push out from the center and up, both in m/s for a mass
+	// of 1. Only enemies within p_height of the center's height. Returns how many it hit.
+	int blast(const Vector3 &p_center, double p_radius, double p_amount, int p_type, double p_push, double p_lift,
+			double p_height);
+	// Staggered enemies neither walk nor bite, but a push still moves them.
+	void stagger(int p_index, double p_seconds);
+	int stagger_in_radius(const Vector3 &p_center, double p_radius, double p_seconds);
+	void slow_enemy(int p_index, double p_factor, double p_duration);
+	// Throws the enemy up at this speed (m/s for a mass of 1); it comes down by itself.
+	void lift_enemy(int p_index, double p_speed);
+	// Makes one enemy ill; the disease may pass this many more times down the
+	// line from it (blight_max_steps when negative). True if it was well before.
+	bool infect_enemy(int p_index, int p_steps);
+	// Shoves one enemy by p_delta at once, sliding along the ground's walls;
+	// returns the share of the move it could make (0 against a wall).
+	double move_enemy(int p_index, const Vector3 &p_delta);
+	// The nearest live enemy's slot within the radius, or -1; the same among
+	// the tier given; every live enemy's slot in the radius.
+	int find_nearest_index(const Vector3 &p_center, double p_radius);
+	int find_nearest_index_of_tier(const Vector3 &p_center, double p_radius, int p_tier);
+	PackedInt32Array indices_in_radius(const Vector3 &p_center, double p_radius);
+	// Live enemies in a box on the ground: p_forward is its depth axis.
+	PackedInt32Array indices_in_box(const Vector3 &p_center, const Vector3 &p_forward, double p_half_width,
+			double p_half_depth);
+	// Everybody a straight shot goes through, nearest first, as triples: slot,
+	// distance along the ray, and 1 if it went through the eye (0 the body).
+	// p_pad widens both (aim help).
+	PackedFloat32Array ray_hits(const Vector3 &p_from, const Vector3 &p_direction, double p_length, double p_pad);
+	Vector3 get_enemy_eye(int p_index) const;
+	Vector3 get_enemy_velocity(int p_index) const;
+	Ref<SwarmType> get_enemy_type(int p_index) const;
+	double get_enemy_stagger_time(int p_index) const;
+	// Whether the swarm touches the target at all (off while Taln is under the map).
+	void set_target_untouchable(bool p_untouchable);
+	bool is_target_untouchable() const;
+
 	void set_capacity(int p_capacity);
 	int get_capacity() const;
 	SWARM_ACCESSORS(Ref<SwarmTuning>, tuning)
@@ -242,7 +285,11 @@ private:
 	// Commander auras onto their neighbors; the disease's damage and spread.
 	void _apply_commanders(double p_dt);
 	void _apply_blight(double p_dt);
-	void _infect(int p_index);
+	// p_steps: how many more times it may pass on from here.
+	void _infect(int p_index, int p_steps);
+	int _full_steps() const;
+	// Alive with Health left: what the one-at-a-time calls act on.
+	bool _stands(int p_index) const;
 	void _blight_hit(int p_index, double p_amount);
 	void _free(int p_index);
 	void _hit(int p_index, double p_amount, int p_type);
@@ -301,6 +348,15 @@ private:
 	std::vector<uint8_t> infected;
 	std::vector<double> infect_age;
 	std::vector<uint8_t> blight_kill;
+	// How many more times the disease may pass on from this one, and the
+	// seconds until it does (blight_spread_interval).
+	std::vector<int> infect_steps;
+	std::vector<double> infect_pass;
+	// Staggered: neither walks nor bites. Thrown up: height over the ground and
+	// its speed; an enemy in the air doesn't steer.
+	std::vector<double> stagger_time;
+	std::vector<real_t> air;
+	std::vector<real_t> air_speed;
 	// Wandering with nothing known: a direction and how long to hold it.
 	std::vector<Vector2> wander_dir;
 	std::vector<double> wander_time;
@@ -351,6 +407,7 @@ private:
 	double blight_dps_mult = 1.0;
 	double blight_spread_mult = 1.0;
 	double blight_floor = 0.0;
+	bool target_untouchable = false;
 
 	bool frozen = false;
 	double accumulator = 0.0;
