@@ -109,12 +109,32 @@ func _check_struck() -> void:
 	_check("Struck: always the same picture", place.marks.picture == picture, "%d by %d" % [picture.get_width(), picture.get_height()])
 
 
+## Never fewer lines than asked for, and a square as big in the picture in every window.
+func _check_windows(picture: PixelView) -> void:
+	var before: Vector2i = root.size
+	var got: Array[String] = []
+	var right: bool = true
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]:
+		root.size = window
+		await process_frame
+		await process_frame
+		var lines: int = picture.internal_size.y
+		got.append("%d: %d x%d" % [window.y, lines, picture.scale_factor])
+		right = right and lines >= place.tuning.lines and lines < place.tuning.lines * 2 and lines * picture.scale_factor >= window.y
+		right = right and is_equal_approx(place.pushed.get(&"kit_finer"), float(lines) / place.tuning.lines)
+	root.size = before
+	await process_frame
+	await process_frame
+	_check("Pixels: no window has fewer lines, and squares are as big in each", right, ", ".join(got))
+
+
 func _check_pixels() -> void:
 	var picture: PixelView = place._picture
 	await process_frame
 	_check("Pixels: stone and ground are cut into them", is_equal_approx(place.pushed.get(&"kit_texel"), place.tuning.texel) and place.tuning.texel > 0.0,
 			"%s m" % place.pushed.get(&"kit_texel"))
 	_check("Pixels: the picture is drawn at so many lines", picture._lines == place.tuning.lines, "%d" % picture._lines)
+	await _check_windows(picture)
 	if picture.viewport:
 		picture.set_pixel(false)
 		await process_frame

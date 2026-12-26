@@ -455,6 +455,10 @@ kit_grain={
 "type": "float",
 "value": 0.0
 }
+kit_finer={
+"type": "float",
+"value": 1.0
+}
 kit_marks={
 "type": "sampler2D",
 "value": ""

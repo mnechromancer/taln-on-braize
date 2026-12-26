@@ -19,6 +19,7 @@ extends Node
 ## region and the seconds since Taln entered it. P2-23: a gate a breaker
 ## reveals is logged, and between-cycle choices (cap raises, gates opened,
 ## the Aspect picked) go to meta.jsonl beside the cycle files (log_meta).
+## P2-45: what a four-kit run logs besides is KitRunLog's.
 ## Reach it with Telemetry.recorder().
 
 const SCHEMA := 1
@@ -68,6 +69,8 @@ var _structure_hits: Dictionary[StringName, int] = {}
 ## The disease's kills (P2-15) and the infected count's peak.
 var _blight_kills: int = 0
 var _infected_peak: int = 0
+## On a four-kit run only (P2-45).
+var _kit_log: KitRunLog
 
 
 static func recorder() -> Telemetry:
@@ -96,6 +99,8 @@ func _process(delta: float) -> void:
 	# Game-time intervals (the windows' slow-down stretches them in real time).
 	if (_station.get_node("Taln") as Taln).airborne:
 		_airtime += delta
+	if _kit_log:
+		_kit_log.tick(delta)
 	_income_left -= delta
 	if _income_left <= 0.0:
 		_income_left += INCOME_INTERVAL
@@ -153,6 +158,8 @@ func _on_cycle_began(cycle_seed: int) -> void:
 			"wave_scale": (_station as LaneMap).lane_tuning.wave_scale if _station is LaneMap else 1.0})
 	_snapshot_t = 0.0
 	_hook()
+	if _station is KitRun:
+		_kit_log = KitRunLog.new(_station as KitRun, _write, _connect)
 	# The slice's first region was entered before the cycle began.
 	if _station is BraizeSlice and (_station as BraizeSlice).current:
 		_write_region((_station as BraizeSlice).current, &"region")
@@ -194,6 +201,8 @@ func _on_cycle_ended(outcome: Cycle.Outcome, summary: Dictionary) -> void:
 		out["boons"] = boons.owned.map(func(b: BoonDef) -> String: return String(b.id))
 	out["blight_kills"] = _blight_kills
 	out["infected_peak"] = _infected_peak
+	if _kit_log:
+		_kit_log.add_to_summary(out)
 	_write(out)
 	_finished = true
 	_close()
@@ -405,6 +414,8 @@ func _snapshot() -> void:
 		event["hold"] = snappedf(lanes.hold_left.get(lanes.current, 0.0), 0.1)
 		if lanes.risen(lanes.current):  # How far it still has to go to the Well.
 			event["risen"] = snappedf(lanes.risen(lanes.current).way_left(), 0.1)
+	if _kit_log:
+		_kit_log.add_to_snapshot(event)
 	_write(event)
 	_kills_at_snapshot = kills
 
@@ -431,6 +442,7 @@ func _close() -> void:
 	if _file:
 		_file.flush()
 		_file = null
+	_kit_log = null
 	if is_instance_valid(_station) and _station.tree_exiting.is_connected(_close):
 		_station.tree_exiting.disconnect(_close)
 	_station = null
