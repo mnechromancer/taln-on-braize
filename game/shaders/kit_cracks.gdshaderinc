@@ -43,10 +43,15 @@ vec2 crack_at(vec2 at) {
 }
 
 #ifndef IN_FOG
-// The crack itself, 0 to 1, thinner far off than it is wide so it never flickers.
-float crack_line(float away, float open, vec2 at) {
-	float far = fwidth(at.x) + fwidth(at.y);
+// The crack itself, 0 to 1, thinner far off than it is wide so it never
+// flickers. side: how big a square of the surface is, 0 without squares.
+float crack_line(float away, float open, vec2 at, vec2 side) {
 	float wide = mix(crack_least, crack_most, open);
+	if (side.x > 0.0) {
+		float square = max(side.x, side.y);
+		return step(away, max(wide, square) * 0.5) * clamp(wide / square, 0.3, 1.0);
+	}
+	float far = fwidth(at.x) + fwidth(at.y);
 	return (1.0 - smoothstep(wide * 0.5, wide + far * 0.7, away)) / (1.0 + far * 5.0);
 }
 #endif

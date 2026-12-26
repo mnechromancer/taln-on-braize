@@ -467,7 +467,7 @@ func _check_roads() -> void:
 			right += 1
 	_check("Roads: a wave comes down both", left == 8 and right == 8, "%d and %d" % [left, right])
 	_check("Roads: the Well sends guards out on both", run.units().size() == 4, "%d" % run.units().size())
-	for unit in run.units():
+	for unit in run.units().duplicate():
 		unit.crumble(false)
 	run._next_wave = 1.0e9
 	taln.reset_body(Vector3(0, 0, -160))

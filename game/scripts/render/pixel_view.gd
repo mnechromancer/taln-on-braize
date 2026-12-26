@@ -40,6 +40,8 @@ var _layer: CanvasLayer
 ## The pixel render is showing (toggle_look turns it off).
 var pixel_on: bool = true
 var _outline: MeshInstance3D
+## Lines asked for in the place of the tuning's; 0: the tuning's.
+var _lines: int = 0
 
 
 func _ready() -> void:
@@ -103,6 +105,13 @@ func set_pixel(on: bool) -> void:
 		rig.orthographic = on and tuning.projection == RenderTuning.CameraProjection.ORTHO_SNAPPED
 
 
+## Draws the world at about this many lines from here on; 0 for the tuning's.
+func set_lines(lines: int) -> void:
+	_lines = lines
+	if viewport:
+		_resize()
+
+
 func _exit_tree() -> void:
 	if viewport and is_instance_valid(get_viewport()):
 		get_viewport().disable_3d = false
@@ -115,8 +124,9 @@ func margin() -> int:
 
 func _resize() -> void:
 	var window: Vector2i = Vector2i(get_viewport().get_visible_rect().size)
-	scale_factor = RenderTuning.scale_for(window.y, tuning.target_internal_height)
-	internal_size = RenderTuning.internal_size_for(window, tuning.target_internal_height)
+	var lines: int = _lines if _lines > 0 else tuning.target_internal_height
+	scale_factor = RenderTuning.scale_for(window.y, lines)
+	internal_size = RenderTuning.internal_size_for(window, lines)
 	var m: int = margin()
 	viewport.size = internal_size + Vector2i(2 * m, 2 * m)
 	display.size = Vector2(viewport.size * scale_factor)

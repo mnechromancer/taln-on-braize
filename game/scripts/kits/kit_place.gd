@@ -20,6 +20,8 @@ var stones: KitPlaceTuning.Stones
 var under: KitPlaceTuning.Under
 ## Haze, glow, dark corners and shadows.
 var fine: bool
+## Metres to a pixel of stone and ground.
+var texel: float
 var marks: KitMarks
 ## Every column on the map, and every one round it.
 var on_map: Array[KitDress.Column] = []
@@ -34,6 +36,9 @@ var _steps: MultiMesh
 var _steps_node: MultiMeshInstance3D
 var _haze: FogVolume
 var _env: Environment
+var _picture: PixelView
+var _specks: GPUParticles3D
+var _lines: int
 var _was: Dictionary[StringName, Variant] = {}
 var _taln_light: OmniLight3D
 var _foe_lights: Dictionary[KitFoeStone, OmniLight3D] = {}
@@ -47,6 +52,13 @@ func _ready() -> void:
 	stones = tuning.stones
 	under = tuning.under
 	fine = tuning.fine
+	texel = tuning.texel
+	_lines = tuning.lines
+	for word: String in OS.get_cmdline_user_args():
+		if word.begins_with("--texel="):
+			texel = word.get_slice("=", 1).to_float()
+		elif word.begins_with("--lines="):
+			_lines = word.get_slice("=", 1).to_int()
 	if OS.get_cmdline_user_args().has("--look=plain"):
 		light = KitPlaceTuning.Light.EVEN
 		stones = KitPlaceTuning.Stones.BOXES
@@ -56,6 +68,7 @@ func _ready() -> void:
 	_build_ice()
 	_build_haze()
 	_build_steps()
+	_build_specks()
 	# The run finds its stones and makes the environment its own in its _ready, after this.
 	_set_up.call_deferred()
 
@@ -63,6 +76,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	# Every other scene draws with these at nothing.
 	_push(&"kit_below", 0.0)
+	_push(&"kit_texel", 0.0)
 	for name_of: StringName in GLOBALS:
 		_push(name_of, Vector4(0.0, 0.0, 1.0, 0.0))
 	RenderingServer.global_shader_parameter_set(&"kit_marks", null)
@@ -71,13 +85,14 @@ func _exit_tree() -> void:
 func _set_up() -> void:
 	if not is_inside_tree():
 		return
+	for node: Node in run.find_children("*", "PixelView", true, false):
+		_picture = node as PixelView
 	var world: WorldEnvironment = run.get_node_or_null("WorldEnvironment")
 	if world:
 		_env = world.environment
 		var sky := ShaderMaterial.new()
 		sky.shader = preload("res://shaders/kit_sky.gdshader")
 		sky.set_shader_parameter("night", KitLook.PALETTE.color(&"sky"))
-		sky.set_shader_parameter("stars", tuning.stars)
 		_env.sky = Sky.new()
 		_env.sky.sky_material = sky
 		_was = {&"ambient": _env.ambient_light_energy, &"fog": _env.fog_density, &"fog_color": _env.fog_light_color}
@@ -137,6 +152,11 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 		_taln_light.omni_range = tuning.taln_range if lit else float(_was[&"taln_range"])
 	var built: bool = stones == KitPlaceTuning.Stones.COLUMNS
 	_dressed.visible = built
+	if _picture:
+		_picture.set_lines(_lines if lit else 0)
+	_push(&"kit_shades", tuning.shades)
+	_push(&"kit_pattern", tuning.pattern)
+	_push(&"kit_grain", tuning.grain)
 	for node: Node in run.get_node("Map").get_children():
 		if node is KitStone:
 			(node as KitStone).show_plain(not built)
@@ -146,6 +166,8 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 
 
 func _show_fine(on: bool) -> void:
+	_specks.visible = on and tuning.specks > 0
+	_specks.emitting = _specks.visible
 	_haze.visible = on and tuning.haze > 0.0
 	for node: Node in run.find_children("*", "KitWell", true, false):
 		(node as KitWell).show_pool(on)
@@ -180,6 +202,8 @@ func _process(delta: float) -> void:
 	if _dressed == null:
 		return
 	marks.close(delta, tuning.strike_seconds)
+	# F2 takes the pixels off, here as in every station.
+	_push(&"kit_texel", texel if light == KitPlaceTuning.Light.CRACKS and (_picture == null or _picture.pixel_on) else 0.0)
 	var eye: Vector3 = run.camera().view_camera().global_position
 	var below: bool = eye.y < -0.05
 	if light == KitPlaceTuning.Light.CRACKS:
@@ -194,6 +218,7 @@ func _process(delta: float) -> void:
 			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high)
 	for stone: KitFoeStone in _foe_lights:
 		_foe_lights[stone].visible = light == KitPlaceTuning.Light.CRACKS and not stone.is_down
+	_specks.global_position = Vector3(run.taln().global_position.x, 0.0, run.taln().global_position.z)
 	var iced: bool = below and under == KitPlaceTuning.Under.ICE
 	_ice.visible = iced
 	_steps_node.visible = iced
@@ -301,6 +326,50 @@ func _build_steps() -> void:
 	_steps_node.custom_aabb = AABB(Vector3(-200.0, -2.0, -300.0), Vector3(400.0, 4.0, 500.0))
 	_steps_node.visible = false
 	add_child(_steps_node)
+
+
+func _build_specks() -> void:
+	_specks = GPUParticles3D.new()
+	_specks.amount = maxi(tuning.specks, 1)
+	_specks.lifetime = tuning.speck_seconds
+	_specks.preprocess = tuning.speck_seconds
+	_specks.local_coords = false
+	# They start upwind, as high as they fall in the time they have.
+	var reach: float = tuning.speck_reach
+	var wind: Vector3 = tuning.speck_wind
+	var way := ParticleProcessMaterial.new()
+	way.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	way.emission_box_extents = Vector3(reach, absf(wind.y) * tuning.speck_seconds * 0.5, reach)
+	way.emission_shape_offset = Vector3(-wind.x, absf(wind.y), -wind.z) * tuning.speck_seconds * 0.5
+	way.direction = wind.normalized()
+	way.spread = 8.0
+	way.gravity = Vector3.ZERO
+	way.initial_velocity_min = wind.length() * 0.7
+	way.initial_velocity_max = wind.length() * 1.3
+	way.turbulence_enabled = true
+	way.turbulence_noise_strength = 0.6
+	way.turbulence_influence_min = 0.03
+	way.turbulence_influence_max = 0.08
+	way.scale_min = 0.6
+	way.scale_max = 1.4
+	var comes := Gradient.new()
+	comes.offsets = PackedFloat32Array([0.0, 0.2, 0.85, 1.0])
+	comes.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color.WHITE, Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = comes
+	way.color_ramp = ramp
+	_specks.process_material = way
+	var speck := QuadMesh.new()
+	speck.size = Vector2.ONE * 0.06
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_speck.gdshader")
+	material.render_priority = 1
+	speck.material = material
+	_specks.draw_pass_1 = speck
+	_specks.visibility_aabb = AABB(Vector3(-60.0, -4.0, -60.0), Vector3(120.0, 30.0, 120.0))
+	_specks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_specks.visible = false
+	add_child(_specks)
 
 
 ## Where everybody treads, from under the ice.

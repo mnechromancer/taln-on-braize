@@ -439,6 +439,22 @@ kit_foe_c={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 0)
 }
+kit_texel={
+"type": "float",
+"value": 0.0
+}
+kit_shades={
+"type": "float",
+"value": 16.0
+}
+kit_pattern={
+"type": "float",
+"value": 0.0
+}
+kit_grain={
+"type": "float",
+"value": 0.0
+}
 kit_marks={
 "type": "sampler2D",
 "value": ""

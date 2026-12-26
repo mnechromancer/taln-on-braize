@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_dis
 
 #include "res://shaders/kit_place.gdshaderinc"
 #include "res://shaders/kit_cracks.gdshaderinc"
+#include "res://shaders/kit_pixels.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.1, 0.125, 0.18);
 uniform vec3 thin : source_color = vec3(0.17, 0.2, 0.28);
@@ -23,13 +24,18 @@ void vertex() {
 
 void fragment() {
 	vec2 at = world_pos.xz;
+	vec2 side = vec2(0.0);
+	vec2 texel;
+	if (kit_texel > 0.0) {
+		at += to_texel(at, side, texel);
+	}
 	vec3 way = world_pos - CAMERA_POSITION_WORLD;
 	float off = length(way);
 	float up = clamp(abs(way.y) / off, 0.0, 1.0);
 	vec2 crack = crack_at(at);
 	vec3 struck = kit_struck(at);
 	float open = max(kit_open(at), struck.r);
-	float line = max(crack_line(crack.x, open, at), struck.g);
+	float line = max(crack_line(crack.x, open, at, side), struck.g);
 	float beat = 0.7 + 0.3 * sin(at.y * 0.32 - TIME * 1.7);
 	vec3 lit = mix(to_screen(kit_seep.rgb) * 1.5, to_screen(kit_hot.rgb) * 1.35, kit_heat(at) * 0.85);
 	lit = mix(lit, to_screen(ember) * 1.4, struck.b);

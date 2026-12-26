@@ -16,6 +16,7 @@ func _run() -> void:
 	_check_columns()
 	await _check_under()
 	await _check_struck()
+	await _check_pixels()
 	_check_plain()
 	await _check_leaves()
 	print("\nMANUAL  The look itself, from every view, and what a frame costs on a graphics card.")
@@ -107,6 +108,21 @@ func _check_struck() -> void:
 	_check("Struck: always the same picture", place.marks.picture == picture, "%d by %d" % [picture.get_width(), picture.get_height()])
 
 
+func _check_pixels() -> void:
+	var picture: PixelView = place._picture
+	await process_frame
+	_check("Pixels: stone and ground are cut into them", is_equal_approx(place.pushed.get(&"kit_texel"), place.tuning.texel) and place.tuning.texel > 0.0,
+			"%s m" % place.pushed.get(&"kit_texel"))
+	_check("Pixels: the picture is drawn at so many lines", picture._lines == place.tuning.lines, "%d" % picture._lines)
+	if picture.viewport:
+		picture.set_pixel(false)
+		await process_frame
+		_check("Pixels: F2 takes them off", place.pushed.get(&"kit_texel") == 0.0, str(place.pushed.get(&"kit_texel")))
+		picture.set_pixel(true)
+		await process_frame
+		_check("Pixels: and puts them back", place.pushed.get(&"kit_texel") > 0.0, str(place.pushed.get(&"kit_texel")))
+
+
 func _check_plain() -> void:
 	var env: Environment = (run.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	place.show_as(KitPlaceTuning.Light.EVEN, KitPlaceTuning.Stones.BOXES, KitPlaceTuning.Under.OPEN)
@@ -118,7 +134,7 @@ func _check_plain() -> void:
 		plain = plain and stone._plain.visible and not stone._dressed.visible
 	_check("Back: the plain stones", plain and not (place.get_node(^"Columns") as Node3D).visible, str(plain))
 	_check("Back: the even light, with nothing over it", place.pushed.get(&"kit_below") == 0.0 and not env.volumetric_fog_enabled and not env.glow_enabled
-			and not env.ssao_enabled and is_equal_approx(env.ambient_light_energy, 0.9) and env.background_mode == Environment.BG_COLOR,
+			and not env.ssao_enabled and is_equal_approx(env.ambient_light_energy, 0.9) and place._picture._lines == 0 and not place._specks.visible and env.background_mode == Environment.BG_COLOR,
 			"ambient %.2f" % env.ambient_light_energy)
 	place.show_as(KitPlaceTuning.Light.CRACKS, KitPlaceTuning.Stones.COLUMNS, KitPlaceTuning.Under.ICE)
 

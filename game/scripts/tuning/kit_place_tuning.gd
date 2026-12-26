@@ -36,6 +36,26 @@ enum Under { OPEN, ICE }
 @export_range(0.0, 16.0, 0.05) var foe_energy: float = 0.0
 @export_range(0.0, 60.0, 0.5, "suffix:m") var foe_range: float = 1.0
 
+@export_group("Pixels")
+## Metres to a pixel of the ground and of stone; 0 for none (`--texel=0`).
+@export_range(0.0, 0.5, 0.005, "suffix:m") var texel: float = 0.0
+## Steps from black to white, how far the pattern pushes a pixel over a step,
+## and how much one pixel differs from the next.
+@export_range(2.0, 64.0, 1.0) var shades: float = 16.0
+@export_range(0.0, 1.0, 0.01) var pattern: float = 0.0
+@export_range(0.0, 1.0, 0.01) var grain: float = 0.0
+
+## The picture is drawn at about this many lines and scaled up whole; 0 for
+## the render tuning's own (`--lines=540`).
+@export_range(0, 1080, 1, "suffix:px") var lines: int = 0
+
+@export_group("Specks")
+## Cold specks round him that the wind carries and the cracks draw in: how many.
+@export_range(0, 1000, 10) var specks: int = 0
+@export_range(1.0, 60.0, 0.5, "suffix:m") var speck_reach: float = 20.0
+@export_range(0.5, 20.0, 0.1, "suffix:s") var speck_seconds: float = 6.0
+@export var speck_wind: Vector3 = Vector3.ZERO
+
 @export_group("Haze, glow and corners")
 ## Without these the picture is cheaper to draw (`--look=fast`).
 @export var fine: bool = false
@@ -70,9 +90,6 @@ enum Under { OPEN, ICE }
 ## How bright the ground is by itself, and round a crack.
 @export_range(0.0, 2.0, 0.01) var ground_lift: float = 0.0
 @export_range(0.0, 2.0, 0.01) var pool: float = 0.0
-
-## How bright the brightest stars are.
-@export_range(0.0, 4.0, 0.05) var stars: float = 0.0
 
 @export_group("Under the map")
 ## How much the ice hides, straight up and toward the horizon.

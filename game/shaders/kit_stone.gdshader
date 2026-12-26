@@ -5,9 +5,11 @@
 shader_type spatial;
 render_mode specular_disabled;
 
+#define OWN_LIGHT
 #include "res://shaders/braize_light.gdshaderinc"
 #include "res://shaders/kit_place.gdshaderinc"
 #include "res://shaders/kit_cracks.gdshaderinc"
+#include "res://shaders/kit_pixels.gdshaderinc"
 
 global uniform vec4 braize_seam_color;
 global uniform float braize_seam_cell;
@@ -36,32 +38,43 @@ uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
 
 varying vec3 world_pos;
 varying float shade;
+// Which square of the surface this is, for light().
+varying vec2 square;
+// Its own metres, and which way it is turned: the squares stay on it when it moves.
+varying vec3 own_pos;
+varying flat vec3 own_x;
+varying flat vec3 own_y;
+varying flat vec3 own_z;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 long = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	own_pos = VERTEX * long;
+	own_x = MODEL_MATRIX[0].xyz / long.x;
+	own_y = MODEL_MATRIX[1].xyz / long.y;
+	own_z = MODEL_MATRIX[2].xyz / long.z;
 	shade = shaded ? COLOR.r : 1.0;
 }
 
-vec3 from_below(vec3 facing, vec3 view, bool under) {
+vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
 	vec3 own = to_screen(base);
 	float ours = kit_signal(own);
 	vec3 c = mix(mix(own, to_screen(albedo), 0.35), own * 1.25, ours) * shade;
-	vec3 struck = kit_struck(world_pos.xz);
-	vec3 seep = mix(kit_seep_at(world_pos.xz), to_screen(ember), struck.b * 0.7);
-	float open = kit_open(world_pos.xz) + struck.r * 1.4;
+	vec3 struck = kit_struck(world_at.xz);
+	vec3 seep = mix(kit_seep_at(world_at.xz), to_screen(ember), struck.b * 0.7);
+	float open = kit_open(world_at.xz) + struck.r * 1.4;
 	float edge = pow(1.0 - clamp(dot(facing, view), 0.0, 1.0), 2.6);
 	if (under) {
 		return c * (0.12 + 0.34 * max(-facing.y, 0.0) + 0.2 * abs(facing.x)) + c * ours * 0.3;
 	}
 	float top = smoothstep(0.5, 0.9, facing.y);
-	float foot = exp(-max(world_pos.y, 0.0) * 0.3) * (0.45 + open);
+	float foot = exp(-max(world_at.y, 0.0) * 0.3) * (0.45 + open);
 	vec3 plain = c * (0.24 + 0.1 * facing.x + 0.22 * top) + seep * (0.62 * foot + 0.05) * (1.0 - top * 0.75) * (0.75 + 0.25 * facing.x);
 	vec3 kept = c * (0.62 + 0.12 * facing.x + 0.22 * top) + seep * foot * 0.12;
 	return mix(plain, kept, ours) + seep * edge * 0.3;
 }
 
-vec3 ground_from_below() {
-	vec2 at = world_pos.xz;
+vec3 ground_from_below(vec2 at, vec2 side) {
 	vec2 crack = crack_at(at);
 	vec3 struck = kit_struck(at);
 	float open = max(kit_open(at), struck.r);
@@ -76,7 +89,7 @@ vec3 ground_from_below() {
 		beat *= dark;
 		c *= mix(0.6, 1.0, dark);
 	}
-	float line = max(crack_line(crack.x, open, at), struck.g);
+	float line = max(crack_line(crack.x, open, at, side), struck.g);
 	vec3 seep = mix(kit_seep_at(at), to_screen(ember), struck.b);
 	vec3 shown = c * (ground_lift + 0.5 * lit) + seep * mix(beat, 1.0, struck.r) * (line * mix(0.42 + 0.5 * open, 1.1 + struck.r * 0.5, hot) * mix(1.0, power, line) + lit * pool);
 	// Never so bright that its colour is lost.
@@ -98,17 +111,36 @@ void fragment() {
 		if (dot(flat_normal, VIEW) < 0.0) {
 			flat_normal = -flat_normal;
 		}
+		vec3 at = world_pos;
+		vec2 side = vec2(0.0);
+		vec2 texel = vec2(0.0);
+		if (kit_texel > 0.0) {
+			if (seams) {
+				at.xz += to_texel(at.xz, side, texel);
+			} else {
+				// Two ways along this face, by the stone's own up.
+				vec3 out_of = normalize(cross(dFdy(own_pos), dFdx(own_pos)));
+				vec3 across = abs(out_of.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), out_of));
+				vec3 along = cross(out_of, across);
+				vec2 by = to_texel(vec2(dot(own_pos, across), dot(own_pos, along)), side, texel);
+				vec3 moved = across * by.x + along * by.y;
+				at += own_x * moved.x + own_y * moved.y + own_z * moved.z;
+			}
+			LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
+		}
+		square = texel;
+		float pattern = bayer4(texel);
 		if (seams) {
 			ALBEDO = albedo;
-			EMISSION = to_light(ground_from_below());
+			EMISSION = to_light(in_shades(ground_from_below(at.xz, side), texel, pattern));
 		} else {
 			NORMAL = flat_normal;
 			vec3 facing = normalize((INV_VIEW_MATRIX * vec4(flat_normal, 0.0)).xyz);
-			vec3 view = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+			vec3 view = normalize(CAMERA_POSITION_WORLD - at);
 			ALBEDO = mix(albedo, base, kit_signal(to_screen(base)) * 0.7) * shade;
 			// As the light that falls on it, not its own: so corners darken (the
 			// environment's ambient occlusion) and bounce their colour.
-			IRRADIANCE = vec4(to_light(from_below(facing, view, CAMERA_POSITION_WORLD.y < 0.0)) / max(ALBEDO, vec3(0.02)), 1.0);
+			IRRADIANCE = vec4(to_light(in_shades(from_below(at, facing, view, CAMERA_POSITION_WORLD.y < 0.0), texel, pattern)) / max(ALBEDO, vec3(0.02)), 1.0);
 		}
 	} else {
 		ALBEDO = albedo * shade;
@@ -119,4 +151,15 @@ void fragment() {
 			EMISSION += braize_seam_color.rgb * braize_seam_glow * lit;
 		}
 	}
+}
+
+// braize_light's, but the pattern at its edges goes by the surface's squares.
+void light() {
+	float i = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+	if (braize_light_steps > 0) {
+		float steps = float(braize_light_steps) * (kit_texel > 0.0 ? 2.0 : 1.0);
+		float t = (bayer4(kit_texel > 0.0 ? square : FRAGCOORD.xy) - 0.5) * braize_dither;
+		i = clamp(floor(i * steps + 0.5 + t) / steps, 0.0, 1.0);
+	}
+	DIFFUSE_LIGHT += i * LIGHT_COLOR / PI;
 }
