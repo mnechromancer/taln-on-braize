@@ -32,7 +32,7 @@ const ABILITIES: Dictionary[StringName, Array] = {
 	&"cairn": ["Cairn", "A stone they crowd round. Land on it and it throws you on."],
 	&"spores": ["Spores", "A cloud where you look. Whoever walks in falls ill and slows down."],
 	&"burst": ["Burst", "Everyone who is ill bursts."],
-	&"push": ["Push", "The wall in front of you slides until it meets stone. Push one into an outpost to hurt it."],
+	&"push": ["Push", "The wall in front of you slides until it meets stone. Push one into a Fortress to hurt it."],
 	&"tower": ["Tower", "Raise a tower on a lit seam. Each seam has its own kind."],
 	&"walk": ["Get up", "Hold on a tower, look, let go. It walks there."],
 	&"raise": ["Raise", "One more for your army. It costs motes."],
@@ -85,14 +85,14 @@ const UNITS: Dictionary[StringName, String] = {
 	&"shield": "shield", &"hound": "hounds", &"sling": "sling", &"bull": "bull", &"lantern": "lantern",
 }
 
-const AIM_OUTPOSTS := "Break both outposts."
-const AIM_OUTPOST := "Break the %s outpost."
-const AIM_BREAKER := "Bring the breaker down."
+const AIM_OUTPOSTS := "Break both Fortresses."
+const AIM_OUTPOST := "Break the %s Fortress."
+const AIM_BREAKER := "Bring the Thunderclast down."
 const AIM_WALKS := "It walks. Stop it before the Well."
 const LEFT_SIDE := "left"
 const RIGHT_SIDE := "right"
-const OUTPOST := "Outpost"
-const BREAKER := "Breaker"
+const OUTPOST := "Fortress"
+const BREAKER := "Thunderclast"
 const WELL := "Well"
 const HEALTH := "Health"
 const SHUT := "shut"
@@ -139,8 +139,8 @@ const ARMY_FULL := "Your army is full"
 const NOBODY := "You have nobody to send"
 const GIANT_NEEDS := "Four or more, close together"
 const NOT_NOW := "Not down here"
-const OUTPOST_FELL := "The %s outpost is down"
-const BREAKER_OPENED := "You can hurt the breaker now"
+const OUTPOST_FELL := "The %s Fortress is down"
+const BREAKER_OPENED := "You can hurt the Thunderclast now"
 const BREAKER_ROSE := "It gets up"
 const TOWER_FELL := "You lost a tower"
 

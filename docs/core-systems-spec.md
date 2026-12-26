@@ -1411,6 +1411,16 @@ The four-kit run's look was timed on a graphics card for the first time (Radeon 
 | 1 | Changed (v1.56 #7): the four-kit run's picture has **720 lines or more, never fewer**: 1080 in a full screen of 1920 by 1080 (was 540), 720 at 1280 by 720, 2560 by 1440 and 3840 by 2160. Other scenes keep the nearest whole scale (v1.11 #1) | `PixelView.set_lines`, `RenderTuning.scale_leaving` | "About 720" was rounded to 540 on his screen, coarser than the pictures he picked from |
 | 2 | A square, and a pixel of a figure, is as big in the picture in every window: they double at the distance where one covers a line of 720, however many lines there are | `PixelView.finer`, `kit_finer`, `KitFigures` | More lines make the edges cleaner and the pixels no smaller |
 
+### v1.61 — 2026-12-26 (P2-46: Thunderclasts and Fortresses)
+
+Jamison, after the first four-kit run on his PC: "let's rename breakers to Thunderclasts [...] and enemy towers to Fortresses".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Every breaker is a **Thunderclast** and every outpost a **Fortress**, wherever the player reads it: the slice, the lane map and the four-kit run. Both are written with a capital | `UiText`, `KitText`, the four-kit run's builder | His ruling |
+| 2 | "Breaker" and "outpost" stay in the code, the tuning, the log's events, a bug report's facts and the older sections of this spec. They mean the same two things | everywhere else | Old logs and the tools that read them keep working |
+| 3 | Taln's own towers, the ones he raises, are still towers | `UiText`, `KitText` | Only the enemy's were renamed |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

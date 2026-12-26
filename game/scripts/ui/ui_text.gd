@@ -67,7 +67,7 @@ const STRAIN := "Strain"
 ## Beside its empty pips on the lane map, until the first is filled (spec v1.41).
 const STRAIN_HINT := "far throws add to it, then some go wrong"
 ## The same with the test of spec v1.46 on, in its two ways, and its notice.
-const STRAIN_HINT_CLEARS := "far throws add to it, a fallen outpost clears it"
+const STRAIN_HINT_CLEARS := "far throws add to it, a fallen Fortress clears it"
 const STRAIN_HINT_FADES := "far throws add to it, then it wears off"
 const STRAIN_CLEARED := "Strain cleared"
 const WAVE := "Wave %d / %d"
@@ -76,7 +76,7 @@ const LULL := "Lull"
 const RETURNS := "Returns %d"
 # Braize slice: region name, tier and the difficulty clock; then the objective.
 const REGION := "%s   Tier %d   Clock %d"
-const BREAKER_SITE := "Breaker site  %d m  %s"
+const BREAKER_SITE := "Thunderclast site  %d m  %s"
 const SIEGE := "Siege  %d s"
 const SEALS_OPEN := "Seals open: Tier %d ahead"
 ## The lane map (P2-33): the Well's Health and the next wave; one row per lane.
@@ -94,17 +94,17 @@ const LANE_AWAY := " "
 const LANE_CROWD := "%d on it, nearest %d m from the Well"
 const LANE_CLEAR := "clear"
 const LANE_OURS := "%s   ours %d, %d m out"
-const LANE_BREAKER := "breaker needs %d s"
-const LANE_BREAKER_AT := "breaker needs %d s  %d m  %s"
+const LANE_BREAKER := "Thunderclast needs %d s"
+const LANE_BREAKER_AT := "Thunderclast needs %d s  %d m  %s"
 const LANE_HOLDING := "holding, %d s to go"
 ## The outpost that must fall next (spec v1.25): which, its Health, what it needs, the way.
-const LANE_OUTPOST := "outpost %d of %d  %d%%  %s  %d m  %s"
-const OUTPOST_NAME := "Outpost  %d%%"
+const LANE_OUTPOST := "Fortress %d of %d  %d%%  %s  %d m  %s"
+const OUTPOST_NAME := "Fortress  %d%%"
 const OUTPOST_SHUT := "needs your constructs"
 ## Over the first of them on the way up, until an outpost has fallen (spec v1.41).
-const OUR_CONSTRUCTS := "Your constructs\nwalking to the outpost"
+const OUR_CONSTRUCTS := "Your constructs\nwalking to the Fortress"
 ## As a run begins: what there is to do (spec v1.41).
-const LANE_GOAL := "Take the breaker at the far end. Keep the Well standing."
+const LANE_GOAL := "Take the Thunderclast at the far end. Keep the Well standing."
 const OUTPOST_OPEN := "land on it"
 ## Still resting from the last landing, when another would do nothing (spec v1.39).
 const OUTPOST_RESTS := "land again in %d s"
@@ -113,29 +113,29 @@ const OUTPOST_ON_TALN := "strikes you until constructs come"
 ## Damage from an outpost or a breaker as it lands, and after a Return what did it.
 const STRUCK_BY := "%s struck you  -%d"
 ## Beside his Health bar over the field (spec v1.35).
-## Who did it comes first: "-18 Outpost" read as the outpost's loss (spec v1.41).
+## Who did it comes first: "-18 Fortress" read as the Fortress's loss (spec v1.41).
 const BLOW := "%s hit you  -%d"
 const STRUCK_DOWN := "What struck you:  %s"
 const STRUCK_PART := "%s %d"
-const FOES: Dictionary[StringName, String] = {&"outpost": "Outpost", &"breaker": "Breaker", &"swarm": "Swarm"}
+const FOES: Dictionary[StringName, String] = {&"outpost": "Fortress", &"breaker": "Thunderclast", &"swarm": "Swarm"}
 ## The same with the lane drawn as a strip (spec v1.28): the next wave over it, what to do under it.
 const STRIP_WAVE := "Wave %d in %d s:  %s"
-const STRIP_OUTPOST := "Outpost %d of %d:  %s  %d m  %s"
-const STRIP_BREAKER := "Breaker:  stand in its ring, %d s  %d m  %s"
-const STRIP_HOLDING := "Breaker:  holding, %d s to go"
+const STRIP_OUTPOST := "Fortress %d of %d:  %s  %d m  %s"
+const STRIP_BREAKER := "Thunderclast:  stand in its ring, %d s  %d m  %s"
+const STRIP_HOLDING := "Thunderclast:  holding, %d s to go"
 ## A breaker that gets up and walks (spec v1.45, a test).
-const NOTICE_RISEN := "The breaker gets up. It walks for the Well. Land on it"
-const STRIP_RISEN := "Breaker:  %d%%, walking to the Well.  Land on it  %d m  %s"
-const RISEN_NAME := "Breaker  %d%%"
-const RISEN_HIT := "Breaker  %d%%  -%d"
-const STRIP_FALLEN := "Breaker fallen"
-const LANE_FALLEN := "breaker fallen"
+const NOTICE_RISEN := "The Thunderclast gets up. It walks for the Well. Land on it"
+const STRIP_RISEN := "Thunderclast:  %d%%, walking to the Well.  Land on it  %d m  %s"
+const RISEN_NAME := "Thunderclast  %d%%"
+const RISEN_HIT := "Thunderclast  %d%%  -%d"
+const STRIP_FALLEN := "Thunderclast fallen"
+const LANE_FALLEN := "Thunderclast fallen"
 const LANDING_COUNT := "%d struck"
 ## Under a falling star, whose ground burns on (spec v1.42).
 const STAR_COUNT := "%d struck\nThe fire burns them, not you"
 ## The first look down the lane (spec v1.47): what the camera passes and what to do about it.
-const LOOK_BREAKER: Array[String] = ["The breaker", "Bring it down and the lane is done."]
-const LOOK_OUTPOSTS: Array[String] = ["The outposts", "They go first. Your constructs open them, you land on them."]
+const LOOK_BREAKER: Array[String] = ["The Thunderclast", "Bring it down and the lane is done."]
+const LOOK_OUTPOSTS: Array[String] = ["The Fortresses", "They go first. Your constructs open them, you land on them."]
 const LOOK_RINGS: Array[String] = ["The rings", "Land on one. A tower, a wall or a mending stone goes up."]
 const LOOK_WELL: Array[String] = ["The Well", "If it falls, the lane closes."]
 const LOOK_SKIP := "any key: begin"
@@ -146,7 +146,7 @@ const SETUP_BARE := "%s\nland here  %d%%"
 const SETUP_LAND := "%s\nland here"
 ## Over the lane's two ends in the whole-map view.
 const MAP_WELL := "Well  %d"
-const MAP_BREAKER := "Breaker"
+const MAP_BREAKER := "Thunderclast"
 ## What stands, then what raises it and how far that is, on a line of its own
 ## (spec v1.48: "Tower 1  next 0%" told a new player nothing, and "Level 2: 40%
 ## built" that it builds itself).
@@ -197,10 +197,10 @@ const OUTCOME_HELD := "Held"
 const OUTCOME_CLOSED := "Closed"
 const SUMMARY_TIME := "Time  %d:%02d"
 ## The lane's lines on the end screen (spec v1.32): what ended it, and how far it got.
-const LANE_END_BREAKER := "The breaker fell and the Well stands"
-const LANE_END_WELL := "The Well fell. The breaker still stands"
-const LANE_END_RETURNS := "No Returns left. The breaker still stands"
-const LANE_SUMMARY := "Wave %d   Outposts fallen %d of %d   Setups raised %d   Well %d of %d"
+const LANE_END_BREAKER := "The Thunderclast fell and the Well stands"
+const LANE_END_WELL := "The Well fell. The Thunderclast still stands"
+const LANE_END_RETURNS := "No Returns left. The Thunderclast still stands"
+const LANE_SUMMARY := "Wave %d   Fortresses fallen %d of %d   Setups raised %d   Well %d of %d"
 const SUMMARY_KILLS := "Kills  %d"
 const SUMMARY_RETURNS := "Returns  %d"
 const SUMMARY_FILLS := "Agony fills  %d Welcomed, %d Banked"
