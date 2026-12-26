@@ -30,5 +30,7 @@ body_height = 1.9
 eye_height = 1.55
 eye_ahead = 0.3
 eye_radius = 0.27
+figure = &"kit_slinger"
+stride = 2.2
 mesh = ExtResource("1_mesh")
 material = ExtResource("2_mat")

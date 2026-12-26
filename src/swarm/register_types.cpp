@@ -6,6 +6,7 @@
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 
+#include "figure_pictures.h"
 #include "mote_server.h"
 #include "mote_tuning.h"
 #include "swarm_server.h"
@@ -19,6 +20,7 @@ void initialize_swarm_module(ModuleInitializationLevel p_level) {
 		return;
 	}
 
+	GDREGISTER_CLASS(FigurePictures);
 	GDREGISTER_CLASS(SwarmType);
 	GDREGISTER_CLASS(SwarmTuning);
 	GDREGISTER_CLASS(SwarmServer);

@@ -71,6 +71,8 @@ public:
 	SWARM_ACCESSORS(double, eye_height)
 	SWARM_ACCESSORS(double, eye_ahead)
 	SWARM_ACCESSORS(double, eye_radius)
+	SWARM_ACCESSORS(StringName, figure)
+	SWARM_ACCESSORS(double, stride)
 	SWARM_ACCESSORS(Ref<Mesh>, mesh)
 
 	bool is_commander() const { return commander_radius > 0.0; }
@@ -133,6 +135,10 @@ private:
 	double eye_height = 1.4;
 	double eye_ahead = 0.2;
 	double eye_radius = 0.25;
+	// Drawn as pictures of this figure, when the server has pictures (P2-44, SwarmServer::set_pictures), and the metres
+	// it covers in two steps. Without either it is drawn as its mesh, as before.
+	StringName figure;
+	double stride = 0.0;
 	Ref<Mesh> mesh;
 	Ref<Material> material;
 };

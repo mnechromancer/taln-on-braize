@@ -27,5 +27,7 @@ body_height = 0.85
 eye_height = 0.55
 eye_ahead = 0.6
 eye_radius = 0.25
+figure = &"kit_runner"
+stride = 2.0
 mesh = ExtResource("1_mesh")
 material = ExtResource("2_mat")

@@ -16,8 +16,9 @@ TAU = math.tau
 
 with open(os.path.join(ROOT, "art", "palette.json"), encoding="utf-8") as _f:
     _PALETTE = json.load(_f)
-PALETTE = {**_PALETTE["environment"], **_PALETTE["signal"]}
-ENVIRONMENT_ROLES = set(_PALETTE["environment"])
+PALETTE = {**_PALETTE["environment"], **_PALETTE["taln"], **_PALETTE["signal"]}
+# Skin is Taln's alone, but like the environment it never glows.
+ENVIRONMENT_ROLES = set(_PALETTE["environment"]) | set(_PALETTE["taln"])
 
 
 def reset():
@@ -25,12 +26,13 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def linear(hex_colour):
-    """A palette hex as Blender wants it: linear RGB (Blender's colour inputs are linear; the hexes are sRGB)."""
+def linear(hex_colour, shade=1.0):
+    """A palette hex as Blender wants it: linear RGB (Blender's colour inputs are linear; the hexes are sRGB). A shade
+    under 1 darkens it as it shows on the screen."""
     h = hex_colour.lstrip("#")
     out = []
     for i in (0, 2, 4):
-        c = int(h[i:i + 2], 16) / 255.0
+        c = int(h[i:i + 2], 16) / 255.0 * shade
         out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
     return tuple(out)
 
@@ -39,19 +41,23 @@ def _camel(role):
     return "".join(part.capitalize() for part in role.split("_"))
 
 
-def material(role, glow=0.0, rough=1.0, name=None):
+def material(role, glow=0.0, rough=1.0, name=None, shade=1.0):
     """A flat material in one palette role. Environment roles are named Env_<Role>, signal roles Sig_<Role>; a glow
     above 0 makes it emissive in its own colour. Only signal roles may glow (Art Direction, Palette system), except
-    the Well's glow, which lights seams from below."""
+    the Well's glow, which lights seams from below. A shade under 1 is the same colour that much darker, and is in the
+    name as a percentage: Env_Bone_74."""
     if role not in PALETTE:
         raise ValueError(f"'{role}' is not a palette role: {sorted(PALETTE)}")
     if glow > 0.0 and role in ENVIRONMENT_ROLES and role != "well_glow":
         raise ValueError(f"environment role '{role}' may not glow")
-    name = name or f"{'Env' if role in ENVIRONMENT_ROLES else 'Sig'}_{_camel(role)}"
+    if not 0.0 < shade <= 1.0:
+        raise ValueError(f"a shade is a share of a palette colour, not {shade}")
+    part = "" if shade == 1.0 else f"_{round(shade * 100)}"
+    name = name or f"{'Env' if role in ENVIRONMENT_ROLES else 'Sig'}_{_camel(role)}{part}"
     existing = bpy.data.materials.get(name)
     if existing:
         return existing
-    colour = linear(PALETTE[role])
+    colour = linear(PALETTE[role], shade)
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     node = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -197,21 +203,23 @@ def triangles(objects=None):
     return total
 
 
-def save_and_export(asset, budget, glb_name=None):
+def save_and_export(asset, budget, glb_name=None, each=False):
     """Saves the .blend beside the sources and exports every object as one .glb into game/art/models. Refuses to
-    export over the triangle budget."""
+    export over the triangle budget (`each`: the budget is for every object by itself, for a set of figures)."""
     bpy.context.view_layer.update()
     objects = list(bpy.data.objects)
     count = triangles(objects)
-    if count > budget:
-        raise RuntimeError(f"{asset}: {count} triangles, over its budget of {budget}")
+    most = max(triangles([obj]) for obj in objects) if each else count
+    if most > budget:
+        raise RuntimeError(f"{asset}: {most} triangles, over its budget of {budget}")
     os.makedirs(MODELS, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
         obj.select_set(True)
     path = os.path.join(MODELS, f"{glb_name or asset}.glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
-                              export_apply=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
+                              export_apply=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False,
+                              export_extras=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", asset, f"{asset}.blend"))
     print(f"{asset}: {count} triangles (budget {budget}), {os.path.getsize(path) // 1024} KB -> {path}")
 

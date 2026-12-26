@@ -85,6 +85,7 @@ var _end_left: float = -1.0
 @onready var sounds: KitSounds = $KitSounds
 @onready var hands: KitHands = $KitHands
 @onready var progress: KitProgress = $KitProgress
+@onready var figures: KitFigures = $KitFigures
 
 
 func _ready() -> void:
@@ -130,6 +131,7 @@ func _ready() -> void:
 		kit.set_up(self)
 	hands.set_up(self)
 	progress.set_up(self)
+	figures.set_up(self)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override

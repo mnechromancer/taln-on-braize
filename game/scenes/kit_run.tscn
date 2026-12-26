@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://scripts/kits/kit_clock.gd" id="37_ap4px"]
 [ext_resource type="Script" path="res://scripts/kits/kit_hands.gd" id="38_fjj7g"]
 [ext_resource type="Script" path="res://scripts/kits/kit_progress.gd" id="39_d2tgs"]
+[ext_resource type="Script" path="res://scripts/kits/kit_figures.gd" id="39_figs"]
 [ext_resource type="Script" path="res://scripts/kits/kit_fx.gd" id="40_pi7g4"]
 [ext_resource type="Script" path="res://scripts/kits/kit_shots.gd" id="41_ukcfy"]
 [ext_resource type="Script" path="res://scripts/kits/kit_sounds.gd" id="42_2spnt"]
@@ -404,6 +405,9 @@ script = ExtResource("38_fjj7g")
 
 [node name="KitProgress" type="Node" parent="." unique_id=1778156803]
 script = ExtResource("39_d2tgs")
+
+[node name="KitFigures" type="Node" parent="."]
+script = ExtResource("39_figs")
 
 [node name="KitFx" type="Node3D" parent="." unique_id=1499355873]
 script = ExtResource("40_pi7g4")

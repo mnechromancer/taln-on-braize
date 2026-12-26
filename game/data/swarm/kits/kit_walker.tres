@@ -27,5 +27,7 @@ body_height = 1.55
 eye_height = 1.35
 eye_ahead = 0.22
 eye_radius = 0.27
+figure = &"kit_walker"
+stride = 2.4
 mesh = ExtResource("1_mesh")
 material = ExtResource("2_mat")
