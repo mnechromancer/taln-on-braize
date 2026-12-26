@@ -65,7 +65,6 @@ var downs: int = 0
 var body: KitBodyTuning
 var _down_left: float = 0.0
 var _safe_left: float = 0.0
-var _under_wanted: bool = false
 
 @onready var _model: Node3D = $Body
 

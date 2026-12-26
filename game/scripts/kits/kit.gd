@@ -11,7 +11,6 @@ signal used(ability: StringName, by_itself: bool)
 
 const LEFT := &"left"
 const RIGHT := &"right"
-const KEYS: Array[StringName] = [&"q", &"e", &"r", &"f"]
 
 var id: StringName = &""
 var run: KitRun
