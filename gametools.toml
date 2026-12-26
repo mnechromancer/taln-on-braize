@@ -776,3 +776,41 @@ watch = [
     "game/scripts/tuning/render_tuning.gd",
     "game/data/tuning/render_tuning.tres",
 ]
+
+[suites.p2_41]
+script = "game/tools/checks/p2_41_checks.gd"
+about = "the four-kit run: the start screen, the kit_* keys, what every kit shares, the views and what they aim at, changing kits, what a kit does by itself and doesn't, going down, how new things are spaced, the roads and waves, outposts, the breaker, both ends, the words, what a bug report says"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/swarm/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/camera/",
+    "game/scripts/taln/",
+    "game/scripts/structures/",
+    "game/scripts/station/",
+    "game/scripts/cycle/",
+    "game/scripts/telemetry/telemetry_recorder.gd",
+    "game/tools/setup_input_map.gd",
+    "game/tools/build_kit_run.gd",
+    "game/tools/build_graybox_station.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_41_kits]
+script = "game/tools/checks/p2_41_kits_checks.gd"
+about = "each of the four kits' abilities pressed by its button, what each kit does by itself, and the twelve named pairs of what two kits do together"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/swarm/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/structures/",
+    "game/scripts/station/",
+    "game/tools/checks/p2_41_base.gd",
+]

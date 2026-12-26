@@ -26,6 +26,7 @@ func _run() -> void:
 	await _check_ends()
 	_check_words()
 	await _check_report()
+	await _check_round()
 	print("")
 	print("MANUAL  How the views move, whether he can tell what is his at a glance, and how it feels to throw him.")
 
@@ -52,6 +53,54 @@ func _check_start() -> void:
 	await _fresh(&"earth", true)
 	_check("Start: all four, with everything", run.owned_kits().size() == 4
 			and run.kits.all(func(kit: Kit) -> bool: return kit.next_ability() == &""), "%d kits" % run.owned_kits().size())
+
+
+# --- opened as he opens it, and once more ----------------------------------------
+
+## The start screen of a run that is the game's own scene, and its first answer.
+func _begins_at(row: int, kit: StringName) -> bool:
+	for i in 10:
+		await process_frame
+	run = current_scene as KitRun
+	if run == null:
+		return false
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	var asked: bool = menu.asks == &"start" and paused
+	menu._held = 0.0
+	menu.press(row)
+	await _ticks(20)
+	return asked and run.hand == run.kit(kit) and Cycle.director().station == run and not paused and run.wave == 0 and run.well_health == run.tuning.well_health
+
+
+func _check_round() -> void:
+	if is_instance_valid(run):
+		run.queue_free()
+		await process_frame
+	paused = false
+	change_scene_to_file(RUN)
+	var opened: bool = await _begins_at(2, &"earth")
+	var pause: PauseMenu = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	var stood: bool = paused
+	pause.press(&"start_over")
+	pause.press(&"start_over")
+	var over: bool = await _begins_at(0, &"meteor")
+	run._hurt_well(9999.0)
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	for i in 60 * 8:
+		if menu.asks == &"end":
+			break
+		await physics_frame
+	var ended: bool = menu.asks == &"end"
+	menu._held = 0.0
+	menu.press(0)
+	var again: bool = await _begins_at(3, &"summon")
+	_check("Round: opened as the game's scene, started over from the pause menu, and again from the end screen", opened and stood and over and ended and again,
+			"opened %s, paused %s, over %s, ended %s, again %s" % [opened, stood, over, ended, again])
+	if current_scene:
+		unload_current_scene()
+	Cycle.director().scene_override = ""
+	await process_frame
 
 
 # --- the keyboard ----------------------------------------------------------------

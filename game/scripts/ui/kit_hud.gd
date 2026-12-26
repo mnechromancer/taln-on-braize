@@ -62,6 +62,7 @@ func _ready() -> void:
 	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top()
 	_build_bottom()
+	_build_kits()
 	_map = KitMap.new()
 	_map.run = run
 	_root.add_child(_map)
@@ -230,21 +231,26 @@ func _build_bottom() -> void:
 	(_health.back as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_health.back)
 
-	var kits := HBoxContainer.new()
-	kits.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	kits.add_theme_constant_override(&"separation", 6)
-	kits.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(kits)
+
+## His kits in the corner, out of the way of what he looks at.
+func _build_kits() -> void:
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override(&"separation", 5)
+	_root.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	column.offset_left = 16.0
+	column.offset_bottom = -14.0
 	for i in 4:
-		kits.add_child(_build_kit())
+		column.add_child(_build_kit())
 
 	var light := HBoxContainer.new()
 	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	light.alignment = BoxContainer.ALIGNMENT_CENTER
 	light.add_theme_constant_override(&"separation", 8)
 	_light_text = _text(KitText.LIGHT, 13, DIM)
 	light.add_child(_light_text)
-	_light = _bar(Vector2(220.0, 8.0), KitLook.PALETTE.color(&"honor"))
+	_light = _bar(Vector2(130.0, 8.0), KitLook.PALETTE.color(&"honor"))
 	(_light.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	light.add_child(_light.back)
 	column.add_child(light)
@@ -288,7 +294,7 @@ func _build_kit() -> Control:
 	box.add_child(words)
 	var name_label := _text("", 14, TEXT)
 	words.add_child(name_label)
-	var count := _text("", 13, DIM)
+	var count := _text("", 13, TEXT)
 	words.add_child(count)
 	var state := _text("", 13, DIM)
 	words.add_child(state)
