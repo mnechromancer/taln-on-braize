@@ -5,7 +5,9 @@
 #include <cstring>
 #include <string>
 
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/worker_thread_pool.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
 namespace {
@@ -26,6 +28,12 @@ constexpr float kStick = 0.62f;
 constexpr float kSizeStick = 0.12f;
 // A pixel of a picture covers at least about this many of the screen's.
 constexpr float kLeastPixels = 1.0f;
+// Metres a figure may reach into the view from outside of it.
+constexpr float kWide = 3.0f;
+// Layers being filled at once.
+constexpr int kOpen = 6;
+// No more cores than this draw at once.
+constexpr int kCores = 8;
 
 enum Part { BODY, THIGH_L, THIGH_R, SHIN_L, SHIN_R, ARM_L, ARM_R, FORE_L, FORE_R, HEAD, CLOTH, PARTS };
 enum Number { P_THIGH = 0, P_SHIN = 2, P_ARM = 4, P_FORE = 6, P_HEAD = 8, P_CLOTH = 9, P_LEAN = 10, P_RAISED = 11 };
@@ -40,6 +48,8 @@ inline int up_to(float p_at) {
 
 FigurePictures::FigurePictures() {
 	inks.push_back(Color(0, 0, 0, 0));
+	// One is left for the rest of the game.
+	tables.resize(std::clamp(int(OS::get_singleton()->get_processor_count()) - 1, 1, kCores));
 	lit.push_back(0);
 	set_room(64, 2.0);
 }
@@ -47,7 +57,6 @@ FigurePictures::FigurePictures() {
 void FigurePictures::set_room(int p_layers, double p_ms_a_frame) {
 	ERR_FAIL_COND(p_layers < 1 || p_layers > 2048);
 	usec_a_frame = uint64_t(std::max(p_ms_a_frame, 0.0) * 1000.0);
-	spent = 0;
 	known.clear();
 	layers.assign(p_layers, Layer());
 	TypedArray<Image> images;
@@ -56,7 +65,7 @@ void FigurePictures::set_room(int p_layers, double p_ms_a_frame) {
 		layer.texels.fill(0);
 		images.push_back(Image::create_from_data(LAYER_SIDE, LAYER_SIDE, false, Image::FORMAT_RGBA8, layer.texels));
 	}
-	open = 0;
+	open.assign(1, 0);
 	texture.instantiate();
 	texture->create_from_images(images);
 	if (ink_texture.is_null()) {
@@ -96,7 +105,7 @@ void FigurePictures::forget() {
 		layer.top = 0;
 		layer.seen = 0;
 	}
-	open = 0;
+	open.assign(1, 0);
 }
 
 int FigurePictures::add_ink(const Color &p_color, int p_kind, bool p_lit) {
@@ -180,8 +189,21 @@ void FigurePictures::set_frames(int p_figure, int p_doing, const PackedFloat32Ar
 void FigurePictures::look(const Vector3 &p_eye, double p_pixels) {
 	eye = p_eye;
 	pixels = float(std::max(p_pixels, 1.0));
-	spent = 0;
+	sight = -2.0f;
 	++frame;
+}
+
+void FigurePictures::set_sight(const Vector3 &p_ahead, double p_cosine) {
+	ahead = p_ahead.normalized();
+	sight = float(p_cosine);
+}
+
+bool FigurePictures::in_sight(const Vector3 &p_at) const {
+	if (sight < -1.0f) {
+		return true;
+	}
+	const Vector3 to = p_at - eye;
+	return float(to.dot(ahead)) >= sight * float(to.length()) - kWide;
 }
 
 void FigurePictures::view_of(int p_figure, const Vector3 &p_at, float p_yaw, float p_scale, View &r_view) const {
@@ -237,72 +259,55 @@ uint64_t FigurePictures::_key(int p_figure, const Pose &p_pose, int p_side, int 
 	return key;
 }
 
-// p_pose comes in whole steps of kAngleStep.
-const FigurePictures::Slot *FigurePictures::_picture(uint64_t p_key, int p_figure, const Pose &p_pose, int p_side, int p_lift,
-		int p_size, bool p_now) {
-	const auto at = known.find(p_key);
-	if (at != known.end()) {
-		layers[at->second.layer].seen = frame;
-		return &at->second;
-	}
-	if (spent >= usec_a_frame && !p_now) {
-		++refused;
-		return nullptr;
-	}
-	const uint64_t start = Time::get_singleton()->get_ticks_usec();
-	Pose pose;
-	for (int i = 0; i < POSE_NUMBERS; ++i) {
-		pose.n[i] = p_pose.n[i] * kAngleStep;
-	}
-	Slot slot;
-	slot.size = uint8_t(p_size + figures[p_figure].coarse);
-	_draw(figures[p_figure], pose, p_side, p_lift, p_size, slot);
+const FigurePictures::Slot *FigurePictures::_keep(uint64_t p_key, const Slot &p_slot, const uint8_t *p_texels) {
+	Slot slot = p_slot;
 	if (!_find_room(slot)) {
-		++refused;
 		return nullptr;
 	}
 	Layer &layer = layers[slot.layer];
 	uint8_t *to = layer.texels.ptrw() + (int(slot.y) * LAYER_SIDE + int(slot.x)) * 4;
 	for (int row = 0; row < slot.h; ++row) {
-		std::memcpy(to + row * LAYER_SIDE * 4, cut.data() + row * slot.w * 4, size_t(slot.w) * 4);
+		std::memcpy(to + row * LAYER_SIDE * 4, p_texels + row * slot.w * 4, size_t(slot.w) * 4);
 	}
 	layer.dirty = true;
 	layer.seen = frame;
 	layer.keys.push_back(p_key);
 	++drawn;
-	const uint64_t took = Time::get_singleton()->get_ticks_usec() - start;
-	draw_usec += took;
-	spent += took;
 	return &(known[p_key] = slot);
 }
 
-// A shelf that fits it well, a new shelf, or the layer nobody has looked at for longest, wiped.
+// A shelf that fits it well or room for a new one, in the few layers being filled; or else the layer nobody has looked at
+// for longest, wiped. Several at once, because figures of different heights leave gaps in each other's.
 bool FigurePictures::_find_room(Slot &r_slot) {
 	if (r_slot.w > LAYER_SIDE - 1 || r_slot.h > LAYER_SIDE - 1) {
 		return false;
 	}
+	const auto take = [&](int p_layer, Shelf &p_shelf) {
+		r_slot.layer = uint16_t(p_layer);
+		r_slot.x = uint8_t(p_shelf.x);
+		r_slot.y = uint8_t(p_shelf.y);
+		p_shelf.x += r_slot.w;
+		return true;
+	};
 	for (int turn = 0; turn < 2; ++turn) {
-		Layer &layer = layers[open];
-		for (Shelf &shelf : layer.shelves) {
-			if (r_slot.h <= shelf.h && r_slot.h * 4 >= shelf.h * 3 && shelf.x + r_slot.w <= LAYER_SIDE) {
-				r_slot.layer = uint16_t(open);
-				r_slot.x = uint8_t(shelf.x);
-				r_slot.y = uint8_t(shelf.y);
-				shelf.x += r_slot.w;
-				return true;
+		for (const int at : open) {
+			for (Shelf &shelf : layers[at].shelves) {
+				if (r_slot.h <= shelf.h && r_slot.h * 5 >= shelf.h * 4 && shelf.x + r_slot.w <= LAYER_SIDE) {
+					return take(at, shelf);
+				}
 			}
 		}
-		if (layer.top + r_slot.h <= LAYER_SIDE) {
-			layer.shelves.push_back({ layer.top, r_slot.h, r_slot.w });
-			r_slot.layer = uint16_t(open);
-			r_slot.x = 0;
-			r_slot.y = uint8_t(layer.top);
-			layer.top += r_slot.h;
-			return true;
+		for (const int at : open) {
+			Layer &layer = layers[at];
+			if (layer.top + r_slot.h <= LAYER_SIDE) {
+				layer.shelves.push_back({ layer.top, r_slot.h, 0 });
+				layer.top += r_slot.h;
+				return take(at, layer.shelves.back());
+			}
 		}
 		int oldest = -1;
 		for (int i = 0; i < int(layers.size()); ++i) {
-			if (i != open && (oldest < 0 || layers[i].seen < layers[oldest].seen)) {
+			if ((oldest < 0 || layers[i].seen < layers[oldest].seen) && std::find(open.begin(), open.end(), i) == open.end()) {
 				oldest = i;
 			}
 		}
@@ -317,7 +322,10 @@ bool FigurePictures::_find_room(Slot &r_slot) {
 		wiped.keys.clear();
 		wiped.shelves.clear();
 		wiped.top = 0;
-		open = oldest;
+		if (int(open.size()) >= std::clamp(int(layers.size()) / 2, 1, kOpen)) {
+			open.pop_back();
+		}
+		open.insert(open.begin(), oldest);
 	}
 	return false;
 }
@@ -332,12 +340,30 @@ void FigurePictures::_write(const Slot &p_slot, float *r_floats) {
 Color FigurePictures::place(int p_figure, const PackedFloat32Array &p_pose, int p_side, int p_lift, int p_size) {
 	ERR_FAIL_INDEX_V(p_figure, int(figures.size()), Color(0, 0, 0, 0));
 	ERR_FAIL_COND_V(p_pose.size() != POSE_NUMBERS, Color(0, 0, 0, 0));
-	Pose pose;
+	Job job;
 	for (int i = 0; i < POSE_NUMBERS; ++i) {
-		pose.n[i] = std::round(p_pose[i] / kAngleStep);
+		job.pose.n[i] = std::round(p_pose[i] / kAngleStep);
 	}
-	const Slot *slot = _picture(_key(p_figure, pose, p_side, p_lift, p_size), p_figure, pose, p_side, p_lift, p_size, true);
+	job.figure = p_figure;
+	job.side = p_side;
+	job.lift = p_lift;
+	job.size = p_size;
+	job.key = _key(p_figure, job.pose, p_side, p_lift, p_size);
+	const Slot *slot = nullptr;
+	const auto at = known.find(job.key);
+	if (at != known.end()) {
+		slot = &at->second;
+		layers[slot->layer].seen = frame;
+	} else {
+		const uint64_t start = Time::get_singleton()->get_ticks_usec();
+		_draw(job, job.slot, tables[0]);
+		slot = _keep(job.key, job.slot, tables[0].cut.data());
+		const uint64_t took = Time::get_singleton()->get_ticks_usec() - start;
+		draw_usec += took;
+		wait_usec += took;
+	}
 	if (!slot) {
+		++refused;
 		return Color(0, 0, 0, 0);
 	}
 	float out[4];
@@ -345,12 +371,11 @@ Color FigurePictures::place(int p_figure, const PackedFloat32Array &p_pose, int 
 	return Color(out[0], out[1], out[2], out[3]);
 }
 
-bool FigurePictures::place_frame(int p_figure, int p_doing, float p_share, const View &p_view, uint64_t &r_key,
-		float *r_floats) {
+uint64_t FigurePictures::want(int p_figure, int p_doing, float p_share, const View &p_view, float p_first) {
 	const Figure &figure = figures[p_figure];
 	const std::vector<Pose> &frames = figure.frames[p_doing].empty() ? figure.frames[0] : figure.frames[p_doing];
 	if (frames.empty()) {
-		return false;
+		return 0;
 	}
 	const int n = int(frames.size());
 	const int at = std::clamp(int((p_share - std::floor(p_share)) * float(n)), 0, n - 1);
@@ -359,18 +384,100 @@ bool FigurePictures::place_frame(int p_figure, int p_doing, float p_share, const
 		pose.n[i] = std::round(frames[at].n[i] / kAngleStep);
 	}
 	const uint64_t key = _key(p_figure, pose, p_view.side, p_view.lift, p_view.size);
-	const Slot *slot = _picture(key, p_figure, pose, p_view.side, p_view.lift, p_view.size, false);
-	if (slot) {
-		r_key = key;
+	const auto kept = known.find(key);
+	if (kept != known.end()) {
+		layers[kept->second.layer].seen = frame;
+		return key;
+	}
+	const auto before = asked_for.find(key);
+	if (before != asked_for.end()) {
+		Job &job = jobs[before->second];
+		job.first = std::min(job.first, p_first);
+		return key;
+	}
+	if (asked == jobs.size()) {
+		jobs.emplace_back();
+	}
+	Job &job = jobs[asked];
+	job.key = key;
+	job.figure = p_figure;
+	job.pose = pose;
+	job.side = p_view.side;
+	job.lift = p_view.lift;
+	job.size = p_view.size;
+	job.first = p_first;
+	job.done = false;
+	asked_for[key] = uint32_t(asked);
+	++asked;
+	return key;
+}
+
+void FigurePictures::draw_wanted() {
+	if (asked == 0) {
+		return;
+	}
+	started = Time::get_singleton()->get_ticks_usec();
+	order.resize(asked);
+	for (size_t i = 0; i < asked; ++i) {
+		order[i] = uint32_t(i);
+	}
+	std::sort(order.begin(), order.end(), [this](uint32_t p_a, uint32_t p_b) { return jobs[p_a].first < jobs[p_b].first; });
+	next_job = 0;
+	// This core draws too. Whoever starts late finds nothing left, or no time.
+	const int helpers = std::min(int(tables.size()), int(asked)) - 1;
+	if (helpers > 0 && usec_a_frame > 0) {
+		WorkerThreadPool *pool = WorkerThreadPool::get_singleton();
+		const int64_t group = pool->add_native_group_task(&FigurePictures::_draw_some_of, this, helpers, helpers, true, "Figure pictures");
+		_draw_some(0);
+		pool->wait_for_group_task_completion(group);
 	} else {
-		const auto before = known.find(r_key);
-		if (before == known.end()) {
+		_draw_some(0);
+	}
+	for (size_t i = 0; i < asked; ++i) {
+		Job &job = jobs[order[i]];
+		if (job.done) {
+			_keep(job.key, job.slot, job.texels.data());
+		}
+	}
+	asked = 0;
+	asked_for.clear();
+	wait_usec += Time::get_singleton()->get_ticks_usec() - started;
+}
+
+void FigurePictures::_draw_some_of(void *p_pictures, uint32_t p_core) {
+	static_cast<FigurePictures *>(p_pictures)->_draw_some(int(p_core) + 1);
+}
+
+void FigurePictures::_draw_some(int p_core) {
+	Time *time = Time::get_singleton();
+	const uint64_t start = time->get_ticks_usec();
+	Table &table = tables[p_core];
+	while (time->get_ticks_usec() - started < usec_a_frame) {
+		const uint32_t at = next_job.fetch_add(1);
+		if (at >= asked) {
+			break;
+		}
+		Job &job = jobs[order[at]];
+		_draw(job, job.slot, table);
+		job.texels.assign(table.cut.data(), table.cut.data() + size_t(job.slot.w) * job.slot.h * 4);
+		job.done = true;
+	}
+	draw_usec += time->get_ticks_usec() - start;
+}
+
+bool FigurePictures::place_wanted(uint64_t p_key, uint64_t &r_shown, float *r_floats) {
+	auto at = known.find(p_key);
+	if (at != known.end()) {
+		r_shown = p_key;
+	} else {
+		++refused;
+		at = known.find(r_shown);
+		if (at == known.end()) {
 			return false;
 		}
-		layers[before->second.layer].seen = frame;
-		slot = &before->second;
 	}
-	_write(*slot, r_floats);
+	layers[at->second.layer].seen = frame;
+	_write(at->second, r_floats);
 	return true;
 }
 
@@ -424,15 +531,21 @@ void FigurePictures::_moves(const Figure &p_figure, const Pose &p_pose, Move *r_
 	}
 }
 
-void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_side, int p_lift, int p_size, Slot &r_slot) {
+void FigurePictures::_draw(const Job &p_job, Slot &r_slot, Table &r_table) const {
+	const Figure &p_figure = figures[p_job.figure];
+	auto &[turned, looks, depth, face, cut] = r_table;
+	Pose pose;
+	for (int i = 0; i < POSE_NUMBERS; ++i) {
+		pose.n[i] = p_job.pose.n[i] * kAngleStep;
+	}
 	Move moves[PARTS];
-	_moves(p_figure, p_pose, moves);
-	const float a = float(p_side) / float(sides) * kTau;
-	const float e = float(p_lift) * float(lift_step) / 360.0f * kTau;
+	_moves(p_figure, pose, moves);
+	const float a = float(p_job.side) / float(sides) * kTau;
+	const float e = float(p_job.lift) * float(lift_step) / 360.0f * kTau;
 	const Corner back = { std::sin(a) * std::cos(e), std::sin(e), std::cos(a) * std::cos(e) };
 	const Corner right = { std::cos(a), 0.0f, -std::sin(a) };
 	const Corner up = { back.y * right.z, back.z * right.x - back.x * right.z, -back.y * right.x };
-	const float pixel = float(grain) * float(1 << (p_size + p_figure.coarse));
+	const float pixel = float(grain) * float(1 << (p_job.size + p_figure.coarse));
 	const float fine = float(kFine) / pixel;
 
 	turned.resize(p_figure.points.size());
@@ -591,6 +704,7 @@ void FigurePictures::_draw(const Figure &p_figure, const Pose &p_pose, int p_sid
 	if (max_x < 0) {
 		min_x = max_x = min_y = max_y = 0;
 	}
+	r_slot.size = uint8_t(p_job.size + p_figure.coarse);
 	r_slot.w = uint16_t(max_x - min_x + 1);
 	r_slot.h = uint16_t(max_y - min_y + 1);
 	r_slot.ox = int16_t(std::clamp(first_x + min_x, -128, 127));
@@ -626,15 +740,21 @@ Ref<Image> FigurePictures::layer_image(int p_layer) const {
 
 Dictionary FigurePictures::counts() const {
 	int used = 0;
+	int64_t taken = 0;
 	for (const Layer &layer : layers) {
 		used += !layer.keys.empty();
 	}
+	for (const auto &[key, slot] : known) {
+		taken += int64_t(slot.w) * slot.h;
+	}
 	Dictionary out;
 	out["pictures"] = int64_t(known.size());
-	out["drawn"] = drawn;
-	out["refused"] = refused;
+	out["drawn"] = int64_t(drawn);
+	out["refused"] = int64_t(refused);
 	out["layers"] = used;
-	out["draw_ms"] = double(draw_usec) / 1000.0;
+	out["filled"] = double(taken) / double(std::max(used, 1) * LAYER_SIDE * LAYER_SIDE);
+	out["draw_ms"] = double(draw_usec.load()) / 1000.0;
+	out["wait_ms"] = double(wait_usec) / 1000.0;
 	return out;
 }
 
@@ -653,6 +773,8 @@ void FigurePictures::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_height", "figure"), &FigurePictures::get_height);
 	ClassDB::bind_method(D_METHOD("set_frames", "figure", "doing", "poses"), &FigurePictures::set_frames);
 	ClassDB::bind_method(D_METHOD("look", "eye", "pixels"), &FigurePictures::look);
+	ClassDB::bind_method(D_METHOD("set_sight", "ahead", "cosine"), &FigurePictures::set_sight);
+	ClassDB::bind_method(D_METHOD("in_sight", "at"), &FigurePictures::in_sight);
 	ClassDB::bind_method(D_METHOD("flush"), &FigurePictures::flush);
 	ClassDB::bind_method(D_METHOD("view", "figure", "at", "yaw", "scale", "before"), &FigurePictures::view);
 	ClassDB::bind_method(D_METHOD("place", "figure", "pose", "side", "lift", "size"), &FigurePictures::place);

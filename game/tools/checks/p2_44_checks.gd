@@ -17,6 +17,8 @@ var figures: KitFigures
 
 func _run() -> void:
 	_check_models()
+	# As big as the game's window, or every pixel would be a wide one.
+	root.size = Vector2i(1280, 720)
 	await _fresh()
 	figures = run.figures
 	pictures = figures.pictures
@@ -75,11 +77,11 @@ func _check_read() -> void:
 # --- a picture -------------------------------------------------------------------
 
 ## Its texels, bottom row first, as [ink, right, up, forward].
-func _texels(place: Color) -> Dictionary:
+func _texels(place: Color, of: FigurePictures = pictures) -> Dictionary:
 	var at := Vector2i(int(place.r) % 256, int(place.r) / 256)
 	var size := Vector2i(int(place.g) % 256, int(place.g) / 256)
 	var from := Vector2i(int(place.a) % 256 - 128, int(place.a) / 256 - 128)
-	var image: Image = pictures.layer_image(int(place.b) % 4096).get_region(Rect2i(at, size))
+	var image: Image = of.layer_image(int(place.b) % 4096).get_region(Rect2i(at, size))
 	return {"image": image, "size": size, "from": from, "doubled": int(place.b) / 4096}
 
 
@@ -226,6 +228,23 @@ func _check_swarm() -> void:
 	var most: int = ceili(went / run.walker.stride * figures.tuning.beats)
 	_check("His legs go by the metre: %d poses in %.1f m" % [figures.tuning.beats, run.walker.stride], went > 0.8
 			and drawn <= most * 3 and drawn >= 6, "%d new pictures in %.1f m" % [drawn, went])
+	_check_cores()
+	# Nothing is drawn for whoever is behind the eye.
+	swarm.clear_all()
+	await _ticks(2)
+	var eye: Camera3D = camera.view_camera()
+	var behind: Vector3 = eye.global_position + eye.global_basis.z * 15.0
+	_put(run.walker, Vector3(behind.x, 0.0, behind.z), false)
+	await _ticks(10)
+	had = pictures.counts().drawn
+	await _ticks(40)
+	drawn = int(pictures.counts().drawn) - had
+	var shown: int = node.multimesh.visible_instance_count
+	camera.yaw += PI
+	await _ticks(20)
+	_check("Whoever is out of sight costs nothing, and shows when the view turns", drawn == 0 and shown == 0
+			and node.multimesh.visible_instance_count == 1, "%d new pictures, %d shown, then %d" % [drawn, shown, node.multimesh.visible_instance_count])
+	camera.recenter()
 	swarm.clear_all()
 	taln.health.set_invulnerable(&"check", true)
 	var near: int = _put(run.walker, taln.global_position + Vector3(0.7, 0, 0))
@@ -243,6 +262,40 @@ func _check_swarm() -> void:
 	pictures.set_room(figures.tuning.layers, figures.tuning.ms_a_frame)
 	figures.material.set_shader_parameter("pictures", pictures.get_texture())
 	swarm.clear_all()
+
+
+## The swarm's pictures are drawn on several cores at once: each must be what one core draws by itself.
+func _check_cores() -> void:
+	var alone := FigurePictures.new()
+	alone.set_room(8, 0.0)
+	alone.set_sides(pictures.get_sides())
+	alone.set_lift_step(pictures.get_lift_step())
+	var model: FigureModel = FigureModel.read(KitFigures.FOES, ["KitWalker"], alone)
+	alone.add_figure(&"walker", model.corners, model.inks, model.parts, model.joints, 0)
+	var figure: int = pictures.find_figure(&"kit_walker")
+	var same: int = 0
+	var other: int = 0
+	for pose: PackedFloat32Array in FigurePoses.stride(FigurePoses.Gait.new(), figures.tuning.beats):
+		for side in pictures.get_sides():
+			for lift in 3:
+				var had: int = pictures.counts().drawn
+				var place: Color = pictures.place(figure, pose, side, lift, 0)
+				if int(pictures.counts().drawn) != had:
+					continue
+				var a: Dictionary = _texels(place)
+				var b: Dictionary = _texels(alone.place(0, pose, side, lift, 0), alone)
+				# The two number their inks differently: what else a pixel says has to agree.
+				var alike: bool = a.size == b.size and a.from == b.from
+				if alike:
+					var one: PackedByteArray = (a.image as Image).get_data()
+					var two: PackedByteArray = (b.image as Image).get_data()
+					for i in one.size():
+						if i % 4 != 0 and one[i] != two[i] or (one[i] == 0) != (two[i] == 0) and i % 4 == 0:
+							alike = false
+							break
+				same += int(alike)
+				other += int(not alike)
+	_check("What several cores draw at once is what one draws alone", same >= 6 and other == 0, "%d pictures alike, %d not" % [same, other])
 
 
 # --- Taln ------------------------------------------------------------------------

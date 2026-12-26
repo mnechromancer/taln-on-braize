@@ -66,8 +66,11 @@ func _process(_delta: float) -> void:
 	if pictures == null:
 		return
 	var eye: Camera3D = run.camera().view_camera()
-	var lines: float = _view.internal_size.y if _view and _view.pixel_on and _view.internal_size.y > 0 else get_viewport().get_visible_rect().size.y
-	pictures.look(eye.global_position, lines / (2.0 * tan(deg_to_rad(eye.fov) * 0.5)))
+	var seen: Vector2 = Vector2(_view.internal_size) if _view and _view.pixel_on and _view.internal_size.y > 0 else get_viewport().get_visible_rect().size
+	var half: float = tan(deg_to_rad(eye.fov) * 0.5)
+	pictures.look(eye.global_position, seen.y / (2.0 * half))
+	# As far to the side as the picture's corners.
+	pictures.set_sight(-eye.global_basis.z, cos(atan(half * Vector2(seen.x / seen.y, 1.0).length())))
 
 
 ## A card for one of the army, or null while everybody is drawn as before.

@@ -103,6 +103,15 @@ void SwarmServer::_process(double p_delta) {
 		writers[t] = types[t].buffer.ptrw();
 		types[t].drawn = 0;
 	}
+	// Everybody drawn as pictures first says which one, so that the missing ones are drawn together.
+	if (pictures.is_valid()) {
+		for (int i = 0; i < capacity; ++i) {
+			if (alive[i] && types[type_index[i]].figure >= 0) {
+				_want_picture(i, types[type_index[i]], previous_position[i].lerp(position[i], alpha), p_delta);
+			}
+		}
+		pictures->draw_wanted();
+	}
 	for (int i = 0; i < capacity; ++i) {
 		if (!alive[i]) {
 			continue;
@@ -110,8 +119,11 @@ void SwarmServer::_process(double p_delta) {
 		TypeSlot &slot = types[type_index[i]];
 		float *w = writers[type_index[i]] + slot.drawn * slot.floats;
 		const Vector3 p = previous_position[i].lerp(position[i], alpha);
-		if (slot.figure >= 0 && !_show_picture(i, slot, p, p_delta, w)) {
-			continue;
+		if (slot.figure >= 0) {
+			if (wanted[i] == 0 || !pictures->place_wanted(wanted[i], shown[i], w + kFloatsPerInstance - 4)) {
+				continue;
+			}
+			waited[i] = shown[i] == wanted[i] ? 0 : uint8_t(std::min(int(waited[i]) + 1, 250));
 		}
 		++slot.drawn;
 		// Yaw about Y so the mesh's +Z (its front) points along facing.
@@ -148,9 +160,8 @@ void SwarmServer::_process(double p_delta) {
 }
 
 // What somebody looks like now, from where the eye is: which of his figure's
-// pictures, written after the transform. His legs go by the metre, not by the
-// clock. False when no picture could be drawn yet.
-bool SwarmServer::_show_picture(int p_index, const TypeSlot &p_slot, const Vector3 &p_at, double p_delta, float *r_floats) {
+// pictures. His legs go by the metre, not by the clock.
+void SwarmServer::_want_picture(int p_index, const TypeSlot &p_slot, const Vector3 &p_at, double p_delta) {
 	const int i = p_index;
 	const real_t pace = Vector2(velocity[i].x, velocity[i].z).length();
 	const double stride = p_slot.type->get_stride();
@@ -171,9 +182,15 @@ bool SwarmServer::_show_picture(int p_index, const TypeSlot &p_slot, const Vecto
 		share = phase[i] / kTau;
 	}
 	doing[i] = uint8_t(now);
+	if (!pictures->in_sight(p_at)) {
+		wanted[i] = 0;
+		return;
+	}
 	// A figure faces -Z; facing is measured from +Z.
 	pictures->view_of(p_slot.figure, p_at, facing[i] + float(kTau * 0.5), 1.0f, seen[i]);
-	return pictures->place_frame(p_slot.figure, now, float(share), seen[i], shown[i], r_floats + 12);
+	// The nearest first, but nobody waits long.
+	const float first = pictures->away(p_at) / float(1 + waited[i]);
+	wanted[i] = pictures->want(p_slot.figure, now, float(share), seen[i], first);
 }
 
 // --- API ---------------------------------------------------------------------
@@ -1824,6 +1841,8 @@ void SwarmServer::_allocate() {
 	shown.assign(n, 0);
 	since_blow.assign(n, 0.0);
 	doing.assign(n, FigurePictures::DOING_STAND);
+	wanted.assign(n, 0);
+	waited.assign(n, 0);
 	age.assign(n, 0.0);
 	facing.assign(n, 0.0f);
 	root_time.assign(n, 0.0);

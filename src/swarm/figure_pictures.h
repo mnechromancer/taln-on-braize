@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -35,6 +36,10 @@ using namespace godot;
 // the card's right and up (128 is none), alpha how far toward the eye it is (128
 // is the card's own plane, GRAIN metres a step). kit_card.gdshader lights them.
 //
+// The swarm says first, for everybody, what it wants to show (want), then all
+// that is missing is drawn at once on every core (draw_wanted), and only then is
+// it shown (place_wanted). One picture by itself (place) is drawn on the spot.
+//
 // Where a picture is comes as four floats, for a MultiMesh's colour:
 //   r  x + 256 y            its lower left texel in its layer
 //   g  wide + 256 high
@@ -58,7 +63,7 @@ public:
 		int8_t size = -1;
 	};
 
-	// How many layers the array holds, and how long new pictures for the swarm may take in one frame.
+	// How many layers the array holds, and how long a frame may wait for the swarm's new pictures.
 	void set_room(int p_layers, double p_ms_a_frame);
 	void set_grain(double p_metres);
 	double get_grain() const { return grain; }
@@ -82,6 +87,11 @@ public:
 
 	// Once a frame, before anybody asks: where the eye is, and how many pixels of the picture a metre covers a metre off.
 	void look(const Vector3 &p_eye, double p_pixels);
+	// After look: which way, and the cosine of how far to the side the eye sees. Nothing new is drawn for whoever is
+	// outside of that. Until it is called the eye sees all round.
+	void set_sight(const Vector3 &p_ahead, double p_cosine);
+	bool in_sight(const Vector3 &p_at) const;
+	float away(const Vector3 &p_at) const { return float(eye.distance_to(p_at)); }
 	// Sends what was drawn since the last time to the graphics card.
 	void flush();
 
@@ -93,9 +103,12 @@ public:
 
 	// For the swarm: the same two, without Variants.
 	void view_of(int p_figure, const Vector3 &p_at, float p_yaw, float p_scale, View &r_view) const;
-	// share: how far along, a whole round being 1. key is what it was shown as last, which stands in when there is no
-	// time for a new one.
-	bool place_frame(int p_figure, int p_doing, float p_share, const View &p_view, uint64_t &r_key, float *r_floats);
+	// share: how far along, a whole round being 1. first: who is drawn first when there is no time for all, least first.
+	// The picture's key, or 0 for a figure with nothing to show.
+	uint64_t want(int p_figure, int p_doing, float p_share, const View &p_view, float p_first);
+	void draw_wanted();
+	// shown is what it was shown as last, which stands in when there was no time. False with neither.
+	bool place_wanted(uint64_t p_key, uint64_t &r_shown, float *r_floats);
 	// The quad and the material every picture is shown with.
 	void set_card(const Ref<Mesh> &p_mesh, const Ref<Material> &p_material);
 	Ref<Mesh> get_card_mesh() const { return card_mesh; }
@@ -105,7 +118,8 @@ public:
 	Ref<ImageTexture> get_inks() const { return ink_texture; }
 	// One layer as it stands, for checks and for looking at.
 	Ref<Image> layer_image(int p_layer) const;
-	// {pictures, drawn, refused, layers, draw_ms}: now kept, and since the start.
+	// {pictures, layers, filled}: now kept, and how much of those layers is taken. {drawn, refused, draw_ms, wait_ms}:
+	// since the start, draw_ms on all cores together and wait_ms what the game waited for.
 	Dictionary counts() const;
 	void forget();
 
@@ -156,11 +170,32 @@ private:
 	struct Move {
 		float yy, yz, y, zy, zz, z;
 	};
+	// Kept between pictures so nothing is allocated for one; each core has its own.
+	struct Table {
+		std::vector<Corner> turned;
+		std::vector<Corner> looks;
+		std::vector<float> depth;
+		std::vector<int> face;
+		std::vector<uint8_t> cut;
+	};
+	// A picture somebody wants. pose is in whole steps.
+	struct Job {
+		uint64_t key = 0;
+		int figure = 0;
+		Pose pose;
+		int side = 0, lift = 0, size = 0;
+		float first = 0.0f;
+		bool done = false;
+		Slot slot;
+		std::vector<uint8_t> texels;
+	};
 	static void _moves(const Figure &p_figure, const Pose &p_pose, Move *r_moves);
-	// Draws into cut (w * h * 4 bytes, bottom row first).
-	void _draw(const Figure &p_figure, const Pose &p_pose, int p_side, int p_lift, int p_size, Slot &r_slot);
+	// Into the table's cut (w * h * 4 bytes, bottom row first). Many cores do this at once: it changes nothing else.
+	void _draw(const Job &p_job, Slot &r_slot, Table &r_table) const;
+	void _draw_some(int p_core);
+	static void _draw_some_of(void *p_pictures, uint32_t p_core);
 	bool _find_room(Slot &r_slot);
-	const Slot *_picture(uint64_t p_key, int p_figure, const Pose &p_pose, int p_side, int p_lift, int p_size, bool p_now);
+	const Slot *_keep(uint64_t p_key, const Slot &p_slot, const uint8_t *p_texels);
 	static uint64_t _key(int p_figure, const Pose &p_pose, int p_side, int p_lift, int p_size);
 	static void _write(const Slot &p_slot, float *r_floats);
 
@@ -168,8 +203,9 @@ private:
 	int sides = 32;
 	double lift_step = 15.0;
 	uint64_t usec_a_frame = 2000;
-	uint64_t spent = 0;
 	Vector3 eye;
+	Vector3 ahead;
+	float sight = -2.0f; // Under -1: all round.
 	float pixels = 400.0f;
 	uint64_t frame = 1;
 
@@ -177,7 +213,7 @@ private:
 	std::vector<Color> inks; // From 1.
 	std::vector<uint8_t> lit;
 	std::vector<Layer> layers;
-	int open = 0;
+	std::vector<int> open; // Being filled, the newest first.
 	std::unordered_map<uint64_t, Slot> known;
 	Ref<Texture2DArray> texture;
 	Ref<ImageTexture> ink_texture;
@@ -187,14 +223,17 @@ private:
 
 	uint64_t drawn = 0;
 	uint64_t refused = 0;
-	uint64_t draw_usec = 0;
+	std::atomic<uint64_t> draw_usec{ 0 };
+	uint64_t wait_usec = 0;
 
-	// Kept between pictures so nothing is allocated for one.
-	std::vector<Corner> turned;
-	std::vector<Corner> looks;
-	std::vector<float> depth;
-	std::vector<int> face;
-	std::vector<uint8_t> cut;
+	// Jobs stay allocated; the first `asked` of them are this frame's, `order` is who comes first.
+	std::vector<Job> jobs;
+	size_t asked = 0;
+	std::vector<uint32_t> order;
+	std::unordered_map<uint64_t, uint32_t> asked_for;
+	std::atomic<uint32_t> next_job{ 0 };
+	uint64_t started = 0;
+	std::vector<Table> tables; // One a core.
 };
 
 VARIANT_ENUM_CAST(FigurePictures::Doing);

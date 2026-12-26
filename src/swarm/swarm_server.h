@@ -275,7 +275,7 @@ private:
 	void _allocate();
 	int _type_index(const Ref<SwarmType> &p_type);
 	void _dress(TypeSlot &p_slot);
-	bool _show_picture(int p_index, const TypeSlot &p_slot, const Vector3 &p_at, double p_delta, float *r_floats);
+	void _want_picture(int p_index, const TypeSlot &p_slot, const Vector3 &p_at, double p_delta);
 	void _size_multimesh(TypeSlot &p_slot);
 	void _step(double p_dt);
 	// p_step_due: a step runs this tick, so any rebuild waits for the next one.
@@ -346,6 +346,8 @@ private:
 	std::vector<uint64_t> shown;
 	std::vector<double> since_blow;
 	std::vector<uint8_t> doing;
+	std::vector<uint64_t> wanted; // 0: out of sight.
+	std::vector<uint8_t> waited; // Frames without the picture it wants.
 	std::vector<double> age;
 	std::vector<float> facing;
 	// Rooted enemies don't seek or separate and ignore impulses; they still
