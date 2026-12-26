@@ -111,11 +111,19 @@ func set_square(metres: float) -> void:
 		(_outline.material_override as ShaderMaterial).set_shader_parameter("square", metres)
 
 
-## Draws the world at about this many lines from here on; 0 for the tuning's.
+## Draws the world at this many lines or more from here on, as few as whole
+## scaling allows (1080 for 720 in a window of 1080); 0 for about the tuning's.
 func set_lines(lines: int) -> void:
 	_lines = lines
 	if viewport:
 		_resize()
+
+
+## How many lines there are for each one asked for with set_lines, 1 or more.
+## Whatever is sized by the picture's lines goes by this, to look the same in
+## every window.
+func finer() -> float:
+	return maxf(1.0, float(internal_size.y) / _lines) if _lines > 0 and pixel_on else 1.0
 
 
 func _exit_tree() -> void:
@@ -130,9 +138,8 @@ func margin() -> int:
 
 func _resize() -> void:
 	var window: Vector2i = Vector2i(get_viewport().get_visible_rect().size)
-	var lines: int = _lines if _lines > 0 else tuning.target_internal_height
-	scale_factor = RenderTuning.scale_for(window.y, lines)
-	internal_size = RenderTuning.internal_size_for(window, lines)
+	scale_factor = RenderTuning.scale_leaving(window.y, _lines) if _lines > 0 else RenderTuning.scale_for(window.y, tuning.target_internal_height)
+	internal_size = RenderTuning.internal_size_at(window, scale_factor)
 	var m: int = margin()
 	viewport.size = internal_size + Vector2i(2 * m, 2 * m)
 	display.size = Vector2(viewport.size * scale_factor)

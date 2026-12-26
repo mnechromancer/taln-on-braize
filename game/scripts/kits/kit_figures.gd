@@ -68,7 +68,8 @@ func _process(_delta: float) -> void:
 	var eye: Camera3D = run.camera().view_camera()
 	var seen: Vector2 = Vector2(_view.internal_size) if _view and _view.pixel_on and _view.internal_size.y > 0 else get_viewport().get_visible_rect().size
 	var half: float = tan(deg_to_rad(eye.fov) * 0.5)
-	pictures.look(eye.global_position, seen.y / (2.0 * half))
+	# A pixel of theirs doubles where the ground's does.
+	pictures.look(eye.global_position, seen.y / (_view.finer() if _view else 1.0) / (2.0 * half))
 	# As far to the side as the picture's corners.
 	pictures.set_sight(-eye.global_basis.z, cos(atan(half * Vector2(seen.x / seen.y, 1.0).length())))
 

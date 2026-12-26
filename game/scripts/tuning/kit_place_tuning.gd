@@ -45,8 +45,8 @@ enum Under { OPEN, ICE }
 @export_range(0.0, 1.0, 0.01) var pattern: float = 0.0
 @export_range(0.0, 1.0, 0.01) var grain: float = 0.0
 
-## The picture is drawn at about this many lines and scaled up whole; 0 for
-## the render tuning's own (`--lines=540`).
+## The picture is drawn at this many lines or more, as few as scaling it up
+## whole allows; 0 for about the render tuning's own (`--lines=540`).
 @export_range(0, 1080, 1, "suffix:px") var lines: int = 0
 
 @export_group("Shade underfoot")
