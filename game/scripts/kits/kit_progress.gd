@@ -2,8 +2,9 @@ class_name KitProgress
 extends Node
 ## How the four-kit run hands things to him (P2-41, spec v1.54): one kit at the
 ## start, its abilities one at a time as he gathers light from whoever goes
-## down, another kit with each outpost, the last before the breaker. Never two
-## new things close together, and no new one before he has used the last.
+## down, another kit with each outpost (or after a while without one), the last
+## before the breaker. Never two new things close together, never two kits
+## within a minute, and no new thing before he has used the last.
 ## Once he has everything, light makes a kit hit harder.
 ##
 ## The progression pass replaces this node; nobody but the HUD and the run
@@ -37,6 +38,8 @@ var _hints: Array[Array] = []
 var _picks: int = 0
 var _pick_left: float = 0.0
 var _last_left: float = -1.0
+## Seconds since he took a kit.
+var _since_kit: float = 0.0
 
 
 func set_up(of: KitRun) -> void:
@@ -58,6 +61,7 @@ func begin(first: StringName, everything: bool) -> void:
 	given = 0
 	_picks = 0
 	_last_left = -1.0
+	_since_kit = 0.0
 	_untouched = &""
 	_quiet_left = tuning.quiet * 0.5
 	_hints = HINTS.duplicate()
@@ -132,19 +136,26 @@ func tick(delta: float) -> void:
 			return
 
 
-## True while a pick is on its way.
+## True while a pick only waits for a quiet moment.
 func _tick_picks(delta: float) -> bool:
+	_since_kit += delta
 	if _last_left > 0.0 and not run.breaker_walks:
 		_last_left -= delta
 		if _last_left <= 0.0:
 			_picks += 1
+	# Who can't get an outpost down with what he has gets another kit anyway.
+	if _picks <= 0 and _since_kit > tuning.kit_latest:
+		_picks = 1
 	if _picks <= 0:
 		return false
 	_pick_left -= delta
-	if _pick_left > 0.0 or run.taln().state != KitTaln.State.GROUND or run.camera().view != KitCamera.View.BEHIND:
+	if _pick_left > 0.0 or _since_kit < tuning.kit_gap:
+		return false
+	if _quiet_left > 0.0 or run.taln().state != KitTaln.State.GROUND or run.camera().view != KitCamera.View.BEHIND:
 		return true
 	_picks -= 1
 	var left: Array[Kit] = run.kits.filter(func(kit: Kit) -> bool: return not kit.owned)
+	_since_kit = 0.0
 	if left.is_empty():
 		return false
 	pick_due.emit(left)

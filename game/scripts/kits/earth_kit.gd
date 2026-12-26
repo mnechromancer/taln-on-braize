@@ -36,7 +36,7 @@ var _look_left: float = 0.0
 
 func _set_up() -> void:
 	id = &"earth"
-	order = [PUSH, TOWER, WALK]
+	order = [PUSH, WALK]
 	keys = {TOWER: &"q", PUSH: &"e", WALK: &"r"}
 	taln.rose.connect(_on_rose)
 	swarm.enemy_died.connect(_on_enemy_died)
@@ -49,6 +49,8 @@ func _reset() -> void:
 	_moves = null
 	blocks_raised = 0
 	crushed = 0
+	# He builds from the start: walls alone hurt nobody.
+	known[TOWER] = true
 
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:

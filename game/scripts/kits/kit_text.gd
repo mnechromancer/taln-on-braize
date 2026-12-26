@@ -32,7 +32,7 @@ const ABILITIES: Dictionary[StringName, Array] = {
 	&"cairn": ["Cairn", "A stone they crowd round. Land on it and it throws you on."],
 	&"spores": ["Spores", "A cloud where you look. Whoever walks in falls ill and slows down."],
 	&"burst": ["Burst", "Everyone who is ill bursts."],
-	&"push": ["Push", "The wall in front of you slides until it meets stone."],
+	&"push": ["Push", "The wall in front of you slides until it meets stone. Push one into an outpost to hurt it."],
 	&"tower": ["Tower", "Raise a tower on a lit seam. Each seam has its own kind."],
 	&"walk": ["Get up", "Hold on a tower, look, let go. It walks there."],
 	&"raise": ["Raise", "One more for your army. It costs motes."],

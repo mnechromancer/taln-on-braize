@@ -363,8 +363,7 @@ func bind() -> bool:
 	var post: Vector3 = first.post
 	for unit in close:
 		run.fx.streak(unit.global_position + Vector3.UP, middle + Vector3.UP * 2.0, color(), 0.12, 0.35)
-		unit._gone = true
-		unit.queue_free()
+		run.lose_unit(unit)
 	var giant: KitUnit = run.add_unit(&"giant", UNITS[&"giant"], run.open_near(middle), tuning.giant_seconds,
 			clampf(0.75 + parts.size() * 0.045, 0.9, 1.7))
 	giant.army = self

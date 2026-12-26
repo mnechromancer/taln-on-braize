@@ -143,6 +143,9 @@ func _holds_for_start() -> bool:
 func begin(first: StringName, everything: bool = false) -> void:
 	Cycle.director().begin_cycle(self)
 	progress.begin(first, everything)
+	if everything:
+		for stone in all_stones():
+			stone.set_up(stone.max_hp * tuning.everything_health, stone.is_shut)
 	take_kit(kit(first))
 	# Down from the whole map to behind his shoulder.
 	camera().show_all()
@@ -281,6 +284,13 @@ func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float 
 	at.y = 0.0
 	_structures.add(unit, at, 0)
 	return unit
+
+
+## Gone without falling: he went into something bigger.
+func lose_unit(unit: KitUnit) -> void:
+	unit._gone = true
+	_units.erase(unit)
+	unit.queue_free()
 
 
 ## Everyone who fights beside him.

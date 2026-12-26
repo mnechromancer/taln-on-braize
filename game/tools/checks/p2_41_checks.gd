@@ -353,7 +353,7 @@ func _check_pace() -> void:
 	var closest: float = INF
 	for i in range(1, times.size()):
 		closest = minf(closest, times[i] - times[i - 1])
-	_check("Pace: never two new things within 20 s, however much light he has", times.size() >= 4 and closest >= run.tuning.quiet - 0.1,
+	_check("Pace: never two new things close together, however much light he has", times.size() >= 4 and closest >= run.tuning.quiet - 0.1,
 			"%s, %.0f s apart at the least" % [", ".join(log), closest])
 	_check("Pace: he uses a new one before the next comes", log[0] == "cairn" and log[1] != "step", ", ".join(log))
 
@@ -362,10 +362,7 @@ func _check_pace() -> void:
 	progress = run.progress
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
-	for i in 60 * 5:
-		if menu.asks == &"next":
-			break
-		await physics_frame
+	var first_wait: float = await _until_asked(menu, 100.0)
 	var asked: bool = menu.asks == &"next" and paused and menu.option_texts().size() == 3
 	menu._held = 0.0
 	menu.press(1)
@@ -373,22 +370,37 @@ func _check_pace() -> void:
 	_check("Pace: an outpost down, and he picks another kit", asked and run.owned_kits().size() == 2 and run.hand.id == &"earth" and not paused
 			and run.meteor().helps() == run.meteor().auto_on, "%s in hand" % run.hand.id)
 	run.outposts[1].hurt(99999.0, run.outposts[1].global_position)
-	for i in 60 * 5:
-		if menu.asks == &"next":
-			break
-		await physics_frame
+	var second_wait: float = await _until_asked(menu, 100.0)
 	menu._held = 0.0
 	menu.press(0)
 	await _ticks(2)
 	var three: int = run.owned_kits().size()
-	for i in 60 * 45:
-		if menu.asks == &"next":
-			break
-		await physics_frame
+	var third_wait: float = await _until_asked(menu, 100.0)
 	menu._held = 0.0
 	menu.press(0)
 	await _ticks(2)
 	_check("Pace: the third with the other outpost, the last before the breaker gets up", three == 3 and run.owned_kits().size() == 4, "%d, then %d" % [three, run.owned_kits().size()])
+	var least: float = run.tuning.kit_gap - 0.1
+	_check("Pace: never two kits within a minute", minf(first_wait, minf(second_wait, third_wait)) >= least and first_wait < 100.0 and second_wait < 100.0 and third_wait < 100.0,
+			"%.0f, %.0f and %.0f s apart" % [first_wait, second_wait, third_wait])
+
+	# He gets no outpost down: another kit comes all the same.
+	await _fresh(&"earth", false)
+	menu = run.get_node(^"KitMenu")
+	var wait: float = await _until_asked(menu, run.tuning.kit_latest + 40.0)
+	_check("Pace: no outpost down, and another kit comes after a while", menu.asks == &"next" and wait >= run.tuning.kit_latest - 0.1, "after %.0f s" % wait)
+	menu._held = 0.0
+	menu.press(0)
+	await _ticks(2)
+
+
+## How long until the game asks for another kit, at most this long.
+func _until_asked(menu: KitMenu, most: float) -> float:
+	var ticks: int = 0
+	while menu.asks != &"next" and ticks < most * 60.0:
+		await physics_frame
+		ticks += 1
+	return ticks / 60.0
 
 
 # --- the roads -------------------------------------------------------------------

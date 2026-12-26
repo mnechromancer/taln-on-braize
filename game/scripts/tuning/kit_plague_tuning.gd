@@ -61,4 +61,6 @@ extends Resource
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var auto_range: float = 0.0
 ## It bursts them once this many are ill.
 @export_range(0, 1000, 1) var auto_burst_at: int = 0
+## By itself it waits longer than he has to: it doesn't hold the Well alone.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var auto_burst_cooldown: float = 0.0
 @export_range(0, 1000, 1) var auto_spore_crowd: int = 0

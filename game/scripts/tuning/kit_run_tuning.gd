@@ -51,6 +51,8 @@ extends Resource
 
 @export_group("The breaker")
 @export_range(0.0, 100000.0, 10.0) var breaker_health: float = 0.0
+## Outposts and breaker have this many times as much when he starts with all four kits.
+@export_range(1.0, 10.0, 0.1) var everything_health: float = 1.0
 ## It strikes the ground: every so often, sooner once it walks, after a warning.
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slam_interval: float = 0.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slam_interval_walking: float = 0.0
@@ -78,6 +80,10 @@ extends Resource
 @export_range(0.0, 100.0, 0.5) var light_big: float = 0.0
 ## Nothing new this soon after the last new thing (seconds of play).
 @export_range(0.0, 600.0, 1.0, "suffix:s") var quiet: float = 0.0
+## Nor another kit this soon after the last one.
+@export_range(0.0, 600.0, 1.0, "suffix:s") var kit_gap: float = 0.0
+## And after this long without an outpost down he gets one anyway.
+@export_range(0.0, 900.0, 5.0, "suffix:s") var kit_latest: float = 0.0
 ## A kit's step up: this much harder (a share), this many at most.
 @export_range(0.0, 5.0, 0.05) var step_power: float = 0.0
 @export_range(0, 20, 1) var steps_most: int = 0

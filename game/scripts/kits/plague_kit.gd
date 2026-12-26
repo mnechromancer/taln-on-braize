@@ -384,6 +384,7 @@ func help(delta: float) -> void:
 	_auto_left = 0.3
 	if knows(BURST) and is_ready(BURST) and swarm.get_infected_count() >= tuning.auto_burst_at \
 			and sick(taln.global_position, 45.0).size() >= tuning.auto_burst_at and burst_all(taln.global_position, 45.0):
+		cool(BURST, tuning.auto_burst_cooldown)
 		used.emit(BURST, true)
 		return
 	if knows(SPORES) and is_ready(SPORES):

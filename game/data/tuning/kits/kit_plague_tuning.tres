@@ -38,4 +38,5 @@ husk_cooldown = 8.0
 auto_interval = 1.7
 auto_range = 26.0
 auto_burst_at = 6
+auto_burst_cooldown = 26.0
 auto_spore_crowd = 4

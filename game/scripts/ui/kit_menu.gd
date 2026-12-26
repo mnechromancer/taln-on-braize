@@ -8,6 +8,8 @@ const WIDTH := 460.0
 const SHADE := 0.55
 ## Presses don't count for this long, so a held button picks nothing.
 const HOLD := 0.35
+## Frames of the map before the start screen stops the game.
+const SHOWN_FIRST := 3
 
 @export var run: KitRun
 
@@ -89,9 +91,12 @@ func _shut() -> void:
 
 
 func ask_start() -> void:
+	run.camera().show_all()
+	# The map gets drawn behind the menu before the game stands still.
+	for i in SHOWN_FIRST:
+		await get_tree().process_frame
 	if run.hand or Cycle.director().station == run:
 		return
-	run.camera().show_all()
 	_open(&"start", KitText.START_TITLE, KitText.START_LINE)
 	for kit in run.kits:
 		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false))
