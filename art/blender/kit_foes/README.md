@@ -26,7 +26,8 @@ IP boundary).
 | `Sig_Threat_85` | `threat` | the inside of the plates and the threads between them |
 | `Sig_Threat` | `threat` | eyes and cores |
 
-Everything that glows is `threat` red: nothing else on the screen may be (Art Direction, Palette rule 2). `COLOR_0`'s
+The run shows none of these colours as they are (P2-48): `KitLook.worn` turns `bone` into the enemy's stone and `threat`
+into its light, red where it is brightest (`kit_sides_tuning.tres`). `COLOR_0`'s
 alpha is the body part and the node's extras hold the joints, as in [taln](../taln/README.md).
 
 ## What you learned

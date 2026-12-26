@@ -17,8 +17,10 @@ func _ready() -> void:
 	ring.scale = Vector3(radius, 1.0, radius)
 	add_child(ring)
 	_bits = CPUParticles3D.new()
-	_bits.mesh = KitLook.ball(0.28)
-	_bits.material_override = KitLook.bright(color, 0.35)
+	_bits.mesh = KitLook.card()
+	_bits.material_override = KitLook.bit_look(KitLook.Bit.WISP, color)
+	_bits.scale_amount_min = 0.25
+	_bits.scale_amount_max = 0.75
 	_bits.amount = 40
 	_bits.lifetime = 1.6
 	_bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE

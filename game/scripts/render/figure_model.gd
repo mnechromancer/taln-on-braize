@@ -16,10 +16,16 @@ var corners := PackedVector3Array()
 var inks := PackedByteArray()
 var parts := PackedByteArray()
 var joints := PackedFloat32Array()
+## The highest number among its inks.
+var last_ink: int = 0
+
+var _worn: Callable
 
 
-static func read(scene: PackedScene, nodes: PackedStringArray, pictures: FigurePictures) -> FigureModel:
+## worn: what a material of the model shows as here, from its color and how much it shines by itself.
+static func read(scene: PackedScene, nodes: PackedStringArray, pictures: FigurePictures, worn: Callable = Callable()) -> FigureModel:
 	var out := FigureModel.new()
+	out._worn = worn
 	var root: Node = scene.instantiate()
 	var front: float = -1.0
 	for called: String in nodes:
@@ -46,6 +52,7 @@ func _take(arrays: Array, material: BaseMaterial3D, at: Vector3, turned: bool, p
 	if material.emission_enabled:
 		var light: Color = material.emission.srgb_to_linear()
 		own = maxf(light.r, maxf(light.g, light.b)) * material.emission_energy_multiplier
+	var shows: Color = _worn.call(material.albedo_color, own) if _worn.is_valid() else material.albedo_color
 	var numbers: Dictionary[int, int] = {}
 	var way := Vector3(-1.0, 1.0, -1.0) if turned else Vector3.ONE
 	for i in range(0, order.size(), 3):
@@ -55,7 +62,8 @@ func _take(arrays: Array, material: BaseMaterial3D, at: Vector3, turned: bool, p
 		var color: Color = colors[order[i]]
 		var kind: int = _kind(own, color)
 		if not numbers.has(kind):
-			numbers[kind] = pictures.add_ink(material.albedo_color, kind, kind >= Kind.HALF_LIT)
+			numbers[kind] = pictures.add_ink(shows, kind, kind >= Kind.HALF_LIT)
+			last_ink = maxi(last_ink, numbers[kind])
 		inks.append(numbers[kind])
 		parts.append(roundi(PARTS - color.a * PARTS))
 

@@ -57,7 +57,7 @@ func _ready() -> void:
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hurt = ColorRect.new()
-	_hurt.color = Color(KitLook.PALETTE.color(&"threat"), 0.0)
+	_hurt.color = Color(KitLook.foe_crack(), 0.0)
 	_hurt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hurt)
 	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -165,7 +165,7 @@ func _build_top() -> void:
 	row.add_theme_constant_override(&"separation", 14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
-	var threat: Color = KitLook.PALETTE.color(&"threat")
+	var threat: Color = KitLook.foe_light()
 	for one: Array in [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor")], [&"left", "", threat],
 			[&"right", "", threat], [&"breaker", KitText.BREAKER, threat]]:
 		var cell := VBoxContainer.new()
@@ -423,7 +423,7 @@ func _show_kits() -> void:
 		var state: String = KitText.IN_HAND if kit.in_hand else (KitText.AUTO if kit.auto_on else KitText.OFF)
 		(cell.state as Label).text = state
 		(cell.state as Label).add_theme_color_override(&"font_color",
-				TEXT if kit.in_hand or kit.auto_on else KitLook.PALETTE.color(&"threat"))
+				TEXT if kit.in_hand or kit.auto_on else DIM)
 
 
 func _show_pops(dt: float) -> void:
@@ -508,7 +508,7 @@ class KitMap:
 				var corner: Vector2 = at(one.global_position - one.size * 0.5)
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
 		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
-		var threat: Color = KitLook.PALETTE.color(&"threat")
+		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():
 			if not foe.is_down:
 				var there: Vector2 = at(foe.global_position)

@@ -700,7 +700,7 @@ func _outposts_throw(delta: float) -> void:
 func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_others: float) -> void:
 	shots.toss(&"stone", from, to, radius, func(at: Vector3) -> void:
 		hurt_around(at, radius, at_taln, at_others)
-		fx.puff(at + Vector3.UP * 0.2, 8, KitLook.PALETTE.color(&"threat"), 6.0, 0.2, 0.5)
+		fx.puff(at + Vector3.UP * 0.2, 8, KitLook.foe_light(), 6.0, 0.2, 0.5)
 		sounds.play(&"broke", at, 0.35, 1.0), true)
 
 
@@ -749,14 +749,18 @@ func _run_slams(delta: float) -> void:
 			continue
 		var at: Vector3 = slam.at
 		hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage)
-		fx.ring(at, tuning.slam_radius * 1.15, KitLook.PALETTE.color(&"threat"), 0.35)
-		fx.puff(at + Vector3.UP * 0.3, 34, KitLook.PALETTE.color(&"threat"), 11.0, 0.3)
+		fx.ring(at, tuning.slam_radius * 1.15, KitLook.foe_light(), 0.35)
+		fx.puff(at + Vector3.UP * 0.3, 34, KitLook.foe_light(), 11.0, 0.3)
 		sounds.play(&"land", at, 1.0, 0.6)
 		shake(clampf(1.2 - at.distance_to(_taln.global_position) / 40.0, 0.0, 0.7))
 	_slams = still
 	if breaker.is_shut or breaker.is_down:
 		return
 	_next_slam -= delta
+	if breaker.clast:
+		breaker.clast.after = _taln.global_position if taln().in_reach() else null
+		if _next_slam < breaker.clast.tuning.wind_seconds and _taln.global_position.distance_to(breaker.global_position) < tuning.slam_range + breaker.radius:
+			breaker.clast.wind_up(1.0 - _next_slam / breaker.clast.tuning.wind_seconds)
 	if _next_slam > 0.0:
 		return
 	var list: Array[Node3D] = _targets(breaker.global_position, tuning.slam_range + breaker.radius)
@@ -769,7 +773,11 @@ func _run_slams(delta: float) -> void:
 	to.y = 0.0
 	_slams.append({"at": to, "left": tuning.slam_warning})
 	# A stone it has flung up comes down there: its mark is the warning.
-	shots.toss(&"stone", breaker.global_position + Vector3.UP * breaker.height, to, tuning.slam_radius, Callable(), true,
+	var from: Vector3 = breaker.global_position
+	if breaker.is_dressed():
+		breaker.clast.throw_now()
+		from = breaker.clast.hand()
+	shots.toss(&"stone", Vector3(from.x, breaker.height, from.z), to, tuning.slam_radius, Callable(), true,
 			KitShots.GRAVITY * tuning.slam_warning * tuning.slam_warning / 8.0)
 	sounds.play(&"strike", to, 0.7)
 
@@ -783,7 +791,7 @@ func _walk_breaker(delta: float) -> void:
 	if way.length() < 1.0 and _walk_leg >= 0:
 		_walk_leg -= 1
 	else:
-		breaker.step(at + way.normalized() * tuning.walk_speed * delta, delta)
+		breaker.step(at + way.normalized() * tuning.walk_speed * delta, delta, clampf(_stride / 1.1, 0.0, 1.0))
 	_stride += delta
 	if _stride > 1.1:
 		_stride = 0.0

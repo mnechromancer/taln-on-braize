@@ -24,6 +24,7 @@ var material: ShaderMaterial
 var card: KitTalnCard
 
 var _view: PixelView
+var _last_ink: int = 0
 ## Poses of the army, by sort: "walk" (the gait), "stand", "act", and its stride.
 var _moves: Dictionary[StringName, Dictionary] = {}
 
@@ -45,9 +46,15 @@ func set_up(of: KitRun) -> void:
 	material.set_shader_parameter("inks", pictures.get_inks())
 	material.set_shader_parameter("grain", tuning.grain)
 	pictures.set_card(QuadMesh.new(), material)
+	# By the number of an ink the shader knows whose it is: theirs first, then his army's, then his.
 	_read_foes()
+	material.set_shader_parameter("foe_inks", _last_ink)
 	_read_army()
-	_add(&"taln", TALN, ["Taln", "Gem"])
+	material.set_shader_parameter("army_inks", _last_ink)
+	_add(&"taln", TALN, ["Taln", "Gem"], KitLook.Whose.TALN)
+	var sides: KitSidesTuning = KitLook.sides
+	material.set_shader_parameter("foe_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.foe_light(), sides.foe_line))
+	material.set_shader_parameter("army_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line))
 	for node: Node in run.find_children("*", "PixelView", true, false):
 		_view = node as PixelView
 	run.swarm().set_pictures(pictures)
@@ -92,8 +99,9 @@ func pose_of(sort: StringName, doing: StringName, walked: float) -> PackedFloat3
 	return FigurePoses.step(moves["walk"], (beat + 0.5) / tuning.beats * TAU)
 
 
-func _add(called: StringName, scene: PackedScene, nodes: PackedStringArray, coarse: int = 0) -> FigureModel:
-	var model: FigureModel = FigureModel.read(scene, nodes, pictures)
+func _add(called: StringName, scene: PackedScene, nodes: PackedStringArray, side: KitLook.Whose, coarse: int = 0) -> FigureModel:
+	var model: FigureModel = FigureModel.read(scene, nodes, pictures, KitLook.worn.bind(side))
+	_last_ink = maxi(_last_ink, model.last_ink)
 	pictures.add_figure(called, model.corners, model.inks, model.parts, model.joints, coarse)
 	return model
 
@@ -114,7 +122,7 @@ func _read_foes() -> void:
 
 
 func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array) -> void:
-	_add(called, FOES, [node])
+	_add(called, FOES, [node], KitLook.Whose.THEIRS)
 	var figure: int = pictures.find_figure(called)
 	var up: PackedFloat32Array = stand.duplicate()
 	up[FigurePoses.RAISED] += 0.015
@@ -146,5 +154,5 @@ func _read_army() -> void:
 
 
 func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, coarse: int = 0) -> void:
-	var model: FigureModel = _add(StringName("kit_%s" % sort), ARMY, [node], coarse)
+	var model: FigureModel = _add(StringName("kit_%s" % sort), ARMY, [node], KitLook.Whose.HIS, coarse)
 	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act}

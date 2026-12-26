@@ -23,6 +23,15 @@ uniform vec3 albedo : source_color = vec3(0.35, 0.34, 0.31);
 uniform bool seams = false;
 // Each of many has its own shade, in the instance's colour.
 uniform bool shaded = false;
+// Each stone of one model has its own shade, in COLOR_0's red.
+uniform bool toned = false;
+// Share of a model's slabs with a light in the crack round them, its colour, and how much it shines now.
+uniform float veins = 0.0;
+uniform vec3 vein : source_color = vec3(1.0, 0.2, 0.3);
+uniform float vein_lit = 1.0;
+uniform float vein_cell = 1.7;
+// The light from below along its outer edges.
+uniform float rim = 0.3;
 // The ground's light over its own colour, and round a crack.
 uniform float ground_lift = 0.42;
 uniform float pool = 0.42;
@@ -53,7 +62,33 @@ void vertex() {
 	own_x = MODEL_MATRIX[0].xyz / long.x;
 	own_y = MODEL_MATRIX[1].xyz / long.y;
 	own_z = MODEL_MATRIX[2].xyz / long.z;
-	shade = shaded ? COLOR.r : 1.0;
+	shade = shaded || toned ? COLOR.r : 1.0;
+}
+
+// How far to the nearest crack through a solid thing, and a number for whoever
+// is on this side of it: the cells of the ground's cracks, in three dimensions.
+vec2 crack_in(vec3 at) {
+	vec3 n = floor(at);
+	vec3 f = at - n;
+	vec4 first = vec4(8.0);
+	float second = 8.0;
+	for (int k = -1; k <= 1; k++) {
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				vec3 g = vec3(float(i), float(j), float(k));
+				vec3 cell = n + g;
+				vec3 r = g + fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)), dot(cell, vec3(269.5, 183.3, 246.1)), dot(cell, vec3(113.5, 271.9, 124.6)))) * 43758.5453) - f;
+				float d = length(r);
+				if (d < first.x) {
+					second = first.x;
+					first = vec4(d, cell);
+				} else {
+					second = min(second, d);
+				}
+			}
+		}
+	}
+	return vec2((second - first.x) * 0.5, fract(sin(dot(first.yzw, vec3(12.9898, 78.233, 37.719))) * 43758.5453));
 }
 
 vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
@@ -71,7 +106,7 @@ vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
 	float foot = kit_foot(world_at, open);
 	vec3 plain = c * (0.24 + 0.1 * facing.x + 0.22 * top) + kit_rises(seep, foot, facing, 0.62);
 	vec3 kept = c * (0.62 + 0.12 * facing.x + 0.22 * top) + seep * foot * 0.12;
-	return mix(plain, kept, ours) + seep * edge * 0.3;
+	return mix(plain, kept, ours) + seep * edge * rim;
 }
 
 vec3 ground_from_below(vec2 at, vec2 side) {
@@ -114,6 +149,7 @@ void fragment() {
 		vec3 at = world_pos;
 		vec2 side = vec2(0.0);
 		vec2 texel = vec2(0.0);
+		vec3 own_at = own_pos;
 		if (kit_texel > 0.0) {
 			vec3 out_of = normalize(cross(dFdy(own_pos), dFdx(own_pos)));
 			if (seams) {
@@ -128,11 +164,21 @@ void fragment() {
 				vec3 along = cross(out_of, across);
 				vec2 by = to_texel(vec2(dot(own_pos, across), dot(own_pos, along)), side, texel);
 				vec3 moved = across * by.x + along * by.y;
+				own_at += moved;
 				at += own_x * moved.x + own_y * moved.y + own_z * moved.z;
 			}
 			LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 		}
 		square = texel;
+		if (veins > 0.0) {
+			vec2 crack = crack_in(own_at / vein_cell);
+			float away = crack.x * vein_cell;
+			float wide = max(side.x, 0.03);
+			if (crack.y < veins && away < wide * 1.5) {
+				float beats = 0.75 + 0.25 * sin(own_at.y * 1.3 - TIME * 1.6 + crack.y * 40.0);
+				EMISSION = to_light(to_screen(vein) * (away < wide * 0.75 ? 1.0 : 0.5) * beats) * vein_lit;
+			}
+		}
 		vec2 of = chip(texel);
 		if (seams) {
 			ALBEDO = albedo;

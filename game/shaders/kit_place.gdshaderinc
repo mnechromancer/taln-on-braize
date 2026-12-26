@@ -39,7 +39,7 @@ vec3 kit_struck(vec2 at) {
 
 // The light that comes up here, as a colour on the screen.
 vec3 kit_seep_at(vec2 at) {
-	return mix(to_screen(kit_seep.rgb), to_screen(kit_hot.rgb) * vec3(0.82, 0.7, 0.72), kit_heat(at));
+	return mix(to_screen(kit_seep.rgb), to_screen(kit_hot.rgb) * 0.8, kit_heat(at));
 }
 
 // How open the ground is: some stretches crack wide, others hardly.

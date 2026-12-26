@@ -73,9 +73,11 @@ void fragment() {
 	vec4 near[4] = vec4[](look(t + ivec2(0, 1), cell, size), look(t - ivec2(0, 1), cell, size), look(t + ivec2(1, 0), cell, size), look(t - ivec2(1, 0), cell, size));
 	float ahead = 0.0;
 	float bare = 0.0;
+	float whose = 0.0;
 	for (int i = 0; i < 4; i++) {
 		if (near[i].r > 0.5) {
 			ahead = max(ahead, near[i].a);
+			whose = near[i].r;
 		} else {
 			bare += 0.25;
 		}
@@ -97,7 +99,7 @@ void fragment() {
 	NORMAL = is_line ? vec3(0.0, 0.0, 1.0) : facing_card;
 	ALBEDO = vec3(0.0);
 	if (is_line) {
-		EMISSION = card_line;
+		EMISSION = card_line_of(whose);
 	} else {
 		vec4 ink = texelFetch(inks, ivec2(int(here.r), 0), 0);
 		vec3 c = ink.rgb;

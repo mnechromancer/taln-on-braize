@@ -9,6 +9,12 @@ uniform vec3 card_blight = vec3(0.62, 0.79, 0.32);
 uniform vec3 card_buff = vec3(1.0, 0.77, 0.42);
 // The line round a figure, one texel, as round a stone.
 uniform vec3 card_line : source_color = vec3(0.043, 0.043, 0.055);
+// Whose a figure is (P2-48), by the number of its ink: up to foe_inks theirs, up
+// to army_inks one of his army, after that Taln. Each side has a line of its own.
+uniform int foe_inks = 0;
+uniform int army_inks = 0;
+uniform vec3 foe_line : source_color = vec3(0.043, 0.043, 0.055);
+uniform vec3 army_line : source_color = vec3(0.043, 0.043, 0.055);
 // How bright a figure is by itself, and how much of the light from below it takes.
 uniform float card_lift = 0.58;
 uniform float card_rise = 0.75;
@@ -38,4 +44,8 @@ vec3 card_steps(vec3 c) {
 	}
 	float top = max(c.r, max(c.g, c.b));
 	return c * floor(top * kit_shades + 0.5) / (kit_shades * max(top, 0.001));
+}
+
+vec3 card_line_of(float ink) {
+	return ink < float(foe_inks) + 0.5 ? foe_line : (ink < float(army_inks) + 0.5 ? army_line : card_line);
 }

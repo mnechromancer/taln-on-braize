@@ -1,32 +1,94 @@
 class_name KitLook
 extends RefCounted
-## The four-kit run's plain materials and shapes (P2-41): one color a kit, from
-## the palette. A graphics pass replaces what stands here, not who uses it.
+## The four-kit run's materials and shapes (P2-41), and whose color is whose
+## (P2-48): one color a kit, one light for the enemy, all from the palette.
+## Everything that shines or flies is drawn in the map's own squares.
+
+## What a bit in the air is, as kit_bit.gdshader knows it.
+enum Bit { CHIP, SPARK, ORB, WISP, ROCK, STAR }
+## Whose a model's materials are.
+enum Whose { TALN, HIS, THEIRS }
 
 const PALETTE: Palette = preload("res://data/art/palette.tres")
-## A kit's color, by id.
+## A kit's color, by id. The army's is in the sides' tuning.
 const KIT_ROLES: Dictionary[StringName, StringName] = {
 	&"meteor": &"agony_light",
 	&"plague": &"ashynite",
 	&"earth": &"stoneward_light",
-	&"summon": &"voidlight_rim",
 }
+
+static var sides: KitSidesTuning = preload("res://data/tuning/kits/kit_sides_tuning.tres")
 
 
 static func kit_color(id: StringName) -> Color:
-	return PALETTE.color(KIT_ROLES.get(id, &"honor"))
+	return PALETTE.color(sides.army_light if id == &"summon" else KIT_ROLES.get(id, &"honor"))
 
 
-## Its own light, no shade: signs, rings, shots.
-static func bright(color: Color, alpha: float = 1.0) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(color, alpha)
-	if alpha < 1.0:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.render_priority = 1
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+## The enemy's own light: shots, marks, lamps, bars.
+static func foe_light() -> Color:
+	return PALETTE.color(sides.foe_light)
+
+
+## What shows through their stones.
+static func foe_crack() -> Color:
+	return PALETTE.color(sides.foe_crack)
+
+
+## What is in the middle of a light of this color: dark in theirs, nearly white in his.
+static func core_of(color: Color) -> Color:
+	if color.is_equal_approx(foe_light()):
+		return PALETTE.color(sides.foe_dark)
+	return color.lerp(Color.WHITE, 0.7)
+
+
+## A model's material as this run shows it. Models name what a part is (stone,
+## the enemy's light); whose side it is on decides the color.
+static func worn(color: Color, own_light: float, side: Whose) -> Color:
+	var out: Color = color
+	if side == Whose.THEIRS:
+		if own_light <= 0.0:
+			# As light or dark as the model has it, against its middle shell.
+			out = sides.stone_of_theirs() * (color.get_luminance() / 0.28)
+		else:
+			out = foe_crack() if own_light >= FigureModel.HALF_LIT_BELOW else foe_light()
+	elif side == Whose.HIS and color.s > 0.2 and absf(color.h - PALETTE.color(&"voidlight_rim").h) < 0.06:
+		out = sides.stone_of_the_army() * (color.v / 0.5) if own_light <= 0.0 else PALETTE.color(sides.army_light)
+	return Color(minf(out.r, 1.0), minf(out.g, 1.0), minf(out.b, 1.0))
+
+
+## What shines on something solid: a split in a stone, a sign.
+static func glow(color: Color, core: Color = core_of(color), beat: float = 1.0) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_glow.gdshader")
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("core", core)
+	material.set_shader_parameter("beat", beat)
 	return material
+
+
+## What a bit in the air looks like (kit_bit.gdshader), for a card a metre wide.
+static func bit_look(kind: Bit, color: Color, core: Color = core_of(color)) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_bit.gdshader")
+	material.set_shader_parameter("kind", kind)
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("core", core)
+	return material
+
+
+## A card a metre wide: the shader turns it to the eye.
+static func card() -> QuadMesh:
+	var mesh := QuadMesh.new()
+	# It turns whichever way, so it needs room on every side.
+	mesh.custom_aabb = AABB(Vector3.ONE * -0.71, Vector3.ONE * 1.42)
+	return mesh
+
+
+## One bit by itself, this wide.
+static func bit(kind: Bit, color: Color, wide: float, core: Color = core_of(color)) -> MeshInstance3D:
+	var node := part(card(), bit_look(kind, color, core))
+	node.scale = Vector3.ONE * wide
+	return node
 
 
 ## Stone the pixel render draws: a base that shows unlit and a color light adds.
@@ -105,6 +167,7 @@ static func trail(color: Color, width: float, seconds: float) -> Trail3D:
 	node.material_mode = Trail3D.MATERIAL_MODE_CUSTOM
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/kit_trail.gdshader")
+	material.set_shader_parameter("core", core_of(color))
 	# Over the outline pass, which redraws everything solid.
 	material.render_priority = 1
 	node.material = material

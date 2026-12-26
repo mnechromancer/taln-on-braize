@@ -1,0 +1,45 @@
+class_name KitSidesTuning
+extends Resource
+## Whose is it? On the four-kit run (P2-48) by its light and by its stone, both:
+## Taln's own burn white with a little blue, light in the middle, on pale stone;
+## Braize's burn violet, dark in the middle, on black stone with red in the
+## cracks. Roles are the palette's.
+
+@export var palette: Palette = preload("res://data/art/palette.tres")
+
+@export_group("Theirs")
+## Their light: shots, marks on the ground, lamps, the cracks near their stones.
+@export var foe_light: StringName = &"void_light"
+## The middle of that light, darker than what is round it.
+@export var foe_dark: StringName = &"void_dark"
+## What shows through their stones, and their eyes.
+@export var foe_crack: StringName = &"void_crack"
+@export var foe_stone: StringName = &"ground_base"
+## How much of foe_dark is in their stone, and how bright it is.
+@export_range(0.0, 1.0) var foe_tint: float = 0.35
+@export_range(0.1, 2.0) var foe_shade: float = 1.0
+## The line round each of them: how much of their light is in it.
+@export_range(0.0, 1.0) var foe_line: float = 0.45
+
+@export_group("His")
+## The army's light, and its stone.
+@export var army_light: StringName = &"honor"
+@export var army_stone: StringName = &"bone"
+@export_range(0.0, 1.0) var army_tint: float = 0.25
+@export_range(0.1, 2.0) var army_shade: float = 0.9
+@export_range(0.0, 1.0) var army_line: float = 0.0
+
+
+func color(role: StringName) -> Color:
+	return palette.color(role)
+
+
+## Their stone as it shows.
+func stone_of_theirs() -> Color:
+	var stone: Color = color(foe_stone).lerp(color(foe_dark), foe_tint) * foe_shade
+	return Color(stone.r, stone.g, stone.b)
+
+
+func stone_of_the_army() -> Color:
+	var stone: Color = color(army_stone).lerp(color(army_light), army_tint) * army_shade
+	return Color(stone.r, stone.g, stone.b)

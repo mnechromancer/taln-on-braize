@@ -1421,6 +1421,20 @@ Jamison, after the first four-kit run on his PC: "let's rename breakers to Thund
 | 2 | "Breaker" and "outpost" stay in the code, the tuning, the log's events, a bug report's facts and the older sections of this spec. They mean the same two things | everywhere else | Old logs and the tools that read them keep working |
 | 3 | Taln's own towers, the ones he raises, are still towers | `UiText`, `KitText` | Only the enemy's were renamed |
 
+### v1.63 — 2026-12-26 (P2-48: friend and enemy colors, and the Thunderclast's body)
+
+Jamison, 2026-12-26: "I think we could do with a slight bit more merging in graphics style between map/sprite/effect but we're getting there. Distinguishing between friendly and enemy colors would be good. You could use the Rayse, Stormlight, and Voidlight articles on coppermind". Only the four-kit run changes. No number of play does but row 6.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Theirs**: black stone, violet light that is dark in the middle and bright at the rim, and red only in their eyes, their cracks and the splits of a Fortress. New signal colours `void_light`, `void_dark` and `void_crack`; `rayse_gold` is kept for elites and used by nobody yet. The enemies' models still say `threat` and `bone`: `KitLook.worn` says what those show as on this run | `KitSidesTuning`, `kit_sides_tuning.tres`, `KitLook`, `art/palette.json` | Everything of theirs was one pink, on stone as pale as his army's |
+| 2 | **His**: the army is pale stone with white-blue light, `honor`, brightest in the middle. It was teal. The Summoner's colour goes with it; the other three kits keep theirs | the same | Stormlight against Voidlight |
+| 3 | Everybody has a line round him. An enemy's has some violet in it, everyone else's is black (`foe_line`) | `kit_card.gdshader` | Far off a figure is mostly its line |
+| 4 | **Effects in the map's squares**: chips, sparks, spikes, shots, spores, beams, rings, trails and the Well are drawn in 3 cm squares, in a few flat shades with a dark line, as the stone and the figures are. A mark of theirs on the ground has teeth pointing in; his rings are plain | `kit_bit`, `kit_streak`, `kit_glow`, `kit_pool`, `kit_ring`, `kit_trail` (`game/shaders/`), `KitFx`, `KitShots` | They were smooth flat shapes over a picture made of pixels |
+| 5 | **The Thunderclast has a body**: a giant of boulders with a mane of splinters, 3,492 triangles, 15 parts with joints. It kneels while it is shut, gets up when the last Fortress falls, turns its face to him, lifts an arm before a throw, walks with the standing foot in place, and falls apart into rubble that stays. A lean body is there too (`KitClastTuning.body`) | `KitClast`, `art/blender/kit_clast`, `kit_clast_tuning.tres` | It was the Shelf's breaker on three legs, in pink |
+| 6 | Its three eyes are on the body (two in the face, one in the chest) and go where it goes, so a shot has to follow them. How wide a hit counts and how long an eye is open stay as they were. Its throw leaves from its hand, at the height it did | `KitFoeStone.eye_at`, `KitRun` | An eye has to be where he sees it |
+| 7 | "Off" beside a kit on the HUD is grey, not the enemy's colour | `KitHud` | It isn't theirs |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

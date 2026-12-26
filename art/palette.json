@@ -19,6 +19,10 @@
     "ashynite": "#9FCB3A",
     "agony_dark": "#E0581F",
     "agony_light": "#FF8A3D",
-    "threat": "#C2185B"
+    "threat": "#C2185B",
+    "void_light": "#A259FF",
+    "void_dark": "#2B1A4A",
+    "void_crack": "#F0324A",
+    "rayse_gold": "#FFE08A"
   }
 }

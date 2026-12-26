@@ -19,8 +19,7 @@ enum Under { OPEN, ICE }
 @export_group("Light from the cracks")
 @export var palette: Palette
 @export var seep_role: StringName = &"well_glow"
-@export var hot_role: StringName = &"threat"
-## How far from an outpost, and from the breaker, the light is red.
+## How far from an outpost, and from the breaker, the light is theirs (KitSidesTuning).
 @export_range(0.0, 100.0, 1.0, "suffix:m") var hot_reach: float = 0.0
 @export_range(0.0, 100.0, 1.0, "suffix:m") var hot_reach_breaker: float = 0.0
 ## What light there is without the cracks.
