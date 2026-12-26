@@ -1,0 +1,57 @@
+{
+  "description": "Godot check gate: run the suites a Godot edit needs, in the background, and hold the turn while any is red",
+  "modules": [
+    "./proofs.js"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/gate.py",
+              "start"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/gate.py",
+              "post"
+            ],
+            "async": true,
+            "asyncRewake": true,
+            "timeout": 3600
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/gate.py",
+              "stop"
+            ],
+            "timeout": 1800
+          }
+        ]
+      }
+    ]
+  }
+}

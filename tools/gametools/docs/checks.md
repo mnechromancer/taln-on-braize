@@ -17,7 +17,9 @@ tools/gametools/blendini/blendini.sh test [same arguments] the same, inside the 
 ```
 
 Needs Python 3.11 or newer. Godot is found from `--godot`, then `$GODOT`, then `[checks] godot` in
-`gametools.toml`, then `godot` on the PATH.
+`gametools.toml`, then `godot` and `godot-<version>` on the PATH. When `[godot] version` is set, a Godot of another
+version is passed over, and it is an error when only wrong ones are found. `--godot PATH` is used whatever it is, with
+a note.
 
 Output is one line per suite, then the `FAIL` lines of any that failed and the path of its full log:
 
@@ -45,7 +47,7 @@ fixed clock for every suite.
 ```toml
 [checks]
 project = "game"                     # default project (else [blendini] project, else the repo root)
-godot = ["D:/tools/Godot_v4.7.2-stable_win64_console.exe"]
+godot = ["D:/tools/Godot_v4.8-stable_win64_console.exe"]
 fixed_fps = 60                       # each frame is exactly 1/60 s of game time and Godot doesn't wait between
                                      # frames, so "wait 90 seconds" takes a second or two. 0 = real time
 timeout = 300                        # seconds per suite
@@ -101,3 +103,30 @@ Rules that hold in every repo:
 - A suite never touches the player's files: redirect saves and telemetry to `user://checks_*` first.
 - A check that depends on the machine's speed says so in its label, so a slow runner's failure reads as that.
 - What only a person can judge goes to `manual()`, and is tested with a rendered capture.
+
+## The check gate (Claude Code plugin)
+
+With the `gametools` plugin installed, Claude Code checks Godot work as it goes, in any repo with a
+`gametools.toml`:
+
+1. **After each edit** to a `.gd`, `.tscn`, `.tres`, `.gdshader`, `.godot` or `.cfg` file, a background hook waits a few
+   seconds for edits to settle, then runs `run_suites.py --changed <the commit the session started on>`. A red
+   result wakes Claude with the failing lines. Nothing runs for a session that touches no Godot file.
+2. **At the end of each turn**, if the session edited Godot files, the Stop hook waits for a running check, runs one
+   if the last edit was never checked, and holds the turn (`GATE HELD`) while any suite is red. If Claude is held,
+   changes nothing and stops again, the turn ends with `GATE RELEASED` and the red result in view.
+3. **Status line**: `python <plugin>/hooks/gate.py status` prints `CHECKS 32/32`, `CHECKS 30/32 p2_14` or
+   `CHECKS RUN`. To show it, point `statusLine.command` in `~/.claude/settings.json` at it (or call it from your
+   own status script).
+
+Runs are one at a time per repo, at below-normal priority, on `max_cores` cores (default 2). The gate uses the
+repo's vendored `tools/gametools/godot/run_suites.py`, so it runs the version the repo pins. `ERR` from the runner
+itself (bad `gametools.toml`, no Godot) holds the turn too: an error is never a pass.
+
+Options (`/config`, or `/plugin` → gametools → configure): `gate_mode` `block` (default), `warn` or `off`;
+`max_cores`; `stop_wait` (seconds the end of a turn waits for a running check); `godot`. The hooks run
+`python` from PATH (3.11+). Logs and results stay in the plugin's data folder, not the system temp folder.
+`python hooks/gate.py show` in the repo prints the gate's state.
+
+A suite that was already red before the session started will hold the turn as soon as the session touches what it
+watches. Fix it, mark it `skip = "why"` in `gametools.toml`, or set `gate_mode` to `warn` for that repo's sessions.

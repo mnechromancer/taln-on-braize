@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Runs Blendini's workshop (a Docker image with Blender 5.2 and Godot 4.7.2) on the repo this folder sits in, from Git
-# Bash or Linux.
+# Runs Blendini's workshop (a Docker image with Blender 5.2 and Godot) on the repo this folder sits in, from Git Bash, Linux
+# or a Mac.
 #
 #   <here>/blendini.sh versions
 #   <here>/blendini.sh help
 #   <here>/blendini.sh rebuild-image        (force a fresh build)
 #
-# The image is built on first use and rebuilt whenever the Dockerfile or entry.sh changed (the image carries a label
-# with their fingerprint). The repo is mounted at /work, so anything written lands in the checkout you ran this from.
-# One image (gametools/blendini) serves every repo; per-game settings come from the repo's gametools.toml:
+# The image is built on first use and rebuilt whenever what it is built from changed (the image carries a label with the
+# fingerprint). The repo is mounted at /work, so anything written lands in the checkout you ran this from. Repos on the
+# same Godot share one image (gametools/blendini:godot-<version>); settings come from the repo's gametools.toml:
+#
+#   [godot]
+#   version = "4.8"           the Godot in the box (a line of godot-versions.txt; default the first one)
+#   export_templates = "web"  also put these export templates in the image (its tag then ends in -web)
 #
 #   [blendini]
 #   project = "game"          the default Godot project, for repos with one
@@ -53,7 +57,9 @@ conf() {
 	printf '%s\n' "${v:-${3:-}}"
 }
 
-IMAGE="${BLENDINI_IMAGE:-$(conf blendini image gametools/blendini)}"
+GODOT_WANTED="$(conf godot version "$(awk '!/^#/ && NF { print $1; exit }' "$HERE/godot-versions.txt")")"
+TEMPLATES="$(conf godot export_templates)"
+IMAGE="${BLENDINI_IMAGE:-$(conf blendini image "gametools/blendini:godot-$GODOT_WANTED${TEMPLATES:+-$TEMPLATES}")}"
 PROJECT="$(conf blendini project)"
 PROJECT="${PROJECT%/}"
 CACHE_MODE="$(conf blendini godot_cache shared)"
@@ -74,12 +80,14 @@ if [ "${BLENDINI_HOST:-0}" = 1 ] || ! have_docker; then
 fi
 
 # Fingerprint of what the image is built from; blendini.ps1 computes the same bytes.
-SRC="$(cat "$HERE/Dockerfile" "$HERE/entry.sh" | sha1sum | cut -c1-12)"
+SRC="$({ cat "$HERE/Dockerfile" "$HERE/entry.sh" "$HERE/godot-versions.txt"; printf '%s' "$GODOT_WANTED $TEMPLATES"; } | sha1sum | cut -c1-12)"
 BUILT="$(docker image inspect -f '{{index .Config.Labels "blendini.src"}}' "$IMAGE" 2>/dev/null || true)"
 if [ "${1:-}" = "rebuild-image" ] || [ "$BUILT" != "$SRC" ]; then
-	[ -n "$BUILT" ] && [ "${1:-}" != "rebuild-image" ] && echo "blendini: Dockerfile or entry.sh changed; rebuilding the image" >&2
-	echo "» docker build --label blendini.src=$SRC -t $IMAGE $HERE" >&2
-	docker build --label "blendini.src=$SRC" -t "$IMAGE" "$HERE"
+	[ -n "$BUILT" ] && [ "${1:-}" != "rebuild-image" ] && echo "blendini: the workshop's files changed; rebuilding the image" >&2
+	ARGS=(--build-arg "GODOT_VERSION=$GODOT_WANTED" --build-arg "GODOT_TEMPLATES=$TEMPLATES")
+	[ -n "${BLENDER_BASE:-}" ] && ARGS+=(--build-arg "BLENDER_BASE=$BLENDER_BASE")
+	echo "» docker build --label blendini.src=$SRC ${ARGS[*]} -t $IMAGE $HERE" >&2
+	docker build --label "blendini.src=$SRC" "${ARGS[@]}" -t "$IMAGE" "$HERE"
 	[ "${1:-}" = "rebuild-image" ] && exit 0
 fi
 
@@ -105,5 +113,9 @@ fi
 TTY=()
 if [ -t 0 ] && [ -t 1 ]; then TTY=(-it); fi
 
+# BLENDINI_CPUS caps the box's cores (the MCP server sets it, so background work leaves the desktop usable).
+if [ -n "${BLENDINI_CPUS:-}" ]; then TTY+=(--cpus "$BLENDINI_CPUS"); fi
+
+# ${A[@]+...}: bash 3.2 (macOS) treats an empty array as unbound under set -u.
 echo "» docker run --rm ${TTY[*]:-} -e BLENDINI_DIR=$REL -v $MOUNT:/work ${VOL[*]:-} $IMAGE $*" >&2
-exec docker run --rm "${TTY[@]}" -e "BLENDINI_DIR=$REL" -v "$MOUNT:/work" "${VOL[@]}" "$IMAGE" "$@"
+exec docker run --rm ${TTY[@]+"${TTY[@]}"} -e "BLENDINI_DIR=$REL" -v "$MOUNT:/work" ${VOL[@]+"${VOL[@]}"} "$IMAGE" "$@"

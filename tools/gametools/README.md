@@ -4,15 +4,15 @@ Tooling shared by Jamison's Godot game repos, so a fix lands once.
 
 | Part | What it is | Docs |
 |---|---|---|
-| `blendini/` | The art workshop: one Docker image with Blender 5.2.3, Godot 4.7.2, Python (Pillow, numpy) and a virtual screen; wrappers for Git Bash and PowerShell; `blendini_kit` for Blender build scripts | `docs/blendini.md`, `docs/quirks.md` |
+| `blendini/` | The art workshop: one Docker image with Blender 5.2.3, the Godot a repo pins, Python (Pillow, numpy) and a virtual screen; wrappers for Git Bash, macOS and PowerShell; a small Blender image for cloud sessions; `blendini_kit` for Blender build scripts | `docs/blendini.md`, `docs/quirks.md` |
 | `godot/` | `run_suites.py`, which runs a repo's headless check suites with time limits and picks the suites a change needs; `check_base.gd`, the base class for new suites | `docs/checks.md` |
 | `templates/` | `gametools.toml`, `.gitattributes`, shared CLAUDE.md rules, wrappers for the old `tools/blendini/` paths | |
-| `agents/`, `skills/`, `.claude-plugin/` | The same knowledge as a Claude Code plugin: the `blendini` agent and the `blendini-pipeline` and `godot-checks` skills | |
+| `agents/`, `skills/`, `hooks/`, `mcp/`, `monitors/`, `.claude-plugin/` | The Claude Code plugin: the `blendini` agent; skills `blendini-pipeline`, `godot-checks`, `build`, `lint`, `export`, `shot`; the check gate (hooks that run the suites a Godot edit needs and hold the turn while one is red); an MCP server (checks as JSON, workshop commands and background jobs, shot pictures returned as images); a monitor that reports finished background jobs; the `/shots` pane (before and after of every changed picture) | `docs/checks.md`, `docs/claude.md` |
 | `examples/blendini.d/` | Game-specific subcommands, by example | |
 | `tests/` | `python3 tests/test_gametools.py` | |
 
-Merged from the three Blendini forks in friendsloppirates (the origin), timaeus and taln-on-braize. One image serves
-every repo; a game says what is particular to it in a `gametools.toml` at its root.
+Merged from the forks the game repos kept before. One workshop serves every repo; a game says which Godot it is on, and
+what is particular to it, in a `gametools.toml` at its root.
 
 ## Using it in a game repo
 
