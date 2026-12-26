@@ -1,8 +1,8 @@
 extends "res://tools/checks/p2_41_base.gd"
-## P2-48 (spec v1.63): the kits he has put away choose by what he is doing,
+## P2-50 (spec v1.65): the kits he has put away choose by what he is doing,
 ## and stay out of his way. What each does by itself at all is p2_41_kits'.
 ##
-## Run: <godot console exe> --headless --fixed-fps 60 --path game --script res://tools/checks/p2_48_checks.gd
+## Run: <godot console exe> --headless --fixed-fps 60 --path game --script res://tools/checks/p2_50_checks.gd
 
 const LEFT := &"left"
 

@@ -1421,7 +1421,7 @@ Jamison, after the first four-kit run on his PC: "let's rename breakers to Thund
 | 2 | "Breaker" and "outpost" stay in the code, the tuning, the log's events, a bug report's facts and the older sections of this spec. They mean the same two things | everywhere else | Old logs and the tools that read them keep working |
 | 3 | Taln's own towers, the ones he raises, are still towers | `UiText`, `KitText` | Only the enemy's were renamed |
 
-### v1.63 — 2026-12-26 (P2-48: the kits he has put away look at what he is doing)
+### v1.65 — 2026-12-26 (P2-50: the kits he has put away look at what he is doing)
 
 Jamison, 2026-12-25: "Auto bots should be good but still not impede on the player's control"; after his first four-kit run: "smarten the bots further". He played the demo page "Kits on auto" and ruled "Yes, put it in". The aim is better choices, not more strength: how often a kit does something by itself, and how hard, is as it was unless a row says so.
 

@@ -1,6 +1,6 @@
 class_name KitSense
 extends RefCounted
-## What the kits he has put away know of him (P2-48, spec v1.63): the strip he
+## What the kits he has put away know of him (P2-50, spec v1.65): the strip he
 ## aims along, where his camera stands, which way he walks and where he will
 ## come down. They ask before they do anything, so that nothing they do is in
 ## his way, and to see who matters most.

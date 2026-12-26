@@ -871,8 +871,8 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
-[suites.p2_48]
-script = "game/tools/checks/p2_48_checks.gd"
+[suites.p2_50]
+script = "game/tools/checks/p2_50_checks.gd"
 about = "how the kits he has put away choose and keep out of his way on the four-kit run: what they know of him, whom they go for, his cooldowns left alone, no stone on whoever he shoots at, clear thorns, walls out of his view that go down again, the army beside him and out of marked circles, those he has placed staying put"
 watch = [
     "game/scripts/kits/",

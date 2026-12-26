@@ -1,7 +1,7 @@
 class_name KitAutoTuning
 extends Resource
 ## How the kits he has put away choose, and how they stay out of his way
-## (P2-48, spec v1.63). What each does and how often is in its own tuning.
+## (P2-50, spec v1.65). What each does and how often is in its own tuning.
 
 @export_group("What he sees")
 ## Half as wide as the strip he aims along is at his feet, and what each metre adds.

@@ -1,7 +1,7 @@
 class_name KitManners
 extends Node
 ## Counts how the kits he has put away get in his way on a four-kit run
-## (P2-48): walls before his eyes, his army in front of what he aims at, and
+## (P2-50): walls before his eyes, his army in front of what he aims at, and
 ## abilities that aren't ready when he takes the kit because it used them by
 ## itself. It looks at the run from outside and changes nothing.
 
