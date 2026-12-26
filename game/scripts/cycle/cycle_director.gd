@@ -36,6 +36,11 @@ var next_seed: int = 0
 var start_chosen: bool = false
 
 
+## A map launched by hand as the session's scene (the lane map, P2-33) names
+## itself here, so its next cycle loads it again instead of the main scene.
+var scene_override: String = ""
+
+
 ## The CycleDirector autoload.
 static func director() -> Cycle:
 	return (Engine.get_main_loop() as SceneTree).root.get_node(^"CycleDirector") as Cycle
@@ -93,7 +98,9 @@ func end_cycle(how: Outcome, debug: bool = false) -> void:
 		return
 	# A fill still being decided banks first, so the summary counts it and no
 	# window runs on under the between-run screen.
-	(station.get_node(^"Catalysis") as Catalysis).force_bank()
+	var catalysis: Catalysis = station.get_node(^"Catalysis")
+	catalysis.force_bank()
+	catalysis.bank_kept()
 	outcome = how
 	var stats: Dictionary = summary()
 	stats["debug_end"] = debug
@@ -125,16 +132,17 @@ func summary() -> Dictionary:
 	}
 
 
-## Loads a fresh station for the next cycle.
-func begin_next_cycle(seed_override: int = 0) -> void:
+## Loads a fresh station for the next cycle. pick true waits at the start
+## screen for an Aspect again, as at launch (Start over, spec v1.52).
+func begin_next_cycle(seed_override: int = 0, pick: bool = false) -> void:
 	next_seed = seed_override
-	start_chosen = true
+	start_chosen = not pick
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	var old: GrayboxStation = station
 	var current: Node = get_tree().current_scene
 	station = null
-	get_tree().change_scene_to_file(tuning.station_scene)
+	get_tree().change_scene_to_file(scene_override if not scene_override.is_empty() else tuning.station_scene)
 	# A station added by hand (checks, bots) isn't the current scene, so the
 	# change doesn't free it.
 	if old and is_instance_valid(old) and old != current:

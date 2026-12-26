@@ -1,0 +1,28 @@
+[gd_resource type="SwarmType" format=3]
+
+[ext_resource type="CylinderMesh" path="res://data/swarm/slinger_mesh.tres" id="1_mesh"]
+[ext_resource type="ShaderMaterial" path="res://data/swarm/slinger_material.tres" id="2_mat"]
+
+[resource]
+id = &"slinger"
+family = 0
+tier = 0
+hp = 30.0
+contact_damage = 7.0
+contact_damage_type = 0
+speed_min = 3.0
+speed_max = 3.4
+mass = 1.5
+radius = 0.4
+separation_weight = 1.5
+resist_kinetic = 1.0
+resist_void = 1.0
+resist_blight = 1.0
+spawn_cost = 1
+behavior = 0
+investiture_drop = 2.0
+ignores_lures = 4
+throw_range = 11.0
+throw_interval = 1.5
+mesh = ExtResource("1_mesh")
+material = ExtResource("2_mat")

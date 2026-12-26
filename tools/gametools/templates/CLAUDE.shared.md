@@ -5,9 +5,9 @@ two differ.
 
 ## Stack
 
-- Godot 4.7.2, pinned. The same build is in the Blendini box.
+- Godot is pinned in `gametools.toml` (`[godot] version`). The same build is in the Blendini box.
 - GDScript is statically typed: type every variable, loop variable and return. Untyped `for` variables break `:=`
-  inference in 4.7 (`for y: int in n:`).
+  inference (`for y: int in n:`).
 - Blender 5.2.3, only inside the Blendini box (`tools/gametools/docs/blendini.md`). Never a host Blender for repo work.
 - Assets are built by scripts. The script is the source of truth; never hand-edit a file a script makes.
 

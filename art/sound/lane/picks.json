@@ -1,0 +1,20 @@
+{
+	"charge": "Rumble",
+	"throw": "Crack",
+	"land": "Slab",
+	"hurt": "Knock",
+	"gone": "Runs out",
+	"raise": "Ring",
+	"shot": "Stone",
+	"ally": "Clink",
+	"broke": "Rubble",
+	"fell": "Fall and bell",
+	"well": "Low bell",
+	"wave": "Drums",
+	"strike": "Rising whine",
+	"kill": "Husk",
+	"swarm": "Skitter",
+	"place": "Wind",
+	"crack": "Split",
+	"light": "Rise, then bell"
+}

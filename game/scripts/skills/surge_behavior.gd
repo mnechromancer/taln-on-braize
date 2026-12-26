@@ -61,6 +61,11 @@ func is_aiming() -> bool:
 	return false
 
 
+## Closes the aim without casting.
+func cancel_aim() -> void:
+	pass
+
+
 ## The cycle's Aspect plays the shared loop (Design Doc §12).
 func shared_loop() -> bool:
 	return Cycle.director().aspect().shared_loop

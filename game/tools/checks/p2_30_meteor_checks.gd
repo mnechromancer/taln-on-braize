@@ -398,6 +398,9 @@ func _check_cairn() -> void:
 func _check_no_shared_loop() -> void:
 	var meteor: AspectDef = cycle.aspect()
 	meteor.shared_loop = false
+	# Off the shared loop a Heave goes through Toa'uma, who can throw it long or
+	# wide of the crowd (seed 272082240 does). This seed's roll has no side effect.
+	cycle.next_seed = 1
 	await _fresh()
 	var out: Dictionary = await _land_among(8)
 	meteor.shared_loop = true

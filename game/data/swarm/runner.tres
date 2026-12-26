@@ -1,0 +1,28 @@
+[gd_resource type="SwarmType" format=3]
+
+[ext_resource type="BoxMesh" path="res://data/swarm/runner_mesh.tres" id="1_mesh"]
+[ext_resource type="ShaderMaterial" path="res://data/swarm/runner_material.tres" id="2_mat"]
+
+[resource]
+id = &"runner"
+family = 0
+tier = 0
+hp = 20.0
+contact_damage = 14.0
+contact_damage_type = 0
+speed_min = 7.6
+speed_max = 8.4
+mass = 1.0
+radius = 0.35
+separation_weight = 1.5
+resist_kinetic = 1.0
+resist_void = 1.0
+resist_blight = 1.0
+spawn_cost = 1
+behavior = 0
+investiture_drop = 1.0
+structure_damage_mult = 0.08
+ignores_lures = 6
+outruns = true
+mesh = ExtResource("1_mesh")
+material = ExtResource("2_mat")

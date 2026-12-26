@@ -61,6 +61,16 @@ public:
 	SWARM_ACCESSORS(double, commander_damage_mult)
 	SWARM_ACCESSORS(bool, spotter)
 	SWARM_ACCESSORS(double, sight_range)
+	SWARM_ACCESSORS(double, structure_damage_mult)
+	SWARM_ACCESSORS(int, ignores_lures)
+	SWARM_ACCESSORS(bool, outruns)
+	SWARM_ACCESSORS(double, throw_range)
+	SWARM_ACCESSORS(double, throw_interval)
+	SWARM_ACCESSORS(bool, lobs)
+	SWARM_ACCESSORS(double, body_height)
+	SWARM_ACCESSORS(double, eye_height)
+	SWARM_ACCESSORS(double, eye_ahead)
+	SWARM_ACCESSORS(double, eye_radius)
 	SWARM_ACCESSORS(Ref<Mesh>, mesh)
 
 	bool is_commander() const { return commander_radius > 0.0; }
@@ -102,6 +112,27 @@ private:
 	// sight_range with a clear line over the ground (spec v1.4 #6).
 	bool spotter = false;
 	double sight_range = 0.0;
+	// What it does to lures (the lane map's enemies, spec v1.27). Its damage to
+	// a lure is multiplied by structure_damage_mult; lures whose group bit
+	// (SwarmServer::set_lure_groups) is in ignores_lures neither draw it nor
+	// stop it. outruns lifts the cap that keeps the swarm slower than Taln.
+	double structure_damage_mult = 1.0;
+	int ignores_lures = 0;
+	bool outruns = false;
+	// With a throw_range it stops this far from a lure's body, whatever the
+	// lure's pull, and deals its damage from there every throw_interval.
+	double throw_range = 0.0;
+	double throw_interval = 1.0;
+	// With lobs on, a throw only says where it went (enemy_threw): whoever
+	// listens flies the stone and deals what it does when it lands.
+	bool lobs = false;
+	// Where a straight shot can hit it (P2-41, SwarmServer::ray_hits): a post
+	// of its radius and this height, and an eye of this radius at this height,
+	// this far out in front of its middle.
+	double body_height = 1.6;
+	double eye_height = 1.4;
+	double eye_ahead = 0.2;
+	double eye_radius = 0.25;
 	Ref<Mesh> mesh;
 	Ref<Material> material;
 };

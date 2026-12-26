@@ -1,0 +1,108 @@
+class_name KitShots
+extends Node3D
+## Everything in the air on the four-kit run that isn't Taln (P2-41): stones
+## slingers, outposts and towers throw, spores, a summoner's shots. Each one
+## leaves a hand, flies its arc, and calls whoever threw it when it lands.
+
+const GRAVITY := 22.0
+const MOST := 96
+
+## One came down here.
+signal came_down(look: StringName, at: Vector3, radius: float)
+
+## {node, at, going, to, left, radius, look, then, foe}
+var _flying: Array[Dictionary] = []
+var _spare: Dictionary[StringName, Array] = {}
+
+
+## Throws a thing of this look from one place to another. rise: how high over
+## the higher end (by itself, more the farther). foe: one of theirs, so it
+## shows where it will land. then: called with where it landed.
+func toss(look: StringName, from: Vector3, to: Vector3, radius: float, then: Callable, foe: bool = false,
+		rise: float = -1.0) -> float:
+	if _flying.size() >= MOST:
+		then.call(to)
+		return 0.0
+	var arc: Array = lob(from, to, rise)
+	var node: Node3D = _take(look)
+	node.position = from
+	node.reset_physics_interpolation()
+	node.visible = true
+	var shot := {"node": node, "at": from, "going": arc[0], "to": to, "left": arc[1], "all": arc[1], "radius": radius,
+			"look": look, "then": then, "mark": null}
+	if foe and radius > 0.0:
+		var mark: Node3D = _take(&"mark")
+		mark.position = to + Vector3.UP * 0.06
+		mark.scale = Vector3(radius, 1.0, radius)
+		mark.visible = true
+		mark.reset_physics_interpolation()
+		shot.mark = mark
+	_flying.append(shot)
+	return arc[1]
+
+
+func flying() -> int:
+	return _flying.size()
+
+
+func clear_all() -> void:
+	for shot: Dictionary in _flying:
+		_put_back(shot)
+	_flying.clear()
+
+
+## [velocity, seconds] to throw something from one place onto another.
+static func lob(from: Vector3, to: Vector3, rise: float = -1.0) -> Array:
+	var flat := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var over: float = rise if rise >= 0.0 else clampf(flat.length() * 0.22, 1.2, 14.0)
+	var apex: float = maxf(from.y, to.y) - from.y + over
+	var up: float = sqrt(2.0 * GRAVITY * apex)
+	var seconds: float = up / GRAVITY + sqrt(2.0 * maxf(0.01, from.y + apex - to.y) / GRAVITY)
+	return [flat / seconds + Vector3.UP * up, seconds]
+
+
+func _physics_process(delta: float) -> void:
+	var down: Array[Dictionary] = []
+	for shot: Dictionary in _flying:
+		shot.going.y -= GRAVITY * delta
+		shot.at += shot.going * delta
+		shot.left -= delta
+		var node: Node3D = shot.node
+		node.position = shot.at
+		node.rotate_x(delta * 9.0)
+		if shot.left <= 0.0:
+			down.append(shot)
+	for shot: Dictionary in down:
+		_flying.erase(shot)
+		_put_back(shot)
+		came_down.emit(shot.look, shot.to, shot.radius)
+		if (shot.then as Callable).is_valid():
+			shot.then.call(shot.to)
+
+
+func _put_back(shot: Dictionary) -> void:
+	for node: Variant in [shot.node, shot.mark]:
+		if node != null:
+			(node as Node3D).visible = false
+			_spare.get_or_add((node as Node3D).get_meta(&"look"), []).append(node)
+
+
+func _take(look: StringName) -> Node3D:
+	var spare: Array = _spare.get_or_add(look, [])
+	if not spare.is_empty():
+		return spare.pop_back()
+	var node: MeshInstance3D
+	match look:
+		&"mark":
+			node = KitLook.part(KitLook.ring(0.9), KitLook.bright(KitLook.PALETTE.color(&"threat")))
+		&"spores":
+			node = KitLook.part(KitLook.ball(0.5), KitLook.bright(KitLook.kit_color(&"plague")))
+		&"shot":
+			node = KitLook.part(KitLook.box(Vector3.ONE * 0.28), KitLook.bright(KitLook.kit_color(&"summon")))
+		&"tower":
+			node = KitLook.part(KitLook.box(Vector3.ONE * 0.6), KitLook.bright(KitLook.kit_color(&"earth")))
+		_:
+			node = KitLook.part(KitLook.box(Vector3.ONE * 0.5), KitLook.bright(KitLook.PALETTE.color(&"threat")))
+	node.set_meta(&"look", look)
+	add_child(node)
+	return node

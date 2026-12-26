@@ -1,0 +1,7 @@
+[
+  {
+    "name": "blendini-jobs",
+    "command": "python \"${CLAUDE_PLUGIN_ROOT}/mcp/jobwatch.py\" \"${CLAUDE_PLUGIN_DATA}\"",
+    "description": "Background Blendini jobs (bakes, builds) as they finish"
+  }
+]

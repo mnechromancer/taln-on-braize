@@ -1,10 +1,13 @@
 # What taln-on-braize tells the shared tools in tools/gametools/ (docs: tools/gametools/docs/).
 
+[godot]
+version = "4.8"
+
 [blendini]
 project = "game"
 # The box keeps its own Godot import cache in a Docker volume, so the Windows editor's game/.godot is never touched.
 godot_cache = "volume"
-cache_volume = "unbroken-blendini-godot"
+cache_volume = "unbroken-blendini-godot-4.8"
 docker_desktop = "D:\\Docker\\app\\Docker Desktop.exe"
 
 [lint]
@@ -17,7 +20,8 @@ cell_footprint = false
 
 [checks]
 # python tools/gametools/godot/run_suites.py [--changed | --list | <filter>]   (tools/gametools/docs/checks.md)
-godot = ["D:/users/itspe/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"]
+# Tried in order after $GODOT; one of another version than [godot] pins is passed over.
+godot = ["E:/dev_work/godot-4.8-stable/Godot_v4.8-stable_win64_console.exe"]
 fixed_fps = 60
 timeout = 600
 # The class cache is rebuilt with --headless --editor --quit (CLAUDE.md, Godot).
@@ -104,6 +108,7 @@ watch = [
     "game/data/tuning/meta_tuning.tres",
     "game/scripts/tuning/well_pool_tuning.gd",
     "game/data/tuning/well_pool_tuning.tres",
+    "game/tools/setup_input_map.gd",
 ]
 
 [suites.p2_06]
@@ -164,6 +169,7 @@ watch = [
     "game/scripts/station/",
     "game/scripts/meta/",
     "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/ui/start_screen.gd",
     "game/scripts/skills/",
     "game/data/skills/",
     "game/scenes/skills/",
@@ -513,7 +519,6 @@ watch = [
     "game/scripts/map/braize_slice.gd",
 ]
 
-
 [suites.p2_32]
 script = "game/tools/checks/p2_32_checks.gd"
 about = "the playtest pass (spec v1.19): the Break row for a break without a button, hold: aim, a break's kills on the HUD and its bonus as its own income, benched Surges off the Invest offer, the bottom panels apart, the bots walking to motes"
@@ -528,6 +533,178 @@ watch = [
     "game/tools/bots/",
     "game/data/skills/",
     "game/data/aspects/",
+    "src/swarm/",
+]
+
+[suites.p2_33]
+script = "game/tools/checks/p2_33_checks.gd"
+about = "the lane map (spec v1.21 to v1.41): a lane, waves to the Well, the Well's constructs, the Well's Health, the breaker worn by holding, Held and Closed; Heave's charged shot and the landing's weight there; the setup spots; the outposts before the breaker and their strikes; the planned waves, the brute, the runner and the slinger; the lane drawn on the HUD and the lane's floor; the camera looking up the lane and stopping at the map's edge; the setups' names clear of the HUD's panels; a held Surge let go under a menu or while he is down; his Health over him and what struck him; what Toa'uma did named over Taln; how a run went on the end screen; what a first look needs told, and bargains that do something on the lane"
+watch = [
+    "game/scripts/map/",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scenes/lane_map.tscn",
+    "game/tools/build_lane_map.gd",
+    "game/tools/build_braize_slice.gd",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/scripts/tuning/lane_foe.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/tuning/setup_tuning.gd",
+    "game/data/tuning/setup_tuning.tres",
+    "game/scripts/taln/loadout.gd",
+    "game/scripts/ui/setup_labels.gd",
+    "game/scripts/ui/taln_plate.gd",
+    "game/scripts/camera/camera_rig.gd",
+    "game/scripts/taln/toauma.gd",
+    "game/scripts/ui/lane_strip.gd",
+    "game/scripts/tuning/render_tuning.gd",
+    "game/data/tuning/render_tuning.tres",
+    "game/tools/build_graybox_station.gd",
+    "game/scripts/structures/",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/skills/impact.gd",
+    "game/data/skills/heave.tres",
+    "game/data/skills/impact.tres",
+    "game/scripts/swarm/spawn_director.gd",
+    "game/scripts/cycle/",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/data/swarm/",
+    "game/data/tuning/swarm_tuning.tres",
+    "src/swarm/",
+]
+
+[suites.p2_33_sound]
+script = "game/tools/checks/p2_33_sound_checks.gd"
+about = "the lane's sound (P2-34, spec v1.31): the files, their picks, levels and loops, what plays each one, the end's (spec v1.51), sides and distance, the swarm's and the place's level, how many at once, M to turn it off"
+watch = [
+    "game/scripts/audio/",
+    "game/art/sounds/",
+    "art/sound/",
+    "game/scripts/tuning/lane_sound_tuning.gd",
+    "game/data/tuning/lane_sound_tuning.tres",
+    "game/default_bus_layout.tres",
+    "game/scripts/map/lane_map.gd",
+    "game/scripts/map/lane_fall.gd",
+    "game/scripts/map/lane_guard.gd",
+    "game/scripts/map/lane_outpost.gd",
+    "game/scripts/map/setup_spot.gd",
+    "game/scenes/lane_map.tscn",
+    "game/tools/build_lane_map.gd",
+    "game/tools/setup_input_map.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/structures/",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/skills/impact.gd",
+    "game/scripts/cycle/return_sequence.gd",
+    "src/swarm/",
+]
+
+[suites.p2_35]
+script = "game/tools/checks/p2_35_checks.gd"
+about = "a test, off by default (spec v1.42): a full bar of Agony on the lane map makes Meteor's next held Heave a falling star"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/skills/impact.gd",
+    "game/scripts/agony/",
+    "game/data/tuning/agony_tuning.tres",
+    "game/scripts/cycle/cycle_director.gd",
+    "game/scripts/taln/taln.gd",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "src/swarm/",
+]
+
+[suites.p2_36]
+script = "game/tools/checks/p2_36_checks.gd"
+about = "a test, off by default (spec v1.45): the lane's breaker gets up once its outposts are down and walks for the Well"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/structures/",
+    "game/scripts/skills/impact.gd",
+    "game/data/skills/impact.tres",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/lane_strip.gd",
+    "game/scripts/ui/setup_labels.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/art/models/shelf_breaker.glb",
+    "src/swarm/",
+]
+
+[suites.p2_39]
+script = "game/tools/checks/p2_39_checks.gd"
+about = "the end of a held run on the lane map (spec v1.50): the breaker as it stands there and cracks, its fall, the light that takes the lane and the end screen waiting for it; the camera going out to the whole map and back in even steps"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/ui/between_run_screen.gd",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/tuning/camera_tuning.gd",
+    "game/data/tuning/camera_tuning.tres",
+    "game/scripts/camera/",
+    "game/scripts/skills/heave.gd",
+    "game/scripts/cycle/",
+    "game/art/models/shelf_breaker.glb",
+    "src/swarm/",
+]
+
+[suites.p2_40]
+script = "game/tools/checks/p2_40_checks.gd"
+about = "the pause menu on every map and the bug report it opens (spec v1.52): when it opens and when it waits, two presses to start over or quit, what goes with a report, sending, being turned away, and the text kept"
+watch = [
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/bug_report.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/ui/level_up_menu.gd",
+    "game/scripts/ui/start_screen.gd",
+    "game/scripts/telemetry/report_facts.gd",
+    "game/scripts/telemetry/error_log.gd",
+    "game/scripts/tuning/report_tuning.gd",
+    "game/data/tuning/report_tuning.tres",
+    "game/scripts/station/graybox_station.gd",
+    "game/scripts/map/braize_slice.gd",
+    "game/scripts/map/lane_map.gd",
+    "game/scripts/cycle/cycle_director.gd",
+    "game/scripts/agony/catalysis.gd",
+    "game/tools/setup_input_map.gd",
+    "game/project.godot",
+]
+
+[suites.p2_37]
+script = "game/tools/checks/p2_37_checks.gd"
+about = "a test in two ways, off by default (spec v1.46): on the lane map a fallen outpost takes all Strain off, or it wears off by itself"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/taln/toauma.gd",
+    "game/data/tuning/toauma_tuning.tres",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
+    "src/swarm/",
+]
+
+[suites.p2_38]
+script = "game/tools/checks/p2_38_checks.gd"
+about = "a test, off by default (spec v1.47): before a run on the lane map the camera comes down the lane from the breaker to Taln, naming what it passes"
+watch = [
+    "game/scripts/map/",
+    "game/scenes/lane_map.tscn",
+    "game/scripts/tuning/lane_tuning.gd",
+    "game/data/tuning/lane_tuning.tres",
+    "game/scripts/camera/",
+    "game/scripts/taln/taln.gd",
+    "game/scripts/ui/hud.gd",
+    "game/scripts/ui/ui_text.gd",
     "src/swarm/",
 ]
 
@@ -598,4 +775,42 @@ watch = [
     "game/scenes/skills/settle.tscn",
     "game/scripts/tuning/render_tuning.gd",
     "game/data/tuning/render_tuning.tres",
+]
+
+[suites.p2_41]
+script = "game/tools/checks/p2_41_checks.gd"
+about = "the four-kit run: the start screen, the kit_* keys, what every kit shares, the views and what they aim at, changing kits, what a kit does by itself and doesn't, going down, how new things are spaced, the roads and waves, outposts, the breaker, both ends, the words, what a bug report says"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/swarm/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/camera/",
+    "game/scripts/taln/",
+    "game/scripts/structures/",
+    "game/scripts/station/",
+    "game/scripts/cycle/",
+    "game/scripts/telemetry/telemetry_recorder.gd",
+    "game/tools/setup_input_map.gd",
+    "game/tools/build_kit_run.gd",
+    "game/tools/build_graybox_station.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_41_kits]
+script = "game/tools/checks/p2_41_kits_checks.gd"
+about = "each of the four kits' abilities pressed by its button, what each kit does by itself, and the twelve named pairs of what two kits do together"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/swarm/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/structures/",
+    "game/scripts/station/",
+    "game/tools/checks/p2_41_base.gd",
 ]

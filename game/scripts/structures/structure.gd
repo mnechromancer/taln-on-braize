@@ -8,8 +8,15 @@ extends Node3D
 signal crumbled(structure: Structure, by_swarm: bool)
 ## Something it struck: how many enemies, for how much.
 signal struck(hits: int, damage: float)
+## It is about to strike (struck follows): who falls between the two fell to it.
+signal striking
 
 const STONE := Color("8a7f6e")
+## Lure groups (bits), as SwarmType.ignores_lures lists them: what is built,
+## the lane map's constructs, and Taln's scent.
+const GROUP_STRUCTURE := 1
+const GROUP_CONSTRUCT := 2
+const GROUP_TALN := 4
 
 ## Which kind, for counts and telemetry (e.g. &"wall").
 var kind: StringName = &""
@@ -21,9 +28,16 @@ var lifetime_left: float = 0.0
 ## means they ignore it. They're pushed out of body_radius and hit it there.
 var pull_radius: float = 0.0
 var body_radius: float = 0.0
+## Which of the SwarmType.ignores_lures groups it is in.
+var lure_group: int = GROUP_STRUCTURE
+## False for what the map itself stands up (the lane map's Well heart): the
+## HUD's count of structures leaves it out.
+var counted: bool = true
 var taln: Taln
 var swarm: SwarmServer
 var ground: StationGround
+## The lane's breaker, where it may get up and walk (spec v1.45, a test).
+var risen: RisenBreaker
 var _gone: bool = false
 
 

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/swarm_enemy.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/body_color = Color(0.35294, 0.33725, 0.30980, 1)
+shader_parameter/eye_color = Color(0.76078, 0.09412, 0.35686, 1)
+shader_parameter/base_offset = 1.0
+shader_parameter/eye_band_bottom = 1.45
+shader_parameter/eye_band_top = 1.75
+shader_parameter/eye_inner = 0.12
+shader_parameter/eye_outer = 0.5
+shader_parameter/body_glow = 0.9

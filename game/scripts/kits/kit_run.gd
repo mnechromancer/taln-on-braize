@@ -1,0 +1,891 @@
+class_name KitRun
+extends GrayboxStation
+## The four-kit run (P2-41, spec v1.54): one map with two roads, an outpost on
+## each and the breaker behind them, played with all four of Taln's kits. It
+## uses the station's swarm, structures, ground, cycle, pause and telemetry,
+## and leaves out what the four kits replace: the Loadout, Toa'uma, leveling,
+## Agony and bargains stay off here until the progression pass.
+##
+## The run owns what every kit shares: the waves and the Well, Braize's stones,
+## the Well's guards, what lands on whom, and the questions kits ask (what does
+## he aim at, what stands here). KitHands turns buttons into calls, KitProgress
+## says what he gets next, and the kits do the rest.
+
+## He left the ground of his own will, from here.
+signal threw_himself(at: Vector3)
+## He is about to come down here, this wide.
+signal landing_on(at: Vector3, radius: float)
+signal landed_hard(at: Vector3, speed: float, hits: int)
+signal struck_eye(eye: bool)
+signal wave_sent(index: int)
+signal outpost_fell(stone: KitFoeStone)
+signal breaker_opened
+signal breaker_rose
+signal well_hit(amount: float)
+## Two kits did something together: the first time, and every time.
+signal combo_done(id: StringName, at: Vector3, first: bool)
+signal said(text: String)
+signal popped(text: String, at: Vector3)
+signal ended(outcome: Cycle.Outcome)
+
+const WALL_LAYER := 1
+## Along each road, from the Well out: -1 left, 1 right.
+const ROADS: Dictionary[int, Array] = {
+	-1: [Vector2(-9, -16), Vector2(-16, -34), Vector2(-17, -58), Vector2(-17, -84), Vector2(-16, -108), Vector2(-9, -134)],
+	1: [Vector2(9, -16), Vector2(16, -34), Vector2(17, -58), Vector2(17, -64), Vector2(17, -100), Vector2(9, -134)],
+}
+const GUARD: KitUnitTuning = preload("res://data/tuning/kits/units/guard.tres")
+## What goes on for as long as they stand there is told this seldom (s).
+const TOLD_EVERY: Dictionary[StringName, float] = {&"mason": 9.0, &"rampart": 9.0, &"lit": 9.0, &"carry": 9.0, &"foul": 9.0}
+const EYE_OPEN := 4.5
+const EYE_EVERY := 8.0
+
+@export var tuning: KitRunTuning = preload("res://data/tuning/kits/kit_run_tuning.tres")
+@export var walker: SwarmType = preload("res://data/swarm/kits/kit_walker.tres")
+@export var runner: SwarmType = preload("res://data/swarm/kits/kit_runner.tres")
+@export var slinger: SwarmType = preload("res://data/swarm/kits/kit_slinger.tres")
+@export var brute: SwarmType = preload("res://data/swarm/kits/kit_brute.tres")
+## The ground he may be on (x, z).
+@export var map_rect: Rect2 = Rect2()
+
+var kits: Array[Kit] = []
+var hand: Kit
+var scent: KitScent
+var outposts: Array[KitFoeStone] = []
+var breaker: KitFoeStone
+var breaker_walks: bool = false
+var well_health: float = 0.0
+var wave: int = 0
+var combos: Dictionary[StringName, int] = {}
+## Everything counted once more for the end screen.
+var over: bool = false
+
+var rng := RandomNumberGenerator.new()
+var _next_wave: float = 0.0
+var _next_eye: float = 0.0
+var _next_throw: float = 0.0
+var _next_slam: float = 0.0
+## {at, left} of slams on their way.
+var _slams: Array[Dictionary] = []
+var _walk_road: int = 1
+var _walk_leg: int = 0
+var _stride: float = 0.0
+var _combo_told: Dictionary[StringName, float] = {}
+var _clock: float = 0.0
+var _go_under: bool = false
+var _units: Array[KitUnit] = []
+## Who has reached the Well, and on which tick: the swarm takes them away a
+## step later, and nobody costs it twice.
+var _arrived: Dictionary[int, int] = {}
+var _end_left: float = -1.0
+
+@onready var clock: KitClock = $KitClock
+@onready var fx: KitFx = $KitFx
+@onready var shots: KitShots = $KitShots
+@onready var sounds: KitSounds = $KitSounds
+@onready var hands: KitHands = $KitHands
+@onready var progress: KitProgress = $KitProgress
+
+
+func _ready() -> void:
+	var stones: Node = $FoeStones
+	for stone: KitFoeStone in stones.get_children():
+		if stone.is_breaker:
+			breaker = stone
+		else:
+			outposts.append(stone)
+	super._ready()
+	# What the four kits replace stays off here.
+	for path: String in ["Loadout", "Leveling", "AgonyMeter", "Toauma", "Shoulder", "Anchored", "Fracture"]:
+		_taln.get_node(path).process_mode = Node.PROCESS_MODE_DISABLED
+	for path: String in ["SpawnDirector", "Well", "Catalysis", "LevelUpMenu"]:
+		get_node(path).process_mode = Node.PROCESS_MODE_DISABLED
+	_spawner.paused = true
+	_taln.health.clear_armor_bonus(&"aspect")
+	var body: KitTaln = taln()
+	body.swarm = _swarm
+	body.bounds = map_rect.grow(-0.7)
+	camera().map_rect = map_rect
+	sounds.taln = _taln
+	sounds.rig = _camera_rig
+	scent = KitScent.new()
+	scent.run = self
+	scent.range_m = tuning.taln_pull
+	_structures.add(scent, _taln.global_position, 0)
+	# They go for the Well; whoever stands near enough draws them off it.
+	_swarm.set_use_awareness(true)
+	_swarm.set_known(true)
+	_swarm.set_known_position(well_at())
+	_swarm.enemy_threw.connect(_on_enemy_threw)
+	_structures.lost.connect(func(gone: Structure, _by_swarm: bool) -> void:
+		if gone is KitUnit:
+			_units.erase(gone))
+	body.went_down.connect(_on_went_down)
+	body.came_back.connect(func() -> void: _camera_rig.call(&"recenter"))
+	for stone in all_stones():
+		stone.chipped.connect(_on_chipped.bind(stone))
+		stone.fell.connect(_on_stone_fell)
+	for kit: Kit in $Kits.get_children():
+		kits.append(kit)
+		kit.set_up(self)
+	hands.set_up(self)
+	progress.set_up(self)
+	($KitHud as KitHud).set_up()
+	($KitMenu as KitMenu).set_up()
+	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override
+
+
+func _holds_for_start() -> bool:
+	return true
+
+
+## Begins with one kit, or with everything.
+func begin(first: StringName, everything: bool = false) -> void:
+	Cycle.director().begin_cycle(self)
+	progress.begin(first, everything)
+	if everything:
+		for stone in all_stones():
+			stone.set_up(stone.max_hp * tuning.everything_health, stone.is_shut)
+	take_kit(kit(first))
+	# Down from the whole map to behind his shoulder.
+	camera().show_all()
+	camera().set_view(KitCamera.View.BEHIND)
+
+
+func reset_for_cycle() -> void:
+	super.reset_for_cycle()
+	_units.clear()
+	rng.seed = Cycle.director().seed_for("kits")
+	_spawner.paused = true
+	_structures.add(_fresh_scent(), _taln.global_position, 0)
+	for one in kits:
+		one.reset()
+	hand = null
+	well_health = tuning.well_health
+	for stone in outposts:
+		stone.set_up(tuning.outpost_health, false)
+	breaker.set_up(tuning.breaker_health, true)
+	breaker_walks = false
+	wave = 0
+	combos.clear()
+	over = false
+	_next_wave = tuning.first_wave
+	_next_eye = 5.0
+	_next_throw = 2.0
+	_next_slam = tuning.slam_interval
+	_slams.clear()
+	_clock = 0.0
+	clock.reset()
+	shots.clear_all()
+	taln().reset_body(taln().home)
+	camera().recenter()
+
+
+## clear_all took the old one along.
+func _fresh_scent() -> KitScent:
+	scent = KitScent.new()
+	scent.run = self
+	scent.range_m = tuning.taln_pull
+	return scent
+
+
+# --- who is who ------------------------------------------------------------------
+
+func taln() -> KitTaln:
+	return _taln as KitTaln
+
+
+func camera() -> KitCamera:
+	return _camera_rig as KitCamera
+
+
+func swarm() -> SwarmServer:
+	return _swarm
+
+
+func structures() -> Structures:
+	return _structures
+
+
+func kit(id: StringName) -> Kit:
+	for one in kits:
+		if one.id == id:
+			return one
+	return null
+
+
+func meteor() -> MeteorKit:
+	return kit(&"meteor") as MeteorKit
+
+
+func plague() -> PlagueKit:
+	return kit(&"plague") as PlagueKit
+
+
+func earth() -> EarthKit:
+	return kit(&"earth") as EarthKit
+
+
+func summon() -> SummonKit:
+	return kit(&"summon") as SummonKit
+
+
+func owned_kits() -> Array[Kit]:
+	return kits.filter(func(one: Kit) -> bool: return one.owned)
+
+
+func take_kit(to: Kit) -> void:
+	if to == null or not to.owned or to == hand:
+		return
+	if hand:
+		hand.put_away()
+	hand = to
+	to.take()
+
+
+func well_at() -> Vector3:
+	return ($KitWell as Node3D).global_position
+
+
+func all_stones() -> Array[KitFoeStone]:
+	var all: Array[KitFoeStone] = outposts.duplicate()
+	all.append(breaker)
+	return all
+
+
+## Braize's stones that can be hurt now.
+func foe_stones() -> Array[KitFoeStone]:
+	return all_stones().filter(func(s: KitFoeStone) -> bool: return not s.is_down and not s.is_shut)
+
+
+func foe_stone_near(at: Vector3, radius: float) -> KitFoeStone:
+	var best: KitFoeStone
+	for stone in foe_stones():
+		if stone.gap_to(at) <= radius and (best == null or stone.gap_to(at) < best.gap_to(at)):
+			best = stone
+	return best
+
+
+func foe_stones_within(at: Vector3, radius: float) -> Array[KitFoeStone]:
+	return foe_stones().filter(func(s: KitFoeStone) -> bool: return s.gap_to(at) <= radius)
+
+
+func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float = INF, big: float = 1.0) -> KitUnit:
+	var unit := KitUnit.new()
+	unit.run = self
+	unit.sort = sort
+	unit.kind = &"kit_warden" if sort == &"warden" else StringName("kit_" + sort)
+	unit.def = def
+	unit.big = big
+	unit.max_hp = def.hp
+	unit.pull_radius = def.pull
+	unit.body_radius = def.radius * big
+	unit.lifetime_left = seconds
+	at.y = 0.0
+	_structures.add(unit, at, 0)
+	return unit
+
+
+## Gone without falling: he went into something bigger.
+func lose_unit(unit: KitUnit) -> void:
+	unit._gone = true
+	_units.erase(unit)
+	unit.queue_free()
+
+
+## Everyone who fights beside him.
+func units() -> Array[KitUnit]:
+	return _units
+
+
+func units_near(at: Vector3, radius: float) -> Array[KitUnit]:
+	return _units.filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(at) <= radius)
+
+
+func blocks_near(at: Vector3, radius: float) -> Array[KitBlock]:
+	var out: Array[KitBlock] = []
+	for wall in earth().walls:
+		for block in wall.blocks:
+			if is_instance_valid(block) and not block._gone and block.global_position.distance_to(at) <= radius:
+				out.append(block)
+	return out
+
+
+func towers_near(at: Vector3, radius: float) -> Array[KitTower]:
+	var out: Array[KitTower] = []
+	for tower: KitTower in _structures.of_kind(&"kit_tower"):
+		if Vector2(tower.global_position.x - at.x, tower.global_position.z - at.z).length() <= radius:
+			out.append(tower)
+	return out
+
+
+func seams_near(at: Vector3, radius: float) -> Array[KitSeam]:
+	var out: Array[KitSeam] = []
+	for seam: KitSeam in $Seams.get_children():
+		if Vector2(seam.global_position.x - at.x, seam.global_position.z - at.z).length() <= radius:
+			out.append(seam)
+	return out
+
+
+func seam_near(at: Vector3, radius: float) -> KitSeam:
+	var best: KitSeam
+	for seam in seams_near(at, radius):
+		if seam.is_open() and (best == null or seam.global_position.distance_to(at) < best.global_position.distance_to(at)):
+			best = seam
+	return best
+
+
+func in_lantern_light(at: Vector3) -> bool:
+	return _units.any(func(u: KitUnit) -> bool: return u.sort == &"lantern" and u.global_position.distance_to(at) < 8.0)
+
+
+func on_a_tower() -> bool:
+	var at: Vector3 = _taln.global_position
+	return taln().state == KitTaln.State.GROUND and at.y > 3.4 and not towers_near(at, 1.6).is_empty()
+
+
+# --- the ground ------------------------------------------------------------------
+
+func on_map(at: Vector3, inside: float = 0.0) -> bool:
+	return map_rect.grow(-inside).has_point(Vector2(at.x, at.z))
+
+
+func within_map(at: Vector3, inside: float) -> Vector3:
+	var room: Rect2 = map_rect.grow(-inside)
+	return Vector3(clampf(at.x, room.position.x, room.end.x), at.y, clampf(at.z, room.position.y, room.end.y))
+
+
+## How high the ground or whatever stands on it is here. for_units: only the
+## map's own stone.
+func top_of(at: Vector3, for_units: bool = false) -> float:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, 40.0, at.z), Vector3(at.x, -1.0, at.z), WALL_LAYER)
+	query.exclude = [_taln.get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 0.0
+	if for_units and not (hit.collider is KitStone or hit.collider is StationGround):
+		return 0.0
+	return maxf(hit.position.y, 0.0)
+
+
+## Whether anything stands within this far of a place on the ground.
+func is_stone_at(at: Vector3, radius: float) -> bool:
+	return stone_touching(at, [], radius) != null
+
+
+func stone_touching(at: Vector3, but_for: Array[KitBlock], radius: float = 0.5) -> Object:
+	var shape := SphereShape3D.new()
+	shape.radius = radius
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(Basis(), Vector3(at.x, 1.0 + radius, at.z))
+	query.collision_mask = WALL_LAYER
+	var skip: Array[RID] = [_taln.get_rid(), _ground.get_rid()]
+	for block in but_for:
+		if is_instance_valid(block):
+			skip.append(block.body.get_rid())
+	query.exclude = skip
+	var found: Array[Dictionary] = get_world_3d().direct_space_state.intersect_shape(query, 1)
+	return null if found.is_empty() else found[0].collider
+
+
+## A step over the ground that goes round what stands there.
+func slide(from: Vector3, by: Vector3, inside: float) -> Vector3:
+	var to: Vector3 = within_map(from + by, inside)
+	if not _ground.is_blocked_at(to.x, to.z) or _ground.is_blocked_at(from.x, from.z):
+		return to
+	# Along whichever side is free; straight against it, off to one side.
+	if not _ground.is_blocked_at(to.x, from.z) and absf(by.x) > 0.002:
+		return Vector3(to.x, to.y, from.z)
+	if not _ground.is_blocked_at(from.x, to.z) and absf(by.z) > 0.002:
+		return Vector3(from.x, to.y, to.z)
+	var aside: Vector3 = within_map(from + Vector3(by.z, 0.0, -by.x), inside)
+	return aside if not _ground.is_blocked_at(aside.x, aside.z) else from
+
+
+func open_near(at: Vector3) -> Vector3:
+	at = within_map(at, 1.0)
+	at.y = 0.0
+	for ring in 12:
+		for spoke in (1 if ring == 0 else 8):
+			var spot: Vector3 = at + Vector3(sin(TAU * spoke / 8.0), 0.0, cos(TAU * spoke / 8.0)) * ring
+			if on_map(spot, 0.8) and not _ground.is_blocked_at(spot.x, spot.z):
+				return spot
+	return at
+
+
+## What the middle of the view is on, enemies too: {point, slot (or -1), eye, stone}.
+func aim(most: float, pad: float = 0.05) -> Dictionary:
+	var cam: KitCamera = camera()
+	var point: Vector3 = cam.aim_point(most)
+	var from: Vector3 = cam.view_camera().global_position
+	var dir: Vector3 = (point - from).normalized()
+	if cam.aim_override != null:
+		from = _taln.global_position + Vector3.UP * 1.5
+		dir = (point - from).normalized()
+	var length: float = from.distance_to(point) + 0.3
+	# Not whoever stands between the camera and his back.
+	var skip: float = maxf(0.0, (_taln.global_position + Vector3.UP - from).dot(dir)) if cam.view == KitCamera.View.BEHIND else 0.0
+	var hits: PackedFloat32Array = _swarm.ray_hits(from, dir, length, pad)
+	for k in range(0, hits.size(), 3):
+		if hits[k + 1] > skip:
+			return {"point": from + dir * hits[k + 1], "slot": int(hits[k]), "eye": hits[k + 2] > 0.5, "stone": null}
+	var stone: KitFoeStone = null
+	for one in foe_stones():
+		if one.gap_to(point) < 0.6 and point.y < one.height + 0.5:
+			stone = one
+	return {"point": point, "slot": -1, "eye": false, "stone": stone}
+
+
+# --- what kits tell everyone -----------------------------------------------------
+
+func say(text: String) -> void:
+	said.emit(text)
+
+
+func pop(text: String, at: Vector3) -> void:
+	popped.emit(text, at)
+
+
+func shake(much: float) -> void:
+	_camera_rig.add_trauma(much)
+
+
+## Two kits did something together. again: not more often than this (s).
+func combo(id: StringName, at: Vector3, again: float = 0.4) -> void:
+	if _clock - _combo_told.get(id, -99.0) < maxf(again, TOLD_EVERY.get(id, 0.0)):
+		return
+	_combo_told[id] = _clock
+	combos[id] = combos.get(id, 0) + 1
+	combo_done.emit(id, at, combos[id] == 1)
+
+
+## He goes in at the end of this step (a drop with Shift held).
+func go_under_soon() -> void:
+	_go_under = true
+
+
+## Landing on a bull or the giant throws him on where he looks.
+func springs_off(at: Vector3, speed: float) -> Vector3:
+	for unit in _units:
+		if (unit.sort == &"bull" or unit.sort == &"giant") \
+				and Vector2(unit.global_position.x - at.x, unit.global_position.z - at.z).length() < unit.radius_now() + 1.9:
+			var along: float = clampf(speed, 17.0, 40.0)
+			combo(&"spring", at)
+			return hands.look_flat() * along + Vector3.UP * (9.0 + along * 0.16)
+	return Vector3.ZERO
+
+
+func wall_stopped(wall: KitWall, at: Vector3, hard: bool) -> void:
+	fx.puff(at + Vector3.UP * 0.8, 20, KitLook.PALETTE.color(&"bone"), 8.0)
+	sounds.play(&"land", at, 1.0 if hard else 0.5, 0.65)
+	if at.distance_to(_taln.global_position) < 40.0:
+		shake(0.35)
+	if wall.crushed > 0:
+		pop(KitText.CRUSHED % wall.crushed, at + Vector3.UP * 2.4)
+
+
+# --- every frame -----------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if Cycle.director().station != self:
+		return
+	_units.clear()
+	for structure in _structures.standing():
+		if structure is KitUnit:
+			_units.append(structure)
+	hands.tick(delta)
+	if _go_under:
+		_go_under = false
+		taln().go_under()
+		camera().set_view(KitCamera.View.UNDER)
+	for one in kits:
+		one.tick(delta)
+	if over:
+		if _end_left > 0.0:
+			_end_left -= KitClock.real_delta(delta)
+			if _end_left <= 0.0:
+				ended.emit(Cycle.director().outcome)
+		return
+	_clock += delta
+	progress.tick(delta)
+	_send_waves(delta)
+	_walk_guards()
+	_watch_well()
+	_open_eyes(delta)
+	_outposts_throw(delta)
+	_run_slams(delta)
+	if breaker_walks and not breaker.is_down:
+		_walk_breaker(delta)
+
+
+func _process(_delta: float) -> void:
+	if Cycle.director().station != self or not meteor():
+		return
+	var body: KitTaln = taln()
+	var fast: bool = body.in_reach() and body.whole_speed() > body.body.move_speed + 3.0
+	fx.trail(body.get_global_transform_interpolated().origin + Vector3.UP, fast, KitLook.kit_color(&"meteor"))
+	var way: Dictionary = meteor().foreseen()
+	if way.is_empty():
+		fx.hide_way()
+	else:
+		fx.show_way(way.path, way.to, meteor().radius_at(way.speed), KitLook.kit_color(&"meteor"), way.bold,
+				lerpf(1.0, 3.4, camera().far_share))
+
+
+# --- waves and the Well ----------------------------------------------------------
+
+func _outpost_on(road: int) -> KitFoeStone:
+	for stone in outposts:
+		if stone.road == road:
+			return stone
+	return null
+
+
+func _wave_from(road: int) -> Vector3:
+	var stone: KitFoeStone = _outpost_on(road)
+	if stone.is_down:
+		return Vector3(road * 9.0, 0.0, -138.0)
+	return Vector3(road * 16.0, 0.0, stone.global_position.z - 13.0)
+
+
+func _send_waves(delta: float) -> void:
+	_next_wave -= delta
+	if _next_wave > 0.0:
+		return
+	if _swarm.get_alive_count() > tuning.most_alive:
+		_next_wave = 1.0
+		return
+	_next_wave = tuning.wave_interval
+	wave += 1
+	var n: int = mini(tuning.walkers_most, roundi(tuning.walkers + (wave - 1) * tuning.walkers_per_wave))
+	var busy: int = 1 if wave % 2 == 1 else -1
+	for road: int in [-1, 1]:
+		var at: Vector3 = _wave_from(road)
+		if wave == 1:
+			# The first ones are nearer, so nobody waits.
+			at = Vector3(road * 14.0, 0.0, -78.0 if road < 0 else -62.0)
+		_ring(walker, n, at, 3.4)
+	var there: Vector3 = _wave_from(busy)
+	var other: Vector3 = _wave_from(-busy)
+	if wave >= tuning.runners_from and wave % 2 == 0:
+		_ring(runner, roundi(tuning.runners + wave * tuning.runners_per_wave), there + Vector3.FORWARD * 2.0, 2.2)
+	if wave >= tuning.slingers_from and wave % 3 != 1:
+		_ring(slinger, 2 if wave >= tuning.slingers_pair_from else 1, other + Vector3.FORWARD * 3.0, 1.6)
+	if wave >= tuning.brutes_from and wave % 3 == 1:
+		_ring(brute, 1, there + Vector3.FORWARD * 2.0, 0.0)
+		if wave >= tuning.brutes_both_from:
+			_ring(brute, 1, other + Vector3.FORWARD * 2.0, 0.0)
+	_send_guards()
+	wave_sent.emit(wave)
+	sounds.play(&"wave", there, 0.5)
+
+
+func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
+	var tougher: float = 1.0 + (wave - 1) * tuning.tougher_per_wave
+	for i in n:
+		var out: float = radius * sqrt((i + 0.5) / maxf(n, 1.0))
+		var angle: float = i * 2.399963 + rng.randf() * 0.4
+		var spot: Vector3 = within_map(at + Vector3(cos(angle), 0.0, sin(angle)) * out, 1.0)
+		_swarm.spawn(type, spot, tougher, 1.0)
+
+
+func _send_guards() -> void:
+	for road: int in [-1, 1]:
+		for i in tuning.guards:
+			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most:
+				break
+			var stone: KitFoeStone = _outpost_on(road)
+			var at := Vector3(road * 6.0, 0.0, -10.0)
+			if stone.is_down:
+				at = Vector3(road * 17.0, 0.0, stone.global_position.z)
+			var unit: KitUnit = add_unit(&"guard", GUARD, open_near(at + Vector3((i * 2 - 1) * 0.9, 0.0, 0.0)))
+			unit.is_free = true
+			unit.road = road
+			unit.leg = 3 if stone.is_down else 0
+			unit.order(unit.global_position, 0.0)
+
+
+## The Well's guards walk their road by themselves, one place after the other.
+func _walk_guards() -> void:
+	for unit in _units:
+		if unit.sort != &"guard":
+			continue
+		var stone: KitFoeStone = _outpost_on(unit.road)
+		var last: int = (4 if breaker.is_shut else 5) if stone.is_down else 3
+		unit.leg = mini(unit.leg, last)
+		var place: Vector2 = ROADS[unit.road][unit.leg]
+		var id: int = unit.get_instance_id() / 64
+		unit.post = Vector3(place.x + (id % 3 - 1) * 2.0, 0.0, place.y - (id % 2) * 1.6)
+		if unit.global_position.distance_to(unit.post) < 2.4 and unit.leg < last:
+			unit.leg += 1
+
+
+func _watch_well() -> void:
+	var at: Vector3 = well_at()
+	var cost: float = 0.0
+	var now: int = Engine.get_physics_frames()
+	for slot: int in _swarm.indices_in_radius(at, tuning.well_radius):
+		if _swarm.get_enemy_hp(slot) <= 0.0 or now - _arrived.get(slot, -9) < 3:
+			continue
+		_arrived[slot] = now
+		var type: SwarmType = _swarm.get_enemy_type(slot)
+		cost += tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
+		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
+		_swarm.set_enemy_lifetime(slot, 0.001)
+	if cost > 0.0:
+		_hurt_well(cost)
+
+
+func _hurt_well(amount: float) -> void:
+	well_health = maxf(0.0, well_health - amount)
+	well_hit.emit(amount)
+	sounds.play(&"well", well_at(), 0.8)
+	if well_health <= 0.0:
+		_end(Cycle.Outcome.CLOSED)
+
+
+# --- Braize's stones -------------------------------------------------------------
+
+func _open_eyes(delta: float) -> void:
+	_next_eye -= delta
+	if _next_eye > 0.0:
+		return
+	_next_eye = EYE_EVERY
+	for stone in foe_stones():
+		stone.open_an_eye(rng.randi() % stone.eyes.size(), EYE_OPEN)
+		if plague().in_hand and stone.gap_to(_taln.global_position) < 60.0:
+			say(KitText.EYE_OPENS)
+			sounds.play(&"well", stone.global_position, 0.4, 1.7)
+
+
+## Anyone they can throw at round here.
+func _targets(at: Vector3, radius: float, blocks_too: bool = false) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if scent.pull_radius > 0.0 and _taln.global_position.distance_to(at) < radius:
+		out.append(_taln)
+	for unit in units_near(at, radius):
+		out.append(unit)
+	for tower in towers_near(at, radius):
+		out.append(tower)
+	if blocks_too:
+		for block in blocks_near(at, radius):
+			out.append(block)
+	return out
+
+
+func _outposts_throw(delta: float) -> void:
+	_next_throw -= delta
+	if _next_throw > 0.0:
+		return
+	_next_throw = tuning.outpost_throw_interval
+	for stone in outposts:
+		if stone.is_down:
+			continue
+		var list: Array[Node3D] = _targets(stone.global_position, tuning.outpost_range)
+		if list.is_empty():
+			continue
+		var to: Vector3 = list[rng.randi() % list.size()].global_position
+		to.y = 0.0
+		throw_stone(stone.global_position + Vector3.UP * stone.height, to, tuning.outpost_stone_radius,
+				tuning.outpost_stone_damage, tuning.outpost_stone_damage)
+
+
+func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_others: float) -> void:
+	shots.toss(&"stone", from, to, radius, func(at: Vector3) -> void:
+		hurt_around(at, radius, at_taln, at_others)
+		fx.puff(at + Vector3.UP * 0.2, 8, KitLook.PALETTE.color(&"threat"), 6.0, 0.2, 0.5)
+		sounds.play(&"broke", at, 0.35, 1.0), true)
+
+
+## A stone from one of his, thrown so that it lands there. The run sees to the
+## landing: whoever threw it may be gone by then. at_stone: how many times its
+## damage Braize's stones take. foul: whoever it hits falls ill.
+func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amount: float, push: float,
+		at_stone: float, color: Color, foul: bool = false) -> void:
+	shots.toss(look, from, to, 0.0, func(at: Vector3) -> void:
+		_swarm.blast(at, radius, amount, Damage.Type.KINETIC, push, 4.5, 3.0)
+		for stone: KitFoeStone in foe_stones_within(at, radius + 0.3):
+			stone.hurt(amount * at_stone, at)
+		if foul:
+			var ill: int = 0
+			for slot: int in _swarm.indices_in_radius(at, radius + 0.6):
+				if _swarm.infect_enemy(slot, 1):
+					ill += 1
+			if ill > 0:
+				combo(&"foul", at)
+		fx.ring(at, radius, color, 0.24)
+		sounds.play(&"broke", at, 0.3, 1.35))
+
+
+## A blow of theirs on the ground: Taln, and everything of his in it.
+func hurt_around(at: Vector3, radius: float, at_taln: float, at_others: float) -> void:
+	var me: Vector3 = _taln.global_position
+	if taln().in_reach() and me.y < 2.5 and Vector2(me.x - at.x, me.z - at.z).length() < radius + 0.3:
+		_taln.health.damage(at_taln, Damage.Type.KINETIC)
+		sounds.play(&"hurt", me, 0.7)
+		shake(0.3)
+	for one in _targets(at, radius + 1.0, true):
+		if one is Structure and one.global_position.distance_to(at) < radius + (one as Structure).body_radius:
+			(one as Structure).take_damage(at_others)
+
+
+func _on_enemy_threw(from: Vector3, to: Vector3) -> void:
+	throw_stone(from + Vector3.UP * 1.6, Vector3(to.x, 0.0, to.z), tuning.sling_radius, tuning.sling_damage, tuning.sling_damage)
+
+
+func _run_slams(delta: float) -> void:
+	var still: Array[Dictionary] = []
+	for slam: Dictionary in _slams:
+		slam.left -= delta
+		if slam.left > 0.0:
+			still.append(slam)
+			continue
+		var at: Vector3 = slam.at
+		hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage)
+		fx.ring(at, tuning.slam_radius * 1.15, KitLook.PALETTE.color(&"threat"), 0.35)
+		fx.puff(at + Vector3.UP * 0.3, 34, KitLook.PALETTE.color(&"threat"), 11.0, 0.3)
+		sounds.play(&"land", at, 1.0, 0.6)
+		shake(clampf(1.2 - at.distance_to(_taln.global_position) / 40.0, 0.0, 0.7))
+	_slams = still
+	if breaker.is_shut or breaker.is_down:
+		return
+	_next_slam -= delta
+	if _next_slam > 0.0:
+		return
+	var list: Array[Node3D] = _targets(breaker.global_position, tuning.slam_range + breaker.radius)
+	if list.is_empty():
+		_next_slam = 0.6
+		return
+	_next_slam = tuning.slam_interval_walking if breaker_walks else tuning.slam_interval
+	var target: Node3D = _taln if _taln in list and rng.randf() < 0.5 else list[rng.randi() % list.size()]
+	var to: Vector3 = target.global_position
+	to.y = 0.0
+	_slams.append({"at": to, "left": tuning.slam_warning})
+	# A stone it has flung up comes down there: its mark is the warning.
+	shots.toss(&"stone", breaker.global_position + Vector3.UP * breaker.height, to, tuning.slam_radius, Callable(), true,
+			KitShots.GRAVITY * tuning.slam_warning * tuning.slam_warning / 8.0)
+	sounds.play(&"strike", to, 0.7)
+
+
+## It walks to the Well along a road, and through whatever stands there.
+func _walk_breaker(delta: float) -> void:
+	var road: Array = ROADS[_walk_road]
+	var place: Vector2 = road[_walk_leg] if _walk_leg >= 0 else Vector2(well_at().x, well_at().z)
+	var at: Vector3 = breaker.global_position
+	var way := Vector3(place.x - at.x, 0.0, place.y - at.z)
+	if way.length() < 1.0 and _walk_leg >= 0:
+		_walk_leg -= 1
+	else:
+		breaker.step(at + way.normalized() * tuning.walk_speed * delta, delta)
+	_stride += delta
+	if _stride > 1.1:
+		_stride = 0.0
+		sounds.play(&"land", breaker.global_position, 0.6, 0.5)
+		shake(clampf(0.6 - breaker.gap_to(_taln.global_position) / 60.0, 0.0, 0.35))
+	at = breaker.global_position
+	for block in blocks_near(at, breaker.radius + 1.0):
+		block.take_damage(9999.0)
+	for tower in towers_near(at, breaker.radius + 1.4):
+		tower.take_damage(tuning.tread_damage * 1.5 * delta)
+	for unit in units_near(at, breaker.radius + 0.9):
+		unit.take_damage(tuning.tread_damage * 0.45 * delta)
+		unit._move((unit.global_position - at).normalized() * 3.0 * delta)
+	var out := Vector3(_taln.global_position.x - at.x, 0.0, _taln.global_position.z - at.z)
+	if taln().in_reach() and _taln.global_position.y < 6.0 and out.length() < breaker.radius + 0.5:
+		_taln.global_position += out.normalized() * (breaker.radius + 0.55 - out.length())
+	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < 7.0:
+		_hurt_well(well_health)
+
+
+func _on_chipped(amount: float, at: Vector3, stone: KitFoeStone) -> void:
+	if amount >= 8.0:
+		pop(str(roundi(amount)), Vector3(at.x, maxf(at.y, 0.0) + 2.6, at.z))
+	if stone == breaker and not breaker_walks and breaker.share() < tuning.rises_at and not breaker.is_down:
+		breaker_walks = true
+		# Down the road he isn't on.
+		_walk_road = -1 if _taln.global_position.x > 0.0 else 1
+		_walk_leg = ROADS[_walk_road].size() - 1
+		say(KitText.BREAKER_ROSE)
+		breaker_rose.emit()
+		sounds.tell(&"crack", 0.7)
+		shake(0.6)
+
+
+func _on_stone_fell(stone: KitFoeStone) -> void:
+	sounds.tell(&"fell")
+	shake(0.7)
+	clock.stop(0.12)
+	fx.puff(stone.global_position + Vector3.UP * 3.0, 60, KitLook.PALETTE.color(&"bone"), 14.0, 0.5, 1.2)
+	fx.ring(stone.global_position, 14.0, KitLook.PALETTE.color(&"honor"), 0.8)
+	_swarm.blast(stone.global_position, 14.0, 40.0, Damage.Type.KINETIC, 16.0, 9.0, 4.0)
+	if stone == breaker:
+		_end(Cycle.Outcome.HELD)
+		return
+	# They can walk where it stood.
+	for node: Node in stone.find_children("*", "MeshInstance3D", true, false):
+		node.remove_from_group(StationGround.WALL_BLOCK_GROUP)
+	var here: Vector3 = stone.global_position - _ground.global_position
+	_ground.rebuild_region.call_deferred(Rect2(here.x - 4.0, here.z - 4.0, 8.0, 8.0))
+	say(KitText.OUTPOST_FELL % (KitText.LEFT_SIDE if stone.road < 0 else KitText.RIGHT_SIDE))
+	outpost_fell.emit(stone)
+	if outposts.all(func(s: KitFoeStone) -> bool: return s.is_down):
+		breaker.open_up()
+		breaker_opened.emit()
+
+
+# --- the end ---------------------------------------------------------------------
+
+func _end(how: Cycle.Outcome) -> void:
+	if over:
+		return
+	over = true
+	if hand:
+		hand.let_go()
+	camera().set_view(KitCamera.View.BEHIND)
+	clock.reset()
+	if how == Cycle.Outcome.HELD:
+		_swarm.kill_in_radius(_taln.global_position, 500.0, 999.0)
+		clock.slow(&"end", 0.35)
+	_end_left = 2.6
+	Cycle.director().end_cycle(how)
+
+
+func _on_went_down() -> void:
+	if hand:
+		hand.let_go()
+	camera().set_view(KitCamera.View.BEHIND)
+	clock.clear(&"over")
+	sounds.play(&"gone", _taln.global_position, 0.9)
+
+
+## What he should do now, for the HUD.
+func aim_text() -> String:
+	if breaker_walks:
+		return KitText.AIM_WALKS
+	if not breaker.is_shut:
+		return KitText.AIM_BREAKER
+	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)
+	if left.size() == 1:
+		return KitText.AIM_OUTPOST % (KitText.LEFT_SIDE if left[0].road < 0 else KitText.RIGHT_SIDE)
+	return KitText.AIM_OUTPOSTS
+
+
+func report_facts() -> Dictionary[String, Variant]:
+	var facts: Dictionary[String, Variant] = super.report_facts()
+	facts["kit"] = String(hand.id) if hand else ""
+	facts["kits"] = ", ".join(owned_kits().map(func(one: Kit) -> String:
+		return "%s %d%s" % [one.id, one.known.size(), "" if one.auto_on else " (auto off)"]))
+	facts.erase("skills")
+	facts["wave"] = wave
+	facts["well"] = roundi(well_health)
+	facts["outposts"] = ", ".join(outposts.map(func(s: KitFoeStone) -> String: return str(roundi(s.hp))))
+	facts["breaker"] = roundi(breaker.hp)
+	return facts
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# The station's debug keys that still mean something here.
+	if event.is_action_pressed("debug_inspect_light") or event.is_action_pressed("debug_blast") \
+			or event.is_action_pressed("debug_end_cycle"):
+		super._unhandled_input(event)

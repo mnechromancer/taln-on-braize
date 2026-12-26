@@ -148,6 +148,16 @@ func _add_pools() -> void:
 func _add_extras() -> void:
 	var tuning: RegionTuning = load("res://data/tuning/region_tuning.tres")
 	_root.set("region_tuning", tuning)
+	_add_regions(tuning)
+	_add_caps(tuning, _add_gates())
+	_add_systems()
+	_add_launch_pads()
+	_add_menus()
+
+
+# --- the parts of _add_extras, for a map that extends this builder (P2-33) ---
+
+func _add_regions(tuning: RegionTuning) -> void:
 	for entry: Array in REGIONS:
 		var region := Node3D.new()
 		region.name = String(entry[0]).to_pascal_case()
@@ -176,11 +186,17 @@ func _add_extras() -> void:
 				_add_barrier(seals, "SealWest", Vector3(RIDGE_II_OPEN_X, 0.0, RIDGE_II_Z), _role_color(SEAL_ROLE))
 				_add_barrier(seals, "SealShortcut", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z), _role_color(SEAL_ROLE))
 
-	# P2-23: each gate stands just past a seal; the seal's breaker reveals it.
-	var gates: Array[GateDef] = [
+
+## P2-23: each gate stands just past a seal; the seal's breaker reveals it.
+func _add_gates() -> Array[GateDef]:
+	return [
 		_add_gate("ShelfDropGate", "res://data/map/shelf_drop.tres", Vector3(RIDGE_I_GATED_X, 0.0, RIDGE_I_Z + GATE_OFFSET)),
 		_add_gate("ShortcutGate", "res://data/map/shortcut_gate.tres", Vector3(RIDGE_II_GATED_X, 0.0, RIDGE_II_Z + GATE_OFFSET)),
 	]
+
+
+## The between-run screen's gates and the skills whose caps it can raise.
+func _add_caps(tuning: RegionTuning, gates: Array[GateDef]) -> void:
 	var screen: Node = _root.get_node("BetweenRunScreen")
 	screen.set("gates", gates)
 	# Every Aspect's kit and the breaker-drop skills' caps can be raised too.
@@ -194,7 +210,10 @@ func _add_extras() -> void:
 			cap_skills.append(skill)
 	screen.set("cap_skills", cap_skills)
 
-	# P2-11: what Earthshaper raises; P2-13: the swarm's Awareness of Taln.
+
+## P2-11: what Earthshaper raises; P2-13: the swarm's Awareness of Taln;
+## P2-16: bargains, offered on commander kills.
+func _add_systems() -> void:
 	var structures := Node3D.new()
 	structures.name = "Structures"
 	structures.set_script(load("res://scripts/structures/structures.gd"))
@@ -203,14 +222,15 @@ func _add_extras() -> void:
 	structures.set("ground", _root.get_node("StationGround"))
 	structures.set("motes", _root.get_node("MoteServer"))
 	_own(structures, _root)
-	var awareness := Node.new()
-	awareness.name = "Awareness"
-	awareness.set_script(load("res://scripts/swarm/awareness.gd"))
-	awareness.set("tuning", load("res://data/tuning/awareness_tuning.tres"))
-	awareness.set("taln", _root.get_node("Taln"))
-	awareness.set("swarm", _root.get_node("SwarmServer"))
-	_own(awareness, _root)
-	# P2-16: bargains, offered on commander kills.
+	var awareness: Node = null
+	if _has_awareness():
+		awareness = Node.new()
+		awareness.name = "Awareness"
+		awareness.set_script(load("res://scripts/swarm/awareness.gd"))
+		awareness.set("tuning", load("res://data/tuning/awareness_tuning.tres"))
+		awareness.set("taln", _root.get_node("Taln"))
+		awareness.set("swarm", _root.get_node("SwarmServer"))
+		_own(awareness, _root)
 	var boons := Node.new()
 	boons.name = "Boons"
 	boons.set_script(load("res://scripts/boons/boons.gd"))
@@ -222,6 +242,12 @@ func _add_extras() -> void:
 	boons.set("slice", _root)
 	_own(boons, _root)
 
+
+func _has_awareness() -> bool:
+	return true
+
+
+func _add_launch_pads() -> void:
 	var launch_tuning: LaunchTuning = load("res://data/tuning/launch_tuning.tres")
 	for i in LAUNCH_PADS.size():
 		var pad := Node3D.new()
@@ -233,6 +259,8 @@ func _add_extras() -> void:
 		pad.set("apex", LAUNCH_PADS[i][2])
 		_own(pad, _root)
 
+
+func _add_menus() -> void:
 	var start := CanvasLayer.new()
 	start.name = "StartScreen"
 	start.set_script(load("res://scripts/ui/start_screen.gd"))
@@ -251,7 +279,7 @@ func _add_extras() -> void:
 	var boon_menu := CanvasLayer.new()
 	boon_menu.name = "BoonOfferMenu"
 	boon_menu.set_script(load("res://scripts/ui/boon_offer_menu.gd"))
-	boon_menu.set("boons", boons)
+	boon_menu.set("boons", _root.get_node("Boons"))
 	boon_menu.set("taln", _root.get_node("Taln"))
 	boon_menu.set("catalysis", _root.get_node("Catalysis"))
 	boon_menu.set("level_menu", _root.get_node("LevelUpMenu"))

@@ -17,6 +17,10 @@ extends Node
 ## budget can be scaled (a breaker siege), and spawns stay inside area (the
 ## region Taln is in).
 
+## How many places round the ring are looked at when every random try for a
+## pack missed.
+const SWEEP_STEPS := 48
+
 signal wave_changed(wave: int)
 ## The station's last wave ran its full length.
 signal waves_done
@@ -107,6 +111,8 @@ func spawn_pack(type: SwarmType, count: int, around: Variant = null) -> Array[in
 	var slots: Array[int] = []
 	var center: Variant = around if around != null else _pick_point(tuning.pack_distance, tuning.pack_distance)
 	if center == null:
+		center = _sweep_point(tuning.pack_distance)
+	if center == null:
 		push_warning("No walkable point %.0f m out for a %s pack." % [tuning.pack_distance, type.id])
 		return slots
 	for k in count:
@@ -175,19 +181,47 @@ func _pick_spawn_point() -> Variant:
 
 ## A walkable point min_dist to max_dist from the target, as above.
 func _pick_point(min_dist: float, max_dist: float) -> Variant:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	var center: Vector3 = target.global_position
 	var visible_fallback: Variant = null
 	for attempt in tuning.spawn_attempts:
 		var angle: float = _rng.randf() * TAU
 		# Uniform over the ring's area, not bunched at its inner edge.
 		var dist: float = sqrt(_rng.randf_range(min_dist * min_dist, max_dist * max_dist))
-		var at: Vector3 = center + Vector3(cos(angle), 0.0, sin(angle)) * dist
-		if ground.is_blocked_at(at.x, at.z) or (area.has_area() and not area.has_point(Vector2(at.x, at.z))):
+		var at: Variant = _walkable_at(angle, dist)
+		if at == null:
 			continue
-		at.y = ground.get_surface_height_at(at.x, at.z)
-		if camera == null or not camera.is_position_in_frustum(at):
+		if not _in_view(at):
 			return at
 		if visible_fallback == null:
 			visible_fallback = at
 	return visible_fallback
+
+
+## The same, all the way round the target at dist from a random angle on: on a
+## narrow lane every random try can miss (spec v1.48).
+func _sweep_point(dist: float) -> Variant:
+	var from: float = _rng.randf() * TAU
+	var visible_fallback: Variant = null
+	for step in SWEEP_STEPS:
+		var at: Variant = _walkable_at(from + TAU * step / SWEEP_STEPS, dist)
+		if at == null:
+			continue
+		if not _in_view(at):
+			return at
+		if visible_fallback == null:
+			visible_fallback = at
+	return visible_fallback
+
+
+## The ground that way from the target, or null where nothing can stand or
+## outside the area.
+func _walkable_at(angle: float, dist: float) -> Variant:
+	var at: Vector3 = target.global_position + Vector3(cos(angle), 0.0, sin(angle)) * dist
+	if ground.is_blocked_at(at.x, at.z) or (area.has_area() and not area.has_point(Vector2(at.x, at.z))):
+		return null
+	at.y = ground.get_surface_height_at(at.x, at.z)
+	return at
+
+
+func _in_view(at: Vector3) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	return camera != null and camera.is_position_in_frustum(at)

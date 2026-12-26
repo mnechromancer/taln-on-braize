@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KitTowerTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_tower_tuning.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+cost = 8.0
+hp = 200.0
+radius = 0.95
+height = 4.2
+reach = 9.0
+interval = 2.4
+width = 9.0
+slow = 0.42
+slow_seconds = 2.6

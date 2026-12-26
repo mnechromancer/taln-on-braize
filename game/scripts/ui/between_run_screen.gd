@@ -8,7 +8,8 @@ extends CanvasLayer
 ## total. Banked Agony raises skill caps here at c − 1 points per step (§9).
 ## The next cycle's Aspect is chosen here, and banked Agony opens gates on
 ## the persistent map for good (P2-10, spec v1.4 #1, #4). "Begin the next
-## cycle" loads the station again with a new seed.
+## cycle" loads the station again with a new seed. How the cycle went stands
+## over the rows and that button under them, so neither scrolls away (v1.32).
 
 signal next_cycle_requested
 
@@ -24,6 +25,9 @@ const HONOR := Color("cfe8ff")
 const AGONY := Color("ff8a3d")
 ## The panel never grows past this share of the screen's height; past it, it scrolls.
 const MAX_HEIGHT_FRACTION := 0.85
+const GAP := 12
+## The rows keep this much height however small the window.
+const MIN_ROWS := 80.0
 
 ## Skills whose caps can be raised here.
 @export var cap_skills: Array[SkillDef] = []
@@ -35,6 +39,9 @@ var stats: Dictionary = {}
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _box: VBoxContainer
+## What stands over and under the scrolling rows.
+var _head: VBoxContainer
+var _foot: VBoxContainer
 var _title: Label
 var _lines: Label
 var _banked: Label
@@ -52,7 +59,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_panel.visible = false
-	Cycle.director().cycle_ended.connect(show_summary)
+	Cycle.director().cycle_ended.connect(_on_cycle_ended)
 	Meta.state().changed.connect(_refresh_caps)
 
 
@@ -75,6 +82,16 @@ func _process(delta: float) -> void:
 		_wiped = false
 
 
+## A held run on the lane map ends with its breaker's fall, and the screen
+## waits for it (spec v1.50).
+func _on_cycle_ended(outcome: Cycle.Outcome, summary: Dictionary) -> void:
+	var lanes := Cycle.director().station as LaneMap
+	if lanes and outcome == Cycle.Outcome.HELD and lanes.fall.begin():
+		lanes.fall.ended.connect(func(_skipped: bool) -> void: show_summary(outcome, summary), CONNECT_ONE_SHOT)
+		return
+	show_summary(outcome, summary)
+
+
 func show_summary(outcome: Cycle.Outcome, summary: Dictionary) -> void:
 	stats = summary
 	is_open = true
@@ -83,12 +100,16 @@ func show_summary(outcome: Cycle.Outcome, summary: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_title.text = UiText.OUTCOME_HELD if outcome == Cycle.Outcome.HELD else UiText.OUTCOME_CLOSED
 	var seconds: int = roundi(summary.time)
-	_lines.text = "\n".join([
+	var lines: Array[String] = [
 		UiText.SUMMARY_TIME % [seconds / 60, seconds % 60],
 		UiText.SUMMARY_KILLS % summary.kills,
 		UiText.SUMMARY_RETURNS % summary.returns,
 		UiText.SUMMARY_FILLS % [summary.welcomed, summary.banked],
-	])
+	]
+	var lanes := Cycle.director().station as LaneMap
+	if lanes:
+		lines = lanes.summary_lines(outcome) + lines
+	_lines.text = "\n".join(lines)
 	_refresh_caps()
 	_panel.visible = true
 	_fit_scroll()
@@ -185,23 +206,32 @@ func _build() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
-	_panel.add_child(_scroll)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", GAP)
+	_panel.add_child(column)
+	_head = VBoxContainer.new()
+	_head.add_theme_constant_override(&"separation", GAP)
+	column.add_child(_head)
+	column.add_child(_scroll)
+	_foot = VBoxContainer.new()
+	column.add_child(_foot)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 12)
+	box.add_theme_constant_override(&"separation", GAP)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(box)
 	_box = box
 	_title = Label.new()
 	_title.add_theme_color_override(&"font_color", HONOR)
 	_title.add_theme_font_size_override(&"font_size", 34)
-	box.add_child(_title)
+	_head.add_child(_title)
 	_lines = Label.new()
 	_lines.add_theme_color_override(&"font_color", TEXT)
 	_lines.add_theme_font_size_override(&"font_size", 18)
-	box.add_child(_lines)
+	_head.add_child(_lines)
 	_banked = Label.new()
 	_banked.add_theme_color_override(&"font_color", AGONY)
 	_banked.add_theme_font_size_override(&"font_size", 18)
-	box.add_child(_banked)
+	_head.add_child(_banked)
 	var caps_title := Label.new()
 	caps_title.text = UiText.CAPS_TITLE
 	caps_title.add_theme_color_override(&"font_color", TEXT)
@@ -223,16 +253,22 @@ func _build() -> void:
 			var button: Button = _button(box)
 			button.pressed.connect(open_gate.bind(i))
 			_gate_rows.append(button)
-	_begin = _button(box)
+	_begin = _button(_foot)
 	_begin.text = UiText.BEGIN_NEXT
 	_begin.pressed.connect(begin_next)
 
 
-## Sizes the scroll area to the rows, capped at MAX_HEIGHT_FRACTION of the screen.
+## Sizes the scroll area to the rows, capped so that with what stands over and
+## under it the panel keeps to MAX_HEIGHT_FRACTION of the screen.
 func _fit_scroll() -> void:
 	var rows: Vector2 = _box.get_combined_minimum_size()
-	var cap: float = get_viewport().get_visible_rect().size.y * MAX_HEIGHT_FRACTION
+	var cap: float = maxf(get_viewport().get_visible_rect().size.y * MAX_HEIGHT_FRACTION - fixed_height(), MIN_ROWS)
 	_scroll.custom_minimum_size = Vector2(rows.x, minf(rows.y, cap))
+
+
+## The height of what doesn't scroll, with the gaps on either side of the rows.
+func fixed_height() -> float:
+	return _head.get_combined_minimum_size().y + _foot.get_combined_minimum_size().y + GAP * 2.0
 
 
 func _title_label(box: Control, text: String) -> Label:

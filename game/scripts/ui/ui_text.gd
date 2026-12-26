@@ -8,8 +8,13 @@ extends RefCounted
 # HUD
 const HEALTH := "Health"
 const INVESTITURE := "Investiture"
+## Beside its count on the lane map until a few are in (spec v1.44): what falls
+## from the swarm was taken for more of the swarm.
+const INVESTITURE_HINT := "pick up the white sparks"
 const NEXT_LEVEL := "Next level %d"
 const INVEST_READY := "Invest  [Tab / Back]"
+## Each time a level can be bought on the lane map (spec v1.49).
+const NOTICE_LEVEL := "A level is ready. Tab stops the game while you pick"
 const DRAW := "Draw"
 ## The Draw row: Investiture it gives before the station value, and its key (P2-18).
 const DRAW_AMOUNT := "Draw  +%d  [E / X]"
@@ -21,6 +26,13 @@ const SURGE_ROW_LOOP := "%s  [%s]  hold: overcharge"
 const SURGE_ROW_LOOP_ROLE := "%s  %s  [%s]  hold: overcharge"
 ## A Surge that holds to aim instead (Heave, spec v1.13 #13).
 const SURGE_ROW_LOOP_AIM := "%s  %s  [%s]  hold: aim"
+## Heave on the lane map, where holding charges it (spec v1.41): what it does.
+const SURGE_ROW_LOOP_CHARGE := "%s  %s  [%s]  jump; hold: farther"
+## Heave while a falling star waits (spec v1.42).
+const SURGE_ROW_STAR := "%s  %s  [%s]  hold: fall like a star"
+const NOTICE_STAR := "Agony full. Hold %s and point: he falls like a star"
+## Once the first star of a run has burnt out: how to get another.
+const NOTICE_STAR_AGAIN := "Agony fills again when you are hit, or with a crowd round you"
 ## A kit whose break takes no button (Meteor's landing, the Doomhunter's
 ## commander kill, spec v1.19 #1): the Break row names it and what sets it off.
 const BREAK_ROW_PASSIVE := "Break  %s  %s"
@@ -40,11 +52,24 @@ const SURGE_EMPTY := "—  [%s]"
 const SURGE_KEYS: Array[String] = ["LMB / RT", "RMB / LT", "Q / Y"]
 ## The side effect Toa'uma just rolled, by Toauma.Effect (NONE is never shown), and what rolled it.
 const EFFECTS: Array[String] = ["", "Overcharge", "Burn", "Misfire", "Lurch", "Echo", "Speaks"]
+## The same where Taln stands, on the lane map (spec v1.30): what it did. Only the ones a player feels.
+const EFFECTS_FELT: Dictionary[Toauma.Effect, String] = {
+	Toauma.Effect.BURN: "Burn: it cost Health",
+	Toauma.Effect.MISFIRE: "Misfire: off your line",
+	Toauma.Effect.LURCH: "Lurch: slowed",
+	Toauma.Effect.ECHO: "Echo: once more",
+}
 const EFFECT_NOTE := "%s  (%s)"
 const EFFECT_FROM_DRAW := "Draw"
 const EFFECT_FROM_SURGE := "Surge"
 const EFFECT_FROM_TOAUMA := "Toa'uma"
 const STRAIN := "Strain"
+## Beside its empty pips on the lane map, until the first is filled (spec v1.41).
+const STRAIN_HINT := "far throws add to it, then some go wrong"
+## The same with the test of spec v1.46 on, in its two ways, and its notice.
+const STRAIN_HINT_CLEARS := "far throws add to it, a fallen outpost clears it"
+const STRAIN_HINT_FADES := "far throws add to it, then it wears off"
+const STRAIN_CLEARED := "Strain cleared"
 const WAVE := "Wave %d / %d"
 const STATION := "Station %d / %d"
 const LULL := "Lull"
@@ -54,6 +79,80 @@ const REGION := "%s   Tier %d   Clock %d"
 const BREAKER_SITE := "Breaker site  %d m  %s"
 const SIEGE := "Siege  %d s"
 const SEALS_OPEN := "Seals open: Tier %d ahead"
+## The lane map (P2-33): the Well's Health and the next wave; one row per lane.
+const LANE_WELL := "Well  %d / %d   Wave %d in %d s"
+## What the next wave and the one after bring (spec v1.27): each enemy with the setup that answers it.
+const LANE_NEXT := "Next: %s   Then: %s"
+const WAVE_WALKERS := "%d walkers"
+const WAVE_COMMANDER := "a commander"
+## Each enemy kind with what to build against it (spec v1.41; it named the setup alone).
+const FOE_COUNT := "%d %s (build a %s)"
+const FOE_NAMES: Dictionary[StringName, Array] = {&"brute": ["brute", "brutes"], &"runner": ["runner", "runners"], &"slinger": ["slinger", "slingers"]}
+const LANE_ROW := "%s %s   %s   %s"
+const LANE_HERE := ">"
+const LANE_AWAY := " "
+const LANE_CROWD := "%d on it, nearest %d m from the Well"
+const LANE_CLEAR := "clear"
+const LANE_OURS := "%s   ours %d, %d m out"
+const LANE_BREAKER := "breaker needs %d s"
+const LANE_BREAKER_AT := "breaker needs %d s  %d m  %s"
+const LANE_HOLDING := "holding, %d s to go"
+## The outpost that must fall next (spec v1.25): which, its Health, what it needs, the way.
+const LANE_OUTPOST := "outpost %d of %d  %d%%  %s  %d m  %s"
+const OUTPOST_NAME := "Outpost  %d%%"
+const OUTPOST_SHUT := "needs your constructs"
+## Over the first of them on the way up, until an outpost has fallen (spec v1.41).
+const OUR_CONSTRUCTS := "Your constructs\nwalking to the outpost"
+## As a run begins: what there is to do (spec v1.41).
+const LANE_GOAL := "Take the breaker at the far end. Keep the Well standing."
+const OUTPOST_OPEN := "land on it"
+## Still resting from the last landing, when another would do nothing (spec v1.39).
+const OUTPOST_RESTS := "land again in %d s"
+## It has no construct in reach, so it strikes Taln (spec v1.26).
+const OUTPOST_ON_TALN := "strikes you until constructs come"
+## Damage from an outpost or a breaker as it lands, and after a Return what did it.
+const STRUCK_BY := "%s struck you  -%d"
+## Beside his Health bar over the field (spec v1.35).
+## Who did it comes first: "-18 Outpost" read as the outpost's loss (spec v1.41).
+const BLOW := "%s hit you  -%d"
+const STRUCK_DOWN := "What struck you:  %s"
+const STRUCK_PART := "%s %d"
+const FOES: Dictionary[StringName, String] = {&"outpost": "Outpost", &"breaker": "Breaker", &"swarm": "Swarm"}
+## The same with the lane drawn as a strip (spec v1.28): the next wave over it, what to do under it.
+const STRIP_WAVE := "Wave %d in %d s:  %s"
+const STRIP_OUTPOST := "Outpost %d of %d:  %s  %d m  %s"
+const STRIP_BREAKER := "Breaker:  stand in its ring, %d s  %d m  %s"
+const STRIP_HOLDING := "Breaker:  holding, %d s to go"
+## A breaker that gets up and walks (spec v1.45, a test).
+const NOTICE_RISEN := "The breaker gets up. It walks for the Well. Land on it"
+const STRIP_RISEN := "Breaker:  %d%%, walking to the Well.  Land on it  %d m  %s"
+const RISEN_NAME := "Breaker  %d%%"
+const RISEN_HIT := "Breaker  %d%%  -%d"
+const STRIP_FALLEN := "Breaker fallen"
+const LANE_FALLEN := "breaker fallen"
+const LANDING_COUNT := "%d struck"
+## Under a falling star, whose ground burns on (spec v1.42).
+const STAR_COUNT := "%d struck\nThe fire burns them, not you"
+## The first look down the lane (spec v1.47): what the camera passes and what to do about it.
+const LOOK_BREAKER: Array[String] = ["The breaker", "Bring it down and the lane is done."]
+const LOOK_OUTPOSTS: Array[String] = ["The outposts", "They go first. Your constructs open them, you land on them."]
+const LOOK_RINGS: Array[String] = ["The rings", "Land on one. A tower, a wall or a mending stone goes up."]
+const LOOK_WELL: Array[String] = ["The Well", "If it falls, the lane closes."]
+const LOOK_SKIP := "any key: begin"
+## The lane map's setup spots (spec v1.24), in SetupSpot.Kind order.
+const SETUP_NAMES: Array[String] = ["Tower", "Wall", "Mending stone"]
+const SETUP_ANSWERS: Array[String] = ["tower", "wall", "mending stone"]
+const SETUP_BARE := "%s\nland here  %d%%"
+const SETUP_LAND := "%s\nland here"
+## Over the lane's two ends in the whole-map view.
+const MAP_WELL := "Well  %d"
+const MAP_BREAKER := "Breaker"
+## What stands, then what raises it and how far that is, on a line of its own
+## (spec v1.48: "Tower 1  next 0%" told a new player nothing, and "Level 2: 40%
+## built" that it builds itself).
+const SETUP_LEVEL := "%s, level %d"
+const SETUP_NEXT := "\nland here for level %d  %d%%"
+const SETUP_HEALTH := "\nHealth %d%%"
 ## Direction to a point relative to the camera, clockwise from straight ahead.
 const ARROWS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
 # Awareness (P2-13), by Awareness.State; then the nearest commander, standing
@@ -97,6 +196,11 @@ const RELEASE := "Release  [R / Y]"
 const OUTCOME_HELD := "Held"
 const OUTCOME_CLOSED := "Closed"
 const SUMMARY_TIME := "Time  %d:%02d"
+## The lane's lines on the end screen (spec v1.32): what ended it, and how far it got.
+const LANE_END_BREAKER := "The breaker fell and the Well stands"
+const LANE_END_WELL := "The Well fell. The breaker still stands"
+const LANE_END_RETURNS := "No Returns left. The breaker still stands"
+const LANE_SUMMARY := "Wave %d   Outposts fallen %d of %d   Setups raised %d   Well %d of %d"
 const SUMMARY_KILLS := "Kills  %d"
 const SUMMARY_RETURNS := "Returns  %d"
 const SUMMARY_FILLS := "Agony fills  %d Welcomed, %d Banked"
@@ -108,6 +212,7 @@ const BEGIN_NEXT := "Begin the next cycle"
 const ASPECT_TITLE := "Aspect"
 # Launch pick (Braize slice)
 const START_TITLE := "Begin the cycle as"
+const START_HINT := "Esc pauses. F1 reports a bug"
 const ASPECT_OPTION := "%s"
 const ASPECT_CHOSEN := "%s   (next cycle)"
 const GATES_TITLE := "Open a way"
@@ -133,3 +238,66 @@ const INVEST_OPTION := "%d   %s   level %d → %d"
 const INVEST_CONSOLIDATE := "%d   Consolidate   restore %d%% Health"
 const INVEST_HINT := "1–3, click, or D-pad and A"
 const INVEST_HEAL := "Each level restores %d%% Health"
+
+# The pause and the bug report (spec v1.52)
+const PAUSE_TITLE := "Paused"
+## By row, in order.
+const PAUSE_ROWS: Dictionary[StringName, String] = {
+	&"go_on": "Go on",
+	&"report": "Report a bug",
+	&"start_over": "Start over",
+	&"quit": "Quit",
+}
+## Start over and Quit, once pressed.
+const PAUSE_AGAIN := "%s: press again. It ends this run"
+const PAUSE_HINT := "Esc, P or Start goes on. F1 reports a bug from any menu"
+const REPORT_TITLE := "Report a bug"
+const REPORT_WHERE := "This goes to the game's maker. It isn't published."
+const REPORT_PLACEHOLDER := "What happened, and what you expected"
+const REPORT_FACTS := "Sent with it"
+const REPORT_SEND := "Send   [Ctrl+Enter]"
+const REPORT_BACK := "Back   [Esc]"
+const REPORT_SENDING := "Sending"
+const REPORT_SENT := "Sent"
+const REPORT_NOT_SENT := "Not sent. The text is kept. Send again"
+const REPORT_TOO_MANY := "Too many reports this hour. The text is kept. Send it later"
+const REPORT_TOO_LONG := "%d letters too long"
+
+
+## What goes with a report, as the form shows it: a short fact stays on one line.
+static func report_facts(facts: Dictionary[String, Variant]) -> String:
+	var parts: Array[String] = []
+	for key in facts:
+		var fact: String = "%s: %s" % [key, facts[key]]
+		parts.append(fact.replace(" ", "\u00a0") if fact.length() <= 24 else fact)
+	return "   ".join(parts)
+
+
+## What the outpost in front needs, or what it is doing to Taln.
+static func outpost_need(open: bool, on_taln: bool, rest: float) -> String:
+	if on_taln:
+		return OUTPOST_ON_TALN
+	if open and rest > 0.0:
+		return OUTPOST_RESTS % ceili(rest)
+	return OUTPOST_OPEN if open else OUTPOST_SHUT
+
+
+## What struck Taln since he last stood up, most first, by LaneMap's source names.
+static func struck_down(by: Dictionary[StringName, float]) -> String:
+	var sources: Array[StringName] = by.keys()
+	sources.sort_custom(func(a: StringName, b: StringName) -> bool: return by[a] > by[b])
+	var parts: Array[String] = []
+	for source in sources:
+		parts.append(STRUCK_PART % [FOES[source], roundi(by[source])])
+	return STRUCK_DOWN % ", ".join(parts)
+
+
+## The wave of this index (from 0) in words.
+static func wave_text(tuning: LaneTuning, index: int) -> String:
+	var parts: Array[String] = [WAVE_WALKERS % tuning.walkers_in(index)]
+	var foes: Dictionary = tuning.foes_in(index)
+	for id: StringName in foes:
+		parts.append(FOE_COUNT % [foes[id], FOE_NAMES[id][0 if foes[id] == 1 else 1], SETUP_ANSWERS[tuning.foe(id).answer]])
+	if tuning.commander_in(index):
+		parts.append(WAVE_COMMANDER)
+	return ", ".join(parts)
