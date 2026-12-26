@@ -17,6 +17,7 @@ func _run() -> void:
 	await _check_under()
 	await _check_struck()
 	await _check_pixels()
+	await _check_shades()
 	_check_plain()
 	await _check_leaves()
 	print("\nMANUAL  The look itself, from every view, and what a frame costs on a graphics card.")
@@ -121,6 +122,25 @@ func _check_pixels() -> void:
 		picture.set_pixel(true)
 		await process_frame
 		_check("Pixels: and puts them back", place.pushed.get(&"kit_texel") > 0.0, str(place.pushed.get(&"kit_texel")))
+		_check("Pixels: an edge of stone steps by squares", is_equal_approx(_edge_square(picture), place.texel), "%s m" % _edge_square(picture))
+
+
+func _edge_square(picture: PixelView) -> float:
+	return (picture._outline.material_override as ShaderMaterial).get_shader_parameter("square")
+
+
+func _check_shades() -> void:
+	taln.reset_body(Vector3(-11.0, 0.0, -44.0))
+	await _ticks(10)
+	var under_him: Vector3 = place.shaded[0] if not place.shaded.is_empty() else Vector3.INF
+	_check("Shade: the ground is dark under him", under_him.distance_to(taln.global_position) < 0.3, str(under_him))
+	var slot: int = _put(run.walker, Vector3(-9.0, 0.0, -48.0))
+	await _ticks(2)
+	var foe: Vector3 = run.swarm().get_enemy_position(slot)
+	_check("Shade: and under an enemy near him", place.shaded.any(func(at: Vector3) -> bool: return at.distance_to(foe) < 0.5), "%d" % place.shaded.size())
+	place.shaded.clear()
+	place._shade(Vector3(0.0, place.tuning.shade_high + 1.0, 0.0), 0.0, 1.0)
+	_check("Shade: none under whoever is high up", place.shaded.is_empty(), "%d" % place.shaded.size())
 
 
 func _check_plain() -> void:
@@ -132,6 +152,8 @@ func _check_plain() -> void:
 			plain = plain and (node as KitStone)._body.visible
 	for stone in run.all_stones():
 		plain = plain and stone._plain.visible and not stone._dressed.visible
+	if place._picture and place._picture.viewport:
+		_check("Back: edges as fine as the picture", _edge_square(place._picture) == 0.0, str(_edge_square(place._picture)))
 	_check("Back: the plain stones", plain and not (place.get_node(^"Columns") as Node3D).visible, str(plain))
 	_check("Back: the even light, with nothing over it", place.pushed.get(&"kit_below") == 0.0 and not env.volumetric_fog_enabled and not env.glow_enabled
 			and not env.ssao_enabled and is_equal_approx(env.ambient_light_energy, 0.9) and place._picture._lines == 0 and not place._specks.visible and env.background_mode == Environment.BG_COLOR,

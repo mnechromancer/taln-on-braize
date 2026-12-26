@@ -832,7 +832,7 @@ watch = [
 
 [suites.p2_42]
 script = "game/tools/checks/p2_42_checks.gd"
-about = "how the four-kit run's place looks: the light out of the cracks and what turns it red, the columns against the plain stones they stand in for, the ice under the map, struck ground, the way back to the look before, and that other scenes draw as they did"
+about = "how the four-kit run's place looks: the light out of the cracks and what turns it red, the columns against the plain stones they stand in for, the ice under the map, struck ground, the pixels, the shade under everybody, the way back to the look before, and that other scenes draw as they did"
 watch = [
     "game/scripts/kits/kit_place.gd",
     "game/scripts/kits/kit_dress.gd",
@@ -844,6 +844,9 @@ watch = [
     "game/scripts/tuning/kit_place_tuning.gd",
     "game/data/tuning/kits/kit_place_tuning.tres",
     "game/shaders/kit_*",
+    "game/shaders/pixel_outline.gdshader",
+    "game/shaders/braize_light.gdshaderinc",
+    "game/scripts/render/pixel_view.gd",
     "game/scenes/kit_*",
     "game/tools/build_kit_run.gd",
     "game/tools/checks/p2_41_base.gd",
