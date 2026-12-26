@@ -344,26 +344,55 @@ func _on_rose(_hits: int) -> void:
 
 # --- on its own ------------------------------------------------------------------
 
-## A wall at his back, or in front of the Well: never where he looks. And a
-## tower on a seam he passes, never under him.
+## A wall before the Well, or at his back beyond the camera: never where he
+## looks, walks or lands. One that comes to stand in his way, or that nobody
+## walks into any more, goes down again. And a tower on a seam he passes,
+## never under him.
 func help(delta: float) -> void:
 	_auto_left -= delta
 	_look_left -= delta
 	if _look_left > 0.0:
 		return
-	_look_left = 0.4
+	_look_left = tuning.auto_look
+	_clear_his_way(tuning.auto_look)
 	var me: Vector3 = taln.global_position
+	var sense: KitSense = run.sense
 	if knows(TOWER) and taln.state == KitTaln.State.GROUND:
 		for seam: KitSeam in run.seams_near(me, tuning.auto_seam):
-			if seam.is_open() and seam.global_position.distance_to(me) > 3.6 and raise_tower(seam):
+			var off: float = seam.global_position.distance_to(me)
+			if not seam.is_open() or off <= 3.6 or (sense.shoots() and off < 9.0 and sense.in_lane(seam.global_position)):
+				continue
+			if raise_tower(seam):
 				used.emit(TOWER, true)
 				return
 	if _auto_left > 0.0 or walls.size() >= tuning.auto_walls or stone < tuning.wall_blocks + tuning.auto_keep:
 		return
-	var well: Vector3 = run.well_at()
-	if _wall_before(well, 24.0, 11.0, false) or _wall_before(me, tuning.auto_range, 5.0, true):
+	if _wall_before(run.well_at(), tuning.auto_well_range, tuning.auto_well_off, false) \
+			or _wall_before(me, tuning.auto_range, tuning.auto_back_off, true):
 		_auto_left = tuning.auto_interval / (1.0 + 0.2 * step)
 		used.emit(RIGHT, true)
+
+
+func _clear_his_way(delta: float) -> void:
+	var sense: KitSense = run.sense
+	for wall: KitWall in walls.duplicate():
+		if not wall.is_auto or wall.is_going() or wall.blocks.is_empty():
+			continue
+		wall.idle = 0.0 if not near(wall.middle(), tuning.auto_idle_range).is_empty() else wall.idle + delta
+		var bars: bool = wall.blocks.any(func(block: KitBlock) -> bool:
+			return sense.in_view(block.global_position) or sense.in_path(block.global_position, tuning.block_radius + 1.6))
+		if bars or wall.idle > tuning.auto_idle:
+			sink(wall)
+
+
+## Down into the ground it came from, and some of its stone comes back.
+func sink(wall: KitWall) -> void:
+	stone = minf(tuning.stone_most, stone + wall.blocks.size() * tuning.auto_stone_back)
+	run.sounds.play(&"raise", wall.middle(), 0.3, 0.7)
+	for block: KitBlock in wall.blocks.duplicate():
+		run.fx.puff(block.global_position + Vector3.UP * 0.2, 4, KitLook.PALETTE.color(&"bone"), 3.0)
+		block.crumble(false)
+	walls.erase(wall)
 
 
 func _wall_before(at: Vector3, radius: float, off: float, at_his_back: bool) -> bool:
@@ -378,7 +407,15 @@ func _wall_before(at: Vector3, radius: float, off: float, at_his_back: bool) -> 
 	way = way.normalized()
 	if at_his_back and (way.dot(KitTaln.way(camera.yaw)) > 0.3 or taln.state != KitTaln.State.GROUND or taln.speed() > taln.body.move_speed + 1.0):
 		return false
-	return raise_wall(across(at + way * (off - 0.5), KitTaln.bearing_of(way), tuning.wall_blocks)) != null
+	var places: Array[Vector3] = across(at + way * (off - 0.5), KitTaln.bearing_of(way), tuning.wall_blocks)
+	var sense: KitSense = run.sense
+	for place: Vector3 in places:
+		if sense.in_view(place) or sense.in_lane(place) or sense.in_path(place, 12.0) or sense.he_lands_on(place, 2.0):
+			return false
+	var wall: KitWall = raise_wall(places)
+	if wall:
+		wall.is_auto = true
+	return wall != null
 
 
 func count_text() -> String:

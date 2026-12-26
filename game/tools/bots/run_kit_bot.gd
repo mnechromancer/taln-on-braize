@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--told] [--set=<run|body|meteor|plague|earth|summon|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--set=<run|body|meteor|plague|earth|summon|auto|bot>.<key>=<value>]
 ## --first: the kit it starts with; all: the row with all four; each: one run per kit and seed.
 ## --away: nobody at the buttons. He stands where he starts, the kits do what they do by themselves.
 ## --beat: seconds between two things the bot decides to do (0.45); 1.2 is somebody with slow hands.
@@ -10,6 +10,7 @@ extends SceneTree
 ## --autos=off: every kit waits for him.
 ## --auto=<kit,kit>: only these go on by themselves, to see what one is worth.
 ## --held: how many runs he has Held before (0), which says how many kits this one has.
+## --manners: prints how the kits he has put away got in his way (KitManners).
 ## --told: prints when each new thing came.
 ## --set: a what-if for this run only. Nothing is saved.
 
@@ -20,11 +21,12 @@ const HITCH := 30.0
 const KITS: Array[StringName] = [&"meteor", &"plague", &"earth", &"summon"]
 const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "res://data/tuning/kits/kit_body_tuning.tres",
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
-		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres"}
+		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
 var limit: float = 900.0
 var away: bool = false
 var told: bool = false
+var manners: bool = false
 var held_before: int = 0
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
@@ -64,6 +66,8 @@ func _run() -> void:
 			alone.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
 		elif arg.begins_with("--held="):
 			held_before = int(value)
+		elif arg == "--manners":
+			manners = true
 		elif arg == "--told":
 			told = true
 		elif arg.begins_with("--set="):
@@ -149,6 +153,9 @@ func _one(first: StringName, run_seed: int) -> void:
 		run.queue_free()
 		return
 
+	var watch := KitManners.new()
+	run.add_child(watch)
+	watch.set_up(run)
 	for kit in run.kits:
 		kit.auto_on = alone.is_empty() or kit.id in alone
 	var most: int = 0
@@ -181,6 +188,8 @@ func _one(first: StringName, run_seed: int) -> void:
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,
 			" ".join(kits_at), times.size(), "-" if closest == INF else str(int(closest)), run.combos.size(),
 			pressed / maxf(cycle.play_time / 60.0, 0.1), most, ticks[ticks.size() / 2], ticks[int(ticks.size() * 0.99)]])
+	if manners:
+		print(watch.line())
 	if told:
 		for line in lines:
 			print(line)

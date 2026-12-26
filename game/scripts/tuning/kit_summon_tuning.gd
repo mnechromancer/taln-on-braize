@@ -72,6 +72,14 @@ extends Resource
 @export_range(0, 100, 1) var auto_room: int = 0
 ## It binds a giant from this many, near a stone or a big one.
 @export_range(0, 1000, 1) var auto_giant_at: int = 0
+## Fewer hounds than this, and somebody who throws this near him: hounds are next.
+@export_range(0, 100, 1) var auto_hounds: int = 0
+@export_range(0.0, 1000.0, 0.5, "suffix:m") var auto_hound_range: float = 0.0
+## How far off a walking breaker they stand: with their hands, and those who throw.
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_boss_near: float = 0.0
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_boss_far: float = 0.0
+## How far to the left and right of the middle of its road.
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_boss_aside: float = 0.0
 
 @export_group("Army against stone")
 ## Of a blow, against Braize's stones.

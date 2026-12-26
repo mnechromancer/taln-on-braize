@@ -871,6 +871,18 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_48]
+script = "game/tools/checks/p2_48_checks.gd"
+about = "how the kits he has put away choose and keep out of his way on the four-kit run: what they know of him, whom they go for, his cooldowns left alone, no stone on whoever he shoots at, clear thorns, walls out of his view that go down again, the army beside him and out of marked circles, those he has placed staying put"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/swarm/kits/",
+    "game/scripts/structures/",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_45]
 script = "game/tools/checks/p2_45_checks.gd"
 about = "what the telemetry writes down about a four-kit run: what he was given and first used, the kit in his hand, waves, the Well, the stones, downs, frames, the summary, a run he leaves"
