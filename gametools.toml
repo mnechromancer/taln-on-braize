@@ -801,6 +801,21 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_43]
+script = "game/tools/checks/p2_43_checks.gd"
+about = "what comes when on the four-kit run: one new thing in the quiet spell after a set of waves, a kit after an outpost, F for one of two, how many kits a run has and what a Held run adds, what he is told once, how long a new ability's card stays, every way beside every other"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/cycle/",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_41_kits]
 script = "game/tools/checks/p2_41_kits_checks.gd"
 about = "each of the four kits' abilities pressed by its button, what each kit does by itself, and the twelve named pairs of what two kits do together"
@@ -817,7 +832,7 @@ watch = [
 
 [suites.p2_42]
 script = "game/tools/checks/p2_42_checks.gd"
-about = "how the four-kit run's place looks: the light out of the cracks and what turns it red, the columns against the plain stones they stand in for, the ice under the map, struck ground, the way back to the look before, and that other scenes draw as they did"
+about = "how the four-kit run's place looks: the light out of the cracks and what turns it red, the columns against the plain stones they stand in for, the ice under the map, struck ground, the pixels, the shade under everybody, the way back to the look before, and that other scenes draw as they did"
 watch = [
     "game/scripts/kits/kit_place.gd",
     "game/scripts/kits/kit_dress.gd",
@@ -829,6 +844,9 @@ watch = [
     "game/scripts/tuning/kit_place_tuning.gd",
     "game/data/tuning/kits/kit_place_tuning.tres",
     "game/shaders/kit_*",
+    "game/shaders/pixel_outline.gdshader",
+    "game/shaders/braize_light.gdshaderinc",
+    "game/scripts/render/pixel_view.gd",
     "game/scenes/kit_*",
     "game/tools/build_kit_run.gd",
     "game/tools/checks/p2_41_base.gd",

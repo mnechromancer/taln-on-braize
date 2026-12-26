@@ -49,6 +49,16 @@ enum Under { OPEN, ICE }
 ## the render tuning's own (`--lines=540`).
 @export_range(0, 1080, 1, "suffix:px") var lines: int = 0
 
+@export_group("Shade underfoot")
+## How dark the ground is under everybody, 0 to 1, and this far round him.
+@export_range(0.0, 1.0, 0.01) var shade: float = 0.0
+@export_range(0.0, 120.0, 1.0, "suffix:m") var shade_reach: float = 0.0
+## How wide it is under Taln, and under others for each metre they are wide.
+@export_range(0.0, 4.0, 0.05, "suffix:m") var shade_taln: float = 0.0
+@export_range(0.0, 4.0, 0.05) var shade_others: float = 0.0
+## Nobody this high up has any.
+@export_range(0.5, 60.0, 0.5, "suffix:m") var shade_high: float = 14.0
+
 @export_group("Specks")
 ## Cold specks round him that the wind carries and the cracks draw in: how many.
 @export_range(0, 1000, 10) var specks: int = 0

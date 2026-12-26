@@ -105,6 +105,12 @@ func set_pixel(on: bool) -> void:
 		rig.orthographic = on and tuning.projection == RenderTuning.CameraProjection.ORTHO_SNAPPED
 
 
+## Edges of stone go in steps this many metres big from here on; 0 for single pixels.
+func set_square(metres: float) -> void:
+	if _outline:
+		(_outline.material_override as ShaderMaterial).set_shader_parameter("square", metres)
+
+
 ## Draws the world at about this many lines from here on; 0 for the tuning's.
 func set_lines(lines: int) -> void:
 	_lines = lines

@@ -70,11 +70,17 @@ const COMBOS: Dictionary[StringName, Array] = {
 }
 
 const START_TITLE := "Pick a kit"
-const START_LINE := "You get the others along the way."
+## By how many kits the run has.
+const START_LINES: Dictionary[int, String] = {
+	2: "You play this run with two kits. You pick the second on the way.",
+	3: "You play this run with three kits. You pick the others on the way.",
+	4: "You pick the others on the way.",
+}
 const ALL_NAME := "All four"
 const ALL_LINE := "Everything at once, from the start."
 const NEXT_TITLE := "Pick another kit"
 const NEXT_LINE := "It comes into your hand. The one you had goes on by itself."
+const OFFER_TITLE := "Pick one"
 const UNITS: Dictionary[StringName, String] = {
 	&"shield": "shield", &"hound": "hounds", &"sling": "sling", &"bull": "bull", &"lantern": "lantern",
 }
@@ -94,6 +100,10 @@ const SHUT := "shut"
 const STEP := "%s hits harder"
 const STEP_LINE := "Everything you do with it is a third stronger, and comes back sooner."
 const LIGHT := "Next ability"
+const SPELL := "A quiet spell"
+const WAVE_OF := "Wave %d of %d"
+const ASK_NOW := "Press F"
+const ASK_LATER := "Not enough light yet"
 const ALL_KNOWN := "You have everything"
 const AUTO := "auto"
 const OFF := "off"
@@ -142,6 +152,15 @@ const END_WELL := "Well at %d%%"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
 const END_COMBOS := "%d of 12 things two kits do together"
 const END_FASTEST := "Your fastest landing: %d m/s"
+## By how many kits the next run has.
+const NEXT_RUN: Dictionary[int, String] = {
+	3: "You get three kits in your next run.",
+	4: "You get all four kits in your next run.",
+}
+const HOLD_FOR: Dictionary[int, String] = {
+	3: "Hold the Well, and you get three kits in the run after.",
+	4: "Hold the Well, and you get all four kits in the run after.",
+}
 const AGAIN := "Go again"
 const QUIT := "Quit"
 

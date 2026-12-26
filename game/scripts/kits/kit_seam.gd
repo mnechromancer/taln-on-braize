@@ -15,7 +15,7 @@ var _ring: MeshInstance3D
 
 func _ready() -> void:
 	var material: StandardMaterial3D = KitLook.bright(KitLook.kit_color(&"earth"), 0.75)
-	_ring = KitLook.part(KitLook.ring(0.86), material, Vector3.UP * 0.04)
+	_ring = KitLook.ring(0.86, KitLook.kit_color(&"earth"), 0.75, Vector3.UP * 0.04)
 	_ring.scale = Vector3(1.5, 1.0, 1.5)
 	add_child(_ring)
 	# What comes up: a point, a square, or a bowl.
