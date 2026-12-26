@@ -63,5 +63,5 @@ spell_after = 12.0
 spell_near = 16.0
 spell_few = 8
 spell_latest = 28.0
-waves_by_kits = PackedFloat32Array(0.9, 0.9, 1, 1)
-stones_by_kits = PackedFloat32Array(1.25, 1.25, 1.5, 1.5)
+waves_by_kits = PackedFloat32Array(0.8, 0.8, 0.9, 1)
+stones_by_kits = PackedFloat32Array(1, 1, 1.1, 1.5)
