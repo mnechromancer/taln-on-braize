@@ -53,6 +53,7 @@ var history: Array[Dictionary] = []
 
 var _holding: SkillDef = null
 var _holds: Dictionary[StringName, bool] = {}
+var _kept: bool = false
 var _pending: bool = false
 var _time_scale_before: float = 1.0
 ## How the open window slowed the game: a full pause or the time scale.
@@ -112,6 +113,22 @@ func hold(source: StringName, on: bool) -> void:
 		return
 	_holds.erase(source)
 	_retry_pending()
+
+
+## Keeps fills for source (the lane map's falling star, spec v1.42): a full bar
+## waits for it instead of resolving, and banks at the cycle's end if unspent.
+func keep(source: StringName, on: bool) -> void:
+	_kept = on
+	hold(source, on)
+
+
+## Banks a full bar that was kept and never spent.
+func bank_kept() -> bool:
+	if not _kept or state != State.IDLE or not taln.agony.is_locked:
+		return false
+	_pending = false
+	_bank(&"auto_bank")
+	return true
 
 
 func _retry_pending() -> void:

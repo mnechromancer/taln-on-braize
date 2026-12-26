@@ -93,6 +93,13 @@ func _holds_for_start() -> bool:
 	return waiting_for_start
 
 
+func report_facts() -> Dictionary[String, Variant]:
+	var facts: Dictionary[String, Variant] = super()
+	if current:
+		facts["region"] = String(current.id)
+	return facts
+
+
 ## The start screen's pick: this cycle if Taln already has that Aspect,
 ## otherwise the slice loads again with it (his kit comes from the Aspect).
 func begin_as(aspect: AspectDef) -> void:

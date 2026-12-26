@@ -85,6 +85,40 @@ func _is_main_scene() -> bool:
 	return false
 
 
+func _ground_material() -> ShaderMaterial:
+	return _env_material(&"ground_base", &"ground_mid", true)
+
+
+func _fog_density() -> float:
+	return 0.02
+
+
+func _ambient_energy() -> float:
+	return 0.15
+
+
+## Taln, the camera and what they are tuned by (the four-kit run has its own).
+func _taln_scene() -> String:
+	return "res://scenes/taln.tscn"
+
+
+func _camera_scene() -> String:
+	return "res://scenes/camera_rig.tscn"
+
+
+func _render_tuning() -> String:
+	return "res://data/tuning/render_tuning.tres"
+
+
+func _swarm_tuning() -> String:
+	return "res://data/tuning/swarm_tuning.tres"
+
+
+## Where the ground's middle is.
+func _ground_position() -> Vector3:
+	return Vector3.ZERO
+
+
 ## Anything else the scene needs, after the shared wiring.
 func _add_extras() -> void:
 	pass
@@ -147,10 +181,10 @@ func _add_lighting() -> void:
 	env.background_color = BACKGROUND_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.55, 0.6)
-	env.ambient_light_energy = 0.15
+	env.ambient_light_energy = _ambient_energy()
 	env.fog_enabled = true
 	env.fog_light_color = Color.BLACK
-	env.fog_density = 0.02
+	env.fog_density = _fog_density()
 	var world_env := WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
 	world_env.environment = env
@@ -169,7 +203,8 @@ func _add_ground() -> void:
 	ground.name = "StationGround"
 	ground.set_script(load("res://scripts/station/station_ground.gd"))
 	ground.set("size_m", _ground_size())
-	ground.set("material", _env_material(&"ground_base", &"ground_mid", true))
+	ground.position = _ground_position()
+	ground.set("material", _ground_material())
 	ground.set("tuning", load("res://data/tuning/station_ground_tuning.tres"))
 	_own(ground, _root)
 
@@ -303,24 +338,24 @@ func _add_pools() -> void:
 
 
 func _add_taln_and_camera(spawn: Vector3) -> void:
-	var taln: Node3D = (load("res://scenes/taln.tscn") as PackedScene).instantiate()
+	var taln: Node3D = (load(_taln_scene()) as PackedScene).instantiate()
 	taln.position = spawn
 	_own(taln, _root)
-	var rig: Node3D = (load("res://scenes/camera_rig.tscn") as PackedScene).instantiate()
+	var rig: Node3D = (load(_camera_scene()) as PackedScene).instantiate()
 	rig.set("target", taln)
 	_own(rig, _root)
 	# P3-02: the world drawn as pixel art, through a camera mirroring the rig's.
 	var pixel_view := Node.new()
 	pixel_view.name = "PixelView"
 	pixel_view.set_script(load("res://scripts/render/pixel_view.gd"))
-	pixel_view.set("tuning", load("res://data/tuning/render_tuning.tres"))
+	pixel_view.set("tuning", load(_render_tuning()))
 	pixel_view.set("rig", rig)
 	_own(pixel_view, _root)
 
 	# SwarmServer v0: the swarm and the director that spawns it around Taln.
 	var swarm := SwarmServer.new()
 	swarm.name = "SwarmServer"
-	swarm.tuning = load("res://data/tuning/swarm_tuning.tres")
+	swarm.tuning = load(_swarm_tuning())
 	_own(swarm, _root)
 	var spawner := Node.new()
 	spawner.name = "SpawnDirector"

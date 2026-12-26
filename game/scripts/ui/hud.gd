@@ -12,6 +12,8 @@ extends CanvasLayer
 ## it shows every frame.
 
 const PANEL := Color("2a2825", 0.55)
+## Under the lane strip, which must read over rings and names behind it.
+const PANEL_SOLID := Color("1b1a18", 0.88)
 const TEXT := Color("a69e8f")
 const DIM := Color("5a564f")
 const HONOR := Color("cfe8ff")
@@ -35,10 +37,21 @@ const PIP_SIZE := Vector2(14.0, 14.0)
 @export_range(0.0, 10.0, 0.1, "suffix:s") var notice_time: float = 2.5
 ## What struck him down stays longer: it is read once, standing up (spec v1.26).
 @export_range(0.0, 20.0, 0.1, "suffix:s") var struck_down_time: float = 6.0
+## A strike from afar told in a line under the lane. Off where TalnPlate tells it beside him (spec v1.35).
+@export var struck_line: bool = true
+## The lane map's field drawn as a strip with two short lines (spec v1.28);
+## off, the lines of text it had before.
+@export var lane_strip: bool = true
+## How much is left of the field panel and the Surge rows while the whole map
+## is up (spec v1.29): they lie over both ends of the lane.
+@export_range(0.0, 1.0, 0.05) var wide_view_panels: float = 0.0
+## The lane map says what Investiture is until this much has come in.
+@export_range(0.0, 1000.0, 1.0) var investiture_hint_until: float = 20.0
 
 var _health_fill: ColorRect
 var _health_value: Label
 var _investiture_value: Label
+var _investiture_hint: Label
 var _next_level: Label
 var _ready_mark: Label
 var _surge_names: Array[Label] = []
@@ -50,11 +63,18 @@ var _draw_fill: ColorRect
 var _pips: Array[ColorRect] = []
 var _pip_fills: Array[Panel] = []
 var _wave: Label
+var _strip: LaneStrip
+## The line under the strip: what to do next.
+var _lane_task: Label
 var _returns: Label
 var _segments: Array[ColorRect] = []
 var _segment_fills: Array[ColorRect] = []
 var _notice: Label
 var _notice_left: float = 0.0
+## The lane map's goal, said once as its run begins (spec v1.41).
+var _goal_told: bool = false
+var _strain_hint: Label
+var _strain_hint_text: String = UiText.STRAIN_HINT
 var _effect: Label
 var _effect_left: float = 0.0
 ## The last break that caught kills, shown for notice_time (spec v1.19 #2).
@@ -76,6 +96,11 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	var lane_map := spawner.get_parent() as LaneMap
+	if lane_map and lane_map.clears_strain():
+		_strain_hint_text = UiText.STRAIN_HINT_CLEARS
+	elif lane_map and lane_map.fades_strain():
+		_strain_hint_text = UiText.STRAIN_HINT_FADES
 	_build_status(root)
 	_build_abilities(root)
 	_build_wave(root)
@@ -94,11 +119,28 @@ func _ready() -> void:
 			_notice_left = notice_time)
 	if slice is LaneMap:
 		var lanes: LaneMap = slice
+		lanes.strain_cleared.connect(func(_had: float) -> void:
+			_notice.text = UiText.STRAIN_CLEARED
+			_notice_left = notice_time)
 		lanes.taln_struck.connect(func(source: StringName, amount: float) -> void:
 			# The swarm shows itself; what strikes from afar has to be named.
-			if source != LaneMap.BY_SWARM:
+			if struck_line and source != LaneMap.BY_SWARM:
 				_notice.text = UiText.STRUCK_BY % [UiText.FOES[source], roundi(amount)]
 				_notice_left = notice_time)
+		var star := lanes.get_node_or_null(^"FallingStar") as FallingStar
+		if star:
+			star.became_ready.connect(func() -> void:
+				_notice.text = UiText.NOTICE_STAR % UiText.SURGE_KEYS[1]
+				_notice_left = struck_down_time)
+			star.burnt_out.connect(func() -> void:
+				if star.fallen == 1:
+					_notice.text = UiText.NOTICE_STAR_AGAIN
+					_notice_left = struck_down_time)
+			# It would stand over the very lane he points at.
+			star.pointing.connect(func(aiming: bool) -> void: _notice_left = 0.0 if aiming else _notice_left)
+		lanes.breaker_rose.connect(func(_risen: RisenBreaker) -> void:
+			_notice.text = UiText.NOTICE_RISEN
+			_notice_left = struck_down_time)
 		lanes.taln_stood_up.connect(func(by: Dictionary[StringName, float]) -> void:
 			if not by.is_empty():
 				_notice.text = UiText.struck_down(by)
@@ -106,7 +148,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Nothing to read before the launch pick, when the cycle hasn't begun, or
+	# under the between-run screen, which says it all (spec v1.32).
+	var waiting := spawner.get_parent() as BraizeSlice
+	visible = (waiting == null or not waiting.waiting_for_start) and Cycle.director().outcome == Cycle.Outcome.NONE \
+			and not (waiting is LaneMap and (waiting as LaneMap).is_looking())
+	if not visible:
+		return
 	_show_agony()
+	if not _goal_told and waiting is LaneMap:
+		_goal_told = true
+		_notice.text = UiText.LANE_GOAL
+		_notice_left = struck_down_time
 	_notice_left = maxf(_notice_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
 	_notice.get_parent().get_parent().visible = _notice_left > 0.0
 	_break_left = maxf(_break_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
@@ -122,8 +175,13 @@ func _process(delta: float) -> void:
 	_health_value.text = "%d / %d" % [ceili(health.current), roundi(taln.tuning.max_health)]
 
 	_investiture_value.text = "%d" % floori(taln.investiture.current)
+	_investiture_hint.visible = spawner.get_parent() is LaneMap and taln.investiture.income() < investiture_hint_until
 	_next_level.text = UiText.NEXT_LEVEL % roundi(taln.leveling.next_cost())
-	_ready_mark.visible = taln.leveling.can_invest()
+	var ready_now: bool = taln.leveling.can_invest()
+	if ready_now and not _ready_mark.visible and spawner.get_parent() is LaneMap:
+		_notice.text = UiText.NOTICE_LEVEL
+		_notice_left = struck_down_time
+	_ready_mark.visible = ready_now
 
 	_show_surges()
 	_place_abilities()
@@ -133,12 +191,19 @@ func _process(delta: float) -> void:
 	_show_timer(_draw_state, _draw_fill, toauma.draw_cooldown_left, toauma.tuning.draw_cooldown)
 	_effect_left = maxf(_effect_left - delta / maxf(Engine.time_scale, 0.001), 0.0)
 	_effect.visible = _effect_left > 0.0
+	var heave := taln.loadout.get_behavior(&"heave") as Heave
+	_strain_hint.visible = not _effect.visible and toauma.strain < 1.0 and heave != null and heave.charges()
 
 	for i in _pips.size():
 		var f: float = clampf(toauma.strain - i, 0.0, 1.0)
 		_pip_fills[i].size.x = PIP_SIZE.x * f
 	var slice := spawner.get_parent() as BraizeSlice
-	if slice is LaneMap and slice.current:
+	var strip_on: bool = lane_strip and slice is LaneMap and slice.current != null
+	_strip.visible = strip_on
+	_lane_task.visible = strip_on
+	if strip_on:
+		_show_strip(slice as LaneMap)
+	elif slice is LaneMap and slice.current:
 		_wave.text = _lane_lines(slice as LaneMap)
 		var lane_field: String = _field_line(slice)
 		if not lane_field.is_empty():
@@ -173,7 +238,7 @@ func _show_surges() -> void:
 			_surge_fills[i].size.x = 0.0
 			continue
 		if surge.shared_loop() and surge.skill.role != SkillDef.Role.NONE:
-			_surge_names[i].text = (UiText.SURGE_ROW_LOOP_AIM if surge.holds_to_aim() else UiText.SURGE_ROW_LOOP_ROLE) % [UiText.ROLES[surge.skill.role],
+			_surge_names[i].text = _loop_row(surge) % [UiText.ROLES[surge.skill.role],
 					surge.skill.display_name, UiText.SURGE_KEYS[i]]
 		elif surge.shared_loop():
 			_surge_names[i].text = UiText.SURGE_ROW_LOOP % [surge.skill.display_name, UiText.SURGE_KEYS[i]]
@@ -186,7 +251,7 @@ func _show_surges() -> void:
 		if hold > 0.0:
 			_surge_states[i].text = UiText.OVERCHARGING
 			_surge_fills[i].size.x = BAR_SIZE.x * 0.5 * hold
-		_surge_names[i].add_theme_color_override(&"font_color", TEXT if affordable else DIM)
+		_surge_names[i].add_theme_color_override(&"font_color", (AGONY_LIT if surge is Heave and (surge as Heave).star_ready else TEXT) if affordable else DIM)
 
 
 func _place_abilities() -> void:
@@ -196,6 +261,20 @@ func _place_abilities() -> void:
 	var view: float = _abilities_panel.get_parent_area_size().x
 	var centred: float = (view - _abilities_panel.size.x) * 0.5
 	_abilities_panel.position.x = maxf(centred, _status_panel.position.x + _status_panel.size.x + PANEL_GAP)
+	var rig: CameraRig = taln.loadout.camera_rig
+	var left: float = lerpf(1.0, wide_view_panels, rig.wide_weight()) if rig else 1.0
+	_wave_panel.modulate.a = left
+	_abilities_panel.modulate.a = left
+
+
+## Where the panels lie on the screen, those that show. The names over the
+## setup spots keep clear of them (spec v1.33).
+func covers() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for panel: Control in [_status_panel, _abilities_panel, _wave_panel, _notice.get_parent().get_parent()]:
+		if visible and panel.is_visible_in_tree() and panel.modulate.a > 0.5:
+			found.append(panel.get_global_rect())
+	return found
 
 
 ## The side effect Toa'uma rolled shows for notice_time beside the Strain pips.
@@ -206,6 +285,16 @@ func _on_toauma_used(is_draw: bool, effect: Toauma.Effect) -> void:
 			UiText.EFFECT_FROM_DRAW if is_draw else (UiText.EFFECT_FROM_TOAUMA if Cycle.director().aspect().shared_loop
 					else UiText.EFFECT_FROM_SURGE)]
 	_effect_left = notice_time
+
+
+## What holding a Surge's button does, in its row.
+func _loop_row(surge: SurgeBehavior) -> String:
+	if not surge.holds_to_aim():
+		return UiText.SURGE_ROW_LOOP_ROLE
+	var heave := surge as Heave
+	if heave and heave.star_ready:
+		return UiText.SURGE_ROW_STAR
+	return UiText.SURGE_ROW_LOOP_CHARGE if heave and heave.charges() else UiText.SURGE_ROW_LOOP_AIM
 
 
 ## Nine segments filling in Agony hue; the last full ones brighten. During
@@ -221,6 +310,41 @@ func _show_agony() -> void:
 		_segment_fills[i].size.x = SEGMENT_SIZE.x * f
 		var consumed: bool = i >= _segments.size() - spent
 		_segment_fills[i].color = AGONY_SPENT if consumed else (AGONY_LIT if meter.is_locked else AGONY)
+
+
+## The lane map's strip (spec v1.28): the next wave over it, and under it what
+## the lane Taln is in asks for next, then the commander and the bargains.
+func _show_strip(lanes: LaneMap) -> void:
+	_strip.map = lanes
+	_strip.lane = lanes.current
+	_strip.taln = taln
+	_strip.swarm = taln.loadout.swarm
+	_wave.text = UiText.STRIP_WAVE % [lanes.wave_index + 1, ceili(maxf(lanes.wave_left, 0.0)),
+			UiText.wave_text(lanes.lane_tuning, lanes.wave_index)]
+	_lane_task.text = _strip_task(lanes, lanes.current)
+	var field: String = _field_line(lanes, false)
+	if not field.is_empty():
+		_lane_task.text += "\n" + field
+
+
+func _strip_task(lanes: LaneMap, lane: Region) -> String:
+	if lanes.is_fallen(lane):
+		return UiText.STRIP_FALLEN
+	var outpost: LaneOutpost = lanes.front_outpost(lane)
+	if outpost:
+		var all: Array = lanes.outposts[lane]
+		return UiText.STRIP_OUTPOST % [all.find(outpost) + 1, all.size(), UiText.outpost_need(outpost.open, outpost.on_taln, outpost.rest_left),
+				roundi(_flat_distance(outpost.global_position)), _arrow_to(outpost.global_position)]
+	if lanes.risen(lane):
+		return UiText.STRIP_RISEN % [ceili(lanes.risen(lane).health_share() * 100.0), roundi(lanes.distance_to_site()),
+				_arrow_to(lane.site.global_position)]
+	if lanes.state == BraizeSlice.State.SIEGE:
+		return UiText.STRIP_HOLDING % ceili(lanes.hold_left[lane])
+	return UiText.STRIP_BREAKER % [ceili(lanes.hold_left[lane]), roundi(lanes.distance_to_site()), _arrow_to(lane.site.global_position)]
+
+
+func _flat_distance(at: Vector3) -> float:
+	return Vector2(at.x - taln.global_position.x, at.z - taln.global_position.z).length()
 
 
 ## The lane map's lines (P2-33): the Well and the next wave, then each lane's
@@ -246,7 +370,7 @@ func _lane_lines(lanes: LaneMap) -> String:
 			var outpost: LaneOutpost = lanes.front_outpost(lane)
 			var all: Array = lanes.outposts[lane]
 			breaker = UiText.LANE_OUTPOST % [all.find(outpost) + 1, all.size(), ceili(outpost.health_share() * 100.0),
-					UiText.outpost_need(outpost.open, outpost.on_taln),
+					UiText.outpost_need(outpost.open, outpost.on_taln, outpost.rest_left),
 					roundi(Vector2(outpost.global_position.x - taln.global_position.x, outpost.global_position.z - taln.global_position.z).length()),
 					_arrow_to(outpost.global_position)]
 		elif here and lanes.state == BraizeSlice.State.SIEGE:
@@ -276,7 +400,7 @@ func _objective(slice: BraizeSlice) -> String:
 ## The slice's third line: whether the swarm sees Taln, the nearest
 ## commander, standing structures and the infected (each only when there is
 ## something to say).
-func _field_line(slice: BraizeSlice) -> String:
+func _field_line(slice: BraizeSlice, count_standing: bool = true) -> String:
 	var parts: Array[String] = []
 	var awareness: Awareness = taln.loadout.awareness
 	if awareness and awareness.enabled:
@@ -293,7 +417,7 @@ func _field_line(slice: BraizeSlice) -> String:
 	var structures: Structures = taln.loadout.structures
 	var standing: int = structures.standing().filter(func(s: Structure) -> bool: return s.counted).size() \
 			if structures else 0
-	if standing > 0:
+	if standing > 0 and count_standing:
 		parts.append(UiText.STRUCTURES % standing)
 	var infected: int = taln.loadout.swarm.get_infected_count() if taln.loadout.swarm else 0
 	if infected > 0:
@@ -420,6 +544,7 @@ func _build_status(root: Control) -> void:
 	var inv: HBoxContainer = _row(box)
 	_label(inv, UiText.INVESTITURE, TEXT)
 	_investiture_value = _label(inv, "", HONOR, 24)
+	_investiture_hint = _label(inv, UiText.INVESTITURE_HINT, HONOR)
 	var level: HBoxContainer = _row(box)
 	_next_level = _label(level, "", TEXT)
 	_ready_mark = _label(level, UiText.INVEST_READY, HONOR)
@@ -458,12 +583,21 @@ func _build_abilities(root: Control) -> void:
 		_pips.append(pip)
 		_pip_fills.append(fill)
 	_effect = _label(strain, "", VOID_RIM)
+	_strain_hint = _label(strain, _strain_hint_text, DIM)
 	_effect.visible = false
 
 
 func _build_wave(root: Control) -> void:
 	var box: VBoxContainer = _panel(root, Control.PRESET_CENTER_TOP)
 	_wave = _label(box, "", TEXT, 18)
+	_strip = LaneStrip.new()
+	_strip.visible = false
+	_strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_strip.visibility_changed.connect(func() -> void:
+		((box.get_parent() as Control).get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color = PANEL_SOLID if _strip.visible else PANEL)
+	box.add_child(_strip)
+	_lane_task = _label(box, "", TEXT, 18)
+	_lane_task.visible = false
 	var notice: VBoxContainer = _panel(root, Control.PRESET_CENTER_TOP)
 	(notice.get_parent() as Control).position.y += 56.0
 	_wave_panel = box.get_parent()

@@ -98,7 +98,9 @@ func end_cycle(how: Outcome, debug: bool = false) -> void:
 		return
 	# A fill still being decided banks first, so the summary counts it and no
 	# window runs on under the between-run screen.
-	(station.get_node(^"Catalysis") as Catalysis).force_bank()
+	var catalysis: Catalysis = station.get_node(^"Catalysis")
+	catalysis.force_bank()
+	catalysis.bank_kept()
 	outcome = how
 	var stats: Dictionary = summary()
 	stats["debug_end"] = debug
@@ -130,10 +132,11 @@ func summary() -> Dictionary:
 	}
 
 
-## Loads a fresh station for the next cycle.
-func begin_next_cycle(seed_override: int = 0) -> void:
+## Loads a fresh station for the next cycle. pick true waits at the start
+## screen for an Aspect again, as at launch (Start over, spec v1.52).
+func begin_next_cycle(seed_override: int = 0, pick: bool = false) -> void:
 	next_seed = seed_override
-	start_chosen = true
+	start_chosen = not pick
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	var old: GrayboxStation = station

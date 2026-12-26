@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/geometry_instance3d.hpp>
@@ -18,6 +19,8 @@ constexpr int kFloatsPerInstance = 16;
 // Below these, a distance or speed counts as zero.
 constexpr real_t kTiny = 1e-5f;
 constexpr real_t kFacingSpeed = 0.05f;
+// How fast an enemy thrown up comes down (m/s²).
+constexpr real_t kGravity = 22.0f;
 
 // A fixed direction per slot, for pushes between coincident points.
 Vector2 fallback_direction(int p_index) {
@@ -230,6 +233,9 @@ int SwarmServer::spawn(const Ref<SwarmType> &p_type, const Vector3 &p_position, 
 	infected[i] = 0;
 	infect_age[i] = 0.0;
 	blight_kill[i] = 0;
+	stagger_time[i] = 0.0;
+	air[i] = 0.0f;
+	air_speed[i] = 0.0f;
 	wander_dir[i] = Vector2();
 	wander_time[i] = 0.0;
 	if (Node3D *target = get_target()) {
@@ -484,7 +490,7 @@ int SwarmServer::infect_in_radius(const Vector3 &p_center, double p_radius) {
 		const real_t reach = real_t(p_radius) + _radius(i);
 		const Vector2 d(position[i].x - p_center.x, position[i].z - p_center.z);
 		if (hp[i] > 0.0 && !infected[i] && d.length_squared() <= reach * reach) {
-			_infect(i);
+			_infect(i, _full_steps());
 			++newly;
 		}
 	});
@@ -508,10 +514,23 @@ Vector3 SwarmServer::find_nearest_uninfected(const Vector3 &p_center, double p_r
 	return best >= 0 ? position[best] : Vector3(INFINITY, INFINITY, INFINITY);
 }
 
-void SwarmServer::_infect(int p_index) {
+void SwarmServer::_infect(int p_index, int p_steps) {
 	infected[p_index] = 1;
 	infect_age[p_index] = 0.0;
+	infect_steps[p_index] = p_steps;
+	// A little sooner the first time, and not all at the same moment.
+	const double interval = tuning.is_valid() ? tuning->get_blight_spread_interval() : 0.0;
+	infect_pass[p_index] = interval > 0.0 ? interval * std::uniform_real_distribution<double>(0.6, 0.9)(rng) : 0.0;
 	++infected_count;
+}
+
+int SwarmServer::_full_steps() const {
+	const int steps = tuning.is_valid() ? tuning->get_blight_max_steps() : 0;
+	return steps > 0 ? steps : std::numeric_limits<int>::max();
+}
+
+bool SwarmServer::_stands(int p_index) const {
+	return p_index >= 0 && p_index < capacity && alive[p_index] && hp[p_index] > 0.0;
 }
 
 int SwarmServer::get_infected_count() const {
@@ -633,6 +652,7 @@ void SwarmServer::_apply_blight(double p_dt) {
 	const double dps = tuning->get_blight_dps() * blight_dps_mult;
 	const real_t spread = real_t(tuning->get_blight_spread_radius());
 	const double chance = std::clamp(tuning->get_blight_spread_rate() * blight_spread_mult * p_dt, 0.0, 1.0);
+	const double interval = tuning->get_blight_spread_interval();
 	std::uniform_real_distribution<double> roll(0.0, 1.0);
 	for (int i = 0; i < capacity; ++i) {
 		if (!alive[i] || !infected[i] || hp[i] <= 0.0) {
@@ -657,10 +677,36 @@ void SwarmServer::_apply_blight(double p_dt) {
 				}
 			}
 		}
-		if (spread <= 0.0f || chance <= 0.0) {
+		if (spread <= 0.0f || infect_steps[i] <= 0) {
 			continue;
 		}
 		const Vector3 at = position[i];
+		if (interval > 0.0) {
+			infect_pass[i] -= p_dt * blight_spread_mult;
+			if (infect_pass[i] > 0.0) {
+				continue;
+			}
+			infect_pass[i] = interval;
+			int next = -1;
+			real_t nearest = INFINITY;
+			_for_each_near(at.x, at.z, spread + max_radius, [&](int j) {
+				if (j == i || infected[j] || hp[j] <= 0.0) {
+					return;
+				}
+				const real_t gap = Vector2(position[j].x - at.x, position[j].z - at.z).length() - _radius(j);
+				if (gap <= spread && gap < nearest) {
+					next = j;
+					nearest = gap;
+				}
+			});
+			if (next >= 0) {
+				_infect(next, infect_steps[i] - 1);
+			}
+			continue;
+		}
+		if (chance <= 0.0) {
+			continue;
+		}
 		_for_each_near(at.x, at.z, spread + max_radius, [&](int j) {
 			if (j == i || infected[j] || hp[j] <= 0.0) {
 				return;
@@ -668,7 +714,7 @@ void SwarmServer::_apply_blight(double p_dt) {
 			const real_t reach = spread + _radius(j);
 			const Vector2 d(position[j].x - at.x, position[j].z - at.z);
 			if (d.length_squared() <= reach * reach && roll(rng) < chance) {
-				_infect(j);
+				_infect(j, infect_steps[i] - 1);
 			}
 		});
 	}
@@ -914,6 +960,238 @@ double SwarmServer::get_enemy_hp(int p_index) const {
 	return alive[p_index] ? hp[p_index] : 0.0;
 }
 
+// --- one enemy at a time (P2-41) -----------------------------------------------
+
+bool SwarmServer::strike(int p_index, double p_amount, int p_type, const Vector3 &p_push) {
+	if (!_stands(p_index)) {
+		return false;
+	}
+	_hit(p_index, p_amount, p_type);
+	const double mass = types[type_index[p_index]].type->get_mass();
+	if (mass > 0.0 && root_time[p_index] <= 0.0) {
+		impulse[p_index] += Vector3(p_push.x, 0.0f, p_push.z) / real_t(mass);
+	}
+	return hp[p_index] <= 0.0;
+}
+
+int SwarmServer::blast(const Vector3 &p_center, double p_radius, double p_amount, int p_type, double p_push,
+		double p_lift, double p_height) {
+	int hits = 0;
+	_for_each_near(p_center.x, p_center.z, real_t(p_radius) + max_radius, [&](int i) {
+		const real_t reach = real_t(p_radius) + _radius(i);
+		const Vector2 d(position[i].x - p_center.x, position[i].z - p_center.z);
+		const real_t dist = d.length();
+		if (hp[i] <= 0.0 || dist > reach || std::abs(position[i].y - p_center.y) > p_height) {
+			return;
+		}
+		const double share = 1.2 - 0.7 * std::min(1.0, double(dist) / p_radius);
+		_hit(i, p_amount * share, p_type);
+		++hits;
+		const double mass = types[type_index[i]].type->get_mass();
+		if (mass <= 0.0 || root_time[i] > 0.0) {
+			return;
+		}
+		const Vector2 out = (dist > kTiny ? d / dist : fallback_direction(i)) * real_t(p_push * share / mass);
+		impulse[i] += Vector3(out.x, 0.0f, out.y);
+		lift_enemy(i, p_lift * share);
+	});
+	return hits;
+}
+
+void SwarmServer::stagger(int p_index, double p_seconds) {
+	if (_stands(p_index)) {
+		stagger_time[p_index] = std::max(stagger_time[p_index], p_seconds);
+	}
+}
+
+int SwarmServer::stagger_in_radius(const Vector3 &p_center, double p_radius, double p_seconds) {
+	const PackedInt32Array slots = indices_in_radius(p_center, p_radius);
+	for (int i : slots) {
+		stagger(i, p_seconds);
+	}
+	return int(slots.size());
+}
+
+void SwarmServer::slow_enemy(int p_index, double p_factor, double p_duration) {
+	if (!_stands(p_index)) {
+		return;
+	}
+	if (slow_time[p_index] <= 0.0 || p_factor < slow_mult[p_index]) {
+		slow_mult[p_index] = p_factor;
+		slow_time[p_index] = p_duration;
+	} else if (p_factor == slow_mult[p_index]) {
+		slow_time[p_index] = std::max(slow_time[p_index], p_duration);
+	}
+}
+
+void SwarmServer::lift_enemy(int p_index, double p_speed) {
+	if (!_stands(p_index) || root_time[p_index] > 0.0) {
+		return;
+	}
+	const double mass = types[type_index[p_index]].type->get_mass();
+	const real_t up = real_t(p_speed / std::max(mass, 0.1));
+	// A lift too small to see would only break its step.
+	if (up > 1.0f) {
+		air_speed[p_index] = std::max(air_speed[p_index], up);
+	}
+}
+
+bool SwarmServer::infect_enemy(int p_index, int p_steps) {
+	if (!_stands(p_index) || infected[p_index]) {
+		return false;
+	}
+	_infect(p_index, p_steps < 0 ? _full_steps() : p_steps);
+	return true;
+}
+
+double SwarmServer::move_enemy(int p_index, const Vector3 &p_delta) {
+	if (!_stands(p_index)) {
+		return 0.0;
+	}
+	const Vector3 from = position[p_index];
+	_slide(p_index, p_delta.x, p_delta.z);
+	grid_dirty = true;
+	const Vector2 wanted(p_delta.x, p_delta.z);
+	const Vector2 made(position[p_index].x - from.x, position[p_index].z - from.z);
+	const real_t length = wanted.length();
+	return length > kTiny ? std::clamp(double(made.dot(wanted) / (length * length)), 0.0, 1.0) : 1.0;
+}
+
+int SwarmServer::find_nearest_index(const Vector3 &p_center, double p_radius) {
+	return find_nearest_index_of_tier(p_center, p_radius, -1);
+}
+
+int SwarmServer::find_nearest_index_of_tier(const Vector3 &p_center, double p_radius, int p_tier) {
+	int best = -1;
+	real_t nearest = real_t(p_radius);
+	_for_each_near(p_center.x, p_center.z, real_t(p_radius), [&](int i) {
+		if (hp[i] <= 0.0 || (p_tier >= 0 && types[type_index[i]].type->get_tier() != p_tier)) {
+			return;
+		}
+		const real_t dist = Vector2(position[i].x - p_center.x, position[i].z - p_center.z).length();
+		if (dist <= nearest) {
+			best = i;
+			nearest = dist;
+		}
+	});
+	return best;
+}
+
+PackedInt32Array SwarmServer::indices_in_radius(const Vector3 &p_center, double p_radius) {
+	PackedInt32Array slots;
+	_for_each_near(p_center.x, p_center.z, real_t(p_radius) + max_radius, [&](int i) {
+		const real_t reach = real_t(p_radius) + _radius(i);
+		const Vector2 d(position[i].x - p_center.x, position[i].z - p_center.z);
+		if (hp[i] > 0.0 && d.length_squared() <= reach * reach) {
+			slots.push_back(i);
+		}
+	});
+	return slots;
+}
+
+PackedInt32Array SwarmServer::indices_in_box(const Vector3 &p_center, const Vector3 &p_forward, double p_half_width,
+		double p_half_depth) {
+	PackedInt32Array slots;
+	const Vector2 forward = Vector2(p_forward.x, p_forward.z).normalized();
+	ERR_FAIL_COND_V_MSG(forward.is_zero_approx(), slots, "Forward needs an XZ component.");
+	const Vector2 side(-forward.y, forward.x);
+	const real_t around = real_t(std::hypot(p_half_width, p_half_depth));
+	_for_each_near(p_center.x, p_center.z, around + max_radius, [&](int i) {
+		const real_t r = _radius(i);
+		const Vector2 d(position[i].x - p_center.x, position[i].z - p_center.z);
+		if (hp[i] > 0.0 && std::abs(d.dot(forward)) <= p_half_depth + r && std::abs(d.dot(side)) <= p_half_width + r) {
+			slots.push_back(i);
+		}
+	});
+	return slots;
+}
+
+Vector3 SwarmServer::get_enemy_eye(int p_index) const {
+	ERR_FAIL_INDEX_V(p_index, capacity, Vector3());
+	if (!alive[p_index]) {
+		return Vector3();
+	}
+	const Ref<SwarmType> &type = types[type_index[p_index]].type;
+	const real_t ahead = real_t(type->get_eye_ahead());
+	return position[p_index] + Vector3(std::sin(facing[p_index]) * ahead, real_t(type->get_eye_height()),
+									   std::cos(facing[p_index]) * ahead);
+}
+
+PackedFloat32Array SwarmServer::ray_hits(const Vector3 &p_from, const Vector3 &p_direction, double p_length,
+		double p_pad) {
+	struct Found {
+		int index;
+		real_t along;
+		bool eye;
+	};
+	PackedFloat32Array out;
+	const Vector3 dir = p_direction.normalized();
+	ERR_FAIL_COND_V_MSG(dir.is_zero_approx(), out, "A ray needs a direction.");
+	const Vector3 middle = p_from + dir * real_t(p_length * 0.5);
+	const real_t half = Vector2(dir.x, dir.z).length() * real_t(p_length * 0.5);
+	const real_t pad = real_t(p_pad);
+	const Vector2 flat(dir.x, dir.z);
+	const real_t flat_sq = flat.length_squared();
+	std::vector<Found> found;
+	_for_each_near(middle.x, middle.z, half + max_radius + pad, [&](int i) {
+		if (hp[i] <= 0.0) {
+			return;
+		}
+		const Ref<SwarmType> &type = types[type_index[i]].type;
+		// The eye: a ball.
+		const Vector3 to_eye = get_enemy_eye(i) - p_from;
+		const real_t eye_r = real_t(type->get_eye_radius()) + pad;
+		const real_t eye_along = to_eye.dot(dir);
+		const bool eye = eye_along >= 0.0f && eye_along <= p_length &&
+				to_eye.length_squared() - eye_along * eye_along <= eye_r * eye_r;
+		// The body: a post. Nearest pass on XZ, then the height there.
+		bool body = false;
+		real_t along = 0.0f;
+		const Vector2 to(position[i].x - p_from.x, position[i].z - p_from.z);
+		const real_t r = _radius(i) + pad;
+		if (flat_sq > kTiny) {
+			along = std::clamp(to.dot(flat) / flat_sq, 0.0f, real_t(p_length));
+			const Vector2 off = to - flat * along;
+			const real_t y = p_from.y + dir.y * along - position[i].y;
+			body = off.length_squared() <= r * r && y >= -pad && y <= real_t(type->get_body_height()) + pad;
+		}
+		if (eye || body) {
+			found.push_back({ i, eye ? eye_along : along, eye });
+		}
+	});
+	std::sort(found.begin(), found.end(), [](const Found &a, const Found &b) { return a.along < b.along; });
+	out.resize(int64_t(found.size()) * 3);
+	for (size_t k = 0; k < found.size(); ++k) {
+		out.set(int64_t(k) * 3, float(found[k].index));
+		out.set(int64_t(k) * 3 + 1, found[k].along);
+		out.set(int64_t(k) * 3 + 2, found[k].eye ? 1.0f : 0.0f);
+	}
+	return out;
+}
+
+Vector3 SwarmServer::get_enemy_velocity(int p_index) const {
+	ERR_FAIL_INDEX_V(p_index, capacity, Vector3());
+	return alive[p_index] ? velocity[p_index] : Vector3();
+}
+
+Ref<SwarmType> SwarmServer::get_enemy_type(int p_index) const {
+	ERR_FAIL_INDEX_V(p_index, capacity, Ref<SwarmType>());
+	return alive[p_index] ? types[type_index[p_index]].type : Ref<SwarmType>();
+}
+
+double SwarmServer::get_enemy_stagger_time(int p_index) const {
+	ERR_FAIL_INDEX_V(p_index, capacity, 0.0);
+	return alive[p_index] ? stagger_time[p_index] : 0.0;
+}
+
+void SwarmServer::set_target_untouchable(bool p_untouchable) {
+	target_untouchable = p_untouchable;
+}
+
+bool SwarmServer::is_target_untouchable() const {
+	return target_untouchable;
+}
+
 // --- simulation --------------------------------------------------------------
 
 void SwarmServer::_step(double p_dt) {
@@ -958,6 +1236,22 @@ void SwarmServer::_step(double p_dt) {
 			root_time[i] = std::max(0.0, root_time[i] - p_dt);
 			velocity[i] = Vector3();
 			impulse[i] = Vector3();
+			continue;
+		}
+		if (air[i] > 0.0f || air_speed[i] > 0.0f) {
+			// Thrown up: it goes where it was pushed until it comes down.
+			air_speed[i] -= kGravity * dt;
+			air[i] = std::max(0.0f, air[i] + air_speed[i] * dt);
+			if (air[i] <= 0.0f) {
+				air_speed[i] = 0.0f;
+			}
+			velocity[i] = impulse[i];
+			continue;
+		}
+		if (stagger_time[i] > 0.0) {
+			stagger_time[i] = std::max(0.0, stagger_time[i] - p_dt);
+			velocity[i] = impulse[i];
+			impulse[i] *= decay;
 			continue;
 		}
 
@@ -1018,7 +1312,9 @@ void SwarmServer::_step(double p_dt) {
 		const Ref<SwarmType> &type = types[type_index[i]].type;
 		return type->get_contact_damage() * dmg_mult[i] * buff_damage[i] * (infected[i] ? blight_damage : 1.0);
 	};
-	if (has_target) {
+	// Who can't bite this step: staggered, or in the air.
+	const auto helpless = [&](int i) { return stagger_time[i] > 0.0 || air[i] > 0.0f; };
+	if (has_target && !target_untouchable) {
 		const real_t reach_up = real_t(tuning->get_contact_height());
 		for (int i = 0; i < capacity; ++i) {
 			if (!alive[i] || hp[i] <= 0.0) {
@@ -1036,7 +1332,7 @@ void SwarmServer::_step(double p_dt) {
 			}
 			const Vector2 out = (dist > kTiny ? d / dist : fallback_direction(i)) * (touch - dist);
 			_slide(i, out.x, out.y);
-			if (contact_cooldown[i] <= 0.0) {
+			if (contact_cooldown[i] <= 0.0 && !helpless(i)) {
 				contacts.push_back({ contact_damage(i), types[type_index[i]].type->get_contact_damage_type() });
 				contact_cooldown[i] = tuning->get_contact_cooldown();
 			}
@@ -1060,23 +1356,25 @@ void SwarmServer::_step(double p_dt) {
 			}
 			const Vector2 out = (dist > kTiny ? d / dist : fallback_direction(i)) * (touch - dist);
 			_slide(i, out.x, out.y);
-			if (contact_cooldown[i] <= 0.0) {
+			if (contact_cooldown[i] <= 0.0 && !helpless(i)) {
 				lure.damage += lure_damage(i);
 				contact_cooldown[i] = tuning->get_contact_cooldown();
 				if (lure_infects && !infected[i]) {
-					_infect(i);
+					_infect(i, _full_steps());
 				}
 			}
 		});
 	}
 
-	// What was thrown lands at once.
+	// What was thrown lands at once, unless it is lobbed: then whoever listens lands it.
 	std::vector<Thrown> landed;
 	for (const Throw &thrown : throws) {
 		if (contact_cooldown[thrown.index] > 0.0) {
 			continue;  // It hit something at arm's length this tick.
 		}
-		lures[thrown.lure].damage += lure_damage(thrown.index);
+		if (!types[type_index[thrown.index]].type->get_lobs()) {
+			lures[thrown.lure].damage += lure_damage(thrown.index);
+		}
 		contact_cooldown[thrown.index] = types[type_index[thrown.index]].type->get_throw_interval();
 		landed.push_back({ position[thrown.index], lures[thrown.lure].position });
 	}
@@ -1275,7 +1573,7 @@ void SwarmServer::_slide(int p_index, real_t p_dx, real_t p_dz) {
 			impulse[p_index].z = 0.0f;
 		}
 	}
-	p.y = _ground_height(p.x, p.z, p.y);
+	p.y = _ground_height(p.x, p.z, p.y) + air[p_index];
 }
 
 void SwarmServer::_free(int p_index) {
@@ -1301,7 +1599,7 @@ void SwarmServer::_hit(int p_index, double p_amount, int p_type) {
 	blight_kill[p_index] = 0;
 	if (hit_infect_chance > 0.0 && !infected[p_index] && hp[p_index] > 0.0 &&
 			std::uniform_real_distribution<double>(0.0, 1.0)(rng) < hit_infect_chance) {
-		_infect(p_index);
+		_infect(p_index, _full_steps());
 	}
 }
 
@@ -1488,6 +1786,11 @@ void SwarmServer::_allocate() {
 	infected.assign(n, 0);
 	infect_age.assign(n, 0.0);
 	blight_kill.assign(n, 0);
+	infect_steps.assign(n, 0);
+	infect_pass.assign(n, 0.0);
+	stagger_time.assign(n, 0.0);
+	air.assign(n, 0.0f);
+	air_speed.assign(n, 0.0f);
 	wander_dir.assign(n, Vector2());
 	wander_time.assign(n, 0.0);
 	infected_count = 0;
@@ -1639,6 +1942,30 @@ void SwarmServer::_bind_methods() {
 			&SwarmServer::bloom_in_radius);
 	ClassDB::bind_method(D_METHOD("set_blight_floor", "share"), &SwarmServer::set_blight_floor);
 	ClassDB::bind_method(D_METHOD("get_blight_floor"), &SwarmServer::get_blight_floor);
+
+	ClassDB::bind_method(D_METHOD("strike", "index", "amount", "type", "push"), &SwarmServer::strike);
+	ClassDB::bind_method(D_METHOD("blast", "center", "radius", "amount", "type", "push", "lift", "height"),
+			&SwarmServer::blast);
+	ClassDB::bind_method(D_METHOD("stagger", "index", "seconds"), &SwarmServer::stagger);
+	ClassDB::bind_method(D_METHOD("stagger_in_radius", "center", "radius", "seconds"),
+			&SwarmServer::stagger_in_radius);
+	ClassDB::bind_method(D_METHOD("slow_enemy", "index", "factor", "duration"), &SwarmServer::slow_enemy);
+	ClassDB::bind_method(D_METHOD("lift_enemy", "index", "speed"), &SwarmServer::lift_enemy);
+	ClassDB::bind_method(D_METHOD("infect_enemy", "index", "steps"), &SwarmServer::infect_enemy);
+	ClassDB::bind_method(D_METHOD("move_enemy", "index", "delta"), &SwarmServer::move_enemy);
+	ClassDB::bind_method(D_METHOD("find_nearest_index", "center", "radius"), &SwarmServer::find_nearest_index);
+	ClassDB::bind_method(D_METHOD("find_nearest_index_of_tier", "center", "radius", "tier"),
+			&SwarmServer::find_nearest_index_of_tier);
+	ClassDB::bind_method(D_METHOD("indices_in_radius", "center", "radius"), &SwarmServer::indices_in_radius);
+	ClassDB::bind_method(D_METHOD("indices_in_box", "center", "forward", "half_width", "half_depth"),
+			&SwarmServer::indices_in_box);
+	ClassDB::bind_method(D_METHOD("ray_hits", "from", "direction", "length", "pad"), &SwarmServer::ray_hits);
+	ClassDB::bind_method(D_METHOD("get_enemy_eye", "index"), &SwarmServer::get_enemy_eye);
+	ClassDB::bind_method(D_METHOD("get_enemy_velocity", "index"), &SwarmServer::get_enemy_velocity);
+	ClassDB::bind_method(D_METHOD("get_enemy_type", "index"), &SwarmServer::get_enemy_type);
+	ClassDB::bind_method(D_METHOD("get_enemy_stagger_time", "index"), &SwarmServer::get_enemy_stagger_time);
+	ClassDB::bind_method(D_METHOD("set_target_untouchable", "untouchable"), &SwarmServer::set_target_untouchable);
+	ClassDB::bind_method(D_METHOD("is_target_untouchable"), &SwarmServer::is_target_untouchable);
 
 	ClassDB::bind_method(D_METHOD("set_capacity", "capacity"), &SwarmServer::set_capacity);
 	ClassDB::bind_method(D_METHOD("get_capacity"), &SwarmServer::get_capacity);

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="KitSummonTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_summon_tuning.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+motes_start = 12.0
+motes_most = 40.0
+motes_per_second = 0.16
+motes_per_kill = 0.5
+motes_per_other = 0.9
+motes_per_big = 6.0
+room = 8
+room_per_step = 3
+bolt_interval = 0.5
+bolt_damage = 8.0
+bolt_range = 45.0
+bolt_pad = 0.55
+mark_seconds = 6.0
+bolt_stone = 7.0
+ahead = 5.4
+row_gap = 1.35
+row_depth = 2.4
+send_range = 60.0
+rush_mult = 2.6
+rush_damage = 2.5
+rush_seconds = 3.0
+rush_radius = 16.0
+carry_seconds = 7.0
+charge_speed = 19.0
+charge_damage = 44.0
+charge_stagger = 1.0
+charge_stone = 38.0
+lantern_radius = 6.5
+lantern_mend = 7.0
+lantern_walls = 9.0
+lantern_towers = 16.0
+wake_seconds = 2.6
+wake_share = 0.5
+fallen_seconds = 14.0
+giant_least = 4
+giant_radius = 13.0
+giant_hp_mult = 1.5
+giant_seconds = 16.0
+giant_cooldown = 20.0
+giant_stomp = 3.4
+auto_interval = 0.8
+auto_giant_at = 6
+stone_mult = 0.5

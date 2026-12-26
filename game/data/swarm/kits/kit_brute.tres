@@ -1,0 +1,31 @@
+[gd_resource type="SwarmType" format=3]
+
+[ext_resource type="BoxMesh" path="res://data/swarm/brute_mesh.tres" id="1_mesh"]
+[ext_resource type="ShaderMaterial" path="res://data/swarm/brute_material.tres" id="2_mat"]
+
+[resource]
+id = &"kit_brute"
+family = 0
+tier = 1
+hp = 95.0
+contact_damage = 16.0
+contact_damage_type = 0
+speed_min = 1.9
+speed_max = 2.1
+mass = 9.0
+radius = 1.0
+separation_weight = 1.5
+resist_kinetic = 1.0
+resist_void = 1.0
+resist_blight = 1.0
+spawn_cost = 12
+behavior = 0
+investiture_drop = 0.0
+structure_damage_mult = 3.0
+outruns = true
+body_height = 2.1
+eye_height = 1.6
+eye_ahead = 0.6
+eye_radius = 0.42
+mesh = ExtResource("1_mesh")
+material = ExtResource("2_mat")

@@ -55,6 +55,11 @@ func add(amount: float, source: StringName) -> void:
 	gained.emit(amount, source)
 
 
+## All that has come in this cycle, spent or not.
+func income() -> float:
+	return income_by_source.values().reduce(func(sum: float, part: float) -> float: return sum + part, 0.0)
+
+
 ## Back to a fresh cycle: the starting amount and empty tallies.
 func reset() -> void:
 	income_by_source.clear()

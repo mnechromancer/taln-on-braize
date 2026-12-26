@@ -1,0 +1,27 @@
+[gd_resource type="SwarmTuning" format=3]
+
+[resource]
+step_rate = 30.0
+grid_cell_size = 2.0
+max_speed_ratio = 1.0
+separation_range = 2.4
+impulse_decay = 5.0
+contact_cooldown = 0.9
+hit_flash_time = 0.14
+root_fade_time = 0.3
+flow_rebuild_interval = 0.1
+flow_direct_range = 3.0
+flow_window_cells = 0
+flow_window_margin = 0
+despawn_distance = 0.0
+contact_height = 1.4
+wander_speed_ratio = 0.35
+commander_buff_linger = 1.5
+blight_incubation = 0.0
+blight_dps = 1.35
+blight_spread_radius = 2.3
+blight_spread_rate = 0.0
+blight_spread_interval = 0.95
+blight_max_steps = 4
+blight_speed_mult = 1.0
+blight_damage_mult = 1.0

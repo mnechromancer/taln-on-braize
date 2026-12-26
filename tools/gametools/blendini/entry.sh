@@ -40,6 +40,19 @@ conf() {
 	printf '%s\n' "${v:-${3:-}}"
 }
 
+# The Godot this repo pins ([godot] version). The box is built with it; a host's Godot is checked before it is used,
+# because a project opened by another version can be rewritten by it.
+GODOT_WANTED="$(conf godot version)"
+need_godot() {
+	[ "$ON_HOST" = 1 ] && [ -n "$GODOT_WANTED" ] || return 0
+	local have
+	have="$("$GODOT_BIN" --version 2>/dev/null | head -1)"
+	case "$have" in
+		"$GODOT_WANTED".stable*|"$GODOT_WANTED") ;;
+		*) die "this repo is on Godot $GODOT_WANTED ([godot] version in gametools.toml), but $GODOT_BIN is ${have:-missing}" ;;
+	esac
+}
+
 DEFAULT_PROJECT="$(conf blendini project)"
 DEFAULT_PROJECT="${DEFAULT_PROJECT%/}"
 EXT_DIR="$(conf blendini commands tools/blendini.d)"
@@ -77,13 +90,14 @@ res_path() {
 
 # Godot reads its own imported copies under .godot/, never a .glb or .png directly. Import again whenever a model or
 # picture in the project is newer than the last import here (a build, a bake, a branch switch), or checks quietly run
-# against the old one. tmp/ and wt/ (scratch and worktrees) are never looked at.
+# against the old one. build/, tmp/ and wt/ (exports, scratch and worktrees) are never looked at.
 import_if_needed() {
 	local proj="$1" stamp="$1/.godot/blendini_imported" why=""
+	need_godot
 	if [ ! -d "$proj/.godot/imported" ] || [ -z "$(ls -A "$proj/.godot/imported" 2>/dev/null)" ]; then
 		why="first Godot run in $proj here: importing the project"
-	elif [ ! -f "$stamp" ] || [ -n "$(find "$proj" \( -path "$proj/.git" -o -path "$proj/.godot" -o -path "$proj/tmp" -o -path "$proj/wt" \) -prune -o -type f \
-			\( -name '*.glb' -o -name '*.gltf' -o -name '*.png' -o -name '*.jpg' \) -newer "$stamp" -print -quit)" ]; then
+	elif [ ! -f "$stamp" ] || [ -n "$(find "$proj" \( -path "$proj/.git" -o -path "$proj/.godot" -o -path "$proj/build" -o -path "$proj/tmp" -o -path "$proj/wt" \) -prune -o -type f \
+			\( -name '*.glb' -o -name '*.gltf' -o -name '*.png' -o -name '*.jpg' -o -name '*.wav' -o -name '*.ogg' -o -name '*.mp3' \) -newer "$stamp" -print -quit)" ]; then
 		why="art changed in $proj since the last import: importing again so Godot sees it"
 	fi
 	if [ -n "$why" ]; then
@@ -121,6 +135,7 @@ usage() {
 blendini versions                            what is in the box
 blendini build <asset> [script.py]           rebuild a scripted asset from its src/ (build_all.py unless named)
 blendini export <model.blend> [out.glb] [force]   check conventions, then export a .blend to .glb (beside it by default)
+blendini web [project] [debug|release]       export the Web build to <project>/build/web/ (also: blendini export debug)
 blendini lint <model.blend>                  check conventions only ([lint] in gametools.toml)
 blendini run <script.py> [-- args]           any Blender Python script, headless
 blendini py <script.py> [args]               a plain Python script (Pillow, numpy): 2D art builds
@@ -161,6 +176,11 @@ case "$cmd" in
 		;;
 esac
 
+# `blendini export debug` and `export release` are the Web export; `export <model.blend>` is the model.
+if [ "$cmd" = export ]; then
+	case "${1:-}" in debug|release) cmd=web ;; esac
+fi
+
 case "$cmd" in
 	versions)
 		[ "$ON_HOST" = 1 ] && say "on the host, not in the box: $(uname -sm)"
@@ -178,6 +198,11 @@ for name, label in (("PIL", "Pillow"), ("numpy", "numpy")):
 print(" / ".join(parts))
 EOF
 		git lfs version 2>/dev/null || echo "git-lfs missing"
+		[ -n "$GODOT_WANTED" ] && echo "this repo is on Godot $GODOT_WANTED"
+		for d in "$HOME/.local/share/godot/export_templates" "$HOME/Library/Application Support/Godot/export_templates"; do
+			[ -d "$d" ] && echo "export templates: $(ls "$d" | tr '\n' ' ')"
+		done
+		true
 		;;
 
 	build)
@@ -190,7 +215,8 @@ EOF
 			if [ -f "$src/build_all.py" ]; then
 				script="build_all.py"
 			else
-				mapfile -t builds < <(cd "$src" && ls build_*.py build.py 2>/dev/null)
+				builds=()  # no mapfile: a Mac's own bash is 3.2
+				while IFS= read -r f; do builds+=("$f"); done < <(cd "$src" && ls build_*.py build.py 2>/dev/null)
 				[ "${#builds[@]}" -eq 1 ] || die "$src has no build_all.py and ${#builds[@]} build scripts; name one: ${builds[*]:-none}"
 				script="${builds[0]}"
 			fi
@@ -219,6 +245,16 @@ EOF
 		else
 			run "$BLENDER_BIN" -b "$abs_blend" --python-exit-code 1 --python-expr "$PRELUDE; import blendini_kit as k; k.export_glb($out, force=$force)"
 		fi
+		;;
+
+	web)
+		if take_project "$@"; then shift; fi
+		mode="${1:-debug}"
+		case "$mode" in debug|release) ;; *) die "usage: blendini web [project] [debug|release]" ;; esac
+		import_if_needed "$PROJ"
+		mkdir -p "$PROJ/build/web"
+		touch "$PROJ/build/.gdignore"  # keeps Godot from importing its own export
+		run "$GODOT_BIN" --headless --path "$PROJ" "--export-$mode" "$(conf godot web_preset Web)" build/web/index.html
 		;;
 
 	run)
@@ -264,6 +300,7 @@ EOF
 
 	import)
 		if take_project "$@"; then shift; fi
+		need_godot
 		godot_import "$PROJ"
 		mkdir -p "$PROJ/.godot" && touch "$PROJ/.godot/blendini_imported"
 		;;

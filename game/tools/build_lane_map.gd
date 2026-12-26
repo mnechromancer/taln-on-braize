@@ -78,6 +78,21 @@ func _is_main_scene() -> bool:
 	return false
 
 
+## The lane's floor stands lighter than the high ground beside it, so the lane
+## has an edge and the swarm's dark bodies show against it (spec v1.28).
+func _ground_material() -> ShaderMaterial:
+	var tuning: RenderTuning = load("res://data/tuning/render_tuning.tres")
+	var palette: Palette = load("res://data/art/palette.tres")
+	var mat: ShaderMaterial = super._ground_material()
+	mat.set_shader_parameter("base", palette.color(&"ground_base").lerp(palette.color(&"ground_mid"), tuning.lane_floor_lift))
+	mat.set_shader_parameter("albedo", palette.color(&"ground_mid").lerp(palette.color(&"bone"), tuning.lane_floor_lit_lift))
+	return mat
+
+
+func _fog_density() -> float:
+	return (load("res://data/tuning/render_tuning.tres") as RenderTuning).lane_fog_density
+
+
 func _add_raised_geometry() -> void:
 	var raised := CSGCombiner3D.new()
 	raised.name = "RaisedGeometry"
@@ -136,7 +151,16 @@ func _add_regions(tuning: RegionTuning) -> void:
 	weight.set_script(load("res://scripts/map/landing_weight.gd"))
 	weight.set("tuning", lane_tuning)
 	weight.set("taln", _root.get_node("Taln"))
+	weight.set("hud", _root.get_node("Hud"))
 	_own(weight, _root)
+	var star := Node3D.new()
+	star.name = "FallingStar"
+	star.set_script(load("res://scripts/map/falling_star.gd"))
+	star.set("tuning", lane_tuning)
+	star.set("taln", _root.get_node("Taln"))
+	star.set("swarm", _root.get_node("SwarmServer"))
+	star.set("catalysis", _root.get_node("Catalysis"))
+	_own(star, _root)
 	var throws := Node3D.new()
 	throws.name = "LaneThrows"
 	throws.set_script(load("res://scripts/map/lane_throws.gd"))
@@ -161,7 +185,31 @@ func _add_spots() -> void:
 	labels.set_script(load("res://scripts/ui/setup_labels.gd"))
 	labels.set("map", _root)
 	labels.set("rig", _root.get_node("CameraRig"))
+	labels.set("hud", _root.get_node("Hud"))
 	_own(labels, _root)
+	var plate := CanvasLayer.new()
+	plate.name = "TalnPlate"
+	plate.set_script(load("res://scripts/ui/taln_plate.gd"))
+	plate.set("map", _root)
+	plate.set("rig", _root.get_node("CameraRig"))
+	_own(plate, _root)
+	_root.get_node("Hud").set("struck_line", false)
+
+
+## Last: the sounds listen to everything else.
+func _add_extras() -> void:
+	super._add_extras()
+	var sounds := Node.new()
+	sounds.name = "LaneSounds"
+	sounds.set_script(load("res://scripts/audio/lane_sounds.gd"))
+	sounds.set("tuning", load("res://data/tuning/lane_sound_tuning.tres"))
+	sounds.set("map", _root)
+	sounds.set("rig", _root.get_node("CameraRig"))
+	sounds.set("taln", _root.get_node("Taln"))
+	sounds.set("swarm", _root.get_node("SwarmServer"))
+	sounds.set("structures", _root.get_node("Structures"))
+	sounds.set("sequence", _root.get_node("ReturnSequence"))
+	_own(sounds, _root)
 
 
 func _add_gates() -> Array[GateDef]:

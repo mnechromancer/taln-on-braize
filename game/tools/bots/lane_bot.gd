@@ -9,7 +9,15 @@ extends MeteorBot
 ## ones the next wave calls for before the others, and mends them, whenever
 ## no walker is within build_lead of the Well. With rush it goes straight to
 ## the breaker and stays there. It walks around the high ground through the
-## court, never over it.
+## court, never over it. With far_from it also throws himself across the lane,
+## holding Heave until the shot reaches: onto a setup spot, onto a crowd on its
+## way to the Well, or onto an open outpost.
+
+## What it takes a walker's pace to be when it leads one with a far throw (m/s).
+## How many a falling star has to be worth, and the seconds it takes to land.
+const STAR_CROWD := 14
+const STAR_FLIGHT := 2.2
+const WALK_SPEED := 3.8
 
 ## Walkers nearer the Well than this are answered before any breaker.
 @export var defend_lead: float = 55.0
@@ -34,6 +42,23 @@ extends MeteorBot
 @export var builds: Array[int] = []
 @export var build_level: int = 3
 @export var build_lead: float = 35.0
+## Only spots this far from the Well, nearest and farthest: what a choice of spot is worth.
+@export var build_zone: Vector2 = Vector2(0.0, 1000.0)
+
+## What is at least this far off gets a charged Heave (0: never), and how big a
+## crowd has to be for one, unless it is within far_near of the Well.
+@export var far_from: float = 0.0
+@export var far_pack: int = 6
+@export var far_near: float = 30.0
+## It lets go after this long, reached or not.
+@export var far_hold_max: float = 6.0
+
+## Where the charge it is holding should land, and for how long it has held.
+var _far_at := Vector3.INF
+var _far_held: float = 0.0
+var _star_aim: bool = false
+var far_throws: int = 0
+var stars: int = 0
 
 ## The outpost or setup spot it is in the air toward: it steers for that until it lands.
 var _shot_at := Vector3.INF
@@ -48,11 +73,17 @@ func _ready() -> void:
 	taln.landed.connect(func(_speed: float, _at: Vector3) -> void: _shot_at = Vector3.INF)
 	# Lane walkers go for the Well, not for him: nothing to kite or flee.
 	threat_radius = 0.0
+	# A tapped Heave has no Strain of its own, but some bargains put it on every
+	# cast, and nothing takes it off in a run: with the slice's budget he
+	# stopped throwing for good at 9 (spec v1.30).
+	strain_budget = INF
 
 
 ## Heave at where the pack will be when he lands: walkers keep walking.
-func _act_kit(nearest: Vector3, nearest_dist: float, _delta: float) -> void:
-	if _land_on_spot() or _land_on_outpost():
+func _act_kit(nearest: Vector3, nearest_dist: float, delta: float) -> void:
+	if _throw_far(delta):
+		return
+	if _land_on_spot() or _land_on_outpost() or _land_on_breaker():
 		return
 	if taln.airborne or nearest == Vector3.INF or nearest_dist > heave_trigger + lead_distance:
 		return
@@ -90,10 +121,13 @@ func _spot() -> SetupSpot:
 		if not (spot.kind in builds) or spot.rest_left > 1.0 \
 				or (spot.level >= build_level and spot.health_share() > 0.5):
 			continue
+		var out: float = _flat(spot.global_position - lanes.well_position).length()
+		if out < build_zone.x or out > build_zone.y:
+			continue
 		if busy and (spot.level > 0 or not spot.wanted):
 			continue
 		# From the Well outward: a setup past the front stands alone.
-		var score: float = _flat(spot.global_position - lanes.well_position).length() + spot.level * 30.0 \
+		var score: float = out + spot.level * 30.0 \
 				- (15.0 if spot.wanted and spot.level == 0 else 0.0)
 		if score < best_score:
 			best_score = score
@@ -120,6 +154,17 @@ func _land_on_outpost() -> bool:
 	return _throw_at(post.global_position)
 
 
+## Heave onto a breaker that walks (spec v1.45), where it will be. With the
+## swarm on him he answers that first, unless it is near the Well.
+func _land_on_breaker() -> bool:
+	var risen: RisenBreaker = lanes.risen(lanes.current) if lanes and lanes.current else null
+	if risen == null or taln.airborne:
+		return false
+	var ahead: Vector3 = lanes.well_position - risen.global_position
+	ahead.y = 0.0
+	return _throw_at(risen.global_position + ahead.normalized() * risen.pace)
+
+
 ## A plain Heave onto at, when it is in reach.
 func _throw_at(at: Vector3) -> bool:
 	if _flat(at - taln.global_position).length() > heave_trigger:
@@ -133,9 +178,94 @@ func _throw_at(at: Vector3) -> bool:
 	return true
 
 
+## Holds a charge at _far_at until the shot reaches it, then lets go. True
+## while it holds one.
+func _throw_far(delta: float) -> bool:
+	var heave := taln.loadout.get_behavior(&"heave") as Heave
+	if heave == null or (far_from <= 0.0 and not heave.star_ready and _far_at == Vector3.INF):
+		return false
+	if _far_at == Vector3.INF:
+		if not heave.is_ready():
+			return false
+		_star_aim = heave.star_ready
+		var at: Vector3 = _star_target() if _star_aim else _far_target(heave)
+		if at == Vector3.INF or (not _star_aim and _flat(at - taln.global_position).length() < far_from):
+			return false
+		_far_at = at
+		_far_held = 0.0
+		_hold(true)
+	_far_held += delta
+	camera_rig.set_cursor_world(_far_at)
+	var reached: bool = heave.is_aiming() \
+			and heave.aim_reach >= _flat(_far_at - taln.global_position).length() - 0.5
+	if reached or taln.airborne or taln.frozen or _far_held > far_hold_max:
+		_hold(false)
+		if reached:
+			_shot_at = _far_at
+			far_throws += 0 if _star_aim else 1
+			stars += 1 if _star_aim else 0
+			heaves += 1
+		_far_at = Vector3.INF
+		return reached
+	return true
+
+
+## Where a falling star (spec v1.42) is worth throwing: an open outpost, or
+## the thickest of the swarm on the lane, where it will have walked to.
+func _star_target() -> Vector3:
+	var post: LaneOutpost = _front()
+	if post and post.open:
+		return post.global_position
+	var best := Vector3.INF
+	var most: int = STAR_CROWD - 1
+	var from: Vector3 = lanes.well_position
+	var to: Vector3 = lanes.current.site.global_position
+	for i in 13:
+		var at: Vector3 = from.lerp(to, i / 12.0)
+		var here: int = swarm.query_count_in_radius(at, lanes.lane_tuning.star_radius)
+		if here > most:
+			most = here
+			best = at
+	if best == Vector3.INF:
+		return best
+	var home: Vector3 = from - best
+	home.y = 0.0
+	return best + home.limit_length(WALK_SPEED * STAR_FLIGHT)
+
+
+func _far_target(heave: Heave) -> Vector3:
+	var spot: SetupSpot = _spot()
+	if spot and spot.rest_left <= 0.0:
+		return spot.global_position
+	var well: Vector3 = lanes.well_position
+	var threat: Vector3 = swarm.find_nearest(well, defend_lead)
+	if threat != Vector3.INF and (_flat(threat - well).length() <= far_near
+			or swarm.query_count_in_radius(threat, 5.0) >= far_pack):
+		# Where they will be once the shot has charged and flown.
+		var reach: float = _flat(threat - taln.global_position).length()
+		var wait: float = (sqrt(heave.charge_rate ** 2 + 2.0 * heave.charge_accel * reach) - heave.charge_rate) \
+				/ heave.charge_accel + 2.0 * sqrt(2.0 * heave.apex_for(reach) / taln.tuning.gravity)
+		var home: Vector3 = well - threat
+		home.y = 0.0
+		return threat + home.limit_length(WALK_SPEED * wait)
+	var post: LaneOutpost = _front()
+	if post and post.open and post.rest_left <= 0.0:
+		return post.global_position
+	return Vector3.INF
+
+
+func _hold(down: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = Loadout.SURGE_ACTIONS[heave_binding]
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
 func _objective() -> Vector3:
 	if lanes == null:
 		return Vector3.INF
+	if _far_at != Vector3.INF:
+		return taln.global_position
 	if _shot_at != Vector3.INF and taln.airborne:
 		return _shot_at
 	if rush:
@@ -152,6 +282,12 @@ func _objective() -> Vector3:
 		var back: Vector3 = well - post.global_position
 		back.y = 0.0
 		return post.global_position + back.normalized() * (heave_trigger * 0.8 if post.open else wait_distance)
+	var risen: RisenBreaker = lanes.risen(lanes.current)
+	if risen:
+		# On the Well's side of it, a throw away.
+		var home: Vector3 = well - risen.global_position
+		home.y = 0.0
+		return _route(risen.global_position + home.normalized() * heave_trigger * 0.8)
 	var best: Region = null
 	for lane in lanes.standing_lanes():
 		if best == null or lanes.hold_left[lane] < lanes.hold_left[best]:

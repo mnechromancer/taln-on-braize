@@ -54,6 +54,15 @@ enum CameraProjection { PERSPECTIVE, ORTHO_SNAPPED }
 @export_range(0.0, 1.0, 0.01) var seam_share: float = 0.0
 @export_range(0.0, 8.0, 0.01) var seam_glow: float = 0.0
 
+@export_group("Lane map")
+## How far the lane's floor goes from ground base toward ground mid, and its lit
+## colour from ground mid toward bone (spec v1.28); 0 leaves it as the high
+## ground beside it. And the lane map's own fog: the camera stands far enough
+## off for the station's to eat the floor.
+@export_range(0.0, 1.0, 0.01) var lane_floor_lift: float = 0.0
+@export_range(0.0, 1.0, 0.01) var lane_floor_lit_lift: float = 0.0
+@export_range(0.0, 0.1, 0.001) var lane_fog_density: float = 0.0
+
 @export_group("Pixel layer")
 ## The 2D layer's ground decals (P3-04): drawn at this many metres per texel
 ## (about one internal pixel at the default framings), projected straight down

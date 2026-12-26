@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReportTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/report_tuning.gd" id="1_report"]
+
+[resource]
+script = ExtResource("1_report")
+arm_seconds = 4.0
+url = "https://jamisonducey.com/api/reports"
+game = "taln"
+timeout = 15.0
+max_letters = 4000
+errors_kept = 3
+error_letters = 300

@@ -442,9 +442,11 @@ The player should notice the counting eventually; the spec should never force a 
 
 ### 11.1 Engine and language [PROPOSED]
 
+> **v1.55:** the pinned version is Godot 4.8. See §15 v1.55.
+
 > **v1.4:** the flow field becomes a window that follows Taln, and the swarm's target becomes a known position. See §15 v1.4 #5–6.
 
-- **Godot 4.7.x** (current stable at time of writing: 4.7.2). Pin the exact version in the repo; upgrade only between milestones.
+- **Godot 4.8** (4.7.2 until v1.55). Pin the exact version in the repo; upgrade only between milestones.
 - **Renderer:** Forward+ (clustered lighting; required by the light budget in §12).
 - **GDScript** for everything whose design is still moving: game flow, run/station state, Agony and Investiture logic, Welcome/Catalyze state machine, skills, minibosses, breakers, UI.
 - **C++ via GDExtension (godot-cpp)** for things whose design is settled and whose cost scales with entity count:
@@ -530,7 +532,7 @@ All twelve approved 2026-09-25 as recommended.
 | 9 | Mobility | No jump; Shoulder is base mobility. v1.4: stands; air time comes only from the ground (Design Doc v2.0 Pillar 2) | §6.5 |
 | 10 | Stance rhythm | Anchored bonus + Fracture punishment | §6.3–6.4 |
 | 11 | Heraldic cost-reduction skill name | "Bearer of Agonies" as working name; final name open for Content List | §4.4 |
-| 12 | Tech stack | Godot 4.7.x, Forward+, GDScript + C++ (GDExtension) boundary as specified | §11 |
+| 12 | Tech stack | Godot 4.8 (4.7.x until v1.55), Forward+, GDScript + C++ (GDExtension) boundary as specified | §11 |
 
 ---
 
@@ -992,6 +994,352 @@ With one lane a fallen breaker ends the cycle, so the kit offer and "a fallen la
 | 10 | **What an enemy takes off the Well is its own** in the table of foes; the others as before | `LaneFoe.well_damage`, `WellHeart.hit_of` | A brute has to cost more than a walker |
 
 **Measured with the lane bot.** Taln away, seeds 1 and 2: the Well falls at 6:52 and 5:14 with nothing built, at 9:45 and 10:10 with all six setups given at level 2 and never mended. Playing, Taln unhurt, never building: Held at 6:43 on seed 1, Closed at 8:11 on seed 2. Playing and building (`--build=all`), stopped at 13:08 and 14:08: the Well at 740 and 580 of 900, one outpost down on each. So building keeps the Well up, and this bot spends so long building that it doesn't finish the push. Whether a person has to build, and whether the choice of spot matters, is not measured.
+
+### v1.28 — 2026-12-23 (P2-33, eighth part: the lane can be read, walls draw from across it)
+
+**Not ruled.** Made on a branch of its own while Jamison was away, for him to take or leave after he plays v1.27. The looks can be compared on real stills at https://claude.ai/artifact/SPNo5kdY5wKFsR3czNScEW. Numbers are placeholders in `render_tuning.tres` and `setup_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The lane's floor is lighter than the high ground beside it**: 0.35 of the way from ground base to ground mid, its lit colour 0.15 of the way from ground mid to bone. **The lane map has no fog** (it had the station's, 0.02) | `RenderTuning.lane_floor_lift`, `lane_floor_lit_lift`, `lane_fog_density`, `tools/build_lane_map.gd` | Floor, high ground and walkers were all near black: the lane had no edge and walkers showed only in Taln's light |
+| 2 | **The HUD draws the lane** in place of three lines of text (changes how v1.21 to v1.27 show it): the Well's Health at the left, the breaker at the right, as far as the constructs reach, the swarm where it is thick, the outposts with their Health, the setup spots by letter (in the threat's colour while the next wave calls for one, filled once raised) and Taln. Over it the next wave, under it the one thing to do next | `LaneStrip`, `Hud.lane_strip` (off gives the text back), `UiText.STRIP_*` | The text covered the outpost ahead and had to be read number by number |
+| 3 | **The HUD tells only the next wave**, not the one after (changes v1.27 #6) | `UiText.STRIP_WAVE` | One line that can be read in a fight |
+| 4 | **A wall draws enemies from 14 m** (v1.27 #7 had 9), so from anywhere across its lane | `setup_tuning.tres` | At 9 m building walls did worse than building nothing: runners went by on the other side |
+
+The lane bot's counts that stood here were made with a bot that stops throwing at Strain 9. v1.30 has them again.
+
+### v1.29 — 2026-12-23 (P2-33, ninth part: the whole map clear, setups say how they are built, one number for the waves)
+
+**Not ruled**, like v1.28 and on the same branch. Nothing here changes how the lane plays: `wave_scale` is 1.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While the whole map is up, the field panel and the Surge rows are gone**; Health, Agony and Investiture stay. They come back as the camera does | `Hud.wide_view_panels` (0; 1 leaves them) | They lay over the breaker at one end of the lane and the Well at the other, in the view meant for aiming across it |
+| 2 | **In that view the Well, with its Health, and the breaker have names**, as the outposts and setups already did | `SetupLabels`, `UiText.MAP_WELL`, `MAP_BREAKER` | The drawn lane is out of the way then |
+| 3 | **A bare setup spot says "land here"** until a first setup stands, and after that only while the next wave calls for it; otherwise its name alone (changes v1.24, which showed "Tower 0%") | `SetupLabels.text_for`, `UiText.SETUP_LAND` | No setup has been raised in any run a person has played, and 0% did not say how |
+| 4 | **One number for the size of every wave**, walkers and the others alike. The lane bot's `--crowd` sets it | `LaneTuning.wave_scale` | Making the lane harder took a dozen edits |
+
+The lane bot's counts that stood here are in v1.30, made again.
+
+### v1.30 — 2026-12-23 (P2-33, tenth part: the camera looks up the lane, Strain says what it did, the bot's runs counted again)
+
+**Not ruled**, like v1.28 and v1.29 and on the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **On the lane map the camera looks 3.5 m up the lane past Taln.** Not in the aim view or the whole-map view | `LaneTuning.look_ahead` (0 centres him again), `CameraRig.look_ahead` | What was coming sat under the top panel, and as much of the screen went to the ground behind him |
+| 2 | **What Toa'uma did to him shows over Taln for 2 s on the lane map**: Burn, Misfire, Lurch, Echo, each with what it does in three words | `SetupLabels.felt_time`, `UiText.EFFECTS_FELT` | A throw can land up to 45° off the aim (Misfire, spec §5.3), and the only sign was a word beside the Strain pips |
+| 3 | **The lane bot throws at any Strain** | `LaneBot`, `strain_budget` | It kept the slice bots' limit of 9. Nothing takes Strain off in a run and some bargains add it on every cast, so late in a run it stopped throwing for good and died |
+| 4 | **The lane bot can make far throws**, off unless asked for | `LaneBot.far_from`, `far_pack`, `far_near` | It only tapped, so nothing measured the throw the map is built around |
+
+**Measured with the lane bot** (Taln can be hurt, setups raised to level 1 and mended, seeds 11 to 20, 15 minutes at most, no far throws). These replace every count v1.28 and v1.29 gave, except the run straight for the breaker, which the fault did not touch:
+
+| Waves | It builds | Held | Median time when held | Well at the end, of 900 | Returns used |
+|---|---|---|---|---|---|
+| As they are | Nothing | 7 of 10 | 6:44 | 632 | 6.1 |
+| As they are | Towers and mending stones | 10 of 10 | 3:55 | 898 | 2.1 |
+| As they are | Everything, walls at 14 m | 9 of 10, one still going | 5:15 | 791 | 2.4 |
+| As they are | Walls alone at 14 m | 9 of 10 | 5:56 | 691 | 3.1 |
+| As they are | Walls alone at 9 m | 3 of 10, three still going | 6:48 | 160 | 4.9 |
+| 15% bigger | Nothing | 2 of 10 | 8:07 | 527 | 7.8 |
+| 20% bigger (added later that night) | Nothing | 0 of 10 | | 473 | 9.0 |
+| 20% bigger (the same) | Towers and mending stones | 10 of 10 | 4:45 | 851 | 2.5 |
+| 30% bigger | Nothing | 0 of 10 | | 440 | 8.4 |
+| 30% bigger | Towers and mending stones | 8 of 10, one still going | 5:59 | 587 | 3.7 |
+| 30% bigger | One tower and one mending stone, nearest the Well | 2 of 10 | 7:51 | 607 | 8.1 |
+| 30% bigger | One tower and one mending stone, farther up the lane | 4 of 10 | 6:14 | 349 | 6.0 |
+| 50% bigger | Nothing | 0 of 10 | | 468 | 8.6 |
+| 50% bigger | Towers and mending stones | 4 of 10 | 6:17 | 201 | 6.0 |
+| As they are | Nothing, and goes straight for the breaker (seeds 11 to 18) | 0 of 8 | | 739 | 9.0 |
+
+So: building pays at every size of wave, towers and mending stones most. A wall that draws from 14 m is worth building and one that draws from 9 m is worse than none. Between 15% and 30% bigger is where the bot has to build and still can; the waves stay as they are until a person has played v1.27. Two setups are not enough at 30% bigger, wherever they stand, and ten runs do not settle which spots are better. A run the bot holds takes 4 to 7 minutes, short of the 8 to 10 planned. A person's runs are not measured.
+
+**The same with far throws** (`bot.far_from=35`: 35 m off and up, it throws itself at the setup spot it wants, at six or more enemies or any within 30 m of the Well, or at an outpost it can wear; 50 runs, the same seeds):
+
+| Waves | It builds | Held, far throws | Held, none | Median time when held | Far throws a run |
+|---|---|---|---|---|---|
+| As they are | Nothing | 4 of 10, one still going | 7 of 10 | 10:07 | 7 |
+| As they are | Towers and mending stones | 10 of 10 | 10 of 10 | 4:28 | 2 |
+| 30% bigger | Nothing | 0 of 10 | 0 of 10 | | 3 |
+| 30% bigger | Towers and mending stones | 7 of 10 | 8 of 10, one still going | 6:01 | 11 |
+| 50% bigger | Towers and mending stones | 2 of 10 | 4 of 10 | 5:20 | 16 |
+
+A far throw gains the bot nothing anywhere and may cost it a little; ten runs of each are too few to say how much. Two things work against it. Winding up, flying and waiting for the next Heave take about as long as walking 25 to 30 m (30 m: 4.5 s against 5.0; 60 m: 5.6 against 10; 100 m: 6.7 against 16.7), and each one past the overcharge's reach adds 1 Strain that nothing in a run takes off. Whether Strain should come off is open.
+
+### v1.31 — 2026-12-23 (P2-34: the lane has sound)
+
+**Not ruled**, and on a branch of its own over v1.30's. No spec section defined sound; the Art Direction gives three words to each skill tree (Tree visual identities, "Sound cue") and those are kept to.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The lane map plays 16 sounds.** Taln: winding up a throw, the throw, the landing, being struck, going down. His side: a setup raised, a tower's throw, a construct's blow, a setup broken, an outpost or the breaker falling, the Well hit. The swarm: a wave setting out, an outpost marking the ground, an enemy dying, and a noise of its own that grows with how many are near. And the wind | `LaneSounds`, `game/art/sounds/lane/`, `LaneSoundTuning` | He died at the first outpost not knowing why, and a hit on the Well while he is up the lane had no sign but a number |
+| 2 | **Distance and side are heard.** A sound is half as loud 45 m off and leans to the side of the screen it is on. The Well, an outpost falling and a wave setting out are heard whole from anywhere | `LaneSoundTuning.carry`, `side_distance`, `side_most` | The lane is longer than the screen |
+| 3 | **A strike's sound rises for as long as the ground is marked and lands with the blow** | `LaneGuard.marked`, `LaneMap.guard_marked`, `LaneSounds.STRIKE_LANDS` | It can be stepped out of by ear |
+| 4 | **A longer fall lands louder and lower**, and a full one quiets the swarm and the wind for a moment | `land_speed_from`, `land_speed_full`, `duck_share` | The landing is Meteor's break |
+| 5 | **Many deaths at once are heard as eight at most**, spread over 0.13 s; brutes and commanders die lower | `kills_heard`, `kills_spread`, `big_types` | One landing can kill forty |
+| 6 | **M turns the sound off and on** | `toggle_sound`, the Lane bus | There is no settings menu |
+| 7 | **The swarm gets dry sounds** (a skitter, drums, a rising whine), not wet, hissing or breathing ones | `art/sound/lane/picks.json` | The Art Direction keeps those for the Ashynite tree, and the Plaguebringer will stand on this lane |
+
+Every sound is made by arithmetic in `art/sound/lane/src/synth.js`, no recordings. Each has three takes; which one the game plays is in `picks.json`, chosen on the sound page (https://claude.ai/artifact/XF1umnntEgFBrUfXP8rdnM). The takes and their levels are guesses until Jamison has heard them: they were measured, not listened to. Not covered: Toa'uma's side effects, the menus, the slingers' throws, the other three kits, the slice, any music.
+
+### v1.32 — 2026-12-23 (P2-33, eleventh part: the end screen says how the run went, the launch pick is clear of the HUD)
+
+**Not ruled**, like v1.28 to v1.30 and on the same branch. (v1.31 is the lane's sound, on its own branch.) Found by playing v1.27 through with nothing but keys and the mouse, from the launch pick to the end screen and into the next run.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **How the cycle went stands over the between-run screen's rows, and "Begin the next cycle" under them; only the rows scroll.** The whole panel still keeps to 85% of the screen's height | `BetweenRunScreen._build`, `fixed_height` | The button takes the focus and the panel scrolled down to it, so in the default window the screen opened with the outcome, the time and the Returns out of sight above |
+| 2 | **After a run on the lane map it also says what ended it** (the breaker fell, the Well fell, or the last Return closed it), the wave, outposts fallen, setups raised from nothing and the Well's Health, **and what struck Taln over the whole run**, most first | `LaneMap.summary_lines`, `struck_in_all`, `setups_raised`, `UiText.LANE_END_*`, `LANE_SUMMARY` | A player asked why he was dying (v1.26 #1). The line after a Return is up for 6 s; this one can be read |
+| 3 | **The HUD is off while the launch pick or the between-run screen is up, and the map behind the pick is covered** | `Hud._process`, `StartScreen._backdrop` | Behind the pick it showed "Station 1 / 3  Wave 1 / 9", the first Aspect's kit and an unplaced camera's view, none of it true of the run to come. Behind the between-run screen its lines ran through the summary's |
+
+### v1.33 — 2026-12-23 (P2-33, twelfth part: the setups' names keep clear of the HUD)
+
+**Not ruled**, on the same branch as v1.28 to v1.30 and v1.32. Seen in stills of every menu a run can bring: "Wall, land here" was half under the lane strip, and two more names lay under the panels at the bottom.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A name over a setup spot or an outpost moves the shortest way clear of the HUD's panels**, 72 px at most. If its ring is itself under a panel or off the screen, or it would have to go further, it isn't shown | `SetupLabels.clear_of`, `CLEAR`, `CLEAR_MOST`, `Hud.covers` | A name behind a panel can't be read and muddles what the panel says. Far from its ring it would name bare floor |
+
+### v1.34 — 2026-12-23 (P2-33, thirteenth part: a held Surge let go out of hearing)
+
+A fault fix, on the same branch. Found by playing the lane with keys and the mouse alone.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A Surge let go under a menu that pauses the game is dropped, uncast. One still held goes on** | `Loadout._notification`, `_drop_holds`, `SurgeBehavior.cancel_aim` | The Loadout hears no button while the game is paused. Afterwards a throw went on charging by itself with the whole map up, and a tapped Cairn was cast overcharged, for 1 Strain |
+| 2 | **What he holds as he is struck down is dropped at once**, and the whole-map view with it | The same | The same during the Return: he stood up charging a throw nobody held |
+
+### v1.35 — 2026-12-23 (P2-33, fourteenth part: his Health is over him)
+
+**Not ruled.** On the same branch. A page to try it first, against three other screens: "What hit you", https://claude.ai/artifact/QnCyfxPabZDSzcm1GrNJTQ.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While Taln is hurt, his Health is also a bar over his head on the lane map.** Under a third of it the bar blinks. Not in the whole-map view, and not while he is down | `TalnPlate` (`shown`, `low_share`) | On the first lane run the player didn't know why he was dying, and the only sign was a bar in the corner. Art Direction puts Taln's Health second in the readability order |
+| 2 | **What struck him shows beside the bar for 1.1 s**, the swarm too: "-18 Outpost". Blows from one source add up | `TalnPlate.blow_time`, `UiText.BLOW` | The swarm's blows were not told at all |
+| 3 | **The line under the lane no longer tells a strike**, on the lane map only. What struck him down is still told there as he stands up | `Hud.struck_line` | One strike was told in two places |
+
+### v1.36 — 2026-12-23 (P2-33, fifteenth part: the landing's count)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **How many a landing struck stands under the landing**, not at the top of the screen, and stays there as the camera moves on. It has a dark outline | `LandingWeight.count_at_landing` (off puts it back), `COUNT_UNDER` | At the top it covered the outpost's name and Health, which is what a landing up the lane is aimed at |
+
+### v1.37 — 2026-12-23 (P2-33, sixteenth part: where to land)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A bare setup spot the next wave calls for turns gold**, on the ground and on the HUD's lane (changes v1.27 #6 and v1.28 #2, which had it in the threat's colour) | `SetupSpot.TINT_WANTED`, `LaneStrip.LAND` | A pink ring with a pink middle is also how an outpost marks where it will strike: one says land here, the other says get off. The Art Direction keeps that colour for the enemy (signal rules 2 and 5) |
+| 2 | **An open outpost's ring is gold while a landing wears it**, and pale while it rests from the last one (it was pale the whole time it was open) | `LaneOutpost.TINT_OPEN`, `TINT_HELD` | Gold on the ground now always means that a landing there counts. The 4 s rest had no sign |
+
+### v1.38 — 2026-12-23 (P2-33, seventeenth part: the breaker's mark)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The breaker's diamond on the HUD's lane empties from the top as it is worn** | `LaneStrip.diamond` | v1.28 meant it to, and it stayed full until the end. The seconds left stand under the lane; the mark shows them at a glance |
+
+### v1.39 — 2026-12-23 (P2-33, eighteenth part: when to land again)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While an outpost rests from a landing, its name and the HUD say "land again in 3 s"** instead of "land on it" | `UiText.outpost_need`, `OUTPOST_RESTS` | A landing in those 4 s wears nothing. Its ring already goes pale (v1.37 #2) while the words still sent him back |
+
+### v1.40 — 2026-12-23 (P2-33, nineteenth part: the map's end)
+
+**Not ruled.** On the same branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Near the map's edge the camera stops and he walks up the screen**, with 5.5 m past the edge in view at most, about what the lane's panel covers | `CameraRig.view_bounds`, `past_edge`; `LaneTuning.view_keeps_to_map`, `view_past_edge` | A first throw held up the lane to its limit lands him 1 m from the edge, behind the breaker. The camera went on 3.5 m past him (v1.30): two thirds of the screen was black and the breaker lay under the bottom panels. In the wide view and on the slice nothing changes |
+
+### v1.41 — 2026-12-23 (P2-33, twentieth part: what a first look didn't tell)
+
+**Not ruled.** On the same branch. Five fresh readers were shown nine stills of a run, from the launch pick to the end screen, and asked what they would do. Rows 2 to 7 are what most of them got wrong.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **On the lane a commander's offer leaves out bargains that would give this kit nothing there**, and lists no bane that asks nothing. For Meteor: Cold Trail, Shade's Patience, Silent Culture, and Patient Culture until something of his infects | `Boons.only_what_acts`, `gives`, `asks`; `LaneTuning.bargains_must_act` | Nothing searches for Taln on the lane, he has no lock and no blight. Shade's Patience was a cost alone, and so was Patient Culture. The slice's offers are as they were. Still open: noise and detection are also what some of Toa'uma's bargains cost, so on the lane those cost less than they say |
+| 2 | As a run begins the HUD says for 6 s: "Take the breaker at the far end. Keep the Well standing." | `UiText.LANE_GOAL`, `Hud` | None of the five could say what there was to do. All three later readers could |
+| 3 | The end screen's first line says both halves: "The breaker fell and the Well stands", "The Well fell. The breaker still stands", "No Returns left. The breaker still stands" | `UiText.LANE_END_*` | All five read "Held" and couldn't tell whether it had gone well. Held and Closed stay |
+| 4 | "Your constructs, walking to the outpost" over the first of them, until an outpost has fallen; an outpost "needs your constructs" instead of "bring constructs" | `SetupLabels`, `UiText.OUTPOST_SHUT` | They were read as enemies, and "bring" as something to carry. Shown the new words, three other readers knew whose they were; how they get to an outpost was the one thing none of the three knew, so the label says it |
+| 5 | Beside his Health: "Outpost hit you -18" instead of "-18 Outpost" | `UiText.BLOW` | It read as the outpost's loss |
+| 6 | Heave's row on the lane: "jump; hold: farther" instead of "hold: aim". Beside the empty Strain pips, until the first fills: "far throws add to it, then some go wrong". The next wave's enemies: "2 brutes (build a tower)" instead of "(tower)" | `UiText.SURGE_ROW_LOOP_CHARGE`, `STRAIN_HINT`, `FOE_COUNT` | Nobody knew what landing meant or what Strain did, and most guessed at the brackets |
+| 7 | The launch pick lights one row, the one Enter begins. The mouse takes it along once it has moved | `StartScreen` | A mouse at rest lit a second row |
+
+### v1.42 — 2026-12-23 (P2-35, a test: a full bar of Agony makes Meteor a falling star)
+
+**Not ruled, and off.** `LaneTuning.star_on`, or `--star` after `--` on the command line. Its own branch, on top of v1.41; with it off nothing below happens. Its small version to try first is the demo page "What a full Agony bar does".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A full bar isn't banked. It waits, and Meteor's next held Heave is a falling star**: no charge, the landing goes straight to the cursor anywhere on the map, 26 m up and down at three times his weight in 1.9 s, no Strain | `FallingStar`, `Heave.star_ready`, `Catalysis.keep` | On the lane no Meteor skill is a catalyst and no kit offer comes before the breaker falls, so every full bar banked itself (§3.4) and Agony did nothing he could see. A tap is still a plain Heave and keeps the star |
+| 2 | It strikes within 10 m as hard as the fall makes it (171 at Impact's first level, 212 at its second, never less than 90), counts for two landings on an open outpost, resting or not, and the ground burns for 10 s at 4 a second | `LaneTuning.star_*`, `Impact.star_strike`, `LaneOutpost.land` | It has to be worth the bar. A brute has 200 Health and lives only through an early one. A closed outpost still takes nothing: constructs come first (v1.27) |
+| 3 | While it is on Agony comes 5 times as fast | `LaneTuning.star_agony_mult`, `AgonyMeter.gain_mult` | At the usual rate a bar takes longer than most runs. At 5 the lane bot throws one every minute or so |
+| 4 | A star not thrown by the end of the cycle banks its bar after all | `Catalysis.bank_kept` | Keeping it is never worse than having none |
+| 5 | A kit without Heave and Impact is as before: its bar banks, or asks to be Welcomed, and its waves are the usual size | `FallingStar` | This is Meteor's own answer; each other kit would get its own |
+| 6 | While it is on every wave is 35% bigger | `LaneTuning.star_wave_scale`, `wave_times` | One landing that clears the lane at the right moment wins this map: the constructs walk on and take the outposts. As first built (13 m, 220, four landings, Agony 8 times as fast, the usual waves) the lane bot held 10 of 10 runs with nothing built against waves 20% bigger, and 9 of 10 at 50%. As it is now it holds 9 of 10 with towers and mending stones and 2 of 10 with nothing. The same waves without the star: 2 of 10 with towers and mending stones |
+| 7 | The fire is 23 small fires, 15 of them round its rim, and under the landing's count stands "The fire burns them, not you" | `FallingStar.EDGE`, `UiText.STAR_COUNT` | It was 46 lone spikes. Three of three fresh readers took them for enemies, and none could tell whether the fire hurts him |
+| 8 | The notice goes once he points | `FallingStar.pointing` | It stood over the far half of the lane he points at |
+| 9 | When the first star of a run has burnt out the HUD says once: "Agony fills again when you are hit, or with a crowd round you" | `FallingStar.burnt_out`, `UiText.NOTICE_STAR_AGAIN` | None of three fresh readers could say how the bar fills again |
+| 10 | The telemetry logs each star: where it fell and how many it struck | `TelemetryRecorder` | |
+
+### v1.43 — 2026-12-23 (P2-33: the count keeps clear of the HUD)
+
+v1.42 is the falling star's, a test on its own branch.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "N struck" stands above a HUD panel its landing has slid under (or below one at the top) | `LandingWeight.hud`, `Hud.covers` | He walks on up the lane, the landing goes down the screen, and the count was written across the Surge rows, readable in neither |
+
+### v1.44 — 2026-12-23 (P2-33: what to pick up)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Beside the Investiture count on the lane map, until 20 are in: "pick up the white sparks" | `Hud.investiture_hint_until`, `UiText.INVESTITURE_HINT` | Three of three fresh readers of the screen took the motes for enemies and would have walked away from them |
+
+### v1.45 — 2026-12-23 (P2-36, a test: the last breaker gets up and walks for the Well)
+
+**Not ruled, and off.** `LaneTuning.risen_on`, or `--walk` after `--` on the command line. Its own branch, on top of v1.44; with it off nothing below happens. Its small version to try first is the demo page "How the breaker falls".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Once both outposts are down the breaker takes 3 s to get up and walks to the Well at 1.5 m/s**, its ring, its strikes and its waves with it. Standing in its ring wears nothing any more | `RisenBreaker`, `LaneMap.risen` | A lane ended with a minute of standing still, the one part of a run where nothing is thrown and nothing built counts |
+| 2 | It has 2600 Health. A landing strikes it for what Impact does to anything, half of that at the edge of its reach; a tower in reach shoots it before the swarm; a construct with no swarm near strikes it for a quarter of its blow | `LaneTuning.risen_*`, `SentinelTower`, `AllyConstruct` | Each thing he did in the run counts against it. The lane bot at the usual waves, 10 runs each: with towers and mending stones it holds 10 of 10 and stops it about 6 to 42 m from the Well; with nothing built it holds 4 of 10, and those stop it at 4 to 20 m. At 1400 both stopped it well up the lane, 10 and 8 of 10; at 2000, 10 and 8 |
+| 3 | Each construct at its feet slows it (four of them to two thirds). A wall draws it from as far as it draws the swarm, and it breaks whatever setup stands in its way, 90 a second, before it goes on | `RisenBreaker` | What was built buys time as well as damage |
+| 4 | At the Well it strikes the heart, 90 a second, until one of them falls | `RisenBreaker` | The lane closes as it always has: when the Well falls |
+| 5 | It is the Shelf's breaker at 62% of its size. Until it gets up it squats in the ground at the lane's end; walking, it tips from foot to foot as a tripod is walked across a floor. Its bowl goes thin while he is behind it, and the beacon goes out | `RisenBreaker`, `BreakerSite.show_beacon` | It is one mesh with no bones, and a walk needs none for a test. The beacon ran through its middle, and he vanished behind its bowl |
+| 6 | The HUD says it walks, how much is left of it and which way it is; on the strip its mark comes down the line; its name stands over it with what a landing just did | `Hud`, `LaneStrip`, `SetupLabels` | Three of three fresh readers of its stills said what it is, that it goes for the Well and that landing on it brings it down. None could say what happens when it gets there |
+| 7 | The telemetry logs when it gets up, each landing on it and how far it has to go | `TelemetryRecorder` | |
+
+### v1.46 — 2026-12-23 (P2-37, a test in two ways: Strain comes off within a run)
+
+**Not ruled, and both ways off.** On its own branch, on top of v1.44 (v1.45 and v1.47 are other tests on theirs); with both off nothing below happens. §5.2 says Strain does not come off within a cycle: taking either way for good changes that, and is the user's call. The small version to try first is the demo page "What a far throw costs".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **An outpost that falls takes all Strain off** (`LaneTuning.outpost_clears_strain`, or `--clear` after `--` on the command line), and the HUD says "Strain cleared" | `LaneMap._on_outpost_fell`, `Toauma.ease_strain` | Each far throw adds 1 and nothing took it off, so a player who throws far is at 9 for most of a run |
+| 2 | **Or Strain wears off**: 1 comes off once 20 s have gone by since it last changed (`LaneTuning.strain_fades`, `strain_fade_seconds`, or `--fade`) | `LaneMap._fade_strain` | Added after the bot's first runs with #1, which did little |
+| 3 | A Notice already given stays given: each pack still comes once a cycle | `Toauma.ease_strain` | Otherwise less Strain would bring more hunters |
+| 4 | The line beside the empty Strain pips says which is on: "far throws add to it, a fallen outpost clears it", "far throws add to it, then it wears off" | `UiText.STRAIN_HINT_*` | |
+
+**Measured with the lane bot** throwing far (`bot.far_from=35`), towers and mending stones to level 3, waves 35% bigger, seeds 11 to 20:
+
+| Strain | Runs held | Time at 9 | Burn, Misfire and Lurch a run | Runs where the pack of nine came |
+|---|---|---|---|---|
+| Stays, as now | 8 of 10 | 59% | 6.0 | 10 |
+| Clears when an outpost falls | 6 of 10 | 53% | 6.7 | 10 |
+| Wears off | 8 of 10 | 22% | 3.7 | 7 |
+
+Clearing at an outpost comes at the wrong times: the first falls at 73 to 85 s, with no Strain yet in nine runs of ten, and the second when the run is nearly over, or never. Wearing off does what was wanted, and holds no more runs, so it costs the waves nothing. The runs held are too few to tell apart, and the same seed does not play out the same twice.
+
+### v1.47 — 2026-12-23 (P2-38, a test: a look down the lane before a run)
+
+**Not ruled, and off.** `LaneTuning.first_look_on`, or `--look` after `--` on the command line. Its own branch, on top of v1.44 (v1.45 and v1.46 are other tests on theirs); with it off nothing below happens. Its small version to try first is the demo page "The first two minutes".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Before a run begins the camera stands at the breaker and comes back down the lane to Taln in 7.6 s**, stopping at the breaker, the outposts, the rings nearest the Well and the Well, with a name and one line for each | `FirstLook`, `LaneTuning.first_look_*` | A run began on an empty floor with 88 m of lane out of sight. What he had to take, and what he could build, he found by walking into it |
+| 2 | Nothing moves until it is over: no wave comes nearer, no construct leaves, Taln stands, the HUD is away | `LaneMap.is_looking` | The look costs him nothing |
+| 3 | Any press ends it, and does nothing else | `FirstLook._input` | It comes before every run, and the tenth time nobody wants it |
+| 4 | The camera stands 1.6 times as far off as in play meanwhile, and frames the ground 4 m nearer the Well than what it shows, clear of the words | `CameraRig.look_elsewhere` | Both outposts, or four rings, in one picture |
+| 5 | The telemetry logs how long he looked and whether he cut it short | `TelemetryRecorder` | |
+
+**Two fresh readers of its four stills and one who saw only the first moment of play** (Haiku; stills, not play). Both with the look said the outposts come first and the breaker after, that the Well's fall closes the lane, that a ring is landed on and what goes up, and that constructs open an outpost before a landing counts. The one without it named the breaker and the Well from the notice, and did not know how an outpost comes down, what ends a run, or that anything could be built. All three still stumble on Strain, Set, Move and Break, and the strip's T, M and W.
+
+### v1.48 — 2026-12-23 (P2-33: four small faults, and the waves by hand)
+
+**Not ruled.** v1.45 to v1.47 are tests on branches of their own.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A gamepad's A confirms in the paused menus**: the input table sets `ui_accept` to Enter, keypad Enter, Space and A. It confirms there only, as v1.3 #9 meant | `setup_input_map.gd`, `project.godot` | Godot 4.7.2's own `ui_accept` holds no gamepad button, so nothing could be picked with a pad: not the Aspect, a level or a bargain. The check pressed the action, not the button |
+| 2 | On the lane's strip each setup is a small picture, a tower, a brick wall or a cross, where its first letter stood; two abreast stand further apart | `LaneStrip.setup_mark`, `SETUP_GAP` | T, W and M told new readers nothing |
+| 3 | Over a setup that stands: "Tower, level 1", and under it "land here for level 2  40%" | `UiText.SETUP_LEVEL`, `SETUP_NEXT` | It was "Tower 1  next 40%". Three fresh readers took "Level 2: 40% built" for something that builds itself; three others read this one right. One begun says "Wall, land here  74%" where it said "Wall  74%" |
+| 4 | When every random try for a Notice's pack lands off the lane, the ring round him is searched for a place | `SpawnDirector._sweep_point` | The lane is narrow: 5 of 140 packs asked for along it found none, so the HUD said hunters were coming and none did |
+| 5 | `--waves=1.2` after `--` on the command line makes every wave that many times as big for that start of the game, in place of `LaneTuning.wave_scale` | `LaneMap.waves_asked` | The first playtest was "v easy". A run that is too easy can be tried bigger at once, without a new build |
+| 6 | The telemetry's first line logs what the game was started with and the wave size | `TelemetryRecorder` | A run is worth nothing later if it doesn't say what was on |
+| 7 | "Your constructs, walking to the outpost" stands over one that is walking, not over one that has got there | `SetupLabels` | Seen in a run filmed with the bot: it stood over constructs already at the outpost |
+| 8 | On the lane a bargain's line leaves out what does nothing there: "Armor +15." and not "Armor +15. Noise radius ×1.3." | `Boons.line_for`, `STAT_WORDS` | No one listens for him on the lane (v1.41 #1). Six bargains cost noise or detection alone, so on the lane they are free: still open |
+
+### v1.49 — 2026-12-23 (P2-33: from his run of 2026-12-23)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | On the lane map, when a level can be bought the notice in the middle says so: "A level is ready. Tab stops the game while you pick" | HUD, `UiText.NOTICE_LEVEL` | In the run of 2026-12-23 the first level could be bought at 2:10 and was at 7:22, with up to 147 Investiture held. The mark in the corner was the only sign |
+| 2 | The telemetry logs where a structure was lost | `TelemetryRecorder`, `structure_lost`'s `at` | The swarm broke all 7 walls of that run, and the log couldn't say which wall stood how long |
+
+### v1.50 — 2026-12-23 (P2-39: the breaker's fall, and an even zoom)
+
+His words after the run of 2026-12-23: "A little janky with the transition and I feel like it'll need more juice in the final bit."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The camera goes out to the whole map and back in even steps**, 0.6 s each way: every moment makes the view so many times as big (changes v1.22 #1, blended at 5 /s) | `CameraRig`, `CameraTuning.wide_out_seconds`, `wide_back_seconds` | Grown metre by metre, the view doubled in its first two frames |
+| 2 | Thrown under the whole-map view, the camera starts back 0.4 s before he lands (v1.22 had it wait for the landing) | `Heave.CLOSE_BEFORE` | It is most of the way back on him when he strikes |
+| 3 | **A held run on the lane map ends with the fall.** The world all but stops for 0.35 s, the breaker goes into the ground, the camera pulls out to the whole lane, a light runs from the breaker to the Well in 1.6 s and takes every enemy, "Held" stands over it, and then the end screen comes: 5 s in all. Any press after 0.5 s cuts it short. The run is held and counted on the frame the breaker falls; what the light takes pays and counts for nothing, and nothing harms him meanwhile | `LaneFall`, `BetweenRunScreen`, `LaneTuning`'s fall group | The end screen covered the game on the very frame the breaker fell |
+| 4 | **The breaker stands on the lane**: the Shelf's model, at 0.55 of its size, behind the ring he holds. No collision | `LaneBreaker` | There was only a ring and a thin beacon, so nothing was seen to fall |
+| 5 | As each third of its hold goes the breaker shakes, leans further back and a ring flashes | `LaneMap.breaker_cracked`, `LaneFall.crack` | Holding the ring for 60 s showed no progress outside the HUD's line |
+
+### v1.51 — 2026-12-23 (P2-34, P2-39: the end is heard)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Two more sounds, three takes each: the breaker cracks as each third of its hold goes, the second time lower; and the light down the lane swells for the 1.6 s it takes and lands as it reaches the Well. A press that cuts the fall short cuts it too | `LaneSounds`, `crack.wav`, `light.wav`, `LaneFall.light_left` | v1.50 was made on a branch without sound, so the end had only the breaker's fall and then nothing |
+| 2 | While the breaker falls the swarm and the place are held to 0.35 of their level | `LaneSoundTuning.fall_share` | The world has all but stopped |
+
+### v1.52 — 2026-12-24 (P2-40: a pause, and a bug report that files itself)
+
+His words, 2026-12-24: "build in bug reports to rivermaker, taln, and night box (and pause option for each)".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Esc, P or the pad's Start stops the game** on every map and shows Go on, Report a bug, Start over and Quit; the same button goes on. Pressed during the Return, a Welcome or Catalyze window or the breaker's fall, it stops as soon as that is over. Under another paused menu it does nothing. Esc still frees the mouse where the game can't stop | `PauseMenu`, made by the station; input actions `pause`, `report_bug` | The game could only be stopped by opening Invest, which needs the Investiture for a level |
+| 2 | Start over loads the same map and asks for a kit again. It and Quit take a second press within 4 s. Agony still in the meter is not banked; what was banked stays | `PauseMenu.press`, `Cycle.begin_next_cycle(seed, pick)`, `ReportTuning.arm_seconds` | Both throw the run away |
+| 3 | **Report a bug** (also F1, over any paused menu or in play): a box for the player's words, with what goes along shown under it before it is sent: the commit, map, kit, seed, time, how the run stands, frame rate, screen, system, graphics card and the last three error lines, with no name and no folder of the player's machine. The form says that it goes on GitHub where anyone can read it. What was written stays until it has been sent, through closing the form and starting over | `BugReport`, `ReportFacts`, `GrayboxStation.report_facts` (maps add theirs), `ErrorLog`, started by `Telemetry` | A report without the seed and the build can't be followed up |
+| 4 | It is sent to an address that files the issue and holds the key to GitHub, so the game carries none. At most 16 KB, 5 an hour from one player and 40 a day for the game; past that the form says so and keeps the text | `ReportTuning` (`report_tuning.tres`) | A key inside a game that is handed out is a key handed out |
+
+### v1.53 — 2026-12-26 (P2-40: a report isn't published)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A bug report is filed where only the game's maker sees it, no longer as a public issue (changes v1.52 #3). The form says: "This goes to the game's maker. It isn't published." What goes with it and how it is sent stay the same | `UiText.REPORT_WHERE`; the address in `ReportTuning` files it, so nothing else in the game changed | The address was changed on 2026-12-25: what a stranger types shouldn't appear in public under the maker's name |
+
+### v1.54 — 2026-12-26 (P2-41: every kit on one Taln)
+
+Builds Design Doc §13. His words, 2026-12-25: "for now let's get this into the actual game, and we can test it there". It is a run of its own, `game/scenes/kit_run.tscn`; the slice and the lane map keep their rules. Its numbers live in `game/data/tuning/kits/`, and they win over any written here.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A run of its own**: a map 180 m long with two roads, an outpost on each, and the breaker at the end. Waves of 8 to 24 come down both roads every 16 s, for the Well. Both outposts down opens the breaker; at 60% it gets up and walks to the Well along the road he isn't on. Held: the breaker falls. Closed: the Well is empty, or the breaker reaches it | `KitRun`, `kit_run_tuning.tres`, `build_kit_run.gd` | The demo page's run, which he played and liked, at the game's size |
+| 2 | **Four kits on one Taln.** One is in his hand; one he puts away goes on by itself until he tells it to wait. By itself a kit never moves him, turns the view or slows the world | `Kit` and its four kits, `KitHands` | "we have the abilities switch to auto-mode when you switch out the kit"; "Auto bots should be good but still not impede on the player's control" |
+| 3 | **Buttons** (on this run only; elsewhere each role keeps its button, v1.14 #6): Left basic, Right special, Q E R F the kit's abilities, Shift held under the map, Tab the whole map and back, the wheel changes kits, 1 to 4 a kit's auto, Space out of there | `setup_input_map.gd` (`kit_*`), `KitHands` | His list of 2026-12-25 |
+| 4 | **Meteor**: a throw goes as far as his speeds add up to (their squares), up to 50 m/s; he comes off stone with most of his speed; landing and strike hurt by the square of his speed. A throw let go in the first moments after a landing keeps all of it. A cairn throws him on | `MeteorKit`, `kit_meteor_tuning.tres` | Momentum is Meteor's, and only Meteor's |
+| 5 | **Plaguebringer**: a thorn that flies 150 m/s and hurts most in the eye; the sight zooms and walks him at 0.42 of his pace; an illness goes from one to the next; spores on the ground; a burst that chains. The burst waits 12 s, and 26 s when the kit does it by itself | `PlagueKit`, `kit_plague_tuning.tres` | "well-placed shots from a distance". With 12 s by itself, a run nobody played lost nothing at the Well in 8 minutes |
+| 6 | **Earthshaper**: spikes, walls drawn along a line (from under the map too), a wall that slides until it meets stone and crushes whoever is in between, three towers on seams, towers that get up and walk; stone they break gets up and fights. **He can raise towers from the start** | `EarthKit`, `KitWall`, `KitTower`, `kit_earth_tuning.tres` | "strategic placement and minion/tower defense". A bot that started with him and no towers rarely got an outpost down |
+| 7 | **Summoner in the Doomhunter's place**: shields, hounds, slings, bulls and lanterns, sent as a line with the right button; a giant made of them; the fallen get up near a lantern | `SummonKit`, `KitUnit`, `kit_summon_tuning.tres`, `kits/units/` | "summoner can be more real-time tactics", with more kinds |
+| 8 | **Twelve named pairs** of what two kits do together. The first time, a card says what happened | `KitRun.combo`, `KitText.COMBOS` | He asked for the kits to be interwoven |
+| 9 | **How things come**: one kit at the start, another with each outpost, the last before the breaker gets up. New things are at least 30 s apart and kits at least 60 s; after 150 s without an outpost down he gets the next kit anyway. Nothing new comes before he has used the last thing (45 s at most). A fifth row on the start screen gives all four at once, with outposts and breaker 1.8 times as tough | `KitProgress`, `kit_run_tuning.tres` | "things are introduced a bit too fast". The progression pass (Design Doc §13) replaces this |
+| 10 | **Off on this run**: Agony and Catalysis, Strain and overcharge, Investiture levels, bargains, gates, awareness | `KitRun` | They wait for the progression pass, so that he can test the kits first |
+| 11 | **Views**: behind the shoulder, the sight, the whole map while a throw is aimed, over the map and under it, all in perspective and one moving into the next. The view turns only when he turns it, except along a throw he aimed on the map (changes v1.15 and v1.11 #14 on this run) | `KitCamera`, `kit_camera_tuning.tres`, `kit_render_tuning.tres` | "a base over-the-shoulder third person view", and the views he named for each kit |
+| 12 | **One enemy at a time in the swarm**: strike, blast, stagger, slow, lift, infect and move one, who a line goes through (and whether it is the eye), who stands in a box. An enemy type has a body height and an eye height | `src/swarm` (`SwarmServer`, `SwarmType`) | Thorns, walls and hounds each hit somebody in particular. **The library has to be rebuilt for this version** |
+| 13 | `run_kit_bot.gd` plays whole runs through the same buttons and menus. Numbers 5, 6 and 9 come from it. Runs it plays take 5 to 9 minutes | `game/tools/bots/` | He asked for end-to-end testing before the next steps |
+
+### v1.55 — 2026-12-26 (P3-01: Godot 4.8 and the shared workshop)
+
+His words, 2026-12-25: "let's start working on those mismatches and consolidate what needs consolidation".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Godot 4.8 in place of 4.7.2**, for the project, the checks and the art workshop. `[godot] version` in `gametools.toml` pins it, and the check runner and the workshop refuse another version. The swarm library stays as it is: godot-cpp 10.0.0 is built against the 4.7 API, and 4.8 loads it | `gametools.toml`, `project.godot`, §11.1 | The other games that share the workshop are on it, so one box and one set of tools serve them all |
+| 2 | gametools 0.5.0 in place of 0.1.1 | `tools/gametools/` | Four versions of fixes: the checks run at low priority on few cores, a suite can't hang the runner, the cloud can build the art |
 
 ---
 

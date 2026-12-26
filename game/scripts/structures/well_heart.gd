@@ -4,6 +4,9 @@ extends Structure
 ## with Health; the lane map closes the cycle when the swarm breaks it. Each
 ## enemy that reaches it hits it once and is spent. It never times out.
 
+## Something reached it and took this much.
+signal hit(amount: float)
+
 const KIND := &"well_heart"
 const PALETTE: Palette = preload("res://data/art/palette.tres")
 ## The stand-in's height, in body radii.
@@ -50,8 +53,11 @@ func take_damage(amount: float) -> void:
 		swarm.enemy_died.connect(_on_spent)
 		swarm.kill_in_radius(global_position, body_radius + SPENT_MARGIN, INF)
 		swarm.enemy_died.disconnect(_on_spent)
-	super.take_damage(maxf(amount, _owed))
+	var taken: float = maxf(amount, _owed)
+	super.take_damage(taken)
 	_show_health()
+	if taken > 0.0:
+		hit.emit(taken)
 
 
 func _on_spent(type_id: StringName, _at: Vector3, _rewarded: bool) -> void:

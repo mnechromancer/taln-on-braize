@@ -75,6 +75,7 @@ static func recorder() -> Telemetry:
 
 
 func _ready() -> void:
+	ErrorLog.start()
 	var main: Script = (Engine.get_main_loop() as Object).get_script()
 	if main and main.resource_path.begins_with("res://tools/checks/"):
 		enabled = false
@@ -147,7 +148,9 @@ func _on_cycle_began(cycle_seed: int) -> void:
 			"wave_length": spawn.wave_length,
 			"waves": spawn.waves, "stations": Cycle.director().tuning.stations,
 			"lull_seconds": Cycle.director().tuning.lull_seconds, "level_cost_base": leveling.level_cost_base,
-			"level_cost_growth": leveling.level_cost_growth, "map": _station.scene_file_path.get_file().get_basename()})
+			"level_cost_growth": leveling.level_cost_growth, "map": _station.scene_file_path.get_file().get_basename(),
+			"flags": OS.get_cmdline_user_args(),
+			"wave_scale": (_station as LaneMap).lane_tuning.wave_scale if _station is LaneMap else 1.0})
 	_snapshot_t = 0.0
 	_hook()
 	# The slice's first region was entered before the cycle began.
@@ -201,7 +204,8 @@ func _hook() -> void:
 	var swarm: SwarmServer = _station.get_node("SwarmServer")
 	var spawner: SpawnDirector = _station.get_node("SpawnDirector")
 	var catalysis: Catalysis = _station.get_node("Catalysis")
-	var sequence: ReturnSequence = _station.get_node("ReturnSequence")
+	# The four-kit run has no Return (P2-41).
+	var sequence: ReturnSequence = _station.get_node_or_null("ReturnSequence")
 	_connect(swarm.enemy_died, func(id: StringName, _at: Vector3, rewarded: bool) -> void:
 		_write({"ev": "kill", "type": id, "rewarded": rewarded}))
 	_connect(taln.investiture.gained, func(amount: float, source: StringName) -> void:
@@ -227,14 +231,15 @@ func _hook() -> void:
 	_connect(catalysis.resolved, func(choice: StringName, fired: Array[SkillDef], held: Array[SkillDef]) -> void:
 		_write({"ev": "fill", "choice": choice, "fired": fired.map(func(s: SkillDef) -> StringName: return s.id),
 				"committed": held.map(func(s: SkillDef) -> StringName: return s.id), "station": _station.station_index()}))
-	_connect(sequence.began, func(closing: bool) -> void:
-		var event: Dictionary = {"ev": "return", "n": Cycle.director().returns, "closing": closing,
-				"station": _station.station_index()}
-		if _station is BraizeSlice and (_station as BraizeSlice).current:
-			event["region"] = (_station as BraizeSlice).current.id
-			event["into"] = snappedf(Cycle.director().play_time - _region_t, 0.01)
-		_write(event))
-	_connect(sequence.reformed, func(_at: Vector3) -> void: _write({"ev": "reform"}))
+	if sequence:
+		_connect(sequence.began, func(closing: bool) -> void:
+			var event: Dictionary = {"ev": "return", "n": Cycle.director().returns, "closing": closing,
+					"station": _station.station_index()}
+			if _station is BraizeSlice and (_station as BraizeSlice).current:
+				event["region"] = (_station as BraizeSlice).current.id
+				event["into"] = snappedf(Cycle.director().play_time - _region_t, 0.01)
+			_write(event))
+		_connect(sequence.reformed, func(_at: Vector3) -> void: _write({"ev": "reform"}))
 	_connect(taln.toauma.strain_changed, func(strain: float) -> void:
 		if strain != _last_strain:
 			_last_strain = strain
@@ -261,12 +266,21 @@ func _hook() -> void:
 			_connect(lanes.outpost_fell, func(o: LaneOutpost) -> void:
 				_flush_income()
 				_write({"ev": "outpost_fell", "id": o.name}))
+			_connect(lanes.breaker_rose, func(_risen: RisenBreaker) -> void: _write({"ev": "breaker_rose"}))
+			_connect(lanes.breaker_struck, func(_risen: RisenBreaker, amount: float, by: StringName) -> void:
+				if by == RisenBreaker.BY_TALN:
+					_write({"ev": "breaker_hit", "amount": snappedf(amount, 0.1)}))
+			_connect(lanes.looked, func(seconds: float, skipped: bool) -> void:
+				_write({"ev": "first_look", "seconds": snappedf(seconds, 0.1), "skipped": skipped}))
 			_connect(lanes.taln_stood_up, func(by: Dictionary[StringName, float]) -> void:
 				_write({"ev": "struck_down", "by": _as_strings(by)}))
 			_connect(lanes.outpost_worked, func(o: LaneOutpost, amount: float) -> void:
 				_write({"ev": "outpost_hit", "id": o.name, "amount": snappedf(amount, 0.01)}))
 			_connect(lanes.spot_worked, func(s: SetupSpot, amount: float) -> void:
 				_write({"ev": "setup_work", "id": s.name, "amount": snappedf(amount, 0.01), "level": s.level}))
+			if lanes.star:
+				_connect(lanes.star.fell, func(at: Vector3, hits: int) -> void:
+					_write({"ev": "star_fell", "at": [snappedf(at.x, 0.1), snappedf(at.z, 0.1)], "hits": hits}))
 		# P2-13: commanders coming and going.
 		_connect(slice.commander_spawned, func(_slot: int, escort: Array[int]) -> void:
 			_write({"ev": "commander", "escort": escort.size()}))
@@ -295,7 +309,8 @@ func _hook() -> void:
 			_structures_lost[s.kind] = _structures_lost.get(s.kind, 0) + 1
 			if by_swarm:
 				_structures_lost_to_swarm += 1
-			_write({"ev": "structure_lost", "kind": s.kind, "by_swarm": by_swarm}))
+			_write({"ev": "structure_lost", "kind": s.kind, "by_swarm": by_swarm,
+					"at": [snappedf(s.global_position.x, 0.1), snappedf(s.global_position.z, 0.1)]}))
 		_connect(structures.struck, func(kind: StringName, hits: int, damage: float) -> void:
 			_structure_damage[kind] = _structure_damage.get(kind, 0.0) + damage
 			_structure_hits[kind] = _structure_hits.get(kind, 0) + hits)
@@ -388,6 +403,8 @@ func _snapshot() -> void:
 		event["outpost"] = [front.name, snappedf(front.hp, 0.1)] if front else []
 		event["struck_by"] = _as_strings(lanes.struck_by)
 		event["hold"] = snappedf(lanes.hold_left.get(lanes.current, 0.0), 0.1)
+		if lanes.risen(lanes.current):  # How far it still has to go to the Well.
+			event["risen"] = snappedf(lanes.risen(lanes.current).way_left(), 0.1)
 	_write(event)
 	_kills_at_snapshot = kills
 

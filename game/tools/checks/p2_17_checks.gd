@@ -194,6 +194,10 @@ func _check_input() -> void:
 				on_a.append(action)
 	on_a.sort()
 	_check("Gamepad A stays reserved: only welcome and catalyze_commit", on_a == [&"catalyze_commit", &"welcome"], "%s" % [on_a])
+	var pad_a := InputEventJoypadButton.new()
+	pad_a.button_index = JOY_BUTTON_A
+	_check("Menus confirm with it (ui_accept), and with Enter and Space as before", InputMap.event_is_action(pad_a, &"ui_accept")
+			and InputMap.action_get_events(&"ui_accept").size() == 4, "%d bindings" % InputMap.action_get_events(&"ui_accept").size())
 
 
 # --- the default rig -------------------------------------------------------

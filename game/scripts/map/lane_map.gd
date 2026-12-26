@@ -9,6 +9,8 @@ extends BraizeSlice
 ## before the breaker (spec v1.25): it can't be worn until they have fallen,
 ## and they are worn only with constructs in their ring. Standing in a
 ## breaker's site wears it down, and a kit break made there wears it faster.
+## With RisenBreaker on (spec v1.45, a test) a breaker whose outposts have
+## fallen walks for the Well instead of waiting to be stood on.
 ## The cycle ends Held when all three breakers have fallen and Closed when
 ## the swarm breaks the Well's heart.
 ##
@@ -23,16 +25,37 @@ signal well_fell
 ## An outpost fell, and a landing wore one (spec v1.25).
 signal outpost_fell(outpost: LaneOutpost)
 signal outpost_worked(outpost: LaneOutpost, amount: float)
+## An outpost's fall took this much Strain off (spec v1.46).
+signal strain_cleared(had: float)
 ## Taln lost amount Health to source (BY_*); and he stood up from a Return,
 ## with what he lost to each since he last did (spec v1.26).
 signal taln_struck(source: StringName, amount: float)
 signal taln_stood_up(by: Dictionary[StringName, float])
 signal spot_worked(spot: SetupSpot, amount: float)
+## An outpost or a breaker marked the ground there and is about to strike it.
+signal guard_marked(at: Vector3)
+## A lane's breaker got up, and something struck it (spec v1.45, a test).
+signal breaker_rose(risen: RisenBreaker)
+signal breaker_struck(risen: RisenBreaker, amount: float, by: StringName)
+## The first look down the lane is over, after this long, or cut short (spec v1.47).
+signal looked(seconds: float, skipped: bool)
+
+## After -- on the command line, for that run: an outpost's fall clears Strain,
+## or it comes off by itself.
+const CLEAR_FLAG := "--clear"
+const FADE_FLAG := "--fade"
+## lane's breaker has lost this many thirds of its hold, and stands (spec v1.50).
+signal breaker_cracked(lane: Region, thirds: int)
 
 const BY_SWARM := &"swarm"
 const BY_OUTPOST := &"outpost"
 const BY_BREAKER := &"breaker"
 const SCENT_KIND := &"scent"
+## A breaker shakes each time one of this many parts of its hold is gone.
+const CRACKS := 3
+## On the command line after --: the size of every wave for this start of the
+## game, in place of LaneTuning.wave_scale (--waves=1.2, spec v1.48).
+const WAVES_FLAG := "--waves="
 ## What the map itself fights with: a commander they kill is not Taln's kill.
 ## Constructs hold this far out in a ring, as a share of it, and at most this
 ## far round it (radians) from the Well's side.
@@ -54,11 +77,27 @@ var wave_left: float = 0.0
 var ally_left: float = 0.0
 ## Health lost by source since he last stood up.
 var struck_by: Dictionary[StringName, float] = {}
+## The same over the whole cycle, for the end screen (spec v1.32), and how
+## many setups he has raised from nothing.
+var struck_in_all: Dictionary[StringName, float] = {}
+var setups_raised: int = 0
 ## Seconds of hold each lane's breaker still needs; 0 once it has fallen.
 var hold_left: Dictionary[Region, float] = {}
 var heart: WellHeart
+## What the end of a held run looks like (spec v1.50).
+var fall: LaneFall
+## Each lane's breaker as it stands there (spec v1.50 #4).
+var breakers: Dictionary[Region, LaneBreaker] = {}
 ## False keeps the Well's constructs home (checks of the waves alone).
 var allies_on: bool = true
+
+## What a full bar of Agony does here, when it is on (spec v1.42).
+@onready var star: FallingStar = get_node_or_null(^"FallingStar")
+## The camera's way down the lane before a run, when it is on (spec v1.47).
+var first_look: FirstLook
+## Strain as it last was, and how long it has been that (the test of spec v1.46).
+var _strain_was: float = 0.0
+var _strain_still: float = 0.0
 
 ## The setup spots on the map (spec v1.24).
 var spots: Array[SetupSpot] = []
@@ -66,6 +105,10 @@ var spots: Array[SetupSpot] = []
 ## Each lane's outposts, the nearest to the Well first (spec v1.25).
 var outposts: Dictionary[Region, Array] = {}
 var _site_guards: Dictionary[Region, LaneGuard] = {}
+## Where each lane's breaker stands as a cycle begins, and what walks there
+## instead of waiting, when that is on (spec v1.45).
+var _site_homes: Dictionary[Region, Vector3] = {}
+var _risen: Dictionary[Region, RisenBreaker] = {}
 
 ## Commanders on their feet when a construct or a tower began its blow, and
 ## those that blow felled (by slot): their deaths offer Taln no bargain.
@@ -80,6 +123,9 @@ var _probe_left: float = 0.0
 
 
 func _ready() -> void:
+	var asked: float = waves_asked(OS.get_cmdline_user_args())
+	if asked > 0.0:
+		lane_tuning.wave_scale = asked
 	# Before the station wires the swarm up: nothing is left behind on a lane.
 	var swarm_tuning: SwarmTuning = _swarm.tuning.duplicate()
 	swarm_tuning.despawn_distance = lane_tuning.despawn_distance
@@ -88,7 +134,9 @@ func _ready() -> void:
 		if node is SetupSpot:
 			spots.append(node)
 			(node as SetupSpot).worked.connect(func(spot: SetupSpot, amount: float) -> void: spot_worked.emit(spot, amount))
+			(node as SetupSpot).raised.connect(func(spot: SetupSpot) -> void: setups_raised += 1 if spot.level == 1 else 0)
 	_structures.raised.connect(_on_structure_raised)
+	(get_node(^"Boons") as Boons).only_what_acts = lane_tuning.bargains_must_act
 	_taln.landed.connect(_on_landed_on_spot)
 	_taln.landed.connect(_on_landed_by_commander)
 	var sequence := get_node_or_null(^"ReturnSequence") as ReturnSequence
@@ -96,9 +144,25 @@ func _ready() -> void:
 		sequence.reformed.connect(func(_at: Vector3) -> void:
 			taln_stood_up.emit(struck_by.duplicate())
 			struck_by.clear())
+	fall = LaneFall.new()
+	fall.name = "LaneFall"
+	fall.map = self
+	fall.taln = _taln
+	fall.rig = _camera_rig
+	fall.swarm = _swarm
+	add_child(fall)
 	if get_tree().current_scene == self:
 		Cycle.director().scene_override = scene_file_path
 	super._ready()
+
+
+## The wave size asked for on the command line, or 0 where none is, or one
+## that is no size.
+static func waves_asked(args: PackedStringArray) -> float:
+	for arg in args:
+		if arg.begins_with(WAVES_FLAG):
+			return clampf(arg.trim_prefix(WAVES_FLAG).to_float(), 0.0, 10.0)
+	return 0.0
 
 
 func reset_for_cycle() -> void:
@@ -114,12 +178,22 @@ func reset_for_cycle() -> void:
 	wave_left = lane_tuning.first_wave_delay
 	_coming.clear()
 	ally_left = 0.0
+	if star:
+		star.reset()
+	_strain_was = 0.0
+	_strain_still = 0.0
 	struck_by.clear()
+	struck_in_all.clear()
+	setups_raised = 0
 	_touched.clear()
 	hold_left.clear()
 	for lane in regions:
 		hold_left[lane] = lane_tuning.breaker_hold_seconds
 		_site_guards[lane].rest()
+		if _risen.has(lane):
+			_risen[lane].reset()
+		else:
+			_stand_breaker(lane)
 		for outpost: LaneOutpost in outposts[lane]:
 			outpost.reset()
 	_pressure.clear()
@@ -142,6 +216,38 @@ func reset_for_cycle() -> void:
 		heave.charge_max_reach = lane_tuning.heave_charge_max_reach
 		heave.charge_apex_cap = lane_tuning.heave_charge_apex_cap
 		heave.charge_bounds = map_bounds() if lane_tuning.heave_charge_wide_view else Rect2()
+	# The lanes run north from the Well.
+	if _taln.loadout.camera_rig:
+		_taln.loadout.camera_rig.look_ahead = Vector3.FORWARD * lane_tuning.look_ahead
+		_taln.loadout.camera_rig.view_bounds = map_bounds() if lane_tuning.view_keeps_to_map else Rect2()
+		_taln.loadout.camera_rig.past_edge = lane_tuning.view_past_edge
+
+
+	if FirstLook.wanted(lane_tuning):
+		if first_look == null:
+			first_look = FirstLook.new()
+			first_look.name = "FirstLook"
+			first_look.map = self
+			first_look.taln = _taln
+			first_look.rig = get_node(^"CameraRig")
+			first_look.ended.connect(func(seconds: float, skipped: bool) -> void: looked.emit(seconds, skipped))
+			add_child(first_look)
+		first_look.begin()
+
+
+## The camera is still coming down the lane: nothing has begun yet (spec v1.47).
+func is_looking() -> bool:
+	return first_look != null and first_look.active
+
+
+func _stand_breaker(lane: Region) -> void:
+	if not breakers.has(lane):
+		var breaker := LaneBreaker.new()
+		breaker.name = "LaneBreaker"
+		breaker.site = lane.site
+		lane.site.add_child(breaker)
+		breakers[lane] = breaker
+	breakers[lane].reset()
 
 
 ## The ground the lanes cover (x, z).
@@ -155,6 +261,22 @@ func map_bounds() -> Rect2:
 ## Whether lane's breaker has fallen.
 func is_fallen(lane: Region) -> bool:
 	return hold_left.get(lane, 0.0) <= 0.0
+
+
+## Where lane's breaker stands until it gets up, if it does.
+func site_home(lane: Region) -> Vector3:
+	return _site_homes.get(lane, lane.site.global_position)
+
+
+## Lane's breaker once it has got up (spec v1.45, a test); null while it
+## waits, once it has fallen, and where breakers stay put.
+func risen(lane: Region) -> RisenBreaker:
+	var it: RisenBreaker = _risen.get(lane)
+	return it if it and it.is_up() else null
+
+
+func camera_rig() -> CameraRig:
+	return _taln.loadout.camera_rig
 
 
 ## The outpost of lane that must fall next; null once none stands.
@@ -174,6 +296,40 @@ func standing_lanes() -> Array[Region]:
 	return regions.filter(func(lane: Region) -> bool: return not is_fallen(lane))
 
 
+## How this cycle went, for the end screen (spec v1.32): what ended it, how far
+## it got, and what struck Taln over all of it.
+func summary_lines(outcome: Cycle.Outcome) -> Array[String]:
+	var fallen: int = 0
+	var all: int = 0
+	for lane in regions:
+		for outpost: LaneOutpost in outposts[lane]:
+			all += 1
+			fallen += 0 if outpost.is_standing() else 1
+	var well: float = maxf(heart.hp, 0.0) if is_instance_valid(heart) else 0.0
+	var end: String = UiText.LANE_END_RETURNS
+	if outcome == Cycle.Outcome.HELD:
+		end = UiText.LANE_END_BREAKER
+	elif well <= 0.0:
+		end = UiText.LANE_END_WELL
+	var lines: Array[String] = [end, UiText.LANE_SUMMARY % [wave_index, fallen, all, setups_raised, ceili(well), roundi(lane_tuning.well_hp)]]
+	if not struck_in_all.is_empty():
+		lines.append(UiText.struck_down(struck_in_all))
+	return lines
+
+
+func report_facts() -> Dictionary[String, Variant]:
+	var facts: Dictionary[String, Variant] = super()
+	var posts: Array[String] = []
+	for lane in regions:
+		for outpost: LaneOutpost in outposts[lane]:
+			posts.append("up" if outpost.is_standing() else "down")
+	facts["wave"] = wave_index
+	facts["well"] = ceili(maxf(heart.hp, 0.0)) if is_instance_valid(heart) else 0
+	facts["outposts"] = ", ".join(posts)
+	facts["setups"] = setups_raised
+	return facts
+
+
 ## A lane's crowd for the HUD: {count, lead, ours, front}. lead is how far its
 ## nearest walker is from the Well along the lane (m), or -1 with none on it;
 ## ours is the Well's constructs on it and front how far the foremost has got.
@@ -189,7 +345,7 @@ func _run_map(delta: float) -> void:
 	if _probe_left <= 0.0:
 		_probe_left = lane_tuning.probe_interval
 		_probe()
-	if _spawner.frozen or _spawner.paused:
+	if _spawner.frozen or _spawner.paused or is_looking():
 		return
 	for spot in spots:
 		spot.tick(delta)
@@ -206,12 +362,18 @@ func _run_map(delta: float) -> void:
 			for lane in standing_lanes():
 				_send_allies(lane)
 	_run_outposts(delta)
-	var holding: bool = is_open(current) and not _taln.frozen \
+	for lane in standing_lanes():
+		if _risen.has(lane):
+			_risen[lane].tick(delta)
+	_fade_strain(delta)
+	var inside: bool = is_open(current) and not _taln.frozen \
 			and current.site.is_inside(_taln.global_position)
+	# One that walks isn't worn by standing under it.
+	var holding: bool = inside and risen(current) == null
 	for lane in regions:
 		if is_fallen(lane):
 			continue
-		var held: bool = holding and lane == current
+		var held: bool = (holding and lane == current) or risen(lane) != null
 		var shown: BreakerSite.State = BreakerSite.State.SIEGE if held else BreakerSite.State.WAITING
 		if lane.site.state != shown:
 			lane.site.set_state(shown)
@@ -223,13 +385,13 @@ func _run_map(delta: float) -> void:
 	if lane_tuning.ally_wear_rate > 0.0:
 		for ally in allies():
 			for lane in standing_lanes():
-				if is_open(lane) and lane.site.is_inside(ally.global_position):
+				if is_open(lane) and risen(lane) == null and lane.site.is_inside(ally.global_position):
 					_wear(lane, lane_tuning.ally_wear_rate * delta)
 					break
 	# The slice's state and siege clock, for the HUD and the telemetry.
 	siege_left = hold_left.get(current, 0.0)
-	state = State.FALLEN if is_fallen(current) else (State.SIEGE if holding else State.EXPLORING)
-	_taln.agony.breaker_active = holding and not is_fallen(current)
+	state = State.FALLEN if is_fallen(current) else (State.SIEGE if holding or risen(current) else State.EXPLORING)
+	_taln.agony.breaker_active = inside and not is_fallen(current)
 
 
 ## A wave down every lane whose breaker stands, at the spawner's clock
@@ -293,7 +455,7 @@ func _mark_wanted() -> void:
 func _send_allies(lane: Region) -> void:
 	var t: LaneTuning = lane_tuning
 	var count: int = t.ally_wave_size + floori(t.ally_wave_growth * wave_index)
-	var site: Vector3 = lane.site.global_position
+	var site: Vector3 = site_home(lane)
 	var north: float = signf(site.z - well_position.z)
 	var muster := Vector3(lerpf(well_position.x, site.x, 0.5), 0.0, well_position.z + north * t.ally_muster_ahead)
 	var mouth := Vector3(site.x, 0.0, muster.z + north * t.ally_muster_ahead)
@@ -339,11 +501,15 @@ func _on_landed_on_spot(fall_speed: float, at: Vector3) -> void:
 		return
 	for lane in regions:
 		var outpost: LaneOutpost = front_outpost(lane)
-		if outpost and outpost.land(at, fall_speed) > 0.0:
+		if outpost and outpost.land(at, fall_speed, star.worth() if star else 1.0) > 0.0:
 			return
+	# A landing by a spot under a walking breaker does both.
 	for spot in spots:
 		if spot.land(at, fall_speed) > 0.0:
-			return
+			break
+	for lane in regions:
+		if risen(lane):
+			risen(lane).land(at, fall_speed, _taln.loadout.get_behavior(&"impact") as Impact)
 
 
 # --- outposts -----------------------------------------------------------------------
@@ -355,6 +521,7 @@ func _gather_outposts() -> void:
 			if node is LaneOutpost:
 				here.append(node)
 				(node as LaneOutpost).guard.struck_taln.connect(_on_struck.bind(BY_OUTPOST))
+				(node as LaneOutpost).guard.marked.connect(guard_marked.emit)
 				(node as LaneOutpost).fell.connect(_on_outpost_fell.bind(lane))
 				(node as LaneOutpost).worked.connect(func(outpost: LaneOutpost, amount: float) -> void: outpost_worked.emit(outpost, amount))
 		here.sort_custom(func(a: LaneOutpost, b: LaneOutpost) -> bool:
@@ -365,8 +532,20 @@ func _gather_outposts() -> void:
 		guard.tuning = lane_tuning
 		guard.muzzle = LaneOutpost.HEIGHT
 		guard.struck_taln.connect(_on_struck.bind(BY_BREAKER))
+		guard.marked.connect(guard_marked.emit)
 		lane.site.add_child(guard)
 		_site_guards[lane] = guard
+		_site_homes[lane] = lane.site.global_position
+		if RisenBreaker.is_on(lane_tuning):
+			var it := RisenBreaker.new()
+			it.name = "Risen"
+			it.map = self
+			it.lane = lane
+			it.tuning = lane_tuning
+			it.rose.connect(breaker_rose.emit)
+			it.struck.connect(breaker_struck.emit)
+			lane.site.add_child(it)
+			_risen[lane] = it
 
 
 ## Where lane's constructs march: up the lane's middle, so the wave meets
@@ -398,11 +577,38 @@ func _on_outpost_fell(outpost: LaneOutpost, lane: Region) -> void:
 	_taln.investiture.add(lane_tuning.outpost_income, &"outpost")
 	for ally in allies(lane):
 		ally.march(_route(lane, ally.across, ally.rank))
+	if clears_strain() and _taln.toauma.strain > 0.0:
+		var had: float = _taln.toauma.strain
+		_taln.toauma.ease_strain()
+		strain_cleared.emit(had)
 	outpost_fell.emit(outpost)
+
+
+## The other way of the test: 1 off, a while after Strain last changed.
+func _fade_strain(delta: float) -> void:
+	var toauma: Toauma = _taln.toauma
+	if not fades_strain() or toauma.strain <= 0.0 or toauma.strain != _strain_was:
+		_strain_was = toauma.strain
+		_strain_still = 0.0
+		return
+	_strain_still += delta
+	if _strain_still >= lane_tuning.strain_fade_seconds:
+		toauma.ease_strain(1.0)
+
+
+func fades_strain() -> bool:
+	return lane_tuning.strain_fades or FADE_FLAG in OS.get_cmdline_user_args()
+
+
+## Whether an outpost's fall takes Strain off: a test, off by default (spec v1.46).
+func clears_strain() -> bool:
+	return lane_tuning.outpost_clears_strain or CLEAR_FLAG in OS.get_cmdline_user_args()
 
 
 func _on_structure_raised(structure: Structure) -> void:
 	if structure.kind in MAP_FIGHTERS:
+		var ally := structure as AllyConstruct
+		structure.risen = _risen.get(ally.lane if ally else region_at(structure.global_position))
 		structure.striking.connect(_on_map_striking)
 		structure.struck.connect(_on_map_struck)
 
@@ -445,6 +651,7 @@ func _on_struck(amount: float, source: StringName) -> void:
 	if amount <= 0.0:
 		return
 	struck_by[source] = struck_by.get(source, 0.0) + amount
+	struck_in_all[source] = struck_in_all.get(source, 0.0) + amount
 	taln_struck.emit(source, amount)
 
 
@@ -452,6 +659,8 @@ func _on_struck(amount: float, source: StringName) -> void:
 ## had a hand in is a commander_killed: that is what offers him a bargain,
 ## and the offer pauses the run wherever he is.
 func _on_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
+	if Cycle.director().outcome != Cycle.Outcome.NONE:
+		return  # The light at the end took it (LaneFall); the run is counted.
 	if rewarded and not _felled_by_map.is_empty() and region_tuning.commander_type \
 			and type_id == region_tuning.commander_type.id:
 		_felled_by_map.pop_back()
@@ -464,13 +673,30 @@ func _on_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
 func _wear(lane: Region, seconds: float) -> void:
 	if is_fallen(lane):
 		return
+	var before: int = _cracks(lane)
 	hold_left[lane] = maxf(hold_left[lane] - seconds, 0.0)
 	if hold_left[lane] <= 0.0:
 		_fell(lane)
+	elif _cracks(lane) > before:
+		fall.crack(lane)
+		breaker_cracked.emit(lane, _cracks(lane))
+
+
+## How many of its thirds lane's breaker has lost (0 to 2 while it stands).
+func _cracks(lane: Region) -> int:
+	return floori((1.0 - hold_left[lane] / lane_tuning.breaker_hold_seconds) * CRACKS)
+
+
+## Takes this share of the whole hold off lane's breaker.
+func wear_share(lane: Region, share: float) -> void:
+	_wear(lane, share * lane_tuning.breaker_hold_seconds)
 
 
 func _fell(lane: Region) -> void:
 	hold_left[lane] = 0.0
+	if _risen.has(lane):
+		_risen[lane].fall()
+	fall.fell(lane)
 	lane.site.set_state(BreakerSite.State.FALLEN)
 	_taln.investiture.add(region_tuning.breaker_income, &"breaker")
 	breaker_fell.emit(lane)
@@ -488,7 +714,7 @@ func _on_break_closed(at: Vector3, kills: int, _bonus: float) -> void:
 	if kills <= 0 or Cycle.director().outcome != Cycle.Outcome.NONE:
 		return
 	for lane in standing_lanes():
-		if is_open(lane) and lane.site.is_inside(at):
+		if is_open(lane) and risen(lane) == null and lane.site.is_inside(at):
 			_wear(lane, kills * lane_tuning.break_cut_per_kill)
 			return
 
@@ -542,7 +768,7 @@ func _move_scent() -> void:
 ## Counts each lane in discs from its breaker to the Well.
 func _probe() -> void:
 	for lane in regions:
-		var from: Vector3 = lane.site.global_position
+		var from: Vector3 = site_home(lane)
 		var length: float = absf(well_position.z - from.z)
 		var steps: int = maxi(ceili(length / lane_tuning.probe_step), 1)
 		var count: int = 0

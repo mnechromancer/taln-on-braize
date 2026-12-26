@@ -34,6 +34,7 @@ signal landed(fall_speed: float, at: Vector3)
 ## Thrown by the ground (Heave, a launch pad).
 signal launched_by(velocity: Vector3)
 
+var _launch_gravity: float = 1.0
 var _launch_pending: bool = false
 var _launch_speed: float = 0.0
 var _fall_speed: float = 0.0
@@ -135,9 +136,11 @@ func _physics_process(delta: float) -> void:
 
 ## Throws Taln along velocity (m/s). He leaves the ground on the next physics
 ## frame and steers in the air until he lands.
-func launch(velocity_in: Vector3) -> void:
+## gravity_mult pulls on him this many times as hard until he lands (spec v1.42).
+func launch(velocity_in: Vector3, gravity_mult: float = 1.0) -> void:
 	if frozen:
 		return
+	_launch_gravity = gravity_mult
 	velocity = velocity_in
 	_launch_pending = true
 	launched = true
@@ -154,7 +157,7 @@ func _apply_vertical(delta: float) -> void:
 	elif is_on_floor():
 		velocity.y = 0.0
 	else:
-		velocity.y -= tuning.gravity * delta
+		velocity.y -= tuning.gravity * _launch_gravity * delta
 
 
 ## After a move: a landing ends the air time and reports its fall speed.
@@ -163,6 +166,7 @@ func _track_air() -> void:
 		if airborne:
 			airborne = false
 			launched = false
+			_launch_gravity = 1.0
 			landed.emit(_fall_speed, global_position)
 		_fall_speed = 0.0
 	else:
