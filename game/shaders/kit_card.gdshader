@@ -13,15 +13,16 @@ render_mode specular_disabled, cull_disabled, skip_vertex_transform;
 #include "res://shaders/kit_card.gdshaderinc"
 
 // 256 by 256 a layer. R: the number of its ink, 0 nothing. G, B: which way it
-// faces, along the card's right and up. A: how far forward in texels, 128 the card itself.
+// faces, along the card's right and up. A: how far forward in steps of 3 cm, 128 the card itself.
 uniform sampler2DArray pictures : filter_nearest, repeat_disable;
 // By number: the colour as it shows on the screen, and its kind times 51.
 uniform sampler2D inks : filter_nearest, repeat_disable;
-// Metres to a texel of the finest pictures.
+// Metres to a texel of the finest pictures, and to a step forward.
 uniform float grain = 0.03;
-// A texel this many behind its neighbour is dark: an arm before a chest.
+// A texel this many steps behind its neighbour is dark: an arm before a chest.
 uniform float behind = 3.0;
 
+const int PLAIN = 0;
 const int JOINT = 1;
 const int SCAR = 2;
 const int CRACK = 3;
@@ -36,14 +37,17 @@ varying flat vec3 right;
 varying flat vec3 upward;
 varying flat vec3 toward;
 varying flat float big;
+varying flat float deep;
 varying flat vec4 custom;
 
 void vertex() {
-	// What the swarm packs in the instance's colour (see SwarmServer).
-	cell = vec3(mod(COLOR.r, 256.0), floor(COLOR.r / 256.0), mod(COLOR.b, 4096.0));
-	size = vec2(mod(COLOR.g, 256.0), floor(COLOR.g / 256.0));
-	vec2 from = vec2(mod(COLOR.a, 256.0), floor(COLOR.a / 256.0)) - 128.0;
-	big = grain * exp2(floor(COLOR.b / 4096.0)) * length(MODEL_MATRIX[0].xyz);
+	// Which picture: its corner and layer, how big it is, where that corner is from the feet, in texels.
+	vec4 told = floor(COLOR + 0.5);
+	cell = vec3(mod(told.r, 256.0), floor(told.r / 256.0), mod(told.b, 4096.0));
+	size = vec2(mod(told.g, 256.0), floor(told.g / 256.0));
+	vec2 from = vec2(mod(told.a, 256.0), floor(told.a / 256.0)) - 128.0;
+	deep = grain * length(MODEL_MATRIX[0].xyz);
+	big = deep * exp2(floor(told.b / 4096.0));
 	custom = INSTANCE_CUSTOM;
 	right = INV_VIEW_MATRIX[0].xyz;
 	upward = INV_VIEW_MATRIX[1].xyz;
@@ -77,12 +81,12 @@ void fragment() {
 		}
 	}
 	bool is_line = here.r < 0.5;
-	// It comes up out of the ground texel by texel.
-	if ((is_line && ahead < 0.5) || (custom.z > 0.0 && custom.z < 0.3 && texel_number(vec2(t)) > custom.z / 0.3)) {
+	// They come up out of the ground texel by texel.
+	if ((is_line && ahead < 0.5) || texel_number(vec2(t)) > custom.z / 0.3) {
 		discard;
 	}
 	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
-	vec3 at = corner + (right * (float(t.x) + 0.5) + upward * (float(t.y) + 0.5) + toward * forward) * big;
+	vec3 at = corner + (right * (float(t.x) + 0.5) + upward * (float(t.y) + 0.5)) * big + toward * forward * deep;
 	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
 	DEPTH = clip.z / clip.w;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
@@ -101,7 +105,7 @@ void fragment() {
 		float flags = floor(custom.w / 10.0 + 0.001);
 		float rooted = clamp(custom.w - flags * 10.0, 0.0, 1.0);
 		float sick = step(1.5, flags);
-		if (kind == 0) {
+		if (kind == PLAIN) {
 			c = mix(c, card_blight * (0.6 + dot(c, vec3(0.5))), sick * 0.6);
 		} else if (mod(flags, 2.0) > 0.5) {
 			c = card_buff;
@@ -112,7 +116,10 @@ void fragment() {
 		if (ahead > here.a + behind) {
 			shown *= 0.55;
 		}
-		float own = kind == LIT ? 1.0 : (kind == JOINT ? 0.8 : (kind == HALF_LIT ? 0.55 : (kind == CRACK ? 0.7 : (kind == SCAR ? 0.25 + 0.75 * clamp(custom.x, 0.0, 1.0) : 0.0))));
+		float own = kind == LIT ? 1.0 : (kind == JOINT ? 0.8 : (kind == HALF_LIT ? 0.55 : (kind == PLAIN ? 0.0 : clamp(custom.x * (kind == SCAR ? 0.7 : 1.0), 0.15, 1.0))));
+		if (kind == SCAR || kind == CRACK) {
+			c = mix(c, to_screen(card_ember), own);
+		}
 		shown = mix(card_steps(shown), c * 1.05, own * (1.0 - 0.8 * rooted));
 		shown = mix(shown, vec3(1.0, 0.95, 0.88), clamp(custom.y, 0.0, 1.0));
 		EMISSION = to_light(shown);

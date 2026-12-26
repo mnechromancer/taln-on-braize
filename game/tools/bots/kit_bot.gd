@@ -99,13 +99,13 @@ func _physics_process(_delta: float) -> void:
 func _answer(dt: float) -> void:
 	_holding = {}
 	_menu_left -= dt
-	if _menu_left > 0.0 or menu.asks != &"next":
+	if _menu_left > 0.0 or not menu.asks in [&"next", &"offer"]:
 		return
 	var left: Array[Kit] = run.kits.filter(func(kit: Kit) -> bool: return not kit.owned)
 	var row: int = 0
 	for id in picks:
 		var at: int = left.find(run.kit(id))
-		if at >= 0:
+		if menu.asks == &"next" and at >= 0:
 			row = at
 			break
 	menu.press(row)

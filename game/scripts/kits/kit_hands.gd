@@ -95,6 +95,8 @@ func press(button: StringName) -> void:
 			var ability: StringName = run.hand.ability_on(button)
 			if ability != &"" and run.hand.knows(ability):
 				run.hand.press(ability)
+			elif button == &"f" and ability == &"":
+				run.progress.ask()
 
 
 func release(button: StringName) -> void:

@@ -1,14 +1,14 @@
 class_name KitProgress
 extends Node
-## How the four-kit run hands things to him (P2-41, spec v1.54): one kit at the
-## start, its abilities one at a time as he gathers light from whoever goes
-## down, another kit with each outpost (or after a while without one), the last
-## before the breaker. Never two new things close together, never two kits
-## within a minute, and no new thing before he has used the last.
-## Once he has everything, light makes a kit hit harder.
+## How the four-kit run hands things to him (P2-41, spec v1.54; P2-43, spec
+## v1.57): one kit at the start, its abilities one at a time, another kit after
+## an outpost. KitRunTuning.comes says when he gets something new (as light
+## comes in, in the quiet spell after a set of waves, or when he asks for it),
+## and KitRunTuning.many how many kits a run has. Once he has everything, a kit
+## hits harder instead.
 ##
-## The progression pass replaces this node; nobody but the HUD and the run
-## asks it anything.
+## The kit in his hand comes first, and no new thing comes before he has used
+## the last. Nobody but the run, the HUD and the menu asks this node anything.
 
 signal learned(kit: Kit, ability: StringName)
 signal stepped(kit: Kit)
@@ -16,11 +16,14 @@ signal took(kit: Kit)
 signal hinted(text: String)
 ## He may pick another kit now.
 signal pick_due(from: Array[Kit])
+## He asked for something new: one of these, each {kit, ability}; no ability: a step up.
+signal offer_due(from: Array[Dictionary])
 
 ## Shared buttons he is told of, with what counts as having found it himself.
 const HINTS: Array[Array] = [
 	[&"space", KitText.HINT_SPACE], [&"under", KitText.HINT_UNDER], [&"over", KitText.HINT_OVER],
 ]
+const HINTS_KITS: Array[Array] = [[&"switch", KitText.HINT_SWITCH], [&"auto", KitText.HINT_AUTO]]
 ## He hasn't touched the last new thing: it waits this long, no longer.
 const PATIENCE := 45.0
 const PICK_AFTER := 2.0
@@ -30,6 +33,13 @@ var run: KitRun
 var tuning: KitRunTuning
 var light: float = 0.0
 var given: int = 0
+## Kits this run has in all.
+var kits_most: int = 4
+## Whether this run, Held, gives the next one a kit more.
+var counts: bool = false
+## Everything he got: {at, kit, what, used}. at and used are seconds of play,
+## used is -1 until he has used it himself; what is &"kit", &"step" or an ability.
+var book: Array[Dictionary] = []
 
 var _quiet_left: float = 0.0
 var _untouched: StringName = &""
@@ -40,20 +50,33 @@ var _pick_left: float = 0.0
 var _last_left: float = -1.0
 ## Seconds since he took a kit.
 var _since_kit: float = 0.0
+var _clock: float = 0.0
+var _since_wave: float = 0.0
+var _in_spell: bool = false
+## He has had what this quiet spell gives, and what this set may tell him.
+var _had: bool = false
+var _told: bool = false
 
 
 func set_up(of: KitRun) -> void:
 	run = of
 	tuning = run.tuning
 	run.swarm().enemy_died.connect(_on_enemy_died)
+	run.wave_sent.connect(func(_index: int) -> void:
+		_since_wave = 0.0
+		_in_spell = false
+		if _wave_of_set() == 1:
+			_had = false
+			_told = false)
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
 		_picks += 1
 		_pick_left = PICK_AFTER)
-	run.breaker_opened.connect(func() -> void: _last_left = LAST_KIT_AFTER)
+	run.breaker_opened.connect(func() -> void:
+		if _has_room():
+			_last_left = LAST_KIT_AFTER)
+	run.ended.connect(_on_ended)
 	for kit in run.kits:
-		kit.used.connect(func(ability: StringName, _by_itself: bool) -> void:
-			if ability == _untouched:
-				_untouched = &"")
+		kit.used.connect(_on_used.bind(kit))
 
 
 func begin(first: StringName, everything: bool) -> void:
@@ -62,19 +85,46 @@ func begin(first: StringName, everything: bool) -> void:
 	_picks = 0
 	_last_left = -1.0
 	_since_kit = 0.0
+	_clock = 0.0
+	_since_wave = 0.0
+	_in_spell = false
+	_had = false
+	_told = false
 	_untouched = &""
 	_quiet_left = tuning.quiet * 0.5
-	_hints = HINTS.duplicate()
+	book.clear()
+	kits_most = run.kits.size() if everything else kits_in_a_run()
+	counts = not everything and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
+	_hints.clear()
+	_add_hints(HINTS)
 	if everything:
-		_hints.append([&"switch", KitText.HINT_SWITCH])
-		_hints.append([&"auto", KitText.HINT_AUTO])
+		_add_hints(HINTS_KITS)
 	for kit in run.kits:
 		if everything or kit.id == first:
 			kit.owned = true
+			_write_down(kit, &"kit")
 		if everything:
 			for ability in kit.order:
 				kit.learn(ability)
 	_show_seams()
+
+
+## What came when, for a report: "0 meteor, 58 cairn (71), ...". In brackets:
+## when he used it first.
+func book_text() -> String:
+	return ", ".join(book.map(func(one: Dictionary) -> String:
+		var what: String = one.kit if one.what == &"kit" else ("%s harder" % one.kit if one.what == &"step" else String(one.what))
+		return "%d %s%s" % [one.at, what, "" if one.used < 0.0 else " (%d)" % one.used]))
+
+
+## How many kits the next run has, the one he starts with included.
+func kits_in_a_run() -> int:
+	match tuning.many:
+		KitRunTuning.Many.TWO:
+			return 2
+		KitRunTuning.Many.ONE_MORE_EACH_TIME:
+			return mini(run.kits.size(), 2 + Meta.state().kit_runs_held)
+	return run.kits.size()
 
 
 ## What the next ability costs.
@@ -82,17 +132,109 @@ func cost() -> float:
 	return minf(tuning.light_most, tuning.light_first + tuning.light_more * given)
 
 
+## For the HUD's bar: how near the next new thing is.
 func share() -> float:
+	if tuning.comes == KitRunTuning.Comes.BETWEEN_WAVES:
+		return 1.0 if in_spell() else float(_wave_of_set()) / tuning.set_waves
 	return clampf(light / maxf(cost(), 1.0), 0.0, 1.0)
+
+
+## And what the bar says.
+func share_text() -> String:
+	if has_everything():
+		return KitText.ALL_KNOWN
+	match tuning.comes:
+		KitRunTuning.Comes.BETWEEN_WAVES:
+			if in_spell():
+				return KitText.SPELL
+			return KitText.WAVE_OF % [maxi(_wave_of_set(), 1), tuning.set_waves]
+		KitRunTuning.Comes.WHEN_ASKED:
+			return KitText.ASK_NOW if light >= cost() else KitText.LIGHT
+	return KitText.LIGHT
 
 
 func has_everything() -> bool:
 	return _next().is_empty()
 
 
+# --- the waves' part in it -------------------------------------------------------
+
+func _in_sets() -> bool:
+	return tuning.comes == KitRunTuning.Comes.BETWEEN_WAVES
+
+
+## 1 to set_waves; 0 before the first.
+func _wave_of_set() -> int:
+	return 0 if run.wave <= 0 else (run.wave - 1) % tuning.set_waves + 1
+
+
+## Seconds until the wave after this one.
+func wave_wait(index: int) -> float:
+	return tuning.set_interval if _in_sets() and index % tuning.set_waves == 0 else tuning.wave_interval
+
+
+## How many come, against a wave of a run with all four kits and no sets.
+func wave_size(index: int) -> float:
+	var size: float = _by_kits(tuning.waves_by_kits)
+	if _in_sets() and not tuning.set_sizes.is_empty():
+		size *= tuning.set_sizes[mini((index - 1) / tuning.set_waves, tuning.set_sizes.size() - 1)]
+	return size
+
+
+## The Health of the outposts and the breaker, the same way.
+func stone_size() -> float:
+	return _by_kits(tuning.stones_by_kits)
+
+
+func _by_kits(sizes: PackedFloat32Array) -> float:
+	return 1.0 if sizes.is_empty() else sizes[clampi(kits_most, 1, sizes.size()) - 1]
+
+
+## A set is through, and nobody much is on him. It lasts until the next set.
+func in_spell() -> bool:
+	return _in_spell
+
+
+func _look_for_spell() -> void:
+	if _in_spell or not _in_sets() or _wave_of_set() != tuning.set_waves or _since_wave < tuning.spell_after:
+		return
+	_in_spell = _since_wave >= tuning.spell_latest \
+			or run.swarm().query_count_in_radius(run.taln().global_position, tuning.spell_near) < tuning.spell_few
+
+
+# --- what he gets ----------------------------------------------------------------
+
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 	if rewarded:
 		light += tuning.light_big if type_id == run.brute.id else 1.0
+
+
+func _on_used(ability: StringName, by_itself: bool, kit: Kit) -> void:
+	if ability == _untouched:
+		_untouched = &""
+	if by_itself:
+		return
+	for one in book:
+		if one.kit == kit.id and one.what == ability and one.used < 0.0:
+			one.used = _clock
+
+
+func _on_ended(outcome: Cycle.Outcome) -> void:
+	if counts and outcome == Cycle.Outcome.HELD:
+		Meta.state().hold_kit_run()
+
+
+func _write_down(kit: Kit, what: StringName) -> void:
+	book.append({"at": _clock, "kit": kit.id, "what": what, "used": -1.0})
+
+
+## Kits he could still get in this run.
+func _kits_left() -> Array[Kit]:
+	return run.kits.filter(func(kit: Kit) -> bool: return not kit.owned)
+
+
+func _has_room() -> bool:
+	return run.owned_kits().size() < kits_most
 
 
 ## {kit, ability} he gets next; no ability: a step up. Empty: nothing left.
@@ -106,6 +248,11 @@ func _next() -> Dictionary:
 	for kit in kits:
 		if kit.next_ability() != &"":
 			return {"kit": kit, "ability": kit.next_ability()}
+	return _next_step()
+
+
+func _next_step() -> Dictionary:
+	var kits: Array[Kit] = run.owned_kits()
 	kits.sort_custom(func(a: Kit, b: Kit) -> bool:
 		return a.step < b.step if a.step != b.step else a.in_hand and not b.in_hand)
 	for kit in kits:
@@ -115,25 +262,61 @@ func _next() -> Dictionary:
 
 
 func tick(delta: float) -> void:
+	_clock += delta
 	_quiet_left -= delta
 	_waited += delta
+	_since_wave += delta
+	_look_for_spell()
 	if _tick_picks(delta):
+		return
+	if _in_sets():
+		_tick_sets()
 		return
 	if _quiet_left > 0.0:
 		return
-	if light >= cost() and (_untouched == &"" or _waited > PATIENCE):
+	if tuning.comes == KitRunTuning.Comes.AS_THEY_COME and light >= cost() and _is_through():
 		var next: Dictionary = _next()
 		if not next.is_empty():
 			light -= cost()
-			given += 1
 			_give(next.kit, next.ability)
 			return
+	_hint()
+
+
+## One new thing a quiet spell, and at most one hint while a set comes.
+func _tick_sets() -> void:
+	if not _in_spell:
+		if not _told and _quiet_left <= 0.0:
+			_told = _hint()
+		return
+	if _had or not _is_through():
+		return
+	var next: Dictionary = _next()
+	if not next.is_empty():
+		_had = true
+		_give(next.kit, next.ability)
+
+
+## He has used the last new thing, or has had long enough to.
+func _is_through() -> bool:
+	return _untouched == &"" or _waited > PATIENCE
+
+
+## Told once, ever, and never what he has found himself. False: nothing to tell.
+func _hint() -> bool:
 	while not _hints.is_empty():
 		var hint: Array = _hints.pop_front()
-		if not run.hands.done.get(hint[0], false):
+		if Meta.state().know_kit_hint(hint[0]) and not run.hands.done.get(hint[0], false):
 			_quiet_left = tuning.quiet
 			hinted.emit(hint[1])
-			return
+			return true
+	return false
+
+
+func _add_hints(from: Array[Array], in_front: bool = false) -> void:
+	var fresh: Array[Array] = from.filter(func(hint: Array) -> bool:
+		return not Meta.state().kit_hints.has(hint[0]) and not _hints.has(hint))
+	_hints = fresh + _hints if in_front else _hints + fresh
 
 
 ## True while a pick only waits for a quiet moment.
@@ -144,42 +327,85 @@ func _tick_picks(delta: float) -> bool:
 		if _last_left <= 0.0:
 			_picks += 1
 	# Who can't get an outpost down with what he has gets another kit anyway.
-	if _picks <= 0 and _since_kit > tuning.kit_latest:
+	if _picks <= 0 and _since_kit > tuning.kit_latest and _has_room():
 		_picks = 1
 	if _picks <= 0:
 		return false
 	_pick_left -= delta
-	if _pick_left > 0.0 or _since_kit < tuning.kit_gap:
+	if _pick_left > 0.0:
 		return false
-	if _quiet_left > 0.0 or run.taln().state != KitTaln.State.GROUND or run.camera().view != KitCamera.View.BEHIND:
+	if _in_sets():
+		if _had or not _in_spell:
+			return false
+	elif _since_kit < tuning.kit_gap and _has_room():
+		return false
+	elif _quiet_left > 0.0:
+		return true
+	if not _has_room():
+		_picks -= 1
+		_step_instead()
+		return true
+	if run.taln().state != KitTaln.State.GROUND or run.camera().view != KitCamera.View.BEHIND:
 		return true
 	_picks -= 1
-	var left: Array[Kit] = run.kits.filter(func(kit: Kit) -> bool: return not kit.owned)
 	_since_kit = 0.0
-	if left.is_empty():
-		return false
-	pick_due.emit(left)
+	_had = true
+	pick_due.emit(_kits_left())
 	return true
+
+
+## An outpost down, and this run has no more kits: one of his hits harder.
+func _step_instead() -> void:
+	var next: Dictionary = _next_step()
+	if not next.is_empty():
+		_had = true
+		_give(next.kit, &"")
 
 
 ## Another kit, into his hand.
 func take(kit: Kit) -> void:
 	kit.owned = true
+	_write_down(kit, &"kit")
 	_show_seams()
 	_quiet_left = tuning.quiet
 	_untouched = &""
-	if not run.hands.done.get(&"switch", false):
-		_hints.push_front([&"switch", KitText.HINT_SWITCH])
-		_hints.insert(1, [&"auto", KitText.HINT_AUTO])
+	_add_hints(HINTS_KITS, true)
 	run.hands.done.erase(&"switch")
 	run.take_kit(kit)
 	took.emit(kit)
 
 
+## F: something new, if he has the light for it. False: not yet.
+func ask() -> bool:
+	if tuning.comes != KitRunTuning.Comes.WHEN_ASKED or run.over:
+		return false
+	var first: Dictionary = _next()
+	if light < cost() or first.is_empty():
+		run.say(KitText.ALL_KNOWN if first.is_empty() else KitText.ASK_LATER)
+		return false
+	var offer: Array[Dictionary] = [first]
+	for kit in run.owned_kits():
+		if kit != first.kit and kit.next_ability() != &"":
+			offer.append({"kit": kit, "ability": kit.next_ability()})
+			break
+	if offer.size() < 2 and first.ability != &"" and not _next_step().is_empty():
+		offer.append(_next_step())
+	offer_due.emit(offer)
+	return true
+
+
+## His answer to an offer.
+func choose(one: Dictionary) -> void:
+	light -= cost()
+	_give(one.kit, one.ability)
+
+
 func _give(kit: Kit, ability: StringName) -> void:
+	given += 1
 	_quiet_left = tuning.quiet
 	_waited = 0.0
 	run.sounds.tell(&"light", 1.4)
+	_write_down(kit, &"step" if ability == &"" else ability)
 	if ability == &"":
 		kit.step += 1
 		_untouched = &""
@@ -189,6 +415,11 @@ func _give(kit: Kit, ability: StringName) -> void:
 	# Only what has a button of its own can wait for him to press it.
 	_untouched = ability if kit.keys.has(ability) and kit.in_hand else &""
 	learned.emit(kit, ability)
+
+
+## True while he hasn't used the last new thing, for the HUD's card.
+func waits_for(ability: StringName) -> bool:
+	return ability != &"" and ability == _untouched and _waited < PATIENCE
 
 
 ## Seams are lit for whoever can raise something there.

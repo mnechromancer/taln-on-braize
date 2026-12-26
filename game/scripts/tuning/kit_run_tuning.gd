@@ -71,6 +71,34 @@ extends Resource
 @export_range(0.0, 1000.0, 0.5) var sling_damage: float = 0.0
 @export_range(0.0, 50.0, 0.1, "suffix:m") var sling_radius: float = 0.0
 
+@export_group("What comes when")
+## When he gets something new (P2-43, spec v1.57). AS_THEY_COME: by light, quiet
+## seconds apart, also in a fight (v1.54 #9). BETWEEN_WAVES: waves come in sets,
+## and he gets one new thing in the quiet spell after each. WHEN_ASKED: light
+## fills, and F gives him one of two when he wants it.
+enum Comes { AS_THEY_COME, BETWEEN_WAVES, WHEN_ASKED }
+## How many kits a run has. ONE_MORE_EACH_TIME: two in his first run, and one
+## more for every run he has Held.
+enum Many { ALL_FOUR, TWO, ONE_MORE_EACH_TIME }
+@export var comes: Comes = Comes.AS_THEY_COME
+@export var many: Many = Many.ALL_FOUR
+## BETWEEN_WAVES: waves in a set, and how long after its last the next set comes.
+@export_range(1, 20, 1) var set_waves: int = 1
+@export_range(0.0, 120.0, 0.5, "suffix:s") var set_interval: float = 0.0
+## How many walkers and runners the sets have, against a wave without sets; the
+## last goes for every set after it.
+@export var set_sizes: PackedFloat32Array = []
+## The quiet spell begins this long after a set's last wave at the earliest,
+## once fewer than so many of them are so near him, or at the latest then.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var spell_after: float = 0.0
+@export_range(0.0, 100.0, 0.5, "suffix:m") var spell_near: float = 0.0
+@export_range(0, 100, 1) var spell_few: int = 0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var spell_latest: float = 0.0
+## A run with one, two, three and four kits: how many come at him, and the
+## Health of the outposts and the breaker, against what is written below.
+@export var waves_by_kits: PackedFloat32Array = []
+@export var stones_by_kits: PackedFloat32Array = []
+
 @export_group("How the kits come in")
 ## Light (one a kill, more for a big one) for the next ability: the first
 ## costs this much, each one after this much more, up to a most.
