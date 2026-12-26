@@ -2,7 +2,8 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--told] [--set=<run|body|meteor|plague|earth|summon|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--told] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|bot>.<key>=<value>]
+## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --first: the kit it starts with; all: the row with all four; each: one run per kit and seed.
 ## --away: nobody at the buttons. He stands where he starts, the kits do what they do by themselves.
 ## --beat: seconds between two things the bot decides to do (0.45); 1.2 is somebody with slow hands.
@@ -11,9 +12,9 @@ extends SceneTree
 ## --auto=<kit,kit>: only these go on by themselves, to see what one is worth.
 ## --held: how many runs he has Held before (0), which says how many kits this one has.
 ## --told: prints when each new thing came.
-## --set: a what-if for this run only. Nothing is saved.
+## --grounds: prints how each kit did on each kind of ground.
+## --set: a what-if for this run only; map: the layout, after --map. Nothing is saved.
 
-const RUN := "res://scenes/kit_run.tscn"
 const BOT_META := "user://bot_meta.json"
 ## A tick this long is one he would see, in ms.
 const HITCH := 30.0
@@ -22,9 +23,12 @@ const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "r
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres"}
 
+## The map it plays on (KitMapLayout.id).
+var map: StringName = KitMapLayout.FIRST
 var limit: float = 900.0
 var away: bool = false
 var told: bool = false
+var grounds: bool = false
 var held_before: int = 0
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
@@ -48,6 +52,8 @@ func _run() -> void:
 			seeds.assign(Array(value.split(",")).map(func(part: String) -> int: return int(part)))
 		elif arg.begins_with("--first="):
 			firsts.assign(KITS if value == "each" else [StringName(value)])
+		elif arg.begins_with("--map="):
+			map = StringName(value)
 		elif arg.begins_with("--limit="):
 			limit = float(value)
 		elif arg == "--away":
@@ -64,6 +70,8 @@ func _run() -> void:
 			alone.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
 		elif arg.begins_with("--held="):
 			held_before = int(value)
+		elif arg == "--grounds":
+			grounds = true
 		elif arg == "--told":
 			told = true
 		elif arg.begins_with("--set="):
@@ -81,7 +89,7 @@ func _run() -> void:
 	quit(failed)
 
 
-## what is <run|body|kit|bot>.<key>=<value>, the value written as GDScript would.
+## what is <map|run|body|kit|bot>.<key>=<value>, the value written as GDScript would.
 func _set_number(what: String) -> void:
 	var owner_name: String = what.get_slice(".", 0)
 	var key: String = what.trim_prefix(owner_name + ".").get_slice("=", 0)
@@ -89,9 +97,10 @@ func _set_number(what: String) -> void:
 	if owner_name == "bot":
 		habits[key] = value
 		return
-	var resource: Resource = load(TUNING[owner_name])
+	var path: String = "res://data/map/kits/%s.tres" % map if owner_name == "map" else TUNING[owner_name]
+	var resource: Resource = load(path)
 	if not key in resource:
-		push_error("No number named %s in %s." % [key, TUNING[owner_name]])
+		push_error("No number named %s in %s." % [key, path])
 		return
 	resource.set(key, value)
 	held.append(resource)
@@ -100,7 +109,7 @@ func _set_number(what: String) -> void:
 func _one(first: StringName, run_seed: int) -> void:
 	var cycle: Cycle = Cycle.director()
 	cycle.next_seed = run_seed
-	var run: KitRun = (load(RUN) as PackedScene).instantiate()
+	var run: KitRun = (load(KitMapLayout.scene_of(map)) as PackedScene).instantiate()
 	root.add_child(run)
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	var bot := KitBot.new()
@@ -181,6 +190,11 @@ func _one(first: StringName, run_seed: int) -> void:
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,
 			" ".join(kits_at), times.size(), "-" if closest == INF else str(int(closest)), run.combos.size(),
 			pressed / maxf(cycle.play_time / 60.0, 0.1), most, ticks[ticks.size() / 2], ticks[int(ticks.size() * 0.99)]])
+	if grounds:
+		for key in run.by_ground:
+			var one: KitRun.OnGround = run.by_ground[key]
+			print("      %-15s %4d s  %3d kills a minute  %3d damage a minute" % [key, one.seconds,
+					one.kills * 60.0 / maxf(one.seconds, 1.0), one.hurt * 60.0 / maxf(one.seconds, 1.0)])
 	if told:
 		for line in lines:
 			print(line)

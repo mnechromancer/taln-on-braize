@@ -72,6 +72,7 @@ const COMBOS: Dictionary[StringName, Array] = {
 const START_TITLE := "Pick a kit"
 ## By how many kits the run has.
 const START_LINES: Dictionary[int, String] = {
+	1: "You play this map with one kit.",
 	2: "You play this run with two kits. You pick the second on the way.",
 	3: "You play this run with three kits. You pick the others on the way.",
 	4: "You pick the others on the way.",
@@ -85,12 +86,32 @@ const UNITS: Dictionary[StringName, String] = {
 	&"shield": "shield", &"hound": "hounds", &"sling": "sling", &"bull": "bull", &"lantern": "lantern",
 }
 
-const AIM_OUTPOSTS := "Break both Fortresses."
+## By how many the map has.
+const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Break both Fortresses.", 3: "Break all three Fortresses."}
+const AIM_OUTPOSTS_LEFT := "%d Fortresses left: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
 const AIM_WALKS := "It walks. Stop it before the Well."
-const LEFT_SIDE := "left"
-const RIGHT_SIDE := "right"
+## By KitRoad.id.
+const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": ""}
+## The kinds of ground, by the kit each was made for: its name, and what it is.
+const GROUNDS: Dictionary[StringName, Array] = {
+	&"meteor": ["Stones", "Pillars to come off, and high rocks to throw yourself from."],
+	&"plague": ["Long view", "One straight road, and a shelf on each side to shoot from."],
+	&"earth": ["Gaps", "Walls across the road. Everyone has to come through the same gaps."],
+	&"summon": ["Open field", "Room for a long line, and a way round on both sides."],
+}
+## By KitMapLayout.id.
+const MAPS: Dictionary[StringName, Array] = {
+	&"two": ["Two roads", "A Fortress on each. The ground is the same on both."],
+	&"three": ["Three roads", "A Fortress on each, and all four kinds of ground."],
+	&"stones": ["Stones", "One kit. Ground for Meteor."],
+	&"view": ["Long view", "One kit. Ground for Plaguebringer."],
+	&"gaps": ["Gaps", "One kit. Ground for Earthshaper."],
+	&"field": ["Open field", "One kit. Ground for Summoner."],
+}
+const MAP_ROW := "Map: %s"
+const MAP_TITLE := "Pick a map"
 const OUTPOST := "Fortress"
 const BREAKER := "Thunderclast"
 const WELL := "Well"
@@ -112,6 +133,7 @@ const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
 const HINT_UNDER := "Shift, held: you go under the map. Nobody can touch you there."
+const HINT_CLEAR := "Hold Shift along this road, and you go under it twice as fast now."
 const HINT_SPACE := "Space: you leap out of there. In the air you drop."
 const HINT_OVER := "Tab: you see it all from above. Tab again to come back."
 const HINT_SWITCH := "Scroll to change kits. The other one goes on by itself."
@@ -161,6 +183,8 @@ const HOLD_FOR: Dictionary[int, String] = {
 	3: "Hold the Well, and you get three kits in the run after.",
 	4: "Hold the Well, and you get all four kits in the run after.",
 }
+## The ground, seconds there, how many a minute, damage a minute.
+const END_GROUND := "%s: %d:%02d there, %d down and %d damage a minute"
 const AGAIN := "Go again"
 const QUIT := "Quit"
 

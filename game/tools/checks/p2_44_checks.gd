@@ -378,7 +378,7 @@ func _check_army() -> void:
 		unit.army = run.summon()
 		unit.is_free = ARMY[i] in [&"guard", &"warden"]
 		if unit.is_free:
-			unit.road = -1
+			unit.road = 0
 		units.append(unit)
 	await process_frame
 	await process_frame

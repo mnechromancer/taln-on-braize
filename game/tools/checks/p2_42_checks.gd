@@ -40,7 +40,7 @@ func _red(index: int) -> Vector4:
 func _check_red() -> void:
 	var stones: Array[KitFoeStone] = run.all_stones()
 	await process_frame
-	var right: bool = stones.size() == KitPlace.GLOBALS.size()
+	var right: bool = stones.size() <= KitPlace.GLOBALS.size()
 	for i in stones.size():
 		var told: Vector4 = _red(i)
 		right = right and told.w == 1.0 and Vector2(told.x, told.y).distance_to(Vector2(stones[i].global_position.x, stones[i].global_position.z)) < 0.01

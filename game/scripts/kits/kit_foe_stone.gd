@@ -14,14 +14,16 @@ signal fell(stone: KitFoeStone)
 @export var radius: float = 2.4
 @export var height: float = 7.0
 @export var display_name: String = ""
-## Which road it stands on: -1 left, 1 right, 0 neither.
-@export var road: int = 0
+## Which of the layout's roads it stands on (KitMapLayout.roads).
+@export var road: int = NO_ROAD
 
+## The breaker stands behind them all.
+const NO_ROAD := -1
 const EYE_RADIUS := 0.62
 
 var max_hp: float = 1.0
 var hp: float = 1.0
-## Nobody can hurt it yet (the breaker, until both outposts are down).
+## Nobody can hurt it yet (the breaker, until every outpost is down).
 var is_shut: bool = false
 var is_down: bool = false
 ## Seconds each eye stays open.
