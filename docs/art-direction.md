@@ -199,7 +199,7 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
-| v1.3 | Taln's head and skin (2026-12-26) | Jamison: "Bareheaded is good". Skin is a new role of his own, #614333 (the hex is Claude's pick, waiting for Jamison's OK) |
+| v1.3 | Taln's head and skin (2026-12-26) | Jamison: "Bareheaded is good". Skin is a new role of his own, #614333 (ruled 2026-12-26: "Merge, skin as it is") |
 | v1.3 | How figures become pixels (2026-12-26) | Jamison: "Sprites, 3 cm a pixel, 32 sides, smooth poses, map in pixels" |
 | v1.3 | The enemies' bodies (2026-12-26) | Jamison: "Empty". A shell with nobody in it: carapace plates around red light. Invented for Braize; no canon Fused type |
 | v1.2 | What rule 1's "value" measures (2026-12-02) | HSV value (the brightest channel), not grayscale luma. Enemy threat #C2185B stays as listed: 76% value, 39% luma |
