@@ -93,6 +93,10 @@ func _fog_density() -> float:
 	return 0.02
 
 
+func _ambient_energy() -> float:
+	return 0.15
+
+
 ## Taln, the camera and what they are tuned by (the four-kit run has its own).
 func _taln_scene() -> String:
 	return "res://scenes/taln.tscn"
@@ -177,7 +181,7 @@ func _add_lighting() -> void:
 	env.background_color = BACKGROUND_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.55, 0.6)
-	env.ambient_light_energy = 0.15
+	env.ambient_light_energy = _ambient_energy()
 	env.fog_enabled = true
 	env.fog_light_color = Color.BLACK
 	env.fog_density = _fog_density()

@@ -46,6 +46,7 @@ var _last_health: float = 0.0
 
 func _ready() -> void:
 	layer = 10
+	visible = false
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
@@ -64,8 +65,15 @@ func _ready() -> void:
 	_map = KitMap.new()
 	_map.run = run
 	_root.add_child(_map)
-	_map.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	_map.position -= Vector2(16.0, 0.0)
+	_map.anchor_left = 1.0
+	_map.anchor_right = 1.0
+	_map.anchor_top = 0.5
+	_map.anchor_bottom = 0.5
+	var small := Vector2(KitMap.WIDE, KitMap.WIDE * run.map_rect.size.y / run.map_rect.size.x)
+	_map.offset_left = -16.0 - small.x
+	_map.offset_right = -16.0
+	_map.offset_top = -small.y * 0.5 - 40.0
+	_map.offset_bottom = small.y * 0.5 - 40.0
 	for i in POPS:
 		var label := _text("", 18, TEXT)
 		label.visible = false
@@ -462,7 +470,6 @@ class KitMap:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(WIDE, WIDE * run.map_rect.size.y / run.map_rect.size.x)
 
 	func _process(delta: float) -> void:
 		_left -= KitClock.real_delta(delta)

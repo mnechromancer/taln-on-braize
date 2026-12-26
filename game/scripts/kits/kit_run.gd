@@ -35,6 +35,8 @@ const ROADS: Dictionary[int, Array] = {
 	1: [Vector2(9, -16), Vector2(16, -34), Vector2(17, -58), Vector2(17, -64), Vector2(17, -100), Vector2(9, -134)],
 }
 const GUARD: KitUnitTuning = preload("res://data/tuning/kits/units/guard.tres")
+## What goes on for as long as they stand there is told this seldom (s).
+const TOLD_EVERY: Dictionary[StringName, float] = {&"mason": 9.0, &"rampart": 9.0, &"lit": 9.0, &"carry": 9.0, &"foul": 9.0}
 const EYE_OPEN := 4.5
 const EYE_EVERY := 8.0
 
@@ -72,6 +74,9 @@ var _combo_told: Dictionary[StringName, float] = {}
 var _clock: float = 0.0
 var _go_under: bool = false
 var _units: Array[KitUnit] = []
+## Who has reached the Well, and on which tick: the swarm takes them away a
+## step later, and nobody costs it twice.
+var _arrived: Dictionary[int, int] = {}
 var _end_left: float = -1.0
 
 @onready var clock: KitClock = $KitClock
@@ -139,6 +144,9 @@ func begin(first: StringName, everything: bool = false) -> void:
 	Cycle.director().begin_cycle(self)
 	progress.begin(first, everything)
 	take_kit(kit(first))
+	# Down from the whole map to behind his shoulder.
+	camera().show_all()
+	camera().set_view(KitCamera.View.BEHIND)
 
 
 func reset_for_cycle() -> void:
@@ -435,7 +443,7 @@ func shake(much: float) -> void:
 
 ## Two kits did something together. again: not more often than this (s).
 func combo(id: StringName, at: Vector3, again: float = 0.4) -> void:
-	if _clock - _combo_told.get(id, -99.0) < again:
+	if _clock - _combo_told.get(id, -99.0) < maxf(again, TOLD_EVERY.get(id, 0.0)):
 		return
 	_combo_told[id] = _clock
 	combos[id] = combos.get(id, 0) + 1
@@ -606,9 +614,11 @@ func _walk_guards() -> void:
 func _watch_well() -> void:
 	var at: Vector3 = well_at()
 	var cost: float = 0.0
+	var now: int = Engine.get_physics_frames()
 	for slot: int in _swarm.indices_in_radius(at, tuning.well_radius):
-		if _swarm.get_enemy_hp(slot) <= 0.0:
+		if _swarm.get_enemy_hp(slot) <= 0.0 or now - _arrived.get(slot, -9) < 3:
 			continue
+		_arrived[slot] = now
 		var type: SwarmType = _swarm.get_enemy_type(slot)
 		cost += tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
@@ -676,6 +686,26 @@ func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_o
 		hurt_around(at, radius, at_taln, at_others)
 		fx.puff(at + Vector3.UP * 0.2, 8, KitLook.PALETTE.color(&"threat"), 6.0, 0.2, 0.5)
 		sounds.play(&"broke", at, 0.35, 1.0), true)
+
+
+## A stone from one of his, thrown so that it lands there. The run sees to the
+## landing: whoever threw it may be gone by then. at_stone: how many times its
+## damage Braize's stones take. foul: whoever it hits falls ill.
+func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amount: float, push: float,
+		at_stone: float, color: Color, foul: bool = false) -> void:
+	shots.toss(look, from, to, 0.0, func(at: Vector3) -> void:
+		_swarm.blast(at, radius, amount, Damage.Type.KINETIC, push, 4.5, 3.0)
+		for stone: KitFoeStone in foe_stones_within(at, radius + 0.3):
+			stone.hurt(amount * at_stone, at)
+		if foul:
+			var ill: int = 0
+			for slot: int in _swarm.indices_in_radius(at, radius + 0.6):
+				if _swarm.infect_enemy(slot, 1):
+					ill += 1
+			if ill > 0:
+				combo(&"foul", at)
+		fx.ring(at, radius, color, 0.24)
+		sounds.play(&"broke", at, 0.3, 1.35))
 
 
 ## A blow of theirs on the ground: Taln, and everything of his in it.

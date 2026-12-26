@@ -57,6 +57,8 @@ var _from: Transform3D
 var _from_fov: float = 60.0
 var _from_share: float = 1.0
 var _clock: float = 0.0
+## What the sight closes in on, until he turns the view himself.
+var _kept: Variant = null
 var _env: Environment
 var _env_back: Color
 ## The way it comes round to on its own, along a throw let go on the map; NAN for none.
@@ -72,6 +74,8 @@ func _ready() -> void:
 	_camera.near = 0.1
 	_camera.far = 600.0
 	_reticle.visible = false
+	# The rig's arm would put the camera back on its end every physics tick.
+	$PitchPivot/SpringArm3D.set_physics_process_internal(false)
 	var world: WorldEnvironment = get_parent().get_node_or_null("WorldEnvironment")
 	if world:
 		# The station makes the environment its own in its _ready, after this.
@@ -95,8 +99,23 @@ func recenter() -> void:
 	_behind = kit_tuning.distance
 	_behind_fov = kit_tuning.fov_deg
 	_free = 1.0
+	_lean = 0.0
+	_fast = 0.0
+	_lift = 0.0
+	_trauma = 0.0
 	_from_share = 1.0
 	_comes_round = NAN
+	_kept = null
+
+
+## Out over the whole map at once: the start screen's picture, and where the
+## first look comes down from.
+func show_all() -> void:
+	recenter()
+	view = View.MAP
+	_shown = View.MAP
+	far_share = 1.0
+	_frame_him(0.0)
 
 
 func set_view(to: View) -> void:
@@ -116,6 +135,8 @@ func set_view(to: View) -> void:
 
 
 func set_sight(on: bool) -> void:
+	if on != sighted:
+		_kept = _middle()
 	sighted = on
 	if on:
 		zoom = kit_tuning.sight_zoom
@@ -197,6 +218,14 @@ func cursor_point() -> Variant:
 	return Plane(Vector3.UP, 0.0).intersects_ray(from, dir)
 
 
+## Where the line through the middle ends.
+func _middle() -> Vector3:
+	var from: Vector3 = _camera.global_position
+	var to: Vector3 = from - _camera.global_basis.z * 300.0
+	var hit: Dictionary = _ray(from, to)
+	return to if hit.is_empty() else hit.position
+
+
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, SOLID_MASK)
 	query.exclude = [(target as CollisionObject3D).get_rid()]
@@ -245,6 +274,7 @@ func metres_per_pixel() -> float:
 
 ## Turns the view (radians); slower through the sight and from far off.
 func turn(by_yaw: float, by_pitch: float) -> void:
+	_kept = null
 	var slower: float = 1.0 / lerpf(1.0, zoom, sight_share)
 	if view != View.UNDER:
 		slower *= 1.0 - 0.55 * far_share
@@ -312,12 +342,12 @@ func _frame_him(dt: float) -> void:
 	var was: float = sight_share
 	sight_share = move_toward(sight_share, 1.0 if sighted else 0.0, dt / maxf(t.sight_seconds, 0.001))
 	if sight_share != was:
-		var from: Vector3 = _camera.global_position
-		var hit: Dictionary = _ray(from, from - _camera.global_basis.z * 300.0)
-		kept = hit.position if not hit.is_empty() else from - _camera.global_basis.z * 300.0
+		kept = _kept if _kept != null else _middle()
+	else:
+		_kept = null
 	var near: Transform3D = _behind_him(dt)
 	if kept != null:
-		for i in 2:
+		for i in 3:
 			var to: Vector3 = (kept as Vector3) - near.origin
 			yaw = KitTaln.bearing_of(to)
 			pitch = clampf(atan2(to.y, Vector2(to.x, to.z).length()) - _lean, -1.45, 1.1)

@@ -91,6 +91,7 @@ func _shut() -> void:
 func ask_start() -> void:
 	if run.hand or Cycle.director().station == run:
 		return
+	run.camera().show_all()
 	_open(&"start", KitText.START_TITLE, KitText.START_LINE)
 	for kit in run.kits:
 		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false))

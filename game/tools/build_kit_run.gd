@@ -73,6 +73,11 @@ func _fog_density() -> float:
 	return 0.0025
 
 
+## From behind his shoulder he has to see them from far off.
+func _ambient_energy() -> float:
+	return 0.9
+
+
 func _taln_scene() -> String:
 	return "res://scenes/kit_taln.tscn"
 

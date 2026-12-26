@@ -47,7 +47,7 @@ background_mode = 1
 background_color = Color(0.043137256, 0.043137256, 0.05490196, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.55, 0.6, 1)
-ambient_light_energy = 0.15
+ambient_light_energy = 0.9
 fog_enabled = true
 fog_light_color = Color(0, 0, 0, 1)
 fog_density = 0.0025
@@ -78,153 +78,153 @@ size = Vector3(50, 1.6, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_7l4gt"]
 size = Vector3(50, 1.6, 3)
 
-[node name="KitRun" type="Node3D" unique_id=2056985945]
+[node name="KitRun" type="Node3D" unique_id=2014924672]
 script = ExtResource("1_xfb2g")
 map_rect = Rect2(-25, -172, 50, 182)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1873590719]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1627836627]
 environment = SubResource("Environment_jy2vy")
 
-[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=87089535]
+[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=1194842036]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
 visible = false
 shadow_enabled = true
 
-[node name="StationGround" type="StaticBody3D" parent="." unique_id=1324786276]
+[node name="StationGround" type="StaticBody3D" parent="." unique_id=1244065481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80)
 script = ExtResource("2_tdb7a")
 size_m = 192
 material = SubResource("ShaderMaterial_qohu1")
 tuning = ExtResource("4_4kyxd")
 
-[node name="Map" type="Node3D" parent="." unique_id=670134105]
+[node name="Map" type="Node3D" parent="." unique_id=1602395733]
 
-[node name="Pillar1" type="StaticBody3D" parent="Map" unique_id=2085884611]
+[node name="Pillar1" type="StaticBody3D" parent="Map" unique_id=1907820510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -28)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar2" type="StaticBody3D" parent="Map" unique_id=1909333283]
+[node name="Pillar2" type="StaticBody3D" parent="Map" unique_id=516893387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -30)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar3" type="StaticBody3D" parent="Map" unique_id=1500779329]
+[node name="Pillar3" type="StaticBody3D" parent="Map" unique_id=1548465672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -46)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar4" type="StaticBody3D" parent="Map" unique_id=1912734499]
+[node name="Pillar4" type="StaticBody3D" parent="Map" unique_id=95810827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -50)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar5" type="StaticBody3D" parent="Map" unique_id=1046548380]
+[node name="Pillar5" type="StaticBody3D" parent="Map" unique_id=656925572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -70)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar6" type="StaticBody3D" parent="Map" unique_id=2055037237]
+[node name="Pillar6" type="StaticBody3D" parent="Map" unique_id=1742465396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -88)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar7" type="StaticBody3D" parent="Map" unique_id=705099324]
+[node name="Pillar7" type="StaticBody3D" parent="Map" unique_id=426823288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -106)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar8" type="StaticBody3D" parent="Map" unique_id=2047973574]
+[node name="Pillar8" type="StaticBody3D" parent="Map" unique_id=867850415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -104)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar9" type="StaticBody3D" parent="Map" unique_id=1896216358]
+[node name="Pillar9" type="StaticBody3D" parent="Map" unique_id=1900099109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -122)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar10" type="StaticBody3D" parent="Map" unique_id=2131147456]
+[node name="Pillar10" type="StaticBody3D" parent="Map" unique_id=767166929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -124)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar11" type="StaticBody3D" parent="Map" unique_id=58683256]
+[node name="Pillar11" type="StaticBody3D" parent="Map" unique_id=1653301119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -140)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Pillar12" type="StaticBody3D" parent="Map" unique_id=266688647]
+[node name="Pillar12" type="StaticBody3D" parent="Map" unique_id=111687794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -140)
 script = ExtResource("5_qtxwx")
 radius = 1.15
 height = 6.6
 
-[node name="Ledge1" type="StaticBody3D" parent="Map" unique_id=770396274]
+[node name="Ledge1" type="StaticBody3D" parent="Map" unique_id=755041190]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -59)
 script = ExtResource("5_qtxwx")
 size = Vector3(16, 0, 30)
 height = 3.0
 
-[node name="Ledge2" type="StaticBody3D" parent="Map" unique_id=419525333]
+[node name="Ledge2" type="StaticBody3D" parent="Map" unique_id=571557396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -97.5)
 script = ExtResource("5_qtxwx")
 size = Vector3(16, 0, 29)
 height = 3.0
 
-[node name="Edges" type="Node3D" parent="." unique_id=1171616043]
+[node name="Edges" type="Node3D" parent="." unique_id=976759476]
 
-[node name="West" type="MeshInstance3D" parent="Edges" unique_id=1528351712 groups=["wall_block"]]
+[node name="West" type="MeshInstance3D" parent="Edges" unique_id=515627855 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0.8, -81)
 material_override = SubResource("ShaderMaterial_djra3")
 mesh = SubResource("BoxMesh_f7cpp")
 
-[node name="East" type="MeshInstance3D" parent="Edges" unique_id=226856552 groups=["wall_block"]]
+[node name="East" type="MeshInstance3D" parent="Edges" unique_id=1582905474 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0.8, -81)
 material_override = SubResource("ShaderMaterial_djra3")
 mesh = SubResource("BoxMesh_n345l")
 
-[node name="North" type="MeshInstance3D" parent="Edges" unique_id=2000966902 groups=["wall_block"]]
+[node name="North" type="MeshInstance3D" parent="Edges" unique_id=305160816 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -173.5)
 material_override = SubResource("ShaderMaterial_djra3")
 mesh = SubResource("BoxMesh_0be6d")
 
-[node name="South" type="MeshInstance3D" parent="Edges" unique_id=847109799 groups=["wall_block"]]
+[node name="South" type="MeshInstance3D" parent="Edges" unique_id=818522649 groups=["wall_block"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 11.5)
 material_override = SubResource("ShaderMaterial_djra3")
 mesh = SubResource("BoxMesh_7l4gt")
 
-[node name="TalnSpawn" type="Marker3D" parent="." unique_id=352630935]
+[node name="TalnSpawn" type="Marker3D" parent="." unique_id=1451987325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
 
-[node name="Taln" type="CharacterBody3D" parent="." unique_id=1562976281 groups=["taln"] instance=ExtResource("6_7tj6p")]
+[node name="Taln" type="CharacterBody3D" parent="." unique_id=168758026 groups=["taln"] instance=ExtResource("6_7tj6p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=459849409 node_paths=PackedStringArray("target") instance=ExtResource("9_mv663")]
+[node name="CameraRig" type="Node3D" parent="." unique_id=1254620167 node_paths=PackedStringArray("target") instance=ExtResource("9_mv663")]
 top_level = true
 kit_tuning = ExtResource("11_ykjtu")
 target = NodePath("../Taln")
 
-[node name="PixelView" type="Node" parent="." unique_id=1946351176 node_paths=PackedStringArray("rig")]
+[node name="PixelView" type="Node" parent="." unique_id=459569477 node_paths=PackedStringArray("rig")]
 script = ExtResource("13_ftlaw")
 tuning = ExtResource("14_l3rbc")
 rig = NodePath("../CameraRig")
 
-[node name="SwarmServer" type="SwarmServer" parent="." unique_id=453267651]
+[node name="SwarmServer" type="SwarmServer" parent="." unique_id=656999126]
 tuning = ExtResource("15_ulcba")
 
-[node name="SpawnDirector" type="Node" parent="." unique_id=1745610923 node_paths=PackedStringArray("swarm", "ground", "target")]
+[node name="SpawnDirector" type="Node" parent="." unique_id=1059376656 node_paths=PackedStringArray("swarm", "ground", "target")]
 script = ExtResource("16_3b4se")
 tuning = ExtResource("17_lc5gh")
 swarm_type = ExtResource("18_eky5s")
@@ -232,34 +232,34 @@ swarm = NodePath("../SwarmServer")
 ground = NodePath("../StationGround")
 target = NodePath("../Taln")
 
-[node name="StationContext" type="Node" parent="." unique_id=388191584]
+[node name="StationContext" type="Node" parent="." unique_id=1974176545]
 script = ExtResource("19_bncst")
 tuning = ExtResource("20_psp0i")
 
-[node name="MoteServer" type="MoteServer" parent="." unique_id=2077213247]
+[node name="MoteServer" type="MoteServer" parent="." unique_id=1785109552]
 tuning = ExtResource("21_acqg2")
 mesh = ExtResource("22_aul48")
 material = ExtResource("23_drj26")
 
-[node name="Well" type="Node" parent="." unique_id=2119854509 node_paths=PackedStringArray("taln", "spawner", "ground")]
+[node name="Well" type="Node" parent="." unique_id=1829209151 node_paths=PackedStringArray("taln", "spawner", "ground")]
 script = ExtResource("24_tops3")
 tuning = ExtResource("25_7pvia")
 taln = NodePath("../Taln")
 spawner = NodePath("../SpawnDirector")
 ground = NodePath("../StationGround")
 
-[node name="Catalysis" type="Node" parent="." unique_id=834604936 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
+[node name="Catalysis" type="Node" parent="." unique_id=1252899106 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
 script = ExtResource("26_ttcgd")
 tuning = ExtResource("27_w0nv3")
 taln = NodePath("../Taln")
 menu = NodePath("../LevelUpMenu")
 camera_rig = NodePath("../CameraRig")
 
-[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=1071044156 node_paths=PackedStringArray("taln")]
+[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=678261381 node_paths=PackedStringArray("taln")]
 script = ExtResource("28_kuxgg")
 taln = NodePath("../Taln")
 
-[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=117701955 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("29_ghfx4")]
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1633467885 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("29_ghfx4")]
 layer = 10
 taln = NodePath("../Taln")
 camera_rig = NodePath("../CameraRig")
@@ -267,103 +267,103 @@ swarm = NodePath("../SwarmServer")
 spawner = NodePath("../SpawnDirector")
 agony_tuning = ExtResource("27_w0nv3")
 
-[node name="Seams" type="Node3D" parent="." unique_id=1388219606]
+[node name="Seams" type="Node3D" parent="." unique_id=1358040256]
 
-[node name="Seam1" type="Node3D" parent="Seams" unique_id=1046721636]
+[node name="Seam1" type="Node3D" parent="Seams" unique_id=1479372143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -20)
 script = ExtResource("31_vbfsx")
 
-[node name="Seam2" type="Node3D" parent="Seams" unique_id=697028288]
+[node name="Seam2" type="Node3D" parent="Seams" unique_id=2008181211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -20)
 script = ExtResource("31_vbfsx")
 kind = &"bell"
 
-[node name="Seam3" type="Node3D" parent="Seams" unique_id=1736788176]
+[node name="Seam3" type="Node3D" parent="Seams" unique_id=350189617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -40)
 script = ExtResource("31_vbfsx")
 kind = &"hammer"
 
-[node name="Seam4" type="Node3D" parent="Seams" unique_id=1529803183]
+[node name="Seam4" type="Node3D" parent="Seams" unique_id=1933532712]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -42)
 script = ExtResource("31_vbfsx")
 
-[node name="Seam5" type="Node3D" parent="Seams" unique_id=705919555]
+[node name="Seam5" type="Node3D" parent="Seams" unique_id=430657668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -54)
 script = ExtResource("31_vbfsx")
 kind = &"bell"
 
-[node name="Seam6" type="Node3D" parent="Seams" unique_id=1774629846]
+[node name="Seam6" type="Node3D" parent="Seams" unique_id=1578290430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -58)
 script = ExtResource("31_vbfsx")
 kind = &"hammer"
 
-[node name="Seam7" type="Node3D" parent="Seams" unique_id=1281600440]
+[node name="Seam7" type="Node3D" parent="Seams" unique_id=2096974597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -66)
 script = ExtResource("31_vbfsx")
 
-[node name="Seam8" type="Node3D" parent="Seams" unique_id=179815044]
+[node name="Seam8" type="Node3D" parent="Seams" unique_id=2083011910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -84)
 script = ExtResource("31_vbfsx")
 kind = &"bell"
 
-[node name="Seam9" type="Node3D" parent="Seams" unique_id=325293472]
+[node name="Seam9" type="Node3D" parent="Seams" unique_id=1879395240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -78)
 script = ExtResource("31_vbfsx")
 
-[node name="Seam10" type="Node3D" parent="Seams" unique_id=463455908]
+[node name="Seam10" type="Node3D" parent="Seams" unique_id=2137877535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -80)
 script = ExtResource("31_vbfsx")
 kind = &"hammer"
 
-[node name="Seam11" type="Node3D" parent="Seams" unique_id=901836500]
+[node name="Seam11" type="Node3D" parent="Seams" unique_id=1355443210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -96)
 script = ExtResource("31_vbfsx")
 
-[node name="Seam12" type="Node3D" parent="Seams" unique_id=782832563]
+[node name="Seam12" type="Node3D" parent="Seams" unique_id=1242413108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -98)
 script = ExtResource("31_vbfsx")
 kind = &"bell"
 
-[node name="Seam13" type="Node3D" parent="Seams" unique_id=1579156113]
+[node name="Seam13" type="Node3D" parent="Seams" unique_id=571267280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -116)
 script = ExtResource("31_vbfsx")
 kind = &"hammer"
 
-[node name="Seam14" type="Node3D" parent="Seams" unique_id=824298530]
+[node name="Seam14" type="Node3D" parent="Seams" unique_id=1245579759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -112)
 script = ExtResource("31_vbfsx")
 
-[node name="Seam15" type="Node3D" parent="Seams" unique_id=331588485]
+[node name="Seam15" type="Node3D" parent="Seams" unique_id=422766914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -122)
 script = ExtResource("31_vbfsx")
 kind = &"bell"
 
-[node name="Seam16" type="Node3D" parent="Seams" unique_id=1189581957]
+[node name="Seam16" type="Node3D" parent="Seams" unique_id=2049170927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -134)
 script = ExtResource("31_vbfsx")
 kind = &"hammer"
 
-[node name="Seam17" type="Node3D" parent="Seams" unique_id=1702501590]
+[node name="Seam17" type="Node3D" parent="Seams" unique_id=1780814618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -132)
 script = ExtResource("31_vbfsx")
 
-[node name="FoeStones" type="Node3D" parent="." unique_id=1203045823]
+[node name="FoeStones" type="Node3D" parent="." unique_id=1816302848]
 
-[node name="Left" type="AnimatableBody3D" parent="FoeStones" unique_id=1938506453]
+[node name="Left" type="AnimatableBody3D" parent="FoeStones" unique_id=1536702538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -92)
 script = ExtResource("32_484rm")
 eyes = Array[Vector3]([Vector3(0, 4.6, 2.3)])
 display_name = "Outpost"
 road = -1
 
-[node name="Right" type="AnimatableBody3D" parent="FoeStones" unique_id=700922722]
+[node name="Right" type="AnimatableBody3D" parent="FoeStones" unique_id=1989793706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -72)
 script = ExtResource("32_484rm")
 eyes = Array[Vector3]([Vector3(0, 4.6, 2.3)])
 display_name = "Outpost"
 road = 1
 
-[node name="Breaker" type="AnimatableBody3D" parent="FoeStones" unique_id=597336811]
+[node name="Breaker" type="AnimatableBody3D" parent="FoeStones" unique_id=629926692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -148)
 script = ExtResource("32_484rm")
 eyes = Array[Vector3]([Vector3(-1.05, 6.2, 3.1), Vector3(1.05, 6.2, 3.1), Vector3(0, 4.3, 3.2)])
@@ -372,54 +372,54 @@ radius = 4.0
 height = 9.0
 display_name = "Breaker"
 
-[node name="KitWell" type="Node3D" parent="." unique_id=691574698 node_paths=PackedStringArray("run")]
+[node name="KitWell" type="Node3D" parent="." unique_id=1221398648 node_paths=PackedStringArray("run")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 script = ExtResource("33_o7w8h")
 run = NodePath("..")
 
-[node name="Structures" type="Node3D" parent="." unique_id=1697604533 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
+[node name="Structures" type="Node3D" parent="." unique_id=653443766 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
 script = ExtResource("34_83ljm")
 taln = NodePath("../Taln")
 swarm = NodePath("../SwarmServer")
 ground = NodePath("../StationGround")
 motes = NodePath("../MoteServer")
 
-[node name="KitClock" type="Node" parent="." unique_id=636237334]
+[node name="KitClock" type="Node" parent="." unique_id=941187326]
 script = ExtResource("35_0cydj")
 
-[node name="KitHands" type="Node" parent="." unique_id=1736351552]
+[node name="KitHands" type="Node" parent="." unique_id=1484019801]
 script = ExtResource("36_egbmq")
 
-[node name="KitProgress" type="Node" parent="." unique_id=1954923318]
+[node name="KitProgress" type="Node" parent="." unique_id=1663616751]
 script = ExtResource("37_ni8xw")
 
-[node name="KitFx" type="Node3D" parent="." unique_id=237234485]
+[node name="KitFx" type="Node3D" parent="." unique_id=2146941696]
 script = ExtResource("38_7gwv3")
 
-[node name="KitShots" type="Node3D" parent="." unique_id=1496924147]
+[node name="KitShots" type="Node3D" parent="." unique_id=858131929]
 script = ExtResource("39_ap4px")
 
-[node name="KitSounds" type="Node3D" parent="." unique_id=1293046695]
+[node name="KitSounds" type="Node3D" parent="." unique_id=1040657395]
 script = ExtResource("40_fjj7g")
 
-[node name="Kits" type="Node" parent="." unique_id=1816015773]
+[node name="Kits" type="Node" parent="." unique_id=421274302]
 
-[node name="Meteor" type="Node" parent="Kits" unique_id=2136420077]
+[node name="Meteor" type="Node" parent="Kits" unique_id=1843975494]
 script = ExtResource("41_d2tgs")
 
-[node name="Plague" type="Node" parent="Kits" unique_id=110639541]
+[node name="Plague" type="Node" parent="Kits" unique_id=1428078718]
 script = ExtResource("42_pi7g4")
 
-[node name="Earth" type="Node" parent="Kits" unique_id=1758711028]
+[node name="Earth" type="Node" parent="Kits" unique_id=730399025]
 script = ExtResource("43_ukcfy")
 
-[node name="Summon" type="Node" parent="Kits" unique_id=905183485]
+[node name="Summon" type="Node" parent="Kits" unique_id=1623971515]
 script = ExtResource("44_2spnt")
 
-[node name="KitHud" type="CanvasLayer" parent="." unique_id=1826158122 node_paths=PackedStringArray("run")]
+[node name="KitHud" type="CanvasLayer" parent="." unique_id=506120470 node_paths=PackedStringArray("run")]
 script = ExtResource("45_0ntov")
 run = NodePath("..")
 
-[node name="KitMenu" type="CanvasLayer" parent="." unique_id=1561231342 node_paths=PackedStringArray("run")]
+[node name="KitMenu" type="CanvasLayer" parent="." unique_id=461274934 node_paths=PackedStringArray("run")]
 script = ExtResource("46_2wv4i")
 run = NodePath("..")

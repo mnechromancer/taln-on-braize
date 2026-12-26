@@ -140,19 +140,8 @@ func _throw() -> void:
 	_act_glow = 1.0
 	_head.rotation.y = KitTaln.bearing_of(target - at)
 	var foul: bool = foul_left > 0.0
-	run.shots.toss(&"spores" if foul else &"tower", from, target, 0.0, func(there: Vector3) -> void:
-		swarm.blast(there, def.width, def.damage * _power(), Damage.Type.KINETIC, 6.0, 4.0, 3.0)
-		for stone: KitFoeStone in run.foe_stones_within(there, def.width):
-			stone.hurt(def.damage * run.earth().tuning.tower_stone_mult * _power(), there)
-		if foul:
-			var ill: int = 0
-			for slot: int in swarm.indices_in_radius(there, def.width + 0.6):
-				if swarm.infect_enemy(slot, 1):
-					ill += 1
-			if ill > 0:
-				run.combo(&"foul", there)
-		run.fx.ring(there, def.width, KitLook.kit_color(&"earth"), 0.25)
-		run.sounds.play(&"broke", there, 0.35, 1.2))
+	run.throw_ours(&"spores" if foul else &"tower", from, target, def.width, def.damage * _power(), 6.0,
+			run.earth().tuning.tower_stone_mult, KitLook.kit_color(&"earth"), foul)
 	run.sounds.play(&"shot", at, 0.6, 0.9)
 
 

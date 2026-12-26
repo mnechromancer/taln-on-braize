@@ -303,12 +303,8 @@ func _throw() -> void:
 	face = KitTaln.bearing_of(target - global_position)
 	if far_mult > 1.0:
 		run.combo(&"rampart", global_position)
-	run.shots.toss(&"shot", from, target, 0.0, func(there: Vector3) -> void:
-		swarm.blast(there, def.throw_radius, def.damage * power(), Damage.Type.KINETIC, def.push, 5.0, 3.0)
-		for stone: KitFoeStone in run.foe_stones_within(there, def.throw_radius + 0.5):
-			stone.hurt(def.damage * run.summon().tuning.stone_mult * power(), there)
-		run.fx.ring(there, def.throw_radius, KitLook.kit_color(&"summon"), 0.22)
-		run.sounds.play(&"broke", there, 0.25, 1.5))
+	run.throw_ours(&"shot", from, target, def.throw_radius, def.damage * power(), def.push,
+			run.summon().tuning.stone_mult, KitLook.kit_color(&"summon"))
 	run.sounds.play(&"shot", global_position, 0.35, 1.3)
 
 

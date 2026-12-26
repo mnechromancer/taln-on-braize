@@ -64,7 +64,7 @@ const COMBOS: Dictionary[StringName, Array] = {
 	&"foul": ["Foul stones", "You put spores on a tower. Its stones make them ill now."],
 	&"perch": ["Perch", "You draw twice as fast on top of a tower."],
 	&"carry": ["Carriers", "Your hound bit a sick one and made the next one ill."],
-	&"lit": ["In the light", "Near your lantern every thorn counts as one in the eye."],
+	&"lit": ["In the light", "Shoot whoever stands near your lantern, and it counts as the eye."],
 	&"rampart": ["Rampart", "Your slings throw farther beside a wall."],
 	&"mason": ["Mason", "Your lantern mends your walls and towers."],
 }
