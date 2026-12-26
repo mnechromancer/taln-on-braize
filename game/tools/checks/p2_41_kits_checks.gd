@@ -516,6 +516,8 @@ func _check_summon() -> void:
 	var at_well: int = summon.army().filter(func(u: KitUnit) -> bool: return u.guards_well).size()
 	_check("Summoner by itself: it raises an army, shields and slings at the Well", at_well >= 2 and summon.army().size() > at_well,
 			"%d at the Well of %d" % [at_well, summon.army().size()])
+	_check("Summoner by itself: it leaves him places to fill", summon.taken() <= summon.tuning.auto_room and summon.tuning.auto_room < summon.room()
+			and summon.motes >= 5.0, "%.0f of %d taken, %.0f motes left" % [summon.taken(), summon.room(), summon.motes])
 
 
 # --- two kits at once ------------------------------------------------------------

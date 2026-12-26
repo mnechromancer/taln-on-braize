@@ -11,6 +11,8 @@ const DIM := Color("8c867a")
 const DARK := Color("0b0b0e", 0.72)
 const TRACK := Color("0b0b0e", 0.85)
 const CARD_SECONDS := 7.0
+## The card of an ability he hasn't used yet stays this long, if none waits.
+const CARD_MOST := 25.0
 const LINE_SECONDS := 1.8
 const POP_SECONDS := 0.9
 const POPS := 16
@@ -36,7 +38,10 @@ var _card_name: Label
 var _card_line: Label
 var _card_style: StyleBoxFlat
 var _card_left: float = 0.0
-## Cards that wait: [name, line, color].
+## What the card is about, if he can press it, and how long it is up.
+var _card_for: StringName = &""
+var _card_up: float = 0.0
+## Cards that wait: [name, line, color, ability].
 var _cards: Array[Array] = []
 var _pops: Array[Dictionary] = []
 var _next_pop: int = 0
@@ -91,7 +96,7 @@ func set_up() -> void:
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
 		var words: Array = KitText.of(kit.id, ability)
 		var key: String = KitText.BUTTONS.get(kit.keys.get(ability, &""), "")
-		card(words[0] if key.is_empty() else "%s   %s" % [key, words[0]], words[1], kit.color()))
+		card(words[0] if key.is_empty() else "%s   %s" % [key, words[0]], words[1], kit.color(), ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color()))
 	run.progress.took.connect(_introduce)
@@ -109,6 +114,7 @@ func _introduce(kit: Kit) -> void:
 func reset() -> void:
 	_cards.clear()
 	_card_left = 0.0
+	_card_for = &""
 	_card.visible = false
 	_line_left = 0.0
 	_line.text = ""
@@ -311,8 +317,8 @@ func say(text: String) -> void:
 
 
 ## Something new, over the buttons, one after the other.
-func card(title: String, line: String, color: Color) -> void:
-	_cards.append([title, line, color])
+func card(title: String, line: String, color: Color, ability: StringName = &"") -> void:
+	_cards.append([title, line, color, ability])
 
 
 func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
@@ -352,15 +358,16 @@ func _process(delta: float) -> void:
 	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
 	_show_slots()
 	_show_kits()
-	var all: bool = run.progress.has_everything()
-	_light_text.text = KitText.ALL_KNOWN if all else KitText.LIGHT
-	(_light.back as Control).visible = not all
+	_light_text.text = run.progress.share_text()
+	(_light.back as Control).visible = not run.progress.has_everything()
 	_fill(_light, run.progress.share())
 	_hint.text = run.hand.hint_text()
 	_line_left -= dt
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
 	_card_left -= dt
-	if _card_left <= 0.0:
+	_card_up += dt
+	var waits: bool = _cards.is_empty() and _card_up < CARD_MOST and run.progress.waits_for(_card_for)
+	if _card_left <= 0.0 and not waits:
 		_card.visible = not _cards.is_empty()
 		if _card.visible:
 			var next: Array = _cards.pop_front()
@@ -369,7 +376,9 @@ func _process(delta: float) -> void:
 			_card_name.add_theme_color_override(&"font_color", next[2])
 			_card_line.text = next[1]
 			_card_style.border_color = next[2]
+			_card_for = next[3]
 			_card_left = CARD_SECONDS
+			_card_up = 0.0
 	_show_pops(dt)
 
 

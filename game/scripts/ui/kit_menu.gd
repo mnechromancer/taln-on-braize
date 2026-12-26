@@ -1,8 +1,9 @@
 class_name KitMenu
 extends CanvasLayer
-## The three times the four-kit run stops to ask (P2-41, spec v1.54): which kit
-## at the start, which one next, and how it went. A click, a number, or the
-## arrows and Enter; the game stands still meanwhile.
+## The times the four-kit run stops to ask (P2-41, spec v1.54): which kit at the
+## start, which one next, and how it went; and which new thing, where he asks
+## for them himself (P2-43, spec v1.57). A click, a number, or the arrows and
+## Enter; the game stands still meanwhile.
 
 const WIDTH := 460.0
 const SHADE := 0.55
@@ -13,7 +14,7 @@ const SHOWN_FIRST := 3
 
 @export var run: KitRun
 
-## &"start", &"next", &"end", or empty while it is shut.
+## &"start", &"next", &"offer", &"end", or empty while it is shut.
 var asks: StringName = &""
 
 var _column: VBoxContainer
@@ -34,6 +35,7 @@ func _ready() -> void:
 ## Once the run has everything it asks about.
 func set_up() -> void:
 	run.progress.pick_due.connect(ask_next)
+	run.progress.offer_due.connect(ask_offer)
 	run.ended.connect(_on_ended)
 	ask_start.call_deferred()
 
@@ -97,7 +99,7 @@ func ask_start() -> void:
 		await get_tree().process_frame
 	if run.hand or Cycle.director().station == run:
 		return
-	_open(&"start", KitText.START_TITLE, KitText.START_LINE)
+	_open(&"start", KitText.START_TITLE, KitText.START_LINES[run.progress.kits_in_a_run()])
 	for kit in run.kits:
 		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false))
 	_row(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true))
@@ -120,9 +122,24 @@ func ask_next(from: Array[Kit]) -> void:
 	_rows[0].grab_focus()
 
 
+## He asked for something new: one of these.
+func ask_offer(from: Array[Dictionary]) -> void:
+	if run.hand:
+		run.hand.let_go()
+	_open(&"offer", KitText.OFFER_TITLE, "")
+	for one in from:
+		var kit: Kit = one.kit
+		if one.ability == &"":
+			_row(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color(), run.progress.choose.bind(one))
+		else:
+			var words: Array = KitText.of(kit.id, one.ability)
+			_row(words[0], words[1], kit.color(), run.progress.choose.bind(one))
+	_rows[0].grab_focus()
+
+
 func _on_ended(outcome: Cycle.Outcome) -> void:
 	_open(&"end", KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
-	for line in end_lines():
+	for line in end_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
 	_row(KitText.AGAIN, "", MenuLook.TEXT, func() -> void:
 		run.clock.reset()
@@ -131,7 +148,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	_rows[0].grab_focus()
 
 
-func end_lines() -> Array[String]:
+func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 	var seconds: int = int(Cycle.director().play_time)
 	var lines: Array[String] = [
 		"%s      %s      %s" % [KitText.END_TIME % [seconds / 60, seconds % 60], KitText.END_KILLS % run.kills,
@@ -142,6 +159,9 @@ func end_lines() -> Array[String]:
 		lines.append(KitText.END_FASTEST % roundi(run.meteor().fastest))
 	if run.owned_kits().size() > 1:
 		lines.append(KitText.END_COMBOS % run.combos.size())
+	if run.progress.counts:
+		var next: int = run.progress.kits_most + 1
+		lines.append(KitText.NEXT_RUN[next] if outcome == Cycle.Outcome.HELD else KitText.HOLD_FOR[next])
 	return lines
 
 

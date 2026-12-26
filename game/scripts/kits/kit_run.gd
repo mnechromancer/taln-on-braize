@@ -143,9 +143,9 @@ func _holds_for_start() -> bool:
 func begin(first: StringName, everything: bool = false) -> void:
 	Cycle.director().begin_cycle(self)
 	progress.begin(first, everything)
-	if everything:
-		for stone in all_stones():
-			stone.set_up(stone.max_hp * tuning.everything_health, stone.is_shut)
+	var tougher: float = tuning.everything_health if everything else progress.stone_size()
+	for stone in all_stones():
+		stone.set_up(stone.max_hp * tougher, stone.is_shut)
 	take_kit(kit(first))
 	# Down from the whole map to behind his shoulder.
 	camera().show_all()
@@ -556,9 +556,10 @@ func _send_waves(delta: float) -> void:
 	if _swarm.get_alive_count() > tuning.most_alive:
 		_next_wave = 1.0
 		return
-	_next_wave = tuning.wave_interval
 	wave += 1
-	var n: int = mini(tuning.walkers_most, roundi(tuning.walkers + (wave - 1) * tuning.walkers_per_wave))
+	_next_wave = progress.wave_wait(wave)
+	var size: float = progress.wave_size(wave)
+	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
 	var busy: int = 1 if wave % 2 == 1 else -1
 	for road: int in [-1, 1]:
 		var at: Vector3 = _wave_from(road)
@@ -569,7 +570,7 @@ func _send_waves(delta: float) -> void:
 	var there: Vector3 = _wave_from(busy)
 	var other: Vector3 = _wave_from(-busy)
 	if wave >= tuning.runners_from and wave % 2 == 0:
-		_ring(runner, roundi(tuning.runners + wave * tuning.runners_per_wave), there + Vector3.FORWARD * 2.0, 2.2)
+		_ring(runner, roundi((tuning.runners + wave * tuning.runners_per_wave) * size), there + Vector3.FORWARD * 2.0, 2.2)
 	if wave >= tuning.slingers_from and wave % 3 != 1:
 		_ring(slinger, 2 if wave >= tuning.slingers_pair_from else 1, other + Vector3.FORWARD * 3.0, 1.6)
 	if wave >= tuning.brutes_from and wave % 3 == 1:
@@ -877,6 +878,8 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts["kits"] = ", ".join(owned_kits().map(func(one: Kit) -> String:
 		return "%s %d%s" % [one.id, one.known.size(), "" if one.auto_on else " (auto off)"]))
 	facts.erase("skills")
+	facts["kits in a run"] = progress.kits_most
+	facts["came"] = progress.book_text()
 	facts["wave"] = wave
 	facts["well"] = roundi(well_health)
 	facts["outposts"] = ", ".join(outposts.map(func(s: KitFoeStone) -> String: return str(roundi(s.hp))))

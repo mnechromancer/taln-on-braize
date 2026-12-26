@@ -447,7 +447,7 @@ func help(delta: float) -> void:
 		return
 	_auto_left = tuning.auto_interval
 	var sort: StringName = scarcest()
-	if raise(sort, sort == &"shield" or sort == &"sling"):
+	if taken() + 0.99 <= tuning.auto_room and raise(sort, sort == &"shield" or sort == &"sling"):
 		used.emit(RAISE, true)
 	if run.breaker_walks and not run.breaker.is_down:
 		_auto_left = 2.0

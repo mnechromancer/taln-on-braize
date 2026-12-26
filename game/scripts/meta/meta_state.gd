@@ -4,7 +4,8 @@ extends Node
 ## per-skill caps, banked Agony, whether Catalysis is unlocked, whether the
 ## Return sequence has been seen, the chosen Aspect and the opened gates
 ## (P2-10), the gates a breaker has revealed (P2-23) and the skills Taln
-## has owned (P2-24; optional keys, so older files still load). Saved to user://meta.json as versioned JSON
+## has owned (P2-24), and how many four-kit runs he has Held (P2-43); optional
+## keys, so older files still load. Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
 ## Checks and bots call redirect() first so they never touch the player's file.
@@ -37,6 +38,10 @@ var revealed_gates: Array[StringName] = []
 ## Every skill Taln has owned in any cycle (P2-24): the between-run screen
 ## offers cap raises for these and the next Aspect's starting kit.
 var known_skills: Array[StringName] = []
+## Four-kit runs he has Held (P2-43): each gives the next run one more kit.
+var kit_runs_held: int = 0
+## Shared buttons of that run he has used or been told of; he is told once.
+var kit_hints: Array[StringName] = []
 
 
 ## The MetaState autoload.
@@ -149,6 +154,20 @@ func open_gate(id: StringName, cost: int) -> bool:
 	return true
 
 
+func hold_kit_run() -> void:
+	kit_runs_held += 1
+	_changed()
+
+
+## Marks a hint of the four-kit run as told or not needed. False if it was.
+func know_kit_hint(id: StringName) -> bool:
+	if kit_hints.has(id):
+		return false
+	kit_hints.append(id)
+	_changed()
+	return true
+
+
 func mark_return_seen() -> void:
 	if not return_seen:
 		return_seen = true
@@ -166,6 +185,8 @@ func wipe() -> void:
 	opened_gates.clear()
 	revealed_gates.clear()
 	known_skills.clear()
+	kit_runs_held = 0
+	kit_hints.clear()
 	_changed()
 
 
@@ -179,6 +200,8 @@ func load_state() -> void:
 	opened_gates.clear()
 	revealed_gates.clear()
 	known_skills.clear()
+	kit_runs_held = 0
+	kit_hints.clear()
 	if FileAccess.file_exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary and int((data as Dictionary).get("schema_version", 0)) == SCHEMA_VERSION:
@@ -197,6 +220,9 @@ func load_state() -> void:
 				revealed_gates.append(StringName(gate))
 			for skill: Variant in d.get("known_skills", []):
 				known_skills.append(StringName(skill))
+			kit_runs_held = int(d.get("kit_runs_held", 0))
+			for hint: Variant in d.get("kit_hints", []):
+				kit_hints.append(StringName(hint))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -221,6 +247,8 @@ func save() -> void:
 		"opened_gates": opened_gates.map(func(g: StringName) -> String: return String(g)),
 		"revealed_gates": revealed_gates.map(func(g: StringName) -> String: return String(g)),
 		"known_skills": known_skills.map(func(s: StringName) -> String: return String(s)),
+		"kit_runs_held": kit_runs_held,
+		"kit_hints": kit_hints.map(func(h: StringName) -> String: return String(h)),
 	}, "\t"))
 
 
