@@ -20,6 +20,14 @@ python tools/gametools/godot/run_suites.py --list        what exists and what ea
 Don't pick suites by reading prose rules; `--changed` reads the watch lists. If it runs nothing for a change that
 clearly affects behaviour, a watch list is missing a path: add it in the same commit.
 
+## The gate
+
+With the gametools plugin installed, edits to Godot files are checked in the background and the end of a turn
+is held (`GATE HELD`) while a suite this session touched is red. When woken by it, read the `FAIL` lines, fix the
+cause, and let the next run go green. If a suite was red before the session started, prove it (run it on the
+session's starting commit) and say so; never weaken a check to get past the gate. `python ${CLAUDE_PLUGIN_ROOT}/hooks/gate.py show`
+prints the gate's state.
+
 ## Reading the result
 
 - `PASS`: exit code 0 and no `FAIL` line.

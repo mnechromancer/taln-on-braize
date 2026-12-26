@@ -1,8 +1,8 @@
 # Setting up Blendini's workshop on Windows
 
-Blendini runs Blender and Godot inside a **Docker container**: a throwaway Linux box holding Blender 5.2.3, Godot 4.7.2,
+Blendini runs Blender and Godot inside a **Docker container**: a throwaway Linux box holding Blender 5.2.3, Godot,
 Python with Pillow and numpy, git-lfs and a virtual screen. Only the mounted repo folder keeps what it writes. One Docker
-Desktop install and one image (`gametools/blendini`) serve every repo that uses gametools.
+Desktop install and one image per Godot version (`gametools/blendini`) serve every repo that uses gametools.
 
 Needs: Windows 10 22H2 (build 19045) or newer, virtualization on in the BIOS, about 6 GB of disk.
 

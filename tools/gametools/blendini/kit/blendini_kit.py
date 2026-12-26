@@ -228,6 +228,10 @@ def export_glb(path=None, force=False):
         export_cameras=False,
         export_lights=False,
         export_extras=True,   # custom properties (footprint) reach Godot as node metadata "extras"
+        # A mesh's active colour attribute becomes COLOR_0 even when its material does not read it in a way the
+        # exporter recognises (a tint or a mask for a Godot shader). Meshes without one are unchanged.
+        export_vertex_color='ACTIVE',
+        export_active_vertex_color_when_no_material=True,
     )
     print(f"wrote {path}")
     return path

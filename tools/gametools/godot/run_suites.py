@@ -21,6 +21,10 @@ output, kills the suite at the first script or parse error, and kills any suite 
 
 The repo's gametools.toml says what the suites are:
 
+    [godot]
+    version = "4.8"                       the Godot this repo is on; one of another version is passed over (or, when
+                                          named with --godot, used with a note)
+
     [checks]
     project = "game"                      default Godot project (else [blendini] project, else the repo root)
     godot = ["D:/tools/godot_console.exe"]   places to look for Godot after --godot and $GODOT
@@ -211,7 +215,7 @@ def matches(pattern, path):
 
 
 def git(root, *args):
-    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     return r.returncode, r.stdout
 
 
@@ -259,20 +263,43 @@ def select_changed(root, conf, suites, files):
 
 # ---------- running ----------
 
+def godot_version(path):
+    """'4.8.stable.official.6b1d9928d' from a Godot binary, or '' when it does not answer."""
+    try:
+        out = subprocess.run([str(path), "--version"], capture_output=True, text=True, timeout=60,
+                             stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    lines = [line.strip() for line in out.splitlines() if re.match(r"\s*\d+\.\d+", line)]
+    return lines[0] if lines else ""
+
+
+def is_version(have, wanted):
+    """Is '4.8.stable...' the pinned '4.8'? '4.8.1.stable...' is another version."""
+    return have == wanted or re.match(re.escape(wanted) + r"\.[a-z]", have) is not None
+
+
 def find_godot(given, conf):
-    candidates = [given, os.environ.get("GODOT"), *conf.get("checks", {}).get("godot", [])]
-    for c in candidates:
-        if not c:
+    """The Godot to use. With [godot] version set, one of another version is passed over, so an old install that comes
+    first on the PATH never runs (or rewrites) a project that has moved on. --godot PATH is taken at its word."""
+    wanted = str(conf.get("godot", {}).get("version", ""))
+    wrong = []
+    for c in (given, os.environ.get("GODOT"), *conf.get("checks", {}).get("godot", []), "godot", "godot4",
+              *([f"godot-{wanted}"] if wanted else [])):
+        found = c and (str(c) if Path(c).is_file() else shutil.which(c))
+        if not found:
             continue
-        if Path(c).is_file():
-            return str(c)
-        w = shutil.which(c)
-        if w:
-            return w
-    for name in ("godot", "godot4"):
-        w = shutil.which(name)
-        if w:
-            return w
+        have = godot_version(found) if wanted else ""
+        if not wanted or is_version(have, wanted):
+            return found
+        if c == given:
+            print(f"note: this repo is on Godot {wanted}, but --godot is {have or 'silent about its version'}",
+                  file=sys.stderr)
+            return found
+        wrong.append(f"{found} is {have or 'silent about its version'}")
+    if wrong:
+        raise ConfigError(f"this repo is on Godot {wanted} ([godot] version), but {'; '.join(wrong)}. "
+                          f"Pass --godot PATH, set GODOT, or add the right one to [checks] godot")
     raise ConfigError("no Godot found: pass --godot PATH, set GODOT, or list it under [checks] godot")
 
 
@@ -291,6 +318,69 @@ def kill_tree(proc):
         pass
 
 
+# ---------- reins: let the kill switch see what we start ----------
+# The `reins` plugin ends every process Claude started (`/reins:stop`). A run started from a hook is not
+# under a tool shell, so it tells reins about itself: one small file per process in ~/.claude/reins/jobs. Only when
+# reins is in use (its folder exists) and only when Claude started this run.
+
+def proc_started(pid):
+    """A process's start time in the form reins compares (None if it cannot be read)."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.OpenProcess.restype = wintypes.HANDLE
+            k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            k.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+            k.CloseHandle.argtypes = [wintypes.HANDLE]
+            h = k.OpenProcess(0x1000, False, pid)
+            if not h:
+                return None
+            c, x, kt, ut = (wintypes.FILETIME() for _ in range(4))
+            ok = k.GetProcessTimes(h, ctypes.byref(c), ctypes.byref(x), ctypes.byref(kt), ctypes.byref(ut))
+            k.CloseHandle(h)
+            return ((c.dwHighDateTime << 32) | c.dwLowDateTime) / 1e7 if ok else None
+        if os.path.isdir("/proc/self"):
+            stat = Path("/proc", str(pid), "stat").read_text()
+            return float(stat[stat.rindex(")") + 2:].split()[19])
+        out = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True,
+                             stdin=subprocess.DEVNULL).stdout.strip()
+        return time.mktime(time.strptime(out, "%a %b %d %H:%M:%S %Y")) if out else None
+    except (OSError, ValueError):
+        return None
+
+
+def reins_jobs_dir():
+    if not any(os.environ.get(v) for v in ("CLAUDECODE", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_DATA")):
+        return None  # a run a person started by hand is not Claude's to end
+    d = Path(os.environ.get("REINS_HOME") or Path.home() / ".claude" / "reins") / "jobs"
+    return d if d.is_dir() else None
+
+
+def reins_register(pid, label):
+    """Returns the note's path (to remove when the process ends), or None."""
+    try:
+        d = reins_jobs_dir()
+        started = proc_started(pid) if d else None
+        if started is None:
+            return None
+        f = d / f"{pid}.json"
+        f.write_text(json.dumps({"pid": pid, "started": started, "name": "gametools", "label": label}),
+                     encoding="utf-8")
+        return f
+    except OSError:
+        return None
+
+
+def reins_forget(note):
+    try:
+        if note:
+            note.unlink()
+    except OSError:
+        pass
+
+
 def run_process(cmd, limit, log_path, error_marks=(), on_line=None):
     """Runs cmd, copying its output to log_path. Returns (status, exit_code, seconds, lines) where status is 'exit',
     'timeout' or 'error' (an error mark appeared and the process was stopped)."""
@@ -302,6 +392,7 @@ def run_process(cmd, limit, log_path, error_marks=(), on_line=None):
         kwargs["start_new_session"] = True
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                             text=True, encoding="utf-8", errors="replace", **kwargs)
+    note = reins_register(proc.pid, "godot check · " + os.getcwd())
     lines_q = queue.Queue()
 
     def pump():
@@ -357,6 +448,7 @@ def run_process(cmd, limit, log_path, error_marks=(), on_line=None):
         proc.stdout.close()
     except OSError:
         pass
+    reins_forget(note)
     return status, code, time.monotonic() - started, lines
 
 
