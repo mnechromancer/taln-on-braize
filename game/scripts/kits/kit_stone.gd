@@ -10,6 +10,7 @@ extends StaticBody3D
 @export var height: float = 0.0
 
 var _glow: float = 0.0
+var _body: MeshInstance3D
 var _mark: MeshInstance3D
 var _mark_material: StandardMaterial3D
 
@@ -38,8 +39,15 @@ func _ready() -> void:
 	shape.position.y = height * 0.5
 	add_child(shape)
 	add_child(body)
+	_body = body
 	body.add_to_group(StationGround.WALL_BLOCK_GROUP)
 	set_process(false)
+
+
+## The plain shape, or the columns KitPlace stands there. The swarm goes round
+## the plain one either way.
+func show_plain(on: bool) -> void:
+	_body.visible = on
 
 
 ## He came off it here.

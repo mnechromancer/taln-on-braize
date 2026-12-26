@@ -18,15 +18,16 @@ var _dots: MultiMesh
 var _dots_node: MultiMeshInstance3D
 var _dots_material: StandardMaterial3D
 var _mark: MeshInstance3D
-var _mark_material: StandardMaterial3D
+var _mark_material: ShaderMaterial
 var _trail: CPUParticles3D
+var _ribbon: Trail3D
 ## {node, left, all} each.
 var _streaks: Array[Dictionary] = []
 var _next_streak: int = 0
 var _spikes: Array[Dictionary] = []
 var _next_spike: int = 0
 var _places: Array[MeshInstance3D] = []
-var _places_material: StandardMaterial3D
+var _places_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -53,8 +54,8 @@ func _ready() -> void:
 	_dots_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_dots_node.top_level = true
 	add_child(_dots_node)
-	_mark_material = KitLook.bright(Color.WHITE, 0.9)
-	_mark = KitLook.part(KitLook.ring(0.88), _mark_material)
+	_mark_material = KitLook.ring_look(0.88, Color.WHITE, 0.9)
+	_mark = KitLook.part(KitLook.ring_mesh(0.88), _mark_material)
 	_mark.top_level = true
 	_mark.visible = false
 	add_child(_mark)
@@ -66,6 +67,8 @@ func _ready() -> void:
 	_trail.initial_velocity_max = 1.2
 	_trail.gravity = Vector3.ZERO
 	add_child(_trail)
+	_ribbon = KitLook.trail(Color.WHITE, 0.4, 0.45)
+	add_child(_ribbon)
 	for i in STREAKS:
 		var streak := KitLook.part(KitLook.box(Vector3.ONE), KitLook.bright(Color.WHITE, 0.99))
 		streak.visible = false
@@ -76,8 +79,8 @@ func _ready() -> void:
 		spike.visible = false
 		add_child(spike)
 		_spikes.append({"node": spike, "left": 0.0, "at": Vector3.ZERO})
-	_places_material = KitLook.bright(Color.WHITE, 0.8)
-	var ring_mesh: ArrayMesh = KitLook.ring(0.8)
+	_places_material = KitLook.ring_look(0.8, Color.WHITE, 0.8)
+	var ring_mesh: ArrayMesh = KitLook.ring_mesh(0.8)
 	for i in PLACES:
 		var place := KitLook.part(ring_mesh, _places_material)
 		place.visible = false
@@ -141,7 +144,7 @@ func swing(at: Vector3, look: Vector3, reach: float, color: Color) -> void:
 
 ## Rings where things would stand: blocks of a wall, an army's places.
 func show_places(places: Array[Vector3], radius: float, color: Color) -> void:
-	_places_material.albedo_color = Color(color, 0.85)
+	_places_material.set_shader_parameter("color", Color(color, 0.85))
 	for i in PLACES:
 		_places[i].visible = i < places.size()
 		if i < places.size():
@@ -181,6 +184,11 @@ func trail(at: Vector3, on: bool, color: Color) -> void:
 	_trail.global_position = at
 	_trail.emitting = on
 	(_trail.material_override as StandardMaterial3D).albedo_color = color
+	_ribbon.global_position = at
+	# Thin and see-through: the camera is right behind him.
+	_ribbon.color = Color(color, 0.45)
+	if _ribbon.emitting != on:
+		_ribbon.emitting = on
 
 
 ## The line of a throw: the places on the way and a ring where it ends.
@@ -195,7 +203,7 @@ func show_way(path: PackedVector3Array, to: Vector3, radius: float, color: Color
 	if radius > 0.0:
 		_mark.global_position = to + Vector3.UP * 0.07
 		_mark.scale = Vector3(radius, 1.0, radius)
-		_mark_material.albedo_color = Color(color, 0.95 if bold else 0.4)
+		_mark_material.set_shader_parameter("color", Color(color, 0.95 if bold else 0.4))
 
 
 func hide_way() -> void:

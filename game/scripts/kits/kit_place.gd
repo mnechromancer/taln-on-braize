@@ -1,0 +1,469 @@
+class_name KitPlace
+extends Node3D
+## How the four-kit run's place looks (spec v1.56): the light out of the cracks,
+## columns for its stones, and the ice he looks up through from under the map.
+## Presentation only; nothing here stops anybody or is asked about anything.
+##
+## Each of the three goes back to what the run had before by KitPlaceTuning, or
+## for one run with `--look=plain` after `--` on the command line. show_as()
+## changes it in play.
+
+const STEPS := 200
+const ICE_AT := -0.07
+const SHADE_AT := 0.03
+const GLOBALS: Array[StringName] = [&"kit_foe_a", &"kit_foe_b", &"kit_foe_c"]
+
+@export var tuning: KitPlaceTuning = preload("res://data/tuning/kits/kit_place_tuning.tres")
+@export var run: KitRun
+
+var light: KitPlaceTuning.Light
+var stones: KitPlaceTuning.Stones
+var under: KitPlaceTuning.Under
+## Haze, glow, dark corners and shadows.
+var fine: bool
+## Metres to a pixel of stone and ground.
+var texel: float
+var marks: KitMarks
+## Every column on the map, and every one round it.
+var on_map: Array[KitDress.Column] = []
+var round_it: Array[KitDress.Column] = []
+## Where the ground is dark under somebody, as last drawn.
+var shaded: Array[Vector3] = []
+## What the shaders were last told, by name (the headless renderer can't be asked).
+var pushed: Dictionary[StringName, Variant] = {}
+
+var _dressed: Node3D
+var _ice: MeshInstance3D
+var _ice_material: ShaderMaterial
+var _steps: MultiMesh
+var _steps_node: MultiMeshInstance3D
+var _shades: MultiMesh
+var _shades_node: MultiMeshInstance3D
+var _haze: FogVolume
+var _env: Environment
+var _picture: PixelView
+var _specks: GPUParticles3D
+var _lines: int
+var _was: Dictionary[StringName, Variant] = {}
+var _taln_light: OmniLight3D
+var _foe_lights: Dictionary[KitFoeStone, OmniLight3D] = {}
+
+
+func _ready() -> void:
+	# After the camera has moved, before PixelView copies it.
+	process_priority = 500
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	light = tuning.light
+	stones = tuning.stones
+	under = tuning.under
+	fine = tuning.fine
+	texel = tuning.texel
+	_lines = tuning.lines
+	for word: String in OS.get_cmdline_user_args():
+		if word.begins_with("--texel="):
+			texel = word.get_slice("=", 1).to_float()
+		elif word.begins_with("--lines="):
+			_lines = word.get_slice("=", 1).to_int()
+	if OS.get_cmdline_user_args().has("--look=plain"):
+		light = KitPlaceTuning.Light.EVEN
+		stones = KitPlaceTuning.Stones.BOXES
+		under = KitPlaceTuning.Under.OPEN
+	if OS.get_cmdline_user_args().has("--look=fast"):
+		fine = false
+	_build_ice()
+	_build_haze()
+	_build_steps()
+	_build_shades()
+	_build_specks()
+	# The run finds its stones and makes the environment its own in its _ready, after this.
+	_set_up.call_deferred()
+
+
+func _exit_tree() -> void:
+	# Every other scene draws with these at nothing.
+	_push(&"kit_below", 0.0)
+	_push(&"kit_texel", 0.0)
+	for name_of: StringName in GLOBALS:
+		_push(name_of, Vector4(0.0, 0.0, 1.0, 0.0))
+	RenderingServer.global_shader_parameter_set(&"kit_marks", null)
+
+
+func _set_up() -> void:
+	if not is_inside_tree():
+		return
+	for node: Node in run.find_children("*", "PixelView", true, false):
+		_picture = node as PixelView
+	var world: WorldEnvironment = run.get_node_or_null("WorldEnvironment")
+	if world:
+		_env = world.environment
+		var sky := ShaderMaterial.new()
+		sky.shader = preload("res://shaders/kit_sky.gdshader")
+		sky.set_shader_parameter("night", KitLook.PALETTE.color(&"sky"))
+		_env.sky = Sky.new()
+		_env.sky.sky_material = sky
+		_was = {&"ambient": _env.ambient_light_energy, &"fog": _env.fog_density, &"fog_color": _env.fog_light_color}
+	_taln_light = run.taln().get_node_or_null("TalnLight")
+	if _taln_light:
+		_was[&"taln_energy"] = _taln_light.light_energy
+		_was[&"taln_range"] = _taln_light.omni_range
+	for stone in run.all_stones():
+		var lamp := OmniLight3D.new()
+		lamp.light_color = KitLook.PALETTE.color(&"threat")
+		lamp.light_energy = tuning.foe_energy
+		lamp.omni_range = tuning.foe_range * (1.4 if stone.is_breaker else 1.0)
+		lamp.position = Vector3(0.0, stone.height * 0.6, stone.radius + 1.6)
+		stone.add_child(lamp)
+		_foe_lights[stone] = lamp
+	marks = KitMarks.new(run.map_rect.grow(6.0))
+	# Once: a picture handed over in every frame makes the engine rebuild whatever looks at it.
+	RenderingServer.global_shader_parameter_set(&"kit_marks", marks.picture)
+	_push(&"kit_marks_on", Vector4(marks.map.position.x, marks.map.position.y, marks.map.size.x, marks.map.size.y))
+	run.landed_hard.connect(_on_landed_hard)
+	run.shots.came_down.connect(_on_came_down)
+	_build_columns()
+	show_as(light, stones, under)
+
+
+## Changes the look, at once.
+func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones, new_under: KitPlaceTuning.Under) -> void:
+	light = new_light
+	stones = new_stones
+	under = new_under
+	var lit: bool = light == KitPlaceTuning.Light.CRACKS
+	var palette: Palette = tuning.palette
+	_push(&"kit_below", 1.0 if lit else 0.0)
+	_push(&"kit_seep", palette.color(tuning.seep_role))
+	_push(&"kit_hot", palette.color(tuning.hot_role))
+	var ground: ShaderMaterial = (run.get_node("StationGround") as StationGround).material as ShaderMaterial
+	for material: ShaderMaterial in [ground, _ice_material]:
+		if material == null:
+			continue
+		material.set_shader_parameter("crack_cell", tuning.crack_cell)
+		material.set_shader_parameter("crack_least", tuning.crack_least)
+		material.set_shader_parameter("crack_most", tuning.crack_most)
+	if ground:
+		ground.set_shader_parameter("ground_lift", tuning.ground_lift)
+		ground.set_shader_parameter("pool", tuning.pool)
+		ground.set_shader_parameter("ground_in", Vector4(run.map_rect.position.x, run.map_rect.position.y, run.map_rect.end.x, run.map_rect.end.y))
+		ground.set_shader_parameter("power", tuning.crack_power if fine else 1.0)
+	if _env:
+		_env.ambient_light_energy = tuning.ambient if lit else float(_was[&"ambient"])
+		_env.fog_light_color = palette.color(&"sky") if lit else (_was[&"fog_color"] as Color)
+		_env.fog_density = _was[&"fog"]
+		_env.fog_sky_affect = 0.0 if lit else 1.0
+		_env.background_mode = Environment.BG_COLOR
+		_show_fine(lit and fine)
+	if _taln_light:
+		_taln_light.light_energy = tuning.taln_energy if lit else float(_was[&"taln_energy"])
+		_taln_light.omni_range = tuning.taln_range if lit else float(_was[&"taln_range"])
+	var built: bool = stones == KitPlaceTuning.Stones.COLUMNS
+	_dressed.visible = built
+	if _picture:
+		_picture.set_lines(_lines if lit else 0)
+		_picture.set_square(texel if lit and built else 0.0)
+	_push(&"kit_shades", tuning.shades)
+	_push(&"kit_pattern", tuning.pattern)
+	_push(&"kit_grain", tuning.grain)
+	for node: Node in run.get_node("Map").get_children():
+		if node is KitStone:
+			(node as KitStone).show_plain(not built)
+	(run.get_node("Edges") as Node3D).visible = not built
+	for stone in run.all_stones():
+		stone.show_dressed(built)
+
+
+func _show_fine(on: bool) -> void:
+	_specks.visible = on and tuning.specks > 0
+	_specks.emitting = _specks.visible
+	_haze.visible = on and tuning.haze > 0.0
+	for node: Node in run.find_children("*", "KitWell", true, false):
+		(node as KitWell).show_pool(on)
+	_env.volumetric_fog_enabled = _haze.visible
+	_env.volumetric_fog_density = 0.0
+	_env.volumetric_fog_length = tuning.haze_length
+	_env.volumetric_fog_sky_affect = 0.0
+	_env.volumetric_fog_ambient_inject = 0.0
+	_env.glow_enabled = on and tuning.glow > 0.0
+	_env.glow_intensity = tuning.glow
+	_env.glow_hdr_threshold = tuning.glow_from
+	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	_env.ssao_enabled = on and tuning.corners > 0.0
+	_env.ssao_intensity = tuning.corners
+	_env.ssao_radius = tuning.corner_reach
+	_env.ssao_light_affect = 0.25
+	for stone: KitFoeStone in _foe_lights:
+		_foe_lights[stone].shadow_enabled = on and tuning.foe_shadows
+
+
+func _on_landed_hard(at: Vector3, speed: float, _hits: int) -> void:
+	if at.y < 1.0:
+		marks.strike(at, clampf(speed * tuning.strike_size, 1.5, tuning.strike_most), 1.0, 1.0)
+
+
+func _on_came_down(_look: StringName, at: Vector3, _radius: float) -> void:
+	if at.y < 1.0:
+		marks.strike(at, tuning.strike_stone, 0.5, 0.0)
+
+
+func _process(delta: float) -> void:
+	if _dressed == null:
+		return
+	marks.close(delta, tuning.strike_seconds)
+	# F2 takes the pixels off, here as in every station.
+	_push(&"kit_texel", texel if light == KitPlaceTuning.Light.CRACKS and (_picture == null or _picture.pixel_on) else 0.0)
+	var eye: Vector3 = run.camera().view_camera().global_position
+	var below: bool = eye.y < -0.05
+	if light == KitPlaceTuning.Light.CRACKS:
+		var stood: Array[KitFoeStone] = run.all_stones()
+		for i in mini(stood.size(), GLOBALS.size()):
+			var stone: KitFoeStone = stood[i]
+			var reach: float = tuning.hot_reach_breaker if stone.is_breaker else tuning.hot_reach
+			_push(GLOBALS[i], Vector4(stone.global_position.x, stone.global_position.z, reach, 0.0 if stone.is_down else 1.0))
+		if _env:
+			var high: float = smoothstep(tuning.fog_low, tuning.fog_high, eye.y)
+			_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
+			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high)
+	for stone: KitFoeStone in _foe_lights:
+		_foe_lights[stone].visible = light == KitPlaceTuning.Light.CRACKS and not stone.is_down
+	_specks.global_position = Vector3(run.taln().global_position.x, 0.0, run.taln().global_position.z)
+	var iced: bool = below and under == KitPlaceTuning.Under.ICE
+	_ice.visible = iced
+	_steps_node.visible = iced
+	_shades_node.visible = light == KitPlaceTuning.Light.CRACKS and tuning.shade > 0.0 and not below
+	if _shades_node.visible:
+		_show_shades()
+	if iced:
+		if _env:
+			_env.background_color = _ice_material.get_shader_parameter("far_off")
+		_show_steps()
+
+
+func _push(called: StringName, value: Variant) -> void:
+	if pushed.get(called) == value:
+		return
+	pushed[called] = value
+	RenderingServer.global_shader_parameter_set(called, value)
+
+
+# --- what it builds ----------------------------------------------------------------
+
+func _build_columns() -> void:
+	_dressed = Node3D.new()
+	_dressed.name = "Columns"
+	add_child(_dressed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var material: ShaderMaterial = KitDress.stone_material()
+	var pillars: Array[KitDress.Column] = []
+	for node: Node in run.get_node("Map").get_children():
+		var stone := node as KitStone
+		if stone == null:
+			continue
+		if stone.radius > 0.0:
+			pillars.append_array(KitDress.pillar(stone.global_position, stone.radius, stone.height, rng))
+		else:
+			_stand(KitDress.ledge(stone.global_position, stone.size, stone.height, rng), material, on_map)
+	_stand(pillars, material, on_map)
+	var map: Rect2 = run.map_rect
+	material = KitDress.stone_material()
+	material.set_shader_parameter("map_in", Vector4(map.position.x, map.position.y, map.end.x, map.end.y))
+	# In lengths, so what is behind the camera isn't drawn.
+	const LENGTHS := 5
+	for i in LENGTHS:
+		var a: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i) / LENGTHS)
+		var b: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i + 1) / LENGTHS)
+		for side: float in [-1.0, 1.0]:
+			var x: float = map.end.x if side > 0.0 else map.position.x
+			_stand(KitDress.edge(Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
+	for side: float in [-1.0, 1.0]:
+		var z: float = map.end.y if side > 0.0 else map.position.y
+		_stand(KitDress.edge(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+	_stand(KitDress.far_off(map), material, round_it)
+
+
+func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> void:
+	among.append_array(list)
+	_dressed.add_child(KitDress.columns(list, material))
+
+
+func _build_haze() -> void:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_haze.gdshader")
+	material.set_shader_parameter("thick", tuning.haze)
+	material.set_shader_parameter("tall", tuning.haze_height)
+	material.set_shader_parameter("glow", tuning.haze_glow)
+	material.set_shader_parameter("crack_cell", tuning.crack_cell)
+	_haze = FogVolume.new()
+	_haze.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	_haze.size = Vector3(110.0, 9.0, 260.0)
+	_haze.position = Vector3(0.0, 4.45, -80.0)
+	_haze.material = material
+	_haze.visible = false
+	add_child(_haze)
+
+
+func _build_ice() -> void:
+	_ice_material = ShaderMaterial.new()
+	_ice_material.shader = preload("res://shaders/kit_ice.gdshader")
+	# Over the outline pass, which redraws everything solid.
+	_ice_material.render_priority = 1
+	_ice_material.set_shader_parameter("least", tuning.ice_least)
+	_ice_material.set_shader_parameter("most", tuning.ice_most)
+	_ice_material.set_shader_parameter("far_off", Color(0.035, 0.04, 0.06))
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(400.0, 400.0)
+	_ice = KitLook.part(sheet, _ice_material, Vector3(0.0, ICE_AT, -80.0))
+	_ice.visible = false
+	add_child(_ice)
+
+
+func _build_steps() -> void:
+	_steps = MultiMesh.new()
+	_steps.transform_format = MultiMesh.TRANSFORM_3D
+	_steps.use_colors = true
+	var spot := PlaneMesh.new()
+	spot.size = Vector2(2.0, 2.0)
+	_steps.mesh = spot
+	_steps.instance_count = STEPS
+	_steps.visible_instance_count = 0
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_step.gdshader")
+	material.render_priority = 2
+	_steps_node = MultiMeshInstance3D.new()
+	_steps_node.multimesh = _steps
+	_steps_node.material_override = material
+	_steps_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_steps_node.custom_aabb = AABB(Vector3(-200.0, -2.0, -300.0), Vector3(400.0, 4.0, 500.0))
+	_steps_node.visible = false
+	add_child(_steps_node)
+
+
+func _build_shades() -> void:
+	_shades = MultiMesh.new()
+	_shades.transform_format = MultiMesh.TRANSFORM_3D
+	_shades.use_colors = true
+	var spot := PlaneMesh.new()
+	spot.size = Vector2(2.0, 2.0)
+	_shades.mesh = spot
+	_shades.instance_count = STEPS
+	_shades.visible_instance_count = 0
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_shade.gdshader")
+	# After the outline pass, before the trails.
+	material.render_priority = 1
+	_shades_node = MultiMeshInstance3D.new()
+	_shades_node.multimesh = _shades
+	_shades_node.material_override = material
+	_shades_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shades_node.custom_aabb = AABB(Vector3(-200.0, -2.0, -300.0), Vector3(400.0, 60.0, 500.0))
+	_shades_node.visible = false
+	add_child(_shades_node)
+
+
+func _build_specks() -> void:
+	_specks = GPUParticles3D.new()
+	_specks.amount = maxi(tuning.specks, 1)
+	_specks.lifetime = tuning.speck_seconds
+	_specks.preprocess = tuning.speck_seconds
+	_specks.local_coords = false
+	# They start upwind, as high as they fall in the time they have.
+	var reach: float = tuning.speck_reach
+	var wind: Vector3 = tuning.speck_wind
+	var way := ParticleProcessMaterial.new()
+	way.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	way.emission_box_extents = Vector3(reach, absf(wind.y) * tuning.speck_seconds * 0.5, reach)
+	way.emission_shape_offset = Vector3(-wind.x, absf(wind.y), -wind.z) * tuning.speck_seconds * 0.5
+	way.direction = wind.normalized()
+	way.spread = 8.0
+	way.gravity = Vector3.ZERO
+	way.initial_velocity_min = wind.length() * 0.7
+	way.initial_velocity_max = wind.length() * 1.3
+	way.turbulence_enabled = true
+	way.turbulence_noise_strength = 0.6
+	way.turbulence_influence_min = 0.03
+	way.turbulence_influence_max = 0.08
+	way.scale_min = 0.6
+	way.scale_max = 1.4
+	var comes := Gradient.new()
+	comes.offsets = PackedFloat32Array([0.0, 0.2, 0.85, 1.0])
+	comes.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color.WHITE, Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = comes
+	way.color_ramp = ramp
+	_specks.process_material = way
+	var speck := QuadMesh.new()
+	speck.size = Vector2.ONE * 0.06
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_speck.gdshader")
+	material.render_priority = 1
+	speck.material = material
+	_specks.draw_pass_1 = speck
+	_specks.visibility_aabb = AABB(Vector3(-60.0, -4.0, -60.0), Vector3(120.0, 30.0, 120.0))
+	_specks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_specks.visible = false
+	add_child(_specks)
+
+
+## Where everybody treads, from under the ice.
+func _show_steps() -> void:
+	var count: int = 0
+	var him: KitTaln = run.taln()
+	var at: Vector3 = him.global_position
+	if at.y < 0.6 and him.visible:
+		var side := Vector3(cos(him.rotation.y), 0.0, -sin(him.rotation.y)) * 0.3
+		count = _step(count, at + side, tuning.step_taln, KitLook.PALETTE.color(&"stoneward_light"))
+		count = _step(count, at - side, tuning.step_taln, KitLook.PALETTE.color(&"stoneward_light"))
+	for node: Node in run.get_node("Structures").get_children():
+		var one := node as KitUnit
+		if one and one.global_position.y < 0.6:
+			var ours: Color = KitLook.kit_color(&"earth") if one.sort == &"warden" else KitLook.kit_color(&"summon")
+			count = _step(count, one.global_position, tuning.step_ours * maxf(1.0, one.def.radius * 1.6) * one.big, ours)
+	var swarm: SwarmServer = run.swarm()
+	var foe: Color = KitLook.PALETTE.color(&"threat")
+	var ill: Color = KitLook.kit_color(&"plague")
+	for slot: int in swarm.indices_in_radius(at, tuning.step_reach):
+		var there: Vector3 = swarm.get_enemy_position(slot)
+		if there.y > 0.6:
+			continue
+		var type: SwarmType = swarm.get_enemy_type(slot)
+		var wide: float = tuning.step_foe * (type.radius / 0.42 if type else 1.0)
+		count = _step(count, there, wide, ill if swarm.is_enemy_infected(slot) else foe)
+	_steps.visible_instance_count = count
+
+
+## The ground is dark under everybody.
+func _show_shades() -> void:
+	shaded.clear()
+	var him: KitTaln = run.taln()
+	if him.visible:
+		_shade(him.global_position, run.top_of(him.global_position), tuning.shade_taln)
+	for one: KitUnit in run.units():
+		_shade(one.global_position, run.top_of(one.global_position), one.def.radius * tuning.shade_others * one.big)
+	var swarm: SwarmServer = run.swarm()
+	for slot: int in swarm.indices_in_radius(him.global_position, tuning.shade_reach):
+		var type: SwarmType = swarm.get_enemy_type(slot)
+		# These never leave the ground.
+		var there: Vector3 = swarm.get_enemy_position(slot)
+		_shade(there, there.y, (type.radius if type else 0.42) * tuning.shade_others)
+	_shades.visible_instance_count = shaded.size()
+
+
+func _shade(at: Vector3, floor_at: float, wide: float) -> void:
+	if shaded.size() >= STEPS or at.y < -0.5:
+		return
+	var up: float = clampf(1.0 - (at.y - floor_at) / tuning.shade_high, 0.0, 1.0)
+	if up <= 0.0:
+		return
+	# The mesh is a metre each way; a quarter more, so whole squares fit at the edge.
+	var size: float = wide * (0.5 + 0.5 * up) * 1.25
+	_shades.set_instance_transform(shaded.size(), Transform3D(Basis().scaled(Vector3(size, 1.0, size)), Vector3(at.x, floor_at + SHADE_AT, at.z)))
+	_shades.set_instance_color(shaded.size(), Color(1.0, 1.0, 1.0, tuning.shade * up))
+	shaded.append(Vector3(at.x, floor_at, at.z))
+
+
+func _step(index: int, at: Vector3, wide: float, color: Color) -> int:
+	if index >= STEPS:
+		return index
+	_steps.set_instance_transform(index, Transform3D(Basis().scaled(Vector3(wide, 1.0, wide)), Vector3(at.x, ICE_AT - 0.02, at.z)))
+	_steps.set_instance_color(index, color * tuning.step_glow)
+	return index + 1

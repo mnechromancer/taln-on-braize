@@ -5,7 +5,7 @@ extends "res://tools/build_graybox_station.gd"
 ## raise a tower. It keeps the station's shared wiring and takes out what the
 ## four kits replace. Rerunning it overwrites manual edits to that scene.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tools/build_kit_run.gd
+## Run: Godot_v4.8-stable_win64_console.exe --headless --path game --script res://tools/build_kit_run.gd
 ## Play: Godot_v4.7.2-stable_win64.exe --path game res://scenes/kit_run.tscn
 
 const RUN_PATH := "res://scenes/kit_run.tscn"
@@ -76,6 +76,13 @@ func _fog_density() -> float:
 ## From behind his shoulder he has to see them from far off.
 func _ambient_energy() -> float:
 	return 0.9
+
+
+## The same ground, with the light out of its cracks (spec v1.56).
+func _ground_material() -> ShaderMaterial:
+	var material: ShaderMaterial = super._ground_material()
+	material.shader = load("res://shaders/kit_stone.gdshader")
+	return material
 
 
 func _taln_scene() -> String:
@@ -179,6 +186,9 @@ func _add_extras() -> void:
 	var well: Node = _scripted(Node3D.new(), "KitWell", "res://scripts/kits/kit_well.gd", _root)
 	well.set("position", WELL_AT)
 	well.set("run", _root)
+
+	var place: Node = _scripted(Node3D.new(), "KitPlace", "res://scripts/kits/kit_place.gd", _root)
+	place.set("run", _root)
 
 	var structures: Node = _scripted(Node3D.new(), "Structures", "res://scripts/structures/structures.gd", _root)
 	structures.set("taln", taln)

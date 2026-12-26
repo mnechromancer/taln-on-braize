@@ -28,6 +28,7 @@ func toss(look: StringName, from: Vector3, to: Vector3, radius: float, then: Cal
 	node.position = from
 	node.reset_physics_interpolation()
 	node.visible = true
+	_tail(node, true)
 	var shot := {"node": node, "at": from, "going": arc[0], "to": to, "left": arc[1], "all": arc[1], "radius": radius,
 			"look": look, "then": then, "mark": null}
 	if foe and radius > 0.0:
@@ -84,7 +85,15 @@ func _put_back(shot: Dictionary) -> void:
 	for node: Variant in [shot.node, shot.mark]:
 		if node != null:
 			(node as Node3D).visible = false
+			_tail(node, false)
 			_spare.get_or_add((node as Node3D).get_meta(&"look"), []).append(node)
+
+
+## The ribbon behind it starts here, or stops.
+func _tail(node: Node3D, on: bool) -> void:
+	var tail: Trail3D = node.get_node_or_null(^"Tail")
+	if tail:
+		tail.emitting = on
 
 
 func _take(look: StringName) -> Node3D:
@@ -94,7 +103,7 @@ func _take(look: StringName) -> Node3D:
 	var node: MeshInstance3D
 	match look:
 		&"mark":
-			node = KitLook.part(KitLook.ring(0.9), KitLook.bright(KitLook.PALETTE.color(&"threat")))
+			node = KitLook.ring(0.9, KitLook.PALETTE.color(&"threat"))
 		&"spores":
 			node = KitLook.part(KitLook.ball(0.5), KitLook.bright(KitLook.kit_color(&"plague")))
 		&"shot":
@@ -104,5 +113,9 @@ func _take(look: StringName) -> Node3D:
 		_:
 			node = KitLook.part(KitLook.box(Vector3.ONE * 0.5), KitLook.bright(KitLook.PALETTE.color(&"threat")))
 	node.set_meta(&"look", look)
+	if look != &"mark":
+		var tail: Trail3D = KitLook.trail((node.material_override as StandardMaterial3D).albedo_color, 0.34 if look == &"shot" else 0.5, 0.3)
+		tail.name = "Tail"
+		node.add_child(tail)
 	add_child(node)
 	return node

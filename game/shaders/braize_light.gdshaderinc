@@ -15,6 +15,8 @@ float bayer4(vec2 frag) {
 	return (BAYER[i.y * 4 + i.x] + 0.5) / 16.0;
 }
 
+// A shader with a light() of its own defines OWN_LIGHT first.
+#ifndef OWN_LIGHT
 void light() {
 	float i = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
 	if (braize_light_steps > 0) {
@@ -24,3 +26,4 @@ void light() {
 	}
 	DIFFUSE_LIGHT += i * LIGHT_COLOR / PI;
 }
+#endif
