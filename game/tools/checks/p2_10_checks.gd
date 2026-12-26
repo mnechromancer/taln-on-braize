@@ -291,7 +291,7 @@ func _check_cycle_start() -> void:
 			and ground.is_blocked_at(SHELF_PASSAGE.x, SHELF_PASSAGE.z) and ground.is_blocked_at(GATE_CELL.x, GATE_CELL.z)
 	var lines: PackedStringArray = hud._wave.text.split("\n")
 	var hud_ok: bool = lines.size() == 2 and lines[0] == "The Shelf   Tier 1   Clock 1" \
-			and lines[1].begins_with("Breaker site  %d m  " % roundi(slice.distance_to_site()))
+			and lines[1].begins_with("Thunderclast site  %d m  " % roundi(slice.distance_to_site()))
 	_check("A cycle starts in The Shelf (Tier I, station 1) with an endless clock, spawns and pools kept to the region, every seal and both gates shut",
 			ok, "%s tier %d, state %d, station %d, endless %s, area %s, seals blocked %s, gate blocked %s"
 			% [shelf.id, shelf.tier, slice.state, slice.station_index(), spawner.endless, spawner.area,

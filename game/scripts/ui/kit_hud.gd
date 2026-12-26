@@ -175,7 +175,7 @@ func _build_top() -> void:
 		var caption: String = one[1]
 		if one[0] == &"left" or one[0] == &"right":
 			var side: String = KitText.LEFT_SIDE if one[0] == &"left" else KitText.RIGHT_SIDE
-			caption = "%s %s" % [side.capitalize(), KitText.OUTPOST.to_lower()]
+			caption = "%s %s" % [side.capitalize(), KitText.OUTPOST]
 		var name_label := _text(caption, 14, DIM)
 		cell.add_child(name_label)
 		var bar: Dictionary = _bar(Vector2(150.0, 11.0), one[2])

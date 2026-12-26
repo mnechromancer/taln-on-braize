@@ -263,6 +263,7 @@ The other nine are **narrative-only** and **never appear** — no cameos, no bos
 
 - **No reskinned canon Fused.** Original invented variants only. **[Design Doc constraint]**
 - Nine brands is the right instinct for Braize's nine-centricity **[CANON adjacency]** — recommend the invented Fused roster be organized in nine, not ten.
+- **Thunderclasts** are what the game calls the breakers, by the project owner's word (2026-12-26). The word is Stormlight's **[CANON]**; one as the boss of each region of Braize is ours **[INVENTED]**. They keep our own shapes (Art Direction: no canon designs), and no text or picture is taken from a wiki. "Breaker" stays the word in the code and in older notes.
 - **Breakers** are the moment another Herald would have broken. Name each after the pressure it applies, not after a creature: *the Patient One, the Accountant, the One That Waits Out the Storm.* **[INVENTED]**
 - Voidspren on Braize are the only spren welcome here **[CANON]** — they should read as staff, not wildlife. Bureaucrats of the prison.
 

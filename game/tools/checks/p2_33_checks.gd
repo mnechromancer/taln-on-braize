@@ -236,7 +236,7 @@ func _check_scene() -> void:
 			"main %s, override '%s'" % [ProjectSettings.get_setting("application/run/main_scene"), cycle.scene_override])
 	var text: String = await _lines()
 	_check("The HUD shows the Well, the next wave and the lane's row",
-			text.contains("Well") and text.contains("The Run") and text.contains("outpost 1 of 2") and text.contains(UiText.OUTPOST_SHUT), text.replace("\n", " | "))
+			text.contains("Well") and text.contains("The Run") and text.contains("Fortress 1 of 2") and text.contains(UiText.OUTPOST_SHUT), text.replace("\n", " | "))
 
 
 # --- waves ----------------------------------------------------------------------
@@ -321,7 +321,7 @@ func _check_strip() -> void:
 	await _frames(3)
 	_check("The lane is drawn on the HUD: the next wave over it, what to do under it",
 			strip.visible and hud._lane_task.visible and hud._wave.text.contains(UiText.wave_text(tuning, map.wave_index))
-			and hud._lane_task.text.begins_with("Outpost 1 of 2:  %s" % UiText.OUTPOST_SHUT), "%s / %s" % [hud._wave.text, hud._lane_task.text])
+			and hud._lane_task.text.begins_with("Fortress 1 of 2:  %s" % UiText.OUTPOST_SHUT), "%s / %s" % [hud._wave.text, hud._lane_task.text])
 	_check("The Well is its left end and the breaker its right, and the outposts sit between in order",
 			is_zero_approx(strip.share_of(map.well_position)) and is_equal_approx(strip.share_of(lane.site.global_position), 1.0)
 			and strip.share_of(map.outposts[lane][0].global_position) < strip.share_of(map.outposts[lane][1].global_position),
@@ -346,7 +346,7 @@ func _check_strip() -> void:
 	map.hold_left[lane] = 0.0
 	await _frames(2)
 	_check("With the outposts down it says to stand in the breaker's ring, then that it has fallen",
-			needs.begins_with("Breaker:  stand in its ring") and hud._lane_task.text.begins_with(UiText.STRIP_FALLEN), "%s / %s" % [needs, hud._lane_task.text])
+			needs.begins_with("Thunderclast:  stand in its ring") and hud._lane_task.text.begins_with(UiText.STRIP_FALLEN), "%s / %s" % [needs, hud._lane_task.text])
 	var tops: Array[float] = []
 	for share: float in [1.0, 0.6, 0.25]:
 		var top: float = INF
@@ -574,7 +574,7 @@ func _check_end_screen() -> void:
 			text[&"breaker"].begins_with(UiText.LANE_END_BREAKER) and text[&"well"].begins_with(UiText.LANE_END_WELL)
 			and text[&"returns"].begins_with(UiText.LANE_END_RETURNS), "%s" % [text.values().map(func(t: String) -> String: return t.split("\n")[0])])
 	_check("It gives the wave, outposts, setups raised from nothing, the Well, and what struck Taln in the whole run, most first",
-			text[&"returns"].contains(UiText.LANE_SUMMARY % [7, 1, 2, 1, 640, 900]) and text[&"returns"].contains("Swarm 90, Outpost 45"),
+			text[&"returns"].contains(UiText.LANE_SUMMARY % [7, 1, 2, 1, 640, 900]) and text[&"returns"].contains("Swarm 90, Fortress 45"),
 			text[&"returns"].replace("\n", " / "))
 	var screen: BetweenRunScreen = map.get_node("BetweenRunScreen")
 	await _frames(2)
@@ -768,7 +768,7 @@ func _check_guards() -> void:
 		if not told.is_empty():
 			break
 	_check("Standing up from a Return, the HUD says what struck him, most first, and the count starts again",
-			told.size() == 1 and (map.get_node("Hud").get("_notice") as Label).text == UiText.STRUCK_DOWN % "Outpost 100, Swarm 12"
+			told.size() == 1 and (map.get_node("Hud").get("_notice") as Label).text == UiText.STRUCK_DOWN % "Fortress 100, Swarm 12"
 			and map.struck_by.is_empty(), "notice '%s'" % (map.get_node("Hud").get("_notice") as Label).text)
 	_put(spot + Vector3(tuning.guard_burst_radius + 1.0, 0.0, 0.0))
 	await _ticks(3)
@@ -1021,7 +1021,7 @@ func _check_plate() -> void:
 	var bar: float = plate._fill.size.x / TalnPlate.BAR.x
 	var over: Vector2 = plate._box.position - (map.get_node("CameraRig") as CameraRig).view_camera().unproject_position(taln.global_position)
 	_check("Unhurt, nothing is over him; hurt, his Health is, with what struck him beside it", not whole and plate._box.visible
-			and is_equal_approx(bar, TalnPlate.share(taln)) and rows == [UiText.BLOW % ["Swarm", 12], UiText.BLOW % ["Outpost", 18]] and over.y < 0.0
+			and is_equal_approx(bar, TalnPlate.share(taln)) and rows == [UiText.BLOW % ["Swarm", 12], UiText.BLOW % ["Fortress", 18]] and over.y < 0.0
 			and absf(over.x + TalnPlate.BAR.x * 0.5) < 4.0, "whole %s, bar %.2f of %.2f, %s, at %s" % [whole, bar, TalnPlate.share(taln), rows, over])
 	_check("A strike is told in one place: not in a line under the lane too", hud._notice_left <= 0.0, "'%s' %.1f s" % [hud._notice.text, hud._notice_left])
 	await _seconds(plate.blow_time + 0.2)

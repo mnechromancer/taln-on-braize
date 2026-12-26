@@ -362,14 +362,14 @@ script = ExtResource("32_83ljm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -92)
 script = ExtResource("33_0cydj")
 eyes = Array[Vector3]([Vector3(0, 4.6, 2.3)])
-display_name = "Outpost"
+display_name = "Fortress"
 road = -1
 
 [node name="Right" type="AnimatableBody3D" parent="FoeStones" unique_id=688763897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -72)
 script = ExtResource("33_0cydj")
 eyes = Array[Vector3]([Vector3(0, 4.6, 2.3)])
-display_name = "Outpost"
+display_name = "Fortress"
 road = 1
 
 [node name="Breaker" type="AnimatableBody3D" parent="FoeStones" unique_id=602107221]
@@ -379,7 +379,7 @@ eyes = Array[Vector3]([Vector3(-1.05, 6.2, 3.1), Vector3(1.05, 6.2, 3.1), Vector
 is_breaker = true
 radius = 4.0
 height = 9.0
-display_name = "Breaker"
+display_name = "Thunderclast"
 
 [node name="KitWell" type="Node3D" parent="." unique_id=2105168441 node_paths=PackedStringArray("run")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)

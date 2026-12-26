@@ -34,9 +34,9 @@ const SEAMS: Array[Array] = [
 ]
 ## Name, what it is called, road, where, radius, height, eyes.
 const FOE_STONES: Array[Array] = [
-	["Left", "Outpost", -1, Vector3(-17, 0, -92), 2.4, 7.0, [Vector3(0, 4.6, 2.3)]],
-	["Right", "Outpost", 1, Vector3(17, 0, -72), 2.4, 7.0, [Vector3(0, 4.6, 2.3)]],
-	["Breaker", "Breaker", 0, Vector3(0, 0, -148), 4.0, 9.0,
+	["Left", "Fortress", -1, Vector3(-17, 0, -92), 2.4, 7.0, [Vector3(0, 4.6, 2.3)]],
+	["Right", "Fortress", 1, Vector3(17, 0, -72), 2.4, 7.0, [Vector3(0, 4.6, 2.3)]],
+	["Breaker", "Thunderclast", 0, Vector3(0, 0, -148), 4.0, 9.0,
 			[Vector3(-1.05, 6.2, 3.1), Vector3(1.05, 6.2, 3.1), Vector3(0, 4.3, 3.2)]],
 ]
 ## The kits, in the order of the keys 1 to 4.

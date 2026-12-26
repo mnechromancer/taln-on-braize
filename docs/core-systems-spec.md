@@ -1393,6 +1393,15 @@ His words, 2026-12-26: "we can also make another thread for refurbishing the mod
 
 **Not measured yet**: a frame on a graphics card. In the cloud (three cores drawing, 720 lines) with 200 enemies walking at him, after the first second, a frame waits 0.6 ms for new pictures on average and 1.4 ms at worst, and nobody waits for his; with all 200 round him and the view turning fast, it is 2.9 ms at worst and fewer than one in ten of those in sight are a frame or two late.
 
+### v1.59 — 2026-12-26 (P2-45: what the log of a four-kit run says)
+
+No rule and no number of play changes. The four-kit run logged kills, landings and his Health, and nothing of what his next playtest is about: whether new things come too fast.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The log of a run says **what he was given, when, and when he used it first**; which kit was in his hand and which wait for him; the waves and quiet spells; when the outposts fell and the breaker opened and got up; when he went down; each first combo | `KitRunLog`, owned by the TelemetryRecorder; `KitRun.began` | To hold his words about the pace against his run |
+| 2 | A snapshot also has where he is, his view, the Well, Braize's stones, what he and his kits used since the last one, and **how long the frames took** (mean, p99, worst, how many over 33.4 ms), pauses left out. The summary has the sums | the same | No graphics card has drawn this look yet, and a slow spot should show without a second run |
+
 ### v1.60 — 2026-12-26 (P2-42: the first frame times, and the lines in a full screen)
 
 The four-kit run's look was timed on a graphics card for the first time (Radeon RX 6700 XT, Ryzen 5 5600X, `game/tools/bots/time_kit_run.gd`). In a full screen of 1920 by 1080, with 200 enemies in front of him, a frame took 2.1 ms, 3.0 ms at 95% and 5.5 ms at worst; while the bot played a late wave, 2.3 ms, 4.2 ms at 95% and 10.7 ms at worst. No part of the look took enough to be worth leaving out. That was at 540 lines, before row 1.
@@ -1401,6 +1410,16 @@ The four-kit run's look was timed on a graphics card for the first time (Radeon 
 |---|---|---|---|
 | 1 | Changed (v1.56 #7): the four-kit run's picture has **720 lines or more, never fewer**: 1080 in a full screen of 1920 by 1080 (was 540), 720 at 1280 by 720, 2560 by 1440 and 3840 by 2160. Other scenes keep the nearest whole scale (v1.11 #1) | `PixelView.set_lines`, `RenderTuning.scale_leaving` | "About 720" was rounded to 540 on his screen, coarser than the pictures he picked from |
 | 2 | A square, and a pixel of a figure, is as big in the picture in every window: they double at the distance where one covers a line of 720, however many lines there are | `PixelView.finer`, `kit_finer`, `KitFigures` | More lines make the edges cleaner and the pixels no smaller |
+
+### v1.61 — 2026-12-26 (P2-46: Thunderclasts and Fortresses)
+
+Jamison, after the first four-kit run on his PC: "let's rename breakers to Thunderclasts [...] and enemy towers to Fortresses".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Every breaker is a **Thunderclast** and every outpost a **Fortress**, wherever the player reads it: the slice, the lane map and the four-kit run. Both are written with a capital | `UiText`, `KitText`, the four-kit run's builder | His ruling |
+| 2 | "Breaker" and "outpost" stay in the code, the tuning, the log's events, a bug report's facts and the older sections of this spec. They mean the same two things | everywhere else | Old logs and the tools that read them keep working |
+| 3 | Taln's own towers, the ones he raises, are still towers | `UiText`, `KitText` | Only the enemy's were renamed |
 
 ---
 

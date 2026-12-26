@@ -94,7 +94,7 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 
 - Invented Fused only; no canon reskins. Family-level shared DNA allowed.
 - Invented Fused roster organized in **nine families**, each owning one ground decal shape that is also its telegraph language; the nine shapes are set in the Enemy Design doc.
-- **Nine breakers** in the rotating cast, named for the pressure they apply.
+- **Nine breakers** (called Thunderclasts in the game since 2026-12-26; the name changes, the shapes stay our own) in the rotating cast, named for the pressure they apply.
 - **Voidspren read as staff, not wildlife**: uniform, regimented motion. Spindly reaching shapes belong to the Fused swarm.
 - Every character gets a rim or emissive edge. Telegraphs are ground-plane decals.
 

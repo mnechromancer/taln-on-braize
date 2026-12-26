@@ -870,3 +870,14 @@ watch = [
     "game/tools/build_kit_run.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_45]
+script = "game/tools/checks/p2_45_checks.gd"
+about = "what the telemetry writes down about a four-kit run: what he was given and first used, the kit in his hand, waves, the Well, the stones, downs, frames, the summary, a run he leaves"
+watch = [
+    "game/scripts/telemetry/",
+    "game/scripts/kits/",
+    "game/scripts/cycle/",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/tools/checks/p2_41_base.gd",
+]
