@@ -1,5 +1,8 @@
 # What taln-on-braize tells the shared tools in tools/gametools/ (docs: tools/gametools/docs/).
 
+[godot]
+version = "4.8"
+
 [blendini]
 project = "game"
 # The box keeps its own Godot import cache in a Docker volume, so the Windows editor's game/.godot is never touched.
@@ -17,7 +20,8 @@ cell_footprint = false
 
 [checks]
 # python tools/gametools/godot/run_suites.py [--changed | --list | <filter>]   (tools/gametools/docs/checks.md)
-godot = ["D:/users/itspe/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"]
+# Tried in order after $GODOT; one of another version than [godot] pins is passed over.
+godot = ["E:/dev_work/godot-4.8/Godot_v4.8-stable_win64_console.exe"]
 fixed_fps = 60
 timeout = 600
 # The class cache is rebuilt with --headless --editor --quit (CLAUDE.md, Godot).

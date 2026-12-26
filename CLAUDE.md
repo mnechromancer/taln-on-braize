@@ -29,7 +29,7 @@
 
 - Art Direction v1.2 renders the 3D world as pixel art: low-poly, flat-colored models drawn at a low internal resolution and scaled up whole, plus a hand-drawn 2D pixel layer (VFX, decals, pickups, icons, vision panels).
 - Models are built by the **Blendini** agent (`.claude/agents/blendini.md`) from scripts in `art/blender/<asset>/src/`, exported to `game/art/models/`. Sprites are built by the **Pixini** agent (`.claude/agents/pixini.md`) from scripts in `art/pixel/<asset>/src/`, written to `game/art/sprites/`. `art/README.md` holds the layout and the contracts.
-- Both run through the workshop, `tools/blendini/blendini.sh` (Git Bash) or `blendini.ps1`: a Docker box with Blender 5.2.3, Godot 4.7.2 and Python+Pillow. Docker Desktop (`D:\Docker\app\Docker Desktop.exe`) doesn't start with Windows; start it first. Never call a host Blender. The box has no build of the swarm GDExtension, so its Godot can't load the slice: in-game checks and captures run on the host.
+- Both run through the workshop, `tools/blendini/blendini.sh` (Git Bash) or `blendini.ps1`: a Docker box with Blender 5.2.3, Godot 4.8 and Python+Pillow. Docker Desktop (`D:\Docker\app\Docker Desktop.exe`) doesn't start with Windows; start it first. Never call a host Blender. The box has no build of the swarm GDExtension, so its Godot can't load the slice: in-game checks and captures run on the host.
 - The workshop and the check-suite runner are shared with the other game repos through **gametools**, vendored at `tools/gametools/` with `git subtree` (`tools/gametools/README.md`). Don't edit it here: change it in the gametools repo and pull. `tools/blendini/blendini.sh` and `.ps1` are thin wrappers around it, and `gametools.toml` holds what is particular to this repo: the workshop's settings, and every check suite with the paths it watches.
 - The pixel render (P3-02) is `PixelView` in both station scenes, tuned by `game/data/tuning/render_tuning.tres`: the world renders in a low-resolution SubViewport through a camera mirroring the rig's, so `get_viewport()` 3D is off while a station runs. Environment surfaces use `shaders/braize_flat.gdshader`, whose step, dither and seam values are global uniforms (`[shader_globals]` in `project.godot`) PixelView sets.
 - Imported art (P3-03) keeps flat palette materials named by role (`Env_GroundBase`, `Env_WellGlow`); an `EnvDressing` node (`scripts/render/env_dressing.gd`) swaps them by name for the pixel render's materials on everything under it, and `BreakerSite` gives a `Breaker` child's `Breaker_Seam` surfaces its state material. The slice builder dresses the Shelf's CSG with the kit (`game/art/models/kit/`) and turns each `Collider_*` empty in a piece into a CSG cylinder in `RaisedGeometry`.
@@ -38,10 +38,10 @@
 
 ## Godot
 
-Godot 4.7.2 lives at `D:/users/itspe/Godot_v4.7.2-stable_win64.exe/` (a folder, despite the name):
+The project is on Godot 4.8 (from 4.7.2 on 2026-12-26, spec v1.55), pinned in `gametools.toml`. It lives at `E:/dev_work/godot-4.8/`; 4.7.2 stays at `D:/users/itspe/Godot_v4.7.2-stable_win64.exe/` for builds made before that. The `## Run:` lines in older scripts still name the 4.7.2 exe: use the 4.8 one.
 
-- `Godot_v4.7.2-stable_win64.exe` for the editor.
-- `Godot_v4.7.2-stable_win64_console.exe` for headless runs and checks.
+- `Godot_v4.8-stable_win64.exe` for the editor.
+- `Godot_v4.8-stable_win64_console.exe` for headless runs and checks.
   - After adding or renaming a `class_name`, refresh the class cache with `--headless --editor --quit --path game` (`--import` never exits).
   - Run a check script with `--headless --fixed-fps 60 --path game --script res://<file>.gd`.
   - `python tools/gametools/godot/run_suites.py` runs every suite, each alone with a time limit, and stops one at its first script error (a check script that errors in a coroutine never quits by itself). `--changed` runs only the suites whose watched paths changed, `--list` shows each suite and what it watches, and a name such as `p2_16` runs one (`tools/gametools/docs/checks.md`). The watch lists in `gametools.toml` mirror the "Rerun them after changing" notes below: when a suite is added or its note changes, change its `[suites.<name>]` table in the same commit. Run suites one at a time (the default): they share `user://checks_meta.json`, and the frame-cost checks fail on a loaded machine.
