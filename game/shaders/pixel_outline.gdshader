@@ -21,7 +21,8 @@ uniform float crease_strength = 0.5;
 // 0. With it an edge of stone goes in steps as big as those squares, as a
 // sprite's does, and the line along it is one square thick.
 uniform float square = 0.0;
-const int MOST = 7;
+// The most pixels a square's side is taken for, right before the eye.
+const int MOST = 10;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
