@@ -1,7 +1,7 @@
 # Workshop quirks
 
 Behaviours of Blender, the glTF exporter, Godot's importer and the box that cost time to find. Game-agnostic ones
-only; a game's own findings stay in that repo's agent memory. First collected in friendsloppirates (October 2026).
+only; a game's own findings stay in that repo's agent memory. First collected in October 2026.
 
 ## Godot's import cache
 

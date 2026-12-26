@@ -39,9 +39,9 @@ preview("ridge", "front", location=(0, -18, 6), target=(0, 0, 5))
 ## The workshop (containerised tools)
 
 `tools/blendini/blendini.sh` (Git Bash) / `tools\blendini\blendini.ps1` (PowerShell) run a Docker image with Blender
-5.2.3, Godot 4.7.2, Python with Pillow and numpy, and a virtual display. The repo is mounted at `/work`;
+5.2.3, Godot 4.8, Python with Pillow and numpy, and a virtual display. The repo is mounted at `/work`;
 paths you pass are repo-relative. Godot's import cache in the box is a Docker volume of its own, so the Windows editor's
-`game/.godot` is never touched. The image builds on first use and again whenever the Dockerfile or `entry.sh` changes.
+`game/.godot` is never touched. The image builds on first use and again whenever the workshop's own files change.
 The workshop itself is shared with the other game repos through gametools, vendored at `tools/gametools/` (git
 subtree; don't edit it here). `tools/blendini/` holds thin wrappers, `gametools.toml` holds what is particular to this
 repo, and `tools/gametools/docs/blendini.md` and `quirks.md` have the full reference.

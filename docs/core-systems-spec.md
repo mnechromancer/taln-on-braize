@@ -442,9 +442,11 @@ The player should notice the counting eventually; the spec should never force a 
 
 ### 11.1 Engine and language [PROPOSED]
 
+> **v1.55:** the pinned version is Godot 4.8. See §15 v1.55.
+
 > **v1.4:** the flow field becomes a window that follows Taln, and the swarm's target becomes a known position. See §15 v1.4 #5–6.
 
-- **Godot 4.7.x** (current stable at time of writing: 4.7.2). Pin the exact version in the repo; upgrade only between milestones.
+- **Godot 4.8** (4.7.2 until v1.55). Pin the exact version in the repo; upgrade only between milestones.
 - **Renderer:** Forward+ (clustered lighting; required by the light budget in §12).
 - **GDScript** for everything whose design is still moving: game flow, run/station state, Agony and Investiture logic, Welcome/Catalyze state machine, skills, minibosses, breakers, UI.
 - **C++ via GDExtension (godot-cpp)** for things whose design is settled and whose cost scales with entity count:
@@ -530,7 +532,7 @@ All twelve approved 2026-09-25 as recommended.
 | 9 | Mobility | No jump; Shoulder is base mobility. v1.4: stands; air time comes only from the ground (Design Doc v2.0 Pillar 2) | §6.5 |
 | 10 | Stance rhythm | Anchored bonus + Fracture punishment | §6.3–6.4 |
 | 11 | Heraldic cost-reduction skill name | "Bearer of Agonies" as working name; final name open for Content List | §4.4 |
-| 12 | Tech stack | Godot 4.7.x, Forward+, GDScript + C++ (GDExtension) boundary as specified | §11 |
+| 12 | Tech stack | Godot 4.8 (4.7.x until v1.55), Forward+, GDScript + C++ (GDExtension) boundary as specified | §11 |
 
 ---
 
@@ -1309,6 +1311,15 @@ His words, 2026-12-24: "build in bug reports to rivermaker, taln, and night box 
 | # | Change | Where | Why |
 |---|---|---|---|
 | 1 | A bug report is filed where only the game's maker sees it, no longer as a public issue (changes v1.52 #3). The form says: "This goes to the game's maker. It isn't published." What goes with it and how it is sent stay the same | `UiText.REPORT_WHERE`; the address in `ReportTuning` files it, so nothing else in the game changed | The address was changed on 2026-12-25: what a stranger types shouldn't appear in public under the maker's name |
+
+### v1.55 — 2026-12-26 (P3-01: Godot 4.8 and the shared workshop)
+
+His words, 2026-12-25: "let's start working on those mismatches and consolidate what needs consolidation".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Godot 4.8 in place of 4.7.2**, for the project, the checks and the art workshop. `[godot] version` in `gametools.toml` pins it, and the check runner and the workshop refuse another version. The swarm library stays as it is: godot-cpp 10.0.0 is built against the 4.7 API, and 4.8 loads it | `gametools.toml`, `project.godot`, §11.1 | The other games that share the workshop are on it, so one box and one set of tools serve them all |
+| 2 | gametools 0.5.0 in place of 0.1.1 | `tools/gametools/` | Four versions of fixes: the checks run at low priority on few cores, a suite can't hang the runner, the cloud can build the art |
 
 ---
 
