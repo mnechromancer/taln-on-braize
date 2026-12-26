@@ -158,12 +158,6 @@ func apply_profile(value: CameraProfile) -> void:
 
 # --- what he looks at ------------------------------------------------------------
 
-## The line through the middle of the view.
-func look_direction() -> Vector3:
-	var p: float = clampf(pitch + _lean, -1.45, 1.1)
-	return KitTaln.way(yaw) * cos(p) + Vector3.UP * sin(p)
-
-
 ## The place the middle of the view is on: ground, or stone in front of it.
 ## Never farther off than most (metres over the ground).
 func aim_point(most: float = 400.0) -> Vector3:
