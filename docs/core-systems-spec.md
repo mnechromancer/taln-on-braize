@@ -1341,6 +1341,22 @@ His words, 2026-12-25: "let's start working on those mismatches and consolidate 
 | 1 | **Godot 4.8 in place of 4.7.2**, for the project, the checks and the art workshop. `[godot] version` in `gametools.toml` pins it, and the check runner and the workshop refuse another version. The swarm library stays as it is: godot-cpp 10.0.0 is built against the 4.7 API, and 4.8 loads it | `gametools.toml`, `project.godot`, §11.1 | The other games that share the workshop are on it, so one box and one set of tools serve them all |
 | 2 | gametools 0.5.0 in place of 0.1.1 | `tools/gametools/` | Four versions of fixes: the checks run at low priority on few cores, a suite can't hang the runner, the cloud can build the art |
 
+### v1.56 — 2026-12-26 (P2-42: how the four-kit run looks)
+
+His pick on 2026-12-26, from four looks on a demo page: light from the cracks below. Then: "Let's have that graphics pass focus on Godot (especially 4.8)". Nothing here changes a rule or a number of play. Its numbers live in `game/data/tuning/kits/kit_place_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The light comes out of the ground**: cold through a net of cracks, red within 30 m of an outpost and 40 m of the breaker, cold again once one falls. Stone is lit at its foot and lost higher up. There is next to no light from elsewhere, but Taln's own | `KitPlace`, `kit_stone.gdshader`, `kit_place.gdshaderinc`, `kit_cracks.gdshaderinc` | His pick; Art Direction, Lighting: "light from below" |
+| 2 | **Nine-sided columns** in the place of the boxes and cylinders, a row round the map and others far off, tall stones for the outposts, the Shelf's breaker for the breaker. The plain shapes stay, unseen: they are what stops him and the swarm. Past the map's edge the camera looks through what stands in its way | `KitDress`, `KitStone`, `KitFoeStone` | Art Direction, The Nine: "repetition with drift" |
+| 3 | **Ice under the map**: from below the ground is dark ice with the cracks lit in it, and everybody leaves steps on it: Taln ochre, his army teal, enemies red, the ill green | `kit_ice.gdshader`, `kit_step.gdshader`, `KitPlace` | He likes the view under the map and wants it worked on |
+| 4 | **Struck ground**: where Taln lands hard the ground splits, and his own light comes out of it and goes cold in 6 s. It shuts in 20 s. It shows from under the map too | `KitMarks`, `kit_strike.gdshader` (Godot's `DrawableTexture2D`) | A landing should leave something behind |
+| 5 | **Haze over the cracks, a glow round what is bright, dark corners, everybody's shadow in the outposts' light, the Well's pool as one light, a night sky with a few stars** | `kit_haze.gdshader` (volumetric fog), the run's Environment (glow, ambient occlusion with 4.8's multi-bounce), `AreaLight3D`, `kit_sky.gdshader` | The engine's own light in the place of flat colour |
+| 6 | **Ribbons** behind thrown stones and behind Taln when he is fast | `KitLook.trail`, `kit_trail.gdshader` (4.8's `Trail3D`) | What flies is easier to follow |
+| 7 | **The look before** comes back with `light`, `stones` and `under` in the tuning, or for one run with `--look=plain` after `--`. `--look=fast` leaves out #5's haze, glow, corners and shadows | `KitPlaceTuning` | Easy to change until he has played it |
+
+**Not measured yet**: what a frame costs on a graphics card. Drawn by a processor (the cloud has no card) a frame takes 150 ms as before, 330 ms with `--look=fast` and 560 ms with everything, at 1280 by 720.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

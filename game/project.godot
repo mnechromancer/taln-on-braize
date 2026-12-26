@@ -379,6 +379,7 @@ common/physics_interpolation=true
 [rendering]
 
 textures/decals/filter=0
+lights_and_shadows/multi_bounce_occlusion/enabled=true
 
 [shader_globals]
 
@@ -413,4 +414,36 @@ braize_seam_glow={
 braize_world_saturation={
 "type": "float",
 "value": 1.0
+}
+kit_below={
+"type": "float",
+"value": 0.0
+}
+kit_seep={
+"type": "color",
+"value": Color(0, 0, 0, 1)
+}
+kit_hot={
+"type": "color",
+"value": Color(0, 0, 0, 1)
+}
+kit_foe_a={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+kit_foe_b={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+kit_foe_c={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+kit_marks={
+"type": "sampler2D",
+"value": ""
+}
+kit_marks_on={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
 }

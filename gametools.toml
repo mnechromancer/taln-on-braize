@@ -814,3 +814,22 @@ watch = [
     "game/scripts/station/",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_42]
+script = "game/tools/checks/p2_42_checks.gd"
+about = "how the four-kit run's place looks: the light out of the cracks and what turns it red, the columns against the plain stones they stand in for, the ice under the map, struck ground, the way back to the look before, and that other scenes draw as they did"
+watch = [
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_dress.gd",
+    "game/scripts/kits/kit_marks.gd",
+    "game/scripts/kits/kit_stone.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_look.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/tuning/kit_place_tuning.gd",
+    "game/data/tuning/kits/kit_place_tuning.tres",
+    "game/shaders/kit_*",
+    "game/scenes/kit_*",
+    "game/tools/build_kit_run.gd",
+    "game/tools/checks/p2_41_base.gd",
+]

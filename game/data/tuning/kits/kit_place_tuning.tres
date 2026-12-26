@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="KitPlaceTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_place_tuning.gd" id="1_place"]
+[ext_resource type="Resource" path="res://data/art/palette.tres" id="2_palette"]
+
+[resource]
+script = ExtResource("1_place")
+light = 1
+stones = 1
+under = 1
+palette = ExtResource("2_palette")
+seep_role = &"well_glow"
+hot_role = &"threat"
+hot_reach = 30.0
+hot_reach_breaker = 40.0
+ambient = 0.1
+fog_density = 0.0085
+fog_density_high = 0.001
+fog_low = 8.0
+fog_high = 60.0
+taln_energy = 1.7
+taln_range = 13.0
+foe_energy = 2.6
+foe_range = 18.0
+fine = true
+haze = 0.09
+haze_height = 1.6
+haze_glow = 1.5
+haze_length = 72.0
+crack_power = 1.0
+glow = 0.5
+glow_from = 0.55
+corners = 3.0
+corner_reach = 1.6
+foe_shadows = true
+strike_size = 0.14
+strike_most = 9.0
+strike_stone = 1.6
+strike_seconds = Vector3(20, 12, 6)
+crack_cell = 7.5
+crack_least = 0.03
+crack_most = 0.12
+stars = 0.7
+ground_lift = 0.46
+pool = 0.32
+ice_least = 0.3
+ice_most = 0.93
+step_reach = 60.0
+step_foe = 0.45
+step_ours = 0.6
+step_taln = 0.8
+step_glow = 0.75

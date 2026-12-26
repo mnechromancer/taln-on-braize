@@ -9,6 +9,8 @@ extends Node3D
 var _water: MeshInstance3D
 var _water_material: StandardMaterial3D
 var _light: OmniLight3D
+## The whole pool as one light, facing up (Godot's AreaLight3D).
+var _pool: AreaLight3D
 var _flash: float = 0.0
 
 
@@ -28,12 +30,27 @@ func _ready() -> void:
 	_light.omni_range = 24.0
 	_light.position.y = 3.0
 	add_child(_light)
+	_pool = AreaLight3D.new()
+	_pool.light_color = honor
+	_pool.area_size = Vector2.ONE * radius * 1.3
+	_pool.area_range = 26.0
+	_pool.area_normalize_energy = false
+	_pool.rotation.x = PI / 2.0
+	_pool.position.y = 0.2
+	_pool.visible = false
+	add_child(_pool)
 	run.well_hit.connect(func(_amount: float) -> void: _flash = 1.0)
+
+
+## The pool lights what stands round it from below, or the lamp over it does.
+func show_pool(on: bool) -> void:
+	_pool.visible = on
 
 
 func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 2.5)
 	var share: float = run.well_health / maxf(run.tuning.well_health, 1.0)
-	_light.light_energy = 0.4 + 1.6 * share
+	_light.light_energy = (0.4 + 1.6 * share) * (0.3 if _pool.visible else 1.0)
+	_pool.light_energy = 0.2 + 0.8 * share
 	_water_material.albedo_color = KitLook.PALETTE.color(&"honor").lerp(KitLook.PALETTE.color(&"threat"), _flash)
 	_water_material.albedo_color.a = 0.25 + 0.6 * share

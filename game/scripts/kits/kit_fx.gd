@@ -20,6 +20,7 @@ var _dots_material: StandardMaterial3D
 var _mark: MeshInstance3D
 var _mark_material: StandardMaterial3D
 var _trail: CPUParticles3D
+var _ribbon: Trail3D
 ## {node, left, all} each.
 var _streaks: Array[Dictionary] = []
 var _next_streak: int = 0
@@ -66,6 +67,8 @@ func _ready() -> void:
 	_trail.initial_velocity_max = 1.2
 	_trail.gravity = Vector3.ZERO
 	add_child(_trail)
+	_ribbon = KitLook.trail(Color.WHITE, 1.1, 0.45)
+	add_child(_ribbon)
 	for i in STREAKS:
 		var streak := KitLook.part(KitLook.box(Vector3.ONE), KitLook.bright(Color.WHITE, 0.99))
 		streak.visible = false
@@ -181,6 +184,10 @@ func trail(at: Vector3, on: bool, color: Color) -> void:
 	_trail.global_position = at
 	_trail.emitting = on
 	(_trail.material_override as StandardMaterial3D).albedo_color = color
+	_ribbon.global_position = at
+	_ribbon.color = color
+	if _ribbon.emitting != on:
+		_ribbon.emitting = on
 
 
 ## The line of a throw: the places on the way and a ring where it ends.

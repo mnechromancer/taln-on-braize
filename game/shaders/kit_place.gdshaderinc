@@ -1,0 +1,53 @@
+// The four-kit run's light from below (spec v1.56), shared by its stone, its
+// ground, the ice under it and the swarm: cold light out of the cracks in the
+// ground, red near Braize's own stones. KitPlace sets these; in every other
+// scene they stay 0 and nothing changes. Colours are worked out as they show on
+// the screen and turned to light at the end.
+
+global uniform float kit_below;
+global uniform vec4 kit_seep;
+global uniform vec4 kit_hot;
+// Where the three foe stones stand (x, z), how far their red goes, and 0 once one is down.
+global uniform vec4 kit_foe_a;
+global uniform vec4 kit_foe_b;
+global uniform vec4 kit_foe_c;
+// Where the ground was struck (KitMarks draws them): how far it is open, the
+// splits, and how much of the light is Taln's own. On the map from kit_marks_on.xy, kit_marks_on.zw across.
+global uniform sampler2D kit_marks : filter_linear, repeat_disable;
+global uniform vec4 kit_marks_on;
+
+vec3 to_screen(vec3 c) {
+	return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
+}
+
+vec3 to_light(vec3 c) {
+	return pow(max(c, vec3(0.0)), vec3(2.2));
+}
+
+float kit_red(vec4 stone, vec2 at) {
+	return stone.w * smoothstep(stone.z, stone.z * 0.35, distance(at, stone.xy));
+}
+
+float kit_heat(vec2 at) {
+	return max(kit_red(kit_foe_a, at), max(kit_red(kit_foe_b, at), kit_red(kit_foe_c, at)));
+}
+
+vec3 kit_struck(vec2 at) {
+	vec2 on = (at - kit_marks_on.xy) / kit_marks_on.zw;
+	return all(greaterThan(on, vec2(0.0))) && all(lessThan(on, vec2(1.0))) ? textureLod(kit_marks, on, 0.0).rgb : vec3(0.0);
+}
+
+// The light that comes up here, as a colour on the screen.
+vec3 kit_seep_at(vec2 at) {
+	return mix(to_screen(kit_seep.rgb), to_screen(kit_hot.rgb) * vec3(0.82, 0.7, 0.72), kit_heat(at));
+}
+
+// How open the ground is: some stretches crack wide, others hardly.
+float kit_open(vec2 at) {
+	return smoothstep(-0.25, 0.75, sin(at.x * 0.13 + sin(at.y * 0.09) * 1.7) * 0.6 + sin(at.y * 0.061 + 2.0) * 0.5);
+}
+
+float kit_signal(vec3 c) {
+	float top = max(c.r, max(c.g, c.b));
+	return smoothstep(0.3, 0.6, top > 0.0 ? (top - min(c.r, min(c.g, c.b))) / top : 0.0);
+}

@@ -31,6 +31,9 @@ var _flash: float = 0.0
 var _materials: Array[ShaderMaterial] = []
 var _lids: Array[MeshInstance3D] = []
 var _body: Node3D
+## The plain shapes, and the dressed ones (KitDress).
+var _plain: Node3D
+var _dressed: Node3D
 var _shape: CollisionShape3D
 var _shut_ring: MeshInstance3D
 var _base: Color
@@ -49,16 +52,22 @@ func _ready() -> void:
 	add_child(_shape)
 	_body = Node3D.new()
 	add_child(_body)
+	_plain = Node3D.new()
+	_body.add_child(_plain)
 	var dark: ShaderMaterial = KitLook.stone(_base, KitLook.PALETTE.color(&"bone"), 0.6)
 	var core: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"threat"), KitLook.PALETTE.color(&"threat"), 0.55)
 	_materials = [dark, core]
 	var trunk := KitLook.part(KitLook.post(radius * 0.55, radius, height * 0.72, 6), dark, Vector3.UP * height * 0.36)
-	_body.add_child(trunk)
+	_plain.add_child(trunk)
 	# The swarm goes round one that stands; the breaker walks, so they walk with it.
 	if not is_breaker:
 		trunk.add_to_group(StationGround.WALL_BLOCK_GROUP)
-	_body.add_child(KitLook.part(KitLook.post(radius * 0.8, radius * 0.5, height * 0.3, 6), dark, Vector3.UP * height * 0.85))
-	_body.add_child(KitLook.part(KitLook.post(radius * 0.5, radius * 0.62, height * 0.12, 6), core, Vector3.UP * height * 0.69))
+	_plain.add_child(KitLook.part(KitLook.post(radius * 0.8, radius * 0.5, height * 0.3, 6), dark, Vector3.UP * height * 0.85))
+	_plain.add_child(KitLook.part(KitLook.post(radius * 0.5, radius * 0.62, height * 0.12, 6), core, Vector3.UP * height * 0.69))
+	var glow: StandardMaterial3D = KitLook.bright(KitLook.PALETTE.color(&"threat").lightened(0.12))
+	_dressed = KitDress.breaker(eyes, dark, glow) if is_breaker else KitDress.outpost(radius, height, eyes[0] if not eyes.is_empty() else Vector3(0.0, height * 0.65, radius), dark, glow)
+	_dressed.visible = false
+	_body.add_child(_dressed)
 	for at: Vector3 in eyes:
 		var eye := KitLook.part(KitLook.ball(EYE_RADIUS), KitLook.bright(KitLook.PALETTE.color(&"honor")), at)
 		eye.visible = false
@@ -69,6 +78,12 @@ func _ready() -> void:
 			KitLook.bright(KitLook.PALETTE.color(&"threat")), Vector3.UP * height * 0.5)
 	_shut_ring.visible = false
 	add_child(_shut_ring)
+
+
+## The dressed stone, or the plain one.
+func show_dressed(on: bool) -> void:
+	_dressed.visible = on
+	_plain.visible = not on
 
 
 func set_up(full: float, shut: bool) -> void:

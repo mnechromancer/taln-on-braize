@@ -32,7 +32,7 @@ static func bright(color: Color, alpha: float = 1.0) -> StandardMaterial3D:
 ## Stone the pixel render draws: a base that shows unlit and a color light adds.
 static func stone(base: Color, lit: Color, share: float = 1.0) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/braize_flat.gdshader")
+	material.shader = preload("res://shaders/kit_stone.gdshader")
 	material.set_shader_parameter("base", Color(base.r * share, base.g * share, base.b * share))
 	material.set_shader_parameter("albedo", lit)
 	material.set_shader_parameter("seams", false)
@@ -76,3 +76,30 @@ static func ball(radius: float) -> SphereMesh:
 
 static func ring(inner: float, outer: float = 1.0) -> ArrayMesh:
 	return SkillBehavior.build_ring_mesh(inner, outer, 48)
+
+
+## A ribbon behind something that flies (Godot's Trail3D): full where it is now,
+## gone after this long.
+static func trail(color: Color, width: float, seconds: float) -> Trail3D:
+	var node := Trail3D.new()
+	node.width = width
+	node.lifetime = seconds
+	node.color = color
+	node.min_section_length = 0.3
+	node.mesh_alignment = Trail3D.MESH_ALIGNMENT_BILLBOARD
+	node.material_mode = Trail3D.MATERIAL_MODE_CUSTOM
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_trail.gdshader")
+	# Over the outline pass, which redraws everything solid.
+	material.render_priority = 1
+	node.material = material
+	var thin := Curve.new()
+	thin.add_point(Vector2(0.0, 1.0))
+	thin.add_point(Vector2(1.0, 0.0))
+	node.width_curve = thin
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.85), Color(1.0, 1.0, 1.0, 0.0)])
+	node.color_gradient = fade
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.emitting = false
+	return node
