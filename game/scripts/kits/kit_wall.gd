@@ -44,6 +44,7 @@ func step(delta: float) -> void:
 	if not is_going() or blocks.is_empty():
 		return
 	var swarm: SwarmServer = run.swarm()
+	swarm.set_striker(Kit.STRIKERS[&"earth"])
 	var by: float = minf(left, pace * delta)
 	var stone: Object = null
 	var edge: bool = false

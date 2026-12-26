@@ -69,6 +69,23 @@ const COMBOS: Dictionary[StringName, Array] = {
 	&"mason": ["Mason", "Your lantern mends your walls and towers."],
 }
 
+## The enemies with a trade, and the elites (P2-49), by id: its name, and what
+## he should know the first time he sees one.
+const FOES: Dictionary[StringName, Array] = {
+	&"kit_bearer": ["Shieldbearer", "You can't get through the slab from the front. Land on it hard, go round it, or aim for the eye."],
+	&"kit_lamp": ["Lamplighter", "It goes off where you kill it. Do that among the others, and away from your own."],
+	&"kit_duelist": ["Duelist", "It wants only you. Get out of the ring as it leaps. While it is stuck, you hurt it three times as much."],
+	&"kit_student": ["Student", "Hit it long enough with one kit, and it shuts to that kit. Then change kits."],
+	&"kit_porter": ["Porter", "You do little to it from above. Hold Shift, go beneath it, and come up."],
+}
+const SHUT_TO := "It has learned %s"
+const TIPPED := "You tipped it over"
+const STATE_SHUT := "shut to %s"
+const STATE_STUCK := "stuck"
+const STATE_TIPPED := "tipped over"
+const WON := "Better minions"
+const WON_LINE := "You get a shield, a sling and a bull on the %s road. Whoever falls is back with the next wave."
+
 const START_TITLE := "Pick a kit"
 ## By how many kits the run has.
 const START_LINES: Dictionary[int, String] = {

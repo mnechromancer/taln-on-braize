@@ -6,6 +6,8 @@ extends "res://tools/checks/p2_41_base.gd"
 ## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_44_checks.gd
 
 const FOES: Array[StringName] = [&"kit_walker", &"kit_runner", &"kit_slinger", &"kit_brute"]
+## The Student four times more, one for each kit, and the bearer without its plate (P2-49).
+const TRADES := 10
 const ARMY: Array[StringName] = [&"shield", &"hound", &"sling", &"bull", &"lantern", &"giant", &"guard", &"warden"]
 const FOE_BUDGET := 1500
 const ARMY_BUDGET := 3000
@@ -37,7 +39,7 @@ func _run() -> void:
 # --- the models ------------------------------------------------------------------
 
 func _check_models() -> void:
-	for spec: Array in [[KitFigures.FOES, FOE_BUDGET, &"threat"], [KitFigures.ARMY, ARMY_BUDGET, &""]]:
+	for spec: Array in [[KitFigures.FOES, FOE_BUDGET, &"threat"], [KitFigures.TRADES, FOE_BUDGET, &"threat"], [KitFigures.ARMY, ARMY_BUDGET, &""]]:
 		var scene: Node = (spec[0] as PackedScene).instantiate()
 		var faults: Array[String] = []
 		var counts: Array[String] = []
@@ -64,14 +66,14 @@ func _is(color: Color, role: StringName) -> bool:
 
 func _check_read() -> void:
 	var heights: Array[String] = []
-	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + ARMY.size() + 1
+	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + TRADES + ARMY.size() + 1
 	for type: SwarmType in [run.walker, run.runner, run.slinger, run.brute]:
 		var high: float = pictures.get_height(pictures.find_figure(type.figure))
 		heights.append("%s %.2f of %.2f" % [type.id, high, type.body_height])
 		ok = ok and type.figure == type.id and type.stride > 0.0 and absf(high / type.body_height - 1.0) < 0.35
 	for sort in ARMY:
 		ok = ok and pictures.find_figure("kit_%s" % sort) >= 0
-	_check("Taln, four enemies and eight of the army are read; an enemy is about as tall as what a shot can hit", ok, ", ".join(heights))
+	_check("Taln, the enemies and eight of the army are read; an enemy is about as tall as what a shot can hit", ok, ", ".join(heights))
 
 
 # --- a picture -------------------------------------------------------------------

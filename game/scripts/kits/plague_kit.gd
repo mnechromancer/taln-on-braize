@@ -189,6 +189,9 @@ func _fly(delta: float) -> void:
 			if thorn.met.has(slot):
 				continue
 			thorn.met[slot] = true
+			# Who sees a quick one coming isn't there any more; it flies on.
+			if not thorn.full and run.foes.steps_aside(slot, dir):
+				continue
 			_pierce(slot, pierced[slot], from + dir * hits[k + 1], dir, thorn)
 			if not thorn.full:
 				stop = hits[k + 1]
@@ -221,23 +224,34 @@ func _struck_eye(at: Vector3, thorn: Dictionary) -> void:
 
 
 func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary) -> void:
+	var covered: bool = swarm.is_covered(slot, dir)
+	if covered and not eye and not thorn.full:
+		run.foes.rang(at)
+		if not thorn.auto:
+			run.struck_eye.emit(false)
+		return
+	# Over the plate, or drawn all the way and through it: it isn't in the way.
+	var push: Vector3 = Vector3.ZERO if covered else dir
 	var lit: bool = not eye and run.in_lantern_light(at)
 	if lit:
 		run.combo(&"lit", at)
 	if eye or lit:
 		if eye:
 			_struck_eye(at, thorn)
-		if swarm.is_enemy_infected(slot):
+		var amount: float = tuning.thorn_eye * power()
+		if swarm.is_enemy_infected(slot) and not run.foes.is_plated(slot):
 			_chain = 0
 			burst(slot)
 			return
-		swarm.strike(slot, tuning.thorn_eye * power(), Damage.Type.KINETIC, dir * tuning.thorn_push)
+		if eye:
+			amount *= run.foes.in_the_light(slot, amount)
+		swarm.strike(slot, amount, Damage.Type.KINETIC, push * tuning.thorn_push)
 		return
 	if not thorn.auto:
 		run.struck_eye.emit(false)
 	swarm.infect_enemy(slot, -1)
 	swarm.stagger(slot, tuning.thorn_stagger)
-	swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, dir * 3.0)
+	swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, push * 3.0)
 	run.fx.puff(at, 3, color(), 3.0, 0.1, 0.4)
 	run.sounds.play(&"kill", at, 0.3, 1.2)
 

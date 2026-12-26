@@ -648,7 +648,10 @@ func _check_ui_words() -> void:
 		strings.append((load(path) as SkillDef).display_name)
 	# P2-10: Aspect and gate names, and region names in scenes.
 	for path in _files("res://data/aspects", ".tres") + _files("res://data/map", ".tres"):
-		strings.append(String(load(path).get("display_name")))
+		# The four-kit run's layouts lie in there too and have no name of their own.
+		var shown: Variant = load(path).get("display_name")
+		if shown != null:
+			strings.append(String(shown))
 	var name_prop := RegEx.create_from_string("(?m)^display_name = \"((?:[^\"\\\\]|\\\\.)*)\"")
 	for path in _files("res://scenes", ".tscn"):
 		for found in name_prop.search_all(FileAccess.get_file_as_string(path)):

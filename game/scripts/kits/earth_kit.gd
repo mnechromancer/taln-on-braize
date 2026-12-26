@@ -55,7 +55,7 @@ func _reset() -> void:
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 	if owned and rewarded:
-		stone = minf(tuning.stone_most, stone + (tuning.stone_per_big if type_id == run.brute.id else tuning.stone_per_kill))
+		stone = minf(tuning.stone_most, stone + (tuning.stone_per_big if run.is_big(type_id) else tuning.stone_per_kill))
 
 
 # --- his buttons -----------------------------------------------------------------

@@ -64,6 +64,11 @@ void SwarmType::_bind_methods() {
 	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, eye_height, PROPERTY_HINT_RANGE, "0,10,0.05,suffix:m");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, eye_ahead, PROPERTY_HINT_RANGE, "0,5,0.05,suffix:m");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, eye_radius, PROPERTY_HINT_RANGE, "0,5,0.01,suffix:m");
+	ADD_GROUP("Plate", "");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, plate_breaks, PROPERTY_HINT_RANGE, "0,1000,0.5");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::STRING_NAME, bare_figure, PROPERTY_HINT_NONE, "");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, turn_rate, PROPERTY_HINT_RANGE, "0,50,0.1,suffix:rad/s");
+	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, watch_range, PROPERTY_HINT_RANGE, "0,100,0.5,suffix:m");
 	ADD_GROUP("Rendering", "");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::STRING_NAME, figure, PROPERTY_HINT_NONE, "");
 	SWARM_BIND_PROPERTY(SwarmType, Variant::FLOAT, stride, PROPERTY_HINT_RANGE, "0,10,0.05,suffix:m");

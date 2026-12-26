@@ -11,11 +11,20 @@ signal used(ability: StringName, by_itself: bool)
 
 const LEFT := &"left"
 const RIGHT := &"right"
+## Who struck, for the swarm (SwarmServer.set_striker): one number a kit. What
+## belongs to none of them (his coming up, the Well's guards) is 0.
+const STRIKERS: Dictionary[StringName, int] = {&"meteor": 1, &"plague": 2, &"earth": 3, &"summon": 4}
 
 var id: StringName = &""
 var run: KitRun
 var taln: KitTaln
-var swarm: SwarmServer
+## Whatever a kit does to the swarm through this counts as its own.
+var swarm: SwarmServer:
+	get:
+		if swarm:
+			swarm.set_striker(striker)
+		return swarm
+var striker: int = 0
 var camera: KitCamera
 
 var owned: bool = false
@@ -37,6 +46,7 @@ func set_up(of: KitRun) -> void:
 	swarm = of.swarm()
 	camera = of.camera()
 	_set_up()
+	striker = STRIKERS[id]
 
 
 ## Override: what it needs from the run, once.

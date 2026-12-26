@@ -25,7 +25,10 @@ var slot_face: float = 0.0
 var is_free: bool = false
 ## Stays at the Well (the army raised while he has another kit in hand).
 var guards_well: bool = false
-## A guard's road (-1 left, 1 right) and the next place on it.
+## It walks a road by itself, one place after the other: the Well's guards, and
+## who joins them once the outpost there is down.
+var on_road: bool = false
+## That road, and the next place on it.
 var road: int = 0
 var leg: int = 0
 var face: float = 0.0
@@ -118,6 +121,7 @@ func come_back() -> void:
 
 
 func _act(delta: float) -> void:
+	swarm.set_striker(Kit.STRIKERS[&"summon"] if army and not is_free else Kit.STRIKERS[&"earth"] if sort == &"warden" else 0)
 	_cool -= delta
 	rush_left = maxf(0.0, rush_left - delta)
 	carry_left = maxf(0.0, carry_left - delta)
@@ -209,7 +213,7 @@ func _fight(_delta: float) -> Vector3:
 		if _cool <= 0.0:
 			_hit(_prey, at, gap.normalized())
 		return global_position
-	var stone: KitFoeStone = run.foe_stone_near(place, 6.0)
+	var stone: KitFoeStone = _stone_near(place, 6.0)
 	if stone == null:
 		return Vector3.INF
 	var out: Vector3 = stone.global_position - global_position
@@ -222,6 +226,13 @@ func _fight(_delta: float) -> Vector3:
 		_act_left = 0.3
 		stone.hurt(def.damage * run.summon().tuning.stone_mult * power(), global_position + out.normalized())
 	return global_position
+
+
+## One of Braize's stones to go for. Who joined on a road he won leaves the
+## breaker alone until it walks: waking it is his to do.
+func _stone_near(at: Vector3, radius: float) -> KitFoeStone:
+	var stone: KitFoeStone = run.foe_stone_near(at, radius)
+	return null if stone and stone.is_breaker and on_road and sort != &"guard" and not run.breaker_walks else stone
 
 
 func radius_now() -> float:
@@ -294,7 +305,7 @@ func _throw() -> void:
 		var there: Vector3 = swarm.get_enemy_position(best)
 		target = there + swarm.get_enemy_velocity(best) * (KitShots.lob(from, there)[1] as float)
 	else:
-		var stone: KitFoeStone = run.foe_stone_near(global_position, reach)
+		var stone: KitFoeStone = _stone_near(global_position, reach)
 		if stone == null:
 			_cool = 0.3
 			return

@@ -259,6 +259,7 @@ One camera behaviour for every Aspect; an Aspect changes only its framing and ai
 - **Each kit has a colour**, on its buttons, its effects and what it made.
 
 - **What stands in his way** *(ruled 2026-12-26)*: two **Fortresses** on the roads (the "outposts" of the older notes and the code), and the **Thunderclast** at the far end (the "breaker").
+- **Elites each ask for one answer** *(first version, spec v1.64)*: get out of the ring, change kits, go under. A minion with a trade changes how a crowd is fought; an elite changes what he does. A road whose Fortress is down gets better minions of his own.
 
 ### One in his hand, the others by themselves
 
