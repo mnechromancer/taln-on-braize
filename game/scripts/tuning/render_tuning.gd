@@ -86,5 +86,14 @@ static func scale_for(window_height: int, target_height: int) -> int:
 ## The internal size (before the snap margin) for a window: its size divided by
 ## the scale, rounded up so the upscaled image always covers the window.
 static func internal_size_for(window: Vector2i, target_height: int) -> Vector2i:
-	var s: int = scale_for(window.y, target_height)
+	return internal_size_at(window, scale_for(window.y, target_height))
+
+
+## The whole-number upscale that leaves at least this many lines, where the
+## window has them.
+static func scale_leaving(window_height: int, lines: int) -> int:
+	return maxi(1, window_height / maxi(1, lines))
+
+
+static func internal_size_at(window: Vector2i, s: int) -> Vector2i:
 	return Vector2i(ceili(float(window.x) / s), ceili(float(window.y) / s))

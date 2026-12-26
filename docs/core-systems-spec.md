@@ -1402,6 +1402,15 @@ No rule and no number of play changes. The four-kit run logged kills, landings a
 | 1 | The log of a run says **what he was given, when, and when he used it first**; which kit was in his hand and which wait for him; the waves and quiet spells; when the outposts fell and the breaker opened and got up; when he went down; each first combo | `KitRunLog`, owned by the TelemetryRecorder; `KitRun.began` | To hold his words about the pace against his run |
 | 2 | A snapshot also has where he is, his view, the Well, Braize's stones, what he and his kits used since the last one, and **how long the frames took** (mean, p99, worst, how many over 33.4 ms), pauses left out. The summary has the sums | the same | No graphics card has drawn this look yet, and a slow spot should show without a second run |
 
+### v1.60 — 2026-12-26 (P2-42: the first frame times, and the lines in a full screen)
+
+The four-kit run's look was timed on a graphics card for the first time (Radeon RX 6700 XT, Ryzen 5 5600X, `game/tools/bots/time_kit_run.gd`). In a full screen of 1920 by 1080, with 200 enemies in front of him, a frame took 2.1 ms, 3.0 ms at 95% and 5.5 ms at worst; while the bot played a late wave, 2.3 ms, 4.2 ms at 95% and 10.7 ms at worst. No part of the look took enough to be worth leaving out. That was at 540 lines, before row 1.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Changed (v1.56 #7): the four-kit run's picture has **720 lines or more, never fewer**: 1080 in a full screen of 1920 by 1080 (was 540), 720 at 1280 by 720, 2560 by 1440 and 3840 by 2160. Other scenes keep the nearest whole scale (v1.11 #1) | `PixelView.set_lines`, `RenderTuning.scale_leaving` | "About 720" was rounded to 540 on his screen, coarser than the pictures he picked from |
+| 2 | A square, and a pixel of a figure, is as big in the picture in every window: they double at the distance where one covers a line of 720, however many lines there are | `PixelView.finer`, `kit_finer`, `KitFigures` | More lines make the edges cleaner and the pixels no smaller |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
