@@ -1,4 +1,4 @@
-﻿# Runs Blendini's workshop (a Docker image with Blender 5.2 and Godot 4.7.2) on the repo this folder sits in, from
+﻿# Runs Blendini's workshop (a Docker image with Blender 5.2 and Godot) on the repo this folder sits in, from
 # PowerShell. Same behaviour as blendini.sh beside it: see that file's header for the gametools.toml keys.
 #
 #   <here>\blendini.ps1 versions
@@ -42,7 +42,13 @@ function Get-Conf([string]$section, [string]$key, [string]$default = "") {
     return $default
 }
 
-$image = if ($env:BLENDINI_IMAGE) { $env:BLENDINI_IMAGE } else { Get-Conf "blendini" "image" "gametools/blendini" }
+$versionsPath = Join-Path $here "godot-versions.txt"
+$firstVersion = ([IO.File]::ReadAllLines($versionsPath) | Where-Object { $_ -and -not $_.StartsWith("#") } | Select-Object -First 1).Split(" ")[0]
+$godotWanted = Get-Conf "godot" "version" $firstVersion
+$templates = Get-Conf "godot" "export_templates"
+$tag = "gametools/blendini:godot-$godotWanted"
+if ($templates) { $tag += "-$templates" }
+$image = if ($env:BLENDINI_IMAGE) { $env:BLENDINI_IMAGE } else { Get-Conf "blendini" "image" $tag }
 $project = (Get-Conf "blendini" "project").TrimEnd('/')
 $cacheMode = Get-Conf "blendini" "godot_cache" "shared"
 $cache = if ($env:BLENDINI_CACHE) { $env:BLENDINI_CACHE } else { Get-Conf "blendini" "cache_volume" ("gametools-godot-" + (Split-Path -Leaf $repo)) }
@@ -60,7 +66,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Fingerprint of what the image is built from; blendini.sh computes the same bytes.
-$bytes = [IO.File]::ReadAllBytes((Join-Path $here "Dockerfile")) + [IO.File]::ReadAllBytes((Join-Path $here "entry.sh"))
+$bytes = [IO.File]::ReadAllBytes((Join-Path $here "Dockerfile")) + [IO.File]::ReadAllBytes((Join-Path $here "entry.sh")) + [IO.File]::ReadAllBytes($versionsPath) + [Text.Encoding]::UTF8.GetBytes("$godotWanted $templates")
 $sha = [Security.Cryptography.SHA1]::Create()
 $src = (-join ($sha.ComputeHash([byte[]]$bytes) | ForEach-Object { $_.ToString("x2") })).Substring(0, 12)
 # Read as JSON: PowerShell 5.1 strips the quotes a Go template needs. A missing image errors on stderr, which "Stop"
@@ -77,9 +83,11 @@ if ($inspected -eq 0) {
 
 $rebuild = ($args.Count -gt 0) -and ($args[0] -eq "rebuild-image")
 if ($rebuild -or ($built -ne $src)) {
-    if ($built -and -not $rebuild) { Write-Host "blendini: Dockerfile or entry.sh changed; rebuilding the image" }
-    Write-Host "» docker build --label blendini.src=$src -t $image $here"
-    docker build --label "blendini.src=$src" -t $image $here
+    if ($built -and -not $rebuild) { Write-Host "blendini: the workshop's files changed; rebuilding the image" }
+    $buildArgs = @("--build-arg", "GODOT_VERSION=$godotWanted", "--build-arg", "GODOT_TEMPLATES=$templates")
+    if ($env:BLENDER_BASE) { $buildArgs += @("--build-arg", "BLENDER_BASE=$($env:BLENDER_BASE)") }
+    Write-Host "» docker build --label blendini.src=$src $($buildArgs -join ' ') -t $image $here"
+    docker build --label "blendini.src=$src" @buildArgs -t $image $here
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if ($rebuild) { exit 0 }
 }
@@ -105,6 +113,9 @@ if ($cacheMode -eq "volume") {
 
 $tty = @()
 if (-not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected) { $tty = @("-it") }
+
+# BLENDINI_CPUS caps the box's cores (the MCP server sets it, so background work leaves the desktop usable).
+if ($env:BLENDINI_CPUS) { $tty += @("--cpus", $env:BLENDINI_CPUS) }
 
 Write-Host "» docker run --rm $($tty -join ' ') -e BLENDINI_DIR=$rel -v ${repo}:/work $($vol -join ' ') $image $($args -join ' ')"
 & docker run --rm @tty -e "BLENDINI_DIR=$rel" -v "${repo}:/work" @vol $image @args
