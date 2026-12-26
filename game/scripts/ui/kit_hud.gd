@@ -1,0 +1,508 @@
+class_name KitHud
+extends CanvasLayer
+## The four-kit run's screen (P2-41, spec v1.54): what to do now and how the
+## Well and Braize's stones stand at the top, the map at the right, and at the
+## bottom Taln's health, the buttons of the kit in his hand and the four kits.
+## New things come one at a time on a card over the buttons. It asks and never
+## tells: nothing here changes the run.
+
+const TEXT := Color("d8d2c4")
+const DIM := Color("8c867a")
+const DARK := Color("0b0b0e", 0.72)
+const TRACK := Color("0b0b0e", 0.85)
+const CARD_SECONDS := 7.0
+const LINE_SECONDS := 1.8
+const POP_SECONDS := 0.9
+const POPS := 16
+const SLOTS: Array[StringName] = [&"left", &"right", &"q", &"e", &"r", &"f"]
+
+@export var run: KitRun
+
+var _root: Control
+var _aim: Label
+var _bars: Dictionary[StringName, Dictionary] = {}
+var _health: Dictionary
+var _light: Dictionary
+var _light_text: Label
+var _slots: Dictionary[StringName, Dictionary] = {}
+var _kits: Array[Dictionary] = []
+var _cross: KitCross
+var _map: KitMap
+var _line: Label
+var _line_left: float = 0.0
+var _hint: Label
+var _card: PanelContainer
+var _card_name: Label
+var _card_line: Label
+var _card_style: StyleBoxFlat
+var _card_left: float = 0.0
+## Cards that wait: [name, line, color].
+var _cards: Array[Array] = []
+var _pops: Array[Dictionary] = []
+var _next_pop: int = 0
+var _hurt: ColorRect
+var _last_health: float = 0.0
+
+
+func _ready() -> void:
+	layer = 10
+	_root = Control.new()
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hurt = ColorRect.new()
+	_hurt.color = Color(KitLook.PALETTE.color(&"threat"), 0.0)
+	_hurt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_hurt)
+	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cross = KitCross.new()
+	_cross.run = run
+	_root.add_child(_cross)
+	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_top()
+	_build_bottom()
+	_map = KitMap.new()
+	_map.run = run
+	_root.add_child(_map)
+	_map.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_map.position -= Vector2(16.0, 0.0)
+	for i in POPS:
+		var label := _text("", 18, TEXT)
+		label.visible = false
+		_root.add_child(label)
+		_pops.append({"label": label, "at": Vector3.ZERO, "left": 0.0})
+
+
+## Once the run has everything it is told of.
+func set_up() -> void:
+	run.said.connect(say)
+	run.popped.connect(_pop)
+	run.combo_done.connect(_on_combo)
+	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT))
+	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
+		var words: Array = KitText.of(kit.id, ability)
+		var key: String = KitText.BUTTONS.get(kit.keys.get(ability, &""), "")
+		card(words[0] if key.is_empty() else "%s   %s" % [key, words[0]], words[1], kit.color()))
+	run.progress.stepped.connect(func(kit: Kit) -> void:
+		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color()))
+	run.progress.took.connect(_introduce)
+	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
+
+
+## The kit's own two buttons, as it comes to him.
+func _introduce(kit: Kit) -> void:
+	for button: StringName in [&"left", &"right"]:
+		var words: Array = KitText.of(kit.id, button)
+		card("%s   %s" % [KitText.BUTTONS[button], words[0]], words[1], kit.color())
+
+
+## A new run on the same scene.
+func reset() -> void:
+	_cards.clear()
+	_card_left = 0.0
+	_card.visible = false
+	_line_left = 0.0
+	_line.text = ""
+
+
+# --- pieces ----------------------------------------------------------------------
+
+func _text(text: String, size: int, color: Color) -> Label:
+	var label: Label = MenuLook.label(text, size, color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	label.add_theme_constant_override(&"outline_size", 5)
+	return label
+
+
+func _bar(size: Vector2, color: Color) -> Dictionary:
+	var back := ColorRect.new()
+	back.color = TRACK
+	back.custom_minimum_size = size
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := ColorRect.new()
+	fill.color = color
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.position = Vector2(2.0, 2.0)
+	fill.size = size - Vector2(4.0, 4.0)
+	back.add_child(fill)
+	return {"back": back, "fill": fill, "wide": size.x - 4.0}
+
+
+func _fill(bar: Dictionary, share: float) -> void:
+	(bar.fill as ColorRect).size.x = bar.wide * clampf(share, 0.0, 1.0)
+
+
+func _build_top() -> void:
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override(&"separation", 6)
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_root.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.position.y = 14.0
+	_aim = _text("", 20, TEXT)
+	_aim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_aim)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	var threat: Color = KitLook.PALETTE.color(&"threat")
+	for one: Array in [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor")], [&"left", "", threat],
+			[&"right", "", threat], [&"breaker", KitText.BREAKER, threat]]:
+		var cell := VBoxContainer.new()
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_theme_constant_override(&"separation", 2)
+		row.add_child(cell)
+		var caption: String = one[1]
+		if one[0] == &"left" or one[0] == &"right":
+			var side: String = KitText.LEFT_SIDE if one[0] == &"left" else KitText.RIGHT_SIDE
+			caption = "%s %s" % [side.capitalize(), KitText.OUTPOST.to_lower()]
+		var name_label := _text(caption, 14, DIM)
+		cell.add_child(name_label)
+		var bar: Dictionary = _bar(Vector2(150.0, 11.0), one[2])
+		cell.add_child(bar.back)
+		bar["name"] = name_label
+		bar["caption"] = caption
+		_bars[one[0]] = bar
+	_line = _text("", 24, TEXT)
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_line)
+	_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_line.position.y -= 130.0
+	_hint = _text("", 16, TEXT)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_hint)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.position.y += 46.0
+
+
+func _build_bottom() -> void:
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override(&"separation", 8)
+	_root.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	column.offset_bottom = -14.0
+
+	_card = PanelContainer.new()
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_style = StyleBoxFlat.new()
+	_card_style.bg_color = Color("0b0b0e", 0.88)
+	_card_style.border_width_left = 4
+	_card_style.set_content_margin_all(12.0)
+	_card.add_theme_stylebox_override(&"panel", _card_style)
+	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override(&"separation", 2)
+	_card.add_child(words)
+	_card_name = _text("", 20, TEXT)
+	words.add_child(_card_name)
+	_card_line = _text("", 16, TEXT)
+	words.add_child(_card_line)
+	_card.visible = false
+	column.add_child(_card)
+
+	var slots := HBoxContainer.new()
+	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slots.add_theme_constant_override(&"separation", 6)
+	slots.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(slots)
+	for button in SLOTS:
+		slots.add_child(_build_slot(button))
+
+	_health = _bar(Vector2(420.0, 14.0), KitLook.PALETTE.color(&"bone"))
+	(_health.back as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(_health.back)
+
+	var kits := HBoxContainer.new()
+	kits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kits.add_theme_constant_override(&"separation", 6)
+	kits.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(kits)
+	for i in 4:
+		kits.add_child(_build_kit())
+
+	var light := HBoxContainer.new()
+	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	light.alignment = BoxContainer.ALIGNMENT_CENTER
+	light.add_theme_constant_override(&"separation", 8)
+	_light_text = _text(KitText.LIGHT, 13, DIM)
+	light.add_child(_light_text)
+	_light = _bar(Vector2(220.0, 8.0), KitLook.PALETTE.color(&"honor"))
+	(_light.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	light.add_child(_light.back)
+	column.add_child(light)
+
+
+func _build_slot(button: StringName) -> Control:
+	var box := PanelContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = DARK
+	style.border_width_bottom = 3
+	style.set_content_margin_all(8.0)
+	style.content_margin_left = 12.0
+	style.content_margin_right = 12.0
+	box.add_theme_stylebox_override(&"panel", style)
+	box.custom_minimum_size = Vector2(92.0, 0.0)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override(&"separation", 0)
+	box.add_child(words)
+	words.add_child(_text(KitText.SHORT_BUTTONS[button], 12, DIM))
+	var name_label := _text("", 17, TEXT)
+	words.add_child(name_label)
+	var wait: Dictionary = _bar(Vector2(68.0, 5.0), TEXT)
+	words.add_child(wait.back)
+	_slots[button] = {"box": box, "name": name_label, "wait": wait, "style": style}
+	return box
+
+
+func _build_kit() -> Control:
+	var box := PanelContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = DARK
+	style.border_width_left = 4
+	style.set_content_margin_all(5.0)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	box.add_theme_stylebox_override(&"panel", style)
+	var words := HBoxContainer.new()
+	words.add_theme_constant_override(&"separation", 8)
+	box.add_child(words)
+	var name_label := _text("", 14, TEXT)
+	words.add_child(name_label)
+	var count := _text("", 13, DIM)
+	words.add_child(count)
+	var state := _text("", 13, DIM)
+	words.add_child(state)
+	_kits.append({"box": box, "style": style, "name": name_label, "count": count, "state": state})
+	return box
+
+
+# --- what it is told -------------------------------------------------------------
+
+## A line over the middle, for a moment.
+func say(text: String) -> void:
+	_line.text = text
+	_line_left = LINE_SECONDS
+
+
+## Something new, over the buttons, one after the other.
+func card(title: String, line: String, color: Color) -> void:
+	_cards.append([title, line, color])
+
+
+func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
+	var words: Array = KitText.COMBOS[id]
+	if first:
+		card(words[0], words[1], KitLook.PALETTE.color(&"honor"))
+	else:
+		say(words[0])
+
+
+func _pop(text: String, at: Vector3) -> void:
+	var one: Dictionary = _pops[_next_pop]
+	_next_pop = (_next_pop + 1) % POPS
+	(one.label as Label).text = text
+	one.at = at
+	one.left = POP_SECONDS
+
+
+# --- every frame -----------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if run.hand == null:
+		visible = false
+		return
+	visible = true
+	var dt: float = KitClock.real_delta(delta)
+	_aim.text = run.aim_text()
+	_fill(_bars[&"well"], run.well_health / run.tuning.well_health)
+	for stone in run.outposts:
+		_show_stone(_bars[&"left" if stone.road < 0 else &"right"], stone)
+	_show_stone(_bars[&"breaker"], run.breaker)
+	var health: Health = run.taln().health
+	_fill(_health, health.current / run.taln().tuning.max_health)
+	if health.current < _last_health - 0.5:
+		_hurt.color.a = minf(0.35, _hurt.color.a + (_last_health - health.current) / 120.0)
+	_last_health = health.current
+	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
+	_show_slots()
+	_show_kits()
+	var all: bool = run.progress.has_everything()
+	_light_text.text = KitText.ALL_KNOWN if all else KitText.LIGHT
+	(_light.back as Control).visible = not all
+	_fill(_light, run.progress.share())
+	_hint.text = run.hand.hint_text()
+	_line_left -= dt
+	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
+	_card_left -= dt
+	if _card_left <= 0.0:
+		_card.visible = not _cards.is_empty()
+		if _card.visible:
+			var next: Array = _cards.pop_front()
+			_card_name.text = next[0]
+			_card_name.visible = not (next[0] as String).is_empty()
+			_card_name.add_theme_color_override(&"font_color", next[2])
+			_card_line.text = next[1]
+			_card_style.border_color = next[2]
+			_card_left = CARD_SECONDS
+	_show_pops(dt)
+
+
+func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
+	_fill(bar, stone.share())
+	var shut: bool = stone.is_shut
+	(bar.fill as ColorRect).color.a = 0.35 if shut else 1.0
+	(bar.name as Label).text = "%s   %s" % [bar.caption, KitText.SHUT] if shut else bar.caption
+	((bar.back as Control).get_parent() as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
+
+
+func _show_slots() -> void:
+	var kit: Kit = run.hand
+	for button: StringName in _slots:
+		var slot: Dictionary = _slots[button]
+		var ability: StringName = button if button in [&"left", &"right"] else kit.ability_on(button)
+		var there: bool = ability != &"" and kit.knows(ability)
+		(slot.box as Control).visible = there
+		if not there:
+			continue
+		(slot.name as Label).text = KitText.of(kit.id, ability)[0]
+		var ready: float = kit.readiness(ability)
+		_fill(slot.wait, ready)
+		(slot.box as Control).modulate.a = 1.0 if ready >= 1.0 else 0.6
+		var held: bool = run.hands.held(button)
+		(slot.style as StyleBoxFlat).border_color = kit.color()
+		(slot.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.35) if held else DARK
+
+
+func _show_kits() -> void:
+	for i in _kits.size():
+		var cell: Dictionary = _kits[i]
+		var kit: Kit = run.kits[i]
+		(cell.box as Control).visible = kit.owned
+		if not kit.owned:
+			continue
+		(cell.style as StyleBoxFlat).border_color = kit.color()
+		(cell.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.28) if kit.in_hand else DARK
+		(cell.name as Label).text = "%d  %s" % [i + 1, KitText.NAMES[kit.id]]
+		(cell.count as Label).text = kit.count_text()
+		(cell.count as Label).visible = not kit.count_text().is_empty()
+		var state: String = KitText.IN_HAND if kit.in_hand else (KitText.AUTO if kit.auto_on else KitText.OFF)
+		(cell.state as Label).text = state
+		(cell.state as Label).add_theme_color_override(&"font_color",
+				TEXT if kit.in_hand or kit.auto_on else KitLook.PALETTE.color(&"threat"))
+
+
+func _show_pops(dt: float) -> void:
+	var cam: Camera3D = run.camera().view_camera()
+	for one: Dictionary in _pops:
+		var label: Label = one.label
+		if one.left <= 0.0:
+			label.visible = false
+			continue
+		one.left -= dt
+		var at: Vector3 = (one.at as Vector3) + Vector3.UP * (POP_SECONDS - one.left) * 1.2
+		label.visible = not cam.is_position_behind(at)
+		if label.visible:
+			label.position = cam.unproject_position(at) - label.size * 0.5
+			label.modulate.a = clampf(one.left * 3.0, 0.0, 1.0)
+
+
+## The mark in the middle of the view: a dot, how far his thorn is drawn, and
+## the pace he has as Meteor.
+class KitCross:
+	extends Control
+
+	var run: KitRun
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if run.hand == null or run.over or run.camera().view == KitCamera.View.OVER:
+			return
+		var at: Vector2 = size * 0.5
+		var color: Color = run.hand.color()
+		draw_circle(at, 4.0, Color(0.0, 0.0, 0.0, 0.7))
+		draw_circle(at, 2.5, color)
+		var plague: PlagueKit = run.hand as PlagueKit
+		if plague:
+			if plague.sighted:
+				draw_arc(at, 34.0, 0.0, TAU, 48, Color(color, 0.35), 2.0)
+				draw_arc(at, 34.0, -PI * 0.5, -PI * 0.5 + TAU * plague.drawn, 48, color, 4.0)
+			elif plague.reload_share() < 1.0:
+				draw_arc(at, 12.0, -PI * 0.5, -PI * 0.5 + TAU * plague.reload_share(), 24, Color(color, 0.7), 2.0)
+		var meteor: MeteorKit = run.hand as MeteorKit
+		if meteor and meteor.aiming and meteor.wound >= 0.0:
+			draw_arc(at, 20.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(meteor.had, 0.0, 1.0), 32, color, 3.0)
+
+
+## The whole map, small: who is where.
+class KitMap:
+	extends Control
+
+	const WIDE := 104.0
+	const EVERY := 0.1
+
+	var run: KitRun
+	var _left: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(WIDE, WIDE * run.map_rect.size.y / run.map_rect.size.x)
+
+	func _process(delta: float) -> void:
+		_left -= KitClock.real_delta(delta)
+		if _left <= 0.0:
+			_left = EVERY
+			queue_redraw()
+
+	func at(where: Vector3) -> Vector2:
+		var share: Vector2 = (Vector2(where.x, where.z) - run.map_rect.position) / run.map_rect.size
+		return share * size
+
+	func _draw() -> void:
+		if run.hand == null:
+			return
+		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.55))
+		var stone := Color(KitLook.PALETTE.color(&"ground_mid"), 0.9)
+		for one: KitStone in run.get_node(^"Map").get_children():
+			if one.radius > 0.0:
+				draw_circle(at(one.global_position), 2.0, stone)
+			else:
+				var corner: Vector2 = at(one.global_position - one.size * 0.5)
+				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
+		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
+		var threat: Color = KitLook.PALETTE.color(&"threat")
+		for foe in run.all_stones():
+			if not foe.is_down:
+				var there: Vector2 = at(foe.global_position)
+				var half: float = 6.0 if foe.is_breaker else 4.0
+				draw_rect(Rect2(there - Vector2(half, half), Vector2(half, half) * 2.0), threat, not foe.is_shut, -1.0 if not foe.is_shut else 1.5)
+		var swarm: SwarmServer = run.swarm()
+		for slot: int in swarm.indices_in_radius(Vector3(0.0, 0.0, -80.0), 200.0):
+			draw_rect(Rect2(at(swarm.get_enemy_position(slot)) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
+		for tower: Structure in run.structures().of_kind(&"kit_tower"):
+			draw_rect(Rect2(at(tower.global_position) - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), KitLook.kit_color(&"earth"))
+		for unit in run.units():
+			draw_rect(Rect2(at(unit.global_position) - Vector2(1.5, 1.5), Vector2(3.0, 3.0)),
+					KitLook.PALETTE.color(&"honor") if unit.sort == &"guard" else KitLook.kit_color(&"summon"))
+		var me: Vector2 = at(run.taln().global_position)
+		var look: Vector3 = KitTaln.way(run.camera().yaw)
+		var ahead := Vector2(look.x, look.z)
+		var side := Vector2(-ahead.y, ahead.x)
+		draw_colored_polygon(PackedVector2Array([me + ahead * 7.0, me - ahead * 4.0 + side * 4.5, me - ahead * 4.0 - side * 4.5]),
+				Color.WHITE)

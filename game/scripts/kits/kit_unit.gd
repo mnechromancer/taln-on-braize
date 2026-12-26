@@ -1,0 +1,466 @@
+class_name KitUnit
+extends Structure
+## Whoever fights beside Taln on the four-kit run (P2-41): his army's shields,
+## hounds, slings, bulls, lanterns and giant, the Well's own guards, and the
+## stones of a broken wall that got up. Each has a place to be (a post, or a
+## slot beside him), goes after whoever comes near that, and comes back.
+
+const TURN := 9.0
+const LOOK_EVERY := 0.2
+## A follower this far behind, or stuck this long, goes under and comes up beside him.
+const TOO_FAR := 40.0
+const TOO_STUCK := 2.5
+
+var run: KitRun
+var def: KitUnitTuning
+var sort: StringName = &""
+var army: SummonKit
+## Its place: told to stand there, or a slot beside Taln (army).
+var has_post: bool = false
+var post: Vector3 = Vector3.ZERO
+var post_face: float = 0.0
+var slot_at: Vector3 = Vector3.ZERO
+var slot_face: float = 0.0
+## It doesn't answer to orders: the Well's guards, wardens.
+var is_free: bool = false
+## Stays at the Well (the army raised while he has another kit in hand).
+var guards_well: bool = false
+## A guard's road (-1 left, 1 right) and the next place on it.
+var road: int = 0
+var leg: int = 0
+var face: float = 0.0
+var step_out: float = 0.0
+var velocity: Vector3 = Vector3.ZERO
+## A giant's: how big, and who it is made of.
+var big: float = 1.0
+var parts: Array[StringName] = []
+var rush_left: float = 0.0
+var carry_left: float = 0.0
+## Beside a wall a sling throws this much farther.
+var far_mult: float = 1.0
+var quick_mult: float = 1.0
+## A bull's charge: from, to; it runs once it is at from.
+var charging: bool = false
+var charge_from: Vector3 = Vector3.ZERO
+var charge_to: Vector3 = Vector3.ZERO
+
+var _runs: bool = false
+var _wind: float = 0.0
+var _charge_left: float = 0.0
+var _charge_dir: Vector3 = Vector3.ZERO
+var _met: Dictionary[int, bool] = {}
+var _cool: float = 0.0
+var _prey: int = -1
+var _look_left: float = 0.0
+var _stuck: float = 0.0
+var _wake: float = 0.0
+var _flash: float = 0.0
+var _act_left: float = 0.0
+var _model: Node3D
+var _legs: Array[Node3D] = []
+var _material: ShaderMaterial
+var _base: Color
+var _up: float = 0.0
+var _told_pack: bool = false
+
+
+func _init() -> void:
+	lure_group = GROUP_CONSTRUCT
+	lifetime_left = INF
+
+
+func _ready() -> void:
+	_build()
+	_cool = randf() * 0.5
+
+
+func power() -> float:
+	return army.power() if army and not is_free else (run.earth().power() if sort == &"warden" else 1.0)
+
+
+func take_damage(amount: float) -> void:
+	_flash = 1.0
+	super.take_damage(amount)
+
+
+func mend(amount: float) -> void:
+	hp = minf(max_hp, hp + amount)
+
+
+func home() -> Vector3:
+	if has_post:
+		return post
+	return slot_at if army and not is_free else global_position
+
+
+func order(at: Vector3, facing_to: float) -> void:
+	has_post = true
+	post = at
+	post_face = facing_to
+	charging = false
+	_prey = -1
+
+
+func charge(from: Vector3, to: Vector3) -> void:
+	charging = true
+	_runs = false
+	charge_from = from
+	charge_to = to
+	_wind = 0.45
+
+
+func come_back() -> void:
+	has_post = false
+	charging = false
+	guards_well = false
+	_prey = -1
+
+
+func _act(delta: float) -> void:
+	_cool -= delta
+	rush_left = maxf(0.0, rush_left - delta)
+	carry_left = maxf(0.0, carry_left - delta)
+	_act_left = maxf(0.0, _act_left - delta)
+	_look_left -= delta
+	_up = minf(1.0, _up + delta * 4.0)
+	var to: Vector3 = home()
+	var pace: float = def.speed
+	var turn_to: float = post_face if has_post else slot_face
+	if charging:
+		if _charge(delta):
+			return
+		to = charge_from
+	elif def.throws:
+		_throw()
+	elif sort == &"lantern":
+		_tend(delta)
+	else:
+		var fight: Vector3 = _fight(delta)
+		if fight != Vector3.INF:
+			to = fight
+			turn_to = face
+	var way := Vector3(to.x - global_position.x, 0.0, to.z - global_position.z)
+	var off: float = way.length()
+	if not has_post and army and not is_free and _prey < 0 and off > 9.0:
+		pace *= 1.35
+	if rush_left > 0.0:
+		pace *= army.tuning.rush_mult
+	var want: Vector3 = way.normalized() * minf(pace, off * 5.0) if off > 0.22 else Vector3.ZERO
+	velocity = velocity.lerp(want, 1.0 - exp(-TURN * delta))
+	var was: Vector3 = global_position
+	_move(velocity * delta)
+	if want.length() > 1.2:
+		turn_to = KitTaln.bearing_of(want)
+		_stuck = _stuck + delta if was.distance_to(global_position) < want.length() * delta * 0.25 else maxf(0.0, _stuck - delta)
+	face += clampf(angle_difference(face, turn_to), -TURN * delta, TURN * delta)
+	step_out += velocity.length() * delta
+	if army and not is_free and not has_post and (off > TOO_FAR or _stuck > TOO_STUCK) and taln_is_down_there():
+		_come_up_beside_him()
+
+
+func taln_is_down_there() -> bool:
+	return run.taln().state == KitTaln.State.GROUND
+
+
+func _come_up_beside_him() -> void:
+	_stuck = 0.0
+	_prey = -1
+	velocity = Vector3.ZERO
+	global_position = run.open_near(slot_at)
+	reset_physics_interpolation()
+	_up = 0.0
+	run.fx.puff(global_position + Vector3.UP * 0.2, 6, KitLook.kit_color(&"summon"), 4.0)
+
+
+func _move(by: Vector3) -> void:
+	if def.climbs:
+		var at: Vector3 = run.within_map(global_position + by, def.radius)
+		at.y = lerpf(global_position.y, run.top_of(at, true), 0.35)
+		global_position = at
+	else:
+		global_position = run.slide(global_position, by, def.radius)
+
+
+# --- blows -----------------------------------------------------------------------
+
+## Whoever it goes after: where to stand for that, or INF for nobody.
+func _fight(_delta: float) -> Vector3:
+	var place: Vector3 = home()
+	if _prey >= 0 and (not swarm.is_enemy_alive(_prey) or swarm.get_enemy_position(_prey).distance_to(place) > def.roam * 1.6 + 4.0):
+		_prey = -1
+	if army and not is_free and army.marked >= 0 and swarm.is_enemy_alive(army.marked) \
+			and swarm.get_enemy_position(army.marked).distance_to(global_position) < 30.0:
+		_prey = army.marked
+	if _look_left <= 0.0:
+		_look_left = LOOK_EVERY
+		if _prey < 0 or swarm.get_enemy_position(_prey).distance_to(global_position) > def.radius + 3.0:
+			_prey = _find(place)
+	if _prey >= 0:
+		var type: SwarmType = swarm.get_enemy_type(_prey)
+		if type == null:
+			_prey = -1
+			return Vector3.INF
+		var at: Vector3 = swarm.get_enemy_position(_prey)
+		var gap := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
+		face += angle_difference(face, KitTaln.bearing_of(gap)) * 0.2
+		if gap.length() > radius_now() + type.radius + def.reach - 0.15:
+			return at
+		if _cool <= 0.0:
+			_hit(_prey, at, gap.normalized())
+		return global_position
+	var stone: KitFoeStone = run.foe_stone_near(place, 6.0)
+	if stone == null:
+		return Vector3.INF
+	var out: Vector3 = stone.global_position - global_position
+	out.y = 0.0
+	face += angle_difference(face, KitTaln.bearing_of(out)) * 0.2
+	if out.length() > stone.radius + radius_now() + 0.6:
+		return stone.global_position
+	if _cool <= 0.0:
+		_cool = def.interval
+		_act_left = 0.3
+		stone.hurt(def.damage * run.summon().tuning.stone_mult * power(), global_position + out.normalized())
+	return global_position
+
+
+func radius_now() -> float:
+	return def.radius * big
+
+
+func _find(place: Vector3) -> int:
+	var best: int = -1
+	var near: float = INF
+	for slot: int in swarm.indices_in_radius(place, def.roam):
+		var off: float = swarm.get_enemy_position(slot).distance_to(global_position)
+		if sort == &"hound":
+			var type: SwarmType = swarm.get_enemy_type(slot)
+			if type and type.throw_range > 0.0:
+				off -= 30.0
+		if off < near:
+			near = off
+			best = slot
+	return best
+
+
+func _hit(slot: int, at: Vector3, dir: Vector3) -> void:
+	_cool = def.interval * randf_range(0.9, 1.1)
+	_act_left = 0.3
+	if sort == &"giant":
+		var wide: float = army.tuning.giant_stomp * big
+		swarm.blast(at, wide, def.damage * power(), Damage.Type.KINETIC, def.push, 9.0, 3.0)
+		run.fx.ring(at, wide, KitLook.kit_color(&"summon"), 0.3)
+		run.sounds.play(&"land", at, 0.6, 0.8)
+		return
+	var amount: float = def.damage * power()
+	if sort == &"hound":
+		if swarm.is_enemy_infected(slot):
+			carry_left = army.tuning.carry_seconds
+		elif carry_left > 0.0 and swarm.infect_enemy(slot, 1):
+			run.combo(&"carry", at)
+		if rush_left > 0.0:
+			amount *= army.tuning.rush_damage
+			if not _told_pack:
+				_told_pack = true
+				run.combo(&"pack", at)
+	swarm.strike(slot, amount, Damage.Type.KINETIC, dir * def.push)
+	run.sounds.play(&"ally", at, 0.3, randf_range(0.9, 1.15))
+
+
+## Over everybody's head, at the thickest of them.
+func _throw() -> void:
+	if _cool > 0.0 or global_position.distance_to(home()) > 2.5:
+		return
+	var reach: float = def.reach * far_mult
+	var best: int = -1
+	var most: float = 0.0
+	var slots: PackedInt32Array = swarm.indices_in_radius(global_position, reach)
+	if army and army.marked >= 0 and swarm.is_enemy_alive(army.marked) \
+			and swarm.get_enemy_position(army.marked).distance_to(global_position) < reach:
+		best = army.marked
+	else:
+		for k in range(0, slots.size(), maxi(1, slots.size() / 14)):
+			var spot: Vector3 = swarm.get_enemy_position(slots[k])
+			var off: float = spot.distance_to(global_position)
+			if off < 3.5:
+				continue
+			var worth: float = 30.0 - off * 0.5 + swarm.query_count_in_radius(spot, def.throw_radius) * 6.0
+			if worth > most:
+				most = worth
+				best = slots[k]
+	var from: Vector3 = global_position + Vector3.UP * def.height
+	var target: Vector3
+	if best >= 0:
+		var there: Vector3 = swarm.get_enemy_position(best)
+		target = there + swarm.get_enemy_velocity(best) * (KitShots.lob(from, there)[1] as float)
+	else:
+		var stone: KitFoeStone = run.foe_stone_near(global_position, reach)
+		if stone == null:
+			_cool = 0.3
+			return
+		target = stone.global_position + (global_position - stone.global_position).normalized() * stone.radius
+	_cool = def.interval * quick_mult * randf_range(0.9, 1.1)
+	_act_left = 0.35
+	face = KitTaln.bearing_of(target - global_position)
+	if far_mult > 1.0:
+		run.combo(&"rampart", global_position)
+	run.shots.toss(&"shot", from, target, 0.0, func(there: Vector3) -> void:
+		swarm.blast(there, def.throw_radius, def.damage * power(), Damage.Type.KINETIC, def.push, 5.0, 3.0)
+		for stone: KitFoeStone in run.foe_stones_within(there, def.throw_radius + 0.5):
+			stone.hurt(def.damage * run.summon().tuning.stone_mult * power(), there)
+		run.fx.ring(there, def.throw_radius, KitLook.kit_color(&"summon"), 0.22)
+		run.sounds.play(&"broke", there, 0.25, 1.5))
+	run.sounds.play(&"shot", global_position, 0.35, 1.3)
+
+
+## The lantern: mends whoever is near, and gets the fallen up.
+func _tend(delta: float) -> void:
+	var tuning: KitSummonTuning = army.tuning
+	for unit: KitUnit in run.units_near(global_position, tuning.lantern_radius):
+		if unit != self:
+			unit.mend(tuning.lantern_mend * delta)
+	var mended: bool = false
+	for block: KitBlock in run.blocks_near(global_position, 7.0):
+		if block.hp < block.max_hp:
+			block.mend(tuning.lantern_walls * delta)
+			mended = true
+	for tower: KitTower in run.towers_near(global_position, 7.0):
+		if tower.hp < tower.max_hp:
+			tower.mend(tuning.lantern_towers * delta)
+			mended = true
+	if mended:
+		run.combo(&"mason", global_position, 8.0)
+	var fallen: Dictionary = army.fallen_near(global_position, 7.0)
+	_wake = _wake + delta if not fallen.is_empty() else 0.0
+	if _wake > tuning.wake_seconds:
+		_wake = 0.0
+		army.wake(fallen, self)
+
+
+## The bull: to where the line starts, then all along it. False while it is
+## still on its way there.
+func _charge(delta: float) -> bool:
+	var tuning: KitSummonTuning = army.tuning
+	if not _runs:
+		if Vector2(global_position.x - charge_from.x, global_position.z - charge_from.z).length() > 0.9:
+			return false
+		_runs = true
+		_wind = 0.4
+		_charge_dir = Vector3(charge_to.x - global_position.x, 0.0, charge_to.z - global_position.z)
+		_charge_left = _charge_dir.length()
+		_charge_dir = _charge_dir.normalized()
+		_met.clear()
+	if _wind > 0.0:
+		_wind -= delta
+		velocity = Vector3.ZERO
+		face += clampf(angle_difference(face, KitTaln.bearing_of(_charge_dir)), -TURN * delta, TURN * delta)
+		if _wind <= 0.0:
+			run.sounds.play(&"throw", global_position, 0.6, 0.7)
+		return true
+	var by: float = tuning.charge_speed * delta
+	face = KitTaln.bearing_of(_charge_dir)
+	_act_left = 0.2
+	velocity = _charge_dir * tuning.charge_speed
+	var was: Vector3 = global_position
+	global_position = run.slide(global_position, _charge_dir * by, def.radius)
+	step_out += by
+	_charge_left -= by
+	for slot: int in swarm.indices_in_radius(global_position, 1.6):
+		if _met.has(slot):
+			continue
+		_met[slot] = true
+		var out: Vector3 = swarm.get_enemy_position(slot) - global_position
+		var side := Vector3(_charge_dir.z, 0.0, -_charge_dir.x)
+		side *= signf(out.dot(side)) if not is_zero_approx(out.dot(side)) else 1.0
+		if not swarm.strike(slot, tuning.charge_damage * power(), Damage.Type.KINETIC, _charge_dir * 10.0 + side * 9.0):
+			swarm.stagger(slot, tuning.charge_stagger)
+		swarm.lift_enemy(slot, 7.0)
+	var rammed: bool = was.distance_to(global_position) < by * 0.4
+	var stone: KitFoeStone = run.foe_stone_near(global_position, def.radius + 0.5)
+	if stone:
+		stone.hurt(tuning.charge_stone * power(), global_position + _charge_dir)
+		rammed = true
+	if rammed:
+		run.fx.puff(global_position + _charge_dir + Vector3.UP, 14, KitLook.PALETTE.color(&"bone"), 7.0)
+		run.sounds.play(&"land", global_position, 0.6, 0.9)
+	if rammed or _charge_left <= 0.0:
+		charging = false
+		_runs = false
+		has_post = true
+		post = global_position
+		post_face = face
+		_cool = 1.4
+	return true
+
+
+# --- how it looks: blocks, until the graphics pass -------------------------------
+
+func _build() -> void:
+	var color: Color = KitLook.kit_color(&"summon")
+	if sort == &"guard":
+		color = KitLook.PALETTE.color(&"honor")
+	elif sort == &"warden":
+		color = KitLook.kit_color(&"earth")
+	_base = color * 0.5
+	_material = KitLook.stone(color, KitLook.PALETTE.color(&"bone"), 0.5)
+	_model = Node3D.new()
+	add_child(_model)
+	var lit: StandardMaterial3D = KitLook.bright(color)
+	var h: float = def.height
+	var r: float = def.radius
+	match sort:
+		&"hound":
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r, 0.34, r * 2.8)), _material, Vector3(0, 0.6, 0)))
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 0.8, 0.3, 0.5)), _material, Vector3(0, 0.85, -r * 1.7)))
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 0.6, 0.07, 0.06)), lit, Vector3(0, 0.88, -r * 1.7 - 0.27)))
+			for x: float in [-1.0, 1.0]:
+				for z: float in [-1.0, 1.0]:
+					_leg(Vector3(0.1, 0.5, 0.12), Vector3(x * r * 0.4, 0.5, z * r))
+		&"bull":
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 1.3, h * 0.55, r * 2.4)), _material, Vector3(0, h * 0.62, 0)))
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 1.0, h * 0.4, 0.6)), _material, Vector3(0, h * 0.6, -r * 1.5)))
+			for x: float in [-1.0, 1.0]:
+				_model.add_child(KitLook.part(KitLook.post(0.02, 0.14, 0.8, 5), lit, Vector3(x * r * 0.55, h * 0.75, -r * 1.9), Vector3(-PI * 0.4, 0, 0)))
+				for z: float in [-1.0, 1.0]:
+					_leg(Vector3(0.28, h * 0.45, 0.3), Vector3(x * r * 0.5, h * 0.42, z * r * 0.8))
+		_:
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 1.5, h * 0.42, r)), _material, Vector3(0, h * 0.62, 0)))
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 0.75, h * 0.18, r * 0.75)), _material, Vector3(0, h * 0.92, 0)))
+			_model.add_child(KitLook.part(KitLook.box(Vector3(r * 0.5, 0.06, 0.06)), lit, Vector3(0, h * 0.93, -r * 0.4)))
+			for x: float in [-1.0, 1.0]:
+				_leg(Vector3(r * 0.45, h * 0.42, r * 0.5), Vector3(x * r * 0.4, h * 0.42, 0))
+			match sort:
+				&"shield":
+					_model.add_child(KitLook.part(KitLook.box(Vector3(r * 2.4, h * 0.78, 0.16)), _material, Vector3(0, h * 0.5, -r)))
+					_model.add_child(KitLook.part(KitLook.box(Vector3(r * 1.6, 0.1, 0.2)), lit, Vector3(0, h * 0.62, -r)))
+				&"sling":
+					_model.add_child(KitLook.part(KitLook.box(Vector3(0.12, 0.12, 1.1)), _material, Vector3(r * 0.6, h, 0.35), Vector3(0.4, 0, 0)))
+					_model.add_child(KitLook.part(KitLook.ball(0.17), lit, Vector3(r * 0.6, h * 1.1, 0.85)))
+				&"lantern":
+					_model.add_child(KitLook.part(KitLook.ball(0.3), lit, Vector3(0, h * 1.15, 0)))
+				&"giant":
+					_model.add_child(KitLook.part(KitLook.box(Vector3(r * 0.5, h * 0.2, 0.12)), lit, Vector3(0, h * 0.62, -r * 0.52)))
+					for x: float in [-1.0, 1.0]:
+						_model.add_child(KitLook.part(KitLook.box(Vector3(r * 0.45, h * 0.5, r * 0.5)), _material, Vector3(x * r, h * 0.45, -r * 0.1)))
+	_model.scale = Vector3(big, 0.02, big)
+
+
+func _leg(size: Vector3, hip: Vector3) -> void:
+	var leg := Node3D.new()
+	leg.position = hip
+	leg.add_child(KitLook.part(KitLook.box(size), _material, Vector3.DOWN * size.y * 0.5))
+	_model.add_child(leg)
+	_legs.append(leg)
+
+
+func _process(delta: float) -> void:
+	_flash = maxf(0.0, _flash - delta * 6.0)
+	_model.rotation.y = face
+	_model.rotation.x = -0.25 * minf(1.0, _act_left * 4.0)
+	_model.scale = Vector3(big, maxf(_up, 0.02) * big, big)
+	var swing: float = sin(step_out * 3.2 / maxf(def.height * 0.6, 0.3)) * minf(0.7, velocity.length() * 0.14)
+	for i in _legs.size():
+		_legs[i].rotation.x = swing if (i % 2 == 0) != (i / 2 % 2 == 1) else -swing
+	var worn: Color = _base * lerpf(0.4, 1.0, hp / maxf(max_hp, 0.01))
+	if carry_left > 0.0:
+		worn = worn.lerp(KitLook.kit_color(&"plague") * 0.6, 0.5)
+	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))

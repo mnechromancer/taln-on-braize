@@ -1,0 +1,155 @@
+class_name KitMenu
+extends CanvasLayer
+## The three times the four-kit run stops to ask (P2-41, spec v1.54): which kit
+## at the start, which one next, and how it went. A click, a number, or the
+## arrows and Enter; the game stands still meanwhile.
+
+const WIDTH := 460.0
+const SHADE := 0.55
+## Presses don't count for this long, so a held button picks nothing.
+const HOLD := 0.35
+
+@export var run: KitRun
+
+## &"start", &"next", &"end", or empty while it is shut.
+var asks: StringName = &""
+
+var _column: VBoxContainer
+var _cover: ColorRect
+var _rows: Array[Button] = []
+var _answers: Array[Callable] = []
+var _held: float = 0.0
+
+
+func _ready() -> void:
+	layer = 45
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_column = MenuLook.panel(self, SHADE)
+	_cover = MenuLook.cover_of(_column)
+	_cover.visible = false
+
+
+## Once the run has everything it asks about.
+func set_up() -> void:
+	run.progress.pick_due.connect(ask_next)
+	run.ended.connect(_on_ended)
+	ask_start.call_deferred()
+
+
+func _process(delta: float) -> void:
+	if asks != &"":
+		_held -= KitClock.real_delta(delta)
+
+
+func _open(what: StringName, title: String, line: String) -> void:
+	asks = what
+	_held = HOLD
+	for old: Node in _column.get_children():
+		_column.remove_child(old)
+		old.queue_free()
+	_rows.clear()
+	_answers.clear()
+	_column.add_child(MenuLook.label(title, 28, MenuLook.HONOR))
+	if not line.is_empty():
+		_column.add_child(MenuLook.label(line, 16, MenuLook.TEXT))
+	_cover.visible = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _row(text: String, line: String, color: Color, answer: Callable) -> void:
+	var button: Button = MenuLook.button("%d   %s" % [_rows.size() + 1, text], WIDTH)
+	button.add_theme_color_override(&"font_color", color)
+	var index: int = _rows.size()
+	button.pressed.connect(func() -> void: press(index))
+	_column.add_child(button)
+	if not line.is_empty():
+		var under: Label = MenuLook.label(line, 15, MenuLook.DIM)
+		under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		under.custom_minimum_size.x = WIDTH
+		_column.add_child(under)
+	_rows.append(button)
+	_answers.append(answer)
+
+
+## Answers with a row, as a click on it does.
+func press(index: int) -> void:
+	if asks == &"" or _held > 0.0 or index < 0 or index >= _answers.size():
+		return
+	var answer: Callable = _answers[index]
+	_shut()
+	answer.call()
+
+
+func _shut() -> void:
+	asks = &""
+	_cover.visible = false
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func ask_start() -> void:
+	if run.hand or Cycle.director().station == run:
+		return
+	_open(&"start", KitText.START_TITLE, KitText.START_LINE)
+	for kit in run.kits:
+		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false))
+	_row(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true))
+	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit())
+	_rows[0].grab_focus()
+
+
+func _begin(first: StringName, everything: bool) -> void:
+	run.begin(first, everything)
+	if not everything:
+		run.progress.took.emit(run.kit(first))
+
+
+func ask_next(from: Array[Kit]) -> void:
+	if run.hand:
+		run.hand.let_go()
+	_open(&"next", KitText.NEXT_TITLE, KitText.NEXT_LINE)
+	for kit in from:
+		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), run.progress.take.bind(kit))
+	_rows[0].grab_focus()
+
+
+func _on_ended(outcome: Cycle.Outcome) -> void:
+	_open(&"end", KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
+	for line in end_lines():
+		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
+	_row(KitText.AGAIN, "", MenuLook.TEXT, func() -> void:
+		run.clock.reset()
+		Cycle.director().begin_next_cycle(0, true))
+	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit())
+	_rows[0].grab_focus()
+
+
+func end_lines() -> Array[String]:
+	var seconds: int = int(Cycle.director().play_time)
+	var lines: Array[String] = [
+		"%s      %s      %s" % [KitText.END_TIME % [seconds / 60, seconds % 60], KitText.END_KILLS % run.kills,
+				KitText.END_WELL % roundi(run.well_health / run.tuning.well_health * 100.0)],
+		KitText.downs(run.taln().downs),
+	]
+	if run.meteor().owned:
+		lines.append(KitText.END_FASTEST % roundi(run.meteor().fastest))
+	if run.owned_kits().size() > 1:
+		lines.append(KitText.END_COMBOS % run.combos.size())
+	return lines
+
+
+func option_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for row in _rows:
+		texts.append(row.text)
+	return texts
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if asks == &"":
+		return
+	var key: InputEventKey = event as InputEventKey
+	if key and key.pressed and not key.echo and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
+		press(key.physical_keycode - KEY_1)
+		get_viewport().set_input_as_handled()

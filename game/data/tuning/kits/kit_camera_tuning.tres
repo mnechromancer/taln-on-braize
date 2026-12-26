@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="KitCameraTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_camera_tuning.gd" id="1_cam"]
+
+[resource]
+script = ExtResource("1_cam")
+mouse_deg = 0.12
+stick_deg = 170.0
+pitch_lowest_deg = -72.0
+pitch_highest_deg = 40.0
+start_pitch_deg = -9.0
+fov_deg = 62.0
+distance = 4.3
+height = 1.62
+shoulder = 0.95
+slow_speed = 7.0
+fast_speed = 43.0
+fast_distance = 3.4
+fast_fov_deg = 20.0
+height_distance = 0.12
+air_lift = 0.9
+fall_lean = 0.72
+nearest = 0.7
+sight_zoom = 3.0
+sight_zoom_least = 1.6
+sight_zoom_most = 6.0
+sight_seconds = 0.17
+sight_height = 1.66
+map_fov_deg = 38.0
+map_pitch_deg = -56.0
+map_seconds = 0.45
+over_fov_deg = 30.0
+over_pitch_deg = -56.0
+over_distance = 70.0
+over_least = 30.0
+over_most = 150.0
+over_edge = 0.02
+over_pan_speed = 45.0
+over_seconds = 0.35
+under_fov_deg = 62.0
+under_distance = 11.5
+under_height = -4.6
+under_pitch_add_deg = 34.0
+under_pitch_least_deg = 9.0
+under_seconds = 0.3
+under_role = &"ground_base"
+shake_decay = 2.2
+shake_deg = 2.9

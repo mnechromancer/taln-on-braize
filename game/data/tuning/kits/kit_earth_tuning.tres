@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="KitEarthTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_earth_tuning.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+stone_start = 26.0
+stone_most = 60.0
+stone_per_second = 0.22
+stone_per_kill = 0.55
+stone_per_big = 5.0
+spikes_interval = 0.7
+spikes_damage = 9.0
+spikes_length = 6.5
+spikes_width = 1.7
+spikes_lift = 5.0
+spikes_stone = 10.0
+block_hp = 70.0
+block_radius = 0.85
+block_height = 2.5
+block_gap = 1.42
+wall_blocks = 5
+wall_most = 15
+wall_range = 16.0
+wall_range_under = 46.0
+raise_damage = 4.0
+raise_lift = 7.0
+push_speed = 19.0
+push_far = 42.0
+push_cooldown = 1.2
+push_find = 5.5
+push_stagger = 0.5
+push_damage = 3.0
+crush = 200.0
+crush_big = 55.0
+push_stone_damage = 14.0
+push_wear = 14.0
+tower_find = 3.6
+walk_speed = 5.2
+tread_damage = 12.0
+sit_damage = 14.0
+tower_stone_mult = 4.0
+wardens_most = 24
+rise_mend_radius = 5.0
+rise_mend_block = 30.0
+rise_mend_tower = 60.0
+rise_stone = 24.0
+auto_interval = 9.0
+auto_crowd = 4
+auto_range = 18.0
+auto_walls = 4
+auto_keep = 10.0
+auto_seam = 10.0
