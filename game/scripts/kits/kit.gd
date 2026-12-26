@@ -1,0 +1,200 @@
+class_name Kit
+extends Node
+## One of Taln's four kits on the four-kit run (P2-41, spec v1.54). In his
+## hand it answers his buttons: the left one hits, the right one is its
+## special, and Q, E, R and F are its abilities. Out of his hand it goes on by
+## itself (help), unless he has switched that off, and never moves him, turns
+## his view or uses up what he would miss.
+
+## An ability went off: by his hand, or by itself.
+signal used(ability: StringName, by_itself: bool)
+
+const LEFT := &"left"
+const RIGHT := &"right"
+
+var id: StringName = &""
+var run: KitRun
+var taln: KitTaln
+var swarm: SwarmServer
+var camera: KitCamera
+
+var owned: bool = false
+var in_hand: bool = false
+var auto_on: bool = true
+## Steps up: everything it does is this much harder.
+var step: int = 0
+## Abilities on the letter keys, in the order they come; key of each.
+var order: Array[StringName] = []
+var keys: Dictionary[StringName, StringName] = {}
+var known: Dictionary[StringName, bool] = {}
+var cooldowns: Dictionary[StringName, float] = {}
+var full_cooldowns: Dictionary[StringName, float] = {}
+
+
+func set_up(of: KitRun) -> void:
+	run = of
+	taln = of.taln()
+	swarm = of.swarm()
+	camera = of.camera()
+	_set_up()
+
+
+## Override: what it needs from the run, once.
+func _set_up() -> void:
+	pass
+
+
+## Everything back to a run's start.
+func reset() -> void:
+	owned = false
+	in_hand = false
+	auto_on = true
+	step = 0
+	known.clear()
+	cooldowns.clear()
+	let_go()
+	_reset()
+
+
+func _reset() -> void:
+	pass
+
+
+func power() -> float:
+	return 1.0 + run.tuning.step_power * step
+
+
+## True while it goes on by itself.
+func helps() -> bool:
+	return owned and auto_on and not in_hand
+
+
+func knows(ability: StringName) -> bool:
+	return owned and (ability == LEFT or ability == RIGHT or known.get(ability, false))
+
+
+## The next ability it would get, or none.
+func next_ability() -> StringName:
+	for ability in order:
+		if not known.get(ability, false):
+			return ability
+	return &""
+
+
+func learn(ability: StringName) -> void:
+	known[ability] = true
+	_learned(ability)
+
+
+func _learned(_ability: StringName) -> void:
+	pass
+
+
+func ability_on(key: StringName) -> StringName:
+	for ability: StringName in keys:
+		if keys[ability] == key:
+			return ability
+	return &""
+
+
+func is_ready(ability: StringName) -> bool:
+	return knows(ability) and cooldowns.get(ability, 0.0) <= 0.0
+
+
+func cool(ability: StringName, seconds: float) -> void:
+	cooldowns[ability] = seconds
+	full_cooldowns[ability] = seconds
+
+
+## 0 just used, 1 ready.
+func readiness(ability: StringName) -> float:
+	var left: float = cooldowns.get(ability, 0.0)
+	return 1.0 if left <= 0.0 else 1.0 - left / maxf(full_cooldowns.get(ability, 1.0), 0.01)
+
+
+## Every physics frame, owned or not in his hand: things in the world go on.
+func tick(delta: float) -> void:
+	var quicker: float = 1.0 + 0.2 * step
+	for ability: StringName in cooldowns:
+		cooldowns[ability] = maxf(0.0, cooldowns[ability] - delta * quicker)
+	_tick(delta)
+	if in_hand:
+		_in_hand(delta)
+	elif helps() and taln.is_up():
+		help(delta)
+
+
+func _tick(_delta: float) -> void:
+	pass
+
+
+## Every physics frame while it is in his hand.
+func _in_hand(_delta: float) -> void:
+	pass
+
+
+## Every physics frame while it is out of his hand and may go on by itself.
+func help(_delta: float) -> void:
+	pass
+
+
+## His buttons: LEFT, RIGHT, or an ability by name; down and up.
+func press(_button: StringName) -> void:
+	pass
+
+
+func release(_button: StringName) -> void:
+	pass
+
+
+## Whatever he held, dropped: he went down, or switched, or a menu came up.
+func let_go() -> void:
+	pass
+
+
+func take() -> void:
+	in_hand = true
+
+
+func put_away() -> void:
+	let_go()
+	in_hand = false
+
+
+## What the HUD writes beside the kit's name: stone, motes, how many are ill.
+func count_text() -> String:
+	return ""
+
+
+## The line under the crosshair, if it has something to say.
+func hint_text() -> String:
+	return ""
+
+
+## Its color.
+func color() -> Color:
+	return KitLook.kit_color(id)
+
+
+## The live enemies' slots in a radius.
+func near(at: Vector3, radius: float) -> PackedInt32Array:
+	return swarm.indices_in_radius(at, radius)
+
+
+## The thickest crowd in range of him: where, and how many, or nothing.
+func thickest(from: float, to: float, radius: float, least: int) -> Dictionary:
+	var best := {}
+	var most: int = least - 1
+	var me: Vector3 = taln.global_position
+	var slots: PackedInt32Array = swarm.indices_in_radius(me, to)
+	# Every one of them needn't be asked: a crowd has many who would answer.
+	var stride: int = maxi(1, slots.size() / 24)
+	for k in range(0, slots.size(), stride):
+		var at: Vector3 = swarm.get_enemy_position(slots[k])
+		if me.distance_to(at) < from:
+			continue
+		var count: int = swarm.query_count_in_radius(at, radius)
+		if count > most:
+			most = count
+			best = {"at": at, "count": count}
+	return best

@@ -1,6 +1,10 @@
 # gametools.toml: what this repo tells the shared tools. Lives at the repo root. Every key is optional.
 # Reference: tools/gametools/docs/blendini.md and tools/gametools/docs/checks.md.
 
+[godot]
+version = "4.8"               # the Godot this repo is on: a line of tools/gametools/blendini/godot-versions.txt
+# export_templates = "web"    # put these export templates in the workshop's image too
+
 [blendini]
 # project = "game"            # the default Godot project. Omit in a repo with one project per slice.
 # godot_cache = "volume"      # keep the box's Godot import cache out of the checkout (default "shared")
@@ -13,7 +17,7 @@
 # max_triangles = 0
 
 [checks]
-# godot = ["D:/path/to/Godot_v4.7.2-stable_win64_console.exe"]
+# godot = ["D:/path/to/Godot_v4.8-stable_win64_console.exe"]
 # fixed_fps = 60
 # timeout = 300
 # discover = ["slices/*/tests/run.gd"]

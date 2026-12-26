@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="1_rig"]
+[ext_resource type="Script" path="res://scripts/kits/kit_camera.gd" id="2_kit"]
+[ext_resource type="Resource" path="res://data/tuning/kits/kit_camera_tuning.tres" id="3_tune"]
+
+[node name="CameraRig" instance=ExtResource("1_rig")]
+script = ExtResource("2_kit")
+kit_tuning = ExtResource("3_tune")

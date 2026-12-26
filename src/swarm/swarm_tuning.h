@@ -32,6 +32,8 @@ public:
 	SWARM_ACCESSORS(double, blight_dps)
 	SWARM_ACCESSORS(double, blight_spread_radius)
 	SWARM_ACCESSORS(double, blight_spread_rate)
+	SWARM_ACCESSORS(double, blight_spread_interval)
+	SWARM_ACCESSORS(int, blight_max_steps)
 	SWARM_ACCESSORS(double, blight_speed_mult)
 	SWARM_ACCESSORS(double, blight_damage_mult)
 
@@ -87,6 +89,11 @@ private:
 	double blight_dps = 0.0;
 	double blight_spread_radius = 0.0;
 	double blight_spread_rate = 0.0;
+	// With an interval (P2-41) the disease passes to one neighbor at a time
+	// instead: the nearest well one, every this many seconds. blight_max_steps
+	// is how many times it passes down the line from the first (0: no end).
+	double blight_spread_interval = 0.0;
+	int blight_max_steps = 0;
 	double blight_speed_mult = 1.0;
 	double blight_damage_mult = 1.0;
 };

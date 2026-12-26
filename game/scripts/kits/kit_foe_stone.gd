@@ -1,0 +1,168 @@
+class_name KitFoeStone
+extends AnimatableBody3D
+## One of Braize's stones on the four-kit run: an outpost on a road, or the
+## breaker behind them (P2-41). Everybody's blows wear it down (hurt); the run
+## says what it does and when it may be hurt. Its eyes open now and then: a
+## shot into an open one counts for much more.
+
+signal chipped(amount: float, at: Vector3)
+signal fell(stone: KitFoeStone)
+
+## How many eyes and where, from its foot; +Z is its front.
+@export var eyes: Array[Vector3] = []
+@export var is_breaker: bool = false
+@export var radius: float = 2.4
+@export var height: float = 7.0
+@export var display_name: String = ""
+## Which road it stands on: -1 left, 1 right, 0 neither.
+@export var road: int = 0
+
+const EYE_RADIUS := 0.62
+
+var max_hp: float = 1.0
+var hp: float = 1.0
+## Nobody can hurt it yet (the breaker, until both outposts are down).
+var is_shut: bool = false
+var is_down: bool = false
+## Seconds each eye stays open.
+var open_left: Array[float] = []
+
+var _flash: float = 0.0
+var _materials: Array[ShaderMaterial] = []
+var _lids: Array[MeshInstance3D] = []
+var _body: Node3D
+var _shape: CollisionShape3D
+var _shut_ring: MeshInstance3D
+var _base: Color
+var _lean: float = 0.0
+
+
+func _ready() -> void:
+	sync_to_physics = false
+	_base = KitLook.PALETTE.color(&"ground_mid")
+	_shape = CollisionShape3D.new()
+	var post := CylinderShape3D.new()
+	post.radius = radius
+	post.height = height
+	_shape.shape = post
+	_shape.position.y = height * 0.5
+	add_child(_shape)
+	_body = Node3D.new()
+	add_child(_body)
+	var dark: ShaderMaterial = KitLook.stone(_base, KitLook.PALETTE.color(&"bone"), 0.6)
+	var core: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"threat"), KitLook.PALETTE.color(&"threat"), 0.55)
+	_materials = [dark, core]
+	var trunk := KitLook.part(KitLook.post(radius * 0.55, radius, height * 0.72, 6), dark, Vector3.UP * height * 0.36)
+	_body.add_child(trunk)
+	# The swarm goes round one that stands; the breaker walks, so they walk with it.
+	if not is_breaker:
+		trunk.add_to_group(StationGround.WALL_BLOCK_GROUP)
+	_body.add_child(KitLook.part(KitLook.post(radius * 0.8, radius * 0.5, height * 0.3, 6), dark, Vector3.UP * height * 0.85))
+	_body.add_child(KitLook.part(KitLook.post(radius * 0.5, radius * 0.62, height * 0.12, 6), core, Vector3.UP * height * 0.69))
+	for at: Vector3 in eyes:
+		var eye := KitLook.part(KitLook.ball(EYE_RADIUS), KitLook.bright(KitLook.PALETTE.color(&"honor")), at)
+		eye.visible = false
+		_body.add_child(eye)
+		_lids.append(eye)
+		open_left.append(0.0)
+	_shut_ring = KitLook.part(KitLook.post(radius * 1.12, radius * 1.12, 0.35, 12),
+			KitLook.bright(KitLook.PALETTE.color(&"threat")), Vector3.UP * height * 0.5)
+	_shut_ring.visible = false
+	add_child(_shut_ring)
+
+
+func set_up(full: float, shut: bool) -> void:
+	max_hp = full
+	hp = full
+	is_down = false
+	is_shut = shut
+	_shut_ring.visible = shut
+	_body.scale = Vector3.ONE
+	_shape.disabled = false
+	visible = true
+	for i in open_left.size():
+		open_left[i] = 0.0
+
+
+func open_up() -> void:
+	is_shut = false
+	_shut_ring.visible = false
+
+
+## True if it counted.
+func hurt(amount: float, at: Vector3) -> bool:
+	if is_down or is_shut or amount <= 0.0:
+		return false
+	hp = maxf(0.0, hp - amount)
+	_flash = 1.0
+	chipped.emit(amount, at)
+	if hp <= 0.0:
+		is_down = true
+		_shape.set_deferred("disabled", true)
+		fell.emit(self)
+	return true
+
+
+func share() -> float:
+	return hp / maxf(max_hp, 0.001)
+
+
+## Its middle, where shots at it go.
+func middle() -> Vector3:
+	return global_position + Vector3.UP * minf(height * 0.6, 4.0)
+
+
+## From the outside of it.
+func gap_to(at: Vector3) -> float:
+	return maxf(0.0, Vector2(at.x - global_position.x, at.z - global_position.z).length() - radius)
+
+
+func open_an_eye(which: int, seconds: float) -> void:
+	if which >= 0 and which < open_left.size() and not is_shut and not is_down:
+		open_left[which] = seconds
+
+
+func eye_at(which: int) -> Vector3:
+	return global_transform * eyes[which]
+
+
+## The open eye a straight shot goes through: {which, along}, or nothing.
+func eye_hit(from: Vector3, dir: Vector3, length: float, pad: float) -> Dictionary:
+	for i in eyes.size():
+		if open_left[i] <= 0.0:
+			continue
+		var to: Vector3 = eye_at(i) - from
+		var along: float = to.dot(dir)
+		if along < 0.0 or along > length:
+			continue
+		if to.length_squared() - along * along <= (EYE_RADIUS + pad) * (EYE_RADIUS + pad):
+			return {"which": i, "along": along}
+	return {}
+
+
+func shut_eye(which: int, within: float) -> void:
+	open_left[which] = minf(open_left[which], within)
+
+
+func step(at: Vector3, delta: float) -> void:
+	_lean += delta
+	global_position = at
+	_body.rotation.z = sin(_lean * 2.8) * 0.06
+
+
+func _physics_process(delta: float) -> void:
+	for i in open_left.size():
+		open_left[i] = maxf(0.0, open_left[i] - delta)
+
+
+func _process(delta: float) -> void:
+	for i in _lids.size():
+		_lids[i].visible = open_left[i] > 0.0 and not is_down
+		var wide: float = clampf(open_left[i] * 4.0, 0.0, 1.0)
+		_lids[i].scale = Vector3(1.0, maxf(wide, 0.05), 1.0)
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - delta * 6.0)
+		_materials[0].set_shader_parameter("base", (_base * 0.6).lerp(Color.WHITE, _flash * 0.6))
+	if is_down and visible:
+		_body.scale.y = maxf(0.0, _body.scale.y - delta * 1.4)
+		visible = _body.scale.y > 0.02

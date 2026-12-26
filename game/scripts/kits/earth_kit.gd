@@ -1,0 +1,394 @@
+class_name EarthKit
+extends Kit
+## Earthshaper on the four-kit run (P2-41, spec v1.54): the ground is his. He
+## raises walls and towers out of it for stone, and what they break of his gets
+## up and fights.
+##
+## Left: spikes, a short row of stone in front of him. Right: a wall; tapped,
+## across the way he looks; held, along the line he looks over. It works from
+## under the map too. Q: the tower a lit seam gives. E: the wall he faces
+## slides until it meets stone. R, held: a tower gets up and walks.
+
+const TOWER := &"tower"
+const PUSH := &"push"
+const WALK := &"walk"
+const TOWERS: Dictionary[StringName, KitTowerTuning] = {
+	&"thrower": preload("res://data/tuning/kits/towers/thrower.tres"),
+	&"hammer": preload("res://data/tuning/kits/towers/hammer.tres"),
+	&"bell": preload("res://data/tuning/kits/towers/bell.tres"),
+}
+const WARDEN: KitUnitTuning = preload("res://data/tuning/kits/units/warden.tres")
+
+@export var tuning: KitEarthTuning = preload("res://data/tuning/kits/kit_earth_tuning.tres")
+
+var stone: float = 0.0
+var walls: Array[KitWall] = []
+var blocks_raised: int = 0
+var crushed: int = 0
+
+var _spikes_left: float = 0.0
+## Where the line starts while the right button is down.
+var _from: Variant = null
+var _moves: KitTower
+var _auto_left: float = 0.0
+var _look_left: float = 0.0
+
+
+func _set_up() -> void:
+	id = &"earth"
+	order = [PUSH, WALK]
+	keys = {TOWER: &"q", PUSH: &"e", WALK: &"r"}
+	taln.rose.connect(_on_rose)
+	swarm.enemy_died.connect(_on_enemy_died)
+
+
+func _reset() -> void:
+	stone = tuning.stone_start
+	walls.clear()
+	_from = null
+	_moves = null
+	blocks_raised = 0
+	crushed = 0
+	# He builds from the start: walls alone hurt nobody.
+	known[TOWER] = true
+
+
+func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
+	if owned and rewarded:
+		stone = minf(tuning.stone_most, stone + (tuning.stone_per_big if type_id == run.brute.id else tuning.stone_per_kill))
+
+
+# --- his buttons -----------------------------------------------------------------
+
+func press(button: StringName) -> void:
+	match button:
+		RIGHT:
+			_from = _aim()
+		TOWER:
+			_raise_tower()
+		PUSH:
+			if is_ready(PUSH) and not push_wall(run.hands.look_flat()):
+				run.say(KitText.NO_WALL)
+		WALK:
+			if knows(WALK):
+				_moves = _tower_near(_aim(), 5.0)
+				if _moves == null:
+					run.say(KitText.NO_TOWER)
+
+
+func release(button: StringName) -> void:
+	match button:
+		RIGHT:
+			if _from != null:
+				var places: Array[Vector3] = _planned()
+				_from = null
+				run.fx.hide_places()
+				if stone < 1.0:
+					run.say(KitText.NO_STONE % 1)
+				elif raise_wall(places) == null:
+					run.say(KitText.NO_ROOM)
+				else:
+					used.emit(RIGHT, false)
+		WALK:
+			if _moves and is_instance_valid(_moves) and _moves.walk_to(_aim()):
+				used.emit(WALK, false)
+			_moves = null
+			run.fx.hide_places()
+
+
+func let_go() -> void:
+	_from = null
+	_moves = null
+	if run:
+		run.fx.hide_places()
+
+
+func _aim() -> Vector3:
+	var far: float = tuning.wall_range
+	if camera.view != KitCamera.View.BEHIND:
+		far = tuning.wall_range_under
+	return run.within_map(camera.ground_point(far), 0.8)
+
+
+func _in_hand(_delta: float) -> void:
+	if run.hands.held(LEFT):
+		spikes()
+	if _from != null:
+		run.fx.show_places(_planned().slice(0, int(stone)), tuning.block_radius, color())
+	elif _moves and is_instance_valid(_moves):
+		run.fx.show_places([_aim()] as Array[Vector3], _moves.def.radius, color())
+
+
+# --- spikes ----------------------------------------------------------------------
+
+func spikes() -> bool:
+	if _spikes_left > 0.0 or not taln.is_up():
+		return false
+	_spikes_left = tuning.spikes_interval / (1.0 + 0.1 * step)
+	var look: Vector3 = run.hands.look_flat()
+	var middle: Vector3 = taln.global_position + look * (tuning.spikes_length * 0.5 + 0.4)
+	middle.y = 0.0
+	for slot: int in swarm.indices_in_box(middle, look, tuning.spikes_width * 0.5, tuning.spikes_length * 0.5):
+		swarm.strike(slot, tuning.spikes_damage * power(), Damage.Type.KINETIC, look * 4.0)
+		swarm.lift_enemy(slot, tuning.spikes_lift)
+	var foe: KitFoeStone = run.foe_stone_near(middle, tuning.spikes_length * 0.5)
+	if foe:
+		foe.hurt(tuning.spikes_stone * power(), middle)
+	for i in 4:
+		run.fx.spike(taln.global_position + look * (1.3 + i * tuning.spikes_length / 4.0), color(), i * 0.04)
+	run.sounds.play(&"broke", middle, 0.4, 1.3)
+	used.emit(LEFT, false)
+	return true
+
+
+# --- walls -----------------------------------------------------------------------
+
+## The places a line of blocks would take.
+func line(a: Vector3, b: Vector3) -> Array[Vector3]:
+	var dir := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	var n: int = clampi(int(dir.length() / tuning.block_gap) + 1, 1, tuning.wall_most)
+	dir = dir.normalized()
+	var out: Array[Vector3] = []
+	for i in n:
+		var at: Vector3 = a + dir * i * tuning.block_gap
+		at.y = 0.0
+		if run.on_map(at, 0.5) and not run.is_stone_at(at, 0.6):
+			out.append(at)
+	return out
+
+
+func across(at: Vector3, bearing: float, n: int) -> Array[Vector3]:
+	var right := Vector3(cos(bearing), 0.0, -sin(bearing))
+	var wide: float = (n - 1) * tuning.block_gap * 0.5
+	return line(at - right * wide, at + right * (wide + 0.1))
+
+
+func _planned() -> Array[Vector3]:
+	var at: Vector3 = _aim()
+	if _from != null and (_from as Vector3).distance_to(at) > 2.0:
+		return line(_from, at)
+	return across(at, camera.yaw, tuning.wall_blocks)
+
+
+func raise_wall(places: Array[Vector3]) -> KitWall:
+	var n: int = mini(places.size(), int(stone))
+	if n <= 0 or not taln.is_up():
+		return null
+	stone -= n
+	blocks_raised += n
+	var wall := KitWall.new()
+	wall.run = run
+	wall.tuning = tuning
+	var along: Vector3 = places[n - 1] - places[0] if n > 1 else KitTaln.way(camera.yaw + PI * 0.5)
+	wall.facing = KitTaln.bearing_of(along) + PI * 0.5
+	for i in n:
+		var block := KitBlock.new()
+		block.wall = wall
+		block.body_radius = tuning.block_radius
+		block.height = tuning.block_height
+		block.max_hp = tuning.block_hp * power()
+		block.rotation.y = wall.facing
+		run.structures().add(block, places[i], 0)
+		block.crumbled.connect(_on_block_gone.bind(wall))
+		wall.blocks.append(block)
+		swarm.blast(places[i], tuning.block_radius + 0.3, tuning.raise_damage * power(), Damage.Type.KINETIC, 9.0, tuning.raise_lift, 1.5)
+		run.fx.puff(places[i] + Vector3.UP * 0.2, 4, KitLook.PALETTE.color(&"bone"), 4.0)
+	walls.append(wall)
+	run.sounds.play(&"raise", wall.middle(), 0.8)
+	run.shake(0.15)
+	return wall
+
+
+func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void:
+	wall.blocks.erase(structure)
+	if not by_swarm:
+		return
+	run.fx.puff(structure.global_position + Vector3.UP, 10, color(), 6.0)
+	run.sounds.play(&"broke", structure.global_position, 0.4, 0.8)
+	_get_up(structure.global_position)
+
+
+## A stone of what they broke gets up and fights.
+func _get_up(at: Vector3) -> void:
+	if run.structures().count(&"kit_warden") >= tuning.wardens_most:
+		return
+	run.add_unit(&"warden", WARDEN, at, 22.0).face = randf() * TAU
+
+
+func push_wall(look: Vector3) -> bool:
+	if taln.state == KitTaln.State.UNDER:
+		run.say(KitText.NOT_NOW)
+		return true
+	var me: Vector3 = taln.global_position
+	var best: KitWall
+	var near_by: float = tuning.push_find
+	for wall in walls:
+		if wall.is_going():
+			continue
+		for block in wall.blocks:
+			var to: Vector3 = block.global_position - me
+			to.y = 0.0
+			if to.length() < near_by and to.dot(look) > to.length() * 0.55:
+				near_by = to.length()
+				best = wall
+	if best == null:
+		return false
+	# Straight ahead of the wall, if that is nearly where he looks.
+	var normal: Vector3 = KitTaln.way(best.facing)
+	if normal.dot(look) < 0.0:
+		normal = -normal
+	var way: Vector3 = normal if normal.angle_to(look) < 0.7 else look
+	best.push(way, tuning.push_speed, tuning.push_far)
+	cool(PUSH, tuning.push_cooldown)
+	run.sounds.play(&"throw", best.middle(), 0.9, 0.6)
+	run.shake(0.2)
+	used.emit(PUSH, false)
+	return true
+
+
+# --- towers ----------------------------------------------------------------------
+
+func _raise_tower() -> void:
+	if not knows(TOWER) or not taln.is_up():
+		return
+	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find)
+	if seam == null:
+		seam = run.seam_near(taln.global_position, tuning.tower_find)
+	if seam == null:
+		run.say(KitText.NO_SEAM)
+	elif stone < TOWERS[seam.kind].cost:
+		run.say(KitText.NO_STONE % TOWERS[seam.kind].cost)
+	elif raise_tower(seam):
+		used.emit(TOWER, false)
+
+
+func raise_tower(seam: KitSeam) -> KitTower:
+	var def: KitTowerTuning = TOWERS[seam.kind]
+	if not seam.is_open() or stone < def.cost:
+		return null
+	stone -= def.cost
+	var tower := KitTower.new()
+	tower.run = run
+	tower.def = def
+	tower.sort = seam.kind
+	tower.seam = seam
+	tower.body_radius = def.radius
+	tower.pull_radius = def.radius + 1.6
+	tower.max_hp = def.hp * power()
+	var at: Vector3 = seam.global_position
+	at.y = 0.0
+	run.structures().add(tower, at, 0)
+	tower.crumbled.connect(_on_tower_gone)
+	seam.tower = tower
+	swarm.blast(at, def.radius + 1.2, 6.0 * power(), Damage.Type.KINETIC, 10.0, 8.0, 2.0)
+	run.fx.ring(at, 4.0, color(), 0.4)
+	run.fx.puff(at + Vector3.UP * 0.4, 20, KitLook.PALETTE.color(&"bone"), 7.0)
+	run.sounds.play(&"raise", at, 1.0, 0.75)
+	run.shake(0.25)
+	# One that comes up under his feet takes him along.
+	var off: Vector3 = taln.global_position - at
+	if taln.in_reach() and Vector2(off.x, off.z).length() < def.radius + 1.0:
+		taln.global_position = at + Vector3.UP * (def.height + 0.3)
+		taln.reset_physics_interpolation()
+		taln.launch(Vector3.UP * 5.0)
+	return tower
+
+
+func _on_tower_gone(structure: Structure, by_swarm: bool) -> void:
+	var tower := structure as KitTower
+	if tower.seam:
+		tower.seam.tower = null
+	if not by_swarm:
+		return
+	run.say(KitText.TOWER_FELL)
+	run.fx.puff(tower.global_position + Vector3.UP * 2.0, 30, color(), 9.0, 0.35)
+	run.sounds.play(&"broke", tower.global_position, 1.0, 0.55)
+	for i in 3:
+		_get_up(tower.global_position + Vector3(i - 1.0, 0.0, 0.5 * (i % 2)))
+
+
+func _tower_near(at: Vector3, radius: float) -> KitTower:
+	var best: KitTower
+	for tower: KitTower in run.towers_near(at, radius):
+		if not tower.going and (best == null or tower.global_position.distance_to(at) < best.global_position.distance_to(at)):
+			best = tower
+	return best
+
+
+# --- every frame -----------------------------------------------------------------
+
+func _tick(delta: float) -> void:
+	_spikes_left = maxf(0.0, _spikes_left - delta)
+	if not owned:
+		return
+	stone = minf(tuning.stone_most, stone + tuning.stone_per_second * delta)
+	for wall in walls:
+		var was: int = wall.crushed
+		wall.step(delta)
+		crushed += maxi(0, wall.crushed - was)
+	walls = walls.filter(func(w: KitWall) -> bool: return not w.blocks.is_empty())
+
+
+## He mends what stands near where he comes up, and chips stone.
+func _on_rose(_hits: int) -> void:
+	if not owned:
+		return
+	var at: Vector3 = taln.global_position
+	for block: KitBlock in run.blocks_near(at, tuning.rise_mend_radius):
+		block.mend(tuning.rise_mend_block)
+	for tower: KitTower in run.towers_near(at, tuning.rise_mend_radius):
+		tower.mend(tuning.rise_mend_tower)
+	for foe: KitFoeStone in run.foe_stones_within(at, taln.body.rise_radius):
+		foe.hurt(tuning.rise_stone * power(), at)
+
+
+# --- on its own ------------------------------------------------------------------
+
+## A wall at his back, or in front of the Well: never where he looks. And a
+## tower on a seam he passes, never under him.
+func help(delta: float) -> void:
+	_auto_left -= delta
+	_look_left -= delta
+	if _look_left > 0.0:
+		return
+	_look_left = 0.4
+	var me: Vector3 = taln.global_position
+	if knows(TOWER) and taln.state == KitTaln.State.GROUND:
+		for seam: KitSeam in run.seams_near(me, tuning.auto_seam):
+			if seam.is_open() and seam.global_position.distance_to(me) > 3.6 and raise_tower(seam):
+				used.emit(TOWER, true)
+				return
+	if _auto_left > 0.0 or walls.size() >= tuning.auto_walls or stone < tuning.wall_blocks + tuning.auto_keep:
+		return
+	var well: Vector3 = run.well_at()
+	if _wall_before(well, 24.0, 11.0, false) or _wall_before(me, tuning.auto_range, 5.0, true):
+		_auto_left = tuning.auto_interval / (1.0 + 0.2 * step)
+		used.emit(RIGHT, true)
+
+
+func _wall_before(at: Vector3, radius: float, off: float, at_his_back: bool) -> bool:
+	var slots: PackedInt32Array = near(at, radius)
+	if slots.size() < tuning.auto_crowd or near(at, off).size() > 1:
+		return false
+	var sum := Vector3.ZERO
+	for slot: int in slots:
+		sum += swarm.get_enemy_position(slot)
+	var way: Vector3 = sum / slots.size() - at
+	way.y = 0.0
+	way = way.normalized()
+	if at_his_back and (way.dot(KitTaln.way(camera.yaw)) > 0.3 or taln.state != KitTaln.State.GROUND or taln.speed() > taln.body.move_speed + 1.0):
+		return false
+	return raise_wall(across(at + way * (off - 0.5), KitTaln.bearing_of(way), tuning.wall_blocks)) != null
+
+
+func count_text() -> String:
+	return KitText.STONE % int(stone)
+
+
+func hint_text() -> String:
+	if not knows(TOWER):
+		return ""
+	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find)
+	if seam == null:
+		return ""
+	return "Q   %s   %s" % [KitText.TOWER_NAMES[seam.kind], KitText.STONE % TOWERS[seam.kind].cost]

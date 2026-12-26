@@ -1,9 +1,51 @@
 {
   "name": "gametools",
   "displayName": "Game tools",
-  "version": "0.1.1",
-  "description": "Blendini art workshop (Blender and Godot in Docker) and headless Godot check suites, shared across game repos",
-  "author": { "name": "Jamison Ducey" },
+  "version": "0.5.0",
+  "description": "Blendini art workshop (Blender and Godot in Docker), headless Godot check suites, a check gate that holds a turn while a suite is red, and a /shots pane with before and after of every changed picture",
+  "author": {
+    "name": "Jamison Ducey"
+  },
   "repository": "https://github.com/mnechromancer/gametools",
-  "keywords": ["godot", "blender", "gamedev", "testing"]
+  "keywords": [
+    "godot",
+    "blender",
+    "gamedev",
+    "testing"
+  ],
+  "userConfig": {
+    "gate_mode": {
+      "type": "string",
+      "title": "Check gate",
+      "description": "block: hold the end of a turn while a check suite this session touched is red. warn: report only. off: no gate.",
+      "options": [
+        "block",
+        "warn",
+        "off"
+      ],
+      "default": "block"
+    },
+    "max_cores": {
+      "type": "number",
+      "title": "Cores for check runs",
+      "description": "CPU cores a background check run may use. Runs are also at below-normal priority and one at a time per repo.",
+      "default": 2,
+      "min": 1,
+      "max": 64
+    },
+    "stop_wait": {
+      "type": "number",
+      "title": "Seconds to wait at end of turn",
+      "description": "How long the end of a turn waits for a running check before holding the turn.",
+      "default": 420,
+      "min": 0,
+      "max": 1700
+    },
+    "godot": {
+      "type": "string",
+      "title": "Godot console binary",
+      "description": "Optional. Full path to the Godot console executable. Empty uses gametools.toml [checks] godot, then $GODOT, then PATH.",
+      "default": ""
+    }
+  }
 }

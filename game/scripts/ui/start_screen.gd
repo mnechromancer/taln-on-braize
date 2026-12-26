@@ -132,3 +132,8 @@ func _build() -> void:
 		button.pressed.connect(pick.bind(i))
 		box.add_child(button)
 		_rows.append(button)
+	var hint := Label.new()
+	hint.text = UiText.START_HINT
+	hint.add_theme_color_override(&"font_color", TEXT)
+	hint.add_theme_font_size_override(&"font_size", 13)
+	box.add_child(hint)

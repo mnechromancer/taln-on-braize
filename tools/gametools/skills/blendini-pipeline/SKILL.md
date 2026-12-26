@@ -1,6 +1,6 @@
 ---
 name: blendini-pipeline
-description: How 3D and 2D art is built, checked and shipped in a game repo that uses gametools - the containerised Blender 5.2 and Godot 4.7.2 workshop (tools/gametools/blendini), scripted assets with blendini_kit, per-game lint rules in gametools.toml, repo subcommands, and known tool quirks. Use when touching Blender assets, .glb exports or sprite builds, or running Godot in the container.
+description: How 3D and 2D art is built, checked and shipped in a game repo that uses gametools - the containerised Blender 5.2 and Godot workshop (tools/gametools/blendini), scripted assets with blendini_kit, per-game lint rules in gametools.toml, repo subcommands, and known tool quirks. Use when touching Blender assets, .glb exports or sprite builds, or running Godot in the container.
 ---
 
 # The Blendini pipeline
@@ -30,6 +30,13 @@ tools/gametools/blendini/blendini.sh shot <script.gd>  a windowed Godot script, 
 
 On PowerShell use `tools\gametools\blendini\blendini.ps1`. Every command echoes the real line it runs, prefixed `»`;
 quote it when reporting.
+
+## Tools and skills in the plugin
+
+With the gametools plugin, the same commands are MCP tools: `blendini` (any subcommand; `background: true` for long
+bakes, with a `BLENDINI JOB` line when one ends), `shot` (returns the pictures as images), `checks_run` (results as
+JSON), `checks_list`, `gate_status`, `job_status`. The skills `/gametools:build`, `/gametools:lint`,
+`/gametools:export` and `/gametools:shot` walk the usual jobs. The tools give the box `max_cores` cores.
 
 ## Rules
 

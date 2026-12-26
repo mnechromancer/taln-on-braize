@@ -33,6 +33,8 @@ var kills: int = 0
 var motes_lost: float = 0.0
 ## Seconds left in the lull between stations; 0 outside one.
 var lull_left: float = 0.0
+## The pause and the bug report (spec v1.52).
+var pause_menu: PauseMenu
 
 @onready var _inspect_light: DirectionalLight3D = $InspectLight
 @onready var _taln: Taln = $Taln
@@ -111,6 +113,12 @@ func _ready() -> void:
 		Meta.state().know_skill(skill.id))
 	_taln.toauma.notice.connect(_on_notice)
 	_spawner.waves_done.connect(_on_waves_done)
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.station = self
+	pause_menu.taln = _taln
+	pause_menu.catalysis = _catalysis
+	add_child(pause_menu)
 	if not _holds_for_start():
 		Cycle.director().begin_cycle(self)
 
@@ -123,6 +131,30 @@ func _holds_for_start() -> bool:
 
 func station_index() -> int:
 	return _context.station_index
+
+
+## How the run stands, for a bug report (spec v1.52): flat, and in words or
+## numbers only. Maps add their own.
+func report_facts() -> Dictionary[String, Variant]:
+	var cycle: Cycle = Cycle.director()
+	var seconds: int = int(cycle.play_time)
+	var skills: Array[String] = []
+	for skill: SkillDef in _taln.loadout.owned():
+		skills.append("%s %d" % [skill.id, _taln.loadout.get_level(skill.id)])
+	var at: Vector3 = _taln.global_position
+	return {
+		"map": scene_file_path.get_file().get_basename(),
+		"kit": String(_taln.aspect.id) if _taln.aspect else "",
+		"seed": cycle.cycle_seed,
+		"time": "%d:%02d" % [seconds / 60, seconds % 60],
+		"returns": cycle.returns,
+		"health": roundi(_taln.health.current),
+		"investiture": roundi(_taln.investiture.current),
+		"skills": ", ".join(skills),
+		"kills": kills,
+		"enemies": _swarm.get_alive_count(),
+		"at": "%.1f, %.1f, %.1f" % [at.x, at.y, at.z],
+	}
 
 
 ## Everything in-run back to a cycle's start, and every random stream seeded

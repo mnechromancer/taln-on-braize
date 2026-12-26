@@ -442,9 +442,11 @@ The player should notice the counting eventually; the spec should never force a 
 
 ### 11.1 Engine and language [PROPOSED]
 
+> **v1.55:** the pinned version is Godot 4.8. See §15 v1.55.
+
 > **v1.4:** the flow field becomes a window that follows Taln, and the swarm's target becomes a known position. See §15 v1.4 #5–6.
 
-- **Godot 4.7.x** (current stable at time of writing: 4.7.2). Pin the exact version in the repo; upgrade only between milestones.
+- **Godot 4.8** (4.7.2 until v1.55). Pin the exact version in the repo; upgrade only between milestones.
 - **Renderer:** Forward+ (clustered lighting; required by the light budget in §12).
 - **GDScript** for everything whose design is still moving: game flow, run/station state, Agony and Investiture logic, Welcome/Catalyze state machine, skills, minibosses, breakers, UI.
 - **C++ via GDExtension (godot-cpp)** for things whose design is settled and whose cost scales with entity count:
@@ -530,7 +532,7 @@ All twelve approved 2026-09-25 as recommended.
 | 9 | Mobility | No jump; Shoulder is base mobility. v1.4: stands; air time comes only from the ground (Design Doc v2.0 Pillar 2) | §6.5 |
 | 10 | Stance rhythm | Anchored bonus + Fracture punishment | §6.3–6.4 |
 | 11 | Heraldic cost-reduction skill name | "Bearer of Agonies" as working name; final name open for Content List | §4.4 |
-| 12 | Tech stack | Godot 4.7.x, Forward+, GDScript + C++ (GDExtension) boundary as specified | §11 |
+| 12 | Tech stack | Godot 4.8 (4.7.x until v1.55), Forward+, GDScript + C++ (GDExtension) boundary as specified | §11 |
 
 ---
 
@@ -1292,6 +1294,52 @@ His words after the run of 2026-12-23: "A little janky with the transition and I
 |---|---|---|---|
 | 1 | Two more sounds, three takes each: the breaker cracks as each third of its hold goes, the second time lower; and the light down the lane swells for the 1.6 s it takes and lands as it reaches the Well. A press that cuts the fall short cuts it too | `LaneSounds`, `crack.wav`, `light.wav`, `LaneFall.light_left` | v1.50 was made on a branch without sound, so the end had only the breaker's fall and then nothing |
 | 2 | While the breaker falls the swarm and the place are held to 0.35 of their level | `LaneSoundTuning.fall_share` | The world has all but stopped |
+
+### v1.52 — 2026-12-24 (P2-40: a pause, and a bug report that files itself)
+
+His words, 2026-12-24: "build in bug reports to rivermaker, taln, and night box (and pause option for each)".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Esc, P or the pad's Start stops the game** on every map and shows Go on, Report a bug, Start over and Quit; the same button goes on. Pressed during the Return, a Welcome or Catalyze window or the breaker's fall, it stops as soon as that is over. Under another paused menu it does nothing. Esc still frees the mouse where the game can't stop | `PauseMenu`, made by the station; input actions `pause`, `report_bug` | The game could only be stopped by opening Invest, which needs the Investiture for a level |
+| 2 | Start over loads the same map and asks for a kit again. It and Quit take a second press within 4 s. Agony still in the meter is not banked; what was banked stays | `PauseMenu.press`, `Cycle.begin_next_cycle(seed, pick)`, `ReportTuning.arm_seconds` | Both throw the run away |
+| 3 | **Report a bug** (also F1, over any paused menu or in play): a box for the player's words, with what goes along shown under it before it is sent: the commit, map, kit, seed, time, how the run stands, frame rate, screen, system, graphics card and the last three error lines, with no name and no folder of the player's machine. The form says that it goes on GitHub where anyone can read it. What was written stays until it has been sent, through closing the form and starting over | `BugReport`, `ReportFacts`, `GrayboxStation.report_facts` (maps add theirs), `ErrorLog`, started by `Telemetry` | A report without the seed and the build can't be followed up |
+| 4 | It is sent to an address that files the issue and holds the key to GitHub, so the game carries none. At most 16 KB, 5 an hour from one player and 40 a day for the game; past that the form says so and keeps the text | `ReportTuning` (`report_tuning.tres`) | A key inside a game that is handed out is a key handed out |
+
+### v1.53 — 2026-12-26 (P2-40: a report isn't published)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A bug report is filed where only the game's maker sees it, no longer as a public issue (changes v1.52 #3). The form says: "This goes to the game's maker. It isn't published." What goes with it and how it is sent stay the same | `UiText.REPORT_WHERE`; the address in `ReportTuning` files it, so nothing else in the game changed | The address was changed on 2026-12-25: what a stranger types shouldn't appear in public under the maker's name |
+
+### v1.54 — 2026-12-26 (P2-41: every kit on one Taln)
+
+Builds Design Doc §13. His words, 2026-12-25: "for now let's get this into the actual game, and we can test it there". It is a run of its own, `game/scenes/kit_run.tscn`; the slice and the lane map keep their rules. Its numbers live in `game/data/tuning/kits/`, and they win over any written here.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A run of its own**: a map 180 m long with two roads, an outpost on each, and the breaker at the end. Waves of 8 to 24 come down both roads every 16 s, for the Well. Both outposts down opens the breaker; at 60% it gets up and walks to the Well along the road he isn't on. Held: the breaker falls. Closed: the Well is empty, or the breaker reaches it | `KitRun`, `kit_run_tuning.tres`, `build_kit_run.gd` | The demo page's run, which he played and liked, at the game's size |
+| 2 | **Four kits on one Taln.** One is in his hand; one he puts away goes on by itself until he tells it to wait. By itself a kit never moves him, turns the view or slows the world | `Kit` and its four kits, `KitHands` | "we have the abilities switch to auto-mode when you switch out the kit"; "Auto bots should be good but still not impede on the player's control" |
+| 3 | **Buttons** (on this run only; elsewhere each role keeps its button, v1.14 #6): Left basic, Right special, Q E R F the kit's abilities, Shift held under the map, Tab the whole map and back, the wheel changes kits, 1 to 4 a kit's auto, Space out of there | `setup_input_map.gd` (`kit_*`), `KitHands` | His list of 2026-12-25 |
+| 4 | **Meteor**: a throw goes as far as his speeds add up to (their squares), up to 50 m/s; he comes off stone with most of his speed; landing and strike hurt by the square of his speed. A throw let go in the first moments after a landing keeps all of it. A cairn throws him on | `MeteorKit`, `kit_meteor_tuning.tres` | Momentum is Meteor's, and only Meteor's |
+| 5 | **Plaguebringer**: a thorn that flies 150 m/s and hurts most in the eye; the sight zooms and walks him at 0.42 of his pace; an illness goes from one to the next; spores on the ground; a burst that chains. The burst waits 12 s, and 26 s when the kit does it by itself | `PlagueKit`, `kit_plague_tuning.tres` | "well-placed shots from a distance". With 12 s by itself, a run nobody played lost nothing at the Well in 8 minutes |
+| 6 | **Earthshaper**: spikes, walls drawn along a line (from under the map too), a wall that slides until it meets stone and crushes whoever is in between, three towers on seams, towers that get up and walk; stone they break gets up and fights. **He can raise towers from the start** | `EarthKit`, `KitWall`, `KitTower`, `kit_earth_tuning.tres` | "strategic placement and minion/tower defense". A bot that started with him and no towers rarely got an outpost down |
+| 7 | **Summoner in the Doomhunter's place**: shields, hounds, slings, bulls and lanterns, sent as a line with the right button; a giant made of them; the fallen get up near a lantern | `SummonKit`, `KitUnit`, `kit_summon_tuning.tres`, `kits/units/` | "summoner can be more real-time tactics", with more kinds |
+| 8 | **Twelve named pairs** of what two kits do together. The first time, a card says what happened | `KitRun.combo`, `KitText.COMBOS` | He asked for the kits to be interwoven |
+| 9 | **How things come**: one kit at the start, another with each outpost, the last before the breaker gets up. New things are at least 30 s apart and kits at least 60 s; after 150 s without an outpost down he gets the next kit anyway. Nothing new comes before he has used the last thing (45 s at most). A fifth row on the start screen gives all four at once, with outposts and breaker 1.8 times as tough | `KitProgress`, `kit_run_tuning.tres` | "things are introduced a bit too fast". The progression pass (Design Doc §13) replaces this |
+| 10 | **Off on this run**: Agony and Catalysis, Strain and overcharge, Investiture levels, bargains, gates, awareness | `KitRun` | They wait for the progression pass, so that he can test the kits first |
+| 11 | **Views**: behind the shoulder, the sight, the whole map while a throw is aimed, over the map and under it, all in perspective and one moving into the next. The view turns only when he turns it, except along a throw he aimed on the map (changes v1.15 and v1.11 #14 on this run) | `KitCamera`, `kit_camera_tuning.tres`, `kit_render_tuning.tres` | "a base over-the-shoulder third person view", and the views he named for each kit |
+| 12 | **One enemy at a time in the swarm**: strike, blast, stagger, slow, lift, infect and move one, who a line goes through (and whether it is the eye), who stands in a box. An enemy type has a body height and an eye height | `src/swarm` (`SwarmServer`, `SwarmType`) | Thorns, walls and hounds each hit somebody in particular. **The library has to be rebuilt for this version** |
+| 13 | `run_kit_bot.gd` plays whole runs through the same buttons and menus. Numbers 5, 6 and 9 come from it. Runs it plays take 5 to 9 minutes | `game/tools/bots/` | He asked for end-to-end testing before the next steps |
+
+### v1.55 — 2026-12-26 (P3-01: Godot 4.8 and the shared workshop)
+
+His words, 2026-12-25: "let's start working on those mismatches and consolidate what needs consolidation".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Godot 4.8 in place of 4.7.2**, for the project, the checks and the art workshop. `[godot] version` in `gametools.toml` pins it, and the check runner and the workshop refuse another version. The swarm library stays as it is: godot-cpp 10.0.0 is built against the 4.7 API, and 4.8 loads it | `gametools.toml`, `project.godot`, §11.1 | The other games that share the workshop are on it, so one box and one set of tools serve them all |
+| 2 | gametools 0.5.0 in place of 0.1.1 | `tools/gametools/` | Four versions of fixes: the checks run at low priority on few cores, a suite can't hang the runner, the cloud can build the art |
 
 ---
 

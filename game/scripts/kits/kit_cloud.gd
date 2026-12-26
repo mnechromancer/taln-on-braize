@@ -1,0 +1,51 @@
+class_name KitCloud
+extends Node3D
+## A cloud of spores (P2-41): whoever walks in falls ill and goes slower.
+
+const EVERY := 0.2
+
+var plague: PlagueKit
+var radius: float = 0.0
+var left: float = 0.0
+var _next: float = 0.0
+var _bits: CPUParticles3D
+
+
+func _ready() -> void:
+	var color: Color = KitLook.kit_color(&"plague")
+	var ring := KitLook.part(KitLook.ring(0.96), KitLook.bright(color, 0.5), Vector3.UP * 0.05)
+	ring.scale = Vector3(radius, 1.0, radius)
+	add_child(ring)
+	_bits = CPUParticles3D.new()
+	_bits.mesh = KitLook.ball(0.28)
+	_bits.material_override = KitLook.bright(color, 0.35)
+	_bits.amount = 40
+	_bits.lifetime = 1.6
+	_bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_bits.emission_sphere_radius = radius * 0.85
+	_bits.direction = Vector3.UP
+	_bits.initial_velocity_min = 0.2
+	_bits.initial_velocity_max = 0.7
+	_bits.gravity = Vector3.ZERO
+	_bits.position.y = 0.6
+	add_child(_bits)
+
+
+func _physics_process(delta: float) -> void:
+	left -= delta
+	if left <= 0.0:
+		_bits.emitting = false
+		if left < -1.6:
+			queue_free()
+		return
+	_next -= delta
+	if _next > 0.0:
+		return
+	_next = EVERY
+	for slot: int in plague.near(global_position, radius):
+		plague.swarm.infect_enemy(slot, 1)
+		plague.swarm.slow_enemy(slot, plague.tuning.spore_slow, EVERY * 2.0)
+	for tower: KitTower in plague.run.towers_near(global_position, radius + 0.8):
+		if tower.foul_left <= 0.0:
+			plague.run.combo(&"foul", tower.global_position)
+		tower.foul_left = 14.0
