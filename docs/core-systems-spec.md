@@ -1376,6 +1376,23 @@ His words, 2026-12-25: "loop feels fun to play, still a bit scrambled in terms o
 | 7 | **The Summoner by itself fills 3 places of its army**, not all 8 | `auto_room` in `kit_summon_tuning.tres`, `SummonKit.help` | Nobody playing, it kept the Well at 100% for 10 minutes; now about half is left by then. Without an army the Well goes in 2 |
 | 8 | A bug report from this run says what came when, and when he used it first | `KitRun.report_facts` | To see from a report whether something came too fast |
 
+### v1.58 — 2026-12-26 (P2-44: Taln, the enemies and the army, in pixels)
+
+His words, 2026-12-26: "we can also make another thread for refurbishing the models"; "Bareheaded is good, but I do want to try to get a pixel shader working too. [...] I'm still looking for that 2.5 pixelated feel"; then, from two demo pages: "Taln in pixels: Sprites, 3 cm a pixel, 32 sides, smooth poses, map in pixels. Enemies: Empty." Nothing here changes a rule or a number of play. Its numbers live in `game/data/tuning/kits/kit_figure_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **New models**: Taln bareheaded, his arms bare, patched plate on the rest (2,130 triangles). The enemies are Empty: carapace plates round red light, and nobody inside (380 to 586). The army is stones piled on each other with his Voidlight's rim in the joints (six kinds), the Well's guards in Honor's light, wardens in Stoneward ochre (628 to 756) | `art/blender/taln`, `kit_foes`, `kit_army`, `common/figures.py` | His rulings on Taln and the enemies. He made none on the army: stacked stones are the pick on the demo page |
+| 2 | **Taln's new body is in every scene**, as a mesh where nothing below applies. His skin is a new palette colour, #614333 (Art Direction v1.3) | `game/scenes/taln.tscn`, `art/palette.json` | One Taln |
+| 3 | **On the four-kit run nobody sees a mesh.** Each figure is a card with a picture on it, 3 cm a pixel, from 32 sides and every 12 degrees up and down. A pixel holds which colour it is, which way it looks and how far it stands out, so the picture is lit like the ground (v1.56 #10) | `FigurePictures` (C++), `kit_card.gdshader` | "Sprites, 3 cm a pixel, 32 sides" |
+| 4 | **The pictures are drawn while playing**, the first time somebody is seen from that side in that pose, and kept. No picture is on disk: 32 sides by 24 poses by every height for 13 figures would be over 100 MB. One takes 0.2 to 0.45 ms. The swarm may draw new ones for 1.5 ms in a frame (`ms_a_frame`); whoever has to wait keeps the picture he had. 128 layers of 256 by 256 hold them (`layers`), and the oldest go first, never one that is on the screen | `FigurePictures`, `KitFigureTuning` | He can change a model or a pose and see it at once |
+| 5 | **Smooth poses**: 24 for a stride. An enemy's legs go by the metre, so no foot slides. He stands, walks, strikes and hangs limp when thrown. Taln has thirteen: stand, run, aim, wind up, rise, fly, fall, slam, land, slide, raise, strike and down, each reached by a few pictures in between | `FigurePoses`, `KitTalnCard`, `SwarmServer` | "smooth poses" |
+| 6 | Far off the pixels double in width, up to three times, so none is smaller than a line of the picture | `FigurePictures.view` | A pixel smaller than a line flickers |
+| 7 | An enemy type has a `figure` and a `stride` (metres). A type without one is drawn as before, as in every other scene | `SwarmType`, `SwarmServer.set_pictures` | The slice stays as it is. **The library has to be rebuilt for this version** |
+| 8 | **The look before** comes back with `on` = false in the tuning, or for one run with `--look=plain` after `--` | `KitFigureTuning`, `KitFigures` | Easy to change until he has played it |
+
+**Not measured yet**: a frame on a graphics card. In the cloud, with 200 enemies walking, the worst frame drew new pictures for 1.5 ms, the limit, and 11 layers were in use after the view had gone up and all the way round.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

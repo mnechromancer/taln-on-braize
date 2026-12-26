@@ -22,3 +22,6 @@ signals = Dictionary[StringName, Color]({
 &"voidlight_core": Color(0.41960785, 0.24705882, 0.627451, 1),
 &"voidlight_rim": Color(0.49803922, 0.8901961, 0.8392157, 1)
 })
+taln = Dictionary[StringName, Color]({
+&"skin": Color(0.38039216, 0.2627451, 0.2, 1)
+})

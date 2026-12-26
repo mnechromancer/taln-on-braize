@@ -63,6 +63,8 @@ public:
 	// Types that name a figure in it are drawn as its pictures (P2-44); without it, as their meshes.
 	void set_pictures(const Ref<FigurePictures> &p_pictures);
 	Ref<FigurePictures> get_pictures() const { return pictures; }
+	// What an enemy drawn as pictures was last shown doing (FigurePictures::Doing), or -1.
+	int get_enemy_doing(int p_index) const;
 	void set_mote_server(MoteServer *p_motes);
 	MoteServer *get_mote_server() const;
 
@@ -343,6 +345,7 @@ private:
 	std::vector<FigurePictures::View> seen;
 	std::vector<uint64_t> shown;
 	std::vector<double> since_blow;
+	std::vector<uint8_t> doing;
 	std::vector<double> age;
 	std::vector<float> facing;
 	// Rooted enemies don't seek or separate and ignore impulses; they still

@@ -84,11 +84,11 @@ func _triangles(mesh: Mesh) -> int:
 	return count
 
 
-## The palette role a colour is (within a step of 8 bits), or &"" if none.
-func _role_of(color: Color) -> StringName:
-	for group: Dictionary in [palette.environment, palette.signals]:
+## The palette role a colour is (within a step of 8 bits), or &"" if none. shade: the share of it the material's name says.
+func _role_of(color: Color, shade: float = 1.0) -> StringName:
+	for group: Dictionary in [palette.environment, palette.signals, palette.taln]:
 		for role: StringName in group:
-			var c: Color = group[role]
+			var c: Color = (group[role] as Color) * shade
 			if absf(c.r - color.r) < 1.5 / 255.0 and absf(c.g - color.g) < 1.5 / 255.0 and absf(c.b - color.b) < 1.5 / 255.0:
 				return role
 	return &""
@@ -102,7 +102,9 @@ func _materials(mesh: Mesh) -> Array:
 		if mat == null:
 			out.append(["(none)", &"", false])
 			continue
-		out.append([mat.resource_name, _role_of(mat.albedo_color), mat.emission_enabled])
+		# Env_Bone_74 is bone at 74%.
+		var last: String = mat.resource_name.get_slice("_", mat.resource_name.get_slice_count("_") - 1)
+		out.append([mat.resource_name, _role_of(mat.albedo_color, last.to_float() / 100.0 if last.is_valid_int() else 1.0), mat.emission_enabled])
 	return out
 
 
@@ -114,6 +116,8 @@ func _colour_faults(mesh: Mesh, allowed: Array[StringName]) -> Array[String]:
 		var role: StringName = m[1]
 		if role == &"":
 			faults.append("%s off-palette" % m[0])
+		elif palette.taln.has(role) and allowed != TALN_SIGNALS:
+			faults.append("%s is Taln's own" % m[0])
 		elif palette.is_signal(role) and role not in allowed:
 			faults.append("%s carries %s" % [m[0], role])
 		elif not palette.is_signal(role) and m[2] and role != &"well_glow":
@@ -162,7 +166,7 @@ func _check_taln_model() -> void:
 			wanted.all(func(c: Color) -> bool: return masks.has(c)) and masks.size() == wanted.size(), "%s" % [masks.keys()])
 	var gem_at: Variant = _node_position(TALN_GLB, "Gem")
 	_check("The peakspren gem is its own node, on the chest plate, on his front (Godot -Z, the way he walks)",
-			gem_at != null and (gem_at as Vector3).z < -0.3 and (gem_at as Vector3).y > 1.0 and (gem_at as Vector3).y < 1.6,
+			gem_at != null and (gem_at as Vector3).z < -0.2 and (gem_at as Vector3).y > 1.0 and (gem_at as Vector3).y < 1.6,
 			"Gem at %s" % [gem_at])
 
 

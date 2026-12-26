@@ -1,6 +1,6 @@
-# Unbroken: Taln on Braize — Art Direction v1.2
+# Unbroken: Taln on Braize — Art Direction v1.3
 
-*v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0; v1.2 (2026-12-01) renders the 3D world as pixel art. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
+*v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0; v1.2 (2026-12-01) renders the 3D world as pixel art; v1.3 (2026-12-26) gives Taln a skin colour and draws everybody on the four-kit run as pixel pictures. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
 
 ## Purpose & scope
 
@@ -69,6 +69,12 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 | Ashynite | #9FCB3A | Ashynite tree, afflictions | Bioluminescent, patient; ordered colonies that pool and linger |
 | Agony | #E0581F → #FF8A3D | Agony meter, body cracks, Catalyze UI | Ember glowing from inside cracks |
 | Enemy threat | #C2185B | Enemy projectiles, telegraphs, hazards, enemy Voidlight | High saturation, hard edges |
+
+**Taln's own**
+
+| Role | Hex | Notes |
+| --- | --- | --- |
+| Skin | #614333 | His face, arms and chest, on nobody else (v1.3). 38% value, inside the environment's range, so his gem, scars and cracks stay brighter than he is |
 
 **Rules**
 1. Environment within ~5–45% value; signals above 60%. Grayscale screenshot check: every hazard must read. Value is HSV value (the brightest channel), not grayscale luma: enemy threat #C2185B is 76% value at 39% luma, and passes.
@@ -162,6 +168,7 @@ Flat-shaded low poly, flat-color materials (color + roughness, no texture maps o
 - Light falls off in a few hard steps, with ordered dithering at the band edges at internal-pixel scale. Well seams and emissive signals are not stepped, so they keep reading.
 - The camera snaps to the pixel grid so still geometry never crawls. Orthographic or perspective projection is chosen in look-dev.
 - **The 2D pixel layer**: VFX flipbooks, telegraph and stain decals, pickups, icons and the Agony-vision panels are pixel art in the same palette, drawn at the internal pixel scale. Texture maps are allowed only in this layer.
+- **Figures as pictures (v1.3, the four-kit run)**: Taln, the enemies and his army are still low-poly, flat-colored models, but nobody sees the mesh. The game draws a small picture of the figure from 32 sides at 3 cm a pixel and shows that, lit like the ground it stands on. The pictures are made while playing, so there are no texture files.
 - The HUD stays at native resolution for now (provisional until the UI/UX wireframes).
 
 | Asset | Triangle target (provisional) | Notes |
@@ -192,6 +199,9 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
+| v1.3 | Taln's head and skin (2026-12-26) | Jamison: "Bareheaded is good". Skin is a new role of his own, #614333 (the hex is Claude's pick, waiting for Jamison's OK) |
+| v1.3 | How figures become pixels (2026-12-26) | Jamison: "Sprites, 3 cm a pixel, 32 sides, smooth poses, map in pixels" |
+| v1.3 | The enemies' bodies (2026-12-26) | Jamison: "Empty". A shell with nobody in it: carapace plates around red light. Invented for Braize; no canon Fused type |
 | v1.2 | What rule 1's "value" measures (2026-12-02) | HSV value (the brightest channel), not grayscale luma. Enemy threat #C2185B stays as listed: 76% value, 39% luma |
 | v1.2 | Meld of 3D and pixel art (2026-12-01) | 3D rendered as pixels: low internal resolution, whole-number upscale, outlines, stepped and dithered light, grid-snapped camera. A 2D pixel layer (VFX, decals, pickups, icons, vision panels) is the only place texture maps are allowed; models stay flat-colored |
 | v1.1 | Light on Braize | No sun, no directional light; every light Invested: the Well, Taln, hostile sources. Warmth belongs to Taln |

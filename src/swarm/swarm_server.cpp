@@ -159,20 +159,21 @@ bool SwarmServer::_show_picture(int p_index, const TypeSlot &p_slot, const Vecto
 	if (walks && stride > 0.0 && !frozen) {
 		phase[i] = float(std::fmod(phase[i] + kTau * pace * p_delta / stride, kTau));
 	}
-	FigurePictures::Doing doing = FigurePictures::DOING_STAND;
+	FigurePictures::Doing now = FigurePictures::DOING_STAND;
 	double share = age[i] * kBreaths + phase[i] / kTau;
 	if (helpless) {
-		doing = FigurePictures::DOING_THROWN;
+		now = FigurePictures::DOING_THROWN;
 	} else if (since_blow[i] < kBlowShows) {
-		doing = FigurePictures::DOING_STRIKE;
+		now = FigurePictures::DOING_STRIKE;
 		share = since_blow[i] / kBlowShows;
 	} else if (walks) {
-		doing = FigurePictures::DOING_WALK;
+		now = FigurePictures::DOING_WALK;
 		share = phase[i] / kTau;
 	}
+	doing[i] = uint8_t(now);
 	// A figure faces -Z; facing is measured from +Z.
 	pictures->view_of(p_slot.figure, p_at, facing[i] + float(kTau * 0.5), 1.0f, seen[i]);
-	return pictures->place_frame(p_slot.figure, doing, float(share), seen[i], shown[i], r_floats + 12);
+	return pictures->place_frame(p_slot.figure, now, float(share), seen[i], shown[i], r_floats + 12);
 }
 
 // --- API ---------------------------------------------------------------------
@@ -1822,6 +1823,7 @@ void SwarmServer::_allocate() {
 	seen.assign(n, FigurePictures::View());
 	shown.assign(n, 0);
 	since_blow.assign(n, 0.0);
+	doing.assign(n, FigurePictures::DOING_STAND);
 	age.assign(n, 0.0);
 	facing.assign(n, 0.0f);
 	root_time.assign(n, 0.0);
@@ -1912,6 +1914,13 @@ void SwarmServer::set_pictures(const Ref<FigurePictures> &p_pictures) {
 	}
 }
 
+int SwarmServer::get_enemy_doing(int p_index) const {
+	if (p_index < 0 || p_index >= capacity || !alive[p_index] || types[type_index[p_index]].figure < 0) {
+		return -1;
+	}
+	return doing[p_index];
+}
+
 void SwarmServer::_size_multimesh(TypeSlot &p_slot) {
 	p_slot.multimesh->set_instance_count(capacity);
 	p_slot.multimesh->set_visible_instance_count(0);
@@ -1934,6 +1943,7 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_target"), &SwarmServer::get_target);
 	ClassDB::bind_method(D_METHOD("set_pictures", "pictures"), &SwarmServer::set_pictures);
 	ClassDB::bind_method(D_METHOD("get_pictures"), &SwarmServer::get_pictures);
+	ClassDB::bind_method(D_METHOD("get_enemy_doing", "index"), &SwarmServer::get_enemy_doing);
 	ClassDB::bind_method(D_METHOD("set_mote_server", "motes"), &SwarmServer::set_mote_server);
 	ClassDB::bind_method(D_METHOD("get_mote_server"), &SwarmServer::get_mote_server);
 	ClassDB::bind_method(D_METHOD("spawn", "type", "position", "hp_mult", "dmg_mult"), &SwarmServer::spawn);
