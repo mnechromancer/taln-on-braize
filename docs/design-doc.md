@@ -280,7 +280,7 @@ This replaces §12's one input grammar (Set, Move, Break) on this run.
 
 ### Camera
 
-Over the shoulder, in perspective, for every kit; and each kit's special may bring its own view (Meteor the whole map while he aims a throw, Plaguebringer the sight). This replaces §12's one camera behaviour, and the flat projection, on this run. **The view turns only when the player turns it.** Under the map is the view to keep working on: the owner likes it best and thinks it's new.
+Over the shoulder, in perspective, for every kit; and each kit's special may bring its own view (Meteor the whole map while he aims a throw, Plaguebringer the sight). This replaces §12's one camera behaviour, and the flat projection, on this run. **The view turns only when the player turns it.** Under the map is the view to keep working on: the owner likes it a lot and thinks it's new.
 
 ### What is still open
 
