@@ -7,7 +7,7 @@ version = "4.8"
 project = "game"
 # The box keeps its own Godot import cache in a Docker volume, so the Windows editor's game/.godot is never touched.
 godot_cache = "volume"
-cache_volume = "unbroken-blendini-godot"
+cache_volume = "unbroken-blendini-godot-4.8"
 docker_desktop = "D:\\Docker\\app\\Docker Desktop.exe"
 
 [lint]
@@ -21,7 +21,7 @@ cell_footprint = false
 [checks]
 # python tools/gametools/godot/run_suites.py [--changed | --list | <filter>]   (tools/gametools/docs/checks.md)
 # Tried in order after $GODOT; one of another version than [godot] pins is passed over.
-godot = ["E:/dev_work/godot-4.8/Godot_v4.8-stable_win64_console.exe"]
+godot = ["E:/dev_work/godot-4.8-stable/Godot_v4.8-stable_win64_console.exe"]
 fixed_fps = 60
 timeout = 600
 # The class cache is rebuilt with --headless --editor --quit (CLAUDE.md, Godot).

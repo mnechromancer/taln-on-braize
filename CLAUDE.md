@@ -38,7 +38,7 @@
 
 ## Godot
 
-The project is on Godot 4.8 (from 4.7.2 on 2026-12-26, spec v1.55), pinned in `gametools.toml`. It lives at `E:/dev_work/godot-4.8/`; 4.7.2 stays at `D:/users/itspe/Godot_v4.7.2-stable_win64.exe/` for builds made before that. The `## Run:` lines in older scripts still name the 4.7.2 exe: use the 4.8 one.
+The project is on Godot 4.8 (from 4.7.2 on 2026-12-26, spec v1.55), pinned in `gametools.toml`. It lives at `E:/dev_work/godot-4.8-stable/`; 4.7.2 stays at `D:/users/itspe/Godot_v4.7.2-stable_win64.exe/` for builds made before that. The `## Run:` lines in older scripts still name the 4.7.2 exe: use the 4.8 one.
 
 - `Godot_v4.8-stable_win64.exe` for the editor.
 - `Godot_v4.8-stable_win64_console.exe` for headless runs and checks.
