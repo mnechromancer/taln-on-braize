@@ -1341,6 +1341,21 @@ His words, 2026-12-25: "let's start working on those mismatches and consolidate 
 | 1 | **Godot 4.8 in place of 4.7.2**, for the project, the checks and the art workshop. `[godot] version` in `gametools.toml` pins it, and the check runner and the workshop refuse another version. The swarm library stays as it is: godot-cpp 10.0.0 is built against the 4.7 API, and 4.8 loads it | `gametools.toml`, `project.godot`, §11.1 | The other games that share the workshop are on it, so one box and one set of tools serve them all |
 | 2 | gametools 0.5.0 in place of 0.1.1 | `tools/gametools/` | Four versions of fixes: the checks run at low priority on few cores, a suite can't hang the runner, the cloud can build the art |
 
+### v1.57 — 2026-12-26 (P2-43: what comes when on the four-kit run)
+
+His words, 2026-12-25: "loop feels fun to play, still a bit scrambled in terms of progression and things are introduced a bit too fast". Measured first, with the bot: 15 new things in 324 s, 15 s apart at the closest, and going from one kit to another and back (cairn, Summoner, hounds, Plaguebringer, call, Earthshaper, sling, spores). **Not ruled: he hasn't played it.** Every way below stays in the game, one number each, and all of them are on a demo page ("What comes when").
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Between the waves** (`comes` = 1, on now): three waves 16 s apart, then 34 s until the next three. The quiet spell begins 12 s after the third wave, once fewer than 8 of them are within 16 m of him, or after 28 s. He gets one new thing in it: a kit if an outpost has fallen, or an ability of the kit in his hand, or that kit hits harder. Light costs nothing here | `KitProgress`, `KitRun._send_waves`, `kit_run_tuning.tres` | He can look at one new thing with nobody on him, about once a minute |
+| 2 | The other two ways: **as they come** (0, v1.54 #9) and **when he asks** (2: light fills the bar, F stops the game and shows him two, he picks one) | the same; `KitMenu.ask_offer` | So that he can compare them in the game |
+| 3 | **One more kit each time** (`many` = 2, on now): his first run has two kits, and every run he has Held adds one, up to four. An outpost that falls when there is no kit left for him makes one of his hit harder instead. The start screen says how many this run has, the end screen what the next has. "All four" stays on the start screen and counts for nothing. The other two: always four (0), always two (1) | `KitProgress`, `Meta.kit_runs_held` (optional key in `meta.json`) | Fewer things to learn at once, and a first thing that stays between runs |
+| 4 | Sizes to go with it: the first three waves have 0.6 of the walkers and runners, the next three 0.9, then 1.15 and 1.25. A run of two kits has 0.9 of them and stones 1.25 times as tough; three and four kits, 1.5 times | `set_sizes`, `waves_by_kits`, `stones_by_kits` | With quiet spells and v1.54's Health, a bot broke the first outpost before anything new had come |
+| 5 | He is told of a shared button (Space, Shift, Tab, the wheel, 1 to 4) once ever, at most one while a set of waves comes, and never of one he has used | `KitProgress`, `Meta.kit_hints` | Hints were half of what came at him |
+| 6 | The card of a new ability stays until he has used it, 25 s at most | `KitHud` | It was gone after 7 s, in the middle of a fight |
+| 7 | **The Summoner by itself fills 3 places of its army**, not all 8 | `auto_room` in `kit_summon_tuning.tres`, `SummonKit.help` | Nobody playing, it kept the Well at 100% for 10 minutes; now about half is left by then. Without an army the Well goes in 2 |
+| 8 | A bug report from this run says what came when, and when he used it first | `KitRun.report_facts` | To see from a report whether something came too fast |
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

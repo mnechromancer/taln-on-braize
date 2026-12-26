@@ -67,6 +67,9 @@ extends Resource
 @export_group("On its own")
 ## It raises whoever is scarcest.
 @export_range(0.0, 1000.0, 0.01, "suffix:s") var auto_interval: float = 0.0
+## Places its army fills by itself, of those it has. With all of them it kept
+## the Well whole for ten minutes and nobody playing.
+@export_range(0, 100, 1) var auto_room: int = 0
 ## It binds a giant from this many, near a stone or a big one.
 @export_range(0, 1000, 1) var auto_giant_at: int = 0
 

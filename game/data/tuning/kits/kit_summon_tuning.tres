@@ -45,5 +45,6 @@ giant_seconds = 16.0
 giant_cooldown = 20.0
 giant_stomp = 3.4
 auto_interval = 0.8
+auto_room = 3
 auto_giant_at = 6
 stone_mult = 0.5

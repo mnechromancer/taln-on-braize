@@ -12,6 +12,11 @@ const BANNED: Array[String] = ["win", "won", "lose", "lost", "defeat", "victory"
 
 
 func _run() -> void:
+	# New things as light comes in, and all four kits: what v1.54 has. The ways
+	# since are in p2_43_checks.gd.
+	var tuning: KitRunTuning = load("res://data/tuning/kits/kit_run_tuning.tres")
+	tuning.comes = KitRunTuning.Comes.AS_THEY_COME
+	tuning.many = KitRunTuning.Many.ALL_FOUR
 	await _check_start()
 	await _check_keys()
 	await _check_shared()
@@ -384,6 +389,7 @@ func _check_down() -> void:
 # --- one thing at a time ---------------------------------------------------------
 
 func _check_pace() -> void:
+	meta.kit_hints.clear()
 	await _fresh(&"meteor", false)
 	var progress: KitProgress = run.progress
 	var times: Array[float] = []
@@ -467,7 +473,7 @@ func _check_roads() -> void:
 			right += 1
 	_check("Roads: a wave comes down both", left == 8 and right == 8, "%d and %d" % [left, right])
 	_check("Roads: the Well sends guards out on both", run.units().size() == 4, "%d" % run.units().size())
-	for unit in run.units():
+	for unit in run.units().duplicate():
 		unit.crumble(false)
 	run._next_wave = 1.0e9
 	taln.reset_body(Vector3(0, 0, -160))
@@ -570,7 +576,7 @@ func _check_ends() -> void:
 		if menu.asks == &"end":
 			break
 		await physics_frame
-	var lines: Array[String] = menu.end_lines()
+	var lines: Array[String] = menu.end_lines(Cycle.director().outcome)
 	_check("Ends: the breaker falls, and the run is Held", menu.asks == &"end" and Cycle.director().outcome == Cycle.Outcome.HELD and paused, " / ".join(lines))
 	paused = false
 	await _fresh(&"meteor", false)

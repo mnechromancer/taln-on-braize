@@ -284,7 +284,7 @@ Over the shoulder, in perspective, for every kit; and each kit's special may bri
 
 ### What is still open
 
-- **Progression**: which kit comes when, what a run gives, what stays between runs. The first version came too fast; new things are now kept apart (spec v1.54). Agony, Strain, Investiture levels and bargains are switched off on this run until then.
+- **Progression**: which kit comes when, what a run gives, what stays between runs. The first version came too fast. Built since, and not ruled (spec v1.57): one new thing in the quiet spell after every three waves, and two kits in his first run, with one more for every run he has Held. Two other ways to do each are a number away in `kit_run_tuning.tres`, and all of them are on a demo page. Agony, Strain, Investiture levels and bargains stay switched off on this run until the pace is right.
 - **Looks**: models, environment and effects for the over-the-shoulder view.
 - Whether F, and the keys a kit leaves free, belong to the kit or to every kit.
 

@@ -2,13 +2,14 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--told] [--set=<run|body|meteor|plague|earth|summon|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--told] [--set=<run|body|meteor|plague|earth|summon|bot>.<key>=<value>]
 ## --first: the kit it starts with; all: the row with all four; each: one run per kit and seed.
 ## --away: nobody at the buttons. He stands where he starts, the kits do what they do by themselves.
 ## --beat: seconds between two things the bot decides to do (0.45); 1.2 is somebody with slow hands.
 ## --stay: it keeps the kit it was handed last.
 ## --autos=off: every kit waits for him.
 ## --auto=<kit,kit>: only these go on by themselves, to see what one is worth.
+## --held: how many runs he has Held before (0), which says how many kits this one has.
 ## --told: prints when each new thing came.
 ## --set: a what-if for this run only. Nothing is saved.
 
@@ -24,6 +25,7 @@ const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "r
 var limit: float = 900.0
 var away: bool = false
 var told: bool = false
+var held_before: int = 0
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
 var habits: Dictionary[StringName, Variant] = {}
@@ -60,6 +62,8 @@ func _run() -> void:
 			habits[&"autos"] = false
 		elif arg.begins_with("--auto="):
 			alone.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
+		elif arg.begins_with("--held="):
+			held_before = int(value)
 		elif arg == "--told":
 			told = true
 		elif arg.begins_with("--set="):
@@ -71,6 +75,7 @@ func _run() -> void:
 	for first in firsts:
 		for run_seed in seeds:
 			meta.wipe()
+			meta.kit_runs_held = held_before
 			await _one(first, run_seed)
 	meta.wipe()
 	quit(failed)
