@@ -13,7 +13,7 @@ var _bits: CPUParticles3D
 
 func _ready() -> void:
 	var color: Color = KitLook.kit_color(&"plague")
-	var ring := KitLook.part(KitLook.ring(0.96), KitLook.bright(color, 0.5), Vector3.UP * 0.05)
+	var ring := KitLook.ring(0.96, color, 0.5, Vector3.UP * 0.05)
 	ring.scale = Vector3(radius, 1.0, radius)
 	add_child(ring)
 	_bits = CPUParticles3D.new()

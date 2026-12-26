@@ -28,5 +28,5 @@ func _ready() -> void:
 	for i in 3:
 		add_child(KitLook.part(KitLook.box(Vector3(1.3 - i * 0.35, 0.5, 1.2 - i * 0.3)), material,
 				Vector3.UP * (0.25 + i * 0.5), Vector3(0.0, i * 0.7, 0.0)))
-	add_child(KitLook.part(KitLook.ring(0.95), KitLook.bright(KitLook.kit_color(&"meteor"), 0.5), Vector3.UP * 0.05))
+	add_child(KitLook.ring(0.95, KitLook.kit_color(&"meteor"), 0.5, Vector3.UP * 0.05))
 	(get_child(get_child_count() - 1) as Node3D).scale = Vector3(2.6, 1.0, 2.6)

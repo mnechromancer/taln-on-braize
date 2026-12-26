@@ -1,0 +1,131 @@
+// A figure of the four-kit run on a card: a picture of a 3D figure from one
+// side, in texels of 3 cm (spec v1.58). The picture holds what each texel is
+// made of, which way it faces and how far forward it is, so the map's light
+// falls on it texel by texel, stone can stand before half of it, and it gets the
+// same line and the same steps as the stone (kit_card.gdshaderinc).
+shader_type spatial;
+render_mode specular_disabled, cull_disabled, skip_vertex_transform;
+
+#define OWN_LIGHT
+#include "res://shaders/braize_light.gdshaderinc"
+#include "res://shaders/kit_place.gdshaderinc"
+#include "res://shaders/kit_pixels.gdshaderinc"
+#include "res://shaders/kit_card.gdshaderinc"
+
+// 256 by 256 a layer. R: the number of its ink, 0 nothing. G, B: which way it
+// faces, along the card's right and up. A: how far forward in texels, 128 the card itself.
+uniform sampler2DArray pictures : filter_nearest, repeat_disable;
+// By number: the colour as it shows on the screen, and its kind times 51.
+uniform sampler2D inks : filter_nearest, repeat_disable;
+// Metres to a texel of the finest pictures.
+uniform float grain = 0.03;
+// A texel this many behind its neighbour is dark: an arm before a chest.
+uniform float behind = 3.0;
+
+const int JOINT = 1;
+const int SCAR = 2;
+const int CRACK = 3;
+const int HALF_LIT = 4;
+const int LIT = 5;
+
+varying vec2 on;
+varying flat vec3 cell;
+varying flat vec2 size;
+varying flat vec3 corner;
+varying flat vec3 right;
+varying flat vec3 upward;
+varying flat vec3 toward;
+varying flat float big;
+varying flat vec4 custom;
+
+void vertex() {
+	// What the swarm packs in the instance's colour (see SwarmServer).
+	cell = vec3(mod(COLOR.r, 256.0), floor(COLOR.r / 256.0), mod(COLOR.b, 4096.0));
+	size = vec2(mod(COLOR.g, 256.0), floor(COLOR.g / 256.0));
+	vec2 from = vec2(mod(COLOR.a, 256.0), floor(COLOR.a / 256.0)) - 128.0;
+	big = grain * exp2(floor(COLOR.b / 4096.0)) * length(MODEL_MATRIX[0].xyz);
+	custom = INSTANCE_CUSTOM;
+	right = INV_VIEW_MATRIX[0].xyz;
+	upward = INV_VIEW_MATRIX[1].xyz;
+	toward = INV_VIEW_MATRIX[2].xyz;
+	corner = MODEL_MATRIX[3].xyz + (right * from.x + upward * from.y) * big;
+	// A texel more on every side, for the line.
+	on = (VERTEX.xy + 0.5) * (size + 2.0) - 1.0;
+	VERTEX = (VIEW_MATRIX * vec4(corner + (right * on.x + upward * on.y) * big, 1.0)).xyz;
+	NORMAL = vec3(0.0, 0.0, 1.0);
+}
+
+// The texel's four numbers, 0 to 255; nothing past the picture's edge.
+vec4 look(ivec2 t, vec3 of, vec2 most) {
+	if (t.x < 0 || t.y < 0 || t.x >= int(most.x) || t.y >= int(most.y)) {
+		return vec4(0.0);
+	}
+	return floor(texelFetch(pictures, ivec3(ivec2(of.xy) + t, int(of.z)), 0) * 255.0 + 0.5);
+}
+
+void fragment() {
+	ivec2 t = ivec2(floor(on));
+	vec4 here = look(t, cell, size);
+	vec4 near[4] = vec4[](look(t + ivec2(0, 1), cell, size), look(t - ivec2(0, 1), cell, size), look(t + ivec2(1, 0), cell, size), look(t - ivec2(1, 0), cell, size));
+	float ahead = 0.0;
+	float bare = 0.0;
+	for (int i = 0; i < 4; i++) {
+		if (near[i].r > 0.5) {
+			ahead = max(ahead, near[i].a);
+		} else {
+			bare += 0.25;
+		}
+	}
+	bool is_line = here.r < 0.5;
+	// It comes up out of the ground texel by texel.
+	if ((is_line && ahead < 0.5) || (custom.z > 0.0 && custom.z < 0.3 && texel_number(vec2(t)) > custom.z / 0.3)) {
+		discard;
+	}
+	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
+	vec3 at = corner + (right * (float(t.x) + 0.5) + upward * (float(t.y) + 0.5) + toward * forward) * big;
+	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
+	DEPTH = clip.z / clip.w;
+	LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
+	// The outline pass knows a card by this and leaves it its own line.
+	ROUGHNESS = 0.0;
+	vec2 leans = (here.gb - 128.0) / 127.0;
+	vec3 facing_card = vec3(leans, sqrt(max(1.0 - dot(leans, leans), 0.0)));
+	NORMAL = is_line ? vec3(0.0, 0.0, 1.0) : facing_card;
+	ALBEDO = vec3(0.0);
+	if (is_line) {
+		EMISSION = card_line;
+	} else {
+		vec4 ink = texelFetch(inks, ivec2(int(here.r), 0), 0);
+		vec3 c = ink.rgb;
+		int kind = int(ink.a * 5.0 + 0.5);
+		float flags = floor(custom.w / 10.0 + 0.001);
+		float rooted = clamp(custom.w - flags * 10.0, 0.0, 1.0);
+		float sick = step(1.5, flags);
+		if (kind == 0) {
+			c = mix(c, card_blight * (0.6 + dot(c, vec3(0.5))), sick * 0.6);
+		} else if (mod(flags, 2.0) > 0.5) {
+			c = card_buff;
+		}
+		c = mix(c, vec3(dot(c, vec3(0.3, 0.5, 0.2))), rooted * 0.8);
+		vec3 facing = normalize(right * facing_card.x + upward * facing_card.y + toward * facing_card.z);
+		vec3 shown = card_shown(c, at, facing, bare, CAMERA_POSITION_WORLD.y < 0.0);
+		if (ahead > here.a + behind) {
+			shown *= 0.55;
+		}
+		float own = kind == LIT ? 1.0 : (kind == JOINT ? 0.8 : (kind == HALF_LIT ? 0.55 : (kind == CRACK ? 0.7 : (kind == SCAR ? 0.25 + 0.75 * clamp(custom.x, 0.0, 1.0) : 0.0))));
+		shown = mix(card_steps(shown), c * 1.05, own * (1.0 - 0.8 * rooted));
+		shown = mix(shown, vec3(1.0, 0.95, 0.88), clamp(custom.y, 0.0, 1.0));
+		EMISSION = to_light(shown);
+		ALBEDO = to_light(c) * (1.0 - own);
+	}
+}
+
+// Lamps, in the stone's steps. A figure is round, so some of it goes past the edge.
+void light() {
+	float i = clamp(0.15 + 0.85 * dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+	if (braize_light_steps > 0) {
+		float steps = float(braize_light_steps) * 2.0;
+		i = clamp(floor(i * steps + 0.5) / steps, 0.0, 1.0);
+	}
+	DIFFUSE_LIGHT += i * LIGHT_COLOR / PI;
+}

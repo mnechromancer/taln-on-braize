@@ -47,6 +47,16 @@ float kit_open(vec2 at) {
 	return smoothstep(-0.25, 0.75, sin(at.x * 0.13 + sin(at.y * 0.09) * 1.7) * 0.6 + sin(at.y * 0.061 + 2.0) * 0.5);
 }
 
+// How much of the light from below reaches something that far up, facing that
+// way: most at its foot, least on its top.
+float kit_foot(vec3 at, float open) {
+	return exp(-max(at.y, 0.0) * 0.3) * (0.45 + open);
+}
+
+vec3 kit_rises(vec3 seep, float foot, vec3 facing, float much) {
+	return seep * (much * foot + 0.05) * (1.0 - smoothstep(0.5, 0.9, facing.y) * 0.75) * (0.75 + 0.25 * facing.x);
+}
+
 float kit_signal(vec3 c) {
 	float top = max(c.r, max(c.g, c.b));
 	return smoothstep(0.3, 0.6, top > 0.0 ? (top - min(c.r, min(c.g, c.b))) / top : 0.0);

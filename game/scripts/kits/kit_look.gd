@@ -74,8 +74,23 @@ static func ball(radius: float) -> SphereMesh:
 	return mesh
 
 
-static func ring(inner: float, outer: float = 1.0) -> ArrayMesh:
-	return SkillBehavior.build_ring_mesh(inner, outer, 48)
+## A flat ring one metre out, drawn in the ground's own squares; scale it.
+static func ring(inner: float, color: Color, alpha: float = 1.0, at: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	return part(ring_mesh(inner), ring_look(inner, color, alpha), at)
+
+
+static func ring_mesh(inner: float) -> ArrayMesh:
+	# Room at both edges for whole squares.
+	return SkillBehavior.build_ring_mesh(maxf(inner - 0.15, 0.0), 1.15, 48)
+
+
+static func ring_look(inner: float, color: Color, alpha: float = 1.0) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_ring.gdshader")
+	material.render_priority = 1
+	material.set_shader_parameter("inner", inner)
+	material.set_shader_parameter("color", Color(color, alpha))
+	return material
 
 
 ## A ribbon behind something that flies (Godot's Trail3D): full where it is now,

@@ -29,17 +29,30 @@ vec2 to_texel(vec2 on, out vec2 side, out vec2 texel) {
 	return (texel + 0.5) * side - on;
 }
 
-// A colour as it shows on the screen, in steps, with the grain in it.
-vec3 in_shades(vec3 c, vec2 texel, float pattern) {
+// Squares go together in chips, as somebody would draw them: rows of stones with
+// uneven edges. x: the chip's own number, 0 to 1. y: 1 on its upper edge, -1 on
+// its lower, 0 between.
+vec2 chip(vec2 texel) {
+	float push = floor(texel_number(vec2(floor(texel.x / 5.0), 3.0)) * 3.0);
+	float high = 5.0;
+	float row = floor((texel.y + push) / high);
+	float in_row = texel.y + push - row * high;
+	float wide = 8.0 + floor(5.0 * texel_number(vec2(row, 11.0)));
+	float along = texel.x + floor(40.0 * texel_number(vec2(row, 5.0)));
+	float which = floor(along / wide);
+	// Now and then two stones in a row are one.
+	which -= step(0.6, texel_number(vec2(which, row + 31.0))) * mod(which, 2.0);
+	return vec2(texel_number(vec2(which, row) + 57.0), in_row > high - 1.5 ? 1.0 : (in_row < 0.5 ? -1.0 : 0.0));
+}
+
+// A colour as it shows on the screen, in steps. A step's edge goes round whole
+// chips, and a few chips have a lit edge and a dark one.
+vec3 in_shades(vec3 c, vec2 texel, vec2 of) {
 	if (kit_texel <= 0.0) {
 		return c;
 	}
-	// Patches in rows, each row pushed along, some of them chipped; and a little of each square's own.
-	float row = floor(texel.y / 3.0);
-	vec2 patch = vec2(floor((texel.x + 13.0 * texel_number(vec2(row, 5.0))) / 7.0), row);
-	float own = texel_number(texel);
-	c *= 1.0 + kit_grain * (texel_number(patch + 57.0) - 0.5 + 0.35 * (own - 0.5)) - kit_grain * step(0.985, own);
+	c *= 1.0 + kit_grain * (of.x - 0.5) + kit_grain * step(0.8, of.x) * (of.y > 0.0 ? 0.9 : 1.3 * of.y);
 	float top = max(c.r, max(c.g, c.b));
-	float to = floor(top * kit_shades + 0.5 + (pattern - 0.5) * kit_pattern) / kit_shades;
+	float to = floor(top * kit_shades + 0.5 + (fract(of.x * 7.0) - 0.5) * kit_pattern) / kit_shades;
 	return c * to / max(top, 0.001);
 }

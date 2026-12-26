@@ -68,8 +68,8 @@ vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
 		return c * (0.12 + 0.34 * max(-facing.y, 0.0) + 0.2 * abs(facing.x)) + c * ours * 0.3;
 	}
 	float top = smoothstep(0.5, 0.9, facing.y);
-	float foot = exp(-max(world_at.y, 0.0) * 0.3) * (0.45 + open);
-	vec3 plain = c * (0.24 + 0.1 * facing.x + 0.22 * top) + seep * (0.62 * foot + 0.05) * (1.0 - top * 0.75) * (0.75 + 0.25 * facing.x);
+	float foot = kit_foot(world_at, open);
+	vec3 plain = c * (0.24 + 0.1 * facing.x + 0.22 * top) + kit_rises(seep, foot, facing, 0.62);
 	vec3 kept = c * (0.62 + 0.12 * facing.x + 0.22 * top) + seep * foot * 0.12;
 	return mix(plain, kept, ours) + seep * edge * 0.3;
 }
@@ -115,11 +115,15 @@ void fragment() {
 		vec2 side = vec2(0.0);
 		vec2 texel = vec2(0.0);
 		if (kit_texel > 0.0) {
+			vec3 out_of = normalize(cross(dFdy(own_pos), dFdx(own_pos)));
 			if (seams) {
 				at.xz += to_texel(at.xz, side, texel);
+			} else if (shaded && abs(out_of.y) > 0.8) {
+				// The tops of columns that stand together lie one way, or a ledge looks knitted.
+				at.xz += to_texel(at.xz, side, texel);
+				texel += floor(shade * 97.0) * 8.0;
 			} else {
 				// Two ways along this face, by the stone's own up.
-				vec3 out_of = normalize(cross(dFdy(own_pos), dFdx(own_pos)));
 				vec3 across = abs(out_of.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), out_of));
 				vec3 along = cross(out_of, across);
 				vec2 by = to_texel(vec2(dot(own_pos, across), dot(own_pos, along)), side, texel);
@@ -129,10 +133,10 @@ void fragment() {
 			LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 		}
 		square = texel;
-		float pattern = bayer4(texel);
+		vec2 of = chip(texel);
 		if (seams) {
 			ALBEDO = albedo;
-			EMISSION = to_light(in_shades(ground_from_below(at.xz, side), texel, pattern));
+			EMISSION = to_light(in_shades(ground_from_below(at.xz, side), texel, of));
 		} else {
 			NORMAL = flat_normal;
 			vec3 facing = normalize((INV_VIEW_MATRIX * vec4(flat_normal, 0.0)).xyz);
@@ -140,7 +144,7 @@ void fragment() {
 			ALBEDO = mix(albedo, base, kit_signal(to_screen(base)) * 0.7) * shade;
 			// As the light that falls on it, not its own: so corners darken (the
 			// environment's ambient occlusion) and bounce their colour.
-			IRRADIANCE = vec4(to_light(in_shades(from_below(at, facing, view, CAMERA_POSITION_WORLD.y < 0.0), texel, pattern)) / max(ALBEDO, vec3(0.02)), 1.0);
+			IRRADIANCE = vec4(to_light(in_shades(from_below(at, facing, view, CAMERA_POSITION_WORLD.y < 0.0), texel, of)) / max(ALBEDO, vec3(0.02)), 1.0);
 		}
 	} else {
 		ALBEDO = albedo * shade;
@@ -158,7 +162,7 @@ void light() {
 	float i = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
 	if (braize_light_steps > 0) {
 		float steps = float(braize_light_steps) * (kit_texel > 0.0 ? 2.0 : 1.0);
-		float t = (bayer4(kit_texel > 0.0 ? square : FRAGCOORD.xy) - 0.5) * braize_dither;
+		float t = ((kit_texel > 0.0 ? fract(chip(square).x * 7.0) : bayer4(FRAGCOORD.xy)) - 0.5) * braize_dither;
 		i = clamp(floor(i * steps + 0.5 + t) / steps, 0.0, 1.0);
 	}
 	DIFFUSE_LIGHT += i * LIGHT_COLOR / PI;

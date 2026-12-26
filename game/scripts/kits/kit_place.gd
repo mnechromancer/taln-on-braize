@@ -10,6 +10,7 @@ extends Node3D
 
 const STEPS := 200
 const ICE_AT := -0.07
+const SHADE_AT := 0.03
 const GLOBALS: Array[StringName] = [&"kit_foe_a", &"kit_foe_b", &"kit_foe_c"]
 
 @export var tuning: KitPlaceTuning = preload("res://data/tuning/kits/kit_place_tuning.tres")
@@ -26,6 +27,8 @@ var marks: KitMarks
 ## Every column on the map, and every one round it.
 var on_map: Array[KitDress.Column] = []
 var round_it: Array[KitDress.Column] = []
+## Where the ground is dark under somebody, as last drawn.
+var shaded: Array[Vector3] = []
 ## What the shaders were last told, by name (the headless renderer can't be asked).
 var pushed: Dictionary[StringName, Variant] = {}
 
@@ -34,6 +37,8 @@ var _ice: MeshInstance3D
 var _ice_material: ShaderMaterial
 var _steps: MultiMesh
 var _steps_node: MultiMeshInstance3D
+var _shades: MultiMesh
+var _shades_node: MultiMeshInstance3D
 var _haze: FogVolume
 var _env: Environment
 var _picture: PixelView
@@ -68,6 +73,7 @@ func _ready() -> void:
 	_build_ice()
 	_build_haze()
 	_build_steps()
+	_build_shades()
 	_build_specks()
 	# The run finds its stones and makes the environment its own in its _ready, after this.
 	_set_up.call_deferred()
@@ -154,6 +160,7 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	_dressed.visible = built
 	if _picture:
 		_picture.set_lines(_lines if lit else 0)
+		_picture.set_square(texel if lit and built else 0.0)
 	_push(&"kit_shades", tuning.shades)
 	_push(&"kit_pattern", tuning.pattern)
 	_push(&"kit_grain", tuning.grain)
@@ -222,6 +229,9 @@ func _process(delta: float) -> void:
 	var iced: bool = below and under == KitPlaceTuning.Under.ICE
 	_ice.visible = iced
 	_steps_node.visible = iced
+	_shades_node.visible = light == KitPlaceTuning.Light.CRACKS and tuning.shade > 0.0 and not below
+	if _shades_node.visible:
+		_show_shades()
 	if iced:
 		if _env:
 			_env.background_color = _ice_material.get_shader_parameter("far_off")
@@ -328,6 +338,28 @@ func _build_steps() -> void:
 	add_child(_steps_node)
 
 
+func _build_shades() -> void:
+	_shades = MultiMesh.new()
+	_shades.transform_format = MultiMesh.TRANSFORM_3D
+	_shades.use_colors = true
+	var spot := PlaneMesh.new()
+	spot.size = Vector2(2.0, 2.0)
+	_shades.mesh = spot
+	_shades.instance_count = STEPS
+	_shades.visible_instance_count = 0
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_shade.gdshader")
+	# After the outline pass, before the trails.
+	material.render_priority = 1
+	_shades_node = MultiMeshInstance3D.new()
+	_shades_node.multimesh = _shades
+	_shades_node.material_override = material
+	_shades_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shades_node.custom_aabb = AABB(Vector3(-200.0, -2.0, -300.0), Vector3(400.0, 60.0, 500.0))
+	_shades_node.visible = false
+	add_child(_shades_node)
+
+
 func _build_specks() -> void:
 	_specks = GPUParticles3D.new()
 	_specks.amount = maxi(tuning.specks, 1)
@@ -397,6 +429,36 @@ func _show_steps() -> void:
 		var wide: float = tuning.step_foe * (type.radius / 0.42 if type else 1.0)
 		count = _step(count, there, wide, ill if swarm.is_enemy_infected(slot) else foe)
 	_steps.visible_instance_count = count
+
+
+## The ground is dark under everybody.
+func _show_shades() -> void:
+	shaded.clear()
+	var him: KitTaln = run.taln()
+	if him.visible:
+		_shade(him.global_position, run.top_of(him.global_position), tuning.shade_taln)
+	for one: KitUnit in run.units():
+		_shade(one.global_position, run.top_of(one.global_position), one.def.radius * tuning.shade_others * one.big)
+	var swarm: SwarmServer = run.swarm()
+	for slot: int in swarm.indices_in_radius(him.global_position, tuning.shade_reach):
+		var type: SwarmType = swarm.get_enemy_type(slot)
+		# These never leave the ground.
+		var there: Vector3 = swarm.get_enemy_position(slot)
+		_shade(there, there.y, (type.radius if type else 0.42) * tuning.shade_others)
+	_shades.visible_instance_count = shaded.size()
+
+
+func _shade(at: Vector3, floor_at: float, wide: float) -> void:
+	if shaded.size() >= STEPS or at.y < -0.5:
+		return
+	var up: float = clampf(1.0 - (at.y - floor_at) / tuning.shade_high, 0.0, 1.0)
+	if up <= 0.0:
+		return
+	# The mesh is a metre each way; a quarter more, so whole squares fit at the edge.
+	var size: float = wide * (0.5 + 0.5 * up) * 1.25
+	_shades.set_instance_transform(shaded.size(), Transform3D(Basis().scaled(Vector3(size, 1.0, size)), Vector3(at.x, floor_at + SHADE_AT, at.z)))
+	_shades.set_instance_color(shaded.size(), Color(1.0, 1.0, 1.0, tuning.shade * up))
+	shaded.append(Vector3(at.x, floor_at, at.z))
 
 
 func _step(index: int, at: Vector3, wide: float, color: Color) -> int:

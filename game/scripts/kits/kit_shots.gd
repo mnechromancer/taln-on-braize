@@ -103,7 +103,7 @@ func _take(look: StringName) -> Node3D:
 	var node: MeshInstance3D
 	match look:
 		&"mark":
-			node = KitLook.part(KitLook.ring(0.9), KitLook.bright(KitLook.PALETTE.color(&"threat")))
+			node = KitLook.ring(0.9, KitLook.PALETTE.color(&"threat"))
 		&"spores":
 			node = KitLook.part(KitLook.ball(0.5), KitLook.bright(KitLook.kit_color(&"plague")))
 		&"shot":
