@@ -25,6 +25,8 @@ var slot_face: float = 0.0
 var is_free: bool = false
 ## Stays at the Well (the army raised while he has another kit in hand).
 var guards_well: bool = false
+## He told it to stand there himself: nothing else sends it off.
+var is_placed: bool = false
 ## A guard's road (-1 left, 1 right) and the next place on it.
 var road: int = 0
 var leg: int = 0
@@ -114,6 +116,7 @@ func come_back() -> void:
 	has_post = false
 	charging = false
 	guards_well = false
+	is_placed = false
 	_prey = -1
 
 
@@ -140,6 +143,10 @@ func _act(delta: float) -> void:
 		if fight != Vector3.INF:
 			to = fight
 			turn_to = face
+	if army and not is_free and not charging:
+		var round_it: Vector3 = army.detour(self, to)
+		if round_it != Vector3.INF:
+			to = round_it
 	var way := Vector3(to.x - global_position.x, 0.0, to.z - global_position.z)
 	var off: float = way.length()
 	if not has_post and army and not is_free and _prey < 0 and off > 9.0:
@@ -237,6 +244,8 @@ func _find(place: Vector3) -> int:
 			var type: SwarmType = swarm.get_enemy_type(slot)
 			if type and type.throw_range > 0.0:
 				off -= 30.0
+		if army and not is_free:
+			off -= army.fancy(self, swarm.get_enemy_position(slot))
 		if off < near:
 			near = off
 			best = slot

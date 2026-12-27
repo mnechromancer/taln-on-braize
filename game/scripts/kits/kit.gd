@@ -147,6 +147,17 @@ func release(_button: StringName) -> void:
 	pass
 
 
+## Does something of his by itself and leaves his own wait for it as it was:
+## whenever he takes the kit, it is as ready as he left it.
+func by_itself(ability: StringName, does: Callable) -> bool:
+	var left: float = cooldowns.get(ability, 0.0)
+	var full: float = full_cooldowns.get(ability, 1.0)
+	var done: bool = does.call()
+	cooldowns[ability] = left
+	full_cooldowns[ability] = full
+	return done
+
+
 ## Whatever he held, dropped: he went down, or switched, or a menu came up.
 func let_go() -> void:
 	pass

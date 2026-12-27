@@ -13,6 +13,10 @@ var going: Vector3 = Vector3.ZERO
 var pace: float = 0.0
 var left: float = 0.0
 var crushed: int = 0
+## Raised by the kit itself: it goes down again when it is in his way, or
+## nobody has come near it for so long.
+var is_auto: bool = false
+var idle: float = 0.0
 var _met: Dictionary[int, bool] = {}
 
 
