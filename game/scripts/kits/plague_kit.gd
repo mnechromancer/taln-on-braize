@@ -32,6 +32,9 @@ var _chain: int = 0
 var _clock: float = 0.0
 var _husk_left: float = 0.0
 var _auto_left: float = 0.0
+var _auto_burst_left: float = 0.0
+var _auto_spores_left: float = 0.0
+var _auto_look_left: float = 0.0
 
 
 func _set_up() -> void:
@@ -51,6 +54,9 @@ func _reset() -> void:
 	_fuses.clear()
 	_lit.clear()
 	_husk_left = 0.0
+	_auto_left = 0.0
+	_auto_burst_left = 0.0
+	_auto_spores_left = 0.0
 
 
 # --- his buttons -----------------------------------------------------------------
@@ -377,39 +383,100 @@ func husk_bursts(at: Vector3) -> void:
 
 # --- on its own ------------------------------------------------------------------
 
+## Thorns at whoever matters most, if nothing stands between; spores in front
+## of a crowd; a burst when the sick are close to him or to the Well. Its
+## waits are its own: what he takes in hand is ready.
 func help(delta: float) -> void:
 	_auto_left -= delta
-	if _auto_left > 0.0 or not taln.in_reach():
+	_auto_burst_left -= delta
+	_auto_spores_left -= delta
+	_auto_look_left -= delta
+	if _auto_look_left > 0.0 or not taln.in_reach():
 		return
-	_auto_left = 0.3
-	if knows(BURST) and is_ready(BURST) and swarm.get_infected_count() >= tuning.auto_burst_at \
-			and sick(taln.global_position, 45.0).size() >= tuning.auto_burst_at and burst_all(taln.global_position, 45.0):
-		cool(BURST, tuning.auto_burst_cooldown)
+	_auto_look_left = 0.25
+	if knows(BURST) and _auto_burst_left <= 0.0 and swarm.get_infected_count() >= tuning.auto_burst_at and _burst_helps() \
+			and by_itself(BURST, burst_all.bind(taln.global_position, tuning.auto_burst_range)):
+		_auto_burst_left = tuning.auto_burst_cooldown
 		used.emit(BURST, true)
 		return
-	if knows(SPORES) and is_ready(SPORES):
-		var crowd: Dictionary = thickest(6.0, 32.0, 4.0, tuning.auto_spore_crowd)
-		if not crowd.is_empty() and throw_spores(crowd.at):
-			used.emit(SPORES, true)
-			return
-	var me: Vector3 = taln.global_position
-	var best: int = -1
-	var closest: float = tuning.auto_range
-	for slot: int in near(me, tuning.auto_range):
-		if swarm.is_enemy_infected(slot):
-			continue
-		var off: float = swarm.get_enemy_position(slot).distance_to(me)
-		if off < closest:
-			closest = off
-			best = slot
+	if knows(SPORES) and _auto_spores_left <= 0.0 and _spores_help():
+		_auto_spores_left = tuning.auto_spore_cooldown
+		used.emit(SPORES, true)
+		return
+	if _auto_left > 0.0:
+		return
+	var best: int = _thorn_for()
 	if best < 0:
 		return
 	_auto_left = tuning.auto_interval / (1.0 + 0.2 * step)
-	var from: Vector3 = me + Vector3.UP * 2.1
-	var at: Vector3 = swarm.get_enemy_position(best) + Vector3.UP * 0.7
-	at += swarm.get_enemy_velocity(best) * (from.distance_to(at) / THORN_SPEED)
-	_let_go_thorn(from, (at - from).normalized(), false, true)
+	var from: Vector3 = _auto_hand()
+	_let_go_thorn(from, (_auto_aim(best) - from).normalized(), false, true)
 	used.emit(LEFT, true)
+
+
+func _auto_hand() -> Vector3:
+	return taln.global_position + Vector3.UP * 2.1
+
+
+func _auto_aim(slot: int) -> Vector3:
+	var at: Vector3 = swarm.get_enemy_position(slot) + Vector3.UP * 0.7
+	return at + swarm.get_enemy_velocity(slot) * (_auto_hand().distance_to(at) / THORN_SPEED)
+
+
+## Enough are ill, some of them where it matters, and he isn't about to land
+## on them himself: his Splash is his.
+func _burst_helps() -> bool:
+	var sense: KitSense = run.sense
+	var ill: Array[int] = sick(taln.global_position, tuning.auto_burst_range)
+	if ill.size() < tuning.auto_burst_at:
+		return false
+	var matter: int = 0
+	for slot: int in ill:
+		var at: Vector3 = swarm.get_enemy_position(slot)
+		if sense.he_lands_on(at, 1.0):
+			return false
+		if sense.is_behind(at) or at.distance_to(taln.global_position) < sense.tuning.close + 2.0 \
+				or at.distance_to(run.well_at()) < tuning.auto_burst_well:
+			matter += 1
+	return matter > 1 or ill.size() >= tuning.auto_burst_at * 2
+
+
+func _spores_help() -> bool:
+	var sense: KitSense = run.sense
+	var me: Vector3 = taln.global_position
+	# Not where the cloud would hide from him whoever he looks at.
+	var crowd: Dictionary = sense.best_crowd(tuning.auto_spore_from, tuning.auto_spore_to, tuning.spore_radius, tuning.auto_spore_crowd,
+			func(at: Vector3) -> bool: return sense.in_lane(at) and at.distance_to(me) < tuning.auto_spore_from_lane,
+			func(slot: int) -> bool: return not swarm.is_enemy_infected(slot))
+	if crowd.is_empty():
+		return false
+	# In front of them, so that they walk into it.
+	var to: Vector3 = (crowd.at as Vector3) + swarm.get_enemy_velocity(crowd.slot) * tuning.auto_spore_lead
+	return by_itself(SPORES, throw_spores.bind(to))
+
+
+## Whoever matters most and isn't ill yet; first of all whoever he is about
+## to land on. -1: nobody it could hit.
+func _thorn_for() -> int:
+	var sense: KitSense = run.sense
+	var from: Vector3 = _auto_hand()
+	var slots: PackedInt32Array = near(taln.global_position, tuning.auto_range)
+	var list: Array[Dictionary] = []
+	for k in range(0, slots.size(), maxi(1, slots.size() / 32)):
+		var slot: int = slots[k]
+		if swarm.is_enemy_infected(slot):
+			continue
+		var at: Vector3 = swarm.get_enemy_position(slot)
+		var worth: float = sense.worth(slot) + 0.5 * mini(4, swarm.query_count_in_radius(at, tuning.burst_chain))
+		if sense.he_lands_on(at, 1.0):
+			worth += tuning.auto_landing_worth
+		if worth > 0.0:
+			list.append({"slot": slot, "worth": worth})
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.worth > b.worth)
+	for one: Dictionary in list.slice(0, 8):
+		if sense.is_clear(from, _auto_aim(one.slot)):
+			return one.slot
+	return -1
 
 
 func count_text() -> String:

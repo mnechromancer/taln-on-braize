@@ -59,9 +59,13 @@ var map_rect: Rect2:
 var kits: Array[Kit] = []
 var hand: Kit
 var scent: KitScent
+## What the kits he has put away know of him.
+var sense: KitSense
 var outposts: Array[KitFoeStone] = []
 var breaker: KitFoeStone
 var breaker_walks: bool = false
+## Which way it walks now; towards the Well until it has taken a step.
+var breaker_way: Vector3 = Vector3.BACK
 var well_health: float = 0.0
 var wave: int = 0
 ## The roads the last wave came down.
@@ -141,6 +145,7 @@ func _ready() -> void:
 	for stone in all_stones():
 		stone.chipped.connect(_on_chipped.bind(stone))
 		stone.fell.connect(_on_stone_fell)
+	sense = KitSense.new(self)
 	for kit: Kit in $Kits.get_children():
 		kits.append(kit)
 		kit.set_up(self)
@@ -184,6 +189,7 @@ func reset_for_cycle() -> void:
 		stone.set_up(tuning.outpost_health, false)
 	breaker.set_up(tuning.breaker_health, true)
 	breaker_walks = false
+	breaker_way = Vector3.BACK
 	wave = 0
 	wave_roads.clear()
 	combos.clear()
@@ -534,6 +540,7 @@ func _physics_process(delta: float) -> void:
 				ended.emit(Cycle.director().outcome)
 		return
 	_clock += delta
+	sense.step(delta)
 	progress.tick(delta)
 	_send_waves(delta)
 	_walk_guards()
@@ -837,6 +844,15 @@ func _run_slams(delta: float) -> void:
 	sounds.play(&"strike", to, 0.7)
 
 
+## The marked circle this place is in, give or take: where, or null.
+func slam_over(at: Vector3, more: float) -> Variant:
+	for slam: Dictionary in _slams:
+		var to: Vector3 = at - (slam.at as Vector3)
+		if Vector2(to.x, to.z).length() < tuning.slam_radius + more:
+			return slam.at
+	return null
+
+
 ## It walks to the Well along a road, and through whatever stands there.
 func _walk_breaker(delta: float) -> void:
 	var road: PackedVector2Array = layout.roads[_walk_road].points
@@ -846,7 +862,8 @@ func _walk_breaker(delta: float) -> void:
 	if way.length() < 1.0 and _walk_leg >= 0:
 		_walk_leg -= 1
 	else:
-		breaker.step(at + way.normalized() * tuning.walk_speed * layout.walk_pace * delta, delta)
+		breaker_way = way.normalized()
+		breaker.step(at + breaker_way * tuning.walk_speed * layout.walk_pace * delta, delta)
 	_stride += delta
 	if _stride > 1.1:
 		_stride = 0.0
