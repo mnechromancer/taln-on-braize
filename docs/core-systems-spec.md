@@ -1421,6 +1421,22 @@ Jamison, after the first four-kit run on his PC: "let's rename breakers to Thund
 | 2 | "Breaker" and "outpost" stay in the code, the tuning, the log's events, a bug report's facts and the older sections of this spec. They mean the same two things | everywhere else | Old logs and the tools that read them keep working |
 | 3 | Taln's own towers, the ones he raises, are still towers | `UiText`, `KitText` | Only the enemy's were renamed |
 
+### v1.62 — 2026-12-26 (P2-47: a map for each kit, and one for all of them)
+
+Jamison, after his first run ("expand the map") and three maps to try on a page: "Three roads is closer to what we want, but we want to make sure we're considering each build kit when making this map. [...] let's try to make something that will give us more insight into how the maps should be made both for an individual build and for a general build." These are test maps: they are there to find out what ground each kit wants. The two-road map (v1.54) stays as it was.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A map of the four-kit run is a **layout**: the ground, the roads with an outpost on each, what stands there, and what is different about a run on it. One builder makes a scene from each | `KitMapLayout`, `KitRoad`, `game/data/map/kits/`, `build_kit_run.gd` | The roads were written into the run's code |
+| 2 | Four **kinds of ground**, one for what each kit does: **stones** (Meteor: pillars about 10 m apart to come off, 5 m rocks to throw himself from), a **long view** (Plaguebringer: a straight road, shelves 3 m up on both sides), **gaps** (Earthshaper: walls across the road with one 12 m gap each), an **open field** (Summoner: 76 m wide, room round both sides) | layouts' `stretches` | His kits: pinball, shots from far off, placement, real-time tactics |
+| 3 | **Four maps for one kit each**, 178 m long, one road, one outpost, the breaker 148 m out, all of it one kind of ground. A run there has one kit, any of the four, and doesn't count for the next run's kits (v1.57). Three times as many walkers and runners come down the one road (`crowd`) | `stones`, `view`, `gaps`, `field` | What one kit makes of one kind of ground, with nothing else in the way |
+| 4 | **Three roads**, 116 by 248 m, an outpost on each, the breaker 214 m out. Left: a long view, then stones. Middle: open field, then gaps. Right: stones, then gaps. Open field before the breaker | `three` | Every kit has ground that suits it and ground that doesn't |
+| 5 | There, a wave comes down **two of the three roads**, and each road is left out in its turn. The small map lights the two for 5 s | `roads_a_wave`, `KitHud` | As many enemies as on two roads; a choice to make |
+| 6 | There, **under a road whose outpost is down he goes twice as fast** (24 m/s, within 9 m of the middle of it) | `under_pace`, `under_near`, `KitTaln.under_pace` | The way back to the Well is long, and he hardly went under the map |
+| 7 | The breaker takes the road farthest from Taln, and about as long to the Well on every map (1.9 m/s on the three roads) | `farthest_road`, `walk_pace` | A longer road would only be more time to bring it down |
+| 8 | Counted on every kind of ground, by the kit in his hand: seconds, who fell, what he lost. In the log's summary (`grounds`), and on the end screen of a map with more than one kind | `KitRun.by_ground`, `KitRunLog`, `KitMenu` | The insight he asked for, from his own runs too |
+| 9 | The start screen has a row for the map | `KitMenu` | He can go from one to the next without a command line |
+
 ### v1.65 — 2026-12-26 (P2-50: the kits he has put away look at what he is doing)
 
 Jamison, 2026-12-25: "Auto bots should be good but still not impede on the player's control"; after his first four-kit run: "smarten the bots further". He played the demo page "Kits on auto" and ruled "Yes, put it in". The aim is better choices, not more strength: how often a kit does something by itself, and how hard, is as it was unless a row says so.

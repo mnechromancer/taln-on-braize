@@ -260,7 +260,7 @@ func _check_plague() -> void:
 
 	# An eye on an outpost.
 	_quiet(Vector3(-17, 0, -70))
-	var outpost: KitFoeStone = run.outposts[0] if run.outposts[0].road < 0 else run.outposts[1]
+	var outpost: KitFoeStone = run._outpost_on(0)
 	outpost.open_an_eye(0, 5.0)
 	var full: float = outpost.hp
 	_look_at(outpost.eye_at(0))

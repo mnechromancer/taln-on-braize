@@ -7,10 +7,11 @@
 global uniform float kit_below;
 global uniform vec4 kit_seep;
 global uniform vec4 kit_hot;
-// Where the three foe stones stand (x, z), how far their red goes, and 0 once one is down.
+// Where up to four foe stones stand (x, z), how far their red goes, and 0 once one is down.
 global uniform vec4 kit_foe_a;
 global uniform vec4 kit_foe_b;
 global uniform vec4 kit_foe_c;
+global uniform vec4 kit_foe_d;
 // Where the ground was struck (KitMarks draws them): how far it is open, the
 // splits, and how much of the light is Taln's own. On the map from kit_marks_on.xy, kit_marks_on.zw across.
 global uniform sampler2D kit_marks : filter_linear, repeat_disable;
@@ -29,7 +30,7 @@ float kit_red(vec4 stone, vec2 at) {
 }
 
 float kit_heat(vec2 at) {
-	return max(kit_red(kit_foe_a, at), max(kit_red(kit_foe_b, at), kit_red(kit_foe_c, at)));
+	return max(kit_red(kit_foe_a, at), max(kit_red(kit_foe_b, at), max(kit_red(kit_foe_c, at), kit_red(kit_foe_d, at))));
 }
 
 vec3 kit_struck(vec2 at) {

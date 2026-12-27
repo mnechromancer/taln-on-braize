@@ -40,6 +40,8 @@ var looks: float = 0.0
 var faces_look: bool = false
 ## A kit's hold on his run (sighted he walks): multiplies wish.
 var pace: float = 1.0
+## This many times as fast under the map (KitRun: a road whose outpost is down).
+var under_pace: float = 1.0
 var state: State = State.GROUND
 ## Seconds since he last stood after a fall, and since he was last hurt.
 var since_landing: float = 9.0
@@ -359,7 +361,7 @@ func rise() -> bool:
 
 func _run_under(delta: float) -> void:
 	depth_share = minf(1.0, depth_share + delta / maxf(body.under_seconds, 0.01))
-	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z).lerp(wish * body.under_speed, 1.0 - exp(-10.0 * delta))
+	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z).lerp(wish * body.under_speed * under_pace, 1.0 - exp(-10.0 * delta))
 	velocity = flat
 	global_position += flat * delta
 	if bounds.has_area():

@@ -9,8 +9,6 @@ extends Node
 const MENU_WAIT := 0.8
 ## Turning the view, radians in one of the player's seconds.
 const TURN := 7.0
-## The high ground between the roads, which he goes around.
-const MIDDLE := Rect2(-9.5, -112.0, 19.0, 78.0)
 ## How far in front of the Well they may come before he turns back.
 const WATCH := 26.0
 ## So many of them there are worth turning back for.
@@ -44,7 +42,7 @@ var _in_hand_for: float = 0.0
 var _aim: Vector3 = Vector3.ZERO
 ## What he is holding, and for how much longer: {button, left, to}.
 var _holding: Dictionary = {}
-var _side: int = 1
+var _way: KitWay
 var _stone: KitFoeStone
 var _shy: float = 0.0
 var _under_left: float = 0.0
@@ -63,6 +61,7 @@ func set_up(of: KitRun, run_seed: int) -> void:
 	_camera = run.camera()
 	_swarm = run.swarm()
 	menu = run.get_node(^"KitMenu")
+	_way = KitWay.new(run)
 
 
 func _physics_process(_delta: float) -> void:
@@ -149,7 +148,7 @@ func _seam_to_fill() -> KitSeam:
 	var best: KitSeam = null
 	var least: float = INF
 	for seam: KitSeam in run.seams_near(_taln.global_position, 45.0):
-		if not seam.is_open() or earth.stone < EarthKit.TOWERS[seam.kind].cost or MIDDLE.has_point(Vector2(seam.global_position.x, seam.global_position.z)):
+		if not seam.is_open() or earth.stone < EarthKit.TOWERS[seam.kind].cost:
 			continue
 		var off: float = seam.global_position.distance_to(run.well_at())
 		if off < least and (off < 46.0 or seam.global_position.distance_to(_taln.global_position) < 10.0):
@@ -173,13 +172,10 @@ func _goal() -> Vector3:
 	var threat: int = _threat()
 	if threat >= 0 and _swarm.query_count_in_radius(run.well_at(), WATCH) >= ENOUGH:
 		var at: Vector3 = _swarm.get_enemy_position(threat)
-		_side = -1 if at.x < 0.0 else 1
 		return at.move_toward(run.well_at(), 4.0 if run.hand != run.plague() else 12.0)
 	var stone: KitFoeStone = _target()
 	if stone == null:
 		return Vector3(0.0, 0.0, -20.0)
-	if stone.road != 0:
-		_side = stone.road
 	var off: float = stone.radius + 1.6
 	if run.hand == run.plague():
 		off = 24.0
@@ -188,14 +184,27 @@ func _goal() -> Vector3:
 	elif run.hand == run.earth() and run.hand.knows(EarthKit.PUSH):
 		off = 12.0
 	var from: Vector3 = stone.global_position
+	if run.hand == run.plague():
+		# Near enough that no wall stands between him and the stone.
+		while off > stone.radius + 4.0 and _is_walled(from, stone.radius + 1.5, off):
+			off -= 2.0
 	return Vector3(from.x, 0.0, from.z + off)
+
+
+## Whether something stands on the way out from a stone, toward the Well.
+func _is_walled(from: Vector3, near: float, far: float) -> bool:
+	var ground: StationGround = run.get_node(^"StationGround")
+	for i in ceili(far - near) + 1:
+		if ground.is_blocked_at(from.x, from.z + minf(near + i, far)):
+			return true
+	return false
 
 
 func _go(goal: Vector3) -> void:
 	var me: Vector3 = _taln.global_position
 	var by := Vector3(goal.x - me.x, 0.0, goal.z - me.z)
 	if _taln.state != KitTaln.State.UNDER:
-		by = _around(me, goal) - me
+		by = _way.next(me, goal, 1.0 / Engine.physics_ticks_per_second) - me
 		by.y = 0.0
 	if by.length() < 1.5:
 		_hands.walk(Vector2.ZERO)
@@ -203,21 +212,6 @@ func _go(goal: Vector3) -> void:
 	by = by.normalized()
 	var ahead: Vector3 = KitTaln.way(_camera.yaw)
 	_hands.walk(Vector2(by.dot(Vector3(-ahead.z, 0.0, ahead.x)), by.dot(ahead)))
-
-
-## Down a road and up the other, never over the high ground between them.
-func _around(me: Vector3, goal: Vector3) -> Vector3:
-	var mine: float = 1.0 if me.x >= 0.0 else -1.0
-	if MIDDLE.has_point(Vector2(me.x, me.z)):
-		return Vector3(mine * 15.0, 0.0, me.z)
-	var beside: bool = me.z < -32.0 and me.z > -114.0
-	if beside and goal.x * mine < 0.0:
-		return Vector3(mine * 13.0, 0.0, -26.0 if maxf(goal.z, me.z) > -90.0 else -118.0)
-	if not beside and goal.z < -32.0 and me.z > -32.0:
-		var theirs: float = 1.0 if (goal.x if absf(goal.x) > 3.0 else float(_side)) >= 0.0 else -1.0
-		if absf(me.x - theirs * 15.0) > 3.0:
-			return Vector3(theirs * 15.0, 0.0, -30.0)
-	return goal
 
 
 func _turn(dt: float) -> void:

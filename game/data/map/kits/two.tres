@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("2_road")
+id = &"left"
+points = PackedVector2Array(-9, -16, -16, -34, -17, -58, -17, -84, -16, -108, -9, -134)
+outpost = Vector2(-17, -92)
+guards_stop = 3
+guards_from = Vector2(-6, -10)
+first_from = Vector2(-14, -78)
+wave_from = Vector2(-16, -105)
+wave_from_far = Vector2(-9, -138)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("2_road")
+id = &"right"
+points = PackedVector2Array(9, -16, 16, -34, 17, -58, 17, -64, 17, -100, 9, -134)
+outpost = Vector2(17, -72)
+guards_stop = 3
+guards_from = Vector2(6, -10)
+first_from = Vector2(14, -62)
+wave_from = Vector2(16, -85)
+wave_from_far = Vector2(9, -138)
+
+[resource]
+script = ExtResource("1_map")
+id = &"two"
+rect = Rect2(-25, -172, 50, 182)
+ground_size = 192
+ground_at = Vector2(0, -80)
+start = Vector2(0, -9)
+well = Vector2(0, 2)
+breaker = Vector2(0, -148)
+roads = Array[ExtResource("2_road")]([SubResource("left"), SubResource("right")])
+pillars = PackedVector2Array(-12, -28, 12, -30, -22, -46, 22, -50, -11, -70, 12, -88, -22, -106, 22, -104, -10, -122, 10, -124, -20, -140, 20, -140)
+ledges = Array[Rect2]([Rect2(-8, -74, 16, 30), Rect2(-8, -112, 16, 29)])
+ledge_heights = PackedFloat32Array(3, 3)
+seams = PackedVector2Array(-13, -20, 13, -20, -17, -40, 18, -42, -12, -54, 14, -58, -21, -66, 21, -84, 0, -78, -13, -80, 13, -96, -20, -98, -15, -116, 16, -112, 0, -122, 8, -134, -12, -132)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"thrower", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower"])
+kits_most = 0
+crowd = 1
+roads_a_wave = 2
+walk_pace = 1
+under_pace = 1
+under_near = 0

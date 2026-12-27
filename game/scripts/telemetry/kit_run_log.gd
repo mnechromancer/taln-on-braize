@@ -126,13 +126,15 @@ func add_to_summary(event: Dictionary) -> void:
 	event["uses"] = _all_uses.duplicate()
 	event["hand_seconds"] = _rounded(_hand_seconds)
 	event["view_seconds"] = _rounded(_view_seconds)
+	event["map"] = _run.layout.id
+	event["grounds"] = _grounds()
 	if _all_frames > 0:
 		event["frames"] = {"n": _all_frames, "mean": snappedf(_all_ms / _all_frames, 0.01),
 				"worst": snappedf(_worst_ms, 0.01), "slow": _all_slow}
 
 
 func _on_began(first: StringName, everything: bool) -> void:
-	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "kits_most": _run.progress.kits_most,
+	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "kits_most": _run.progress.kits_most,
 			"held_before": Meta.state().kit_runs_held, "comes": _run.tuning.comes, "many": _run.tuning.many})
 	for one in _run.progress.book:
 		_write.call({"ev": "came", "kit": one.kit, "what": one.what})
@@ -175,6 +177,15 @@ func _time_frame() -> void:
 	_last_frame = frame
 
 
+## "ground.kit": how he did on that kind of ground with that kit in his hand.
+func _grounds() -> Dictionary:
+	var out: Dictionary = {}
+	for key in _run.by_ground:
+		var one: KitRun.OnGround = _run.by_ground[key]
+		out[key] = {"seconds": snappedf(one.seconds, 0.1), "kills": one.kills, "hurt": roundi(one.hurt)}
+	return out
+
+
 func _frame_facts() -> Dictionary:
 	var sorted: PackedFloat32Array = _frames.duplicate()
 	sorted.sort()
@@ -201,7 +212,7 @@ func _place() -> Array:
 func _side(stone: KitFoeStone) -> String:
 	if stone == _run.breaker:
 		return "breaker"
-	return "left" if stone.road < 0 else "right"
+	return String(_run.layout.roads[stone.road].id)
 
 
 func _stones() -> Dictionary:

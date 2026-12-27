@@ -47,6 +47,8 @@ var _pops: Array[Dictionary] = []
 var _next_pop: int = 0
 var _hurt: ColorRect
 var _last_health: float = 0.0
+## He knows how the way under a road gets fast.
+var _told_clear: bool = false
 
 
 func _ready() -> void:
@@ -75,7 +77,7 @@ func _ready() -> void:
 	_map.anchor_right = 1.0
 	_map.anchor_top = 0.5
 	_map.anchor_bottom = 0.5
-	var small := Vector2(KitMap.WIDE, KitMap.WIDE * run.map_rect.size.y / run.map_rect.size.x)
+	var small: Vector2 = KitMap.size_for(run.map_rect)
 	_map.offset_left = -16.0 - small.x
 	_map.offset_right = -16.0
 	_map.offset_top = -small.y * 0.5 - 40.0
@@ -100,6 +102,10 @@ func set_up() -> void:
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color()))
 	run.progress.took.connect(_introduce)
+	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
+		if run.layout.under_pace > 1.0 and not _told_clear:
+			_told_clear = true
+			card("", KitText.HINT_CLEAR, TEXT))
 	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
 
 
@@ -166,16 +172,17 @@ func _build_top() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 	var threat: Color = KitLook.PALETTE.color(&"threat")
-	for one: Array in [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor")], [&"left", "", threat],
-			[&"right", "", threat], [&"breaker", KitText.BREAKER, threat]]:
+	var bars: Array[Array] = [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor")]]
+	for road in run.layout.roads:
+		var side: String = KitText.SIDES[road.id]
+		bars.append([road.id, ("%s %s" % [side.capitalize(), KitText.OUTPOST]).strip_edges(), threat])
+	bars.append([&"breaker", KitText.BREAKER, threat])
+	for one: Array in bars:
 		var cell := VBoxContainer.new()
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_theme_constant_override(&"separation", 2)
 		row.add_child(cell)
 		var caption: String = one[1]
-		if one[0] == &"left" or one[0] == &"right":
-			var side: String = KitText.LEFT_SIDE if one[0] == &"left" else KitText.RIGHT_SIDE
-			caption = "%s %s" % [side.capitalize(), KitText.OUTPOST]
 		var name_label := _text(caption, 14, DIM)
 		cell.add_child(name_label)
 		var bar: Dictionary = _bar(Vector2(150.0, 11.0), one[2])
@@ -348,7 +355,7 @@ func _process(delta: float) -> void:
 	_aim.text = run.aim_text()
 	_fill(_bars[&"well"], run.well_health / run.tuning.well_health)
 	for stone in run.outposts:
-		_show_stone(_bars[&"left" if stone.road < 0 else &"right"], stone)
+		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
 	_show_stone(_bars[&"breaker"], run.breaker)
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
@@ -477,11 +484,17 @@ class KitCross:
 class KitMap:
 	extends Control
 
-	const WIDE := 104.0
+	const TALL := 378.0
+	const WIDE := 165.0
+	const ROAD := 5.0
+	## Seconds the roads of a new wave are lit.
+	const LIT := 5.0
 	const EVERY := 0.1
 
 	var run: KitRun
 	var _left: float = 0.0
+	var _wave: int = 0
+	var _lit_left: float = 0.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -492,6 +505,11 @@ class KitMap:
 			_left = EVERY
 			queue_redraw()
 
+	## As tall as there is room for, unless that makes it too wide.
+	static func size_for(map: Rect2) -> Vector2:
+		var wide: float = minf(TALL * map.size.x / map.size.y, WIDE)
+		return Vector2(wide, wide * map.size.y / map.size.x)
+
 	func at(where: Vector3) -> Vector2:
 		var share: Vector2 = (Vector2(where.x, where.z) - run.map_rect.position) / run.map_rect.size
 		return share * size
@@ -500,6 +518,7 @@ class KitMap:
 		if run.hand == null:
 			return
 		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.55))
+		_draw_roads()
 		var stone := Color(KitLook.PALETTE.color(&"ground_mid"), 0.9)
 		for one: KitStone in run.get_node(^"Map").get_children():
 			if one.radius > 0.0:
@@ -515,7 +534,7 @@ class KitMap:
 				var half: float = 6.0 if foe.is_breaker else 4.0
 				draw_rect(Rect2(there - Vector2(half, half), Vector2(half, half) * 2.0), threat, not foe.is_shut, -1.0 if not foe.is_shut else 1.5)
 		var swarm: SwarmServer = run.swarm()
-		for slot: int in swarm.indices_in_radius(Vector3(0.0, 0.0, -80.0), 200.0):
+		for slot: int in run.everyone():
 			draw_rect(Rect2(at(swarm.get_enemy_position(slot)) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
 		for tower: Structure in run.structures().of_kind(&"kit_tower"):
 			draw_rect(Rect2(at(tower.global_position) - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), KitLook.kit_color(&"earth"))
@@ -528,3 +547,28 @@ class KitMap:
 		var side := Vector2(-ahead.y, ahead.x)
 		draw_colored_polygon(PackedVector2Array([me + ahead * 7.0, me - ahead * 4.0 + side * 4.5, me - ahead * 4.0 - side * 4.5]),
 				Color.WHITE)
+
+	## Where there are more roads than a wave takes, the ones it took; and those he is fast under.
+	func _draw_roads() -> void:
+		var picks: bool = run.layout.roads_a_wave < run.layout.roads.size()
+		if not picks and run.layout.under_pace <= 1.0:
+			return
+		_lit_left -= EVERY
+		if run.wave != _wave:
+			_wave = run.wave
+			_lit_left = LIT
+		for i in run.layout.roads.size():
+			var road: KitRoad = run.layout.roads[i]
+			var line := PackedVector2Array([at(run.well_at())])
+			for point in road.points:
+				line.append(at(KitMapLayout.on_ground(point)))
+			line.append(at(KitMapLayout.on_ground(run.layout.breaker)))
+			var lit: bool = picks and _lit_left > 0.0 and i in run.wave_roads
+			draw_polyline(line, Color(KitLook.PALETTE.color(&"threat"), 0.45) if lit else Color(1.0, 1.0, 1.0, 0.09), ROAD)
+			if run.layout.under_pace > 1.0 and run._outpost_on(i).is_down:
+				var clear := PackedVector2Array([at(run.well_at())])
+				for point in road.points:
+					if point.y > road.outpost.y:
+						clear.append(at(KitMapLayout.on_ground(point)))
+				clear.append(at(KitMapLayout.on_ground(road.outpost)))
+				draw_polyline(clear, Color(KitLook.PALETTE.color(&"honor"), 0.4), 2.0)

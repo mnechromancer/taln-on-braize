@@ -6,6 +6,8 @@ const RUN := "res://scenes/kit_run.tscn"
 ## An open stretch of the left road, with nothing standing near.
 const OPEN := Vector3(-15.0, 0.0, -36.0)
 
+## The scene _fresh starts.
+var scene: String = RUN
 var failures: int = 0
 var run: KitRun
 var hands: KitHands
@@ -65,7 +67,7 @@ func _fresh(first: StringName = &"meteor", everything: bool = true) -> void:
 	if is_instance_valid(run):
 		run.queue_free()
 		await process_frame
-	run = (load(RUN) as PackedScene).instantiate()
+	run = (load(scene) as PackedScene).instantiate()
 	root.add_child(run)
 	hands = run.hands
 	hands.by_player = false

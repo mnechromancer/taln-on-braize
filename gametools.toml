@@ -797,6 +797,7 @@ watch = [
     "game/scripts/telemetry/telemetry_recorder.gd",
     "game/tools/setup_input_map.gd",
     "game/tools/build_kit_run.gd",
+    "game/data/map/kits/",
     "game/tools/build_graybox_station.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
@@ -868,6 +869,7 @@ watch = [
     "game/scripts/render/pixel_view.gd",
     "game/scenes/kit_*",
     "game/tools/build_kit_run.gd",
+    "game/data/map/kits/",
     "game/tools/checks/p2_41_base.gd",
 ]
 
@@ -879,6 +881,7 @@ watch = [
     "game/scripts/tuning/kit_*",
     "game/data/tuning/kits/",
     "game/data/swarm/kits/",
+    "game/data/map/kits/",
     "game/scripts/structures/",
     "game/tools/checks/p2_41_base.gd",
 ]
@@ -891,5 +894,21 @@ watch = [
     "game/scripts/kits/",
     "game/scripts/cycle/",
     "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_47]
+script = "game/tools/checks/p2_47_checks.gd"
+about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground"
+watch = [
+    "game/data/map/kits/",
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/station/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/build_kit_run.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
