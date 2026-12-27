@@ -100,6 +100,7 @@ func _quiet(at: Vector3 = OPEN) -> void:
 	run.summon()._fallen.clear()
 	swarm.clear_all()
 	run.clock.reset()
+	run.sense._since_aimed = INF
 	taln.reset_body(at)
 	taln.health.refill()
 	taln.pace = 1.0

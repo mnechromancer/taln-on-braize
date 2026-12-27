@@ -73,7 +73,7 @@ extends Resource
 @export_range(0.0, 10000.0, 0.01) var rise_stone: float = 0.0
 
 @export_group("On its own")
-## A wall between him and the crowd.
+## A wall before the Well, or at his back.
 @export_range(0.0, 1000.0, 0.01, "suffix:s") var auto_interval: float = 0.0
 @export_range(0, 1000, 1) var auto_crowd: int = 0
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var auto_range: float = 0.0
@@ -82,3 +82,15 @@ extends Resource
 ## Stone it leaves for him.
 @export_range(0.0, 10000.0, 0.01) var auto_keep: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var auto_seam: float = 0.0
+## How often it looks round.
+@export_range(0.0, 10.0, 0.05, "suffix:s") var auto_look: float = 0.0
+## A wall stands this far from the Well, once enough of them are this near it.
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_well_range: float = 0.0
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_well_off: float = 0.0
+## At his back it stands beyond the camera.
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_back_off: float = 0.0
+## Its own walls go down when nobody has been this near for so long.
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_idle_range: float = 0.0
+@export_range(0.0, 1000.0, 0.1, "suffix:s") var auto_idle: float = 0.0
+## Stone he gets back for each block of a wall that goes down.
+@export_range(0.0, 10.0, 0.05) var auto_stone_back: float = 0.0

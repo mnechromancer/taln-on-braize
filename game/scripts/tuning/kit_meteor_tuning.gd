@@ -75,9 +75,11 @@ extends Resource
 @export_range(0.0, 50.0, 0.5, "suffix:m/s") var breach_up: float = 0.0
 
 @export_group("On its own")
-## A stone falls on the thickest crowd near him.
+## A stone falls on the crowd that matters most near him.
 @export_range(0.0, 60.0, 0.1, "suffix:s") var auto_interval: float = 0.0
 @export_range(0.0, 100.0, 0.5, "suffix:m") var auto_range: float = 0.0
 @export_range(0.0, 1000.0, 0.5) var auto_damage: float = 0.0
 @export_range(0.0, 50.0, 0.1, "suffix:m") var auto_radius: float = 0.0
-@export_range(0, 100, 1) var auto_crowd: int = 0
+## How hard it throws them aside and up.
+@export_range(0.0, 100.0, 0.5, "suffix:m/s") var auto_push: float = 0.0
+@export_range(0.0, 100.0, 0.5, "suffix:m/s") var auto_lift: float = 0.0

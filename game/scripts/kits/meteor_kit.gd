@@ -48,6 +48,7 @@ var _clock: float = 0.0
 var _trampled: Dictionary[int, float] = {}
 var _cairn: KitCairn
 var _auto_left: float = 0.0
+var _auto_cairn_left: float = 0.0
 
 
 func _set_up() -> void:
@@ -73,6 +74,7 @@ func _reset() -> void:
 	_trampled.clear()
 	_cairn = null
 	_auto_left = 2.0
+	_auto_cairn_left = 0.0
 
 
 ## What a blow does at this speed, and how far it reaches.
@@ -519,18 +521,29 @@ func _shatter() -> void:
 
 # --- on its own ------------------------------------------------------------------
 
+## A stone where it matters most: never on whoever he aims at or is about to
+## land on. If he turns to them while it falls, it hurts them and leaves them
+## where they are.
 func help(delta: float) -> void:
 	_auto_left -= delta
+	_auto_cairn_left -= delta
 	if _auto_left > 0.0 or taln.state == KitTaln.State.UNDER:
 		return
-	_auto_left = 0.5
-	var crowd: Dictionary = thickest(5.0, tuning.auto_range, tuning.auto_radius, tuning.auto_crowd)
+	_auto_left = 0.4
+	var sense: KitSense = run.sense
+	var crowd: Dictionary = sense.best_crowd(tuning.auto_radius + 1.2, tuning.auto_range, tuning.auto_radius, 1, func(at: Vector3) -> bool:
+		return (sense.is_shooting() and sense.in_lane(at, 1.6)) or sense.he_lands_on(at, tuning.auto_radius))
 	if crowd.is_empty():
 		return
 	_auto_left = tuning.auto_interval / (1.0 + 0.2 * step)
+	# It takes a while to come down, and they walk on.
 	var at: Vector3 = crowd.at
-	run.shots.toss(&"tower", at + Vector3(4.0, 26.0, 8.0), at, 0.0, func(to: Vector3) -> void:
-		swarm.blast(to, tuning.auto_radius, tuning.auto_damage * power(), Damage.Type.KINETIC, 8.0, 7.0, 3.0)
+	var from: Vector3 = at + Vector3(4.0, 26.0, 8.0)
+	at += swarm.get_enemy_velocity(crowd.slot) * (KitShots.lob(from, at, 0.1)[1] as float)
+	run.shots.toss(&"tower", from, at, 0.0, func(to: Vector3) -> void:
+		var softly: bool = sense.is_shooting() and sense.in_lane(to, 1.6)
+		swarm.blast(to, tuning.auto_radius, tuning.auto_damage * power(), Damage.Type.KINETIC,
+				0.0 if softly else tuning.auto_push, 0.0 if softly else tuning.auto_lift, 3.0)
 		run.fx.ring(to, tuning.auto_radius, color(), 0.35)
 		run.fx.puff(to + Vector3.UP * 0.3, 16, color(), 8.0)
 		run.sounds.play(&"land", to, 0.5, 1.2), false, 0.1)
@@ -539,7 +552,9 @@ func help(delta: float) -> void:
 
 ## He left a crowd behind (another kit's throw, a leap): a Cairn keeps them there.
 func on_left(at: Vector3) -> void:
-	if helps() and is_ready(CAIRN) and near(at, 8.0).size() > 2 and set_cairn(at):
+	if helps() and knows(CAIRN) and _auto_cairn_left <= 0.0 and near(at, 8.0).size() > 2 \
+			and by_itself(CAIRN, set_cairn.bind(at)):
+		_auto_cairn_left = tuning.cairn_cooldown
 		used.emit(CAIRN, true)
 
 
