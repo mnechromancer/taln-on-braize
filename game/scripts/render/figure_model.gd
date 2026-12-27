@@ -16,13 +16,19 @@ var corners := PackedVector3Array()
 var inks := PackedByteArray()
 var parts := PackedByteArray()
 var joints := PackedFloat32Array()
+## The highest number among its inks.
+var last_ink: int = 0
 
+var _worn: Callable
 var _tints: Dictionary[String, Color] = {}
 
 
-## tints: colours for materials of these names instead of their own.
-static func read(scene: PackedScene, nodes: PackedStringArray, pictures: FigurePictures, tints: Dictionary[String, Color] = {}) -> FigureModel:
+## worn: what a material of the model shows as here, from its color and how much it shines by itself.
+## tints: colors for materials of these names, whatever the rest is worn as.
+static func read(scene: PackedScene, nodes: PackedStringArray, pictures: FigurePictures, worn: Callable = Callable(),
+		tints: Dictionary[String, Color] = {}) -> FigureModel:
 	var out := FigureModel.new()
+	out._worn = worn
 	out._tints = tints
 	var root: Node = scene.instantiate()
 	var front: float = -1.0
@@ -50,6 +56,11 @@ func _take(arrays: Array, material: BaseMaterial3D, at: Vector3, turned: bool, p
 	if material.emission_enabled:
 		var light: Color = material.emission.srgb_to_linear()
 		own = maxf(light.r, maxf(light.g, light.b)) * material.emission_energy_multiplier
+	var shows: Color = material.albedo_color
+	if _tints.has(material.resource_name):
+		shows = _tints[material.resource_name]
+	elif _worn.is_valid():
+		shows = _worn.call(material.albedo_color, own)
 	var numbers: Dictionary[int, int] = {}
 	var way := Vector3(-1.0, 1.0, -1.0) if turned else Vector3.ONE
 	for i in range(0, order.size(), 3):
@@ -59,7 +70,8 @@ func _take(arrays: Array, material: BaseMaterial3D, at: Vector3, turned: bool, p
 		var color: Color = colors[order[i]]
 		var kind: int = _kind(own, color)
 		if not numbers.has(kind):
-			numbers[kind] = pictures.add_ink(_tints.get(material.resource_name, material.albedo_color), kind, kind >= Kind.HALF_LIT)
+			numbers[kind] = pictures.add_ink(shows, kind, kind >= Kind.HALF_LIT)
+			last_ink = maxi(last_ink, numbers[kind])
 		inks.append(numbers[kind])
 		parts.append(roundi(PARTS - color.a * PARTS))
 

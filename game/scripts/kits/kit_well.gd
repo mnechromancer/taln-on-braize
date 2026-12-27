@@ -7,7 +7,7 @@ extends Node3D
 @export var radius: float = 5.0
 
 var _water: MeshInstance3D
-var _water_material: StandardMaterial3D
+var _water_material: ShaderMaterial
 var _light: OmniLight3D
 ## The whole pool as one light, facing up (Godot's AreaLight3D).
 var _pool: AreaLight3D
@@ -17,7 +17,11 @@ var _flash: float = 0.0
 func _ready() -> void:
 	var honor: Color = KitLook.PALETTE.color(&"honor")
 	var stone: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"ground_mid"), honor, 0.9)
-	_water_material = KitLook.bright(honor, 0.85)
+	_water_material = ShaderMaterial.new()
+	_water_material.shader = preload("res://shaders/kit_pool.gdshader")
+	_water_material.set_shader_parameter("color", honor)
+	_water_material.set_shader_parameter("theirs", KitLook.foe_light())
+	_water_material.set_shader_parameter("wide", radius * 0.72)
 	_water = KitLook.part(KitLook.post(radius * 0.72, radius * 0.72, 0.12, 24), _water_material, Vector3.UP * 0.1)
 	add_child(_water)
 	for i in 9:
@@ -52,5 +56,5 @@ func _process(delta: float) -> void:
 	var share: float = run.well_health / maxf(run.tuning.well_health, 1.0)
 	_light.light_energy = (0.4 + 1.6 * share) * (0.3 if _pool.visible else 1.0)
 	_pool.light_energy = 0.2 + 0.8 * share
-	_water_material.albedo_color = KitLook.PALETTE.color(&"honor").lerp(KitLook.PALETTE.color(&"threat"), _flash)
-	_water_material.albedo_color.a = 0.25 + 0.6 * share
+	_water_material.set_shader_parameter("full", share)
+	_water_material.set_shader_parameter("struck", _flash)

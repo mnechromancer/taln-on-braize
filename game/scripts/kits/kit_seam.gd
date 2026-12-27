@@ -14,7 +14,7 @@ var _ring: MeshInstance3D
 
 
 func _ready() -> void:
-	var material: StandardMaterial3D = KitLook.bright(KitLook.kit_color(&"earth"), 0.75)
+	var material: ShaderMaterial = KitLook.stone(KitLook.kit_color(&"earth"), KitLook.PALETTE.color(&"bone"), 0.85)
 	_ring = KitLook.ring(0.86, KitLook.kit_color(&"earth"), 0.75, Vector3.UP * 0.04)
 	_ring.scale = Vector3(1.5, 1.0, 1.5)
 	add_child(_ring)

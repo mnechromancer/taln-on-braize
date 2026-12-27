@@ -12,7 +12,7 @@ extends StaticBody3D
 var _glow: float = 0.0
 var _body: MeshInstance3D
 var _mark: MeshInstance3D
-var _mark_material: StandardMaterial3D
+var _mark_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -26,8 +26,7 @@ func _ready() -> void:
 		shape.shape = post
 		body = KitLook.part(KitLook.post(radius * 0.94, radius, height, 9), material, Vector3.UP * height * 0.5)
 		# A band of light that shows when he comes off it.
-		_mark_material = KitLook.bright(KitLook.kit_color(&"meteor"), 0.0)
-		_mark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mark_material = KitLook.glow(KitLook.kit_color(&"meteor"))
 		_mark = KitLook.part(KitLook.post(radius * 1.04, radius * 1.04, 0.5, 9), _mark_material)
 		_mark.visible = false
 		add_child(_mark)
@@ -62,7 +61,7 @@ func light_up(at: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_glow = maxf(0.0, _glow - delta * 1.6)
-	_mark_material.albedo_color.a = _glow
+	_mark_material.set_shader_parameter("left", _glow)
 	if _glow <= 0.0:
 		_mark.visible = false
 		set_process(false)

@@ -20,6 +20,9 @@ signal fell(stone: KitFoeStone)
 ## The breaker stands behind them all.
 const NO_ROAD := -1
 const EYE_RADIUS := 0.62
+## An open one as it is drawn, rays and all.
+const EYE_WIDE := 2.1
+const CLAST: KitClastTuning = preload("res://data/tuning/kits/kit_clast_tuning.tres")
 
 var max_hp: float = 1.0
 var hp: float = 1.0
@@ -39,12 +42,13 @@ var _dressed: Node3D
 var _shape: CollisionShape3D
 var _shut_ring: MeshInstance3D
 var _base: Color
-var _lean: float = 0.0
+## The breaker's body with joints (P2-48); null on an outpost.
+var clast: KitClast
 
 
 func _ready() -> void:
 	sync_to_physics = false
-	_base = KitLook.PALETTE.color(&"ground_mid")
+	_base = KitLook.sides.stone_of_theirs()
 	_shape = CollisionShape3D.new()
 	var post := CylinderShape3D.new()
 	post.radius = radius
@@ -56,8 +60,8 @@ func _ready() -> void:
 	add_child(_body)
 	_plain = Node3D.new()
 	_body.add_child(_plain)
-	var dark: ShaderMaterial = KitLook.stone(_base, KitLook.PALETTE.color(&"bone"), 0.6)
-	var core: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"threat"), KitLook.PALETTE.color(&"threat"), 0.55)
+	var dark: ShaderMaterial = KitLook.stone(_base, KitLook.PALETTE.color(&"ground_mid"))
+	var core: ShaderMaterial = KitLook.stone(KitLook.foe_light(), KitLook.foe_light(), 0.55)
 	_materials = [dark, core]
 	var trunk := KitLook.part(KitLook.post(radius * 0.55, radius, height * 0.72, 6), dark, Vector3.UP * height * 0.36)
 	_plain.add_child(trunk)
@@ -66,18 +70,27 @@ func _ready() -> void:
 		trunk.add_to_group(StationGround.WALL_BLOCK_GROUP)
 	_plain.add_child(KitLook.part(KitLook.post(radius * 0.8, radius * 0.5, height * 0.3, 6), dark, Vector3.UP * height * 0.85))
 	_plain.add_child(KitLook.part(KitLook.post(radius * 0.5, radius * 0.62, height * 0.12, 6), core, Vector3.UP * height * 0.69))
-	var glow: StandardMaterial3D = KitLook.bright(KitLook.PALETTE.color(&"threat").lightened(0.12))
-	_dressed = KitDress.breaker(eyes, dark, glow) if is_breaker else KitDress.outpost(radius, height, eyes[0] if not eyes.is_empty() else Vector3(0.0, height * 0.65, radius), dark, glow)
+	if is_breaker:
+		clast = KitClast.new()
+		var tuning: KitClastTuning = CLAST
+		clast.set_up(tuning)
+		_dressed = clast
+		for i in eyes.size():
+			_lids.append(clast.add_eye(tuning.eyes[i], tuning.eyes_on[i], EYE_WIDE))
+	else:
+		_dressed = KitDress.outpost(radius, height, eyes[0] if not eyes.is_empty() else Vector3(0.0, height * 0.65, radius), dark,
+				KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45)), KitLook.glow(KitLook.foe_light(), KitLook.foe_light().lerp(Color.WHITE, 0.5)))
+		for at: Vector3 in eyes:
+			var eye := KitLook.bit(KitLook.Bit.STAR, KitLook.foe_crack(), EYE_WIDE, Color.WHITE)
+			eye.position = at
+			_body.add_child(eye)
+			_lids.append(eye)
 	_dressed.visible = false
 	_body.add_child(_dressed)
-	for at: Vector3 in eyes:
-		var eye := KitLook.part(KitLook.ball(EYE_RADIUS), KitLook.bright(KitLook.PALETTE.color(&"honor")), at)
+	for eye in _lids:
 		eye.visible = false
-		_body.add_child(eye)
-		_lids.append(eye)
 		open_left.append(0.0)
-	_shut_ring = KitLook.part(KitLook.post(radius * 1.12, radius * 1.12, 0.35, 12),
-			KitLook.bright(KitLook.PALETTE.color(&"threat")), Vector3.UP * height * 0.5)
+	_shut_ring = KitLook.part(KitLook.post(radius * 1.12, radius * 1.12, 0.35, 12), KitLook.glow(KitLook.foe_light()), Vector3.UP * height * 0.5)
 	_shut_ring.visible = false
 	add_child(_shut_ring)
 
@@ -86,6 +99,12 @@ func _ready() -> void:
 func show_dressed(on: bool) -> void:
 	_dressed.visible = on
 	_plain.visible = not on
+	_shut_ring.visible = is_shut and not is_dressed()
+
+
+## True while the breaker's own body shows whether it is shut.
+func is_dressed() -> bool:
+	return clast != null and _dressed.visible
 
 
 func set_up(full: float, shut: bool) -> void:
@@ -93,8 +112,10 @@ func set_up(full: float, shut: bool) -> void:
 	hp = full
 	is_down = false
 	is_shut = shut
-	_shut_ring.visible = shut
+	_shut_ring.visible = shut and not is_dressed()
 	_body.scale = Vector3.ONE
+	if clast:
+		clast.reset(shut)
 	_shape.disabled = false
 	visible = true
 	for i in open_left.size():
@@ -104,6 +125,8 @@ func set_up(full: float, shut: bool) -> void:
 func open_up() -> void:
 	is_shut = false
 	_shut_ring.visible = false
+	if clast:
+		clast.is_up = true
 
 
 ## True if it counted.
@@ -112,6 +135,8 @@ func hurt(amount: float, at: Vector3) -> bool:
 		return false
 	hp = maxf(0.0, hp - amount)
 	_flash = 1.0
+	if clast:
+		clast.struck(clampf(amount / 60.0, 0.0, 1.0))
 	chipped.emit(amount, at)
 	if hp <= 0.0:
 		is_down = true
@@ -140,7 +165,7 @@ func open_an_eye(which: int, seconds: float) -> void:
 
 
 func eye_at(which: int) -> Vector3:
-	return global_transform * eyes[which]
+	return _lids[which].global_position if is_dressed() else global_transform * eyes[which]
 
 
 ## The open eye a straight shot goes through: {which, along}, or nothing.
@@ -161,10 +186,11 @@ func shut_eye(which: int, within: float) -> void:
 	open_left[which] = minf(open_left[which], within)
 
 
-func step(at: Vector3, delta: float) -> void:
-	_lean += delta
+## On to there. stride: how far through a step it is, 0 to 1.
+func step(at: Vector3, _delta: float, stride: float = 0.0) -> void:
 	global_position = at
-	_body.rotation.z = sin(_lean * 2.8) * 0.06
+	if clast:
+		clast.stride = stride
 
 
 func _physics_process(delta: float) -> void:
@@ -176,10 +202,14 @@ func _process(delta: float) -> void:
 	for i in _lids.size():
 		_lids[i].visible = open_left[i] > 0.0 and not is_down
 		var wide: float = clampf(open_left[i] * 4.0, 0.0, 1.0)
-		_lids[i].scale = Vector3(1.0, maxf(wide, 0.05), 1.0)
+		_lids[i].scale = Vector3.ONE * EYE_WIDE * maxf(wide, 0.05)
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 6.0)
-		_materials[0].set_shader_parameter("base", (_base * 0.6).lerp(Color.WHITE, _flash * 0.6))
-	if is_down and visible:
+		_materials[0].set_shader_parameter("base", _base.lerp(Color.WHITE, _flash * 0.6))
+		if clast:
+			clast.flash(_flash)
+	if is_down and is_dressed():
+		clast.come_apart(RandomNumberGenerator.new())
+	elif is_down and visible:
 		_body.scale.y = maxf(0.0, _body.scale.y - delta * 1.4)
 		visible = _body.scale.y > 0.02

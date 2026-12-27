@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="KitSidesTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_sides_tuning.gd" id="1_sides"]
+[ext_resource type="Resource" path="res://data/art/palette.tres" id="2_palette"]
+
+[resource]
+script = ExtResource("1_sides")
+palette = ExtResource("2_palette")
+foe_light = &"void_light"
+foe_dark = &"void_dark"
+foe_crack = &"void_crack"
+foe_stone = &"ground_mid"
+foe_tint = 0.22
+foe_shade = 0.7
+foe_elite = &"rayse_gold"
+foe_line = 0.45
+army_light = &"honor"
+army_stone = &"bone"
+army_tint = 0.25
+army_shade = 0.85
+army_line = 0.0

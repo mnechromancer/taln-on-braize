@@ -1437,6 +1437,20 @@ Jamison, after his first run ("expand the map") and three maps to try on a page:
 | 8 | Counted on every kind of ground, by the kit in his hand: seconds, who fell, what he lost. In the log's summary (`grounds`), and on the end screen of a map with more than one kind | `KitRun.by_ground`, `KitRunLog`, `KitMenu` | The insight he asked for, from his own runs too |
 | 9 | The start screen has a row for the map | `KitMenu` | He can go from one to the next without a command line |
 
+### v1.63 — 2026-12-26 (P2-48: friend and enemy colors, and the Thunderclast's body)
+
+Jamison, 2026-12-26: "I think we could do with a slight bit more merging in graphics style between map/sprite/effect but we're getting there. Distinguishing between friendly and enemy colors would be good. You could use the Rayse, Stormlight, and Voidlight articles on coppermind". Only the four-kit run changes. No number of play does but row 6. He picked "Violet, heavy Thunderclast" on 2026-12-26, from a page with violet and red for the enemy and two bodies to try (Art Direction v1.4).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Theirs**: black stone, violet light that is dark in the middle and bright at the rim, and red only in their eyes, their cracks and the splits of a Fortress. New signal colours `void_light`, `void_dark` and `void_crack`; `rayse_gold` is what an elite wears (v1.64 #12): paler than Taln's ochre (`KitLook.elite_gold`). The enemies' models still say `threat` and `bone`: `KitLook.worn` says what those show as on this run | `KitSidesTuning`, `kit_sides_tuning.tres`, `KitLook`, `art/palette.json` | Everything of theirs was one pink, on stone as pale as his army's |
+| 2 | **His**: the army is pale stone with white-blue light, `honor`, brightest in the middle. It was teal. The Summoner's colour goes with it; the other three kits keep theirs | the same | Stormlight against Voidlight |
+| 3 | Everybody has a line round him. An enemy's has some violet in it, everyone else's is black (`foe_line`) | `kit_card.gdshader` | Far off a figure is mostly its line |
+| 4 | **Effects in the map's squares**: chips, sparks, spikes, shots, spores, beams, rings, trails and the Well are drawn in 3 cm squares, in a few flat shades with a dark line, as the stone and the figures are. A mark of theirs on the ground has teeth pointing in; his rings are plain | `kit_bit`, `kit_streak`, `kit_glow`, `kit_pool`, `kit_ring`, `kit_trail` (`game/shaders/`), `KitFx`, `KitShots` | They were smooth flat shapes over a picture made of pixels |
+| 5 | **The Thunderclast has a body**: a giant of boulders with a mane of splinters, 3,492 triangles, 15 parts with joints. It kneels while it is shut, gets up when the last Fortress falls, turns its face to him, lifts an arm before a throw, walks with the standing foot in place, and falls apart into rubble that stays. | `KitClast`, `art/blender/kit_clast`, `kit_clast_tuning.tres` | It was the Shelf's breaker on three legs, in pink |
+| 6 | Its three eyes are on the body (two in the face, one in the chest) and go where it goes, so a shot has to follow them. How wide a hit counts and how long an eye is open stay as they were. Its throw leaves from its hand, at the height it did | `KitFoeStone.eye_at`, `KitRun` | An eye has to be where he sees it |
+| 7 | "Off" beside a kit on the HUD is grey, not the enemy's colour | `KitHud` | It isn't theirs |
+
 ### v1.64 — 2026-12-26 (P2-49: enemies with a trade, three elites, and better minions on a road he has cleared)
 
 Jamison, after his first run: "start thinking about more minion variety (especially elites)", and in a report from the game: "Defeating enemy contructions should give rewards in the form of better minions in that lane". Nine were tried on a page ("Taln's new enemies"); these five came first there because in his run he shot thorns nearly all the time and was under the map for 0.9 s. (v1.63 belongs to the colors of friend and enemy, P2-48.)
@@ -1454,7 +1468,7 @@ Jamison, after his first run: "start thinking about more minion variety (especia
 | 9 | One of the swarm can have a mind of its own: a goal past every lure, a leap, a pose, another figure, a blow's worth, and what each kit did to it. All of it goes with that enemy. A ray's hit on a wide enemy counts for its eye if it goes on into it | `SwarmServer` ("one with a mind of its own") | Elites are told what to do from GDScript; the swarm stays the only one that moves, draws and hurts enemies |
 | 10 | The first of a kind has a card, once for each player; later its name is said. An elite he has met has a bar under the others, and a gold square on the small map | `KitHud`, `KitText.FOES` | He can't be asked to answer what he wasn't told |
 | 11 | The log has `met`, `elite_fell` (after how long, with which kit in his hand), `student_shut` and `road_won`; the summary who came and who fell | `KitRunLog` | To see on his next run whether he answered them |
-| 12 | An elite may wear **gold**, in its parts, its blow and its bar. Nobody else of the enemy does (Jamison, 2026-12-26, asked about rule 5 of the Art Direction: "That sounds good") | Art Direction rule 5, `KitFoes.GOLD` | He sees at once which one is an elite |
+| 12 | An elite may wear **gold**, in its parts, its blow and its bar. Nobody else of the enemy does (Jamison, 2026-12-26, asked about rule 5 of the Art Direction: "That sounds good") | Art Direction rule 5, `KitLook.elite_gold` | He sees at once which one is an elite |
 
 Kit bot, 24 whole runs each way (every start, seeds 1 to 6, `--held=1`): held 21 of 24 with them, 23 of 24 without. Every run that closed started as Meteor or Plaguebringer, at 448 to 559 s. The Summoner is through in 196 to 239 s and meets one elite; the bot never goes under the map. The numbers stay until Jamison has played it.
 

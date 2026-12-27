@@ -223,7 +223,7 @@ func _struck_eye(at: Vector3, thorn: Dictionary) -> void:
 	var far: float = at.distance_to(thorn.from)
 	farthest = maxf(farthest, far)
 	run.struck_eye.emit(true)
-	run.fx.puff(at, 10, KitLook.PALETTE.color(&"threat"), 5.0, 0.12, 0.5)
+	run.fx.puff(at, 10, KitLook.foe_crack(), 5.0, 0.12, 0.5)
 	run.sounds.play(&"shot", taln.global_position, 0.6, 1.4)
 	if far > 30.0:
 		run.pop(KitText.FAR % far, at + Vector3.UP * 0.6)

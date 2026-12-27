@@ -114,7 +114,7 @@ func _set_up() -> void:
 		_was[&"taln_range"] = _taln_light.omni_range
 	for stone in run.all_stones():
 		var lamp := OmniLight3D.new()
-		lamp.light_color = KitLook.PALETTE.color(&"threat")
+		lamp.light_color = KitLook.foe_light()
 		lamp.light_energy = tuning.foe_energy
 		lamp.omni_range = tuning.foe_range * (1.4 if stone.is_breaker else 1.0)
 		lamp.position = Vector3(0.0, stone.height * 0.6, stone.radius + 1.6)
@@ -139,7 +139,7 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	var palette: Palette = tuning.palette
 	_push(&"kit_below", 1.0 if lit else 0.0)
 	_push(&"kit_seep", palette.color(tuning.seep_role))
-	_push(&"kit_hot", palette.color(tuning.hot_role))
+	_push(&"kit_hot", KitLook.foe_light())
 	var ground: ShaderMaterial = (run.get_node("StationGround") as StationGround).material as ShaderMaterial
 	for material: ShaderMaterial in [ground, _ice_material]:
 		if material == null:
@@ -432,7 +432,7 @@ func _show_steps() -> void:
 			var ours: Color = KitLook.kit_color(&"earth") if one.sort == &"warden" else KitLook.kit_color(&"summon")
 			count = _step(count, one.global_position, tuning.step_ours * maxf(1.0, one.def.radius * 1.6) * one.big, ours)
 	var swarm: SwarmServer = run.swarm()
-	var foe: Color = KitLook.PALETTE.color(&"threat")
+	var foe: Color = KitLook.foe_light()
 	var ill: Color = KitLook.kit_color(&"plague")
 	for slot: int in swarm.indices_in_radius(at, tuning.step_reach):
 		var there: Vector3 = swarm.get_enemy_position(slot)

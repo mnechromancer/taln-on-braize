@@ -1,0 +1,351 @@
+class_name KitClast
+extends Node3D
+## The Thunderclast's body on the four-kit run (P2-48): a giant of stones with
+## joints. It kneels like a heap of rock while it is shut, gets up, breathes and
+## looks at whoever it is after, lifts an arm to throw, walks with its feet on
+## the ground, and comes apart when it falls. Only how it looks: KitFoeStone is
+## what stands there, and the run says what it does.
+
+const BODY: PackedScene = preload("res://art/models/kit_clast.glb")
+const STONE := &"Clast_Stone"
+const GRAVITY := 18.0
+const SIDES: Array[StringName] = [&"R", &"L"]
+
+var tuning: KitClastTuning
+## Every part by its name, and where it hangs when it stands straight.
+var parts: Dictionary[StringName, MeshInstance3D] = {}
+var rest: Dictionary[StringName, Vector3] = {}
+## Its eyes, as many as the stone has: the first two in its face, the last in its chest.
+var eyes: Array[MeshInstance3D] = []
+var stone_look: ShaderMaterial
+var crack_look: ShaderMaterial
+
+## 1 on its knees, 0 up.
+var kneels: float = 1.0
+var is_up: bool = false
+## Where whoever it is after is, or null.
+var after: Variant = null
+## How far through a step it is, 0 to 1; below 0 it doesn't walk.
+var stride: float = -1.0
+
+var _clock: float = 0.0
+var _turned: float = 0.0
+var _look := Vector2.ZERO
+var _wind: float = 0.0
+var _threw: float = 9.0
+var _recoil: float = 0.0
+var _walks: float = 0.0
+var _swings: int = 0
+var _last_stride: float = -1.0
+var _going := Vector3.ZERO
+var _was_at := Vector3.ZERO
+## Each foot: where it stands in the world, and where its step began.
+var _stands: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _placed: bool = false
+var _heart: OmniLight3D
+var _wisps: CPUParticles3D
+var _lit: float = 0.0
+## What falls: {node, going, spin, low}.
+var _pieces: Array[Dictionary] = []
+
+
+func set_up(of: KitClastTuning) -> void:
+	tuning = of
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var model: Node3D = BODY.instantiate()
+	add_child(model)
+	stone_look = KitLook.stone(KitLook.sides.stone_of_theirs(), KitLook.PALETTE.color(&"ground_mid").darkened(tuning.dark))
+	stone_look.set_shader_parameter("toned", true)
+	stone_look.set_shader_parameter("veins", tuning.veins)
+	stone_look.set_shader_parameter("vein", KitLook.foe_crack())
+	stone_look.set_shader_parameter("rim", tuning.rim)
+	crack_look = KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45))
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parts[part.name] = part
+		rest[part.name] = part.position
+		for i in part.mesh.get_surface_count():
+			var is_stone: bool = StringName(part.mesh.surface_get_material(i).resource_name) == STONE
+			part.set_surface_override_material(i, stone_look if is_stone else crack_look)
+	_heart = OmniLight3D.new()
+	_heart.light_color = KitLook.foe_crack()
+	_heart.omni_range = tuning.heart_range
+	_heart.position = Vector3(0.0, 1.5, 0.9)
+	parts[&"Chest"].add_child(_heart)
+	_wisps = CPUParticles3D.new()
+	_wisps.amount = maxi(tuning.wisps, 1)
+	_wisps.emitting = tuning.wisps > 0
+	_wisps.lifetime = 1.8
+	_wisps.mesh = KitLook.card()
+	_wisps.material_override = KitLook.bit_look(KitLook.Bit.WISP, KitLook.foe_light())
+	_wisps.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_wisps.emission_box_extents = Vector3(2.4, 1.2, 1.0)
+	_wisps.direction = Vector3.UP
+	_wisps.spread = 25.0
+	_wisps.gravity = Vector3(0.0, 0.8, 0.0)
+	_wisps.initial_velocity_min = 0.4
+	_wisps.initial_velocity_max = 1.4
+	_wisps.scale_amount_min = 0.25
+	_wisps.scale_amount_max = 0.8
+	_wisps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wisps.position = Vector3(0.0, 2.4, -0.7)
+	parts[&"Chest"].add_child(_wisps)
+
+
+## An eye at this place of the straight body, on whichever part is there.
+func add_eye(at: Vector3, on: StringName, wide: float) -> MeshInstance3D:
+	var eye: MeshInstance3D = KitLook.bit(KitLook.Bit.STAR, KitLook.foe_crack(), wide, Color.WHITE)
+	(eye.material_override as ShaderMaterial).set_shader_parameter("pull", tuning.eye_pull)
+	parts[on].add_child(eye)
+	eye.position = at - _rest_of(on)
+	eyes.append(eye)
+	return eye
+
+
+## As it was at the start: on its knees, or up.
+func reset(shut: bool) -> void:
+	for piece: Dictionary in _pieces:
+		(piece.node as MeshInstance3D).top_level = false
+	_pieces.clear()
+	for called: StringName in parts:
+		parts[called].transform = Transform3D(Basis.IDENTITY, rest[called])
+	is_up = not shut
+	kneels = 1.0 if shut else 0.0
+	stride = -1.0
+	_walks = 0.0
+	_turned = 0.0
+	_look = Vector2.ZERO
+	_threw = 9.0
+	_wind = 0.0
+	_recoil = 0.0
+	_placed = false
+	_lit = 0.0 if shut else 1.0
+	rotation = Vector3.ZERO
+	_wisps.emitting = tuning.wisps > 0
+	_heart.visible = true
+
+
+## How far it has its arm back, 0 to 1.
+func wind_up(much: float) -> void:
+	_wind = maxf(_wind, much)
+
+
+func throw_now() -> void:
+	_wind = 0.0
+	_threw = 0.0
+
+
+## The hand it throws with.
+func hand() -> Vector3:
+	return parts[&"HandR"].global_position
+
+
+func struck(much: float) -> void:
+	_recoil = minf(1.0, _recoil + much)
+
+
+func flash(much: float) -> void:
+	stone_look.set_shader_parameter("base", KitLook.sides.stone_of_theirs().lerp(Color.WHITE, much * 0.6))
+
+
+## Nothing holds it up any more.
+func come_apart(rng: RandomNumberGenerator) -> void:
+	if not _pieces.is_empty():
+		return
+	_wisps.emitting = false
+	for called: StringName in parts:
+		var part: MeshInstance3D = parts[called]
+		var there: Transform3D = part.global_transform
+		part.top_level = true
+		part.global_transform = there
+		var out: Vector3 = there * part.mesh.get_aabb().get_center() - global_position
+		out.y = 0.0
+		var size: Vector3 = part.mesh.get_aabb().size
+		_pieces.append({"node": part, "going": out.normalized() * rng.randf_range(0.6, 2.6) + Vector3.UP * rng.randf_range(0.0, 2.2),
+				"spin": Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(-0.8, 0.8), rng.randf_range(-1.6, 1.6)),
+				"wait": there.origin.y * 0.02 + rng.randf() * 0.12, "low": minf(size.x, minf(size.y, size.z)) * 0.32})
+
+
+func _process(delta: float) -> void:
+	if tuning == null:
+		return
+	_clock += delta
+	if not _pieces.is_empty():
+		_fall(delta)
+		return
+	kneels = move_toward(kneels, 0.0 if is_up else 1.0, delta / tuning.rise_seconds)
+	_lit = move_toward(_lit, 1.0 if is_up else tuning.shut_light, delta * 0.8)
+	crack_look.set_shader_parameter("lit", _lit)
+	stone_look.set_shader_parameter("vein_lit", _lit)
+	_heart.light_energy = tuning.heart_energy * _lit * (0.85 + 0.15 * sin(_clock * 2.4))
+	_recoil = maxf(0.0, _recoil - delta * 2.5)
+	_threw += delta
+	_pose(delta)
+	_wind = maxf(0.0, _wind - delta * 1.5)
+
+
+# --- how it stands -----------------------------------------------------------------
+
+func _pose(delta: float) -> void:
+	var here: Vector3 = global_position
+	if not _placed:
+		_was_at = here
+	var going: Vector3 = (here - _was_at) / maxf(delta, 0.0001)
+	_was_at = here
+	var walking: bool = stride >= 0.0
+	_walks = move_toward(_walks, 1.0 if walking else 0.0, delta * 1.6)
+	if walking and going.length() > 0.05:
+		_going = _going.lerp(going, minf(1.0, delta * 3.0))
+		_turned = rotate_toward(_turned, atan2(_going.x, _going.z), delta * 0.7)
+	rotation.y = _turned
+	if not _placed:
+		_placed = true
+		for i in 2:
+			_stands[i] = _foot_home(i)
+	_step(walking, delta)
+	# Toward whoever it is after: the head goes most of the way, the chest some.
+	var want := Vector2.ZERO
+	if after != null and is_up:
+		var to: Vector3 = to_local(after as Vector3) - Vector3(0.0, 7.0, 0.0)
+		want = Vector2(clampf(atan2(to.x, to.z), -1.1, 1.1), clampf(atan2(-to.y, Vector2(to.x, to.z).length()), -0.3, 0.7))
+	_look = _look.lerp(want, minf(1.0, delta * 1.8))
+	var down: float = smoothstep(0.0, 1.0, kneels)
+	var up: float = 1.0 - down
+	var breath: float = sin(_clock * (0.9 if is_up else 0.5))
+	# The weight goes over to the foot that stands.
+	var over: float = sin((stride if walking else 0.0) * PI) * (1.0 if _swings == 0 else -1.0) * _walks
+	var hips: MeshInstance3D = parts[&"Hips"]
+	hips.position = rest[&"Hips"] + Vector3(over * tuning.sway, -tuning.kneel_down * down + breath * 0.05
+			- _walks * tuning.stoop + absf(over) * tuning.bob - _recoil * 0.12, -0.35 * down - _recoil * 0.25)
+	hips.basis = Basis.from_euler(Vector3(0.34 * down + 0.06 * _walks, 0.0, -over * 0.05))
+	var cast: float = _cast()
+	var chest: MeshInstance3D = parts[&"Chest"]
+	chest.basis = Basis.from_euler(Vector3(0.52 * down + breath * 0.025 + 0.1 * _walks - _recoil * 0.18 + cast * 0.3,
+			_look.x * 0.3 * up - over * 0.1 + cast * 0.35, over * 0.04))
+	var head: MeshInstance3D = parts[&"Head"]
+	head.basis = Basis.from_euler(Vector3(0.45 * down + _look.y * 0.7 * up - breath * 0.03 - _recoil * 0.3 - 0.1 * _walks, _look.x * 0.55 * up, 0.0))
+	_arms(down, breath, over, cast)
+	for i in 2:
+		_leg(i)
+
+
+## The throwing arm: below 0 it goes back, above 0 it comes over.
+func _cast() -> float:
+	if _threw < 0.22:
+		return lerpf(-1.0, 1.0, smoothstep(0.0, 0.22, _threw))
+	if _threw < 1.4:
+		return 1.0 - smoothstep(0.45, 1.4, _threw)
+	return -smoothstep(0.0, 1.0, _wind)
+
+
+func _arms(down: float, breath: float, over: float, cast: float) -> void:
+	for i in 2:
+		var side: float = -1.0 if i == 0 else 1.0
+		# Hands on the ground before it while it kneels; else they hang and swing.
+		var shoulder := Vector3(-0.85 * down + side * over * 0.22 * -1.0 + breath * 0.02, 0.0, side * (0.06 + 0.02 * breath) + side * 0.12 * down)
+		var elbow: float = -0.12 - 0.5 * down - 0.12 * _walks
+		if i == 0:
+			var back: float = maxf(0.0, -cast)
+			var fore: float = maxf(0.0, cast)
+			shoulder.x += -2.75 * back - 1.15 * fore
+			shoulder.z += -0.25 * back
+			elbow += -0.9 * back + 0.05 * fore
+		var name_of: StringName = SIDES[i]
+		parts[StringName("Arm%s" % name_of)].basis = Basis.from_euler(shoulder)
+		parts[StringName("Fore%s" % name_of)].basis = Basis.from_euler(Vector3(elbow, 0.0, 0.0))
+		parts[StringName("Hand%s" % name_of)].basis = Basis.from_euler(Vector3(0.15 * down + 0.05 * breath, 0.0, 0.0))
+
+
+## Where a foot stands when nothing moves, in the world.
+func _foot_home(i: int) -> Vector3:
+	return global_transform * _rest_of(StringName("Foot%s" % SIDES[i]))
+
+
+## The feet stay where they were put; one at a time goes on ahead.
+func _step(walking: bool, delta: float) -> void:
+	if walking:
+		if stride < _last_stride or _last_stride < 0.0:
+			_swings = 1 - _swings
+			_from[_swings] = _stands[_swings]
+		var ahead: Vector3 = _foot_home(_swings) + _going * tuning.step_seconds * (1.5 - stride)
+		var along: float = smoothstep(0.12, 0.95, stride)
+		_stands[_swings] = _from[_swings].lerp(ahead, along) + Vector3.UP * sin(along * PI) * tuning.step_high
+		if stride > 0.97:
+			_stands[_swings].y = _foot_home(_swings).y
+	else:
+		for i in 2:
+			_stands[i] = _stands[i].lerp(_foot_home(i), minf(1.0, delta * 5.0))
+	_last_stride = stride if walking else -1.0
+
+
+## Bends a leg so that its foot is where it stands.
+func _leg(i: int) -> void:
+	var thigh: StringName = StringName("Thigh%s" % SIDES[i])
+	var shin: StringName = StringName("Shin%s" % SIDES[i])
+	var foot: StringName = StringName("Foot%s" % SIDES[i])
+	var hips: Transform3D = parts[&"Hips"].transform
+	var from: Vector3 = hips * rest[thigh]
+	var to: Vector3 = to_local(_stands[i])
+	var upper: float = rest[shin].length()
+	var lower: float = rest[foot].length()
+	var way: Vector3 = to - from
+	var long: float = clampf(way.length(), absf(upper - lower) + 0.05, upper + lower - 0.02)
+	way = way.normalized()
+	# Its knees go forward and a little out.
+	var knee_way := Vector3((-1.0 if i == 0 else 1.0) * (0.25 + 0.5 * kneels), 0.0, 1.0)
+	knee_way = (knee_way - way * knee_way.dot(way)).normalized()
+	var along: float = (upper * upper - lower * lower + long * long) / (2.0 * long)
+	var knee: Vector3 = from + way * along + knee_way * sqrt(maxf(0.0, upper * upper - along * along))
+	var turned_upper: Basis = _turn(rest[shin], knee - from, knee_way)
+	var turned_lower: Basis = _turn(rest[foot], from + way * long - knee, knee_way)
+	parts[thigh].basis = hips.basis.inverse() * turned_upper
+	parts[shin].basis = turned_upper.inverse() * turned_lower
+	parts[foot].basis = turned_lower.inverse()
+
+
+## Turns a bone that lay this way so that it lies that way, its front to the same side.
+static func _turn(from: Vector3, to: Vector3, front: Vector3) -> Basis:
+	return _frame(to, front) * _frame(from, Vector3(0.0, 0.0, 1.0)).inverse()
+
+
+static func _frame(down: Vector3, front: Vector3) -> Basis:
+	var y: Vector3 = -down.normalized()
+	var x: Vector3 = y.cross(front).normalized()
+	return Basis(x, y, x.cross(y))
+
+
+## A part's joint in the straight body.
+func _rest_of(called: StringName) -> Vector3:
+	var at := Vector3.ZERO
+	var node: Node = parts[called]
+	while node is MeshInstance3D:
+		at += rest[StringName(node.name)]
+		node = node.get_parent()
+	return at
+
+
+func _fall(of_the_world: float) -> void:
+	# The world is slow while the run ends, and the end screen comes before it would lie still.
+	var delta: float = of_the_world * lerpf(1.0, 1.0 / maxf(Engine.time_scale, 0.1), tuning.fall_own_time)
+	_lit = move_toward(_lit, 0.0, delta * 0.9)
+	crack_look.set_shader_parameter("lit", _lit)
+	stone_look.set_shader_parameter("vein_lit", _lit)
+	_heart.light_energy = tuning.heart_energy * _lit
+	for piece: Dictionary in _pieces:
+		piece.wait -= delta
+		if piece.wait > 0.0:
+			continue
+		var node: MeshInstance3D = piece.node
+		var spin: Vector3 = piece.spin
+		var middle: Vector3 = node.global_transform * node.mesh.get_aabb().get_center()
+		piece.going.y -= GRAVITY * delta
+		var going: Vector3 = piece.going
+		if middle.y + going.y * delta < piece.low and going.y < 0.0:
+			# Once it bounces, and less each time.
+			going = Vector3(going.x * 0.5, -going.y * 0.18 if going.y < -2.5 else 0.0, going.z * 0.5)
+			piece.going = going
+			piece.spin = spin * 0.35
+		var by: Basis = Basis.from_euler(spin * delta)
+		node.global_transform = Transform3D(by * node.global_basis, middle + by * (node.global_position - middle) + going * delta)

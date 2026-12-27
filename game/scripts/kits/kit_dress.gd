@@ -5,11 +5,6 @@ extends RefCounted
 ## swarm is the plain stone each of these stands in for.
 
 const SIDES := 9
-const BREAKER: PackedScene = preload("res://art/models/shelf_breaker.glb")
-const BREAKER_SEAM := &"Breaker_Seam"
-## The breaker's model is 12.4 m tall and stands off its own middle.
-const BREAKER_SIZE := 0.78
-const BREAKER_AT := Vector3(-1.1, 0.0, 0.0)
 
 
 ## A column's place: foot, radius, height, lean (radians), shade.
@@ -32,6 +27,30 @@ static func _shaft() -> ArrayMesh:
 	from.radial_segments = SIDES
 	from.rings = 0
 	tool.append_from(from, 0, Transform3D(Basis(), Vector3.UP * 0.5))
+	return tool.commit()
+
+
+## A splinter that stands on its foot: straight for a while, then to a point
+## that isn't quite over its middle.
+static func splinter(radius: float, height: float, number: int) -> ArrayMesh:
+	const ROUND := 5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = number + 1
+	var foot: PackedVector3Array = []
+	var waist: PackedVector3Array = []
+	for k in ROUND:
+		var out := Vector3(cos(TAU * k / ROUND), 0.0, sin(TAU * k / ROUND)) * radius
+		foot.append(out * rng.randf_range(0.8, 1.05))
+		waist.append(out * rng.randf_range(0.6, 0.85) + Vector3.UP * height * rng.randf_range(0.36, 0.5))
+	var tip := Vector3(rng.randf_range(-0.3, 0.3) * radius, height, rng.randf_range(-0.3, 0.3) * radius)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	for k in ROUND:
+		var j: int = (k + 1) % ROUND
+		for at: Vector3 in [foot[k], waist[k], waist[j], foot[k], waist[j], foot[j], waist[k], tip, waist[j]]:
+			tool.add_vertex(at)
+	tool.generate_normals()
 	return tool.commit()
 
 
@@ -120,16 +139,17 @@ static func far_off(map: Rect2) -> Array[Column]:
 
 
 ## An outpost: a tall stone with a lit split, the block its eye is in, and
-## eight smaller stones bowed in to it. Two materials: its stone and its light.
-static func outpost(radius: float, height: float, eye: Vector3, stone: Material, light: Material) -> Node3D:
+## eight smaller stones bowed in to it. split: what shows in its splits. light:
+## what floats over it.
+static func outpost(radius: float, height: float, eye: Vector3, stone: Material, split: Material, light: Material) -> Node3D:
 	var root := Node3D.new()
 	root.add_child(KitLook.part(KitLook.post(radius * 0.44, radius * 0.78, height * 1.05, SIDES), stone, Vector3.UP * height * 0.525,
 			Vector3(0.0, 0.0, -0.04)))
 	# The eye looks out of this, and the split goes down from it.
 	root.add_child(KitLook.part(KitLook.box(Vector3(1.9, 2.1, eye.z - 0.35)), stone, Vector3(eye.x, eye.y, (eye.z - 0.35) * 0.5)))
-	root.add_child(KitLook.part(KitLook.box(Vector3(0.3, eye.y - 1.4, 0.3)), light, Vector3(eye.x, (eye.y - 1.4) * 0.5 + 0.2, radius * 0.74)))
+	root.add_child(KitLook.part(KitLook.box(Vector3(0.3, eye.y - 1.4, 0.3)), split, Vector3(eye.x, (eye.y - 1.4) * 0.5 + 0.2, radius * 0.74)))
 	for side: float in [-1.0, 1.0]:
-		root.add_child(KitLook.part(KitLook.box(Vector3(0.3, height * 0.42, 0.34)), light, Vector3(side * radius * 0.55, height * 0.6, 0.0)))
+		root.add_child(KitLook.part(KitLook.box(Vector3(0.3, height * 0.42, 0.34)), split, Vector3(side * radius * 0.55, height * 0.6, 0.0)))
 	root.add_child(KitLook.part(KitLook.post(0.0, 0.5, 0.75, 4), light, Vector3.UP * (height + 1.35)))
 	root.add_child(KitLook.part(KitLook.post(0.5, 0.0, 0.75, 4), light, Vector3.UP * (height + 0.6)))
 	for i in 8:
@@ -143,35 +163,4 @@ static func outpost(radius: float, height: float, eye: Vector3, stone: Material,
 		lean.add_child(KitLook.part(KitLook.post(radius * 0.1, radius * 0.25, tall, SIDES), stone, Vector3.UP * tall * 0.5))
 		hand.add_child(lean)
 		root.add_child(hand)
-	return root
-
-
-## The breaker: the Shelf's, on its three legs, with a face hung under it that its eyes are in.
-static func breaker(eyes: Array[Vector3], stone: Material, light: Material) -> Node3D:
-	var root := Node3D.new()
-	var model: Node3D = BREAKER.instantiate()
-	model.scale = Vector3.ONE * BREAKER_SIZE
-	model.position = BREAKER_AT
-	root.add_child(model)
-	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var piece := node as MeshInstance3D
-		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for i in piece.mesh.get_surface_count():
-			var source: Material = piece.mesh.surface_get_material(i)
-			var seam: bool = source != null and StringName(source.resource_name) == BREAKER_SEAM
-			piece.set_surface_override_material(i, light if seam else stone)
-	if eyes.is_empty():
-		return root
-	var box := AABB(eyes[0], Vector3.ZERO)
-	for eye: Vector3 in eyes:
-		box = box.expand(eye)
-	var middle: Vector3 = box.get_center()
-	var front: float = box.position.z - 0.35
-	# Three slabs, wider at the top, back to the spike under its bowl.
-	for spec: Array in [[1.15, 0.55, 0.0], [0.15, 0.4, -0.25], [-1.0, 0.25, -0.5]]:
-		var wide: float = box.size.x + 1.6 * (0.6 + spec[1])
-		root.add_child(KitLook.part(KitLook.box(Vector3(wide, 1.35, front)), stone,
-				Vector3(middle.x, middle.y + spec[0], front * 0.5 + spec[2] * 0.5), Vector3(-0.05, 0.0, 0.0)))
-	for side: float in [-1.0, 1.0]:
-		root.add_child(KitLook.part(KitLook.box(Vector3(0.16, 3.4, 0.2)), light, Vector3(middle.x + side * (box.size.x * 0.5 + 1.0), middle.y + 0.7, front)))
 	return root

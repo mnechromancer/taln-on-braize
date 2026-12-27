@@ -23,9 +23,6 @@ const STUDENT: SwarmType = preload("res://data/swarm/kits/kit_student.tres")
 const PORTER: SwarmType = preload("res://data/swarm/kits/kit_porter.tres")
 const ELITES: Dictionary[StringName, SwarmType] = {&"kit_duelist": DUELIST, &"kit_student": STUDENT, &"kit_porter": PORTER}
 
-## What sets an elite apart, on the HUD and the map.
-const GOLD := &"stoneward_light"
-
 enum Act { WALK, CROUCH, LEAP, STUCK, KNEEL, TIPPED, REEL }
 
 ## One of them, as long as it is alive.
@@ -250,7 +247,7 @@ func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
 	if gone.type == PORTER:
 		_let_out(at, Vector3.BACK, gone.inside, 1.5)
 	run.sounds.play(&"fell", at, 0.6, 1.3)
-	run.fx.puff(at + Vector3.UP, 30, KitLook.PALETTE.color(GOLD), 9.0, 0.3, 1.0)
+	run.fx.puff(at + Vector3.UP, 30, KitLook.elite_gold(), 9.0, 0.3, 1.0)
 	elite_fell.emit(id, gone.age)
 
 
@@ -287,8 +284,8 @@ func _burn(delta: float) -> void:
 		_fuses.erase(fuse)
 		run.shots.unmark(fuse.mark)
 		var at: Vector3 = fuse.at
-		run.fx.ring(at, tuning.boom_radius, KitLook.PALETTE.color(&"threat"), 0.35)
-		run.fx.puff(at + Vector3.UP, 26, KitLook.PALETTE.color(&"threat"), 10.0, 0.25)
+		run.fx.ring(at, tuning.boom_radius, KitLook.foe_light(), 0.35)
+		run.fx.puff(at + Vector3.UP, 26, KitLook.foe_light(), 10.0, 0.25)
 		run.sounds.play(&"broke", at, 0.9, 0.7)
 		run.hurt_around(at, tuning.boom_radius, tuning.boom_taln, tuning.boom_others)
 		swarm.set_striker(0)
@@ -329,7 +326,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 				return
 			_unmark(foe)
 			run.hurt_around(foe.at, tuning.leap_radius, tuning.leap_taln, tuning.leap_others)
-			run.fx.ring(foe.at, tuning.leap_radius, KitLook.PALETTE.color(&"threat"), 0.3)
+			run.fx.ring(foe.at, tuning.leap_radius, KitLook.foe_light(), 0.3)
 			run.fx.puff(foe.at + Vector3.UP * 0.2, 18, KitLook.PALETTE.color(&"bone"), 7.0)
 			run.sounds.play(&"land", foe.at, 0.8, 1.1)
 			_do(foe, Act.STUCK, FigurePictures.DOING_OPEN)

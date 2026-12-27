@@ -6,22 +6,26 @@ extends Node3D
 const RINGS := 20
 const PUFFS := 20
 const DOTS := 150
+const DOT := 0.24
 const STREAKS := 40
 const SPIKES := 24
 const PLACES := 40
+const SPIKE_TALL := 2.1
+const RING_INNER := 0.86
 
-var _rings: Array[FlashRing] = []
+## {node, look, left, all} each.
+var _rings: Array[Dictionary] = []
 var _next_ring: int = 0
 var _puffs: Array[CPUParticles3D] = []
 var _next_puff: int = 0
 var _dots: MultiMesh
 var _dots_node: MultiMeshInstance3D
-var _dots_material: StandardMaterial3D
+var _dots_material: ShaderMaterial
 var _mark: MeshInstance3D
 var _mark_material: ShaderMaterial
 var _trail: CPUParticles3D
 var _ribbon: Trail3D
-## {node, left, all} each.
+## {node, look, left, all} each.
 var _streaks: Array[Dictionary] = []
 var _next_streak: int = 0
 var _spikes: Array[Dictionary] = []
@@ -33,9 +37,11 @@ var _places_material: ShaderMaterial
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i in RINGS:
-		var ring := FlashRing.new()
+		var look: ShaderMaterial = KitLook.ring_look(RING_INNER, Color.WHITE)
+		var ring := KitLook.part(KitLook.ring_mesh(RING_INNER), look)
+		ring.visible = false
 		add_child(ring)
-		_rings.append(ring)
+		_rings.append({"node": ring, "look": look, "left": 0.0, "all": 1.0})
 	for i in PUFFS:
 		var puff := _particles()
 		puff.one_shot = true
@@ -44,10 +50,10 @@ func _ready() -> void:
 		_puffs.append(puff)
 	_dots = MultiMesh.new()
 	_dots.transform_format = MultiMesh.TRANSFORM_3D
-	_dots.mesh = KitLook.ball(0.11)
+	_dots.mesh = KitLook.card()
 	_dots.instance_count = DOTS
 	_dots.visible_instance_count = 0
-	_dots_material = KitLook.bright(Color.WHITE)
+	_dots_material = KitLook.bit_look(KitLook.Bit.ORB, Color.WHITE)
 	_dots_node = MultiMeshInstance3D.new()
 	_dots_node.multimesh = _dots
 	_dots_node.material_override = _dots_material
@@ -70,12 +76,16 @@ func _ready() -> void:
 	_ribbon = KitLook.trail(Color.WHITE, 0.4, 0.45)
 	add_child(_ribbon)
 	for i in STREAKS:
-		var streak := KitLook.part(KitLook.box(Vector3.ONE), KitLook.bright(Color.WHITE, 0.99))
+		var look := ShaderMaterial.new()
+		look.shader = preload("res://shaders/kit_streak.gdshader")
+		# Over the outline pass, which redraws everything solid.
+		look.render_priority = 1
+		var streak := KitLook.part(KitLook.card(), look)
 		streak.visible = false
 		add_child(streak)
-		_streaks.append({"node": streak, "left": 0.0, "all": 1.0})
+		_streaks.append({"node": streak, "look": look, "left": 0.0, "all": 1.0})
 	for i in SPIKES:
-		var spike := KitLook.part(KitLook.post(0.0, 0.55, 1.9, 4), KitLook.bright(Color.WHITE))
+		var spike := KitLook.part(KitDress.splinter(0.5, SPIKE_TALL, i), KitLook.stone(Color.WHITE, KitLook.PALETTE.color(&"bone")))
 		spike.visible = false
 		add_child(spike)
 		_spikes.append({"node": spike, "left": 0.0, "at": Vector3.ZERO})
@@ -89,12 +99,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	for one: Dictionary in _streaks:
-		if one.left > 0.0:
-			one.left -= delta
-			var node: MeshInstance3D = one.node
-			(node.material_override as StandardMaterial3D).albedo_color.a = clampf(one.left / one.all, 0.0, 1.0)
-			node.visible = one.left > 0.0
+	for list: Array[Dictionary] in [_streaks, _rings]:
+		for one: Dictionary in list:
+			if one.left > 0.0:
+				one.left -= delta
+				(one.look as ShaderMaterial).set_shader_parameter("left", clampf(one.left / one.all, 0.0, 1.0))
+				(one.node as MeshInstance3D).visible = one.left > 0.0
 	for one: Dictionary in _spikes:
 		if one.left > 0.0:
 			one.left -= delta
@@ -102,7 +112,7 @@ func _process(delta: float) -> void:
 			node.visible = one.left > 0.0 and one.left < 0.4
 			# Up at once, down slowly.
 			var up: float = clampf((0.4 - one.left) * 12.0, 0.0, 1.0) * clampf(one.left * 5.0, 0.0, 1.0)
-			node.position = (one.at as Vector3) + Vector3.UP * (up * 1.9 - 0.95)
+			node.position = (one.at as Vector3) + Vector3.UP * (up - 1.0) * SPIKE_TALL
 
 
 ## A line that fades: a thorn's way, a bolt.
@@ -116,7 +126,10 @@ func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: flo
 	var dir: Vector3 = (to - from) / length
 	var up: Vector3 = Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
 	node.global_transform = Transform3D(Basis.looking_at(dir, up).scaled_local(Vector3(width, width, length)), (from + to) * 0.5)
-	(node.material_override as StandardMaterial3D).albedo_color = color
+	var look: ShaderMaterial = one.look
+	look.set_shader_parameter("color", color)
+	look.set_shader_parameter("core", KitLook.core_of(color))
+	look.set_shader_parameter("left", 1.0)
 	node.visible = true
 	one.left = seconds
 	one.all = seconds
@@ -128,7 +141,7 @@ func spike(at: Vector3, color: Color, later: float = 0.0) -> void:
 	_next_spike = (_next_spike + 1) % SPIKES
 	one.at = Vector3(at.x, 0.0, at.z)
 	one.left = 0.4 + later
-	((one.node as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = color.darkened(0.2)
+	((one.node as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("base", color * 0.8)
 
 
 ## A blow in front of him: an arc of bits.
@@ -158,22 +171,32 @@ func hide_places() -> void:
 
 
 func ring(at: Vector3, radius: float, color: Color, seconds: float = 0.35) -> void:
-	var one: FlashRing = _rings[_next_ring]
+	var one: Dictionary = _rings[_next_ring]
 	_next_ring = (_next_ring + 1) % RINGS
-	one.color = color
-	one.time = seconds
-	one.show_at(at, radius)
+	var node: MeshInstance3D = one.node
+	node.global_position = at + Vector3.UP * FlashRing.LIFT
+	node.scale = Vector3(radius, 1.0, radius)
+	var look: ShaderMaterial = one.look
+	look.set_shader_parameter("color", color)
+	look.set_shader_parameter("left", 1.0)
+	node.visible = seconds > 0.0
+	one.left = seconds
+	one.all = seconds
 
 
-## A burst of bits: how many, how fast, how big.
+## A burst of bits: how many, how fast, how big. Bone is stone and comes off in
+## chips; any other color is light and goes in sparks.
 func puff(at: Vector3, amount: int, color: Color, speed: float = 6.0, size: float = 0.22, seconds: float = 0.7) -> void:
 	var one: CPUParticles3D = _puffs[_next_puff]
 	_next_puff = (_next_puff + 1) % PUFFS
 	one.global_position = at
 	one.amount = maxi(amount, 1)
 	one.lifetime = seconds
-	(one.mesh as BoxMesh).size = Vector3.ONE * size
-	(one.material_override as StandardMaterial3D).albedo_color = color
+	var stone: bool = color.is_equal_approx(KitLook.PALETTE.color(&"bone"))
+	(one.mesh as QuadMesh).size = Vector2.ONE
+	one.scale_amount_min = size * (0.7 if stone else 0.6)
+	one.scale_amount_max = size * (2.0 if stone else 1.5)
+	_paint(one.material_override as ShaderMaterial, KitLook.Bit.CHIP if stone else KitLook.Bit.SPARK, color)
 	one.initial_velocity_min = speed * 0.4
 	one.initial_velocity_max = speed
 	one.restart()
@@ -183,10 +206,11 @@ func puff(at: Vector3, amount: int, color: Color, speed: float = 6.0, size: floa
 func trail(at: Vector3, on: bool, color: Color) -> void:
 	_trail.global_position = at
 	_trail.emitting = on
-	(_trail.material_override as StandardMaterial3D).albedo_color = color
+	_paint(_trail.material_override as ShaderMaterial, KitLook.Bit.SPARK, color)
 	_ribbon.global_position = at
 	# Thin and see-through: the camera is right behind him.
 	_ribbon.color = Color(color, 0.45)
+	(_ribbon.material as ShaderMaterial).set_shader_parameter("core", KitLook.core_of(color))
 	if _ribbon.emitting != on:
 		_ribbon.emitting = on
 
@@ -194,10 +218,10 @@ func trail(at: Vector3, on: bool, color: Color) -> void:
 ## The line of a throw: the places on the way and a ring where it ends.
 ## bold: he is aiming; else only the ring.
 func show_way(path: PackedVector3Array, to: Vector3, radius: float, color: Color, bold: bool, dot_size: float = 1.0) -> void:
-	_dots_material.albedo_color = color
+	_paint(_dots_material, KitLook.Bit.ORB, color)
 	var shown: int = mini(path.size(), DOTS) if bold else 0
 	for i in shown:
-		_dots.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * dot_size), path[i] + Vector3.UP * 0.8))
+		_dots.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * dot_size * DOT), path[i] + Vector3.UP * 0.8))
 	_dots.visible_instance_count = shown
 	_mark.visible = radius > 0.0
 	if radius > 0.0:
@@ -214,13 +238,13 @@ func hide_way() -> void:
 func _particles() -> CPUParticles3D:
 	var one := CPUParticles3D.new()
 	one.emitting = false
-	one.mesh = KitLook.box(Vector3.ONE * 0.2)
-	one.material_override = KitLook.bright(Color.WHITE)
+	one.mesh = KitLook.card()
+	one.material_override = KitLook.bit_look(KitLook.Bit.SPARK, Color.WHITE)
 	one.direction = Vector3.UP
 	one.spread = 75.0
 	one.gravity = Vector3(0.0, -14.0, 0.0)
-	one.scale_amount_min = 0.5
-	one.scale_amount_max = 1.2
+	one.scale_amount_min = 0.1
+	one.scale_amount_max = 0.24
 	one.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	one.emission_sphere_radius = 0.3
 	one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -229,3 +253,10 @@ func _particles() -> CPUParticles3D:
 	fade.add_point(Vector2(1.0, 0.0))
 	one.scale_amount_curve = fade
 	return one
+
+
+func _paint(look: ShaderMaterial, kind: KitLook.Bit, color: Color) -> void:
+	look.set_shader_parameter("kind", kind)
+	look.set_shader_parameter("color", color)
+	# A spark is too small for a dark middle.
+	look.set_shader_parameter("core", color.lerp(Color.WHITE, 0.6) if kind == KitLook.Bit.SPARK else KitLook.core_of(color))

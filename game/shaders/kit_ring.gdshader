@@ -8,6 +8,13 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 color : source_color = vec4(1.0);
 // Where it begins, of its outer edge.
 uniform float inner = 0.9;
+// 1 as it is drawn, 0 gone: it goes square by square.
+uniform float left = 1.0;
+// Theirs (P2-48): teeth that point in, and the ground dark inside it.
+uniform float teeth = 0.0;
+// Metres it is wide at most, 0 as wide as inner says.
+uniform float thick = 0.0;
+uniform vec4 dark : source_color = vec4(0.0);
 
 varying vec3 world_pos;
 varying flat vec3 middle;
@@ -28,11 +35,27 @@ void fragment() {
 		at += to_texel(at, side, texel);
 		square = max(side.x, side.y);
 	}
-	float r = length((at - middle.xz) / wide);
+	vec2 off = at - middle.xz;
+	float r = length(off / wide);
 	// Never thinner than a square, or far off it comes and goes.
-	if (r > 1.0 || r < min(inner, 1.0 - square / min(wide.x, wide.y))) {
+	float least = max(min(wide.x, wide.y), 0.01);
+	float from = min(thick > 0.0 ? max(inner, 1.0 - thick / least) : inner, 1.0 - square / least);
+	if (teeth > 0.0) {
+		float round_it = floor(least * 4.5) + 7.0;
+		float tooth = abs(fract(atan(off.y, off.x) / 6.28318 * round_it) * 2.0 - 1.0);
+		from -= teeth * tooth / max(least, 0.5);
+	}
+	if (r > 1.0 || (left < 1.0 && texel_number(floor(at / max(square, 0.03)) + 300.0) > left * 1.3)) {
 		discard;
 	}
-	ALBEDO = color.rgb;
-	ALPHA = color.a;
+	if (r < from) {
+		if (dark.a <= 0.0) {
+			discard;
+		}
+		ALBEDO = dark.rgb;
+		ALPHA = dark.a * smoothstep(0.0, 1.0, r);
+	} else {
+		ALBEDO = color.rgb;
+		ALPHA = color.a;
+	}
 }

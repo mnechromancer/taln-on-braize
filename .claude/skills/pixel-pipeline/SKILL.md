@@ -44,7 +44,8 @@ Run it: `tools/blendini/blendini.sh py art/pixel/mote/src/build.py` (Git Bash) o
 - Palette roles only (`honor`, `threat`, `ground_mid`, ...), each pixel fully opaque or fully transparent.
   `write_sheet` refuses anything else; the P3 checks read every sheet again.
 - Environment roles for environment marks (Well pools, wear); signal roles only for what the player must read.
-  Threat magenta-red is the enemy's alone; Agony and Stoneward warmth are Taln's alone.
+  Threat magenta-red is the enemy's alone; Agony and Stoneward warmth are Taln's alone. On the four-kit run the enemy's
+  are the `void_*` roles, with `rayse_gold` for elites (Art Direction v1.4).
 - Draw at 1×: one sprite pixel = one pixel of the low-resolution render. At the default framing Taln is about 30 pixels
   tall and a swarm walker about 18, so a pickup is 6–8 pixels and a ground decal for a 4.5 m ring is about 70 across.
 - Telegraphs and stains are ground decals seen from above; the game projects them onto the ground.

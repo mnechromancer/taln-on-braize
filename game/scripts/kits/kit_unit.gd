@@ -427,7 +427,7 @@ func _build() -> void:
 	_material = KitLook.stone(color, KitLook.PALETTE.color(&"bone"), 0.5)
 	_model = Node3D.new()
 	add_child(_model)
-	var lit: StandardMaterial3D = KitLook.bright(color)
+	var lit: ShaderMaterial = KitLook.glow(color)
 	var h: float = def.height
 	var r: float = def.radius
 	match sort:

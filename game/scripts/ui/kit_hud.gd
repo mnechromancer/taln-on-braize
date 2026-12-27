@@ -64,7 +64,7 @@ func _ready() -> void:
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hurt = ColorRect.new()
-	_hurt.color = Color(KitLook.PALETTE.color(&"threat"), 0.0)
+	_hurt.color = Color(KitLook.foe_crack(), 0.0)
 	_hurt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hurt)
 	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -181,7 +181,7 @@ func _build_top() -> void:
 	row.add_theme_constant_override(&"separation", 14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
-	var threat: Color = KitLook.PALETTE.color(&"threat")
+	var threat: Color = KitLook.foe_light()
 	var bars: Array[Array] = [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor")]]
 	for road in run.layout.roads:
 		var side: String = KitText.SIDES[road.id]
@@ -211,7 +211,7 @@ func _build_top() -> void:
 		cell.add_theme_constant_override(&"separation", 2)
 		cell.visible = false
 		those.add_child(cell)
-		var bar: Dictionary = _bar(Vector2(260.0, 11.0), KitLook.PALETTE.color(KitFoes.GOLD))
+		var bar: Dictionary = _bar(Vector2(260.0, 11.0), KitLook.elite_gold())
 		bar["name"] = _text("", 16, TEXT)
 		bar["cell"] = cell
 		cell.add_child(bar.name)
@@ -359,7 +359,7 @@ func card(title: String, line: String, color: Color, ability: StringName = &"") 
 func _on_met(kind: StringName) -> void:
 	var words: Array = KitText.FOES[kind]
 	if Meta.state().know_kit_hint(kind):
-		card(words[0], words[1], KitLook.PALETTE.color(KitFoes.GOLD if KitFoes.ELITES.has(kind) else &"threat"))
+		card(words[0], words[1], KitLook.elite_gold() if KitFoes.ELITES.has(kind) else KitLook.foe_light())
 	else:
 		say(words[0])
 
@@ -480,7 +480,7 @@ func _show_kits() -> void:
 		var state: String = KitText.IN_HAND if kit.in_hand else (KitText.AUTO if kit.auto_on else KitText.OFF)
 		(cell.state as Label).text = state
 		(cell.state as Label).add_theme_color_override(&"font_color",
-				TEXT if kit.in_hand or kit.auto_on else KitLook.PALETTE.color(&"threat"))
+				TEXT if kit.in_hand or kit.auto_on else DIM)
 
 
 func _show_pops(dt: float) -> void:
@@ -577,7 +577,7 @@ class KitMap:
 				var corner: Vector2 = at(one.global_position - one.size * 0.5)
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
 		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
-		var threat: Color = KitLook.PALETTE.color(&"threat")
+		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():
 			if not foe.is_down:
 				var there: Vector2 = at(foe.global_position)
@@ -587,7 +587,7 @@ class KitMap:
 		for slot: int in run.everyone():
 			draw_rect(Rect2(at(swarm.get_enemy_position(slot)) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
 		for foe in run.foes.elites():
-			draw_rect(Rect2(at(foe.at) - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), KitLook.PALETTE.color(KitFoes.GOLD))
+			draw_rect(Rect2(at(foe.at) - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), KitLook.elite_gold())
 		for tower: Structure in run.structures().of_kind(&"kit_tower"):
 			draw_rect(Rect2(at(tower.global_position) - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), KitLook.kit_color(&"earth"))
 		for unit in run.units():
@@ -616,7 +616,7 @@ class KitMap:
 				line.append(at(KitMapLayout.on_ground(point)))
 			line.append(at(KitMapLayout.on_ground(run.layout.breaker)))
 			var lit: bool = picks and _lit_left > 0.0 and i in run.wave_roads
-			draw_polyline(line, Color(KitLook.PALETTE.color(&"threat"), 0.45) if lit else Color(1.0, 1.0, 1.0, 0.09), ROAD)
+			draw_polyline(line, Color(KitLook.foe_light(), 0.45) if lit else Color(1.0, 1.0, 1.0, 0.09), ROAD)
 			if run.layout.under_pace > 1.0 and run._outpost_on(i).is_down:
 				var clear := PackedVector2Array([at(run.well_at())])
 				for point in road.points:

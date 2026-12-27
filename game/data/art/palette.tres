@@ -16,9 +16,13 @@ signals = Dictionary[StringName, Color]({
 &"agony_light": Color(1, 0.5411765, 0.23921569, 1),
 &"ashynite": Color(0.62352943, 0.79607844, 0.22745098, 1),
 &"honor": Color(0.8117647, 0.9098039, 1, 1),
+&"rayse_gold": Color(1, 0.8784314, 0.5411765, 1),
 &"stoneward_dark": Color(0.54901963, 0.41568628, 0.2627451, 1),
 &"stoneward_light": Color(0.8509804, 0.64705884, 0.35686275, 1),
 &"threat": Color(0.7607843, 0.09411765, 0.35686275, 1),
+&"void_crack": Color(0.9411765, 0.19607843, 0.2901961, 1),
+&"void_dark": Color(0.16862746, 0.101960786, 0.2901961, 1),
+&"void_light": Color(0.63529414, 0.34901962, 1, 1),
 &"voidlight_core": Color(0.41960785, 0.24705882, 0.627451, 1),
 &"voidlight_rim": Color(0.49803922, 0.8901961, 0.8392157, 1)
 })

@@ -1,0 +1,44 @@
+// What shines by itself on a solid thing of the four-kit run (P2-48): a split in
+// a stone, the core that shows between two, the sign over a seam. In squares of
+// the ground's size that lie on the thing, and in flat steps: embers that come
+// and go, and an edge of its other colour.
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+
+#include "res://shaders/kit_place.gdshaderinc"
+#include "res://shaders/kit_pixels.gdshaderinc"
+
+uniform vec3 color : source_color = vec3(1.0);
+uniform vec3 core : source_color = vec3(1.0);
+// How much of it lives, 0 dark.
+uniform float lit = 1.0;
+uniform float beat = 1.0;
+// 1 all of it, 0 gone: it goes square by square.
+uniform float left = 1.0;
+
+varying vec3 own_pos;
+
+void vertex() {
+	own_pos = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+}
+
+void fragment() {
+	vec3 out_of = normalize(cross(dFdy(own_pos), dFdx(own_pos)));
+	vec3 across = abs(out_of.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), out_of));
+	vec3 along = cross(out_of, across);
+	vec2 on = vec2(dot(own_pos, across), dot(own_pos, along));
+	vec2 side;
+	vec2 texel = floor(on / 0.02);
+	if (kit_texel > 0.0) {
+		on += to_texel(on, side, texel);
+	}
+	if (left < 1.0 && texel_number(texel + 300.0) > left) {
+		discard;
+	}
+	// Slow waves up it, broken by the chips.
+	float wave = sin(on.y * 2.3 - TIME * 2.1 * beat) * 0.5 + sin(on.x * 3.1 + on.y * 1.7 + TIME * 1.3 * beat) * 0.35;
+	float much = 0.5 + 0.4 * wave + (chip(texel).x - 0.5) * 0.5;
+	vec3 c = to_screen(color);
+	vec3 shown = much > 0.78 ? to_screen(core) : (much > 0.4 ? c : c * 0.62);
+	ALBEDO = to_light(shown * (0.16 + 0.84 * lit));
+}

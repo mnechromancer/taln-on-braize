@@ -112,20 +112,30 @@ func _take(look: StringName) -> Node3D:
 	if not spare.is_empty():
 		return spare.pop_back()
 	var node: MeshInstance3D
+	var color: Color = KitLook.foe_light()
 	match look:
 		&"mark":
-			node = KitLook.ring(0.9, KitLook.PALETTE.color(&"threat"))
+			node = KitLook.ring(0.9, color)
+			var warns: ShaderMaterial = node.material_override
+			warns.set_shader_parameter("teeth", 0.4)
+			warns.set_shader_parameter("thick", 0.17)
+			warns.set_shader_parameter("dark", Color(KitLook.core_of(color), 0.5))
 		&"spores":
-			node = KitLook.part(KitLook.ball(0.5), KitLook.bright(KitLook.kit_color(&"plague")))
+			color = KitLook.kit_color(&"plague")
+			node = KitLook.bit(KitLook.Bit.ORB, color, 0.9)
 		&"shot":
-			node = KitLook.part(KitLook.box(Vector3.ONE * 0.28), KitLook.bright(KitLook.kit_color(&"summon")))
+			color = KitLook.kit_color(&"summon")
+			node = KitLook.bit(KitLook.Bit.ORB, color, 0.36)
 		&"tower":
-			node = KitLook.part(KitLook.box(Vector3.ONE * 0.6), KitLook.bright(KitLook.kit_color(&"earth")))
+			color = KitLook.kit_color(&"earth")
+			node = KitLook.bit(KitLook.Bit.CHIP, color, 0.95)
 		_:
-			node = KitLook.part(KitLook.box(Vector3.ONE * 0.5), KitLook.bright(KitLook.PALETTE.color(&"threat")))
+			# Black stone that burns inside, in their light.
+			node = KitLook.bit(KitLook.Bit.ROCK, KitLook.sides.stone_of_theirs(), 0.95, color)
 	node.set_meta(&"look", look)
 	if look != &"mark":
-		var tail: Trail3D = KitLook.trail((node.material_override as StandardMaterial3D).albedo_color, 0.34 if look == &"shot" else 0.5, 0.3)
+		# Its scale is the card's: the ribbon's width is in metres.
+		var tail: Trail3D = KitLook.trail(color, 0.26 if look == &"shot" else 0.34, 0.3)
 		tail.name = "Tail"
 		node.add_child(tail)
 	add_child(node)

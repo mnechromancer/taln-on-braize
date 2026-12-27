@@ -1,6 +1,6 @@
-# Unbroken: Taln on Braize — Art Direction v1.3
+# Unbroken: Taln on Braize — Art Direction v1.4
 
-*v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0; v1.2 (2026-12-01) renders the 3D world as pixel art; v1.3 (2026-12-26) gives Taln a skin colour and draws everybody on the four-kit run as pixel pictures. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
+*v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0; v1.2 (2026-12-01) renders the 3D world as pixel art; v1.3 (2026-12-26) gives Taln a skin colour and draws everybody on the four-kit run as pixel pictures; v1.4 (2026-12-26) gives friend and enemy on that run a light and a stone each. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
 
 ## Purpose & scope
 
@@ -30,7 +30,7 @@ No storms, no color, no life, no sun. Every light on Braize is Invested: magic, 
 - No sun and no directional light. Sky is flat black at all times; horizon fades into same-black fog, so the arena feels bounded without walls.
 - **The Well** is the base light layer: Investiture pooled faintly in seams, pits and fractures. Ground is lit from below and inside, never from above; cold, dim, in the environment value range.
 - **Taln is a light source.** Agony cracks, the gem's molten facets and the Honorblade cast local light. The screen is brightest where he is; dark closes in behind him.
-- Enemy light is hostile light: threat-hue eyes, telegraphs and enemy Voidlight light the ground around them.
+- Enemy light is hostile light: threat-hue eyes, telegraphs and enemy Voidlight light the ground around them. On the four-kit run it is violet, with red only in their eyes and cracks (v1.4).
 - Characters need a rim or emissive edge; rim light comes from the nearest Invested source, not a global key.
 
 **Geometry**
@@ -47,7 +47,7 @@ No storms, no color, no life, no sun. Every light on Braize is Invested: magic, 
 
 ## Palette system
 
-Environment uses a narrow near-neutral range; six signal hues are reserved for gameplay and never appear in environment art. Hex values are final; changes require a revision.
+Environment uses a narrow near-neutral range; the signal hues are reserved for gameplay and never appear in environment art. Hex values are final; changes require a revision.
 
 **Environment range**
 
@@ -63,12 +63,15 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 
 | Signal | Hex | Meaning | Surface quality |
 | --- | --- | --- | --- |
-| Honor / Herald | #CFE8FF | Honorblade, Herald tree, Investiture pickups | Clean steady glow; the only "safe" light |
+| Honor / Herald | #CFE8FF | Honorblade, Herald tree, Investiture pickups; on the four-kit run also his army's light (v1.4) | Clean steady glow; the only "safe" light |
 | Stoneward | #8C6A43 → #D9A55B | Stoneward tree; gem's molten facets at rest | Mostly non-emissive; glow only at fracture lines |
 | Taln's Voidlight (peakspren) | #6B3FA0 core, #7FE3D6 rim | Voidlight-powered Stoneward skills | Unstable: flicker, inverted glow |
 | Ashynite | #9FCB3A | Ashynite tree, afflictions | Bioluminescent, patient; ordered colonies that pool and linger |
 | Agony | #E0581F → #FF8A3D | Agony meter, body cracks, Catalyze UI | Ember glowing from inside cracks |
-| Enemy threat | #C2185B | Enemy projectiles, telegraphs, hazards, enemy Voidlight | High saturation, hard edges |
+| Enemy threat | #C2185B | Enemy projectiles, telegraphs, hazards, enemy Voidlight; on the four-kit run the next three rows instead | High saturation, hard edges |
+| Enemy Voidlight (v1.4) | #A259FF rim, #2B1A4A middle | Their light on the four-kit run: shots, marks on the ground, lamps, bars, the ground's cracks near their stones | Dark in the middle, bright at the rim; a mark on the ground has teeth pointing in |
+| Enemy cracks (v1.4) | #F0324A | Their eyes, and what shows between their stones | Small and sharp, never a wide glow |
+| Elite (v1.4) | #FFE08A | What only an elite has on it, and its bar | Pale gold, lighter than Taln's ochre |
 
 **Taln's own**
 
@@ -77,11 +80,11 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 | Skin | #614333 | His face, arms and chest, on nobody else (v1.3). 38% value, inside the environment's range, so his gem, scars and cracks stay brighter than he is |
 
 **Rules**
-1. Environment within ~5–45% value; signals above 60%. Grayscale screenshot check: every hazard must read. Value is HSV value (the brightest channel), not grayscale luma: enemy threat #C2185B is 76% value at 39% luma, and passes.
-2. Enemy threat is the only magenta-red on screen; no player effect uses it.
-3. Taln's Voidlight and enemy Voidlight never share a hue. Enemy Voidlight uses threat hue; Taln's carries the teal rim (Sja-Anat's mark).
-4. Colorblind: threat vs Agony vs Ashynite also differ in shape and motion.
-5. Warmth belongs to Taln: Agony ember, Stoneward ochre, the gem's molten facets. No environment or enemy element uses the orange-ochre range. One exception (2026-12-26): an elite wears gold, so that he knows it from the crowd.
+1. Environment within ~5–45% value; signals above 60%. Grayscale screenshot check: every hazard must read. Value is HSV value (the brightest channel), not grayscale luma: enemy threat #C2185B is 76% value at 39% luma, and passes. The dark middle of enemy Voidlight is below that range; its rim is the signal.
+2. Enemy threat is the only magenta-red on screen; no player effect uses it. On the four-kit run the same goes for the red of their cracks (v1.4).
+3. Taln's Voidlight and enemy Voidlight are never on screen together in one hue. On the slice and the lane map enemy Voidlight uses threat hue, and Taln's carries the teal rim (Sja-Anat's mark). On the four-kit run violet is the enemy's alone (v1.4); Taln has no Voidlight there, and what his would look like beside theirs is open.
+4. Colorblind: threat vs Agony vs Ashynite also differ in shape and motion. On the four-kit run a side also has its own stone, black for the enemy and pale for his army, and its own marks, with teeth or plain (v1.4).
+5. Warmth belongs to Taln: Agony ember, Stoneward ochre, the gem's molten facets. No environment or enemy element uses the orange-ochre range. One exception (2026-12-26): an elite wears gold, so that he knows it from the crowd. It is #FFE08A, not his ochre (v1.4).
 
 ## Silhouette language
 
@@ -94,7 +97,7 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 
 - Invented Fused only; no canon reskins. Family-level shared DNA allowed.
 - Invented Fused roster organized in **nine families**, each owning one ground decal shape that is also its telegraph language; the nine shapes are set in the Enemy Design doc.
-- **Nine breakers** (called Thunderclasts in the game since 2026-12-26; the name changes, the shapes stay our own) in the rotating cast, named for the pressure they apply.
+- **Nine breakers** (called Thunderclasts in the game since 2026-12-26; the name changes, the shapes stay our own) in the rotating cast, named for the pressure they apply. The four-kit run's is a giant of boulders with a mane of splinters, a face like an arrowhead and hands as big as Taln (v1.4).
 - **Voidspren read as staff, not wildlife**: uniform, regimented motion. Spindly reaching shapes belong to the Fused swarm.
 - Every character gets a rim or emissive edge. Telegraphs are ground-plane decals.
 
@@ -169,6 +172,7 @@ Flat-shaded low poly, flat-color materials (color + roughness, no texture maps o
 - The camera snaps to the pixel grid so still geometry never crawls. Orthographic or perspective projection is chosen in look-dev.
 - **The 2D pixel layer**: VFX flipbooks, telegraph and stain decals, pickups, icons and the Agony-vision panels are pixel art in the same palette, drawn at the internal pixel scale. Texture maps are allowed only in this layer.
 - **Figures as pictures (v1.3, the four-kit run)**: Taln, the enemies and his army are still low-poly, flat-colored models, but nobody sees the mesh. The game draws a small picture of the figure from 32 sides at 3 cm a pixel and shows that, lit like the ground it stands on. The pictures are made while playing, so there are no texture files.
+- **Effects in the map's squares (v1.4, the four-kit run)**: chips, sparks, spikes, shots, beams, rings and trails are cut into the same 3 cm squares as the stone and the figures, in a few flat shades with a dark line. Nothing is a smooth shape over the picture.
 - The HUD stays at native resolution for now (provisional until the UI/UX wireframes).
 
 | Asset | Triangle target (provisional) | Notes |
@@ -199,7 +203,10 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
-| v1.3 | Gold on elites, against rule 5 (2026-12-26) | Jamison, asked about it: "That sounds good". Elites only |
+| v1.4 | Whose light is whose (2026-12-26) | Jamison: "Distinguishing between friendly and enemy colors would be good". Picked from a page with both colors tried: "Violet, heavy Thunderclast". On the four-kit run the enemy is black stone with violet light, dark in the middle, and red in eyes and cracks; his army is pale stone with Honor's white-blue. Changes rules 2 and 3. The slice and the lane map keep magenta-red |
+| v1.4 | The Thunderclast's body (2026-12-26) | The same pick: the heavy one of 10 m, over a lean one of 12 m. It kneels like a heap of rock until the last Fortress is down. No picture or model of anybody else's is in it |
+| v1.4 | Map, figures and effects in one style (2026-12-26) | Jamison: "a slight bit more merging in graphics style between map/sprite/effect". Effects are drawn in the map's 3 cm squares |
+| v1.4 | Gold on elites, against rule 5 (2026-12-26) | Jamison, asked about it: "That sounds good". Elites only. #FFE08A, so it isn't Taln's ochre |
 | v1.3 | Taln's head and skin (2026-12-26) | Jamison: "Bareheaded is good". Skin is a new role of his own, #614333 (ruled 2026-12-26: "Merge, skin as it is") |
 | v1.3 | How figures become pixels (2026-12-26) | Jamison: "Sprites, 3 cm a pixel, 32 sides, smooth poses, map in pixels" |
 | v1.3 | The enemies' bodies (2026-12-26) | Jamison: "Empty". A shell with nobody in it: carapace plates around red light. Invented for Braize; no canon Fused type |
