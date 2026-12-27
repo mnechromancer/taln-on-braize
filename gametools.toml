@@ -897,6 +897,22 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_49]
+script = "game/tools/checks/p2_49_checks.gd"
+about = "the four-kit run's enemies with a trade and its elites: a plate, a leap and who struck whom in the swarm, what each of the five does and what answers it, when they come and what they cost the Well, who joins on a road whose outpost is down, what he is told"
+watch = [
+    "src/swarm/",
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/swarm/kits/",
+    "game/art/models/kit_trades.glb",
+    "game/scripts/render/figure_*",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_47]
 script = "game/tools/checks/p2_47_checks.gd"
 about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground"

@@ -351,6 +351,7 @@ func rise() -> bool:
 	var hits: int = 0
 	if swarm:
 		swarm.set_target_untouchable(false)
+		swarm.set_striker(0)
 		hits = swarm.blast(global_position, body.rise_radius, body.rise_damage, Damage.Type.KINETIC,
 				body.rise_push, body.rise_push * 0.7, 2.0)
 		swarm.stagger_in_radius(global_position, body.rise_radius, body.rise_stagger)

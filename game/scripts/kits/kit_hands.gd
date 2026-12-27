@@ -219,6 +219,7 @@ func _strike_up() -> void:
 	var slots: PackedInt32Array = run.swarm().indices_in_radius(at, body.below_radius)
 	var stone: KitFoeStone = run.foe_stone_near(at, body.below_radius)
 	_below_left = body.below_interval
+	run.swarm().set_striker(Kit.STRIKERS.get(run.hand.id, 0))
 	for slot: int in slots:
 		var out: Vector3 = (run.swarm().get_enemy_position(slot) - at).normalized()
 		if run.hand == run.plague():

@@ -9,6 +9,8 @@ extends Node
 ## `--look=plain` after `--` leaves all of it out, and so does the tuning.
 
 const FOES: PackedScene = preload("res://art/models/kit_foes.glb")
+## The ones with a trade, and the elites (P2-49).
+const TRADES: PackedScene = preload("res://art/models/kit_trades.glb")
 const ARMY: PackedScene = preload("res://art/models/kit_army.glb")
 const TALN: PackedScene = preload("res://art/models/taln.glb")
 const SHADER: Shader = preload("res://shaders/kit_card.gdshader")
@@ -46,6 +48,7 @@ func set_up(of: KitRun) -> void:
 	material.set_shader_parameter("grain", tuning.grain)
 	pictures.set_card(QuadMesh.new(), material)
 	_read_foes()
+	_read_trades()
 	_read_army()
 	_add(&"taln", TALN, ["Taln", "Gem"])
 	for node: Node in run.find_children("*", "PixelView", true, false):
@@ -92,8 +95,9 @@ func pose_of(sort: StringName, doing: StringName, walked: float) -> PackedFloat3
 	return FigurePoses.step(moves["walk"], (beat + 0.5) / tuning.beats * TAU)
 
 
-func _add(called: StringName, scene: PackedScene, nodes: PackedStringArray, coarse: int = 0) -> FigureModel:
-	var model: FigureModel = FigureModel.read(scene, nodes, pictures)
+func _add(called: StringName, scene: PackedScene, nodes: PackedStringArray, coarse: int = 0,
+		tints: Dictionary[String, Color] = {}) -> FigureModel:
+	var model: FigureModel = FigureModel.read(scene, nodes, pictures, tints)
 	pictures.add_figure(called, model.corners, model.inks, model.parts, model.joints, coarse)
 	return model
 
@@ -113,8 +117,9 @@ func _read_foes() -> void:
 			FigurePoses.pose(Vector2(-0.85, 0.75), Vector2(-0.85, -0.55), Vector2(1.15, -0.65), Vector2(-0.65, -0.45), -0.45))
 
 
-func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array) -> void:
-	_add(called, FOES, [node])
+func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array,
+		from: PackedScene = FOES, coarse: int = 0, tints: Dictionary[String, Color] = {}) -> void:
+	_add(called, from, [node], coarse, tints)
 	var figure: int = pictures.find_figure(called)
 	var up: PackedFloat32Array = stand.duplicate()
 	up[FigurePoses.RAISED] += 0.015
@@ -124,6 +129,47 @@ func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: Packe
 	pictures.set_frames(figure, FigurePictures.DOING_STAND, FigurePoses.flat(FigurePoses.breath(stand, up, BREATHS)))
 	pictures.set_frames(figure, FigurePictures.DOING_STRIKE, FigurePoses.flat(FigurePoses.there_and_back(stand, blow, BLOWS)))
 	pictures.set_frames(figure, FigurePictures.DOING_THROWN, limp)
+
+
+## Who walks behind a slab keeps its arms on it; an elite also crouches, leaps
+## and is left open (SwarmServer.set_enemy_pose).
+func _read_trades() -> void:
+	var stand: PackedFloat32Array = FigurePoses.pose(Vector2.ZERO, Vector2(-0.05, -0.05), Vector2.ZERO, Vector2(0.1, 0.1))
+	var limp: PackedFloat32Array = FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75)
+	var held: PackedFloat32Array = FigurePoses.pose()
+	var shove: PackedFloat32Array = FigurePoses.pose(Vector2(0.45, -0.4), Vector2(-0.3, -0.2), Vector2(0.2, 0.2), Vector2(0.1, 0.1), 0.0, 0.0, 0.3)
+	_foe(&"kit_bearer", "KitShield", FigurePoses.Gait.new(0.4, 0.06, 0.08), held, shove, limp, TRADES)
+	_foe(&"kit_bearer_bare", "KitShieldBare", FigurePoses.Gait.new(0.6, 0.5), stand, shove, limp, TRADES)
+	_foe(&"kit_lamp", "KitLamp", FigurePoses.Gait.new(0.55, 0.3), stand, stand, limp, TRADES)
+
+	var cut: PackedFloat32Array = FigurePoses.pose(Vector2(0.7, -0.5), Vector2(-0.4, -0.2), Vector2(1.7, 0.3), Vector2(0.2, 0.4), 0.0, 0.3, 0.35)
+	_foe(&"kit_duelist", "KitDuelist", FigurePoses.Gait.new(0.7, 0.35, 0.22), stand, cut, limp, TRADES)
+	_poses(&"kit_duelist",
+			FigurePoses.pose(Vector2(1.15, 0.5), Vector2(-1.7, -1.5), Vector2(-0.6, -0.6), Vector2(0.5, 0.5), 0.35, 0.2, 0.45, -0.38),
+			FigurePoses.pose(Vector2(1.0, -0.5), Vector2(-1.4, -0.8), Vector2(2.4, 2.4), Vector2(0.3, 0.3), 0.0, 0.8, 0.25),
+			FigurePoses.pose(Vector2(1.0, -0.3), Vector2(-1.3, -0.9), Vector2(0.55, 0.45), Vector2(0.1, 0.1), 0.5, 0.3, 0.85, -0.25))
+
+	var heavy := FigurePoses.Gait.new(0.5, 0.4, 0.05)
+	var claws: PackedFloat32Array = FigurePoses.pose(Vector2(0.4, -0.35), Vector2(-0.3, -0.15), Vector2(1.9, 1.5), Vector2(0.4, 0.5), 0.0, 0.0, 0.3)
+	_foe(&"kit_student", "KitStudent", heavy, stand, claws, limp, TRADES)
+	for kit: StringName in Kit.STRIKERS:
+		var tint: Color = KitLook.kit_color(kit)
+		var tints: Dictionary[String, Color] = {"Env_Bone_62": tint.darkened(0.3), "Env_Bone_74": tint.darkened(0.12)}
+		_foe(StringName("kit_student_%s" % kit), "KitStudent", heavy, stand, claws, limp, TRADES, 0, tints)
+
+	# As big as the army's giant, so its pixels are too.
+	_foe(&"kit_porter", "KitPorter", FigurePoses.Gait.new(0.32, 0.0), held, held, held, TRADES, 1)
+	_poses(&"kit_porter",
+			FigurePoses.pose(Vector2(0.9, 0.9), Vector2(-1.6, -1.6), Vector2.ZERO, Vector2.ZERO, 0.15, 0.0, 0.0, -0.4),
+			held,
+			FigurePoses.pose(Vector2(1.5, 1.2), Vector2(-0.5, -0.9), Vector2.ZERO, Vector2.ZERO, -0.3, 0.0, -1.0, -0.3))
+
+
+func _poses(called: StringName, crouch: PackedFloat32Array, leap: PackedFloat32Array, open: PackedFloat32Array) -> void:
+	var figure: int = pictures.find_figure(called)
+	pictures.set_frames(figure, FigurePictures.DOING_CROUCH, crouch)
+	pictures.set_frames(figure, FigurePictures.DOING_LEAP, leap)
+	pictures.set_frames(figure, FigurePictures.DOING_OPEN, open)
 
 
 # --- the army --------------------------------------------------------------------

@@ -16,6 +16,7 @@ const CARD_MOST := 25.0
 const LINE_SECONDS := 1.8
 const POP_SECONDS := 0.9
 const POPS := 16
+const ELITES := 2
 const SLOTS: Array[StringName] = [&"left", &"right", &"q", &"e", &"r", &"f"]
 
 @export var run: KitRun
@@ -49,6 +50,10 @@ var _hurt: ColorRect
 var _last_health: float = 0.0
 ## He knows how the way under a road gets fast.
 var _told_clear: bool = false
+## He knows who joins on a road whose outpost is down.
+var _told_won: bool = false
+## Elites he has met: a bar each, for the nearest ones.
+var _elites: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -106,6 +111,11 @@ func set_up() -> void:
 		if run.layout.under_pace > 1.0 and not _told_clear:
 			_told_clear = true
 			card("", KitText.HINT_CLEAR, TEXT))
+	run.road_won.connect(func(road: int) -> void:
+		if not _told_won:
+			_told_won = true
+			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor")))
+	run.foes.met.connect(_on_met)
 	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
 
 
@@ -190,6 +200,23 @@ func _build_top() -> void:
 		bar["name"] = name_label
 		bar["caption"] = caption
 		_bars[one[0]] = bar
+	var those := HBoxContainer.new()
+	those.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	those.add_theme_constant_override(&"separation", 14)
+	those.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(those)
+	for i in ELITES:
+		var cell := VBoxContainer.new()
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_theme_constant_override(&"separation", 2)
+		cell.visible = false
+		those.add_child(cell)
+		var bar: Dictionary = _bar(Vector2(260.0, 11.0), KitLook.PALETTE.color(KitFoes.GOLD))
+		bar["name"] = _text("", 16, TEXT)
+		bar["cell"] = cell
+		cell.add_child(bar.name)
+		cell.add_child(bar.back)
+		_elites.append(bar)
 	_line = _text("", 24, TEXT)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_line)
@@ -328,6 +355,15 @@ func card(title: String, line: String, color: Color, ability: StringName = &"") 
 	_cards.append([title, line, color, ability])
 
 
+## Told of one kind once, on a card; later its name is enough.
+func _on_met(kind: StringName) -> void:
+	var words: Array = KitText.FOES[kind]
+	if Meta.state().know_kit_hint(kind):
+		card(words[0], words[1], KitLook.PALETTE.color(KitFoes.GOLD if KitFoes.ELITES.has(kind) else &"threat"))
+	else:
+		say(words[0])
+
+
 func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
 	var words: Array = KitText.COMBOS[id]
 	if first:
@@ -357,6 +393,7 @@ func _process(delta: float) -> void:
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
 	_show_stone(_bars[&"breaker"], run.breaker)
+	_show_elites()
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
 	if health.current < _last_health - 0.5:
@@ -395,6 +432,19 @@ func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
 	(bar.fill as ColorRect).color.a = 0.35 if shut else 1.0
 	(bar.name as Label).text = "%s   %s" % [bar.caption, KitText.SHUT] if shut else bar.caption
 	((bar.back as Control).get_parent() as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
+
+
+func _show_elites() -> void:
+	var there: Array[KitFoes.Foe] = run.foes.elites()
+	for i in _elites.size():
+		var bar: Dictionary = _elites[i]
+		(bar.cell as Control).visible = i < there.size()
+		if i >= there.size():
+			continue
+		_fill(bar, there[i].hp / there[i].most)
+		var state: String = run.foes.state_text(there[i])
+		var called: String = KitText.FOES[there[i].type.id][0]
+		(bar.name as Label).text = called if state.is_empty() else "%s   %s" % [called, state]
 
 
 func _show_slots() -> void:
@@ -536,11 +586,13 @@ class KitMap:
 		var swarm: SwarmServer = run.swarm()
 		for slot: int in run.everyone():
 			draw_rect(Rect2(at(swarm.get_enemy_position(slot)) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
+		for foe in run.foes.elites():
+			draw_rect(Rect2(at(foe.at) - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), KitLook.PALETTE.color(KitFoes.GOLD))
 		for tower: Structure in run.structures().of_kind(&"kit_tower"):
 			draw_rect(Rect2(at(tower.global_position) - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), KitLook.kit_color(&"earth"))
 		for unit in run.units():
 			draw_rect(Rect2(at(unit.global_position) - Vector2(1.5, 1.5), Vector2(3.0, 3.0)),
-					KitLook.PALETTE.color(&"honor") if unit.sort == &"guard" else KitLook.kit_color(&"summon"))
+					KitLook.PALETTE.color(&"honor") if unit.on_road else KitLook.kit_color(&"summon"))
 		var me: Vector2 = at(run.taln().global_position)
 		var look: Vector3 = KitTaln.way(run.camera().yaw)
 		var ahead := Vector2(look.x, look.z)

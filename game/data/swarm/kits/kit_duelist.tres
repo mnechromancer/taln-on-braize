@@ -1,0 +1,34 @@
+[gd_resource type="SwarmType" format=3]
+
+[ext_resource type="BoxMesh" path="res://data/swarm/brute_mesh.tres" id="1_mesh"]
+[ext_resource type="ShaderMaterial" path="res://data/swarm/brute_material.tres" id="2_mat"]
+
+[resource]
+id = &"kit_duelist"
+family = 0
+tier = 1
+hp = 240.0
+contact_damage = 12.0
+contact_damage_type = 0
+speed_min = 5.0
+speed_max = 5.0
+mass = 7.0
+radius = 0.7
+separation_weight = 1.5
+resist_kinetic = 1.0
+resist_void = 1.0
+resist_blight = 1.0
+spawn_cost = 20
+behavior = 0
+investiture_drop = 0.0
+structure_damage_mult = 2.0
+outruns = true
+body_height = 2.7
+eye_height = 2.1
+eye_ahead = 0.25
+eye_radius = 0.25
+turn_rate = 9.0
+figure = &"kit_duelist"
+stride = 3.2
+mesh = ExtResource("1_mesh")
+material = ExtResource("2_mat")

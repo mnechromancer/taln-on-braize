@@ -208,7 +208,7 @@ func _look_for_spell() -> void:
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 	if rewarded:
-		light += tuning.light_big if type_id == run.brute.id else 1.0
+		light += tuning.light_big if run.is_big(type_id) else 1.0
 
 
 func _on_used(ability: StringName, by_itself: bool, kit: Kit) -> void:

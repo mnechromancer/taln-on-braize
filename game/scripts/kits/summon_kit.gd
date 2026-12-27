@@ -64,7 +64,7 @@ func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 	if not owned or not rewarded:
 		return
 	var worth: float = tuning.motes_per_kill
-	if type_id == run.brute.id:
+	if run.is_big(type_id):
 		worth = tuning.motes_per_big
 	elif type_id != run.walker.id:
 		worth = tuning.motes_per_other

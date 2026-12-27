@@ -17,9 +17,13 @@ var inks := PackedByteArray()
 var parts := PackedByteArray()
 var joints := PackedFloat32Array()
 
+var _tints: Dictionary[String, Color] = {}
 
-static func read(scene: PackedScene, nodes: PackedStringArray, pictures: FigurePictures) -> FigureModel:
+
+## tints: colours for materials of these names instead of their own.
+static func read(scene: PackedScene, nodes: PackedStringArray, pictures: FigurePictures, tints: Dictionary[String, Color] = {}) -> FigureModel:
 	var out := FigureModel.new()
+	out._tints = tints
 	var root: Node = scene.instantiate()
 	var front: float = -1.0
 	for called: String in nodes:
@@ -55,7 +59,7 @@ func _take(arrays: Array, material: BaseMaterial3D, at: Vector3, turned: bool, p
 		var color: Color = colors[order[i]]
 		var kind: int = _kind(own, color)
 		if not numbers.has(kind):
-			numbers[kind] = pictures.add_ink(material.albedo_color, kind, kind >= Kind.HALF_LIT)
+			numbers[kind] = pictures.add_ink(_tints.get(material.resource_name, material.albedo_color), kind, kind >= Kind.HALF_LIT)
 		inks.append(numbers[kind])
 		parts.append(roundi(PARTS - color.a * PARTS))
 

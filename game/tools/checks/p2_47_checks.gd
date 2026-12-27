@@ -99,8 +99,12 @@ func _check_map(map: StringName) -> void:
 	_quiet(KitMapLayout.on_ground(layout.breaker) + Vector3(20, 0, 0))
 	taln.global_position.y = 60.0
 	taln.process_mode = Node.PROCESS_MODE_DISABLED
+	# Nobody joins the guards of the road whose outpost is down: they would stop the walkers (P2-49 checks them).
+	var won: Dictionary[StringName, int] = run.foes.tuning.won
+	run.foes.tuning.won = {}
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
 	await _ticks(20)
+	run.foes.tuning.won = won
 	var sent: int = 0
 	for road in layout.roads:
 		for from: Vector2 in [road.wave_from, road.first_from, road.wave_from_far]:

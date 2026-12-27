@@ -217,6 +217,47 @@ public:
 	Vector3 get_enemy_velocity(int p_index) const;
 	Ref<SwarmType> get_enemy_type(int p_index) const;
 	double get_enemy_stagger_time(int p_index) const;
+	// One enemy with a mind of its own (P2-49): whoever runs the elites says for
+	// one slot where it goes, how it stands and what hurts it. All of it is gone
+	// with that enemy: a new one in the slot starts without.
+	//
+	// Counts up with every spawn, so that a slot remembered can be told from the
+	// next one's to use it.
+	int64_t get_enemy_serial(int p_index) const;
+	// Where it goes instead of the swarm's goal and past every lure; its own
+	// place makes it stand.
+	void set_enemy_goal(int p_index, const Vector3 &p_goal);
+	void clear_enemy_goal(int p_index);
+	// It leaves the ground here and comes down there, this much later, at most
+	// this high up. Nothing moves it meanwhile, and it bites nobody.
+	void leap_enemy(int p_index, const Vector3 &p_to, double p_seconds, double p_height);
+	bool is_enemy_leaping(int p_index) const;
+	// Shown doing this (FigurePictures::Doing) whatever it does, or -1; and as
+	// this figure instead of its type's, or none.
+	void set_enemy_pose(int p_index, int p_doing);
+	void set_enemy_figure(int p_index, const StringName &p_figure);
+	// Every blow does this many times its damage.
+	void set_enemy_hurt_mult(int p_index, double p_mult);
+	double get_enemy_hurt_mult(int p_index) const;
+	// Whoever strikes next, 1 to STRIKERS - 1 (0: nobody in particular), and
+	// who the disease's own drain counts for.
+	static constexpr int STRIKERS = 8;
+	void set_striker(int p_striker);
+	int get_striker() const { return striker; }
+	void set_blight_striker(int p_striker);
+	int get_blight_striker() const { return blight_striker; }
+	// What one enemy took from a striker since the last time it was forgotten.
+	double get_enemy_taken(int p_index, int p_striker) const;
+	void forget_enemy_taken(int p_index);
+	// This striker's blows do this many times their damage (0: nobody's do).
+	void set_enemy_dull(int p_index, int p_striker, double p_mult);
+	// Well again.
+	void cure_enemy(int p_index);
+	// Its plate (SwarmType::plate_breaks): whether it still has one, whether that
+	// is in the way of a blow going this way, and off with it.
+	bool has_plate(int p_index) const;
+	bool is_covered(int p_index, const Vector3 &p_direction) const;
+	void break_plate(int p_index);
 	// Whether the swarm touches the target at all (off while Taln is under the map).
 	void set_target_untouchable(bool p_untouchable);
 	bool is_target_untouchable() const;
@@ -303,7 +344,11 @@ private:
 	bool _stands(int p_index) const;
 	void _blight_hit(int p_index, double p_amount);
 	void _free(int p_index);
-	void _hit(int p_index, double p_amount, int p_type);
+	// p_way: which way the blow goes, zero for none in particular.
+	void _hit(int p_index, double p_amount, int p_type, const Vector3 &p_way = Vector3());
+	// What is left of a blow by the striker now set, noted down.
+	double _dulled(int p_index, double p_amount, int p_striker);
+	int _figure_of(int p_index) const;
 	// Inside the range, and either within the angle or overlapping the origin.
 	bool _in_cone(int p_index, const Vector3 &p_origin, const Vector2 &p_forward, real_t p_min_cos, real_t p_range) const;
 	Vector2 _separation(int p_index);
@@ -379,6 +424,31 @@ private:
 	// Wandering with nothing known: a direction and how long to hold it.
 	std::vector<Vector2> wander_dir;
 	std::vector<double> wander_time;
+	// One with a mind of its own (P2-49).
+	std::vector<int64_t> serial;
+	std::vector<uint8_t> has_own_goal;
+	std::vector<Vector3> own_goal;
+	std::vector<Vector3> leap_from;
+	std::vector<Vector3> leap_to;
+	std::vector<double> leap_left; // 0: on the ground.
+	std::vector<double> leap_all;
+	std::vector<double> leap_height;
+	std::vector<int8_t> own_pose;
+	std::vector<StringName> own_figure;
+	std::vector<double> hurt_mult;
+	std::vector<int> dull_striker;
+	std::vector<double> dull_mult;
+	std::vector<double> taken; // STRIKERS for each slot.
+	std::vector<uint8_t> plate;
+	// Plates struck since the last step: where, and whether that broke it.
+	struct Rung {
+		Vector3 at;
+		bool broke;
+	};
+	std::vector<Rung> rung;
+	int64_t spawned = 0;
+	int striker = 0;
+	int blight_striker = 0;
 	std::vector<uint8_t> alive;
 	std::vector<int> free_slots;
 	int alive_count = 0;

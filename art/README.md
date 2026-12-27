@@ -9,7 +9,8 @@ art/
   palette.json               the Art Direction palette by role: the only colours any script may use
   blender/                   3D models (Blendini)
     common/helpers.py        palette materials, the mesh builder, vertex-colour masks, export, preview renders
-    common/figures.py        shapes, body parts and joints for figures that walk (Taln, kit_foes, kit_army)
+    common/figures.py        shapes, body parts and joints for figures that walk (Taln, kit_foes, kit_trades, kit_army)
+    common/empty.py          plates, eyes, claws and feet of the Empty (kit_foes, kit_trades)
     <asset>/
       src/build_all.py       builds the model and exports it
       <asset>.blend          its Blender file, written by the build

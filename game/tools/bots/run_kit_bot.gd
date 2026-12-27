@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --first: the kit it starts with; all: the row with all four; each: one run per kit and seed.
 ## --away: nobody at the buttons. He stands where he starts, the kits do what they do by themselves.
@@ -22,7 +22,8 @@ const HITCH := 30.0
 const KITS: Array[StringName] = [&"meteor", &"plague", &"earth", &"summon"]
 const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "res://data/tuning/kits/kit_body_tuning.tres",
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
-		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
+		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
+		"foes": "res://data/tuning/kits/kit_foes_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
 ## The map it plays on (KitMapLayout.id).
 var map: StringName = KitMapLayout.FIRST
@@ -209,6 +210,7 @@ func _one(first: StringName, run_seed: int) -> void:
 			print(line)
 		print("      together: ", run.combos)
 		print("      buttons: ", bot.presses)
+		print("      with a trade: came ", run.foes.came, ", fell ", run.foes.fell)
 		print("      long ticks: ", " ".join(hitches.map(func(one: Dictionary) -> String: return "%d s %d ms" % [one.at, one.ms])))
 	if away:
 		bot.free()

@@ -71,6 +71,10 @@ public:
 	SWARM_ACCESSORS(double, eye_height)
 	SWARM_ACCESSORS(double, eye_ahead)
 	SWARM_ACCESSORS(double, eye_radius)
+	SWARM_ACCESSORS(double, plate_breaks)
+	SWARM_ACCESSORS(StringName, bare_figure)
+	SWARM_ACCESSORS(double, turn_rate)
+	SWARM_ACCESSORS(double, watch_range)
 	SWARM_ACCESSORS(StringName, figure)
 	SWARM_ACCESSORS(double, stride)
 	SWARM_ACCESSORS(Ref<Mesh>, mesh)
@@ -135,6 +139,16 @@ private:
 	double eye_height = 1.4;
 	double eye_ahead = 0.2;
 	double eye_radius = 0.25;
+	// A plate held in front of it (P2-49): a blow from the front that is weaker
+	// than this does nothing, a harder one from any side breaks the plate and
+	// loses most of itself doing so. 0 means it has none. Once the plate is gone
+	// it is drawn as bare_figure.
+	double plate_breaks = 0.0;
+	StringName bare_figure;
+	// How fast it turns (0: at once), and how near Taln has to be for it to
+	// keep its front to him, whichever way it walks (0: never).
+	double turn_rate = 0.0;
+	double watch_range = 0.0;
 	// Drawn as pictures of this figure, when the server has pictures (P2-44, SwarmServer::set_pictures), and the metres
 	// it covers in two steps. Without either it is drawn as its mesh, as before.
 	StringName figure;
