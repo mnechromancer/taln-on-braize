@@ -37,6 +37,7 @@ var _from_yaw: float = 0.0
 ## Whoever fell lately: {sort, at, left}.
 var _fallen: Array[Dictionary] = []
 var _auto_left: float = 0.0
+var _auto_boss_left: float = 0.0
 
 
 func _set_up() -> void:
@@ -169,6 +170,7 @@ func wake(one: Dictionary, by: KitUnit) -> void:
 	var unit: KitUnit = _stand(one.sort, one.at, tuning.wake_share)
 	if by.has_post:
 		unit.order(one.at, by.post_face)
+		unit.is_placed = by.is_placed
 	run.fx.streak(by.global_position + Vector3.UP * 2.0, (one.at as Vector3) + Vector3.UP * 0.5, color(), 0.08, 0.4)
 
 
@@ -208,7 +210,7 @@ func release(button: StringName) -> void:
 	var b: Vector3 = _aim()
 	_from = null
 	run.fx.hide_places()
-	if send(a, b) == 0:
+	if send(a, b, true) == 0:
 		run.say(KitText.NOBODY)
 	else:
 		used.emit(RIGHT, false)
@@ -309,11 +311,13 @@ func plan(a: Vector3, b: Vector3) -> Array[Dictionary]:
 	return out
 
 
-func send(a: Vector3, b: Vector3) -> int:
+## by_him: they stay there, whatever the kit does by itself.
+func send(a: Vector3, b: Vector3, by_him: bool = false) -> int:
 	var places: Array[Dictionary] = plan(a, b)
 	for one: Dictionary in places:
 		var unit: KitUnit = one.unit
 		unit.guards_well = false
+		unit.is_placed = by_him
 		if one.has("to"):
 			unit.charge(one.at, one.to)
 		else:
@@ -324,8 +328,12 @@ func send(a: Vector3, b: Vector3) -> int:
 	return places.size()
 
 
-## Whoever has no post walks in front of him, in rows.
+## Whoever has no post walks in front of him, in rows; with another kit in his
+## hand, to either side of him and behind.
 func _give_slots() -> void:
+	if not in_hand:
+		_give_flanks()
+		return
 	var look: Vector3 = KitTaln.way(camera.yaw)
 	var right := Vector3(-look.z, 0.0, look.x)
 	var i: int = 0
@@ -341,10 +349,25 @@ func _give_slots() -> void:
 		i += 1
 
 
+## Each keeps to the side it is on.
+func _give_flanks() -> void:
+	var sense: KitSense = run.sense
+	var beside: Array[KitUnit] = army().filter(func(u: KitUnit) -> bool: return not u.has_post)
+	beside.sort_custom(func(a: KitUnit, b: KitUnit) -> bool:
+		return sense.ahead_and_aside(a.global_position).y < sense.ahead_and_aside(b.global_position).y)
+	for i in beside.size():
+		var left: bool = i < beside.size() / 2.0
+		var n: int = i if left else beside.size() - 1 - i
+		var aside: float = sense.tuning.flank + (n % 3) * sense.tuning.flank_gap
+		beside[i].slot_at = sense.spot(0.6 - (n / 3) * 1.7 - (n % 3) * 0.9, -aside if left else aside)
+		beside[i].slot_face = camera.yaw
+
+
 # --- the giant -------------------------------------------------------------------
 
-func bind() -> bool:
-	var all: Array[KitUnit] = army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
+## loose_only: whoever he has placed stays out of it.
+func bind(loose_only: bool = false) -> bool:
+	var all: Array[KitUnit] = _loose() if loose_only else army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
 	if all.is_empty() or not taln.is_up():
 		return false
 	var middle := Vector3.ZERO
@@ -361,6 +384,7 @@ func bind() -> bool:
 	var first: KitUnit = close[0]
 	var posted: bool = first.has_post
 	var post: Vector3 = first.post
+	var placed: bool = first.is_placed
 	for unit in close:
 		run.fx.streak(unit.global_position + Vector3.UP, middle + Vector3.UP * 2.0, color(), 0.12, 0.35)
 		run.lose_unit(unit)
@@ -373,6 +397,7 @@ func bind() -> bool:
 	giant.crumbled.connect(_on_unit_gone)
 	if posted:
 		giant.order(post, 0.0)
+		giant.is_placed = placed
 	cool(GIANT, tuning.giant_cooldown)
 	run.fx.ring(middle, 4.0, color(), 0.5)
 	run.sounds.play(&"fell", middle, 0.6, 1.3)
@@ -388,6 +413,7 @@ func _apart(giant: KitUnit) -> void:
 		var unit: KitUnit = _stand(giant.parts[i], run.open_near(at), share)
 		if giant.has_post:
 			unit.order(unit.global_position, giant.face)
+			unit.is_placed = giant.is_placed
 
 
 # --- every frame -----------------------------------------------------------------
@@ -440,24 +466,112 @@ func _on_threw(at: Vector3) -> void:
 # --- on its own ------------------------------------------------------------------
 
 ## Shields and slings come up at the Well and stay there; the others come up
-## at his side. Once the breaker walks, all of them go for it.
+## at his side, hounds first while somebody throws at him. Once the breaker
+## walks they go for it, all but those he has placed himself.
 func help(delta: float) -> void:
 	_auto_left -= delta
+	_auto_boss_left -= delta
 	if _auto_left > 0.0 or taln.state != KitTaln.State.GROUND:
 		return
 	_auto_left = tuning.auto_interval
 	var sort: StringName = scarcest()
+	if known.get(&"hound", false) and count(&"hound") < tuning.auto_hounds and _is_thrown_at():
+		sort = &"hound"
 	if taken() + 0.99 <= tuning.auto_room and raise(sort, sort == &"shield" or sort == &"sling"):
 		used.emit(RAISE, true)
-	if run.breaker_walks and not run.breaker.is_down:
-		_auto_left = 2.0
-		var at: Vector3 = run.breaker.global_position + Vector3.BACK * (run.breaker.radius + 2.0)
-		send(at, at)
-	if knows(GIANT) and is_ready(GIANT) and army().size() >= tuning.auto_giant_at:
+	if run.breaker_walks and not run.breaker.is_down and _auto_boss_left <= 0.0:
+		_auto_boss_left = 2.0
+		_go_for_breaker()
+	if knows(GIANT) and is_ready(GIANT) and _loose().size() >= tuning.auto_giant_at:
 		var middle: Vector3 = taln.global_position
 		if run.foe_stone_near(middle, 16.0) or swarm.find_nearest_index_of_tier(middle, 13.0, 1) >= 0:
-			if bind():
+			if by_itself(GIANT, bind.bind(true)):
 				used.emit(GIANT, true)
+
+
+## Whoever he hasn't placed, and who doesn't guard the Well.
+func _loose() -> Array[KitUnit]:
+	return army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well and not u.is_placed)
+
+
+func _is_thrown_at() -> bool:
+	for slot: int in near(taln.global_position, tuning.auto_hound_range):
+		var type: SwarmType = swarm.get_enemy_type(slot)
+		if type and type.throw_range > 0.0:
+			return true
+	return false
+
+
+## Before it on the road it walks, to the left and right of the middle, so that
+## he still sees it between them. Whoever stands well there already stays: one
+## who has to walk doesn't throw.
+func _go_for_breaker() -> void:
+	var stone: KitFoeStone = run.breaker
+	var way: Vector3 = run.breaker_way
+	var right := Vector3(-way.z, 0.0, way.x)
+	var sides: Dictionary[bool, int] = {true: 0, false: 0}
+	for unit in army():
+		if unit.is_placed or unit.sort == &"lantern":
+			continue
+		var is_far: bool = unit.def.throws
+		var ahead: float = tuning.auto_boss_far if is_far else tuning.auto_boss_near
+		var gap: float = stone.gap_to(unit.post)
+		var is_before: bool = (unit.post - stone.global_position).dot(way) > 0.0
+		if unit.has_post and not unit.guards_well and is_before and gap > ahead * 0.25 and gap < ahead + 3.0:
+			continue
+		var n: int = sides[is_far]
+		sides[is_far] += 1
+		var aside: float = (tuning.auto_boss_aside + (n / 2 % 2) * 1.5) * (1.0 if n % 2 == 0 else -1.0)
+		var place: Vector3 = stone.global_position + way * (stone.radius + ahead + (n / 4) * 1.5) + right * aside
+		place = run.open_near(run.within_map(Vector3(place.x, 0.0, place.z), 0.8))
+		unit.guards_well = false
+		unit.order(place, KitTaln.bearing_of(-way))
+
+
+# --- out of his way --------------------------------------------------------------
+
+## Whether they keep out of what he looks at: with another kit in his hand.
+func _gives_way() -> bool:
+	return not in_hand and camera.view == KitCamera.View.BEHIND
+
+
+## Where one of them goes instead: out of a marked circle, or round behind him
+## and not through what he aims at. INF: on to where it was going.
+func detour(unit: KitUnit, to: Vector3) -> Vector3:
+	var sense: KitSense = run.sense
+	var me: Vector3 = unit.global_position
+	var more: float = unit.radius_now() + sense.tuning.dodge
+	if unit.sort != &"giant":
+		var circle: Variant = run.slam_over(me, more)
+		if circle != null:
+			var out: Vector3 = me - (circle as Vector3)
+			out.y = 0.0
+			out = out.normalized() if out.length() > 0.1 else Vector3.RIGHT
+			return (circle as Vector3) + out * (run.tuning.slam_radius + more + 0.6)
+	if unit.has_post or not _gives_way() or not sense.is_shooting():
+		return Vector3.INF
+	var here: Vector2 = sense.ahead_and_aside(me)
+	var there: Vector2 = sense.ahead_and_aside(to)
+	var side: float = -1.0 if here.y < 0.0 else 1.0
+	var half: float = sense.lane_half_at(here.x)
+	if here.x > 0.0 and here.x < sense.tuning.keep_out and absf(here.y) < half:
+		return sense.spot(here.x - 1.0, side * (half + 1.2))
+	if here.x > -1.0 and here.x < sense.tuning.keep_out and there.y * side < 0.0 and there.x > -1.0:
+		return sense.spot(-2.0, side * 1.2)
+	return Vector3.INF
+
+
+## What going for this one is worth to a follower, as metres it is nearer:
+## whoever is on him first; whoever he aims at is his.
+func fancy(unit: KitUnit, at: Vector3) -> float:
+	if unit.has_post or not _gives_way():
+		return 0.0
+	var sense: KitSense = run.sense
+	var off: float = at.distance_to(taln.global_position)
+	var nearer: float = 12.0 if off < sense.tuning.close else 0.0
+	if sense.is_shooting() and off > 4.0 and sense.in_lane(at, 0.8):
+		return -INF if off < sense.tuning.keep_out else nearer - 14.0
+	return nearer
 
 
 func count_text() -> String:

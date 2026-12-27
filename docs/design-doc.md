@@ -265,6 +265,7 @@ One camera behaviour for every Aspect; an Aspect changes only its framing and ai
 
 - The kit in his hand answers to his buttons. A kit he puts away **goes on by itself**; he can tell it to wait.
 - By themselves they are good, but they never take over: they don't move him, turn his view or slow the world.
+- *(ruled 2026-12-26)* They look at what he does and stay out of it: nothing of theirs stands in his view or his way, whoever he aims at is his, and whatever they use by themselves is ready when he takes the kit.
 
 ### Buttons
 

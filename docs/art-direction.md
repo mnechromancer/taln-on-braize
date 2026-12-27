@@ -81,7 +81,7 @@ Environment uses a narrow near-neutral range; six signal hues are reserved for g
 2. Enemy threat is the only magenta-red on screen; no player effect uses it.
 3. Taln's Voidlight and enemy Voidlight never share a hue. Enemy Voidlight uses threat hue; Taln's carries the teal rim (Sja-Anat's mark).
 4. Colorblind: threat vs Agony vs Ashynite also differ in shape and motion.
-5. Warmth belongs to Taln: Agony ember, Stoneward ochre, the gem's molten facets. No environment or enemy element uses the orange-ochre range.
+5. Warmth belongs to Taln: Agony ember, Stoneward ochre, the gem's molten facets. No environment or enemy element uses the orange-ochre range. One exception (2026-12-26): an elite wears gold, so that he knows it from the crowd.
 
 ## Silhouette language
 
@@ -199,6 +199,7 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
+| v1.3 | Gold on elites, against rule 5 (2026-12-26) | Jamison, asked about it: "That sounds good". Elites only |
 | v1.3 | Taln's head and skin (2026-12-26) | Jamison: "Bareheaded is good". Skin is a new role of his own, #614333 (ruled 2026-12-26: "Merge, skin as it is") |
 | v1.3 | How figures become pixels (2026-12-26) | Jamison: "Sprites, 3 cm a pixel, 32 sides, smooth poses, map in pixels" |
 | v1.3 | The enemies' bodies (2026-12-26) | Jamison: "Empty". A shell with nobody in it: carapace plates around red light. Invented for Braize; no canon Fused type |

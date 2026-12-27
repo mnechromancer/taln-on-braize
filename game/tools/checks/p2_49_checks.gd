@@ -244,6 +244,15 @@ func _check_student() -> void:
 		taken.append(swarm.get_enemy_taken(foe.slot, Kit.STRIKERS[id]))
 	_check("What his army, his towers and the disease do counts for their kits", taken[0] == 0.0 and taken[1] > 0.0
 			and taken[2] > 0.0 and taken[3] > 0.0, str(taken))
+	# A blow from under the map is his hand's, whoever struck last.
+	await _clear()
+	foe = await _send(KitFoes.STUDENT, 9.0)
+	run.earth().swarm.stagger(foe.slot, 0.1)
+	taln.global_position = foe.at
+	run.hands._below_left = 0.0
+	run.hands._strike_up()
+	_check("His blow from under the map counts for the kit in his hand", swarm.get_enemy_taken(foe.slot, Kit.STRIKERS[run.hand.id]) > 0.0
+			and swarm.get_enemy_taken(foe.slot, Kit.STRIKERS[&"earth"]) == 0.0, String(run.hand.id))
 	foe.shut = &"plague"
 	foe.shut_left = 5.0
 	await _ticks(2)

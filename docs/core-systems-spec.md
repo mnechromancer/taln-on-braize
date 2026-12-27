@@ -1439,7 +1439,7 @@ Jamison, after his first run ("expand the map") and three maps to try on a page:
 
 ### v1.64 — 2026-12-26 (P2-49: enemies with a trade, three elites, and better minions on a road he has cleared)
 
-Jamison, after his first run: "start thinking about more minion variety (especially elites)", and in a report from the game: "Defeating enemy contructions should give rewards in the form of better minions in that lane". Nine were tried on a page ("Taln's new enemies"); these five came first there because in his run he shot thorns nearly all the time and was under the map for 0.9 s. (v1.63 belongs to the kits that go on by themselves, P2-48.)
+Jamison, after his first run: "start thinking about more minion variety (especially elites)", and in a report from the game: "Defeating enemy contructions should give rewards in the form of better minions in that lane". Nine were tried on a page ("Taln's new enemies"); these five came first there because in his run he shot thorns nearly all the time and was under the map for 0.9 s. (v1.63 belongs to the colors of friend and enemy, P2-48.)
 
 | # | Change | Where | Why |
 |---|---|---|---|
@@ -1454,8 +1454,26 @@ Jamison, after his first run: "start thinking about more minion variety (especia
 | 9 | One of the swarm can have a mind of its own: a goal past every lure, a leap, a pose, another figure, a blow's worth, and what each kit did to it. All of it goes with that enemy. A ray's hit on a wide enemy counts for its eye if it goes on into it | `SwarmServer` ("one with a mind of its own") | Elites are told what to do from GDScript; the swarm stays the only one that moves, draws and hurts enemies |
 | 10 | The first of a kind has a card, once for each player; later its name is said. An elite he has met has a bar under the others, and a gold square on the small map | `KitHud`, `KitText.FOES` | He can't be asked to answer what he wasn't told |
 | 11 | The log has `met`, `elite_fell` (after how long, with which kit in his hand), `student_shut` and `road_won`; the summary who came and who fell | `KitRunLog` | To see on his next run whether he answered them |
+| 12 | An elite may wear **gold**, in its parts, its blow and its bar. Nobody else of the enemy does (Jamison, 2026-12-26, asked about rule 5 of the Art Direction: "That sounds good") | Art Direction rule 5, `KitFoes.GOLD` | He sees at once which one is an elite |
 
 Kit bot, 24 whole runs each way (every start, seeds 1 to 6, `--held=1`): held 21 of 24 with them, 23 of 24 without. Every run that closed started as Meteor or Plaguebringer, at 448 to 559 s. The Summoner is through in 196 to 239 s and meets one elite; the bot never goes under the map. The numbers stay until Jamison has played it.
+
+### v1.65 — 2026-12-26 (P2-50: the kits he has put away look at what he is doing)
+
+Jamison, 2026-12-25: "Auto bots should be good but still not impede on the player's control"; after his first four-kit run: "smarten the bots further". He played the demo page "Kits on auto" and ruled "Yes, put it in". The aim is better choices, not more strength: how often a kit does something by itself, and how hard, is as it was unless a row says so.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The kits he has put away **know what he is doing**: the strip he aims along, where his camera stands, which way he walks, where a throw will come down, and whether he has shot in the last 3 s | `KitSense`, `kit_auto_tuning.tres` | They went by the nearest or the thickest and never looked at him |
+| 2 | **Whom they go for**: everybody counts 1, more near the Well, behind him, close to him, for whoever throws and for a big one; whoever he shoots at is his | `KitSense.worth`, `best_crowd` | The same blow does more where he isn't looking |
+| 3 | **What a kit uses by itself leaves his own wait alone** (Spores, Burst, Cairn, the giant): whenever he takes the kit it is as ready as he left it. Each has a wait of its own for what it does by itself | `Kit.by_itself` | He took Plaguebringer and its Burst was gone for up to 26 s |
+| 4 | **Meteor**: the stone falls where it matters most, never on whoever he shoots at or is about to land on, and it leads them as they walk. If he turns to them while it falls it hurts them and doesn't throw them about. It looks 30 m out (was 24) | `MeteorKit.help` | It scattered whoever he had in his sight |
+| 5 | **Plaguebringer**: a thorn at whoever matters most, only with nothing of stone between, and first of all where he is about to land. Spores go 1.3 s ahead of a crowd that isn't ill yet, never as a cloud close before his eyes. A burst when some of the sick are near him, behind him or near the Well, and never while he comes down on them himself | `PlagueKit.help` | Thorns broke on stone, and a burst took his Splash from him |
+| 6 | **Earthshaper**: no wall where he looks, walks or lands, and none where his camera stands: the wall at his back is 9.5 m off (was 5). One of its own walls that comes to stand in his way, or that nobody has come near for 7 s, **goes down again** and gives half its stone back; nobody gets up out of it. Walls he raised himself stay | `EarthKit.help`, `sink`, `KitWall.is_auto` | Old walls stood before his eyes and in his line |
+| 7 | **Summoner**: with another kit in his hand the army walks **to either side of him and behind**, goes round behind him instead of through what he aims at, and goes first for whoever is on him. Hounds come first while somebody throws at him. They step out of a marked circle in any case | `SummonKit._give_flanks`, `detour`, `fancy`, `KitUnit` | They walked in front of him, into his shots and his view |
+| 8 | Changed (v1.54): once the breaker walks, the army goes for it **but for those he has placed himself**, and it stands before it on its road, left and right of the middle, and stays put while it throws. The giant isn't made of those he has placed either | `KitUnit.is_placed`, `SummonKit._go_for_breaker`, `KitRun.breaker_way`, `bind` | His orders were undone every 2 s |
+
+The bot, whole runs with every kit to come (`--held=2 --manners`), before and after: 37 of 42 held before, 29 of 34 after; the same kills a minute (101 and 99) and the same cost of a tick (2.3 ms, 5.5 at the 99th percentile). Starting as Plaguebringer, abilities weren't ready 7.4 times a run before, never after. His army stood in his aim 1.9% of the time with Plaguebringer in hand, now 0.3%. Walls the kit had raised by itself were in his view for less than 0.05% of the time after; before, all walls together were in it for 6%, the bot's own among them. Starting as the Summoner, 15 of 17 before and 10 of 14 after: the bot places its army and never calls it back, and those it has placed no longer go for the breaker (row 8). A first version sent the army round the breaker's far side; it walked to the Well, and Meteor's runs fell to 5 of 11 held. With the army on its road it is 11 of 12.
 
 ---
 
