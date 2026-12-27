@@ -881,6 +881,7 @@ watch = [
     "game/scripts/tuning/kit_*",
     "game/data/tuning/kits/",
     "game/data/swarm/kits/",
+    "game/data/map/kits/",
     "game/scripts/structures/",
     "game/tools/checks/p2_41_base.gd",
 ]
