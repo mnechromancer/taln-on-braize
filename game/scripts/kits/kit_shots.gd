@@ -32,14 +32,25 @@ func toss(look: StringName, from: Vector3, to: Vector3, radius: float, then: Cal
 	var shot := {"node": node, "at": from, "going": arc[0], "to": to, "left": arc[1], "all": arc[1], "radius": radius,
 			"look": look, "then": then, "mark": null}
 	if foe and radius > 0.0:
-		var mark: Node3D = _take(&"mark")
-		mark.position = to + Vector3.UP * 0.06
-		mark.scale = Vector3(radius, 1.0, radius)
-		mark.visible = true
-		mark.reset_physics_interpolation()
-		shot.mark = mark
+		shot.mark = mark(to, radius)
 	_flying.append(shot)
 	return arc[1]
+
+
+## A ring where something of theirs is about to come down, until it is taken
+## away again (unmark).
+func mark(at: Vector3, radius: float) -> Node3D:
+	var node: Node3D = _take(&"mark")
+	node.position = at + Vector3.UP * 0.06
+	node.scale = Vector3(radius, 1.0, radius)
+	node.visible = true
+	node.reset_physics_interpolation()
+	return node
+
+
+func unmark(node: Node3D) -> void:
+	node.visible = false
+	_spare.get_or_add(&"mark", []).append(node)
 
 
 func flying() -> int:

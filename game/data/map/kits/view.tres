@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+
+[sub_resource type="Resource" id="only"]
+script = ExtResource("2_road")
+id = &"only"
+points = PackedVector2Array(0, -16, 0, -50, 2, -84, 0, -108, 0, -132)
+outpost = Vector2(-10, -84)
+guards_stop = 1
+guards_from = Vector2(0, -10)
+first_from = Vector2(0.9, -66)
+wave_from = Vector2(-5, -96)
+wave_from_far = Vector2(0, -132)
+
+[resource]
+script = ExtResource("1_map")
+id = &"view"
+rect = Rect2(-28, -168, 56, 178)
+ground_size = 192
+ground_at = Vector2(0, -80)
+start = Vector2(0, -9)
+well = Vector2(0, 2)
+breaker = Vector2(0, -146)
+roads = Array[ExtResource("2_road")]([SubResource("only")])
+pillars = PackedVector2Array(-14, -44, 14, -58, 13, -100, -13, -116)
+ledges = Array[Rect2]([Rect2(-28, -66, 9, 44), Rect2(19, -66, 9, 44), Rect2(-28, -134, 9, 46), Rect2(19, -134, 9, 46)])
+ledge_heights = PackedFloat32Array(3, 3, 3, 3)
+seams = PackedVector2Array(-12, -20, 12, -22, 8, -46, -9, -58, 9, -84, -9, -104)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"thrower", &"bell"])
+stretches = Array[Rect2]([Rect2(-28, -168, 56, 156)])
+stretch_kinds = Array[StringName]([&"plague"])
+kits_most = 1
+crowd = 3.0
+roads_a_wave = 1
+walk_pace = 0.81
+under_pace = 1
+under_near = 0

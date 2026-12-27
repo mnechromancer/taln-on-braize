@@ -12,6 +12,7 @@ foe_crack = &"void_crack"
 foe_stone = &"ground_mid"
 foe_tint = 0.22
 foe_shade = 0.7
+foe_elite = &"rayse_gold"
 foe_line = 0.45
 army_light = &"honor"
 army_stone = &"bone"

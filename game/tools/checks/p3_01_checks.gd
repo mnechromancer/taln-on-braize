@@ -23,8 +23,8 @@ var failures: int = 0
 
 func _init() -> void:
 	var source: Dictionary = BuildPalette.read_json()
-	_check("art/palette.json reads: 5 environment and 9 signal roles, and Taln's skin",
-			source.get("environment", {}).size() == 5 and source.get("signal", {}).size() == 9 and source.get("taln", {}).keys() == ["skin"],
+	_check("art/palette.json reads: 5 environment and 13 signal roles, and Taln's skin",
+			source.get("environment", {}).size() == 5 and source.get("signal", {}).size() == 13 and source.get("taln", {}).keys() == ["skin"],
 			"%s" % [source.keys()])
 	_check_resource(source)
 	_check_art_direction(source)

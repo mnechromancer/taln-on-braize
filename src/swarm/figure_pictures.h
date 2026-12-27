@@ -55,7 +55,8 @@ public:
 	static constexpr int POSE_NUMBERS = 12;
 
 	// What a figure of the swarm is doing: which of its frames.
-	enum Doing { DOING_WALK, DOING_STAND, DOING_STRIKE, DOING_THROWN, DOINGS };
+	// The last three are only shown when told to (SwarmServer::set_enemy_pose).
+	enum Doing { DOING_WALK, DOING_STAND, DOING_STRIKE, DOING_THROWN, DOING_CROUCH, DOING_LEAP, DOING_OPEN, DOINGS };
 
 	struct View {
 		int8_t side = -1;

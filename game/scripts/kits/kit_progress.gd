@@ -94,7 +94,7 @@ func begin(first: StringName, everything: bool) -> void:
 	_quiet_left = tuning.quiet * 0.5
 	book.clear()
 	kits_most = run.kits.size() if everything else kits_in_a_run()
-	counts = not everything and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
+	counts = not everything and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
 	if everything:
@@ -119,6 +119,8 @@ func book_text() -> String:
 
 ## How many kits the next run has, the one he starts with included.
 func kits_in_a_run() -> int:
+	if run.layout.kits_most > 0:
+		return run.layout.kits_most
 	match tuning.many:
 		KitRunTuning.Many.TWO:
 			return 2
@@ -206,7 +208,7 @@ func _look_for_spell() -> void:
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 	if rewarded:
-		light += tuning.light_big if type_id == run.brute.id else 1.0
+		light += tuning.light_big if run.is_big(type_id) else 1.0
 
 
 func _on_used(ability: StringName, by_itself: bool, kit: Kit) -> void:

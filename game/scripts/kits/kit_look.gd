@@ -34,6 +34,11 @@ static func foe_crack() -> Color:
 	return PALETTE.color(sides.foe_crack)
 
 
+## What sets an elite apart: on its body, over its fall, on the HUD and the map.
+static func elite_gold() -> Color:
+	return PALETTE.color(sides.foe_elite)
+
+
 ## What is in the middle of a light of this color: dark in theirs, nearly white in his.
 static func core_of(color: Color) -> Color:
 	if color.is_equal_approx(foe_light()):
@@ -46,7 +51,10 @@ static func core_of(color: Color) -> Color:
 static func worn(color: Color, own_light: float, side: Whose) -> Color:
 	var out: Color = color
 	if side == Whose.THEIRS:
-		if own_light <= 0.0:
+		if own_light <= 0.0 and color.s > 0.4:
+			# The only bright color on their shells is an elite's gold.
+			out = elite_gold()
+		elif own_light <= 0.0:
 			# As light or dark as the model has it, against its middle shell.
 			out = sides.stone_of_theirs() * (color.get_luminance() / 0.28)
 		else:

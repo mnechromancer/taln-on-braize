@@ -11,7 +11,12 @@ extends Node3D
 const STEPS := 200
 const ICE_AT := -0.07
 const SHADE_AT := 0.03
-const GLOBALS: Array[StringName] = [&"kit_foe_a", &"kit_foe_b", &"kit_foe_c"]
+const GLOBALS: Array[StringName] = [&"kit_foe_a", &"kit_foe_b", &"kit_foe_c", &"kit_foe_d"]
+## How far the haze, the ice and what is drawn on them go past the map.
+const HAZE_PAST := Vector2(60.0, 78.0)
+const ICE_PAST := Vector2(350.0, 220.0)
+## The columns round the map, in lengths of about this many metres.
+const LENGTH := 39.0
 
 @export var tuning: KitPlaceTuning = preload("res://data/tuning/kits/kit_place_tuning.tres")
 @export var run: KitRun
@@ -270,10 +275,10 @@ func _build_columns() -> void:
 	material = KitDress.stone_material()
 	material.set_shader_parameter("map_in", Vector4(map.position.x, map.position.y, map.end.x, map.end.y))
 	# In lengths, so what is behind the camera isn't drawn.
-	const LENGTHS := 5
-	for i in LENGTHS:
-		var a: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i) / LENGTHS)
-		var b: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i + 1) / LENGTHS)
+	var lengths: int = ceili(map.size.y / LENGTH)
+	for i in lengths:
+		var a: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i) / lengths)
+		var b: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i + 1) / lengths)
 		for side: float in [-1.0, 1.0]:
 			var x: float = map.end.x if side > 0.0 else map.position.x
 			_stand(KitDress.edge(Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
@@ -288,6 +293,11 @@ func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDr
 	_dressed.add_child(KitDress.columns(list, material))
 
 
+func _around_the_map(tall: float) -> AABB:
+	var wide: Rect2 = run.map_rect.grow(ICE_PAST.y)
+	return AABB(Vector3(wide.position.x, -2.0, wide.position.y), Vector3(wide.size.x, tall, wide.size.y))
+
+
 func _build_haze() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/kit_haze.gdshader")
@@ -297,8 +307,9 @@ func _build_haze() -> void:
 	material.set_shader_parameter("crack_cell", tuning.crack_cell)
 	_haze = FogVolume.new()
 	_haze.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
-	_haze.size = Vector3(110.0, 9.0, 260.0)
-	_haze.position = Vector3(0.0, 4.45, -80.0)
+	var map: Rect2 = run.map_rect
+	_haze.size = Vector3(map.size.x + HAZE_PAST.x, 9.0, map.size.y + HAZE_PAST.y)
+	_haze.position = Vector3(map.get_center().x, 4.45, map.get_center().y)
 	_haze.material = material
 	_haze.visible = false
 	add_child(_haze)
@@ -313,8 +324,8 @@ func _build_ice() -> void:
 	_ice_material.set_shader_parameter("most", tuning.ice_most)
 	_ice_material.set_shader_parameter("far_off", Color(0.035, 0.04, 0.06))
 	var sheet := PlaneMesh.new()
-	sheet.size = Vector2(400.0, 400.0)
-	_ice = KitLook.part(sheet, _ice_material, Vector3(0.0, ICE_AT, -80.0))
+	sheet.size = run.map_rect.size + ICE_PAST
+	_ice = KitLook.part(sheet, _ice_material, Vector3(run.map_rect.get_center().x, ICE_AT, run.map_rect.get_center().y))
 	_ice.visible = false
 	add_child(_ice)
 
@@ -335,7 +346,7 @@ func _build_steps() -> void:
 	_steps_node.multimesh = _steps
 	_steps_node.material_override = material
 	_steps_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_steps_node.custom_aabb = AABB(Vector3(-200.0, -2.0, -300.0), Vector3(400.0, 4.0, 500.0))
+	_steps_node.custom_aabb = _around_the_map(4.0)
 	_steps_node.visible = false
 	add_child(_steps_node)
 
@@ -357,7 +368,7 @@ func _build_shades() -> void:
 	_shades_node.multimesh = _shades
 	_shades_node.material_override = material
 	_shades_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_shades_node.custom_aabb = AABB(Vector3(-200.0, -2.0, -300.0), Vector3(400.0, 60.0, 500.0))
+	_shades_node.custom_aabb = _around_the_map(60.0)
 	_shades_node.visible = false
 	add_child(_shades_node)
 

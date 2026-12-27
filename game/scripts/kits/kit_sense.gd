@@ -124,7 +124,7 @@ func worth(slot: int) -> float:
 		sum += tuning.worth_close
 	if type.throw_range > 0.0:
 		sum += tuning.worth_thrower
-	if type.mass > _run.tuning.big_mass:
+	if _run.is_big(type.id):
 		sum += tuning.worth_big
 	if is_shooting() and in_lane(at):
 		sum -= tuning.less_aimed_at

@@ -6,7 +6,7 @@ IP boundary).
 
 | | |
 | --- | --- |
-| Build | `src/build_all.py` (`tools/blendini/blendini.sh build art/blender/kit_foes`), with `common/helpers.py` and `common/figures.py` |
+| Build | `src/build_all.py` (`tools/blendini/blendini.sh build art/blender/kit_foes`), with `common/helpers.py`, `common/figures.py` and `common/empty.py` |
 | Export | `game/art/models/kit_foes.glb` |
 | Facing | Godot −Z. The swarm turns by +Z, so `SwarmServer` adds half a turn |
 | Used by | `KitFigures` (their pictures, their gaits and what they do); `SwarmType.figure` in `game/data/swarm/kits/` names them |

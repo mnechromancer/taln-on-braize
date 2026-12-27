@@ -1,0 +1,37 @@
+[gd_resource type="SwarmType" format=3]
+
+[ext_resource type="BoxMesh" path="res://data/swarm/brute_mesh.tres" id="1_mesh"]
+[ext_resource type="ShaderMaterial" path="res://data/swarm/brute_material.tres" id="2_mat"]
+
+[resource]
+id = &"kit_bearer"
+family = 0
+tier = 0
+hp = 24.0
+contact_damage = 7.0
+contact_damage_type = 0
+speed_min = 2.3
+speed_max = 2.3
+mass = 3.0
+radius = 0.6
+separation_weight = 1.5
+resist_kinetic = 1.0
+resist_void = 1.0
+resist_blight = 1.0
+spawn_cost = 3
+behavior = 0
+investiture_drop = 0.0
+structure_damage_mult = 1.0
+outruns = true
+body_height = 1.9
+eye_height = 1.57
+eye_ahead = 0.2
+eye_radius = 0.19
+plate_breaks = 30.0
+bare_figure = &"kit_bearer_bare"
+turn_rate = 2.0
+watch_range = 22.0
+figure = &"kit_bearer"
+stride = 1.6
+mesh = ExtResource("1_mesh")
+material = ExtResource("2_mat")

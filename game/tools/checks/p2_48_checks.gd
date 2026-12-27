@@ -17,7 +17,9 @@ func _run() -> void:
 	await _check_kneels()
 	await _check_eyes()
 	await _check_throws()
-	await _check_walks()
+	await _check_walks(1.0)
+	# As fast as it goes on the map with three roads.
+	await _check_walks(1.41)
 	await _check_falls()
 	_check_plain()
 	print("\nMANUAL  How it looks beside his army, from every view.")
@@ -74,6 +76,16 @@ func _check_figures() -> void:
 	var army: int = figures.material.get_shader_parameter("army_inks")
 	_check("Figures: the card's shader can tell theirs, the army and Taln apart", foes > 0 and army > foes and figures._last_ink > army,
 			"%d, %d, %d" % [foes, army, figures._last_ink])
+	var gilded: Array[String] = []
+	var trades: Node = KitFigures.TRADES.instantiate()
+	for node: MeshInstance3D in trades.get_children():
+		for i in node.mesh.get_surface_count():
+			var material: BaseMaterial3D = node.mesh.surface_get_material(i)
+			if KitLook.worn(material.albedo_color, 1.0 if material.emission_enabled else 0.0, KitLook.Whose.THEIRS).is_equal_approx(KitLook.elite_gold()):
+				gilded.append(String(node.name))
+	trades.free()
+	gilded.sort()
+	_check("Figures: the three elites wear Rayse's gold, and nobody else of theirs", ",".join(gilded) == "KitDuelist,KitPorter,KitStudent", "%s" % [gilded])
 	var threat: Color = KitLook.PALETTE.color(&"threat")
 	var teal: Color = KitLook.PALETTE.color(&"voidlight_rim")
 	_check("Figures: an enemy's glow and an ally's joints are worn in their own side's light",
@@ -197,8 +209,9 @@ func _check_throws() -> void:
 	run.shots.clear_all()
 
 
-func _check_walks() -> void:
+func _check_walks(pace: float) -> void:
 	var clast: KitClast = await _up()
+	run.layout.walk_pace = pace
 	await _seconds(2.0)
 	run.breaker_walks = true
 	await _seconds(2.4)
@@ -220,9 +233,10 @@ func _check_walks() -> void:
 	for i in 2:
 		ankles = maxf(ankles, clast.parts[StringName("Foot%s" % KitClast.SIDES[i])].global_position.distance_to(clast._stands[i]))
 	var gone: float = run.breaker.global_position.distance_to(from)
-	_check("Thunderclast: it walks step by step, and the foot it stands on stays there", gone > 2.0 and steps >= 3 and most < 0.02 and ankles < 0.4,
+	_check("Thunderclast: at %.2f times its pace it walks step by step, and the foot it stands on stays there" % pace, gone > 2.0 and steps >= 3 and most < 0.02 and ankles < 0.4,
 			"%.1f m, %d steps, slid %.3f m, ankle off by %.2f m" % [gone, steps, most, ankles])
 	run.breaker_walks = false
+	run.layout.walk_pace = 1.0
 
 
 func _check_falls() -> void:

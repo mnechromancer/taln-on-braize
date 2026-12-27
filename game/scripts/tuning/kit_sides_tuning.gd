@@ -18,6 +18,8 @@ extends Resource
 ## How much of foe_dark is in their stone, and how bright it is.
 @export_range(0.0, 1.0) var foe_tint: float = 0.35
 @export_range(0.1, 2.0) var foe_shade: float = 1.0
+## What an elite has on it, and its bar: nobody else of theirs wears it.
+@export var foe_elite: StringName = &"rayse_gold"
 ## The line round each of them: how much of their light is in it.
 @export_range(0.0, 1.0) var foe_line: float = 0.45
 

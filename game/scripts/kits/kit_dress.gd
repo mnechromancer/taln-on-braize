@@ -131,8 +131,9 @@ static func far_off(map: Rect2) -> Array[Column]:
 			list.append(Column.new(Vector3(side * (map.end.x + 17.0 + (k * 5 % 9) * 2.6), 0.0, z + side * 4.0), 3.0 + k % 3, 13.0 + (k * 4 % 9) * 2.6,
 					k, Vector2((k * 7 % 9 - 4) * 0.022, (k * 4 % 9 - 4) * 0.022), 0.7))
 		z -= 11.0
+	var apart: float = maxf(15.0, map.size.x / 4.5)
 	for k in 9:
-		list.append(Column.new(Vector3((k - 4) * 15.0 + (k * 2 % 9) - 4.0, 0.0, map.position.y - 42.0 - (k * 5 % 9) * 4.0), 5.0,
+		list.append(Column.new(Vector3((k - 4) * apart + (k * 2 % 9) - 4.0, 0.0, map.position.y - 42.0 - (k * 5 % 9) * 4.0), 5.0,
 				20.0 + (k * 4 % 9) * 3.4, k, Vector2(0.03, (k * 7 % 9 - 4) * 0.02), 0.7))
 	return list
 

@@ -1,0 +1,582 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_run.gd" id="1_108xm"]
+[ext_resource type="Resource" path="res://data/map/kits/stones.tres" id="2_7quap"]
+[ext_resource type="Script" path="res://scripts/station/station_ground.gd" id="3_x5842"]
+[ext_resource type="Shader" path="res://shaders/kit_stone.gdshader" id="4_6hyix"]
+[ext_resource type="Resource" path="res://data/tuning/station_ground_tuning.tres" id="5_w2a64"]
+[ext_resource type="Script" path="res://scripts/kits/kit_stone.gd" id="6_np8dt"]
+[ext_resource type="Shader" path="res://shaders/braize_flat.gdshader" id="7_mnsan"]
+[ext_resource type="PackedScene" path="res://scenes/kit_taln.tscn" id="8_rqvgi"]
+[ext_resource type="PackedScene" path="res://scenes/kit_camera.tscn" id="11_scnix"]
+[ext_resource type="Resource" path="res://data/tuning/kits/kit_camera_tuning.tres" id="13_o647k"]
+[ext_resource type="Script" path="res://scripts/render/pixel_view.gd" id="15_ansli"]
+[ext_resource type="Resource" path="res://data/tuning/kits/kit_render_tuning.tres" id="16_1ah2x"]
+[ext_resource type="SwarmTuning" path="res://data/tuning/kits/kit_swarm_tuning.tres" id="17_owev7"]
+[ext_resource type="Script" path="res://scripts/swarm/spawn_director.gd" id="18_pyuj7"]
+[ext_resource type="Resource" path="res://data/tuning/spawn_tuning.tres" id="19_wuowx"]
+[ext_resource type="SwarmType" path="res://data/swarm/ash_walker.tres" id="20_wtn6s"]
+[ext_resource type="Script" path="res://scripts/station/station_context.gd" id="21_luii0"]
+[ext_resource type="Resource" path="res://data/tuning/investiture_tuning.tres" id="22_158vq"]
+[ext_resource type="MoteTuning" path="res://data/tuning/mote_tuning.tres" id="23_xn6lq"]
+[ext_resource type="QuadMesh" path="res://data/motes/mote_mesh.tres" id="24_od2so"]
+[ext_resource type="Material" path="res://data/motes/mote_material.tres" id="25_yp1w0"]
+[ext_resource type="Script" path="res://scripts/station/well.gd" id="26_wqvgm"]
+[ext_resource type="Resource" path="res://data/tuning/well_pool_tuning.tres" id="27_5napj"]
+[ext_resource type="Script" path="res://scripts/agony/catalysis.gd" id="28_8yl5u"]
+[ext_resource type="Resource" path="res://data/tuning/agony_tuning.tres" id="29_owxdb"]
+[ext_resource type="Script" path="res://scripts/ui/level_up_menu.gd" id="30_tbjnd"]
+[ext_resource type="PackedScene" path="res://scenes/debug_overlay.tscn" id="31_jaly1"]
+[ext_resource type="Script" path="res://scripts/kits/kit_seam.gd" id="33_5h1ii"]
+[ext_resource type="Script" path="res://scripts/kits/kit_foe_stone.gd" id="34_k261d"]
+[ext_resource type="Script" path="res://scripts/kits/kit_well.gd" id="35_2j1tx"]
+[ext_resource type="Script" path="res://scripts/kits/kit_place.gd" id="36_h2glt"]
+[ext_resource type="Script" path="res://scripts/structures/structures.gd" id="37_i2wt1"]
+[ext_resource type="Script" path="res://scripts/kits/kit_clock.gd" id="38_26kkm"]
+[ext_resource type="Script" path="res://scripts/kits/kit_hands.gd" id="39_lxo57"]
+[ext_resource type="Script" path="res://scripts/kits/kit_progress.gd" id="40_pa6s1"]
+[ext_resource type="Script" path="res://scripts/kits/kit_figures.gd" id="41_qm4b7"]
+[ext_resource type="Script" path="res://scripts/kits/kit_fx.gd" id="42_pgbp4"]
+[ext_resource type="Script" path="res://scripts/kits/kit_shots.gd" id="43_ypgl3"]
+[ext_resource type="Script" path="res://scripts/kits/kit_sounds.gd" id="44_f0igl"]
+[ext_resource type="Script" path="res://scripts/kits/meteor_kit.gd" id="45_l6h3m"]
+[ext_resource type="Script" path="res://scripts/kits/plague_kit.gd" id="46_bf71q"]
+[ext_resource type="Script" path="res://scripts/kits/earth_kit.gd" id="47_yj0s3"]
+[ext_resource type="Script" path="res://scripts/kits/summon_kit.gd" id="48_rb3jm"]
+[ext_resource type="Script" path="res://scripts/ui/kit_hud.gd" id="49_sisxi"]
+[ext_resource type="Script" path="res://scripts/ui/kit_menu.gd" id="50_xtvbb"]
+
+[sub_resource type="Environment" id="Environment_h0xur"]
+background_mode = 1
+background_color = Color(0.043137256, 0.043137256, 0.05490196, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.55, 0.6, 1)
+ambient_light_energy = 0.9
+fog_enabled = true
+fog_light_color = Color(0, 0, 0, 1)
+fog_density = 0.0025
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4osd8"]
+render_priority = 0
+shader = ExtResource("4_6hyix")
+shader_parameter/crack_cell = null
+shader_parameter/crack_least = null
+shader_parameter/crack_most = null
+shader_parameter/base = Color(0.16470589, 0.15686275, 0.14509805, 1)
+shader_parameter/albedo = Color(0.3529412, 0.3372549, 0.30980393, 1)
+shader_parameter/seams = true
+shader_parameter/shaded = null
+shader_parameter/ground_lift = null
+shader_parameter/pool = null
+shader_parameter/power = null
+shader_parameter/ground_in = null
+shader_parameter/map_in = null
+shader_parameter/ember = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4yccq"]
+render_priority = 0
+shader = ExtResource("7_mnsan")
+shader_parameter/base = Color(0.3529412, 0.3372549, 0.30980393, 1)
+shader_parameter/albedo = Color(0.6509804, 0.61960787, 0.56078434, 1)
+shader_parameter/seams = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_xe7mr"]
+size = Vector3(3, 1.6, 184)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5p83c"]
+size = Vector3(3, 1.6, 184)
+
+[sub_resource type="BoxMesh" id="BoxMesh_st6ku"]
+size = Vector3(56, 1.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x57lu"]
+size = Vector3(56, 1.6, 3)
+
+[node name="KitRun" type="Node3D" unique_id=783641250]
+script = ExtResource("1_108xm")
+layout = ExtResource("2_7quap")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=948195602]
+environment = SubResource("Environment_h0xur")
+
+[node name="InspectLight" type="DirectionalLight3D" parent="." unique_id=2048331901]
+transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
+visible = false
+shadow_enabled = true
+
+[node name="StationGround" type="StaticBody3D" parent="." unique_id=309241035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80)
+script = ExtResource("3_x5842")
+size_m = 192
+material = SubResource("ShaderMaterial_4osd8")
+tuning = ExtResource("5_w2a64")
+
+[node name="Map" type="Node3D" parent="." unique_id=1892973058]
+
+[node name="Pillar1" type="StaticBody3D" parent="Map" unique_id=1650655312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -27)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar2" type="StaticBody3D" parent="Map" unique_id=146967442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -27)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar3" type="StaticBody3D" parent="Map" unique_id=612402991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -27)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar4" type="StaticBody3D" parent="Map" unique_id=917376021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -27)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar5" type="StaticBody3D" parent="Map" unique_id=588599413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -36)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar6" type="StaticBody3D" parent="Map" unique_id=2016383594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -36)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar7" type="StaticBody3D" parent="Map" unique_id=819874533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -36)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar8" type="StaticBody3D" parent="Map" unique_id=1928714848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -45)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar9" type="StaticBody3D" parent="Map" unique_id=2087698397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -45)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar10" type="StaticBody3D" parent="Map" unique_id=370549219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -45)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar11" type="StaticBody3D" parent="Map" unique_id=687185979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -54)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar12" type="StaticBody3D" parent="Map" unique_id=463488181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -54)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar13" type="StaticBody3D" parent="Map" unique_id=573775167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -54)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar14" type="StaticBody3D" parent="Map" unique_id=420206584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -63)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar15" type="StaticBody3D" parent="Map" unique_id=2051905337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -63)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar16" type="StaticBody3D" parent="Map" unique_id=928234521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -63)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar17" type="StaticBody3D" parent="Map" unique_id=2129576280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -72)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar18" type="StaticBody3D" parent="Map" unique_id=1548565260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -72)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar19" type="StaticBody3D" parent="Map" unique_id=195984486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -72)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar20" type="StaticBody3D" parent="Map" unique_id=1250841384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -81)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar21" type="StaticBody3D" parent="Map" unique_id=490456388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -81)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar22" type="StaticBody3D" parent="Map" unique_id=510616612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -81)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar23" type="StaticBody3D" parent="Map" unique_id=1246648687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -81)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar24" type="StaticBody3D" parent="Map" unique_id=1594181636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -90)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar25" type="StaticBody3D" parent="Map" unique_id=281852017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -90)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar26" type="StaticBody3D" parent="Map" unique_id=185667937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -99)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar27" type="StaticBody3D" parent="Map" unique_id=208046614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -99)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar28" type="StaticBody3D" parent="Map" unique_id=1002363990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -99)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar29" type="StaticBody3D" parent="Map" unique_id=707676136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -99)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar30" type="StaticBody3D" parent="Map" unique_id=557284234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -108)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar31" type="StaticBody3D" parent="Map" unique_id=1687906788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -108)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar32" type="StaticBody3D" parent="Map" unique_id=1386919719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -108)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar33" type="StaticBody3D" parent="Map" unique_id=467844574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -117)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar34" type="StaticBody3D" parent="Map" unique_id=1722282175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -117)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar35" type="StaticBody3D" parent="Map" unique_id=1649469749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -117)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar36" type="StaticBody3D" parent="Map" unique_id=264388147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -117)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar37" type="StaticBody3D" parent="Map" unique_id=1584427977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -126)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar38" type="StaticBody3D" parent="Map" unique_id=1123355394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -126)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar39" type="StaticBody3D" parent="Map" unique_id=1441094230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -126)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar40" type="StaticBody3D" parent="Map" unique_id=1810988951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -135)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar41" type="StaticBody3D" parent="Map" unique_id=1762337259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -135)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar42" type="StaticBody3D" parent="Map" unique_id=1528246813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -135)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Pillar43" type="StaticBody3D" parent="Map" unique_id=271136046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -135)
+script = ExtResource("6_np8dt")
+radius = 1.15
+height = 6.6
+
+[node name="Ledge1" type="StaticBody3D" parent="Map" unique_id=1768758257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -38.5)
+script = ExtResource("6_np8dt")
+size = Vector3(7, 0, 7)
+height = 5.0
+
+[node name="Ledge2" type="StaticBody3D" parent="Map" unique_id=1405490109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, -62.5)
+script = ExtResource("6_np8dt")
+size = Vector3(7, 0, 7)
+height = 5.0
+
+[node name="Ledge3" type="StaticBody3D" parent="Map" unique_id=1621969721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -88.5)
+script = ExtResource("6_np8dt")
+size = Vector3(7, 0, 7)
+height = 5.0
+
+[node name="Ledge4" type="StaticBody3D" parent="Map" unique_id=918096121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, -108.5)
+script = ExtResource("6_np8dt")
+size = Vector3(7, 0, 7)
+height = 5.0
+
+[node name="Edges" type="Node3D" parent="." unique_id=1688050007]
+
+[node name="West" type="MeshInstance3D" parent="Edges" unique_id=1321812054 groups=["wall_block"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0.8, -79)
+material_override = SubResource("ShaderMaterial_4yccq")
+mesh = SubResource("BoxMesh_xe7mr")
+
+[node name="East" type="MeshInstance3D" parent="Edges" unique_id=920685711 groups=["wall_block"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0.8, -79)
+material_override = SubResource("ShaderMaterial_4yccq")
+mesh = SubResource("BoxMesh_5p83c")
+
+[node name="North" type="MeshInstance3D" parent="Edges" unique_id=1471392826 groups=["wall_block"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -169.5)
+material_override = SubResource("ShaderMaterial_4yccq")
+mesh = SubResource("BoxMesh_st6ku")
+
+[node name="South" type="MeshInstance3D" parent="Edges" unique_id=1276670598 groups=["wall_block"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 11.5)
+material_override = SubResource("ShaderMaterial_4yccq")
+mesh = SubResource("BoxMesh_x57lu")
+
+[node name="TalnSpawn" type="Marker3D" parent="." unique_id=544482138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+
+[node name="Taln" type="CharacterBody3D" parent="." unique_id=1410097695 groups=["taln"] instance=ExtResource("8_rqvgi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=308939972 node_paths=PackedStringArray("target") instance=ExtResource("11_scnix")]
+top_level = true
+kit_tuning = ExtResource("13_o647k")
+target = NodePath("../Taln")
+
+[node name="PixelView" type="Node" parent="." unique_id=1312370927 node_paths=PackedStringArray("rig")]
+script = ExtResource("15_ansli")
+tuning = ExtResource("16_1ah2x")
+rig = NodePath("../CameraRig")
+
+[node name="SwarmServer" type="SwarmServer" parent="." unique_id=529126307]
+tuning = ExtResource("17_owev7")
+
+[node name="SpawnDirector" type="Node" parent="." unique_id=1058474672 node_paths=PackedStringArray("swarm", "ground", "target")]
+script = ExtResource("18_pyuj7")
+tuning = ExtResource("19_wuowx")
+swarm_type = ExtResource("20_wtn6s")
+swarm = NodePath("../SwarmServer")
+ground = NodePath("../StationGround")
+target = NodePath("../Taln")
+
+[node name="StationContext" type="Node" parent="." unique_id=455767743]
+script = ExtResource("21_luii0")
+tuning = ExtResource("22_158vq")
+
+[node name="MoteServer" type="MoteServer" parent="." unique_id=1503143480]
+tuning = ExtResource("23_xn6lq")
+mesh = ExtResource("24_od2so")
+material = ExtResource("25_yp1w0")
+
+[node name="Well" type="Node" parent="." unique_id=142759885 node_paths=PackedStringArray("taln", "spawner", "ground")]
+script = ExtResource("26_wqvgm")
+tuning = ExtResource("27_5napj")
+taln = NodePath("../Taln")
+spawner = NodePath("../SpawnDirector")
+ground = NodePath("../StationGround")
+
+[node name="Catalysis" type="Node" parent="." unique_id=1107199394 node_paths=PackedStringArray("taln", "menu", "camera_rig")]
+script = ExtResource("28_8yl5u")
+tuning = ExtResource("29_owxdb")
+taln = NodePath("../Taln")
+menu = NodePath("../LevelUpMenu")
+camera_rig = NodePath("../CameraRig")
+
+[node name="LevelUpMenu" type="CanvasLayer" parent="." unique_id=280748391 node_paths=PackedStringArray("taln")]
+script = ExtResource("30_tbjnd")
+taln = NodePath("../Taln")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=797140019 node_paths=PackedStringArray("taln", "camera_rig", "swarm", "spawner") instance=ExtResource("31_jaly1")]
+layer = 10
+taln = NodePath("../Taln")
+camera_rig = NodePath("../CameraRig")
+swarm = NodePath("../SwarmServer")
+spawner = NodePath("../SpawnDirector")
+agony_tuning = ExtResource("29_owxdb")
+
+[node name="Seams" type="Node3D" parent="." unique_id=250023598]
+
+[node name="Seam1" type="Node3D" parent="Seams" unique_id=1612690525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -20)
+script = ExtResource("33_5h1ii")
+
+[node name="Seam2" type="Node3D" parent="Seams" unique_id=1830934955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -22)
+script = ExtResource("33_5h1ii")
+kind = &"bell"
+
+[node name="Seam3" type="Node3D" parent="Seams" unique_id=172644561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -46)
+script = ExtResource("33_5h1ii")
+kind = &"hammer"
+
+[node name="Seam4" type="Node3D" parent="Seams" unique_id=409073043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -92)
+script = ExtResource("33_5h1ii")
+
+[node name="Seam5" type="Node3D" parent="Seams" unique_id=774131345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -116)
+script = ExtResource("33_5h1ii")
+kind = &"hammer"
+
+[node name="FoeStones" type="Node3D" parent="." unique_id=300267142]
+
+[node name="Only" type="AnimatableBody3D" parent="FoeStones" unique_id=1186410080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -80)
+script = ExtResource("34_k261d")
+eyes = Array[Vector3]([Vector3(0, 4.6, 2.3)])
+display_name = "Fortress"
+road = 0
+
+[node name="Breaker" type="AnimatableBody3D" parent="FoeStones" unique_id=784005788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -146)
+script = ExtResource("34_k261d")
+eyes = Array[Vector3]([Vector3(-1.05, 6.2, 3.1), Vector3(1.05, 6.2, 3.1), Vector3(0, 4.3, 3.2)])
+is_breaker = true
+radius = 4.0
+height = 9.0
+display_name = "Thunderclast"
+
+[node name="KitWell" type="Node3D" parent="." unique_id=1264619719 node_paths=PackedStringArray("run")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+script = ExtResource("35_2j1tx")
+run = NodePath("..")
+
+[node name="KitPlace" type="Node3D" parent="." unique_id=1915609713 node_paths=PackedStringArray("run")]
+script = ExtResource("36_h2glt")
+run = NodePath("..")
+
+[node name="Structures" type="Node3D" parent="." unique_id=2115850004 node_paths=PackedStringArray("taln", "swarm", "ground", "motes")]
+script = ExtResource("37_i2wt1")
+taln = NodePath("../Taln")
+swarm = NodePath("../SwarmServer")
+ground = NodePath("../StationGround")
+motes = NodePath("../MoteServer")
+
+[node name="KitClock" type="Node" parent="." unique_id=25249067]
+script = ExtResource("38_26kkm")
+
+[node name="KitHands" type="Node" parent="." unique_id=738044916]
+script = ExtResource("39_lxo57")
+
+[node name="KitProgress" type="Node" parent="." unique_id=1112943991]
+script = ExtResource("40_pa6s1")
+
+[node name="KitFigures" type="Node" parent="." unique_id=571376854]
+script = ExtResource("41_qm4b7")
+
+[node name="KitFx" type="Node3D" parent="." unique_id=1997130047]
+script = ExtResource("42_pgbp4")
+
+[node name="KitShots" type="Node3D" parent="." unique_id=91518182]
+script = ExtResource("43_ypgl3")
+
+[node name="KitSounds" type="Node3D" parent="." unique_id=553568669]
+script = ExtResource("44_f0igl")
+
+[node name="Kits" type="Node" parent="." unique_id=1881102988]
+
+[node name="Meteor" type="Node" parent="Kits" unique_id=432757132]
+script = ExtResource("45_l6h3m")
+
+[node name="Plague" type="Node" parent="Kits" unique_id=721319823]
+script = ExtResource("46_bf71q")
+
+[node name="Earth" type="Node" parent="Kits" unique_id=1293800655]
+script = ExtResource("47_yj0s3")
+
+[node name="Summon" type="Node" parent="Kits" unique_id=2144434314]
+script = ExtResource("48_rb3jm")
+
+[node name="KitHud" type="CanvasLayer" parent="." unique_id=351947816 node_paths=PackedStringArray("run")]
+script = ExtResource("49_sisxi")
+run = NodePath("..")
+
+[node name="KitMenu" type="CanvasLayer" parent="." unique_id=461072125 node_paths=PackedStringArray("run")]
+script = ExtResource("50_xtvbb")
+run = NodePath("..")

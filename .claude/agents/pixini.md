@@ -35,7 +35,8 @@ and the tree identities. The essentials:
 - **Only `art/palette.json`'s colours**, each pixel fully opaque or fully transparent. `write_sheet` refuses anything
   else. No anti-aliasing: hard edges and clean clusters.
 - **Signals are loud, the environment quiet.** Signal hues only on things the player must read: threat magenta-red is
-  the enemy's alone; warmth (Agony, Stoneward ochre) is Taln's alone; Honor pale blue is pickups and the Honorblade.
+  the enemy's alone; warmth (Agony, Stoneward ochre) is Taln's alone; Honor pale blue is pickups and the Honorblade. On
+  the four-kit run the enemy is `void_light` and `void_dark`, `void_crack` in eyes and cracks, `rayse_gold` on elites.
 - **Each tree has a look**: Stoneward angular, faceted, grid-aligned, slam-crack-settle, always touching the ground;
   Herald lines, arcs and rings, instant; Ashynite ordered colonies, radial symmetry, branching veins, creeping and
   lingering, specimen-like, never body horror.

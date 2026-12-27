@@ -45,7 +45,7 @@ func _check_start() -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	for i in 10:
 		await process_frame
-	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 6,
+	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 7,
 			", ".join(menu.option_texts()))
 	await create_timer(0.5).timeout
 	menu.press(1)
@@ -514,7 +514,7 @@ func _check_roads() -> void:
 	slot = _put(run.walker, Vector3(-16, 0, -40), false)
 	var guard: KitUnit = run.add_unit(&"guard", KitRun.GUARD, Vector3(-16, 0, -34))
 	guard.is_free = true
-	guard.road = -1
+	guard.road = 0
 	guard.leg = 1
 	await _seconds(6.0)
 	_check("Roads: a guard stops one of them", not swarm.is_enemy_alive(slot) and is_instance_valid(guard), "")
@@ -522,7 +522,7 @@ func _check_roads() -> void:
 
 func _check_outposts() -> void:
 	await _fresh(&"meteor", true)
-	var outpost: KitFoeStone = run._outpost_on(-1)
+	var outpost: KitFoeStone = run._outpost_on(0)
 	_quiet(outpost.global_position + Vector3(4, 0, 12))
 	run._next_throw = 0.0
 	await _seconds(3.0)
@@ -532,8 +532,8 @@ func _check_outposts() -> void:
 	outpost.hurt(99999.0, outpost.global_position)
 	await _ticks(20)
 	_check("Outposts: down, they walk over its place, and waves come from farther off",
-			outpost.is_down and not run._ground.is_blocked_at(outpost.global_position.x, outpost.global_position.z) and run._wave_from(-1).z < -130.0,
-			"%.0v" % run._wave_from(-1))
+			outpost.is_down and not run._ground.is_blocked_at(outpost.global_position.x, outpost.global_position.z) and run._wave_from(0).z < -130.0,
+			"%.0v" % run._wave_from(0))
 
 
 func _check_breaker() -> void:
@@ -552,7 +552,7 @@ func _check_breaker() -> void:
 	_quiet(Vector3(12, 0, -100))
 	breaker.hurt(breaker.max_hp * 0.45, breaker.global_position)
 	await _ticks(5)
-	_check("Breaker: under 60% it gets up and comes down the other road", run.breaker_walks and run._walk_road == -1, "")
+	_check("Breaker: under 60% it gets up and comes down the other road", run.breaker_walks and run._walk_road == 0, "")
 	run.earth().stone = 40.0
 	var wall: KitWall = run.earth().raise_wall(run.earth().across(breaker.global_position.lerp(Vector3(-9, 0, -134), 0.6), 0.0, 5))
 	var from: Vector3 = breaker.global_position

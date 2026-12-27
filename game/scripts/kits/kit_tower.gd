@@ -89,6 +89,7 @@ func walk_to(at: Vector3) -> bool:
 
 
 func _act(delta: float) -> void:
+	swarm.set_striker(Kit.STRIKERS[&"earth"])
 	_clock += delta
 	_cool -= delta
 	foul_left = maxf(0.0, foul_left - delta)

@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Events: kit_begin, came (a kit, an ability or a step), first_use, pick_due,
 ## hand, auto, wave, spell, combo (the first of each), outpost_fell,
-## breaker_opened, breaker_rose, went_down, came_back. Every snapshot also says
+## road_won, met (a new kind of enemy), elite_fell, student_shut, breaker_opened, breaker_rose, went_down, came_back. Every snapshot also says
 ## where he is, the kit in his hand, the Well, Braize's stones, what he and his
 ## kits did since the last one (uses) and the frames; the summary has the sums.
 
@@ -55,6 +55,12 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.breaker_opened, func() -> void: _write.call({"ev": "breaker_opened"}))
 	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose"}))
 	listen.call(run.well_hit, func(amount: float) -> void: _well_lost += amount)
+	listen.call(run.road_won, func(road: int) -> void:
+		_write.call({"ev": "road_won", "id": String(run.layout.roads[road].id)}))
+	listen.call(run.foes.met, func(kind: StringName) -> void: _write.call({"ev": "met", "id": kind, "wave": run.wave}))
+	listen.call(run.foes.elite_fell, func(kind: StringName, seconds: float) -> void:
+		_write.call({"ev": "elite_fell", "id": kind, "seconds": snappedf(seconds, 0.1), "hand": _hand}))
+	listen.call(run.foes.shut, func(kit: StringName) -> void: _write.call({"ev": "student_shut", "kit": kit, "hand": _hand}))
 	listen.call(run.combo_done, func(id: StringName, _at: Vector3, first: bool) -> void:
 		if first:
 			_write.call({"ev": "combo", "id": id}))
@@ -122,17 +128,21 @@ func add_to_summary(event: Dictionary) -> void:
 	event["well"] = snappedf(_run.well_health, 0.1)
 	event["stones"] = _stones()
 	event["downs"] = _run.taln().downs
+	event["foes_came"] = _run.foes.came.duplicate()
+	event["foes_fell"] = _run.foes.fell.duplicate()
 	event["combos"] = _run.combos.duplicate()
 	event["uses"] = _all_uses.duplicate()
 	event["hand_seconds"] = _rounded(_hand_seconds)
 	event["view_seconds"] = _rounded(_view_seconds)
+	event["map"] = _run.layout.id
+	event["grounds"] = _grounds()
 	if _all_frames > 0:
 		event["frames"] = {"n": _all_frames, "mean": snappedf(_all_ms / _all_frames, 0.01),
 				"worst": snappedf(_worst_ms, 0.01), "slow": _all_slow}
 
 
 func _on_began(first: StringName, everything: bool) -> void:
-	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "kits_most": _run.progress.kits_most,
+	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "kits_most": _run.progress.kits_most,
 			"held_before": Meta.state().kit_runs_held, "comes": _run.tuning.comes, "many": _run.tuning.many})
 	for one in _run.progress.book:
 		_write.call({"ev": "came", "kit": one.kit, "what": one.what})
@@ -175,6 +185,15 @@ func _time_frame() -> void:
 	_last_frame = frame
 
 
+## "ground.kit": how he did on that kind of ground with that kit in his hand.
+func _grounds() -> Dictionary:
+	var out: Dictionary = {}
+	for key in _run.by_ground:
+		var one: KitRun.OnGround = _run.by_ground[key]
+		out[key] = {"seconds": snappedf(one.seconds, 0.1), "kills": one.kills, "hurt": roundi(one.hurt)}
+	return out
+
+
 func _frame_facts() -> Dictionary:
 	var sorted: PackedFloat32Array = _frames.duplicate()
 	sorted.sort()
@@ -201,7 +220,7 @@ func _place() -> Array:
 func _side(stone: KitFoeStone) -> String:
 	if stone == _run.breaker:
 		return "breaker"
-	return "left" if stone.road < 0 else "right"
+	return String(_run.layout.roads[stone.road].id)
 
 
 func _stones() -> Dictionary:

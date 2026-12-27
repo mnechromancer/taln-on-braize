@@ -1,7 +1,7 @@
 class_name KitRun
 extends GrayboxStation
-## The four-kit run (P2-41, spec v1.54): one map with two roads, an outpost on
-## each and the breaker behind them, played with all four of Taln's kits. It
+## The four-kit run (P2-41, spec v1.54): one map (KitMapLayout), an outpost on
+## each of its roads and the breaker behind them, played with all four of Taln's kits. It
 ## uses the station's swarm, structures, ground, cycle, pause and telemetry,
 ## and leaves out what the four kits replace: the Loadout, Toa'uma, leveling,
 ## Agony and bargains stay off here until the progression pass.
@@ -22,6 +22,8 @@ signal outpost_fell(stone: KitFoeStone)
 signal breaker_opened
 signal breaker_rose
 signal well_hit(amount: float)
+## Who joins the Well's guards on this road from now on, its outpost being down.
+signal road_won(road: int)
 ## Two kits did something together: the first time, and every time.
 signal combo_done(id: StringName, at: Vector3, first: bool)
 signal said(text: String)
@@ -31,12 +33,16 @@ signal ended(outcome: Cycle.Outcome)
 signal began(first: StringName, everything: bool)
 
 const WALL_LAYER := 1
-## Along each road, from the Well out: -1 left, 1 right.
-const ROADS: Dictionary[int, Array] = {
-	-1: [Vector2(-9, -16), Vector2(-16, -34), Vector2(-17, -58), Vector2(-17, -84), Vector2(-16, -108), Vector2(-9, -134)],
-	1: [Vector2(9, -16), Vector2(16, -34), Vector2(17, -58), Vector2(17, -64), Vector2(17, -100), Vector2(9, -134)],
-}
+
+## His seconds on a kind of ground, whoever fell meanwhile, and what he lost.
+class OnGround:
+	var seconds: float = 0.0
+	var kills: int = 0
+	var hurt: float = 0.0
+
 const GUARD: KitUnitTuning = preload("res://data/tuning/kits/units/guard.tres")
+## Guards stand this far apart where they come from (m).
+const GUARDS_APART := 1.8
 ## What goes on for as long as they stand there is told this seldom (s).
 const TOLD_EVERY: Dictionary[StringName, float] = {&"mason": 9.0, &"rampart": 9.0, &"lit": 9.0, &"carry": 9.0, &"foul": 9.0}
 const EYE_OPEN := 4.5
@@ -47,9 +53,13 @@ const EYE_EVERY := 8.0
 @export var runner: SwarmType = preload("res://data/swarm/kits/kit_runner.tres")
 @export var slinger: SwarmType = preload("res://data/swarm/kits/kit_slinger.tres")
 @export var brute: SwarmType = preload("res://data/swarm/kits/kit_brute.tres")
-## The ground he may be on (x, z).
-@export var map_rect: Rect2 = Rect2()
+## The map: its roads and places, and what is different about a run on it.
+@export var layout: KitMapLayout
 
+## The ground he may be on (x, z).
+var map_rect: Rect2:
+	get:
+		return layout.rect if layout else Rect2()
 var kits: Array[Kit] = []
 var hand: Kit
 var scent: KitScent
@@ -62,10 +72,17 @@ var breaker_walks: bool = false
 var breaker_way: Vector3 = Vector3.BACK
 var well_health: float = 0.0
 var wave: int = 0
+## The roads the last wave came down.
+var wave_roads: Array[int] = []
 var combos: Dictionary[StringName, int] = {}
 ## Everything counted once more for the end screen.
 var over: bool = false
 
+## "ground.kit": how he did on each kind of ground (KitMapLayout.stretches), by the kit in his hand.
+var by_ground: Dictionary[String, OnGround] = {}
+
+## The enemies with a trade, and the elites (P2-49).
+var foes: KitFoes
 var rng := RandomNumberGenerator.new()
 var _next_wave: float = 0.0
 var _next_eye: float = 0.0
@@ -73,7 +90,7 @@ var _next_throw: float = 0.0
 var _next_slam: float = 0.0
 ## {at, left} of slams on their way.
 var _slams: Array[Dictionary] = []
-var _walk_road: int = 1
+var _walk_road: int = 0
 var _walk_leg: int = 0
 var _stride: float = 0.0
 var _combo_told: Dictionary[StringName, float] = {}
@@ -84,6 +101,8 @@ var _units: Array[KitUnit] = []
 ## step later, and nobody costs it twice.
 var _arrived: Dictionary[int, int] = {}
 var _end_left: float = -1.0
+var _counted_kills: int = 0
+var _counted_health: float = 0.0
 
 @onready var clock: KitClock = $KitClock
 @onready var fx: KitFx = $KitFx
@@ -138,6 +157,10 @@ func _ready() -> void:
 		kit.set_up(self)
 	hands.set_up(self)
 	progress.set_up(self)
+	foes = KitFoes.new()
+	foes.name = "KitFoes"
+	add_child(foes)
+	foes.set_up(self)
 	figures.set_up(self)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
@@ -178,7 +201,10 @@ func reset_for_cycle() -> void:
 	breaker_walks = false
 	breaker_way = Vector3.BACK
 	wave = 0
+	wave_roads.clear()
 	combos.clear()
+	by_ground.clear()
+	_counted_kills = 0
 	over = false
 	_next_wave = tuning.first_wave
 	_next_eye = 5.0
@@ -187,6 +213,7 @@ func reset_for_cycle() -> void:
 	_slams.clear()
 	_clock = 0.0
 	clock.reset()
+	foes.reset()
 	shots.clear_all()
 	taln().reset_body(taln().home)
 	camera().recenter()
@@ -267,6 +294,16 @@ func all_stones() -> Array[KitFoeStone]:
 ## Braize's stones that can be hurt now.
 func foe_stones() -> Array[KitFoeStone]:
 	return all_stones().filter(func(s: KitFoeStone) -> bool: return not s.is_down and not s.is_shut)
+
+
+## Whether whoever has this id counts for much: a brute, an elite.
+func is_big(type_id: StringName) -> bool:
+	return type_id == brute.id or KitFoes.ELITES.has(type_id)
+
+
+## Left, middle or right, as the player reads it.
+func side_of(outpost: KitFoeStone) -> String:
+	return KitText.SIDES[layout.roads[outpost.road].id]
 
 
 func foe_stone_near(at: Vector3, radius: float) -> KitFoeStone:
@@ -523,7 +560,10 @@ func _physics_process(delta: float) -> void:
 	progress.tick(delta)
 	_send_waves(delta)
 	_walk_guards()
+	foes.tick(delta)
 	_watch_well()
+	_clear_the_way()
+	_count_ground(delta)
 	_open_eyes(delta)
 	_outposts_throw(delta)
 	_run_slams(delta)
@@ -555,10 +595,8 @@ func _outpost_on(road: int) -> KitFoeStone:
 
 
 func _wave_from(road: int) -> Vector3:
-	var stone: KitFoeStone = _outpost_on(road)
-	if stone.is_down:
-		return Vector3(road * 9.0, 0.0, -138.0)
-	return Vector3(road * 16.0, 0.0, stone.global_position.z - 13.0)
+	var way: KitRoad = layout.roads[road]
+	return KitMapLayout.on_ground(way.wave_from_far if _outpost_on(road).is_down else way.wave_from)
 
 
 func _send_waves(delta: float) -> void:
@@ -570,17 +608,16 @@ func _send_waves(delta: float) -> void:
 		return
 	wave += 1
 	_next_wave = progress.wave_wait(wave)
-	var size: float = progress.wave_size(wave)
+	var size: float = progress.wave_size(wave) * layout.crowd
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
-	var busy: int = 1 if wave % 2 == 1 else -1
-	for road: int in [-1, 1]:
-		var at: Vector3 = _wave_from(road)
-		if wave == 1:
-			# The first ones are nearer, so nobody waits.
-			at = Vector3(road * 14.0, 0.0, -78.0 if road < 0 else -62.0)
+	wave_roads = layout.roads_of(wave)
+	for road in wave_roads:
+		# The first ones are nearer, so nobody waits.
+		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 else _wave_from(road)
 		_ring(walker, n, at, 3.4)
-	var there: Vector3 = _wave_from(busy)
-	var other: Vector3 = _wave_from(-busy)
+	# One road is busier; which one takes turns.
+	var there: Vector3 = _wave_from(wave_roads[-1] if wave % 2 == 1 else wave_roads[0])
+	var other: Vector3 = _wave_from(wave_roads[0] if wave % 2 == 1 else wave_roads[-1])
 	if wave >= tuning.runners_from and wave % 2 == 0:
 		_ring(runner, roundi((tuning.runners + wave * tuning.runners_per_wave) * size), there + Vector3.FORWARD * 2.0, 2.2)
 	if wave >= tuning.slingers_from and wave % 3 != 1:
@@ -589,13 +626,18 @@ func _send_waves(delta: float) -> void:
 		_ring(brute, 1, there + Vector3.FORWARD * 2.0, 0.0)
 		if wave >= tuning.brutes_both_from:
 			_ring(brute, 1, other + Vector3.FORWARD * 2.0, 0.0)
+	foes.send_wave(wave, there, other, _tougher())
 	_send_guards()
 	wave_sent.emit(wave)
 	sounds.play(&"wave", there, 0.5)
 
 
+func _tougher() -> float:
+	return 1.0 + (wave - 1) * tuning.tougher_per_wave
+
+
 func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
-	var tougher: float = 1.0 + (wave - 1) * tuning.tougher_per_wave
+	var tougher: float = _tougher()
 	for i in n:
 		var out: float = radius * sqrt((i + 0.5) / maxf(n, 1.0))
 		var angle: float = i * 2.399963 + rng.randf() * 0.4
@@ -604,30 +646,53 @@ func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
 
 
 func _send_guards() -> void:
-	for road: int in [-1, 1]:
+	for road in layout.roads.size():
+		var way: KitRoad = layout.roads[road]
 		for i in tuning.guards:
 			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most:
 				break
 			var stone: KitFoeStone = _outpost_on(road)
-			var at := Vector3(road * 6.0, 0.0, -10.0)
-			if stone.is_down:
-				at = Vector3(road * 17.0, 0.0, stone.global_position.z)
-			var unit: KitUnit = add_unit(&"guard", GUARD, open_near(at + Vector3((i * 2 - 1) * 0.9, 0.0, 0.0)))
-			unit.is_free = true
-			unit.road = road
-			unit.leg = 3 if stone.is_down else 0
-			unit.order(unit.global_position, 0.0)
+			var at: Vector3 = KitMapLayout.on_ground(way.outpost if stone.is_down else way.guards_from)
+			var unit: KitUnit = add_unit(&"guard", GUARD, open_near(at + Vector3((i * 2 - 1) * GUARDS_APART * 0.5, 0.0, 0.0)))
+			_walks_road(unit, road)
+		if _outpost_on(road).is_down:
+			_send_won(road)
 
 
-## The Well's guards walk their road by themselves, one place after the other.
+func _walks_road(unit: KitUnit, road: int) -> void:
+	unit.is_free = true
+	unit.on_road = true
+	unit.road = road
+	unit.leg = layout.roads[road].guards_stop if _outpost_on(road).is_down else 0
+	unit.order(unit.global_position, 0.0)
+
+
+## Whoever he won this road with its outpost, as many as aren't there.
+func _send_won(road: int) -> void:
+	var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].outpost)
+	var place: int = 0
+	for sort: StringName in foes.tuning.won:
+		var there: int = _units.filter(func(u: KitUnit) -> bool: return u.on_road and u.road == road and u.sort == sort).size()
+		for i in foes.tuning.won[sort]:
+			place += 1
+			if i < there:
+				continue
+			var unit: KitUnit = add_unit(sort, SummonKit.UNITS[sort], open_near(at + Vector3((place - 2) * GUARDS_APART, 0.0, 1.0)))
+			_walks_road(unit, road)
+			_units.append(unit)
+			fx.ring(unit.global_position, 1.4, KitLook.PALETTE.color(&"honor"), 0.4)
+
+
+## The Well's guards and whoever joined them walk their road by themselves, one place after the other.
 func _walk_guards() -> void:
 	for unit in _units:
-		if unit.sort != &"guard":
+		if not unit.on_road:
 			continue
 		var stone: KitFoeStone = _outpost_on(unit.road)
-		var last: int = (4 if breaker.is_shut else 5) if stone.is_down else 3
+		var way: KitRoad = layout.roads[unit.road]
+		var last: int = way.points.size() - (2 if breaker.is_shut else 1) if stone.is_down else way.guards_stop
 		unit.leg = mini(unit.leg, last)
-		var place: Vector2 = ROADS[unit.road][unit.leg]
+		var place: Vector2 = way.points[unit.leg]
 		var id: int = unit.get_instance_id() / 64
 		unit.post = Vector3(place.x + (id % 3 - 1) * 2.0, 0.0, place.y - (id % 2) * 1.6)
 		if unit.global_position.distance_to(unit.post) < 2.4 and unit.leg < last:
@@ -643,7 +708,8 @@ func _watch_well() -> void:
 			continue
 		_arrived[slot] = now
 		var type: SwarmType = _swarm.get_enemy_type(slot)
-		cost += tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
+		var toll: float = foes.toll_of(type)
+		cost += toll if toll > 0.0 else tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
 		_swarm.set_enemy_lifetime(slot, 0.001)
 	if cost > 0.0:
@@ -656,6 +722,49 @@ func _hurt_well(amount: float) -> void:
 	sounds.play(&"well", well_at(), 0.8)
 	if well_health <= 0.0:
 		_end(Cycle.Outcome.CLOSED)
+
+
+## Under a road whose outpost is down he goes faster, on a map that has it so.
+func _clear_the_way() -> void:
+	taln().under_pace = layout.under_pace if is_way_clear(_taln.global_position) else 1.0
+
+
+func is_way_clear(at: Vector3) -> bool:
+	return layout.under_pace > 1.0 and outposts.any(func(stone: KitFoeStone) -> bool:
+		return stone.is_down and layout.roads[stone.road].off(at, well_at()) < layout.under_near)
+
+
+func _count_ground(delta: float) -> void:
+	var health: float = _taln.health.current
+	var kind: StringName = layout.stretch_at(_taln.global_position)
+	if kind != &"" and hand:
+		var key: String = "%s.%s" % [kind, hand.id]
+		if not by_ground.has(key):
+			by_ground[key] = OnGround.new()
+		by_ground[key].seconds += KitClock.real_delta(delta)
+		by_ground[key].kills += maxi(kills - _counted_kills, 0)
+		by_ground[key].hurt += maxf(_counted_health - health, 0.0)
+	_counted_kills = kills
+	_counted_health = health
+
+
+## by_ground, all his kits together.
+func on_ground() -> Dictionary[StringName, OnGround]:
+	var out: Dictionary[StringName, OnGround] = {}
+	for key in by_ground:
+		var kind := StringName(key.get_slice(".", 0))
+		if not out.has(kind):
+			out[kind] = OnGround.new()
+		out[kind].seconds += by_ground[key].seconds
+		out[kind].kills += by_ground[key].kills
+		out[kind].hurt += by_ground[key].hurt
+	return out
+
+
+## Everybody on the map.
+func everyone() -> PackedInt32Array:
+	var middle: Vector2 = map_rect.get_center()
+	return _swarm.indices_in_radius(Vector3(middle.x, 0.0, middle.y), map_rect.size.length() * 0.5 + 10.0)
 
 
 # --- Braize's stones -------------------------------------------------------------
@@ -716,7 +825,9 @@ func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_o
 ## damage Braize's stones take. foul: whoever it hits falls ill.
 func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amount: float, push: float,
 		at_stone: float, color: Color, foul: bool = false) -> void:
+	var striker: int = _swarm.get_striker()
 	shots.toss(look, from, to, 0.0, func(at: Vector3) -> void:
+		_swarm.set_striker(striker)
 		_swarm.blast(at, radius, amount, Damage.Type.KINETIC, push, 4.5, 3.0)
 		for stone: KitFoeStone in foe_stones_within(at, radius + 0.3):
 			stone.hurt(amount * at_stone, at)
@@ -800,7 +911,7 @@ func slam_over(at: Vector3, more: float) -> Variant:
 
 ## It walks to the Well along a road, and through whatever stands there.
 func _walk_breaker(delta: float) -> void:
-	var road: Array = ROADS[_walk_road]
+	var road: PackedVector2Array = layout.roads[_walk_road].points
 	var place: Vector2 = road[_walk_leg] if _walk_leg >= 0 else Vector2(well_at().x, well_at().z)
 	var at: Vector3 = breaker.global_position
 	var way := Vector3(place.x - at.x, 0.0, place.y - at.z)
@@ -808,7 +919,7 @@ func _walk_breaker(delta: float) -> void:
 		_walk_leg -= 1
 	else:
 		breaker_way = way.normalized()
-		breaker.step(at + breaker_way * tuning.walk_speed * delta, delta, clampf(_stride / 1.1, 0.0, 1.0))
+		breaker.step(at + breaker_way * tuning.walk_speed * layout.walk_pace * delta, delta, clampf(_stride / 1.1, 0.0, 1.0))
 	_stride += delta
 	if _stride > 1.1:
 		_stride = 0.0
@@ -834,9 +945,9 @@ func _on_chipped(amount: float, at: Vector3, stone: KitFoeStone) -> void:
 		pop(str(roundi(amount)), Vector3(at.x, maxf(at.y, 0.0) + 2.6, at.z))
 	if stone == breaker and not breaker_walks and breaker.share() < tuning.rises_at and not breaker.is_down:
 		breaker_walks = true
-		# Down the road he isn't on.
-		_walk_road = -1 if _taln.global_position.x > 0.0 else 1
-		_walk_leg = ROADS[_walk_road].size() - 1
+		# Down the road farthest from him.
+		_walk_road = layout.farthest_road(_taln.global_position)
+		_walk_leg = layout.roads[_walk_road].points.size() - 1
 		say(KitText.BREAKER_ROSE)
 		breaker_rose.emit()
 		sounds.tell(&"crack", 0.7)
@@ -849,6 +960,7 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 	clock.stop(0.12)
 	fx.puff(stone.global_position + Vector3.UP * 3.0, 60, KitLook.PALETTE.color(&"bone"), 14.0, 0.5, 1.2)
 	fx.ring(stone.global_position, 14.0, KitLook.PALETTE.color(&"honor"), 0.8)
+	_swarm.set_striker(0)
 	_swarm.blast(stone.global_position, 14.0, 40.0, Damage.Type.KINETIC, 16.0, 9.0, 4.0)
 	if stone == breaker:
 		_end(Cycle.Outcome.HELD)
@@ -858,8 +970,11 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 		node.remove_from_group(StationGround.WALL_BLOCK_GROUP)
 	var here: Vector3 = stone.global_position - _ground.global_position
 	_ground.rebuild_region.call_deferred(Rect2(here.x - 4.0, here.z - 4.0, 8.0, 8.0))
-	say(KitText.OUTPOST_FELL % (KitText.LEFT_SIDE if stone.road < 0 else KitText.RIGHT_SIDE))
+	say((KitText.OUTPOST_FELL % side_of(stone)).replace("  ", " "))
 	outpost_fell.emit(stone)
+	if not foes.tuning.won.is_empty():
+		_send_won(stone.road)
+		road_won.emit(stone.road)
 	if outposts.all(func(s: KitFoeStone) -> bool: return s.is_down):
 		breaker.open_up()
 		breaker_opened.emit()
@@ -897,9 +1012,13 @@ func aim_text() -> String:
 	if not breaker.is_shut:
 		return KitText.AIM_BREAKER
 	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)
+	if left.size() == outposts.size():
+		return KitText.AIM_OUTPOSTS[outposts.size()]
 	if left.size() == 1:
-		return KitText.AIM_OUTPOST % (KitText.LEFT_SIDE if left[0].road < 0 else KitText.RIGHT_SIDE)
-	return KitText.AIM_OUTPOSTS
+		return KitText.AIM_OUTPOST % side_of(left[0])
+	if left.size() > 1:
+		return KitText.AIM_OUTPOSTS_LEFT % [left.size(), side_of(left[0]), side_of(left[1])]
+	return KitText.AIM_BREAKER
 
 
 func report_facts() -> Dictionary[String, Variant]:

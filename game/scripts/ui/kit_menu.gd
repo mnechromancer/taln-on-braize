@@ -102,9 +102,27 @@ func ask_start() -> void:
 	_open(&"start", KitText.START_TITLE, KitText.START_LINES[run.progress.kits_in_a_run()])
 	for kit in run.kits:
 		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false))
-	_row(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true))
+	if run.layout.kits_most == 0:
+		_row(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true))
+	_row(KitText.MAP_ROW % KitText.MAPS[run.layout.id][0], "", MenuLook.TEXT, ask_map)
 	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit())
 	_rows[0].grab_focus()
+
+
+## Another map to play on.
+func ask_map() -> void:
+	_open(&"map", KitText.MAP_TITLE, "")
+	for map: StringName in KitText.MAPS:
+		_row(KitText.MAPS[map][0], KitText.MAPS[map][1], MenuLook.HONOR if map == run.layout.id else MenuLook.TEXT, _go_to.bind(map))
+	_rows[0].grab_focus()
+
+
+func _go_to(map: StringName) -> void:
+	if map == run.layout.id:
+		ask_start()
+		return
+	Cycle.director().scene_override = KitMapLayout.scene_of(map)
+	get_tree().change_scene_to_file(KitMapLayout.scene_of(map))
 
 
 func _begin(first: StringName, everything: bool) -> void:
@@ -159,9 +177,24 @@ func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 		lines.append(KitText.END_FASTEST % roundi(run.meteor().fastest))
 	if run.owned_kits().size() > 1:
 		lines.append(KitText.END_COMBOS % run.combos.size())
+	lines.append_array(ground_lines())
 	if run.progress.counts:
 		var next: int = run.progress.kits_most + 1
 		lines.append(KitText.NEXT_RUN[next] if outcome == Cycle.Outcome.HELD else KitText.HOLD_FOR[next])
+	return lines
+
+
+## How he did on each kind of ground, where a map has more than one.
+func ground_lines() -> Array[String]:
+	var lines: Array[String] = []
+	var on: Dictionary[StringName, KitRun.OnGround] = run.on_ground()
+	if on.size() < 2:
+		return lines
+	for kind in on:
+		var one: KitRun.OnGround = on[kind]
+		if one.seconds >= 10.0:
+			lines.append(KitText.END_GROUND % [KitText.GROUNDS[kind][0], int(one.seconds) / 60, int(one.seconds) % 60,
+					roundi(one.kills * 60.0 / one.seconds), roundi(one.hurt * 60.0 / one.seconds)])
 	return lines
 
 
