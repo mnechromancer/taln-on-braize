@@ -2,7 +2,6 @@ class_name KitClastTuning
 extends Resource
 ## How the Thunderclast's body moves on the four-kit run (P2-48). Looks only.
 
-@export var body: StringName = &"heavy"
 ## Where its eyes are in the straight body, and on which part.
 @export var eyes: Array[Vector3] = [Vector3(-0.8, 7.75, 3.3), Vector3(0.8, 7.75, 3.3), Vector3(0.0, 5.6, 2.3)]
 @export var eyes_on: Array[StringName] = [&"Head", &"Head", &"Chest"]

@@ -9,7 +9,7 @@ const OURS: Array[String] = ["kit_bit", "kit_streak", "kit_glow", "kit_pool", "k
 
 
 func _run() -> void:
-	_check_models()
+	_check_model()
 	await _fresh()
 	_check_colors()
 	_check_figures()
@@ -31,26 +31,25 @@ func _middle(node: MeshInstance3D) -> Vector3:
 	return node.global_transform * node.mesh.get_aabb().get_center()
 
 
-func _check_models() -> void:
-	for body: StringName in KitClast.BODIES:
-		var scene: Node = KitClast.BODIES[body].instantiate()
-		var triangles: int = 0
-		var names: Array[String] = []
-		var materials: Dictionary[String, bool] = {}
-		for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
-			var mesh: Mesh = (node as MeshInstance3D).mesh
-			names.append(String(node.name))
-			triangles += mesh.get_faces().size() / 3
-			for i in mesh.get_surface_count():
-				materials[mesh.surface_get_material(i).resource_name] = true
-		scene.free()
-		var wanted: Array[String] = ["Hips", "Chest", "Head"]
-		for part: String in ["Arm", "Fore", "Hand", "Thigh", "Shin", "Foot"]:
-			wanted.append_array([part + "R", part + "L"])
-		var missing: Array[String] = wanted.filter(func(n: String) -> bool: return not names.has(n))
-		_check("Thunderclast: the %s body has every part, two materials and no more triangles than it may" % body,
-				missing.is_empty() and materials.size() == 2 and materials.has("Clast_Stone") and materials.has("Clast_Crack") and triangles <= TRIANGLES,
-				"%d triangles, missing %s, %s" % [triangles, missing, materials.keys()])
+func _check_model() -> void:
+	var scene: Node = KitClast.BODY.instantiate()
+	var triangles: int = 0
+	var names: Array[String] = []
+	var materials: Dictionary[String, bool] = {}
+	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		names.append(String(node.name))
+		triangles += mesh.get_faces().size() / 3
+		for i in mesh.get_surface_count():
+			materials[mesh.surface_get_material(i).resource_name] = true
+	scene.free()
+	var wanted: Array[String] = ["Hips", "Chest", "Head"]
+	for part: String in ["Arm", "Fore", "Hand", "Thigh", "Shin", "Foot"]:
+		wanted.append_array([part + "R", part + "L"])
+	var missing: Array[String] = wanted.filter(func(n: String) -> bool: return not names.has(n))
+	_check("Thunderclast: its body has every part, two materials and no more triangles than it may",
+			missing.is_empty() and materials.size() == 2 and materials.has("Clast_Stone") and materials.has("Clast_Crack") and triangles <= TRIANGLES,
+			"%d triangles, missing %s, %s" % [triangles, missing, materials.keys()])
 
 
 func _check_colors() -> void:

@@ -7,17 +7,14 @@ else's is in it (Art Direction, IP boundary).
 | | |
 | --- | --- |
 | Build | `src/build_all.py` (`tools/blendini/blendini.sh build art/blender/kit_clast`), with `common/helpers.py` and `common/godot_frame.py` |
-| Export | `game/art/models/kit_clast_heavy.glb`, `kit_clast_lean.glb` |
+| Export | `game/art/models/kit_clast.glb` |
 | Facing | Godot +Z, its origin on the ground between its feet |
-| Used by | `KitClast`, which gives it its materials and moves its joints; `KitClastTuning.body` says which one |
+| Used by | `KitClast`, which gives it its materials and moves its joints |
 
-![heavy](heavy_front_preview.png) ![heavy, from the side](heavy_side_preview.png)
-![lean](lean_front_preview.png) ![lean, from the side](lean_side_preview.png)
+![from the front](front_preview.png) ![from the side](side_preview.png)
 
-| Body | Height | Triangles (budget 6,000) | Known by |
-| --- | --- | --- | --- |
-| heavy | about 10 m | 3,492 | a mane of splinters, a face like an arrowhead, hands as big as Taln |
-| lean | about 12 m | 2,674 | ribs over a red core, long arms |
+About 10 m high, 3,492 triangles (budget 6,000). Known by a mane of splinters, a face like an arrowhead and hands as big
+as Taln. Picked by Jamison on 2026-12-26 over a lean one of 12 m.
 
 Fifteen parts, each an object with its origin at the joint it turns about: `Hips`, `Chest`, `Head`, and `Arm`, `Fore`,
 `Hand`, `Thigh`, `Shin`, `Foot` with `R` or `L` after it. A part hangs from the one it moves with.

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://blqk1tyqbq3qw"
-path="res://.godot/imported/kit_clast_heavy.glb-85803f97fe9d3f9a92e9a82ae0f685e5.scn"
+path="res://.godot/imported/kit_clast.glb-e4554bf41d03a8ad6391fd605dcd0330.scn"
 
 [deps]
 
-source_file="res://art/models/kit_clast_heavy.glb"
-dest_files=["res://.godot/imported/kit_clast_heavy.glb-85803f97fe9d3f9a92e9a82ae0f685e5.scn"]
+source_file="res://art/models/kit_clast.glb"
+dest_files=["res://.godot/imported/kit_clast.glb-e4554bf41d03a8ad6391fd605dcd0330.scn"]
 
 [params]
 

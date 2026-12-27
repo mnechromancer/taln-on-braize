@@ -1,9 +1,8 @@
-# Blender 5.2. Builds the four-kit run's Thunderclast (P2-48) in two bodies and exports game/art/models/kit_clast_heavy.glb
-# and kit_clast_lean.glb.
+# Blender 5.2. Builds the four-kit run's Thunderclast (P2-48) and exports game/art/models/kit_clast.glb.
 #
 # A giant that got up out of the ground: boulders and splinters of the map's own nine-sided columns round a core that
-# shows red wherever two stones don't meet. Nothing is painted on: a crack is a gap between stones. Heavy goes on
-# bent legs with a mane of splinters and hands as big as Taln; Lean is tall, all ribs and gaps.
+# shows red wherever two stones don't meet. Nothing is painted on: a crack is a gap between stones. It goes on bent
+# legs, with a mane of splinters and hands as big as Taln.
 #
 # Every part is its own object, its origin at the joint it turns about, under the part it hangs from, so the game
 # (KitClast) bends it. Two materials the code reads: Clast_Stone and Clast_Crack. COLOR_0's red is a stone's own
@@ -15,8 +14,11 @@ from mathutils.bvhtree import BVHTree
 exec(open(os.path.join(SRC, "..", "..", "common", "helpers.py"), encoding="utf-8").read())  # noqa: F821
 exec(open(os.path.join(SRC, "..", "..", "common", "godot_frame.py"), encoding="utf-8").read())  # noqa: F821
 
-BUDGET = 30000
+BUDGET = 6000
 V = Vector  # noqa: F821
+# How much bigger than its given size a rock is made, so the stones overlap, and how much thinner the core.
+BULK = 1.32
+CORE = 0.62
 
 
 class Part:
@@ -138,7 +140,7 @@ def mirrored(p, side):
     return (p[0] * side, p[1], p[2])
 
 
-def heavy():
+def build():
     """Bent legs, a chest like a cliff, a mane of splinters, hands that drag."""
     hips = Part("Hips", (0.0, 4.2, -0.5))
     hips.core((0.0, 3.5, -0.5), (0.0, 5.2, -0.4), 0.9, 1.1)
@@ -244,113 +246,12 @@ def heavy():
         foot.done()
 
 
-def lean():
-    """Tall and starved: ribs over a red hollow, long arms, splinters like a crown."""
-    hips = Part("Hips", (0.0, 5.0, -0.2))
-    hips.core((0.0, 4.6, -0.15), (0.0, 6.3, -0.15), 0.42, 0.34)
-    hips.rock((0.0, 4.75, -0.35), (1.7, 1.0, 1.2), 0.85)
-    for s in (-1, 1):
-        hips.shard((s * 0.4, 4.9, -0.1), (s * 1.75, 5.85, 0.1), 0.42, 1.0, waist=0.5)
-        hips.shard((s * 0.35, 4.6, 0.3), (s * 0.12, 3.7, 0.6), 0.3, 0.95, n=4)
-    for k in range(3):
-        hips.rock((0.0, 5.45 + k * 0.42, -0.35 - k * 0.04), (0.75, 0.34, 0.75), 0.9, n=10)
-    hips.done()
-
-    chest = Part("Chest", (0.0, 6.4, -0.3), hips)
-    chest.core((0.0, 6.5, -0.05), (0.0, 7.6, 0.15), 0.55, 1.05, 9)
-    chest.core((0.0, 7.6, 0.15), (0.0, 9.0, 0.05), 1.05, 0.7, 9)
-    for k in range(4):
-        chest.rock((0.0, 6.7 + k * 0.62, -0.85 - 0.1 * math.sin(k)), (0.8, 0.5, 0.7), 0.85, n=10)  # noqa: F821
-    # Ribs, five a side, from the spine round to a breastbone they don't reach.
-    for s in (-1, 1):
-        for k in range(5):
-            y = 6.85 + k * 0.44
-            wide = (1.15, 1.42, 1.58, 1.6, 1.45)[k]
-            points = []
-            for t in range(6):
-                a = math.radians(-78 + 30 * t)  # noqa: F821
-                points.append((s * math.cos(a) * wide, y + 0.16 - 0.5 * ((t - 1) / 5.0), 0.05 + math.sin(a) * (1.15 if t > 2 else 0.95)))  # noqa: F821
-            chest.bow(points, 0.2, 0.1, RNG.uniform(0.9, 1.15))
-        chest.rock((s * 1.35, 9.0, -0.05), (1.7, 0.8, 1.35), 1.05, turn(0, 0, s * -10))  # noqa: F821
-        chest.rock((s * 0.7, 8.95, 0.7), (1.25, 0.55, 0.7), 1.0, turn(0, 0, s * 12))  # noqa: F821
-        for k, (x, long) in enumerate(((1.9, 1.5), (1.4, 1.9), (0.85, 1.6))):
-            foot = V((s * x, 9.15, -0.35))
-            chest.shard(foot, foot + V((s * (0.7 - 0.2 * k), 1.0, -0.5)).normalized() * long, 0.3, 0.85, n=4)
-    for k in range(4):
-        foot = V((0.0, 7.0 + k * 0.6, -1.15))
-        chest.shard(foot, foot + V((0.0, 0.55, -1.0)).normalized() * (0.9 + 0.22 * k), 0.26, 0.85, n=4)
-    chest.done()
-
-    head = Part("Head", (0.0, 9.1, 0.35), chest)
-    head.core((0.0, 9.0, 0.3), (0.0, 9.75, 0.9), 0.36, 0.62)
-    head.rock((0.0, 10.15, 0.85), (1.45, 0.95, 1.5), 1.08, turn(0, 10, 0))  # noqa: F821
-    head.shard((0.0, 10.15, 1.35), (0.0, 9.05, 2.15), 0.42, 1.15, n=4, waist=0.35)
-    for s in (-1, 1):
-        head.shard((s * 0.78, 10.25, 1.05), (s * 0.24, 9.3, 1.85), 0.3, 1.05, n=4, waist=0.35)
-        head.rock((s * 0.72, 9.6, 0.75), (0.45, 1.0, 0.9), 0.95, n=10)
-        head.shard((s * 0.6, 9.2, 0.8), (s * 0.12, 8.7, 1.8), 0.22, 0.9, n=4, waist=0.4)
-        for a, long in ((78, 1.55), (52, 1.35), (26, 1.05), (0, 0.8)):
-            t = math.radians(a)  # noqa: F821
-            foot = V((s * math.cos(t) * 0.68, 9.95 + math.sin(t) * 0.5, 0.5))  # noqa: F821
-            tip = foot + V((s * math.cos(t) * 0.8, math.sin(t), -0.55)).normalized() * long * RNG.uniform(0.85, 1.2)  # noqa: F821
-            head.shard(foot, tip, 0.2, RNG.uniform(0.8, 1.1), n=4)
-    for s in (-1, 1):
-        head.slit(s * 0.5, 9.95, 0.7, 0.24, 26)
-    head.done()
-
-    for s, side in ((-1, "R"), (1, "L")):
-        q = lambda *p: mirrored(p, s)  # noqa: E731
-        upper = Part(f"Arm{side}", q(2.05, 9.0, 0.0), chest)
-        upper.core(q(2.1, 8.9, 0.0), q(2.75, 6.5, 0.1), 0.34, 0.28)
-        upper.rock(q(2.2, 8.85, 0.0), (1.1, 1.15, 1.15), 1.05)
-        upper.shard(q(2.35, 8.4, -0.12), q(2.8, 6.4, -0.05), 0.42, 0.9, waist=0.35)
-        upper.shard(q(2.6, 6.6, 0.35), q(2.35, 8.3, 0.35), 0.3, 1.0, waist=0.4)
-        upper.shard(q(2.45, 9.1, -0.1), q(3.2, 10.2, -0.5), 0.3, 0.9, n=4)
-        upper.done()
-        fore = Part(f"Fore{side}", q(2.8, 6.4, 0.1), upper)
-        fore.core(q(2.8, 6.4, 0.1), q(2.95, 3.9, 0.75), 0.28, 0.24)
-        fore.rock(q(2.8, 6.4, 0.1), (0.8, 0.75, 0.85), 1.0, n=11)
-        fore.shard(q(2.95, 3.95, 0.7), q(2.95, 6.1, -0.15), 0.4, 0.95, waist=0.45)
-        fore.shard(q(2.75, 6.0, 0.4), q(2.8, 4.0, 0.95), 0.32, 1.05, waist=0.4)
-        fore.shard(q(3.0, 5.2, -0.1), q(3.35, 6.7, -0.9), 0.26, 0.85, n=4)
-        fore.done()
-        hand = Part(f"Hand{side}", q(2.95, 3.85, 0.75), fore)
-        hand.core(q(2.95, 3.85, 0.75), q(2.95, 3.4, 0.85), 0.22, 0.3)
-        hand.rock(q(2.95, 3.5, 0.85), (0.95, 0.75, 0.7), 1.0, n=12)
-        for x, z, long in ((2.6, 1.0, 1.5), (2.85, 1.12, 1.75), (3.12, 1.1, 1.65), (3.35, 0.92, 1.35)):
-            hand.shard(q(x, 3.3, z), q(x, 3.3 - long * 0.55, z + 0.34), 0.15, 1.0, n=4, waist=0.8)
-            hand.shard(q(x, 3.36 - long * 0.55, z + 0.32), q(x * 0.98, 3.3 - long, z + 0.28), 0.13, 1.12, n=4, waist=0.3)
-        hand.shard(q(2.5, 3.6, 0.7), q(2.15, 2.8, 1.05), 0.16, 1.1, n=4, waist=0.4)
-        hand.done()
-
-        thigh = Part(f"Thigh{side}", q(0.85, 4.8, -0.2), hips)
-        thigh.core(q(0.85, 4.8, -0.2), q(1.25, 2.6, 0.45), 0.36, 0.28)
-        thigh.rock(q(0.95, 4.7, -0.15), (0.95, 0.95, 1.05), 0.95, n=12)
-        thigh.shard(q(1.0, 4.45, -0.3), q(1.3, 2.55, 0.15), 0.46, 0.88, waist=0.35)
-        thigh.shard(q(1.2, 2.75, 0.75), q(0.95, 4.4, 0.35), 0.36, 1.02, waist=0.45)
-        thigh.done()
-        shin = Part(f"Shin{side}", q(1.27, 2.55, 0.45), thigh)
-        shin.core(q(1.27, 2.6, 0.45), q(1.2, 0.5, -0.25), 0.28, 0.22)
-        shin.shard(q(1.27, 2.35, 0.75), q(1.3, 3.25, 1.05), 0.26, 1.08, n=4, waist=0.35)
-        shin.rock(q(1.27, 2.45, 0.45), (0.8, 0.75, 0.9), 0.98, n=11)
-        shin.shard(q(1.2, 0.55, -0.2), q(1.28, 2.4, 0.05), 0.4, 0.88, waist=0.55)
-        shin.shard(q(1.27, 2.2, 0.65), q(1.2, 0.6, 0.08), 0.3, 1.0, waist=0.35)
-        shin.done()
-        foot = Part(f"Foot{side}", q(1.2, 0.5, -0.25), shin)
-        foot.rock(q(1.2, 0.34, 0.0), (0.95, 0.72, 1.4), 0.95, n=12)
-        for x in (0.88, 1.2, 1.52):
-            foot.shard(q(x, 0.34, 0.45), q(x * 1.04, 0.06, 1.35), 0.2, 1.05, n=4, waist=0.4)
-        foot.shard(q(1.2, 0.36, -0.5), q(1.2, 0.08, -1.2), 0.2, 0.9, n=4)
-        foot.done()
-
-
-for called, build, seed, looks_at, across, BULK, CORE in (("heavy", heavy, 9, 5.2, 13.5, 1.32, 0.62), ("lean", lean, 27, 5.6, 13.5, 1.2, 0.66)):
-    reset()  # noqa: F821
-    STONE = material("ground_mid", name="Clast_Stone")  # noqa: F821
-    CRACK = material("threat", glow=2.0, name="Clast_Crack")  # noqa: F821
-    RNG = random.Random(seed)  # noqa: F821
-    build()
-    export_glb(os.path.join(MODELS, f"kit_clast_{called}.glb"), list(bpy.data.objects), BUDGET)  # noqa: F821
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", "kit_clast", f"kit_clast_{called}.blend"))  # noqa: F821
-    inspect("kit_clast", f"{called}_front", target=(0.0, 0.0, looks_at), width=across, yaw=0.0, pitch=-6.0, size=(640, 640))  # noqa: F821
-    inspect("kit_clast", f"{called}_side", target=(0.0, 0.0, looks_at), width=across, yaw=-48.0, pitch=-12.0, size=(640, 640))  # noqa: F821
+reset()  # noqa: F821
+STONE = material("ground_mid", name="Clast_Stone")  # noqa: F821
+CRACK = material("threat", glow=2.0, name="Clast_Crack")  # noqa: F821
+RNG = random.Random(9)  # noqa: F821
+build()
+export_glb(os.path.join(MODELS, "kit_clast.glb"), list(bpy.data.objects), BUDGET)  # noqa: F821
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", "kit_clast", "kit_clast.blend"))  # noqa: F821
+inspect("kit_clast", "front", target=(0.0, 0.0, 5.2), width=13.5, yaw=0.0, pitch=-6.0, size=(640, 640))  # noqa: F821
+inspect("kit_clast", "side", target=(0.0, 0.0, 5.2), width=13.5, yaw=-48.0, pitch=-12.0, size=(640, 640))  # noqa: F821

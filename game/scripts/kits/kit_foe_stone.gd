@@ -71,7 +71,7 @@ func _ready() -> void:
 	if is_breaker:
 		clast = KitClast.new()
 		var tuning: KitClastTuning = CLAST
-		clast.set_up(tuning.body, tuning)
+		clast.set_up(tuning)
 		_dressed = clast
 		for i in eyes.size():
 			_lids.append(clast.add_eye(tuning.eyes[i], tuning.eyes_on[i], EYE_WIDE))

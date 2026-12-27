@@ -866,7 +866,7 @@ watch = [
     "game/data/tuning/kits/kit_sides_tuning.tres",
     "game/data/art/palette.tres",
     "game/shaders/kit_*",
-    "game/art/models/kit_clast_*",
+    "game/art/models/kit_clast.glb",
 ]
 
 [suites.p2_42]

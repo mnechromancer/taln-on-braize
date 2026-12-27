@@ -6,10 +6,7 @@ extends Node3D
 ## the ground, and comes apart when it falls. Only how it looks: KitFoeStone is
 ## what stands there, and the run says what it does.
 
-const BODIES: Dictionary[StringName, PackedScene] = {
-	&"heavy": preload("res://art/models/kit_clast_heavy.glb"),
-	&"lean": preload("res://art/models/kit_clast_lean.glb"),
-}
+const BODY: PackedScene = preload("res://art/models/kit_clast.glb")
 const STONE := &"Clast_Stone"
 const GRAVITY := 18.0
 const SIDES: Array[StringName] = [&"R", &"L"]
@@ -53,10 +50,10 @@ var _lit: float = 0.0
 var _pieces: Array[Dictionary] = []
 
 
-func set_up(which: StringName, of: KitClastTuning) -> void:
+func set_up(of: KitClastTuning) -> void:
 	tuning = of
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var model: Node3D = BODIES[which].instantiate()
+	var model: Node3D = BODY.instantiate()
 	add_child(model)
 	stone_look = KitLook.stone(KitLook.sides.stone_of_theirs(), KitLook.PALETTE.color(&"ground_mid").darkened(tuning.dark))
 	stone_look.set_shader_parameter("toned", true)
