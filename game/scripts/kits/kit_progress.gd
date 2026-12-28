@@ -13,6 +13,8 @@ extends Node
 signal learned(kit: Kit, ability: StringName)
 signal stepped(kit: Kit)
 signal took(kit: Kit)
+## A kit from an earlier station is his again, out of his hand (P2-51).
+signal came_back(kit: Kit)
 signal hinted(text: String)
 ## He may pick another kit now.
 signal pick_due(from: Array[Kit])
@@ -119,6 +121,8 @@ func book_text() -> String:
 
 ## How many kits the next run has, the one he starts with included.
 func kits_in_a_run() -> int:
+	if run.story.is_on():
+		return 1 + run.story.kits_from_before().size()
 	if run.layout.kits_most > 0:
 		return run.layout.kits_most
 	match tuning.many:
@@ -147,7 +151,7 @@ func share_text() -> String:
 		return KitText.ALL_KNOWN
 	match tuning.comes:
 		KitRunTuning.Comes.BETWEEN_WAVES:
-			if in_spell():
+			if in_spell() and not run.story.has_rule(KitStation.Rule.SLEEP):
 				return KitText.SPELL
 			return KitText.WAVE_OF % [maxi(_wave_of_set(), 1), tuning.set_waves]
 		KitRunTuning.Comes.WHEN_ASKED:
@@ -172,6 +176,8 @@ func _wave_of_set() -> int:
 
 ## Seconds until the wave after this one.
 func wave_wait(index: int) -> float:
+	if run.story.has_rule(KitStation.Rule.SLEEP):
+		return tuning.wave_interval
 	return tuning.set_interval if _in_sets() and index % tuning.set_waves == 0 else tuning.wave_interval
 
 
@@ -200,7 +206,8 @@ func in_spell() -> bool:
 func _look_for_spell() -> void:
 	if _in_spell or not _in_sets() or _wave_of_set() != tuning.set_waves or _since_wave < tuning.spell_after:
 		return
-	_in_spell = _since_wave >= tuning.spell_latest \
+	# Without a quiet spell he still gets what it would have brought.
+	_in_spell = run.story.has_rule(KitStation.Rule.SLEEP) or _since_wave >= tuning.spell_latest \
 			or run.swarm().query_count_in_radius(run.taln().global_position, tuning.spell_near) < tuning.spell_few
 
 
@@ -248,12 +255,22 @@ func _next() -> Dictionary:
 			return a.in_hand
 		return a.known.size() < b.known.size())
 	for kit in kits:
-		if kit.next_ability() != &"":
+		if kit.next_ability() != &"" and not _is_full(kit):
 			return {"kit": kit, "ability": kit.next_ability()}
 	return _next_step()
 
 
+## At a station he gets what it has for him and no more.
+func _is_full(kit: Kit) -> bool:
+	if not run.story.is_on():
+		return false
+	# Some he knows from the start: those aren't in the order.
+	return kit.order.filter(func(one: StringName) -> bool: return kit.known.get(one, false)).size() >= run.story.abilities_of(kit)
+
+
 func _next_step() -> Dictionary:
+	if run.story.is_on():
+		return {}
 	var kits: Array[Kit] = run.owned_kits()
 	kits.sort_custom(func(a: Kit, b: Kit) -> bool:
 		return a.step < b.step if a.step != b.step else a.in_hand and not b.in_hand)
@@ -323,6 +340,9 @@ func _add_hints(from: Array[Array], in_front: bool = false) -> void:
 
 ## True while a pick only waits for a quiet moment.
 func _tick_picks(delta: float) -> bool:
+	# There the kits come with the stations.
+	if run.story.is_on():
+		return false
 	_since_kit += delta
 	if _last_left > 0.0 and not run.breaker_walks:
 		_last_left -= delta
@@ -375,6 +395,23 @@ func take(kit: Kit) -> void:
 	run.hands.done.erase(&"switch")
 	run.take_kit(kit)
 	took.emit(kit)
+
+
+## Kits he has from before, with all they could do. They go on by themselves.
+func give_back(ids: Array[StringName]) -> void:
+	for id in ids:
+		var kit: Kit = run.kit(id)
+		if kit.owned:
+			continue
+		kit.owned = true
+		_write_down(kit, &"kit")
+		for i in run.story.abilities_of(kit):
+			kit.learn(kit.order[i])
+		came_back.emit(kit)
+	if not ids.is_empty():
+		_show_seams()
+		_add_hints(HINTS_KITS, true)
+		run.hands.done.erase(&"switch")
 
 
 ## F: something new, if he has the light for it. False: not yet.

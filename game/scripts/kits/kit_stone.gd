@@ -9,6 +9,9 @@ extends StaticBody3D
 @export var size: Vector3 = Vector3.ZERO
 @export var height: float = 0.0
 
+## Another look than the map's own stone, for whoever makes one in play.
+var look: ShaderMaterial
+
 var _glow: float = 0.0
 var _body: MeshInstance3D
 var _mark: MeshInstance3D
@@ -18,7 +21,7 @@ var _mark_material: ShaderMaterial
 func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var body: MeshInstance3D
-	var material: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"ground_mid"), KitLook.PALETTE.color(&"bone"), 0.75)
+	var material: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"ground_mid"), KitLook.PALETTE.color(&"bone"), 0.75) if look == null else look
 	if radius > 0.0:
 		var post := CylinderShape3D.new()
 		post.radius = radius
@@ -47,6 +50,11 @@ func _ready() -> void:
 ## the plain one either way.
 func show_plain(on: bool) -> void:
 	_body.visible = on
+
+
+## So much of high ground is up out of the map, 0 to 1: only what is drawn.
+func show_risen(share: float) -> void:
+	_body.position.y = height * (share - 0.5)
 
 
 ## He came off it here.

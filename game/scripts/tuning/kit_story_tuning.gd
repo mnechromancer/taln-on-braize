@@ -1,0 +1,31 @@
+class_name KitStoryTuning
+extends Resource
+## Taln's story on the four-kit run (P2-51, spec v1.66): its stations and when
+## somebody talks. Values live in data/tuning/kits/kit_story_tuning.tres; the
+## defaults here are deliberately zero.
+
+@export var stations: Array[KitStation] = []
+
+@export_group("What they say")
+## After he begins, and after the Fortress falls.
+@export_range(0.0, 30.0, 0.1, "suffix:s") var begin_after: float = 0.0
+@export_range(0.0, 30.0, 0.1, "suffix:s") var fortress_after: float = 0.0
+## How long a line stays.
+@export_range(0.0, 30.0, 0.1, "suffix:s") var line_seconds: float = 0.0
+
+@export_group("Gates")
+## Which way through is shut changes with every so many waves, after this long a
+## warning, and it takes this long to come up.
+@export_range(1, 20, 1) var gate_waves: int = 1
+@export_range(0.0, 10.0, 0.1, "suffix:s") var gate_warning: float = 0.0
+@export_range(0.05, 10.0, 0.05, "suffix:s") var gate_rise: float = 0.05
+@export_range(0.0, 20.0, 0.1, "suffix:m") var gate_height: float = 0.0
+## Whoever stands there is thrown clear this hard.
+@export_range(0.0, 100.0, 0.5) var gate_push: float = 0.0
+
+
+func station(id: StringName) -> KitStation:
+	for one in stations:
+		if one.id == id:
+			return one
+	return null

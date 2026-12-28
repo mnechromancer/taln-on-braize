@@ -286,6 +286,14 @@ This replaces §12's one input grammar (Set, Move, Break) on this run.
 
 Over the shoulder, in perspective, for every kit; and each kit's special may bring its own view (Meteor the whole map while he aims a throw, Plaguebringer the sight). This replaces §12's one camera behaviour, and the flat projection, on this run. **The view turns only when the player turns it.** Under the map is the view to keep working on: the owner likes it a lot and thinks it's new.
 
+### His story: one station a run
+
+- *(Ruled 2026-12-27: "A fork in each part". First version, spec v1.66.)* The nine stations of Narrative Bible §3.4 are played **one a run**, in three parts. In the first two parts, and once near the end, he picks which of two comes next. Whoever doesn't Hold a station goes to the same one again and has lost nothing.
+- Each of the first four brings **one kit**. The kits he already has come back to him when the Fortress falls.
+- At each he does without **one thing**: his footing, his sleep, his way out, his warning.
+- At a station this wins over §4 and §5 (one connected Braize, three regions a cycle), over §6 (Agony as what is kept) and over the kits a run has (below). They stand everywhere else, and whether they stay is open.
+- Open: what makes him stronger between runs (the page tried memories he gives up), how much he talks, stations five to nine.
+
 ### What is still open
 
 - **Progression**: which kit comes when, what a run gives, what stays between runs. The first version came too fast. **Ruled 2026-12-26 (spec v1.57): new things come between the waves**, one in the quiet spell after every three; and **his first run has two kits, with one more for every run he has Held**, up to four. That changes "He can have all of them" above: a run has all four once he has Held two. The other ways stay a number away in `kit_run_tuning.tres` until he has played it. Still open: which abilities come first, and what else stays between runs. Agony, Strain, Investiture levels and bargains stay switched off on this run until the pace is right.

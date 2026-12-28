@@ -33,6 +33,9 @@ var _cross: KitCross
 var _map: KitMap
 var _line: Label
 var _line_left: float = 0.0
+## What Taln or Toa'uma says at a station.
+var _spoken: Label
+var _spoken_left: float = 0.0
 var _hint: Label
 var _card: PanelContainer
 var _card_name: Label
@@ -107,6 +110,13 @@ func set_up() -> void:
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color()))
 	run.progress.took.connect(_introduce)
+	run.progress.came_back.connect(func(kit: Kit) -> void:
+		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color()))
+	run.story.spoke.connect(_on_spoke)
+	run.began.connect(func(_first: StringName, _everything: bool) -> void:
+		if run.story.is_on():
+			var words: Dictionary = KitText.STATIONS[run.story.station.id]
+			card(words.name, words.rule, KitLook.foe_light()))
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
 		if run.layout.under_pace > 1.0 and not _told_clear:
 			_told_clear = true
@@ -134,6 +144,8 @@ func reset() -> void:
 	_card.visible = false
 	_line_left = 0.0
 	_line.text = ""
+	_spoken_left = 0.0
+	_spoken.text = ""
 
 
 # --- pieces ----------------------------------------------------------------------
@@ -217,6 +229,9 @@ func _build_top() -> void:
 		cell.add_child(bar.name)
 		cell.add_child(bar.back)
 		_elites.append(bar)
+	_spoken = _text("", 20, TEXT)
+	_spoken.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_spoken)
 	_line = _text("", 24, TEXT)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_line)
@@ -350,6 +365,12 @@ func say(text: String) -> void:
 	_line_left = LINE_SECONDS
 
 
+func _on_spoke(who: StringName, text: String) -> void:
+	_spoken.text = "%s:  %s" % [KitText.SPEAKERS[who], text]
+	_spoken.add_theme_color_override(&"font_color", KitLook.PALETTE.color(&"honor") if who == &"toauma" else TEXT)
+	_spoken_left = run.story.tuning.line_seconds
+
+
 ## Something new, over the buttons, one after the other.
 func card(title: String, line: String, color: Color, ability: StringName = &"") -> void:
 	_cards.append([title, line, color, ability])
@@ -408,6 +429,8 @@ func _process(delta: float) -> void:
 	_hint.text = run.hand.hint_text()
 	_line_left -= dt
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
+	_spoken_left -= dt
+	_spoken.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
 	_card_left -= dt
 	_card_up += dt
 	var waits: bool = _cards.is_empty() and _card_up < CARD_MOST and run.progress.waits_for(_card_for)
@@ -585,8 +608,14 @@ class KitMap:
 				draw_rect(Rect2(there - Vector2(half, half), Vector2(half, half) * 2.0), threat, not foe.is_shut, -1.0 if not foe.is_shut else 1.5)
 		var swarm: SwarmServer = run.swarm()
 		for slot: int in run.everyone():
-			draw_rect(Rect2(at(swarm.get_enemy_position(slot)) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
+			var there: Vector3 = swarm.get_enemy_position(slot)
+			if run.story.shows(there):
+				draw_rect(Rect2(at(there) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
+		if run.gates:
+			_draw_gates()
 		for foe in run.foes.elites():
+			if not run.story.shows(foe.at):
+				continue
 			draw_rect(Rect2(at(foe.at) - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), KitLook.elite_gold())
 		for tower: Structure in run.structures().of_kind(&"kit_tower"):
 			draw_rect(Rect2(at(tower.global_position) - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), KitLook.kit_color(&"earth"))
@@ -599,6 +628,14 @@ class KitMap:
 		var side := Vector2(-ahead.y, ahead.x)
 		draw_colored_polygon(PackedVector2Array([me + ahead * 7.0, me - ahead * 4.0 + side * 4.5, me - ahead * 4.0 - side * 4.5]),
 				Color.WHITE)
+
+	## The way that is shut, and the one that will be.
+	func _draw_gates() -> void:
+		var wide: Vector2 = run.layout.gate_size / run.map_rect.size * size
+		for i: int in [run.gates.now, run.gates.next]:
+			if i >= 0:
+				var middle: Vector2 = at(KitMapLayout.on_ground(run.layout.gates[i]))
+				draw_rect(Rect2(middle - wide * 0.5, wide), KitLook.foe_light(), i == run.gates.now, -1.0 if i == run.gates.now else 1.5)
 
 	## Where there are more roads than a wave takes, the ones it took; and those he is fast under.
 	func _draw_roads() -> void:

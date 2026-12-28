@@ -126,6 +126,7 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"view": ["Long view", "One kit. Ground for Plaguebringer."],
 	&"gaps": ["Gaps", "One kit. Ground for Earthshaper."],
 	&"field": ["Open field", "One kit. Ground for Summoner."],
+	&"gates": ["Three gaps", "One kit. One of the three ways through the wall is always shut."],
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
@@ -134,6 +135,54 @@ const BREAKER := "Thunderclast"
 const WELL := "Well"
 const HEALTH := "Health"
 const SHUT := "shut"
+
+## Taln's story, by KitStation.id (P2-51). name; kit: how he comes by it; rule:
+## what he does without there; taln: as he begins; toauma: when the Fortress falls.
+const STORY := "Taln's stations"
+const STORY_LINE := "One station a run. You come to a new kit at each."
+const STATIONS: Dictionary[StringName, Dictionary] = {
+	&"shelf": {
+		"name": "The Shelf",
+		"kit": "You throw yourself and hit by how fast you land.",
+		"rule": "You fall through if you stand where you just landed.",
+		"taln": "I've fallen here before. I know where not to stand.",
+		"toauma": "You fall here nine times. I counted.",
+	},
+	&"watch": {
+		"name": "The Long Watch",
+		"kit": "\"My grandmother kept this alive on the crossing. I've fed it since.\"",
+		"rule": "You get no quiet between the waves.",
+		"taln": "I'll take the first watch. Jezrien can have the second.",
+		"toauma": "Nobody comes for second watch. I looked.",
+	},
+	&"gates": {
+		"name": "The Gates",
+		"kit": "\"I've had time to get good at walls.\"",
+		"rule": "They come through three gaps, and one of them is always shut.",
+		"taln": "Kalak would build this better. I'll build it twice.",
+		"toauma": "Wall is crooked. I said left.",
+	},
+	&"quiet_field": {
+		"name": "The Quiet Field",
+		"kit": "\"I trained soldiers for this. I can do the same with stone.\"",
+		"rule": "They come from any side, and you can't see them on the map.",
+		"taln": "They aren't coming back. I hope they're resting.",
+		"toauma": "These soldiers do not talk back. You will like them.",
+	},
+}
+const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma"}
+## What he says at the end, by whether he Held it.
+const STORY_ENDS: Dictionary[bool, String] = {true: "That's one more. I'm still here.", false: "That one was bad. Again."}
+const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
+const STORY_HELD := "Held: %s"
+const STORY_ALL := "You've been to every station there is so far."
+const STORY_AGAIN := "Begin the story again"
+const STORY_AGAIN_LINE := "You go back to the first station, without your marks."
+const KIT_BACK := "You have it back. It goes on by itself until you take it."
+const FELL_THROUGH := "You fell through"
+const GO_ON := "Go on"
+const TO_START := "Back to the start screen"
+const BACK := "Back"
 
 const STEP := "%s hits harder"
 const STEP_LINE := "Everything you do with it is a third stronger, and comes back sooner."
@@ -214,6 +263,10 @@ static func of(kit: StringName, ability: StringName) -> Array:
 		&"right":
 			return RIGHT[kit]
 	return ABILITIES[ability]
+
+
+static func marks(times: int) -> String:
+	return STORY_MARKS[2] % times if times > 1 else STORY_MARKS[times]
 
 
 static func downs(times: int) -> String:

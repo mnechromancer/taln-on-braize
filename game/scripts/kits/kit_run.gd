@@ -83,6 +83,10 @@ var by_ground: Dictionary[String, OnGround] = {}
 
 ## The enemies with a trade, and the elites (P2-49).
 var foes: KitFoes
+## The station this run is, if it is one of his story's (P2-51).
+var story: KitStory
+## The ways through a wall, on a map that has them.
+var gates: KitGates
 var rng := RandomNumberGenerator.new()
 var _next_wave: float = 0.0
 var _next_eye: float = 0.0
@@ -161,6 +165,17 @@ func _ready() -> void:
 	foes.name = "KitFoes"
 	add_child(foes)
 	foes.set_up(self)
+	story = KitStory.new()
+	story.name = "KitStory"
+	add_child(story)
+	story.set_up(self)
+	if not layout.gates.is_empty():
+		# Which way is open changes the road, and the map's file is everybody's.
+		layout = layout.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+		gates = KitGates.new()
+		gates.name = "KitGates"
+		add_child(gates)
+		gates.set_up(self)
 	figures.set_up(self)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
@@ -176,6 +191,8 @@ func begin(first: StringName, everything: bool = false) -> void:
 	Cycle.director().begin_cycle(self)
 	progress.begin(first, everything)
 	var tougher: float = tuning.everything_health if everything else progress.stone_size()
+	if story.is_on():
+		tougher *= story.station.stones
 	for stone in all_stones():
 		stone.set_up(stone.max_hp * tougher, stone.is_shut)
 	take_kit(kit(first))
@@ -214,6 +231,8 @@ func reset_for_cycle() -> void:
 	_clock = 0.0
 	clock.reset()
 	foes.reset()
+	if gates:
+		gates.reset()
 	shots.clear_all()
 	taln().reset_body(taln().home)
 	camera().recenter()
@@ -561,6 +580,9 @@ func _physics_process(delta: float) -> void:
 	_send_waves(delta)
 	_walk_guards()
 	foes.tick(delta)
+	story.tick(delta)
+	if gates:
+		gates.tick(delta)
 	_watch_well()
 	_clear_the_way()
 	_count_ground(delta)
@@ -595,6 +617,8 @@ func _outpost_on(road: int) -> KitFoeStone:
 
 
 func _wave_from(road: int) -> Vector3:
+	if story.wave_place >= 0:
+		return KitMapLayout.on_ground(story.station.wave_places[story.wave_place])
 	var way: KitRoad = layout.roads[road]
 	return KitMapLayout.on_ground(way.wave_from_far if _outpost_on(road).is_down else way.wave_from)
 
@@ -608,12 +632,13 @@ func _send_waves(delta: float) -> void:
 		return
 	wave += 1
 	_next_wave = progress.wave_wait(wave)
-	var size: float = progress.wave_size(wave) * layout.crowd
+	var size: float = progress.wave_size(wave) * layout.crowd * (story.station.crowd if story.is_on() else 1.0)
+	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave)
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
-		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 else _wave_from(road)
+		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 and story.wave_place < 0 else _wave_from(road)
 		_ring(walker, n, at, 3.4)
 	# One road is busier; which one takes turns.
 	var there: Vector3 = _wave_from(wave_roads[-1] if wave % 2 == 1 else wave_roads[0])
@@ -629,7 +654,8 @@ func _send_waves(delta: float) -> void:
 	foes.send_wave(wave, there, other, _tougher())
 	_send_guards()
 	wave_sent.emit(wave)
-	sounds.play(&"wave", there, 0.5)
+	if story.shows(there):
+		sounds.play(&"wave", there, 0.5)
 
 
 func _tougher() -> float:
@@ -1027,6 +1053,7 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts["kits"] = ", ".join(owned_kits().map(func(one: Kit) -> String:
 		return "%s %d%s" % [one.id, one.known.size(), "" if one.auto_on else " (auto off)"]))
 	facts.erase("skills")
+	facts["station"] = String(story.station.id) if story.is_on() else ""
 	facts["kits in a run"] = progress.kits_most
 	facts["came"] = progress.book_text()
 	facts["wave"] = wave

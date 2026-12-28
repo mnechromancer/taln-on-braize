@@ -2,8 +2,10 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates] [--station=shelf|watch|gates|quiet_field|each] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
+## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
+##   its map and its kit go with it. station.<key> in --set changes that station.
 ## --first: the kit it starts with; all: the row with all four; each: one run per kit and seed.
 ## --away: nobody at the buttons. He stands where he starts, the kits do what they do by themselves.
 ## --beat: seconds between two things the bot decides to do (0.45); 1.2 is somebody with slow hands.
@@ -27,6 +29,10 @@ const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "r
 
 ## The map it plays on (KitMapLayout.id).
 var map: StringName = KitMapLayout.FIRST
+## His story's stations to play, if any, and the one being played.
+var stations: Array[KitStation] = []
+var station: KitStation
+var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
 var away: bool = false
 var told: bool = false
@@ -55,6 +61,10 @@ func _run() -> void:
 			seeds.assign(Array(value.split(",")).map(func(part: String) -> int: return int(part)))
 		elif arg.begins_with("--first="):
 			firsts.assign(KITS if value == "each" else [StringName(value)])
+		elif arg.begins_with("--station="):
+			for one in story.stations:
+				if value == "each" or value == String(one.id):
+					stations.append(one)
 		elif arg.begins_with("--map="):
 			map = StringName(value)
 		elif arg.begins_with("--limit="):
@@ -85,6 +95,19 @@ func _run() -> void:
 	meta.redirect(BOT_META)
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
+	for one in stations:
+		station = one
+		map = one.map
+		print(one.id)
+		for run_seed in seeds:
+			meta.wipe()
+			for before in story.stations:
+				if before == one:
+					break
+				meta.stations_held.append(before.id)
+			await _one(one.kit, run_seed)
+	if not stations.is_empty():
+		firsts.clear()
 	for first in firsts:
 		for run_seed in seeds:
 			meta.wipe()
@@ -99,6 +122,10 @@ func _set_number(what: String) -> void:
 	var owner_name: String = what.get_slice(".", 0)
 	var key: String = what.trim_prefix(owner_name + ".").get_slice("=", 0)
 	var value: Variant = str_to_var(what.get_slice("=", 1))
+	if owner_name == "station":
+		for one in stations:
+			one.set(key, value)
+		return
 	if owner_name == "bot":
 		habits[key] = value
 		return
@@ -155,7 +182,12 @@ func _one(first: StringName, run_seed: int) -> void:
 	if menu.asks != &"start":
 		push_error("No start screen.")
 		failed += 1
-	menu.press(KITS.find(first) if first != &"all" else KITS.size())
+	if station:
+		menu.press(0)
+		menu._held = 0.0
+		menu.press(run.story.open_stations().find(station))
+	else:
+		menu.press(KitMenu.FIRST_KIT + (KITS.find(first) if first != &"all" else KITS.size()))
 	await process_frame
 	if run.hand == null:
 		push_error("The run didn't begin.")

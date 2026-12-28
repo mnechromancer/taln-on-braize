@@ -45,10 +45,10 @@ func _check_start() -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	for i in 10:
 		await process_frame
-	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 7,
+	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 8,
 			", ".join(menu.option_texts()))
 	await create_timer(0.5).timeout
-	menu.press(1)
+	menu.press(KitMenu.FIRST_KIT + 1)
 	await _ticks(3)
 	var plague: PlagueKit = run.plague()
 	_check("Start: he begins with the one he picked, and only its two buttons", not paused and run.hand == plague
@@ -72,7 +72,7 @@ func _begins_at(row: int, kit: StringName) -> bool:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	var asked: bool = menu.asks == &"start" and paused
 	menu._held = 0.0
-	menu.press(row)
+	menu.press(KitMenu.FIRST_KIT + row)
 	await _ticks(20)
 	return asked and run.hand == run.kit(kit) and Cycle.director().station == run and not paused and run.wave == 0 and run.well_health == run.tuning.well_health
 

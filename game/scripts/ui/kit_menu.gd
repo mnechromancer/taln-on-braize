@@ -2,7 +2,7 @@ class_name KitMenu
 extends CanvasLayer
 ## The times the four-kit run stops to ask (P2-41, spec v1.54): which kit at the
 ## start, which one next, and how it went; and which new thing, where he asks
-## for them himself (P2-43, spec v1.57). A click, a number, or the arrows and
+## for them himself (P2-43, spec v1.57); and his story's stations (P2-51, spec v1.66). A click, a number, or the arrows and
 ## Enter; the game stands still meanwhile.
 
 const WIDTH := 460.0
@@ -11,10 +11,15 @@ const SHADE := 0.55
 const HOLD := 0.35
 ## Frames of the map before the start screen stops the game.
 const SHOWN_FIRST := 3
+## On the start screen the kits come after the story's row.
+const FIRST_KIT := 1
+## Pixels between two rows.
+const APART := 12
+const START_APART := 5
 
 @export var run: KitRun
 
-## &"start", &"next", &"offer", &"end", or empty while it is shut.
+## &"start", &"story", &"map", &"next", &"offer", &"end", or empty while it is shut.
 var asks: StringName = &""
 
 var _column: VBoxContainer
@@ -51,6 +56,8 @@ func _open(what: StringName, title: String, line: String) -> void:
 	for old: Node in _column.get_children():
 		_column.remove_child(old)
 		old.queue_free()
+	# The start screen has the most rows, and has to fit a window 720 lines high.
+	_column.add_theme_constant_override(&"separation", START_APART if what == &"start" else APART)
 	_rows.clear()
 	_answers.clear()
 	_column.add_child(MenuLook.label(title, 28, MenuLook.HONOR))
@@ -99,7 +106,14 @@ func ask_start() -> void:
 		await get_tree().process_frame
 	if run.hand or Cycle.director().station == run:
 		return
+	if KitStory.chosen != &"":
+		var station: KitStation = run.story.tuning.station(KitStory.chosen)
+		KitStory.chosen = &""
+		if station and station.map == run.layout.id:
+			_begin_station(station)
+			return
 	_open(&"start", KitText.START_TITLE, KitText.START_LINES[run.progress.kits_in_a_run()])
+	_row(KitText.STORY, KitText.STORY_LINE, MenuLook.HONOR, ask_story)
 	for kit in run.kits:
 		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false))
 	if run.layout.kits_most == 0:
@@ -107,6 +121,55 @@ func ask_start() -> void:
 	_row(KitText.MAP_ROW % KitText.MAPS[run.layout.id][0], "", MenuLook.TEXT, ask_map)
 	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit())
 	_rows[0].grab_focus()
+
+
+## Which station of his story, of those that are open.
+func ask_story() -> void:
+	var story: KitStory = run.story
+	var open: Array[KitStation] = story.open_stations()
+	_open(&"story", KitText.STORY, KitText.marks(Meta.state().station_marks))
+	var held: Array[KitStation] = story.held_stations()
+	if not held.is_empty():
+		_column.add_child(MenuLook.label(KitText.STORY_HELD % ", ".join(held.map(func(one: KitStation) -> String:
+			return KitText.STATIONS[one.id].name)), 16, MenuLook.TEXT))
+	if open.is_empty():
+		_column.add_child(MenuLook.label(KitText.STORY_ALL, 16, MenuLook.TEXT))
+		_row(KitText.STORY_AGAIN, KitText.STORY_AGAIN_LINE, MenuLook.TEXT, func() -> void:
+			Meta.state().begin_story_again()
+			ask_story())
+	for station in open:
+		var words: Dictionary = KitText.STATIONS[station.id]
+		_row(words.name, "%s: %s\n%s" % [KitText.NAMES[station.kit], words.kit, words.rule], run.kit(station.kit).color(), _go_to_station.bind(station))
+	_row(KitText.BACK, "", MenuLook.DIM, _go_back)
+	_rows[0].grab_focus()
+
+
+func _go_back() -> void:
+	if run.over:
+		_start_over()
+	else:
+		ask_start()
+
+
+func _go_to_station(station: KitStation) -> void:
+	if station.map == run.layout.id and not run.over:
+		_begin_station(station)
+		return
+	KitStory.chosen = station.id
+	Cycle.director().scene_override = KitMapLayout.scene_of(station.map)
+	_start_over()
+
+
+func _begin_station(station: KitStation) -> void:
+	run.story.begin(station)
+	run.progress.took.emit(run.kit(station.kit))
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## The scene once more; what it begins with is KitStory.chosen's to say.
+func _start_over() -> void:
+	run.clock.reset()
+	Cycle.director().begin_next_cycle(0, true)
 
 
 ## Another map to play on.
@@ -159,20 +222,30 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	_open(&"end", KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
 	for line in end_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
-	_row(KitText.AGAIN, "", MenuLook.TEXT, func() -> void:
-		run.clock.reset()
-		Cycle.director().begin_next_cycle(0, true))
+	var held: bool = outcome == Cycle.Outcome.HELD
+	if run.story.is_on() and held:
+		_row(KitText.GO_ON, "", MenuLook.HONOR, ask_story)
+		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over)
+	elif run.story.is_on():
+		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station))
+		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over)
+	else:
+		_row(KitText.AGAIN, "", MenuLook.TEXT, _start_over)
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit())
 	_rows[0].grab_focus()
 
 
 func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 	var seconds: int = int(Cycle.director().play_time)
-	var lines: Array[String] = [
+	var lines: Array[String] = []
+	if run.story.is_on():
+		lines.append("%s:  %s" % [KitText.SPEAKERS[&"taln"], KitText.STORY_ENDS[outcome == Cycle.Outcome.HELD]])
+		lines.append(KitText.marks(Meta.state().station_marks))
+	lines.append_array([
 		"%s      %s      %s" % [KitText.END_TIME % [seconds / 60, seconds % 60], KitText.END_KILLS % run.kills,
 				KitText.END_WELL % roundi(run.well_health / run.tuning.well_health * 100.0)],
 		KitText.downs(run.taln().downs),
-	]
+	])
 	if run.meteor().owned:
 		lines.append(KitText.END_FASTEST % roundi(run.meteor().fastest))
 	if run.owned_kits().size() > 1:

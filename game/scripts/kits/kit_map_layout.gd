@@ -35,6 +35,13 @@ const FIRST := &"two"
 @export var stretches: Array[Rect2] = []
 @export var stretch_kinds: Array[StringName] = []
 
+@export_group("Gates")
+## Ways through a wall, one of which is always shut (KitGates, P2-51); how wide
+## and deep each is; and which of the first road's points go through an open one.
+@export var gates: PackedVector2Array = []
+@export var gate_size: Vector2 = Vector2.ZERO
+@export var gate_points: PackedInt32Array = []
+
 @export_group("A run there")
 ## How many kits a run there has; 0: as KitRunTuning says.
 @export_range(0, 4, 1) var kits_most: int = 0

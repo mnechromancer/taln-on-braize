@@ -73,7 +73,7 @@ func press(button: StringName) -> void:
 			_space()
 		&"under":
 			run.meteor().wants_under = true
-			_go_under()
+			go_under()
 		&"over":
 			_look_over()
 		&"next":
@@ -106,7 +106,7 @@ func release(button: StringName) -> void:
 	match button:
 		&"under":
 			run.meteor().wants_under = false
-			_come_up()
+			come_up()
 		&"left":
 			run.hand.release(LEFT)
 		&"right":
@@ -172,19 +172,21 @@ func _space() -> void:
 				done[&"space"] = true
 				run.sounds.play(&"throw", taln.global_position, 0.5, 0.7)
 		KitTaln.State.UNDER:
-			_come_up()
+			come_up()
 
 
-func _go_under() -> void:
+## on_purpose: he pressed for it, so he needn't be told how.
+func go_under(on_purpose: bool = true) -> void:
 	if run.taln().go_under():
-		done[&"under"] = true
+		if on_purpose:
+			done[&"under"] = true
 		run.hand.let_go()
 		run.camera().set_view(KitCamera.View.UNDER)
 		run.fx.puff(run.taln().global_position + Vector3.UP * 0.2, 14, KitLook.PALETTE.color(&"bone"), 5.0)
 		run.sounds.play(&"raise", run.taln().global_position, 0.6, 0.7)
 
 
-func _come_up() -> void:
+func come_up() -> void:
 	var taln: KitTaln = run.taln()
 	if taln.state != KitTaln.State.UNDER:
 		return
@@ -253,7 +255,7 @@ func tick(delta: float) -> void:
 		var ahead: Vector3 = KitTaln.way(camera.yaw)
 		taln.wish = Vector3(-ahead.z, 0.0, ahead.x) * _walk.x + ahead * _walk.y
 	if held(&"under") and taln.state == KitTaln.State.GROUND:
-		_go_under()
+		go_under()
 	if held(LEFT) and taln.state == KitTaln.State.UNDER:
 		_strike_up()
 	if taln.state != KitTaln.State.UNDER and camera.view == KitCamera.View.UNDER:
