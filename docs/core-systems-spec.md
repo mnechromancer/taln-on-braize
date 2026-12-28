@@ -1511,6 +1511,21 @@ This stands against three older rules, for a station only: how many kits a run h
 
 Kit bot, whole runs with every station before it Held (`--station=`): The Shelf held 4 of 4 (191 to 218 s), The Long Watch 4 of 4 (218 to 253 s), The Gates 5 of 6 (149 to 375 s; the other closed at 537 s), The Quiet Field 5 of 6 (137 to 224 s; the other closed at 181 s). At first, with the maps' own numbers, The Long Watch closed every time and The Quiet Field three times of four. Not played by Jamison, and not run on Windows.
 
+### v1.67 — 2026-12-27 (P2-52: a shorter middle)
+
+(v1.66 is the stations', P2-51.) Jamison's second four-kit run was Held at 11:40. Both outposts were down at 2:37 and the breaker got up at 10:56. For five of the minutes between he stood 20 to 50 m from it, where every wave comes out, and it lost less than a third of its Health. Asked about those minutes: "They drug a bit, but otherwise it wasn't too bad."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While the breaker kneels and can be hurt, the next set of waves comes 46 s after the last one** (34 s before and once it walks) | `set_interval_open`, `KitProgress.wave_wait` | He was there and had no time for it: the waves came out beside him |
+| 2 | **It gets up by itself 180 s after it could first be hurt**, and is then no healthier than the share it gets up at when hurt (60%) | `kneels_most`, `KitRun.kneels_left` | An end to the middle, and the same last fight as before. At full Health it was too much for the bot |
+| 3 | The HUD's aim counts the last 45 s down | `kneels_told`, `KitText.AIM_BREAKER_SOON` | He should know before it comes |
+| 4 | The log's `breaker_rose` says whether it was `by_itself` | `KitRunLog` | To see on his next run |
+
+Kit bot, three seeds a start, `--held=1`: held 10 of 12 with the change, 11 of 12 without. It goes for the breaker at once, so its runs get no shorter. Told to keep to the waves until the breaker comes (`--set=bot.stays_back=true`), it holds 2 of 4, the breaker up 180 s after it opened every time; in the one run it was given without the change the breaker never got up and the Well fell at 714 s.
+
+At a station (v1.66) row 2 and row 3 hold as well, and so does row 1, except on The Long Watch: every wave there still comes 16 s after the last. Kit bot at the stations with all of it in: held 20 of 20 (The Shelf and The Long Watch 4 each, The Gates and The Quiet Field 6 each), the breaker up before the 180 s every time. Keeping to the waves until it comes: 7 of 8, two seeds a station, up 180 s after it opened every time; The Gates closed once, at 379 s.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

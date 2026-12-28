@@ -63,6 +63,11 @@ extends Resource
 @export_range(0.0, 1000.0, 0.5) var slam_ally_damage: float = 0.0
 ## It gets up at this share of its Health and walks to the Well at this speed.
 @export_range(0.0, 1.0, 0.01) var rises_at: float = 0.0
+## Or by itself, this long after it could first be hurt, down to that share
+## (P2-52); 0 for never.
+@export_range(0.0, 1200.0, 5.0, "suffix:s") var kneels_most: float = 0.0
+## The HUD counts these last seconds down.
+@export_range(0.0, 300.0, 5.0, "suffix:s") var kneels_told: float = 0.0
 @export_range(0.0, 20.0, 0.05, "suffix:m/s") var walk_speed: float = 0.0
 ## What stands in its way while it walks loses this much a second.
 @export_range(0.0, 1000.0, 1.0, "suffix:/s") var tread_damage: float = 0.0
@@ -85,6 +90,8 @@ enum Many { ALL_FOUR, TWO, ONE_MORE_EACH_TIME }
 ## BETWEEN_WAVES: waves in a set, and how long after its last the next set comes.
 @export_range(1, 20, 1) var set_waves: int = 1
 @export_range(0.0, 120.0, 0.5, "suffix:s") var set_interval: float = 0.0
+## The same wait while the breaker kneels and can be hurt: his time to go for it (P2-52).
+@export_range(0.0, 120.0, 0.5, "suffix:s") var set_interval_open: float = 0.0
 ## How many walkers and runners the sets have, against a wave without sets; the
 ## last goes for every set after it.
 @export var set_sizes: PackedFloat32Array = []

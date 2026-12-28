@@ -150,7 +150,8 @@ func _check_free() -> void:
 	await _seconds(4.0)
 	_check("Free play: no holes, nobody back, nothing said, no mark", not run.story.is_on() and run.story.holes.is_empty() and run.owned_kits().size() == 1
 			and (run.get_node(^"KitHud") as KitHud)._spoken.text.is_empty() and meta.station_marks == 0, "")
-	_check("Free play: a quiet spell after a set", run.progress.wave_wait(3) == run.tuning.set_interval, "")
+	_check("Free play: a quiet spell after a set, longer while the Thunderclast kneels", run.breaker_kneels()
+			and run.progress.wave_wait(3) == run.tuning.set_interval_open, "%.0f s" % run.progress.wave_wait(3))
 	scene = RUN
 
 
@@ -214,6 +215,11 @@ func _check_watch() -> void:
 	run.progress._in_spell = true
 	await _seconds(5.0)
 	_check("Fortress: nobody asks him to pick a kit", menu.asks == &"", menu.asks)
+	for outpost in run.outposts:
+		outpost.hurt(99999.0, outpost.global_position)
+	await _ticks(5)
+	_check("Watch: nor while the Thunderclast kneels", run.breaker_kneels() and run.progress.wave_wait(3) == run.tuning.wave_interval,
+			"%.0f s" % run.progress.wave_wait(3))
 
 
 func _check_gates() -> void:

@@ -804,7 +804,7 @@ watch = [
 
 [suites.p2_43]
 script = "game/tools/checks/p2_43_checks.gd"
-about = "what comes when on the four-kit run: one new thing in the quiet spell after a set of waves, a kit after an outpost, F for one of two, how many kits a run has and what a Held run adds, what he is told once, how long a new ability's card stays, every way beside every other"
+about = "what comes when on the four-kit run: one new thing in the quiet spell after a set of waves, the longer wait while the breaker kneels and when it gets up by itself, a kit after an outpost, F for one of two, how many kits a run has and what a Held run adds, what he is told once, how long a new ability's card stays, every way beside every other"
 watch = [
     "game/scripts/kits/",
     "game/scripts/tuning/kit_*",
