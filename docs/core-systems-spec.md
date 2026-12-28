@@ -1489,6 +1489,19 @@ Jamison, 2026-12-25: "Auto bots should be good but still not impede on the playe
 
 The bot, whole runs with every kit to come (`--held=2 --manners`), before and after: 37 of 42 held before, 29 of 34 after; the same kills a minute (101 and 99) and the same cost of a tick (2.3 ms, 5.5 at the 99th percentile). Starting as Plaguebringer, abilities weren't ready 7.4 times a run before, never after. His army stood in his aim 1.9% of the time with Plaguebringer in hand, now 0.3%. Walls the kit had raised by itself were in his view for less than 0.05% of the time after; before, all walls together were in it for 6%, the bot's own among them. Starting as the Summoner, 15 of 17 before and 10 of 14 after: the bot places its army and never calls it back, and those it has placed no longer go for the breaker (row 8). A first version sent the army round the breaker's far side; it walked to the Well, and Meteor's runs fell to 5 of 11 held. With the army on its road it is 11 of 12.
 
+### v1.67 — 2026-12-27 (P2-52: a shorter middle)
+
+(v1.66 is the stations', P2-51.) Jamison's second four-kit run was Held at 11:40. Both outposts were down at 2:37 and the breaker got up at 10:56. For five of the minutes between he stood 20 to 50 m from it, where every wave comes out, and it lost less than a third of its Health. Asked about those minutes: "They drug a bit, but otherwise it wasn't too bad."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While the breaker kneels and can be hurt, the next set of waves comes 46 s after the last one** (34 s before and once it walks) | `set_interval_open`, `KitProgress.wave_wait` | He was there and had no time for it: the waves came out beside him |
+| 2 | **It gets up by itself 180 s after it could first be hurt**, and is then no healthier than the share it gets up at when hurt (60%) | `kneels_most`, `KitRun.kneels_left` | An end to the middle, and the same last fight as before. At full Health it was too much for the bot |
+| 3 | The HUD's aim counts the last 45 s down | `kneels_told`, `KitText.AIM_BREAKER_SOON` | He should know before it comes |
+| 4 | The log's `breaker_rose` says whether it was `by_itself` | `KitRunLog` | To see on his next run |
+
+Kit bot, three seeds a start, `--held=1`: held 10 of 12 with the change, 11 of 12 without. It goes for the breaker at once, so its runs get no shorter. Told to keep to the waves until the breaker comes (`--set=bot.stays_back=true`), it holds 2 of 4, the breaker up 180 s after it opened every time; in the one run it was given without the change the breaker never got up and the Well fell at 714 s.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*

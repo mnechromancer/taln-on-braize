@@ -68,6 +68,8 @@ var sense: KitSense
 var outposts: Array[KitFoeStone] = []
 var breaker: KitFoeStone
 var breaker_walks: bool = false
+## How long it has knelt there and could be hurt.
+var _open_for: float = 0.0
 ## Which way it walks now; towards the Well until it has taken a step.
 var breaker_way: Vector3 = Vector3.BACK
 var well_health: float = 0.0
@@ -199,6 +201,7 @@ func reset_for_cycle() -> void:
 		stone.set_up(tuning.outpost_health, false)
 	breaker.set_up(tuning.breaker_health, true)
 	breaker_walks = false
+	_open_for = 0.0
 	breaker_way = Vector3.BACK
 	wave = 0
 	wave_roads.clear()
@@ -569,6 +572,12 @@ func _physics_process(delta: float) -> void:
 	_run_slams(delta)
 	if breaker_walks and not breaker.is_down:
 		_walk_breaker(delta)
+	elif breaker_kneels():
+		_open_for += delta
+		if kneels_left() <= 0.0:
+			# It tears itself loose, no stronger than if he had made it get up.
+			breaker.hp = minf(breaker.hp, breaker.max_hp * tuning.rises_at)
+			_rise()
 
 
 func _process(_delta: float) -> void:
@@ -944,14 +953,28 @@ func _on_chipped(amount: float, at: Vector3, stone: KitFoeStone) -> void:
 	if amount >= 8.0:
 		pop(str(roundi(amount)), Vector3(at.x, maxf(at.y, 0.0) + 2.6, at.z))
 	if stone == breaker and not breaker_walks and breaker.share() < tuning.rises_at and not breaker.is_down:
-		breaker_walks = true
-		# Down the road farthest from him.
-		_walk_road = layout.farthest_road(_taln.global_position)
-		_walk_leg = layout.roads[_walk_road].points.size() - 1
-		say(KitText.BREAKER_ROSE)
-		breaker_rose.emit()
-		sounds.tell(&"crack", 0.7)
-		shake(0.6)
+		_rise()
+
+
+## The breaker can be hurt and hasn't got up yet.
+func breaker_kneels() -> bool:
+	return not breaker.is_shut and not breaker.is_down and not breaker_walks
+
+
+## Seconds until it gets up by itself.
+func kneels_left() -> float:
+	return maxf(tuning.kneels_most - _open_for, 0.0) if tuning.kneels_most > 0.0 else INF
+
+
+func _rise() -> void:
+	breaker_walks = true
+	# Down the road farthest from him.
+	_walk_road = layout.farthest_road(_taln.global_position)
+	_walk_leg = layout.roads[_walk_road].points.size() - 1
+	say(KitText.BREAKER_ROSE)
+	breaker_rose.emit()
+	sounds.tell(&"crack", 0.7)
+	shake(0.6)
 
 
 func _on_stone_fell(stone: KitFoeStone) -> void:
@@ -1010,6 +1033,8 @@ func aim_text() -> String:
 	if breaker_walks:
 		return KitText.AIM_WALKS
 	if not breaker.is_shut:
+		if kneels_left() <= tuning.kneels_told:
+			return KitText.AIM_BREAKER_SOON % ceili(kneels_left())
 		return KitText.AIM_BREAKER
 	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)
 	if left.size() == outposts.size():

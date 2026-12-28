@@ -172,7 +172,9 @@ func _wave_of_set() -> int:
 
 ## Seconds until the wave after this one.
 func wave_wait(index: int) -> float:
-	return tuning.set_interval if _in_sets() and index % tuning.set_waves == 0 else tuning.wave_interval
+	if not _in_sets() or index % tuning.set_waves != 0:
+		return tuning.wave_interval
+	return tuning.set_interval_open if run.breaker_kneels() else tuning.set_interval
 
 
 ## How many come, against a wave of a run with all four kits and no sets.

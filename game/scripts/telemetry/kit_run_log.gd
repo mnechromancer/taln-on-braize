@@ -53,7 +53,7 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.outpost_fell, func(stone: KitFoeStone) -> void:
 		_write.call({"ev": "outpost_fell", "id": _side(stone), "hand": _hand}))
 	listen.call(run.breaker_opened, func() -> void: _write.call({"ev": "breaker_opened"}))
-	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose"}))
+	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose", "by_itself": run.kneels_left() <= 0.0}))
 	listen.call(run.well_hit, func(amount: float) -> void: _well_lost += amount)
 	listen.call(run.road_won, func(road: int) -> void:
 		_write.call({"ev": "road_won", "id": String(run.layout.roads[road].id)}))

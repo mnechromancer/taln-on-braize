@@ -108,6 +108,7 @@ const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Bre
 const AIM_OUTPOSTS_LEFT := "%d Fortresses left: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
+const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_WALKS := "It walks. Stop it before the Well."
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": ""}
