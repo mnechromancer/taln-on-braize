@@ -42,6 +42,10 @@ var map_rect: Rect2 = Rect2()
 var aim_override: Variant = null
 ## The keys that walk him move the view over the map (x right, y down).
 var pan_wish: Vector2 = Vector2.ZERO
+## A controller aims (KitPad says so): over the map it has a cursor of its own,
+## this far off the middle, in screen heights.
+var by_pad: bool = false
+var pad_cursor: Vector2 = Vector2.ZERO
 
 var _body: KitTaln
 var _at: Vector3 = Vector3.ZERO
@@ -63,6 +67,8 @@ var _env: Environment
 var _env_back: Color
 ## The way it comes round to on its own, along a throw let go on the map; NAN for none.
 var _comes_round: float = NAN
+## It comes back level by itself, until he turns it.
+var _levels: bool = false
 
 
 func _ready() -> void:
@@ -127,6 +133,7 @@ func set_view(to: View) -> void:
 			_from_fov = _camera.fov
 			_from_share = 0.0
 		_shown = to
+	pad_cursor = Vector2.ZERO
 	if to == View.OVER:
 		var look: Vector3 = KitTaln.way(yaw)
 		over_at = _clamped(target.global_position + look * 14.0)
@@ -143,7 +150,9 @@ func set_sight(on: bool) -> void:
 
 
 func play_mouse_mode() -> Input.MouseMode:
-	return Input.MOUSE_MODE_CONFINED if view == View.OVER else Input.MOUSE_MODE_CAPTURED
+	if view != View.OVER or by_pad:
+		return Input.MOUSE_MODE_CAPTURED
+	return Input.MOUSE_MODE_CONFINED
 
 
 func has_free_cursor() -> bool:
@@ -198,12 +207,32 @@ func _within(point: Vector3, most: float) -> Vector3:
 	return point
 
 
+## Where the cursor over the map is on the screen.
+func cursor_at() -> Vector2:
+	if not by_pad:
+		return get_viewport().get_mouse_position()
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	return size * 0.5 + pad_cursor * size.y
+
+
+## Moves the controller's cursor (screen heights); at the edge the map moves.
+func move_cursor(by: Vector2) -> void:
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	var most := Vector2(size.x / maxf(size.y, 1.0), 1.0) * 0.5
+	pad_cursor = (pad_cursor + by).clamp(-most, most)
+
+
+## Back to looking as he does at the start, up and down; not left and right.
+func level() -> void:
+	_levels = true
+
+
 func cursor_point() -> Variant:
 	if view != View.OVER:
 		return null
 	if aim_override != null:
 		return aim_override
-	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var mouse: Vector2 = cursor_at()
 	var from: Vector3 = _camera.project_ray_origin(mouse)
 	var dir: Vector3 = _camera.project_ray_normal(mouse)
 	var hit: Dictionary = _ray(from, from + dir * 600.0)
@@ -269,6 +298,7 @@ func metres_per_pixel() -> float:
 ## Turns the view (radians); slower through the sight and from far off.
 func turn(by_yaw: float, by_pitch: float) -> void:
 	_kept = null
+	_levels = false
 	var slower: float = 1.0 / lerpf(1.0, zoom, sight_share)
 	if view != View.UNDER:
 		slower *= 1.0 - 0.55 * far_share
@@ -297,11 +327,12 @@ func _process(delta: float) -> void:
 		var recovered: Input.MouseMode = recovered_mouse_mode(Input.mouse_mode)
 		if recovered != Input.mouse_mode:
 			Input.mouse_mode = recovered
-		var stick: Vector2 = Input.get_vector("cam_orbit_left", "cam_orbit_right", "cam_orbit_up", "cam_orbit_down")
 		if view == View.OVER:
-			_pan(stick, dt)
-		elif not stick.is_zero_approx():
-			turn(-stick.x * deg_to_rad(kit_tuning.stick_deg) * dt, -stick.y * deg_to_rad(kit_tuning.stick_deg) * dt * 0.7)
+			_pan(dt)
+	if _levels:
+		var level_at: float = deg_to_rad(kit_tuning.start_pitch_deg)
+		pitch = _near(pitch, level_at, 14.0, dt)
+		_levels = absf(pitch - level_at) > 0.002
 	if not is_nan(_comes_round):
 		var left: float = angle_difference(yaw, _comes_round)
 		yaw = wrapf(yaw + left * (1.0 - exp(-13.0 * (1.0 - far_share) * dt)), -PI, PI)
@@ -447,11 +478,11 @@ func _map_view() -> Transform3D:
 	return Transform3D(basis_to, middle - dir * off)
 
 
-func _pan(stick: Vector2, dt: float) -> void:
-	var push: Vector2 = stick + pan_wish
-	if aim_override == null and Input.mouse_mode == Input.MOUSE_MODE_CONFINED:
+func _pan(dt: float) -> void:
+	var push: Vector2 = pan_wish
+	if aim_override == null and (by_pad or Input.mouse_mode == Input.MOUSE_MODE_CONFINED):
 		var size: Vector2 = get_viewport().get_visible_rect().size
-		var mouse: Vector2 = get_viewport().get_mouse_position()
+		var mouse: Vector2 = cursor_at()
 		var edge: float = size.y * kit_tuning.over_edge
 		if mouse.x < edge:
 			push.x -= 1.0

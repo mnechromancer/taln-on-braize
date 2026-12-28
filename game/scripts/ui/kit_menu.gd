@@ -278,6 +278,17 @@ func option_texts() -> Array[String]:
 	return texts
 
 
+## The controller's B goes back, where there is a way back.
+func _unhandled_input(event: InputEvent) -> void:
+	if asks in [&"story", &"map"] and KitPad.is_back(event):
+		if asks == &"story":
+			press(_rows.size() - 1)
+		elif _held <= 0.0:
+			_shut()
+			_go_back()
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if asks == &"":
 		return

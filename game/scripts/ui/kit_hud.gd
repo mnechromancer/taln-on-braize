@@ -105,8 +105,8 @@ func set_up() -> void:
 	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
 		var words: Array = KitText.of(kit.id, ability)
-		var key: String = KitText.BUTTONS.get(kit.keys.get(ability, &""), "")
-		card(words[0] if key.is_empty() else "%s   %s" % [key, words[0]], words[1], kit.color(), ability))
+		var key: StringName = kit.keys.get(ability, &"")
+		card(words[0] if key.is_empty() else "{%s}   %s" % [key, words[0]], words[1], kit.color(), ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color()))
 	run.progress.took.connect(_introduce)
@@ -133,7 +133,7 @@ func set_up() -> void:
 func _introduce(kit: Kit) -> void:
 	for button: StringName in [&"left", &"right"]:
 		var words: Array = KitText.of(kit.id, button)
-		card("%s   %s" % [KitText.BUTTONS[button], words[0]], words[1], kit.color())
+		card("{%s}   %s" % [button, words[0]], words[1], kit.color())
 
 
 ## A new run on the same scene.
@@ -325,12 +325,13 @@ func _build_slot(button: StringName) -> Control:
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override(&"separation", 0)
 	box.add_child(words)
-	words.add_child(_text(KitText.SHORT_BUTTONS[button], 12, DIM))
+	var key := _text(KitText.button(button, true), 12, DIM)
+	words.add_child(key)
 	var name_label := _text("", 17, TEXT)
 	words.add_child(name_label)
 	var wait: Dictionary = _bar(Vector2(68.0, 5.0), TEXT)
 	words.add_child(wait.back)
-	_slots[button] = {"box": box, "name": name_label, "wait": wait, "style": style}
+	_slots[button] = {"box": box, "key": key, "name": name_label, "wait": wait, "style": style}
 	return box
 
 
@@ -423,7 +424,7 @@ func _process(delta: float) -> void:
 	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
 	_show_slots()
 	_show_kits()
-	_light_text.text = run.progress.share_text()
+	_light_text.text = KitText.with_buttons(run.progress.share_text())
 	(_light.back as Control).visible = not run.progress.has_everything()
 	_fill(_light, run.progress.share())
 	_hint.text = run.hand.hint_text()
@@ -438,10 +439,10 @@ func _process(delta: float) -> void:
 		_card.visible = not _cards.is_empty()
 		if _card.visible:
 			var next: Array = _cards.pop_front()
-			_card_name.text = next[0]
+			_card_name.text = KitText.with_buttons(next[0])
 			_card_name.visible = not (next[0] as String).is_empty()
 			_card_name.add_theme_color_override(&"font_color", next[2])
-			_card_line.text = next[1]
+			_card_line.text = KitText.with_buttons(next[1])
 			_card_style.border_color = next[2]
 			_card_for = next[3]
 			_card_left = CARD_SECONDS
@@ -479,6 +480,7 @@ func _show_slots() -> void:
 		(slot.box as Control).visible = there
 		if not there:
 			continue
+		(slot.key as Label).text = KitText.button(button, true)
 		(slot.name as Label).text = KitText.of(kit.id, ability)[0]
 		var ready: float = kit.readiness(ability)
 		_fill(slot.wait, ready)
@@ -497,7 +499,7 @@ func _show_kits() -> void:
 			continue
 		(cell.style as StyleBoxFlat).border_color = kit.color()
 		(cell.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.28) if kit.in_hand else DARK
-		(cell.name as Label).text = "%d  %s" % [i + 1, KitText.NAMES[kit.id]]
+		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]]
 		(cell.count as Label).text = kit.count_text()
 		(cell.count as Label).visible = not kit.count_text().is_empty()
 		var state: String = KitText.IN_HAND if kit.in_hand else (KitText.AUTO if kit.auto_on else KitText.OFF)
@@ -535,7 +537,11 @@ class KitCross:
 		queue_redraw()
 
 	func _draw() -> void:
-		if run.hand == null or run.over or run.camera().view == KitCamera.View.OVER:
+		if run.hand == null or run.over:
+			return
+		if run.camera().view == KitCamera.View.OVER:
+			if run.camera().by_pad:
+				_draw_cursor(run.camera().cursor_at())
 			return
 		var at: Vector2 = size * 0.5
 		var color: Color = run.hand.color()
@@ -551,6 +557,13 @@ class KitCross:
 		var meteor: MeteorKit = run.hand as MeteorKit
 		if meteor and meteor.aiming and meteor.wound >= 0.0:
 			draw_arc(at, 20.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(meteor.had, 0.0, 1.0), 32, color, 3.0)
+
+
+	## The controller's own over the map, where the mouse would have its arrow.
+	func _draw_cursor(at: Vector2) -> void:
+		draw_arc(at, 11.0, 0.0, TAU, 32, Color(0.0, 0.0, 0.0, 0.7), 5.0)
+		draw_arc(at, 11.0, 0.0, TAU, 32, run.hand.color(), 2.0)
+		draw_circle(at, 2.5, run.hand.color())
 
 
 ## The whole map, small: who is where.

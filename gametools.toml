@@ -953,6 +953,28 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_53]
+script = "game/tools/checks/p2_53_checks.gd"
+about = "A controller on the four-kit run: its buttons and their names, the D-pad, the right stick in every view, the cursor over the map, the gyro and when it counts, recenter, the Controller page, B in the menus"
+watch = [
+    "game/scripts/kits/kit_pad.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/meta/pad_settings.gd",
+    "game/scripts/tuning/kit_pad_tuning.gd",
+    "game/data/tuning/kits/kit_pad_tuning.tres",
+    "game/data/tuning/kits/kit_camera_tuning.tres",
+    "game/scripts/ui/pad_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/bug_report.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/setup_input_map.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_47]
 script = "game/tools/checks/p2_47_checks.gd"
 about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground"

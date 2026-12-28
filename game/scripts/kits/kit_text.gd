@@ -43,12 +43,34 @@ const ABILITIES: Dictionary[StringName, Array] = {
 	&"giant": ["Giant", "Four or more of yours bind into one."],
 	&"call": ["Call", "They all come back to you."],
 }
+## What a button is called; a text says {under} for the one that takes him under.
 const BUTTONS: Dictionary[StringName, String] = {
 	&"left": "Left button", &"right": "Right button", &"q": "Q", &"e": "E", &"r": "R", &"f": "F",
+	&"space": "Space", &"under": "Shift", &"over": "Tab",
+	&"switch": "Scroll to change kits", &"auto": "1 to 4",
 }
 const SHORT_BUTTONS: Dictionary[StringName, String] = {
 	&"left": "LEFT", &"right": "RIGHT", &"q": "Q", &"e": "E", &"r": "R", &"f": "F",
 }
+## On a controller, by KitPad.maker().
+const PAD_BUTTONS: Dictionary[StringName, Dictionary] = {
+	&"xbox": {
+		&"left": "RT", &"right": "LT", &"q": "Y", &"e": "X", &"r": "RB", &"f": "Right stick",
+		&"space": "B", &"under": "LB", &"over": "View",
+	},
+	&"playstation": {
+		&"left": "R2", &"right": "L2", &"q": "Triangle", &"e": "Square", &"r": "R1", &"f": "R3",
+		&"space": "Circle", &"under": "L1", &"over": "Create",
+	},
+	&"nintendo": {
+		&"left": "ZR", &"right": "ZL", &"q": "X", &"e": "Y", &"r": "R", &"f": "Right stick",
+		&"space": "A", &"under": "L", &"over": "Minus",
+	},
+}
+const PAD_SWITCH := "Each way on the D-pad is one of your kits"
+const PAD_AUTO := "A way on the D-pad, held"
+## The ways on the D-pad, by kit.
+const PAD_WAYS: Array[String] = ["Up", "Right", "Down", "Left"]
 
 const TOWER_NAMES: Dictionary[StringName, String] = {
 	&"thrower": "Thrower", &"hammer": "Hammer", &"bell": "Bell",
@@ -76,7 +98,7 @@ const FOES: Dictionary[StringName, Array] = {
 	&"kit_lamp": ["Lamplighter", "It goes off where you kill it. Do that among the others, and away from your own."],
 	&"kit_duelist": ["Duelist", "It wants only you. Get out of the ring as it leaps. While it is stuck, you hurt it three times as much."],
 	&"kit_student": ["Student", "Hit it long enough with one kit, and it shuts to that kit. Then change kits."],
-	&"kit_porter": ["Porter", "You do little to it from above. Hold Shift, go beneath it, and come up."],
+	&"kit_porter": ["Porter", "You do little to it from above. Hold {under}, go beneath it, and come up."],
 }
 const SHUT_TO := "It has learned %s"
 const TIPPED := "You tipped it over"
@@ -190,7 +212,7 @@ const STEP_LINE := "Everything you do with it is a third stronger, and comes bac
 const LIGHT := "Next ability"
 const SPELL := "A quiet spell"
 const WAVE_OF := "Wave %d of %d"
-const ASK_NOW := "Press F"
+const ASK_NOW := "Press {f}"
 const ASK_LATER := "Not enough light yet"
 const ALL_KNOWN := "You have everything"
 const AUTO := "auto"
@@ -199,12 +221,12 @@ const IN_HAND := "in hand"
 const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
-const HINT_UNDER := "Shift, held: you go under the map. Nobody can touch you there."
-const HINT_CLEAR := "Hold Shift along this road, and you go under it twice as fast now."
-const HINT_SPACE := "Space: you leap out of there. In the air you drop."
-const HINT_OVER := "Tab: you see it all from above. Tab again to come back."
-const HINT_SWITCH := "Scroll to change kits. The other one goes on by itself."
-const HINT_AUTO := "1 to 4: you tell a kit to go on by itself, or to wait."
+const HINT_UNDER := "{under}, held: you go under the map. Nobody can touch you there."
+const HINT_CLEAR := "Hold {under} along this road, and you go under it twice as fast now."
+const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
+const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
+const HINT_SWITCH := "{switch}. The other one goes on by itself."
+const HINT_AUTO := "{auto}: you tell a kit to go on by itself, or to wait."
 
 const IN_TIME := "In time   %d m/s"
 const IN_A_ROW := "%d in a row"
@@ -254,6 +276,32 @@ const HOLD_FOR: Dictionary[int, String] = {
 const END_GROUND := "%s: %d:%02d there, %d down and %d damage a minute"
 const AGAIN := "Go again"
 const QUIT := "Quit"
+
+
+## A button by the name it has on whatever he plays with.
+static func button(id: StringName, short: bool = false) -> String:
+	if not KitPad.on:
+		return SHORT_BUTTONS[id] if short else BUTTONS[id]
+	match id:
+		&"switch":
+			return PAD_SWITCH
+		&"auto":
+			return PAD_AUTO
+	return PAD_BUTTONS[KitPad.maker()][id]
+
+
+## A text with its {buttons} by name.
+static func with_buttons(text: String) -> String:
+	if not text.contains("{"):
+		return text
+	for id in BUTTONS:
+		text = text.replace("{%s}" % id, button(id))
+	return text
+
+
+## What takes the kit in that place, before its name in the corner.
+static func kit_key(index: int) -> String:
+	return PAD_WAYS[index] if KitPad.on else str(index + 1)
 
 
 ## [name, line] of an ability of a kit.

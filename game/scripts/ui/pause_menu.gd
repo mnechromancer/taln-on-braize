@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause (spec v1.52), on every map: Esc, P or the pad's Start stops the
-## game and shows Go on, Report a bug, Start over and Quit. The same button
+## game and shows Go on, Report a bug, Controller, Start over and Quit. The same button
 ## goes on again. Pressed while the game can't stop (the Return, a Welcome or
 ## Catalyze window, the breaker's fall) it stops as soon as that is over, or
 ## not at all if pressed again first. Under another paused menu it does
@@ -21,6 +21,8 @@ var station: GrayboxStation
 var taln: Taln
 var catalysis: Catalysis
 var report: BugReport
+## The Controller page; its row is there on the four-kit run, with one plugged in.
+var controller: PadMenu
 
 var is_open: bool = false
 ## Asked for while the game couldn't stop.
@@ -46,6 +48,12 @@ func _ready() -> void:
 	report.closed.connect(func() -> void:
 		if is_open:
 			_rows[&"report"].grab_focus())
+	controller = PadMenu.new()
+	controller.name = "Controller"
+	add_child(controller)
+	controller.closed.connect(func() -> void:
+		if is_open:
+			_rows[&"controller"].grab_focus())
 
 
 func _process(delta: float) -> void:
@@ -58,7 +66,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if report.is_open:
+	if report.is_open or controller.is_open:
+		return
+	if is_open and KitPad.is_back(event):
+		close()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause"):
 		if is_open:
@@ -87,6 +99,7 @@ func open() -> void:
 	pending = false
 	is_open = true
 	_disarm()
+	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_cover.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -105,7 +118,7 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, report, start_over or quit.
+## Presses a row: go_on, report, controller, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -113,6 +126,9 @@ func press(id: StringName) -> void:
 		&"report":
 			_disarm()
 			report.open()
+		&"controller":
+			_disarm()
+			controller.open()
 		_:
 			if _armed != id:
 				_disarm()
@@ -130,7 +146,8 @@ func press(id: StringName) -> void:
 func row_texts() -> Array[String]:
 	var texts: Array[String] = []
 	for id in _rows:
-		texts.append(_rows[id].text)
+		if _rows[id].visible:
+			texts.append(_rows[id].text)
 	return texts
 
 
@@ -150,4 +167,5 @@ func _build() -> void:
 		row.pressed.connect(press.bind(id))
 		column.add_child(row)
 		_rows[id] = row
+	_rows[&"controller"].visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

@@ -5,7 +5,8 @@ extends Node
 ## R and F are its abilities. What every kit shares: Space gets him out (a leap,
 ## a drop in the air, up from under), Shift held takes him under the map, Tab
 ## shows all of it from above and back, the wheel changes kits, and 1 to 4 tell
-## a kit whether it goes on by itself.
+## a kit whether it goes on by itself. A controller's sticks, D-pad and gyro are
+## KitPad's.
 ##
 ## Buttons come in as events, so they count at once while the world is slowed.
 ## Bots and checks call press, release and walk instead of pressing keys.
@@ -29,6 +30,7 @@ const OVER_PACE := 0.35
 ## Nobody reads the keyboard (bots and checks).
 var by_player: bool = true
 var run: KitRun
+var pad: KitPad
 ## Shared things he has done, for the hints: &"space", &"under", &"over",
 ## &"switch", &"auto".
 var done: Dictionary[StringName, bool] = {}
@@ -36,10 +38,16 @@ var done: Dictionary[StringName, bool] = {}
 var _down: Dictionary[StringName, bool] = {}
 var _walk: Vector2 = Vector2.ZERO
 var _below_left: float = 0.0
+## Triggers that are down: one sends an event for every bit it moves.
+var _pulled: Dictionary[StringName, bool] = {}
 
 
 func set_up(of: KitRun) -> void:
 	run = of
+	pad = KitPad.new()
+	pad.name = "KitPad"
+	pad.hands = self
+	add_child(pad)
 
 
 func held(button: StringName) -> bool:
@@ -65,7 +73,7 @@ func look_flat() -> Vector3:
 # --- buttons ---------------------------------------------------------------------
 
 func press(button: StringName) -> void:
-	if held(button) or not _can_act():
+	if held(button) or not can_act():
 		return
 	_down[button] = true
 	match button:
@@ -117,7 +125,7 @@ func release(button: StringName) -> void:
 				run.hand.release(ability)
 
 
-func _can_act() -> bool:
+func can_act() -> bool:
 	return run and run.hand and not run.over and not get_tree().paused
 
 
@@ -246,7 +254,7 @@ func tick(delta: float) -> void:
 	var camera: KitCamera = run.camera()
 	taln.looks = camera.yaw
 	taln.faces_look = camera.sighted or held(LEFT)
-	if not _can_act():
+	if not can_act():
 		taln.wish = Vector3.ZERO
 		return
 	if camera.view == KitCamera.View.OVER:
@@ -263,7 +271,7 @@ func tick(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not _can_act():
+	if not can_act():
 		return
 	var camera: KitCamera = run.camera()
 	if camera.view == KitCamera.View.OVER:
@@ -281,7 +289,7 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not by_player or not _can_act():
+	if not by_player or not can_act():
 		return
 	if event is InputEventMouseButton:
 		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
@@ -298,8 +306,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for button: StringName in ACTIONS:
 		if event.is_action_pressed(ACTIONS[button]):
+			if event is InputEventJoypadMotion:
+				if _pulled.get(button, false):
+					continue
+				_pulled[button] = true
 			press(button)
 		elif event.is_action_released(ACTIONS[button]):
+			_pulled.erase(button)
 			release(button)
 
 

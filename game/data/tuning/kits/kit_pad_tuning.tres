@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="KitPadTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_pad_tuning.gd" id="1_pad"]
+
+[resource]
+script = ExtResource("1_pad")
+bend = 1.7
+up_share = 0.7
+rush_after = 0.35
+rush = 1.5
+slower_on_foe = 0.45
+foe_pad = 0.6
+foe_reach = 60.0
+ring_speed = 0.8
+cursor_speed = 0.9
+still = 0.04
+gyro_ring = 0.5
+gyro_ring_after = 3.0
+hold_seconds = 0.4
+in_use = 0.5
+mouse_in_use = 24.0
+shake_share = 0.8
+shake_seconds = 0.18

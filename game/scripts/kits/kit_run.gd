@@ -519,6 +519,7 @@ func pop(text: String, at: Vector3) -> void:
 
 func shake(much: float) -> void:
 	_camera_rig.add_trauma(much)
+	hands.pad.shake(much)
 
 
 ## Two kits did something together. again: not more often than this (s).
@@ -1079,6 +1080,7 @@ func report_facts() -> Dictionary[String, Variant]:
 		return "%s %d%s" % [one.id, one.known.size(), "" if one.auto_on else " (auto off)"]))
 	facts.erase("skills")
 	facts["station"] = String(story.station.id) if story.is_on() else ""
+	facts["controller"] = "%s, gyro %d" % [KitPad.maker(), PadSettings.gyro if KitPad.has_gyro() else -1] if KitPad.on else ""
 	facts["kits in a run"] = progress.kits_most
 	facts["came"] = progress.book_text()
 	facts["wave"] = wave

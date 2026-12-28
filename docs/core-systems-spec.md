@@ -1529,3 +1529,20 @@ At a station (v1.66) row 2 and row 3 hold as well, and so does row 1, except on 
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
+
+### v1.68 — 2026-12-28 (P2-53: a controller, and a Mac app)
+
+Jamison, 2026-12-28: "I'd like to make mac builds with controller support", and "I'd also like to make sure we include gyro support for relevant mechanics". The four-kit run had buttons on a controller since v1.54, but no way to turn a kit's auto, to aim on the whole map or over it, and every text named keys.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | The D-pad has a way for each kit: up Meteor, right Plaguebringer, down Earthshaper, left Summoner. Tapped, he takes it; held 0.4 s, that kit's auto goes on or off. In the sight, up and down zoom. The mouse keeps the wheel and 1 to 4 | v1.54, controls | One press for any kit, and the auto had no button |
+| 2 | The right stick turns the view (a small push slowly; right over for 0.35 s, half as fast again; 45% slower while he looks at an enemy or a stone), moves the ring on the whole map, and moves a cursor of its own over the map, where the left stick moves the map | v1.54, camera | Two of the four views could only be aimed with a mouse |
+| 3 | The gyro turns the same three things. It counts while he aims: down the sight, placing a landing, drawing a wall or a line, setting a tower down, hanging on a stone, over the map. He can set it to always or off, and its speed. The turn round the line straight up is what counts, however the controller is tipped. On the whole map it waits for 3 degrees, so the ring still goes out with the wind-up | New | Asked for. Everything it does the stick does too, since many controllers have none |
+| 4 | The left stick pressed: the view comes back level, the ring straight ahead, the cursor to the middle | New | Hands drift while they aim by gyro |
+| 5 | Texts and the HUD name the buttons of what he used last: keys, or the controller's by its maker (Xbox, PlayStation, Nintendo) | v1.54, words | A hint that says Shift helps nobody with a controller |
+| 6 | The pause menu has a Controller page while one is plugged in: gyro, its speed, stick speed, which way is up, shaking. Kept in `user://controller.json`. B goes back in every menu. A controller that goes away stops the game | v1.52 | |
+| 7 | A stays free on this run, as the spec reserves it for Welcome and Catalyze; the leap is B | v1.48 | Open: many players expect the leap on A |
+
+The numbers are guesses. No real controller has been tried, nor its gyro.
+

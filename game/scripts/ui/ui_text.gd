@@ -245,12 +245,26 @@ const PAUSE_TITLE := "Paused"
 const PAUSE_ROWS: Dictionary[StringName, String] = {
 	&"go_on": "Go on",
 	&"report": "Report a bug",
+	&"controller": "Controller",
 	&"start_over": "Start over",
 	&"quit": "Quit",
 }
 ## Start over and Quit, once pressed.
 const PAUSE_AGAIN := "%s: press again. It ends this run"
 const PAUSE_HINT := "Esc, P or Start goes on. F1 reports a bug from any menu"
+const PAD_TITLE := "Controller"
+const PAD_HINT := "Left and right change a row. What you set stays"
+const PAD_GYRO := "Gyro: %s"
+## By PadSettings.Gyro.
+const PAD_GYRO_WHEN: Array[String] = ["off", "while you aim", "always"]
+const PAD_NO_GYRO := "your controller has none"
+const PAD_GYRO_SPEED := "Gyro speed: %.1f"
+const PAD_STICK_SPEED := "Stick speed: %.2f"
+const PAD_UP_IS_UP := "Stick up: you look up"
+const PAD_UP_IS_DOWN := "Stick up: you look down"
+const PAD_SHAKES := "Shaking: on"
+const PAD_STILL := "Shaking: off"
+const PAD_BACK := "Back"
 const REPORT_TITLE := "Report a bug"
 const REPORT_WHERE := "This goes to the game's maker. It isn't published."
 const REPORT_PLACEHOLDER := "What happened, and what you expected"
