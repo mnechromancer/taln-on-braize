@@ -44,6 +44,7 @@ var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
 var _line: Label
+var _line_home: float = 0.0
 var _line_left: float = 0.0
 ## What Taln or Toa'uma says at a station: his face, what he says, and what
 ## was said before it.
@@ -256,6 +257,7 @@ func _build_top() -> void:
 	_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_line.position.y -= 130.0
+	_line_home = _line.offset_top
 	_hint = _text("", 16, TEXT)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_hint)
@@ -546,6 +548,11 @@ func _process(delta: float) -> void:
 	_spoken_left -= dt
 	_talk.visible = _spoken_left > 0.0
 	_talk.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
+	# Under what they say, however many lines that has.
+	var middle: float = _root.size.y * 0.5
+	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible else _line_home
+	_line.offset_bottom += maxf(_line_home, least) - _line.offset_top
+	_line.offset_top = maxf(_line_home, least)
 	_card_left -= dt
 	_card_up += dt
 	var waits: bool = _cards.is_empty() and _card_up < CARD_MOST and run.progress.waits_for(_card_for)

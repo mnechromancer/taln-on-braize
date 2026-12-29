@@ -1637,3 +1637,14 @@ The bot had Held Three roads in 10 of 24 runs, never when it began as Earthshape
 | 6 | A number key or the controller's B on a row that goes to another map no longer closes a finished build | `KitMenu`: the press is marked as used before the row is answered. Checked by key in p2_51 | The menu asked for its viewport after the map had changed under it. The editor's build writes an error and goes on, a finished one crashes. In every Mac build so far |
 
 Kit bot, four kits: Meteor 1 of 1, Summoner 1 of 1, Plaguebringer 1 of 2, Earthshaper 1 of 3, the lost ones after 328 to 531 s. The Muster was Held in 249 s with the Well at 100, so it could be harder still.
+
+### v1.74 — 2026-12-29 (P2-59: what pictures of whole fights showed)
+
+Seventeen pictures of the bot playing the three runs on Roshar, start to end. Three faults (1 to 3), and a body for him there (4).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | One of his army within 3.2 m of the eye is only an outline (`see_through`; as at 60 degrees, so within about 9 m through the sight at three times), in a lighter line than usual (`army_line_near`). Theirs and he himself stay as they are | `kit_card.gdshader`, `KitFigures`, `kit_figure_tuning.tres`, `kit_sides_tuning.tres` | A shieldbearer filled the Plaguebringer's sight. Kits on auto keep out of his aim (v1.65), but whoever stands beside him is in it as soon as he turns |
+| 2 | It rains after a storm in Eleven Years: drops that stay where they are in the world as he walks, rings where they land, only where the storm has been | `kit_rain.gdshader`, `KitStorm` | The bar said Rain for 12 seconds and nothing fell |
+| 3 | A line over the middle goes under what they say while they talk, however long that is | `KitHud` | "It's over. Everything is ready again" stood on top of the second line of the talk |
+| 4 | On Roshar he looks as he did then: no scars, one whole suit of plate, short beard, hair tied back, a cloak in the colour the people there wear. The edges of his plate light with his speed, where the cracks do on Braize. The copies of him have the same body. `before` in `kit_figure_tuning.tres` takes it back. Proposed, not ruled: he was ruled as he is on Braize on 2026-12-26 | `taln_before.glb` (`art/blender/taln_before`), `KitFigures` | He is what a player sees all the time, so he says best that this was long ago |

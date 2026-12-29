@@ -154,6 +154,8 @@ func _check_storm() -> void:
 	_check("It takes whoever stands in the open and leaves who is behind the stone", gone == 5 and kept == 5 and storm.taken == 5, "%d gone, %d there" % [gone, kept])
 	_check("It throws him too, to the west, and hurts him", taln.health.current < health and taln.global_position.x < open.x - 3.0, "%.0f of %.0f, x %.1f" % [taln.health.current, health, taln.global_position.x])
 	_check("After it everything is ready again", run.kits.all(func(kit: Kit) -> bool: return kit.cooldowns.is_empty()) and storm.shown().text == KitText.STORM_RAIN, "")
+	await process_frame
+	_check("It rains then, and only then", storm._rain_falls.all(func(one: MultiMeshInstance3D) -> bool: return one.visible), "")
 
 	# In the air it takes him along.
 	storm.state = KitStorm.At.OVER
@@ -253,6 +255,12 @@ func _check_copies() -> void:
 	await _ticks(8)
 	_check("One that gets into the town costs it", is_equal_approx(town - run.well_health, tuning.station(&"night").copy_cost) and past.reached == 1 and past.copies.is_empty(),
 			"%.0f, %d in" % [town - run.well_health, past.reached])
+	var figures: KitFigures = run.find_children("*", "KitFigures", true, false)[0]
+	var here: PackedScene = figures._him()
+	var was: KitMapLayout = run.layout
+	run.layout = load("res://data/map/kits/two.tres")
+	_check("He looks as he did then on Roshar, and as he is at the Well", here == KitFigures.TALN_BEFORE and figures._him() == KitFigures.TALN, "")
+	run.layout = was
 
 
 func _set_copy(copy: KitCopies.Copy, to: Vector3) -> void:

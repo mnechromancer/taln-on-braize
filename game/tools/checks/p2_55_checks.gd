@@ -162,6 +162,14 @@ func _check_faces() -> void:
 	await process_frame
 	_check("Talk: his face, his line, and the one before it over it", hud._talk.visible and hud._face.shown == &"toauma" and hud._spoken.text == "Mud."
 			and hud._before.text.contains("They're slow today.") and first.is_empty(), hud._before.text)
+	hud._on_spoke(&"taln", "The long one. This is somewhere in the middle of it. The sixth year, I think, or it could be the one after.")
+	hud._line.text = "It's over"
+	hud._line_left = 1.0
+	for f in 4:
+		await process_frame
+	var talk: Rect2 = hud._talk.get_global_rect()
+	_check("Talk: a line over the middle goes under what they say, however long that is", not talk.intersects(hud._line.get_global_rect())
+			and hud._line.get_global_rect().position.y - talk.end.y < 40.0, "%s, %s" % [talk, hud._line.get_global_rect()])
 
 
 ## The panel fits the window, and no row's line is longer than its box.

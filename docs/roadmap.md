@@ -85,6 +85,7 @@
 | P2-56: Stations five to nine of his story, each with something else to do without, and three maps for them (his words of 2026-12-29: "Progression is the second priority"; spec v1.71) | Feature | 🔶 In Progress — built with its checks (`p2_56`); **your playtest next** |
 | P2-57: Roshar, before: three runs out of older Desolations, apart from his nine stations and with one switch to leave them out: a town in the storms, a night with things that look like him, a ferry (his words of 2026-12-29: "a few maps/mechanical considerations"; spec v1.72, Art Direction v1.5) | Feature | 🔶 In Progress — built with its checks (`p2_57`); **whether they stay is your call, after a play** |
 | P2-58: Three roads for whoever starts as Earthshaper or Plaguebringer: one road a wave until he has a second kit, twice the Well's own guards (spec v1.73) | Feature | 🔶 In Progress — bots only; **your playtest next** |
+| P2-59: What pictures of whole fights showed: his army see-through right before the eye, rain after a storm, and Taln as he was then, on Roshar only (spec v1.74) | Feature | 🔶 In Progress — pictures only; **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

@@ -20,7 +20,14 @@ extends Resource
 ## How long a frame may wait for the swarm's new ones, which are drawn on several cores; whoever has to wait keeps the last.
 @export_range(0.1, 10.0, 0.1, "suffix:ms") var ms_a_frame: float = 1.0
 
+@export_group("Army")
+## One of his army this near the eye is only an outline, so he never fills the
+## picture: metres in the ordinary view, more the closer the sight brings him.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var see_through: float = 0.0
+
 @export_group("Taln")
+## On Roshar he looks as he did then: no scars, whole plate, a cloak. Off: the same everywhere.
+@export var before: bool = false
 ## How much of his marks shows while he stands, and at his top speed.
 @export_range(0.0, 2.0, 0.05) var ember_rest: float = 0.0
 @export_range(0.0, 4.0, 0.05) var ember_fast: float = 0.0

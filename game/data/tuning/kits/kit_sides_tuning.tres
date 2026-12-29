@@ -19,3 +19,4 @@ army_stone = &"bone"
 army_tint = 0.25
 army_shade = 0.85
 army_line = 0.0
+army_line_near = 0.4

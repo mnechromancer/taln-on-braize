@@ -15,6 +15,9 @@ enum At { CALM, COMING, OVER, RAIN }
 const TALL := 46.0
 const PAST := 16.0
 const LEE_AT := 0.045
+## Drops of rain round the eye, and rings where they land.
+const DROPS := 900
+const RINGS := 260
 
 var state: At = At.CALM
 ## Seconds left of the state it is in; while it is over the map: where its front is.
@@ -28,6 +31,7 @@ var _lee: Array[Rect2] = []
 var _marks: MultiMeshInstance3D
 var _wall: MeshInstance3D
 var _behind: MeshInstance3D
+var _rain_falls: Array[MultiMeshInstance3D] = []
 var _rode: bool = false
 var _place: KitPlace
 
@@ -43,6 +47,7 @@ func _ready() -> void:
 	front = _start()
 	_wall = _curtain(1.0, 0.0)
 	_behind = _curtain(0.8, 7.0)
+	_rain_falls = [_drops(DROPS, false), _drops(RINGS, true)]
 	_marks = MultiMeshInstance3D.new()
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
@@ -75,6 +80,30 @@ func _curtain(thick: float, behind: float) -> MeshInstance3D:
 	look.set_shader_parameter("thick", thick)
 	look.render_priority = 2
 	var node := KitLook.part(sheet, look, Vector3(behind, TALL * 0.5 - 1.0, run.map_rect.get_center().y), Vector3(0.0, PI * 0.5, 0.0))
+	node.visible = false
+	add_child(node)
+	return node
+
+
+## The rain itself: the shader has it fall where the storm has been (kit_storm).
+func _drops(many: int, lands: bool) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
+	var drops := MultiMesh.new()
+	drops.transform_format = MultiMesh.TRANSFORM_3D
+	drops.mesh = QuadMesh.new()
+	drops.instance_count = many
+	for i in many:
+		drops.set_instance_transform(i, Transform3D.IDENTITY)
+	node.multimesh = drops
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://shaders/kit_rain.gdshader")
+	look.set_shader_parameter("color", KitLook.PALETTE.color(&"honor"))
+	look.set_shader_parameter("lands", lands)
+	look.render_priority = 1
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The shader puts it round the eye, wherever that is.
+	node.custom_aabb = AABB(Vector3(-500.0, -5.0, -500.0), Vector3(1000.0, 60.0, 1000.0))
 	node.visible = false
 	add_child(node)
 	return node
@@ -231,6 +260,8 @@ func _process(_delta: float) -> void:
 	_place.show_storm(front, 1.0 if over else 0.0, wet, coming)
 	_wall.visible = over
 	_behind.visible = over
+	for one in _rain_falls:
+		one.visible = over or state == At.RAIN
 	_wall.position.x = front
 	_behind.position.x = front + 7.0
 	_marks.visible = state == At.COMING or over

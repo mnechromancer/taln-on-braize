@@ -21,6 +21,10 @@ uniform sampler2D inks : filter_nearest, repeat_disable;
 uniform float grain = 0.03;
 // A texel this many steps behind its neighbour is dark: an arm before a chest.
 uniform float behind = 3.0;
+// One of his army this near the eye (as at 60 degrees: farther off through the
+// sight) is only his line, so he stands in nobody's aim. 0: never.
+uniform float see_through = 0.0;
+uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
 
 const int PLAIN = 0;
 const int JOINT = 1;
@@ -39,6 +43,7 @@ varying flat vec3 toward;
 varying flat float big;
 varying flat float deep;
 varying flat vec4 custom;
+varying flat float clear;
 
 void vertex() {
 	// Which picture: its corner and layer, how big it is, where that corner is from the feet, in texels.
@@ -53,6 +58,8 @@ void vertex() {
 	upward = INV_VIEW_MATRIX[1].xyz;
 	toward = INV_VIEW_MATRIX[2].xyz;
 	corner = MODEL_MATRIX[3].xyz + (right * from.x + upward * from.y) * big;
+	float off = distance(corner + (right * size.x + upward * size.y) * big * 0.5, CAMERA_POSITION_WORLD) * 1.732 / abs(PROJECTION_MATRIX[1][1]);
+	clear = CAMERA_POSITION_WORLD.y < 0.0 ? 0.0 : clamp((see_through - off) / 0.4, 0.0, 1.0);
 	// A texel more on every side, for the line.
 	on = (VERTEX.xy + 0.5) * (size + 2.0) - 1.0;
 	VERTEX = (VIEW_MATRIX * vec4(corner + (right * on.x + upward * on.y) * big, 1.0)).xyz;
@@ -87,6 +94,9 @@ void fragment() {
 	if ((is_line && ahead < 0.5) || texel_number(vec2(t)) > custom.z / 0.3) {
 		discard;
 	}
+	if (!is_line && here.r > float(foe_inks) + 0.5 && here.r < float(army_inks) + 0.5 && texel_number(vec2(t)) < clear) {
+		discard;
+	}
 	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
 	vec3 at = corner + (right * (float(t.x) + 0.5) + upward * (float(t.y) + 0.5)) * big + toward * forward * deep;
 	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
@@ -99,7 +109,7 @@ void fragment() {
 	NORMAL = is_line ? vec3(0.0, 0.0, 1.0) : facing_card;
 	ALBEDO = vec3(0.0);
 	if (is_line) {
-		EMISSION = card_line_of(whose);
+		EMISSION = mix(card_line_of(whose), army_near, clear * step(float(foe_inks) + 0.5, whose) * step(whose, float(army_inks) + 0.5));
 	} else {
 		vec4 ink = texelFetch(inks, ivec2(int(here.r), 0), 0);
 		vec3 c = ink.rgb;
