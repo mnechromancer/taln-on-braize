@@ -804,7 +804,7 @@ watch = [
 
 [suites.p2_43]
 script = "game/tools/checks/p2_43_checks.gd"
-about = "what comes when on the four-kit run: one new thing in the quiet spell after a set of waves, a kit after an outpost, F for one of two, how many kits a run has and what a Held run adds, what he is told once, how long a new ability's card stays, every way beside every other"
+about = "what comes when on the four-kit run: one new thing in the quiet spell after a set of waves, the longer wait while the breaker kneels and when it gets up by itself, a kit after an outpost, F for one of two, how many kits a run has and what a Held run adds, what he is told once, how long a new ability's card stays, every way beside every other"
 watch = [
     "game/scripts/kits/",
     "game/scripts/tuning/kit_*",
@@ -932,6 +932,46 @@ watch = [
     "game/scripts/render/figure_*",
     "game/scripts/ui/kit_hud.gd",
     "game/scripts/meta/meta_state.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_51]
+script = "game/tools/checks/p2_51_checks.gd"
+about = "Taln's stations on the four-kit run: the fork, what is kept between runs, the station screen, what he gets there and with the Fortress, falling through where he landed, no quiet between waves, the gate that shuts, waves from any side, who says what, free play without any of it"
+watch = [
+    "game/data/map/kits/",
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/scenes/kit_*",
+    "game/scripts/meta/",
+    "game/scripts/cycle/",
+    "game/scripts/station/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_53]
+script = "game/tools/checks/p2_53_checks.gd"
+about = "A controller on the four-kit run: its buttons and their names, the D-pad, the right stick in every view, the cursor over the map, the gyro and when it counts, recenter, the Controller page, B in the menus"
+watch = [
+    "game/scripts/kits/kit_pad.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/meta/pad_settings.gd",
+    "game/scripts/tuning/kit_pad_tuning.gd",
+    "game/data/tuning/kits/kit_pad_tuning.tres",
+    "game/data/tuning/kits/kit_camera_tuning.tres",
+    "game/scripts/ui/pad_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/bug_report.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/setup_input_map.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
 

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"watch"
+map = &"view"
+kit = &"plague"
+rule = 2
+after = Array[StringName]([&"shelf"])
+abilities = 2
+crowd = 0.65
+stones = 0.75

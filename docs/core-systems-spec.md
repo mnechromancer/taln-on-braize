@@ -1489,6 +1489,60 @@ Jamison, 2026-12-25: "Auto bots should be good but still not impede on the playe
 
 The bot, whole runs with every kit to come (`--held=2 --manners`), before and after: 37 of 42 held before, 29 of 34 after; the same kills a minute (101 and 99) and the same cost of a tick (2.3 ms, 5.5 at the 99th percentile). Starting as Plaguebringer, abilities weren't ready 7.4 times a run before, never after. His army stood in his aim 1.9% of the time with Plaguebringer in hand, now 0.3%. Walls the kit had raised by itself were in his view for less than 0.05% of the time after; before, all walls together were in it for 6%, the bot's own among them. Starting as the Summoner, 15 of 17 before and 10 of 14 after: the bot places its army and never calls it back, and those it has placed no longer go for the breaker (row 8). A first version sent the army round the breaker's far side; it walked to the Well, and Meteor's runs fell to 5 of 11 held. With the army on its road it is 11 of 12.
 
+### v1.66 — 2026-12-28 (P2-51: Taln's stations, the first four)
+
+Jamison, 2026-12-26: "and then we can really get going on heavy story progression". He played the demo page "Taln, nine stations" and ruled, on 2026-12-27, **"A fork in each part"**: one station a run, and at some points he picks which of two comes next. Only that is ruled. What is asked of him for strength (memories, on the page), how much Taln talks, and every line of copy wait for him; the numbers wait for his run.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Stations**: a run of the four-kit game can be a station of his story. A station is a map, the kit he comes to there, how many of its abilities he gets, and one thing he has to do without. The Shelf is open first; then The Long Watch and The Gates, in either order; The Quiet Field once he has Held both | `KitStation`, `game/data/map/kits/stations/`, `KitStoryTuning`, `kit_story_tuning.tres`, `KitStory` | His ruling |
+| 2 | **Kept between runs**: the stations he has Held, and a mark for every run at one, Held or not. A run he didn't Hold takes nothing from him: he goes to the same station again. A run he leaves is no mark | `MetaState.stations_held`, `station_marks` (optional keys) | The count is what he keeps |
+| 3 | Changes v1.57 at a station: he begins with its kit alone. The kits of stations he has Held come back when the Fortress falls, with all they could do there, going on by themselves. No kit is picked, and no kit hits a third harder in the end. At most three new abilities a station | `KitProgress.give_back`, `abilities_of` | He asked for kits to come in slower than on the maps |
+| 4 | **The Shelf** (Meteor, map Stones): where he has thrown himself he falls through. A hole 2.6 m wide each way for 7 s, after 0.6 s to get off it; 12 damage and 1.6 s under the map, and that hole is gone | `KitStory`, `shelf.tres` | He loses his footing |
+| 5 | **The Long Watch** (Plaguebringer, map Long view): the wait after a set of waves is as short as the others (16 s, not 34). What a quiet spell would have brought comes 12 s after the set's last wave | `KitProgress.wave_wait`, `watch.tres` | He loses his sleep |
+| 6 | **The Gates** (Earthshaper, a new map, Three gaps): the first wall has three ways through, 8 m wide, and one is always shut by a stone of theirs. Which one changes with every second wave, after 3 s of teeth on the ground; whoever stands there is put outside it. The Thunderclast and the Well's guards take one that is open. The map does so in free play as well. Gaps stays as it was: one way through each wall can't be shut | `KitGates`, `KitMapLayout.gates`, `gates.tres`, `kit_run_gates.tscn` | He loses his way out |
+| 7 | **The Quiet Field** (Summoner, map Open field): a wave comes from one of five places, never twice in a row from the same. His map shows only who is within 22 m of him, and the wave's call isn't heard from farther off | `KitStation.wave_places`, `sees`, `quiet_field.tres` | He loses his warning |
+| 8 | A station's waves and stones, against the same map without the story: The Shelf 0.7 and 0.65, The Long Watch 0.65 and 0.75, The Gates 1.2 and 1, The Quiet Field 0.6 and 0.7 | `KitStation.crowd`, `stones` | From the bot; he does better than it |
+| 9 | **Three lines a run**, which stop nothing: Taln as he begins, Toa'uma when the Fortress falls, Taln on the end screen | `KitStory.spoke`, `KitText.STATIONS`, `KitHud` | Draft copy |
+| 10 | "Taln's stations" is the first row of the start screen, and the kits come after it. Free play is as it was | `KitMenu` | He picks which |
+| 11 | The log says which station a run was (`at_station`), when he fell through (`fell_through`) and which way was shut (`gate`) | `KitRunLog` | To read his run |
+
+This stands against three older rules, for a station only: how many kits a run has (v1.57), one connected Braize with three regions a cycle (Design Doc §4 and §5), and Agony as what is kept between runs (§6). None of them is taken back; Design Doc §13 says so.
+
+Kit bot, whole runs with every station before it Held (`--station=`): The Shelf held 4 of 4 (191 to 218 s), The Long Watch 4 of 4 (218 to 253 s), The Gates 5 of 6 (149 to 375 s; the other closed at 537 s), The Quiet Field 5 of 6 (137 to 224 s; the other closed at 181 s). At first, with the maps' own numbers, The Long Watch closed every time and The Quiet Field three times of four. Not played by Jamison, and not run on Windows.
+
+### v1.67 — 2026-12-27 (P2-52: a shorter middle)
+
+(v1.66 is the stations', P2-51.) Jamison's second four-kit run was Held at 11:40. Both outposts were down at 2:37 and the breaker got up at 10:56. For five of the minutes between he stood 20 to 50 m from it, where every wave comes out, and it lost less than a third of its Health. Asked about those minutes: "They drug a bit, but otherwise it wasn't too bad."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **While the breaker kneels and can be hurt, the next set of waves comes 46 s after the last one** (34 s before and once it walks) | `set_interval_open`, `KitProgress.wave_wait` | He was there and had no time for it: the waves came out beside him |
+| 2 | **It gets up by itself 180 s after it could first be hurt**, and is then no healthier than the share it gets up at when hurt (60%) | `kneels_most`, `KitRun.kneels_left` | An end to the middle, and the same last fight as before. At full Health it was too much for the bot |
+| 3 | The HUD's aim counts the last 45 s down | `kneels_told`, `KitText.AIM_BREAKER_SOON` | He should know before it comes |
+| 4 | The log's `breaker_rose` says whether it was `by_itself` | `KitRunLog` | To see on his next run |
+
+Kit bot, three seeds a start, `--held=1`: held 10 of 12 with the change, 11 of 12 without. It goes for the breaker at once, so its runs get no shorter. Told to keep to the waves until the breaker comes (`--set=bot.stays_back=true`), it holds 2 of 4, the breaker up 180 s after it opened every time; in the one run it was given without the change the breaker never got up and the Well fell at 714 s.
+
+At a station (v1.66) row 2 and row 3 hold as well, and so does row 1, except on The Long Watch: every wave there still comes 16 s after the last. Kit bot at the stations with all of it in: held 20 of 20 (The Shelf and The Long Watch 4 each, The Gates and The Quiet Field 6 each), the breaker up before the 180 s every time. Keeping to the waves until it comes: 7 of 8, two seeds a station, up 180 s after it opened every time; The Gates closed once, at 379 s.
+
 ---
 
 *v1.0 approved 2026-09-25. Numeric values remain prototype starting points; the Phase 4 Balancing doc supersedes them. Copy into the repo as `docs/core-systems-spec.md` at scaffold time; after that, the repo copy is authoritative and changes are logged as revisions.*
+
+### v1.68 — 2026-12-28 (P2-53: a controller, and a Mac app)
+
+Jamison, 2026-12-28: "I'd like to make mac builds with controller support", and "I'd also like to make sure we include gyro support for relevant mechanics". The four-kit run had buttons on a controller since v1.54, but no way to turn a kit's auto, to aim on the whole map or over it, and every text named keys.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | The D-pad has a way for each kit: up Meteor, right Plaguebringer, down Earthshaper, left Summoner. Tapped, he takes it; held 0.4 s, that kit's auto goes on or off. In the sight, up and down zoom. The mouse keeps the wheel and 1 to 4 | v1.54, controls | One press for any kit, and the auto had no button |
+| 2 | The right stick turns the view (a small push slowly; right over for 0.35 s, half as fast again; 45% slower while he looks at an enemy or a stone), moves the ring on the whole map, and moves a cursor of its own over the map, where the left stick moves the map | v1.54, camera | Two of the four views could only be aimed with a mouse |
+| 3 | The gyro turns the same three things. It counts while he aims: down the sight, placing a landing, drawing a wall or a line, setting a tower down, hanging on a stone, over the map. He can set it to always or off, and its speed. The turn round the line straight up is what counts, however the controller is tipped. On the whole map it waits for 3 degrees, so the ring still goes out with the wind-up | New | Asked for. Everything it does the stick does too, since many controllers have none |
+| 4 | The left stick pressed: the view comes back level, the ring straight ahead, the cursor to the middle | New | Hands drift while they aim by gyro |
+| 5 | Texts and the HUD name the buttons of what he used last: keys, or the controller's by its maker (Xbox, PlayStation, Nintendo) | v1.54, words | A hint that says Shift helps nobody with a controller |
+| 6 | The pause menu has a Controller page while one is plugged in: gyro, its speed, stick speed, which way is up, shaking. Kept in `user://controller.json`. B goes back in every menu. A controller that goes away stops the game | v1.52 | |
+| 7 | A stays free on this run, as the spec reserves it for Welcome and Catalyze; the leap is B | v1.48 | Open: many players expect the leap on A |
+
+The numbers are guesses. No real controller has been tried, nor its gyro.
+

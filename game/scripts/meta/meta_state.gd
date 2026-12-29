@@ -4,7 +4,8 @@ extends Node
 ## per-skill caps, banked Agony, whether Catalysis is unlocked, whether the
 ## Return sequence has been seen, the chosen Aspect and the opened gates
 ## (P2-10), the gates a breaker has revealed (P2-23) and the skills Taln
-## has owned (P2-24), and how many four-kit runs he has Held (P2-43); optional
+## has owned (P2-24), how many four-kit runs he has Held (P2-43), and his
+## story's stations and the count of its runs (P2-51); optional
 ## keys, so older files still load. Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
@@ -42,6 +43,10 @@ var known_skills: Array[StringName] = []
 var kit_runs_held: int = 0
 ## Shared buttons of that run he has used or been told of; he is told once.
 var kit_hints: Array[StringName] = []
+## Stations of his story he has Held (KitStation.id), and a mark for every run
+## at one, Held or not (P2-51).
+var stations_held: Array[StringName] = []
+var station_marks: int = 0
 
 
 ## The MetaState autoload.
@@ -159,6 +164,21 @@ func hold_kit_run() -> void:
 	_changed()
 
 
+## A run at a station is over: a mark either way, and the station if he Held it.
+func mark_station(id: StringName, held: bool) -> void:
+	station_marks += 1
+	if held and not stations_held.has(id):
+		stations_held.append(id)
+	_changed()
+
+
+## His story from the first station, with no marks.
+func begin_story_again() -> void:
+	stations_held.clear()
+	station_marks = 0
+	_changed()
+
+
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
 func know_kit_hint(id: StringName) -> bool:
 	if kit_hints.has(id):
@@ -187,6 +207,8 @@ func wipe() -> void:
 	known_skills.clear()
 	kit_runs_held = 0
 	kit_hints.clear()
+	stations_held.clear()
+	station_marks = 0
 	_changed()
 
 
@@ -202,6 +224,8 @@ func load_state() -> void:
 	known_skills.clear()
 	kit_runs_held = 0
 	kit_hints.clear()
+	stations_held.clear()
+	station_marks = 0
 	if FileAccess.file_exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary and int((data as Dictionary).get("schema_version", 0)) == SCHEMA_VERSION:
@@ -223,6 +247,9 @@ func load_state() -> void:
 			kit_runs_held = int(d.get("kit_runs_held", 0))
 			for hint: Variant in d.get("kit_hints", []):
 				kit_hints.append(StringName(hint))
+			for station: Variant in d.get("stations_held", []):
+				stations_held.append(StringName(station))
+			station_marks = int(d.get("station_marks", 0))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -249,6 +276,8 @@ func save() -> void:
 		"known_skills": known_skills.map(func(s: StringName) -> String: return String(s)),
 		"kit_runs_held": kit_runs_held,
 		"kit_hints": kit_hints.map(func(h: StringName) -> String: return String(h)),
+		"stations_held": stations_held.map(func(s: StringName) -> String: return String(s)),
+		"station_marks": station_marks,
 	}, "\t"))
 
 

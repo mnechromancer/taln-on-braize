@@ -6,7 +6,7 @@ extends "res://tools/build_graybox_station.gd"
 ## shared wiring and takes out what the four kits replace. Rerunning it
 ## overwrites manual edits to that scene.
 ##
-## Run: Godot_v4.8-stable_win64_console.exe --headless --path game --script res://tools/build_kit_run.gd -- [--map=two|three|stones|view|gaps|field]
+## Run: Godot_v4.8-stable_win64_console.exe --headless --path game --script res://tools/build_kit_run.gd -- [--map=two|three|stones|view|gaps|field|gates]
 ## Play: Godot_v4.8-stable_win64.exe --path game res://scenes/kit_run.tscn (the others: kit_run_<map>.tscn)
 
 const LAYOUTS := "res://data/map/kits/%s.tres"

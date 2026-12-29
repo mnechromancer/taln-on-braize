@@ -32,6 +32,9 @@ var rng := RandomNumberGenerator.new()
 var presses: Dictionary[StringName, int] = {}
 var throws: int = 0
 
+## He stays with the waves until the breaker comes to him, as Jamison did on 2026-12-27.
+var stays_back: bool = false
+
 var _hands: KitHands
 var _taln: KitTaln
 var _camera: KitCamera
@@ -129,7 +132,7 @@ func _threat() -> int:
 
 func _target() -> KitFoeStone:
 	if not run.breaker.is_shut:
-		return null if run.breaker.is_down else run.breaker
+		return null if run.breaker.is_down or (stays_back and not run.breaker_walks) else run.breaker
 	# The one he began on, until it is down.
 	if _stone and not _stone.is_down:
 		return _stone
@@ -164,6 +167,12 @@ func _goal() -> Vector3:
 		out.y = 0.0
 		if out.length() < run.tuning.slam_radius + 1.0:
 			return me + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * 6.0
+	# Off the ground that won't hold him.
+	for hole in run.story.holes:
+		var out: Vector3 = me - hole.at
+		out.y = 0.0
+		if out.length() < run.story.station.hole_radius + 0.5:
+			return me + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * 4.0
 	if _shy > 0.0:
 		return me + (run.well_at() - me).normalized() * 8.0
 	var seam: KitSeam = _seam_to_fill() if run.hand == run.earth() else null

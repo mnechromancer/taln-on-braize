@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="KitStoryTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_story_tuning.gd" id="1_story"]
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="2_station"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/shelf.tres" id="3_shelf"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/watch.tres" id="4_watch"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/gates.tres" id="5_gates"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/quiet_field.tres" id="6_quiet_field"]
+
+[resource]
+script = ExtResource("1_story")
+stations = Array[ExtResource("2_station")]([ExtResource("3_shelf"), ExtResource("4_watch"), ExtResource("5_gates"), ExtResource("6_quiet_field")])
+begin_after = 2.0
+fortress_after = 2.5
+line_seconds = 6.0
+gate_waves = 2
+gate_warning = 3.0
+gate_rise = 0.35
+gate_height = 3.4
+gate_push = 9.0

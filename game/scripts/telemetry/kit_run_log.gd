@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## Events: kit_begin, came (a kit, an ability or a step), first_use, pick_due,
 ## hand, auto, wave, spell, combo (the first of each), outpost_fell,
-## road_won, met (a new kind of enemy), elite_fell, student_shut, breaker_opened, breaker_rose, went_down, came_back. Every snapshot also says
+## road_won, met (a new kind of enemy), elite_fell, student_shut, breaker_opened, breaker_rose, went_down,
+## came_back, and at a station fell_through and gate (P2-51). Every snapshot also says
 ## where he is, the kit in his hand, the Well, Braize's stones, what he and his
 ## kits did since the last one (uses) and the frames; the summary has the sums.
 
@@ -53,7 +54,7 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.outpost_fell, func(stone: KitFoeStone) -> void:
 		_write.call({"ev": "outpost_fell", "id": _side(stone), "hand": _hand}))
 	listen.call(run.breaker_opened, func() -> void: _write.call({"ev": "breaker_opened"}))
-	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose"}))
+	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose", "by_itself": run.kneels_left() <= 0.0}))
 	listen.call(run.well_hit, func(amount: float) -> void: _well_lost += amount)
 	listen.call(run.road_won, func(road: int) -> void:
 		_write.call({"ev": "road_won", "id": String(run.layout.roads[road].id)}))
@@ -70,6 +71,10 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.progress.learned, func(kit: Kit, ability: StringName) -> void: _came(kit, ability))
 	listen.call(run.progress.stepped, func(kit: Kit) -> void: _came(kit, &"step"))
 	listen.call(run.progress.took, _on_took)
+	listen.call(run.progress.came_back, func(kit: Kit) -> void: _came(kit, &"kit"))
+	listen.call(run.story.fell_through, func(_at: Vector3) -> void: _write.call({"ev": "fell_through", "at": _place()}))
+	if run.gates:
+		listen.call(run.gates.shut, func(index: int) -> void: _write.call({"ev": "gate", "shut": index}))
 	listen.call(run.progress.hinted, func(text: String) -> void: _write.call({"ev": "hint", "text": text}))
 	listen.call(run.progress.pick_due, func(from: Array[Kit]) -> void:
 		_picked_from_ms = Time.get_ticks_msec()
@@ -135,6 +140,7 @@ func add_to_summary(event: Dictionary) -> void:
 	event["hand_seconds"] = _rounded(_hand_seconds)
 	event["view_seconds"] = _rounded(_view_seconds)
 	event["map"] = _run.layout.id
+	event["at_station"] = _station()
 	event["grounds"] = _grounds()
 	if _all_frames > 0:
 		event["frames"] = {"n": _all_frames, "mean": snappedf(_all_ms / _all_frames, 0.01),
@@ -142,7 +148,7 @@ func add_to_summary(event: Dictionary) -> void:
 
 
 func _on_began(first: StringName, everything: bool) -> void:
-	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "kits_most": _run.progress.kits_most,
+	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "at_station": _station(), "marks": Meta.state().station_marks, "kits_most": _run.progress.kits_most,
 			"held_before": Meta.state().kit_runs_held, "comes": _run.tuning.comes, "many": _run.tuning.many})
 	for one in _run.progress.book:
 		_write.call({"ev": "came", "kit": one.kit, "what": one.what})
@@ -215,6 +221,11 @@ func _view() -> String:
 func _place() -> Array:
 	var at: Vector3 = _run.taln().global_position
 	return [snappedf(at.x, 0.1), snappedf(at.z, 0.1)]
+
+
+## Which of his story's stations it is, or nothing.
+func _station() -> String:
+	return String(_run.story.station.id) if _run.story.is_on() else ""
 
 
 func _side(stone: KitFoeStone) -> String:

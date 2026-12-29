@@ -189,6 +189,13 @@ func _on_dragged(by: Vector3) -> void:
 		aim += by
 
 
+## The ring in front of him again, as the wind-up has it.
+func recenter() -> void:
+	if aiming:
+		_dragged = 0.0
+		aim = KitTaln.way(camera.yaw)
+
+
 # --- every frame -----------------------------------------------------------------
 
 func _tick(delta: float) -> void:

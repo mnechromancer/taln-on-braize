@@ -19,6 +19,7 @@ var clocked: float = 0.0
 func _run() -> void:
 	_check_picks()
 	await _check_spells()
+	await _check_kneeling()
 	await _check_kits_in_spells()
 	await _check_two_kits()
 	await _check_ask()
@@ -130,6 +131,29 @@ func _check_spells() -> void:
 			"%.2f, %.2f, %.2f, %.2f" % [early, progress.wave_size(4), progress.wave_size(7), progress.wave_size(10)])
 
 
+## Once the breaker can be hurt he has longer between two sets, and it doesn't
+## kneel for ever (P2-52, spec v1.67).
+func _check_kneeling() -> void:
+	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.ALL_FOUR, 0, &"plague")
+	var shut: float = progress.wave_wait(tuning.set_waves)
+	for outpost in run.outposts:
+		outpost.hurt(99999.0, outpost.global_position)
+	await _ticks(5)
+	_check("Kneeling: longer between two sets once it can be hurt, not between two waves", is_equal_approx(shut, tuning.set_interval)
+			and is_equal_approx(progress.wave_wait(tuning.set_waves), tuning.set_interval_open) and tuning.set_interval_open > tuning.set_interval
+			and is_equal_approx(progress.wave_wait(1), tuning.wave_interval), "%.0f s, then %.0f s" % [shut, progress.wave_wait(tuning.set_waves)])
+	var before: String = run.aim_text()
+	run._open_for = tuning.kneels_most - 10.0
+	await _ticks(2)
+	_check("Kneeling: he is told when it will get up", before == KitText.AIM_BREAKER and run.aim_text() == KitText.AIM_BREAKER_SOON % 10, run.aim_text())
+	var kneels: bool = run.breaker_kneels()
+	run._open_for = tuning.kneels_most
+	await _ticks(2)
+	_check("Kneeling: then it gets up by itself, as hurt as if he had made it", kneels and run.breaker_walks and not run.breaker_kneels()
+			and is_equal_approx(run.breaker.share(), tuning.rises_at) and is_equal_approx(progress.wave_wait(tuning.set_waves), tuning.set_interval),
+			"%.2f of its Health" % run.breaker.share())
+
+
 func _check_kits_in_spells() -> void:
 	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.ALL_FOUR)
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
@@ -146,16 +170,20 @@ func _check_kits_in_spells() -> void:
 
 func _check_two_kits() -> void:
 	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.TWO)
+	# The breaker stays where it is, or it ends the run.
+	var kneels: float = tuning.kneels_most
+	tuning.kneels_most = 0.0
 	for outpost in run.outposts:
 		outpost.hurt(99999.0, outpost.global_position)
 	await _let_run(60.0)
 	var asked: bool = menu.asks == &"next"
 	await _press_row(0)
-	await _let_run(68.0)
+	await _let_run(68.0 + tuning.set_interval_open - tuning.set_interval)
 	_check("Two kits: the second outpost makes one of his harder instead", asked and run.owned_kits().size() == 2 and menu.asks == &""
 			and _came().size() == 2 and _came()[1].what == &"step", _told())
 	await _let_run(tuning.kit_latest + 30.0)
 	_check("Two kits: no third comes, however long it takes", run.owned_kits().size() == 2 and menu.asks == &"", _told())
+	tuning.kneels_most = kneels
 
 
 func _end_run(held: bool) -> void:
