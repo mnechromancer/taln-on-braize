@@ -68,6 +68,12 @@ func toll_of(_type: SwarmType) -> float:
 	return 0.0
 
 
+## One of them has got in. toll_of only says what that would cost: the warning
+## for the Well asks it all the time.
+func got_in(_type: SwarmType) -> void:
+	pass
+
+
 ## Seconds to the next wave, from what they would be.
 func wave_wait(usual: float) -> float:
 	return usual

@@ -1848,10 +1848,21 @@ Jamison, 2026-12-29: "Progression is the second priority". After a station was H
 | 2 | The other station's numbers go for the other thing (`KitStory.by(rule)`). The walls of The Gates stay there. The dark and the empty map don't go together, for he sees nothing on the map in the dark anyway. Soldiers who fall need the Summoner, and kits that change by themselves need two | `KitStory.ONLY_THERE`, `THE_SAME` | |
 | 3 | He has **all the kits he had** from the start, with all they could do. `again_crowd` (1.6) times as many come, and the Fortress and the Thunderclast have `again_stones` (1.4) times the Health | `KitProgress.begin`, `kit_story_tuning.tres` | At 1.4 and 1.3 the bot Held 21 of 22, at 2.2 and 2.0 it Held 2 of 5. At these numbers it Held 21 of 24 on the first six stations, one seed each |
 | 3b | A station has its own part of that: `again_crowd` and `again_stones` where he needs long as it is (The Muster 0.65 and 0.7, The Unlettered Stair 0.7 and 0.7, Where He Kept the Count 0.7 and 0.8), `also_crowd` where its thing goes along to another (Sleep 0.7, since they never stop coming) | `KitStation`, `stations/*.tres` | The bot was still going after 7 minutes in 6 of 6 there. Now it Holds 7 of 9 on those three, 4:26 to 7:28 a run; both others were without Sleep |
-| 3c | Where He Kept the Count, the first time too: `crowd` 1.25 (was 1.4), `stones` 0.8 (was 1.15) | `stations/count.tres` | Since the Fortress has its nine stones (v1.79) the bot needed 8 to 10 minutes and Held 1 of 3. Now 4 of 4, 4:35 to 7:05 |
+| 3c | Where He Kept the Count, the first time too: `crowd` 1.25 (was 1.4), `stones` 0.8 (was 1.15) | `stations/count.tres` | The bot needed 8 to 10 minutes and Held 1 of 3. Now 4 of 4, 4:35 to 7:05 |
 | 4 | The first time he Holds a station without a thing he hasn't done without there, **a memory he gave up comes back**, his choice of the last three. **What he got for it stays.** They talk about it first of all in the next quiet moment. Taln's face and the fog go by what is still gone | `MetaState.stations_again`, `memories_back`, `KitTalk.memories_to_come_back` | A way back that asks more of him than the way there |
 | 5 | On his path a dot under a station stands for each thing he has Held it without | `StoryPath` | Seen, not read |
 | 6 | "Begin the story again" asks first, and a hasty press keeps his marks | `KitMenu.ask_over` | It wiped everything with one press |
 | 7 | Testers: "Try any of the nine" has a page for one more thing as well | `KitMenu.ask_try` | |
 | 8 | 30 new pieces: eight for going back, two for each of the eleven memories. In two blind rounds Sonnet named ours 26 of 36 times beside one by a person (guessing: 18); six it was surest of were rewritten | `KitTalkText.BOOK` | |
 | 9 | `again_on` takes it all away. The kit bot goes back with `--also=<station,station>` or `each` | `kit_story_tuning.tres`, `run_kit_bot.gd` | |
+
+### v1.91 — 2026-12-29 (P2-77: the runs on Roshar shorter, the copies counted right)
+
+After so much had changed around them the bot played every station and every Roshar run again. On the nine it Held 24 of 30, most in 3 to 6 minutes. Four of the five on Roshar were too long or too hard.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The Night Before**: `crowd` 0.7 (was 0.8), `tougher` 1.6 (2.0), `stones` 0.45 (0.8), a copy every 22 s (17), at most four of them (6) | `stations/night.tres` | Whenever he went for the Thunderclast the copies went for the town, so it knelt all of its 180 s in most runs. The bot Held 1 of 3 in 6 to 9 minutes, now 4 of 4 in 4:31 to 5:47 |
+| 2 | **Eleven Years**: `crowd` 1.35 (was 1.6), `tougher` 1.7 (2.0), `stones` 0.75 (1.0) | `stations/eleven.tres` | 1 of 3 in 7 to 10 minutes, now 4 of 4 in 5:00 to 8:30 |
+| 3 | **The Pass**: `tougher` 1.6 (was 2.0). **The Lake**: `tougher` 1.5 (was 1.8) | `stations/pass.tres`, `lake.tres` | The Pass was Held 1 of 3, now 3 of 3 with 55, 9 and 35 people there. The Lake 2 of 4 before; the seed it lost longest is Held now |
+| 4 | Fixed: the end of The Night Before said hundreds of copies had got into the town. The warning for the Well (v1.76) asks all the time what somebody would cost, and each question counted as one who got in | `KitPast.got_in`, `KitCopies` | |

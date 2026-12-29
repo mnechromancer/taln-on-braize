@@ -817,6 +817,8 @@ func _watch_well() -> void:
 			_swarm.set_enemy_lifetime(slot, 0.001)
 			continue
 		cost += toll_of(type)
+		if story.past:
+			story.past.got_in(type)
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
 		_swarm.set_enemy_lifetime(slot, 0.001)
 	if cost > 0.0:

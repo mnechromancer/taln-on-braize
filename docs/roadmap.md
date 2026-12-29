@@ -103,6 +103,7 @@
 | P2-74: The Lake, a fifth run on Roshar: a lake that drains through its holes and comes back, people who fetch fish while it is out, and he looks after them (spec v1.88) | Feature | 🔶 In Progress — suite p2_74, bots and pictures; **your playtest next** |
 | P2-75: The people on Roshar as pixel figures: eight models, a town that is lived in, a boat with people in it (spec v1.89) | Feature | 🔶 In Progress — suite p2_75 and pictures; **your playtest next** |
 | P2-76: Back at a station he has Held, without one more thing: 62 ways, and a memory he gave up comes back (his words of 2026-12-29: "Progression is the second priority"; spec v1.90). Not ruled | Feature | 🔶 In Progress — built with its checks (`p2_76`) and played by the bot; **your playtest next** |
+| P2-77: The runs on Roshar shorter and easier, the copies of The Night Before counted right (spec v1.91) | Fix | 🔶 In Progress — built, checked (`p2_57`) and played by the bot; **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

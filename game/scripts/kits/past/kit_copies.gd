@@ -184,12 +184,14 @@ func _throw(from: Vector3, to: Vector3) -> void:
 
 
 func toll_of(type: SwarmType) -> float:
-	if type != TYPE:
-		return 0.0
-	reached += 1
-	# It is taken away as if it had fallen.
-	fallen -= 1
-	return station.copy_cost
+	return station.copy_cost if type == TYPE else 0.0
+
+
+func got_in(type: SwarmType) -> void:
+	if type == TYPE:
+		reached += 1
+		# It is taken away as if it had fallen.
+		fallen -= 1
 
 
 ## The one nearest the town.

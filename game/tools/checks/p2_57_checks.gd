@@ -259,6 +259,9 @@ func _check_copies() -> void:
 	run.kits[0].used.emit(&"left", true)
 	_check("What a kit does by itself it leaves alone", answers.is_empty(), "")
 
+	for i in 3:
+		run.toll_of(KitCopies.TYPE)
+	_check("To ask what one would cost isn't one that got in", past.reached == 0 and past.fallen >= 0, "%d in, %d broken" % [past.reached, past.fallen])
 	var town: float = run.well_health
 	await _set_copy(copy, run.well_at() + Vector3(1.0, 0.0, -1.0))
 	await _ticks(8)
