@@ -1944,6 +1944,15 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.07 — 2026-12-29 (P2-93: a look at every station)
+
+The bot played every station and every run on Roshar, and 36 pictures of each were looked at.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | What they say, who says it and the line before stand on something darker (0.8), the names lighter. The line over the middle and the hint under it have a plate of their own (0.5) | `KitHud`, checks in `p2_82` | On Roshar a bright sky came through between the letters. The line before was gray on gray |
+| 2 | **Earthshaper:** a tap on Right at a wall of his that is short of a block's worth or more (`mend_from`) mends it, for as much stone as is missing, the worst block first. A hint says so with its cost. It doesn't matter whether he looks at its foot or at the wall itself. One the kit had raised is his from then on. Drawing a line is always for a new wall. PROPOSAL | `EarthKit.mend_wall`, `kit_earth_tuning.tres` | "No room there" was all he was told at his own wall. Coming up beside one was the only way to mend it |
+
 ### v2.06 — 2026-12-29 (P2-92: far ground is ground)
 
 The same moment in all three sizes of pixels, side by side, showed it: far off the ground of Braize turned into a black band, thin with the smallest pixels and as high as a wall with the biggest, which a slow computer now gets by itself (v2.03).

@@ -251,6 +251,30 @@ func _check_words() -> void:
 	hud = run.get_node(^"KitHud")
 	await _ticks(4)
 	_check("Words: under a bright sky it is darker behind the top row", _shade() > shade + 0.15 and hud._top_row.get_global_rect().end.y < KitHud.SHADE_HIGH_DAY, "%.2f, was %.2f" % [_shade(), shade])
+	# The brightest thing behind them there is the sky at noon.
+	run.story.spoke.emit(KitTalkText.TALN, "Get behind that stone.")
+	run.story.spoke.emit(KitTalkText.TOAUMA, "Which stone?")
+	hud.say("It's out. They go for the fish")
+	await _ticks(2)
+	var sky := Color("d6cba8")
+	var plate: Color = (hud._talk.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color
+	var thin: Array[String] = []
+	for label: Label in [hud._before, hud._speaker, hud._spoken]:
+		var far: float = _contrast(label.get_theme_color(&"font_color"), sky.lerp(Color(plate, 1.0), plate.a))
+		if far < 4.5:
+			thin.append("%s %.1f" % [label.text, far])
+	_check("Words: what they say can be read before the brightest sky, the line before it as well", thin.is_empty() and hud._before.visible, ", ".join(thin))
+	plate = (hud._line.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color
+	_check("Words: a line over the middle stands on something dark", _contrast(hud._line.get_theme_color(&"font_color"), sky.lerp(Color(plate, 1.0), plate.a)) > 3.0
+			and hud._line.visible and hud._line.modulate.a > 0.9, "%.1f" % _contrast(hud._line.get_theme_color(&"font_color"), sky.lerp(Color(plate, 1.0), plate.a)))
+	_check("Words: where there is no hint there is no plate for one", hud._hint.text.is_empty() and not hud._hint.visible, hud._hint.text)
+
+
+## How far two colors are from each other, 1 to 21 (WCAG).
+static func _contrast(one: Color, other: Color) -> float:
+	var a: float = one.srgb_to_linear().get_luminance()
+	var b: float = other.srgb_to_linear().get_luminance()
+	return (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
 
 
 ## How dark it is behind the names at the top.

@@ -31,6 +31,21 @@ func middle() -> Vector3:
 	return sum / maxf(blocks.size(), 1.0)
 
 
+## Blocks that aren't whole, the worst first.
+func worn() -> Array[KitBlock]:
+	var out: Array[KitBlock] = blocks.filter(func(b: KitBlock) -> bool: return is_instance_valid(b) and b.hp < b.max_hp - 0.5)
+	out.sort_custom(func(a: KitBlock, b: KitBlock) -> bool: return a.hp < b.hp)
+	return out
+
+
+## How many whole blocks' worth of it they have broken off.
+func missing() -> float:
+	var sum: float = 0.0
+	for block in worn():
+		sum += 1.0 - block.hp / block.max_hp
+	return sum
+
+
 func push(dir: Vector3, speed: float, far: float) -> bool:
 	if is_going() or blocks.is_empty():
 		return false

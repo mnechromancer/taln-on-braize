@@ -760,7 +760,10 @@ func _earth() -> bool:
 				_look(stone.global_position)
 				_tap(&"e")
 				return true
-		if earth.stone >= 5.0:
+		# One stands there and can't be pushed yet: another has no room.
+		var stands: bool = earth.walls.any(func(wall: KitWall) -> bool:
+			return (wall.middle() - me).length() < earth.tuning.push_find and (wall.middle() - me).normalized().dot(to) > 0.6)
+		if earth.stone >= 5.0 and not stands:
 			var side: Vector3 = to.rotated(Vector3.UP, PI * 0.5) * 3.0
 			_hands.release(&"left")
 			_look(me + to * 3.4 - side)

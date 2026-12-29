@@ -96,9 +96,12 @@ func release(button: StringName) -> void:
 		RIGHT:
 			if _from != null:
 				var places: Array[Vector3] = _planned()
+				var stands: KitWall = _to_mend(places)
 				_from = null
 				run.fx.hide_places()
-				if stone < 1.0:
+				if stands:
+					mend_wall(stands)
+				elif stone < 1.0:
 					run.say(KitText.NO_STONE % 1)
 				elif raise_wall(places) == null:
 					run.say(KitText.NO_ROOM)
@@ -129,7 +132,13 @@ func _in_hand(_delta: float) -> void:
 	if run.hands.held(LEFT):
 		spikes()
 	if _from != null:
-		run.fx.show_places(_planned().slice(0, int(stone)), tuning.block_radius, color())
+		var places: Array[Vector3] = _planned()
+		var stands: KitWall = _to_mend(places)
+		if stands:
+			places.clear()
+			for block: KitBlock in stands.blocks:
+				places.append(block.global_position)
+		run.fx.show_places(places if stands else places.slice(0, int(stone)), tuning.block_radius, color())
 	elif _moves and is_instance_valid(_moves):
 		run.fx.show_places([_aim()] as Array[Vector3], _moves.def.radius, color())
 
@@ -212,6 +221,52 @@ func raise_wall(places: Array[Vector3]) -> KitWall:
 	run.sounds.play(&"wall", wall.middle())
 	run.shake(0.15)
 	return wall
+
+
+## The wall of his he looks at: its foot, or a stone of it before the ground beyond.
+func _wall_he_means() -> KitWall:
+	for at: Vector3 in [camera.aim_point(tuning.wall_range if camera.view == KitCamera.View.BEHIND else tuning.wall_range_under), _aim()] as Array[Vector3]:
+		for wall: KitWall in walls:
+			if wall.is_going():
+				continue
+			for block: KitBlock in wall.blocks:
+				if is_instance_valid(block) and Vector2(block.global_position.x - at.x, block.global_position.z - at.z).length() < tuning.mend_find:
+					return wall
+	return null
+
+
+## A tap on a worn wall of his is for that one, and so is one where nothing
+## else fits. Drawing a line is always for a new wall.
+func _to_mend(places: Array[Vector3]) -> KitWall:
+	if _from != null and (_from as Vector3).distance_to(_aim()) > 2.0:
+		return null
+	var stands: KitWall = _wall_he_means()
+	return stands if stands and (places.is_empty() or stands.missing() >= tuning.mend_from) else null
+
+
+## It gets back what they broke off it, for as much stone as is missing. From
+## then on it is his, if the kit had raised it by itself.
+func mend_wall(wall: KitWall) -> bool:
+	wall.is_auto = false
+	var worn: Array[KitBlock] = wall.worn()
+	if worn.is_empty():
+		run.say(KitText.WALL_WHOLE)
+		return false
+	var mended: int = 0
+	for block: KitBlock in worn:
+		var needs: float = 1.0 - block.hp / block.max_hp
+		if stone < needs:
+			break
+		stone -= needs
+		block.mend(block.max_hp)
+		mended += 1
+		run.fx.puff(block.global_position + Vector3.UP * block.height * 0.6, 4, KitLook.PALETTE.color(&"bone"), 3.0)
+	if mended == 0:
+		run.say(KitText.NO_STONE % 1)
+		return false
+	run.sounds.play(&"wall", wall.middle())
+	used.emit(RIGHT, false)
+	return true
 
 
 func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void:
@@ -455,10 +510,9 @@ func count_text() -> String:
 
 
 func hint_text() -> String:
-	if not knows(TOWER):
-		return ""
-	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find)
+	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find) if knows(TOWER) else null
 	if seam == null:
-		return ""
+		var stands: KitWall = _wall_he_means()
+		return KitText.MEND % ceili(stands.missing()) if stands and stands.missing() >= tuning.mend_from else ""
 	var cost: String = KitText.STONE % TOWERS[seam.kind].cost
 	return "{q}   %s" % cost if run.story.has_rule(KitStation.Rule.NAMES) else "{q}   %s   %s" % [KitText.TOWER_NAMES[seam.kind], cost]

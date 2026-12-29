@@ -326,6 +326,31 @@ func _check_earth() -> void:
 	var tapped: int = earth.walls[0].blocks.size() if not earth.walls.is_empty() else 0
 	_check("Earthshaper: a tap on Right raises a wall for stone", tapped == 5 and absf(earth.stone - 35.0) < 0.5, "%d blocks, %.1f stone" % [tapped, earth.stone])
 
+	# On that wall again: whole, and then worn by two blocks' worth (P2-93).
+	var hud: KitHud = run.get_node(^"KitHud")
+	await _tap(&"right")
+	await _ticks(2)
+	_check("Earthshaper: a tap on a wall of his that is whole says so and costs nothing", hud._line.text == KitText.WALL_WHOLE and earth.walls.size() == 1
+			and absf(earth.stone - 35.0) < 0.5 and earth.hint_text().is_empty(), "'%s', %.1f stone" % [hud._line.text, earth.stone])
+	for i in 4:
+		(earth.walls[0].blocks[i] as KitBlock).hp *= 0.5
+	earth.walls[0].is_auto = true
+	var told: String = earth.hint_text()
+	await _tap(&"right")
+	await _ticks(2)
+	_check("Earthshaper: a worn one is mended for what it is short of, and is his", told == KitText.MEND % 2 and earth.walls.size() == 1
+			and earth.walls[0].worn().is_empty() and not earth.walls[0].is_auto and absf(earth.stone - 33.0) < 0.5,
+			"'%s', %d worn, %.1f stone" % [told, earth.walls[0].worn().size(), earth.stone])
+	(earth.walls[0].blocks[2] as KitBlock).hp = 10.0
+	(earth.walls[0].blocks[1] as KitBlock).hp = 40.0
+	earth.stone = 0.9
+	await _tap(&"right")
+	await _ticks(2)
+	_check("Earthshaper: with little stone the worst of it comes first", earth.walls[0].worn().size() == 1 and earth.walls[0].blocks[2].hp >= earth.walls[0].blocks[2].max_hp,
+			"%d worn, %.1f stone" % [earth.walls[0].worn().size(), earth.stone])
+	(earth.walls[0].blocks[1] as KitBlock).hp = earth.walls[0].blocks[1].max_hp
+	earth.stone = 35.0
+
 	# He pushes it, and it crushes whoever is caught.
 	var before_wall: Array[int] = []
 	for i in 4:

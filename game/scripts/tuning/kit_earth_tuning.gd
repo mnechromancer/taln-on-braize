@@ -35,6 +35,10 @@ extends Resource
 ## How far off he can raise one; from under the map.
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var wall_range: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var wall_range_under: float = 0.0
+## So near one of his blocks he means that wall, and a tap mends it once so
+## many blocks' worth are missing (P2-93).
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var mend_find: float = 0.0
+@export_range(0.0, 1000.0, 0.01) var mend_from: float = 0.0
 ## Whoever stands where it comes up.
 @export_range(0.0, 10000.0, 0.01) var raise_damage: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:m/s") var raise_lift: float = 0.0

@@ -17,6 +17,10 @@ const DIM := Color("8c867a")
 ## What the bars are, over the sky.
 const NAME := Color("aaa395")
 const DARK := Color("0b0b0e", 0.72)
+## Behind what they say: a bright sky must not come through between small letters.
+const DARK_TALK := Color("0b0b0e", 0.8)
+## Behind a line over the middle, which has an outline as well.
+const DARK_LINE := Color("0b0b0e", 0.5)
 const TRACK := Color("0b0b0e", 0.85)
 const CARD_SECONDS := 7.0
 ## The card of an ability he hasn't used yet stays this long, if none waits.
@@ -294,15 +298,19 @@ func _text(text: String, size: int, color: Color) -> Label:
 func _backed(what: Control, beside: float, over: float) -> PanelContainer:
 	var plate := PanelContainer.new()
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override(&"panel", _dark(DARK, beside, over))
+	plate.add_child(what)
+	return plate
+
+
+static func _dark(color: Color, beside: float, over: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = DARK
+	style.bg_color = color
 	style.content_margin_left = beside
 	style.content_margin_right = beside
 	style.content_margin_top = over
 	style.content_margin_bottom = over
-	plate.add_theme_stylebox_override(&"panel", style)
-	plate.add_child(what)
-	return plate
+	return style
 
 
 func _bar(size: Vector2, color: Color) -> Dictionary:
@@ -409,6 +417,7 @@ func _build_top() -> void:
 		_elites.append(bar)
 	column.add_child(_build_talk())
 	_line = _text("", 24, TEXT)
+	_line.add_theme_stylebox_override(&"normal", _dark(DARK_LINE, 12.0, 1.0))
 	_line.add_theme_constant_override(&"outline_size", 9)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_line)
@@ -417,6 +426,7 @@ func _build_top() -> void:
 	_line.position.y -= 130.0
 	_line_home = _line.offset_top
 	_hint = _text("", 16, TEXT)
+	_hint.add_theme_stylebox_override(&"normal", _dark(DARK_LINE, 8.0, 1.0))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_hint)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -449,7 +459,7 @@ func _build_talk() -> Control:
 	_talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_talk.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("0b0b0e", 0.62)
+	style.bg_color = DARK_TALK
 	style.set_content_margin_all(6.0)
 	style.content_margin_right = 16.0
 	_talk.add_theme_stylebox_override(&"panel", style)
@@ -464,8 +474,8 @@ func _build_talk() -> Control:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override(&"separation", 1)
 	row.add_child(words)
-	_before = _text("", 14, DIM)
-	_speaker = _text("", 13, DIM)
+	_before = _text("", 14, NAME)
+	_speaker = _text("", 13, NAME)
 	_spoken = _text("", 19, TEXT)
 	for label: Label in [_before, _speaker, _spoken]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -842,8 +852,9 @@ func _leave_out() -> void:
 	_without.visible = run.story.march != null and not run.story.is_quiet()
 	# At the very end there is nothing to see to any more.
 	var quiet: bool = run.story.is_quiet()
-	for one: CanvasItem in [_top_row, _aim_icon, _bottom, _corner, _map, _cross, _hint]:
+	for one: CanvasItem in [_top_row, _aim_icon, _bottom, _corner, _map, _cross]:
 		one.visible = not quiet
+	_hint.visible = not quiet and not _hint.text.is_empty()
 	if quiet:
 		_cards.clear()
 		_teaches.clear()
