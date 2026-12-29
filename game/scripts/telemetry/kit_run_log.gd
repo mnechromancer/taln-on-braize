@@ -73,6 +73,10 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.progress.took, _on_took)
 	listen.call(run.progress.came_back, func(kit: Kit) -> void: _came(kit, &"kit"))
 	listen.call(run.story.fell_through, func(_at: Vector3) -> void: _write.call({"ev": "fell_through", "at": _place()}))
+	listen.call(run.story.talk.began, func(what: StringName, index: int) -> void:
+		_write.call({"ev": "talk", "id": what, "piece": index}))
+	listen.call(run.story.talk.stopped, func(what: StringName, index: int, line: int) -> void:
+		_write.call({"ev": "talk_stopped", "id": what, "piece": index, "line": line}))
 	if run.gates:
 		listen.call(run.gates.shut, func(index: int) -> void: _write.call({"ev": "gate", "shut": index}))
 	listen.call(run.progress.hinted, func(text: String) -> void: _write.call({"ev": "hint", "text": text}))

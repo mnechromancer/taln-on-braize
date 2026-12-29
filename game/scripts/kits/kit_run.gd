@@ -89,6 +89,8 @@ var foes: KitFoes
 var story: KitStory
 ## The ways through a wall, on a map that has them.
 var gates: KitGates
+## His marks on a wall, on a map that has it.
+var tally: KitTally
 var rng := RandomNumberGenerator.new()
 var _next_wave: float = 0.0
 var _next_eye: float = 0.0
@@ -179,6 +181,9 @@ func _ready() -> void:
 		add_child(gates)
 		gates.set_up(self)
 	figures.set_up(self)
+	if layout.tally_wide > 0.0:
+		tally = KitTally.new(self)
+		add_child(tally)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override
@@ -617,6 +622,14 @@ func _process(_delta: float) -> void:
 				lerpf(1.0, 3.4, camera().far_share))
 
 
+## Whoever wasn't there is no kill.
+func _on_enemy_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
+	if type_id != KitStory.NOT_THERE:
+		super._on_enemy_died(type_id, at, rewarded)
+	elif rewarded:
+		fx.puff(at + Vector3.UP * 0.8, 6, KitLook.PALETTE.color(&"well_glow"), 3.0, 0.3)
+
+
 # --- waves and the Well ----------------------------------------------------------
 
 func _outpost_on(road: int) -> KitFoeStone:
@@ -642,10 +655,12 @@ func _send_waves(delta: float) -> void:
 		return
 	wave += 1
 	_next_wave = progress.wave_wait(wave)
+	if story.past:
+		_next_wave = story.past.wave_wait(_next_wave)
 	var size: float = progress.wave_size(wave) * layout.crowd * (story.station.crowd if story.is_on() else 1.0)
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
-	wave_roads = layout.roads_of(wave)
+	wave_roads = layout.roads_of(wave, owned_kits().size() < 2 and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
 		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 and story.wave_place < 0 else _wave_from(road)
@@ -669,7 +684,7 @@ func _send_waves(delta: float) -> void:
 
 
 func _tougher() -> float:
-	return 1.0 + (wave - 1) * tuning.tougher_per_wave
+	return (1.0 + (wave - 1) * tuning.tougher_per_wave) * (story.station.tougher if story.is_on() else 1.0)
 
 
 func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
@@ -678,14 +693,14 @@ func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
 		var out: float = radius * sqrt((i + 0.5) / maxf(n, 1.0))
 		var angle: float = i * 2.399963 + rng.randf() * 0.4
 		var spot: Vector3 = within_map(at + Vector3(cos(angle), 0.0, sin(angle)) * out, 1.0)
-		_swarm.spawn(type, spot, tougher, 1.0)
+		_swarm.spawn(story.one_of(type), spot, tougher, 1.0)
 
 
 func _send_guards() -> void:
 	for road in layout.roads.size():
 		var way: KitRoad = layout.roads[road]
-		for i in tuning.guards:
-			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most:
+		for i in roundi(tuning.guards * layout.guards_times):
+			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most * layout.guards_times:
 				break
 			var stone: KitFoeStone = _outpost_on(road)
 			var at: Vector3 = KitMapLayout.on_ground(way.outpost if stone.is_down else way.guards_from)
@@ -744,7 +759,11 @@ func _watch_well() -> void:
 			continue
 		_arrived[slot] = now
 		var type: SwarmType = _swarm.get_enemy_type(slot)
-		var toll: float = foes.toll_of(type)
+		if type and type.id == KitStory.NOT_THERE:
+			fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 5, KitLook.PALETTE.color(&"well_glow"), 3.0)
+			_swarm.set_enemy_lifetime(slot, 0.001)
+			continue
+		var toll: float = maxf(foes.toll_of(type), story.past.toll_of(type) if story.past else 0.0)
 		cost += toll if toll > 0.0 else tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
 		_swarm.set_enemy_lifetime(slot, 0.001)
@@ -753,9 +772,14 @@ func _watch_well() -> void:
 
 
 func _hurt_well(amount: float) -> void:
-	well_health = maxf(0.0, well_health - amount)
+	if story.past == null or not story.past.takes_hit(amount):
+		well_health = maxf(0.0, well_health - amount)
+	elif well_health <= 0.0:
+		return
 	well_hit.emit(amount)
 	sounds.play(&"well", well_at(), 0.8)
+	if story.past and story.past.ends_when_down():
+		return
 	if well_health <= 0.0:
 		_end(Cycle.Outcome.CLOSED)
 
@@ -1053,14 +1077,21 @@ func _on_went_down() -> void:
 	camera().set_view(KitCamera.View.BEHIND)
 	clock.clear(&"over")
 	sounds.play(&"gone", _taln.global_position, 0.9)
+	if story.past and story.past.ends_when_down():
+		_end(Cycle.Outcome.HELD)
 
 
 ## What he should do now, for the HUD.
 func aim_text() -> String:
+	if story.past and story.past.aim_text() != "":
+		return story.past.aim_text()
+	if story.has_rule(KitStation.Rule.NAMES):
+		return KitText.NAMELESS[&"walks" if breaker_walks else (&"breaker" if not breaker.is_shut
+				else (&"other" if outposts.any(func(s: KitFoeStone) -> bool: return s.is_down) else &"both"))]
 	if breaker_walks:
 		return KitText.AIM_WALKS
 	if not breaker.is_shut:
-		if kneels_left() <= tuning.kneels_told:
+		if kneels_left() <= tuning.kneels_told and not story.has_rule(KitStation.Rule.COUNT):
 			return KitText.AIM_BREAKER_SOON % ceili(kneels_left())
 		return KitText.AIM_BREAKER
 	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)

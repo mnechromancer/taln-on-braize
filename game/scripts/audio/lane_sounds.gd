@@ -34,13 +34,15 @@ const STREAMS: Dictionary[StringName, AudioStream] = {
 	&"kill": preload("res://art/sounds/lane/kill.wav"),
 	&"swarm": preload("res://art/sounds/lane/swarm.wav"),
 	&"place": preload("res://art/sounds/lane/place.wav"),
+	&"storm_far": preload("res://art/sounds/lane/storm_far.wav"),
+	&"storm": preload("res://art/sounds/lane/storm.wav"),
 }
 const BEDS: Array[StringName] = [&"swarm", &"place"]
 ## What keeps its voice when all are taken: the higher cuts the lower.
 const WORTH: Dictionary[StringName, int] = {
 	&"ally": 0, &"kill": 0, &"shot": 0, &"wave": 1, &"raise": 1, &"broke": 1, &"throw": 1,
 	&"strike": 2, &"land": 2, &"charge": 2, &"hurt": 3, &"gone": 3, &"fell": 3, &"well": 3,
-	&"crack": 3, &"light": 3,
+	&"crack": 3, &"light": 3, &"storm_far": 3, &"storm": 3,
 }
 ## When the strike in strike.wav lands, seconds in: it is pitched so that is
 ## when the marked ground is struck.

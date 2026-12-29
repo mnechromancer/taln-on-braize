@@ -61,7 +61,7 @@ func _reset() -> void:
 
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
-	if not owned or not rewarded:
+	if not owned or not rewarded or type_id == KitStory.NOT_THERE:
 		return
 	var worth: float = tuning.motes_per_kill
 	if run.is_big(type_id):
@@ -111,12 +111,16 @@ func scarcest() -> StringName:
 	return best
 
 
+func cost_of(sort: StringName) -> float:
+	return run.story.unit_cost(UNITS[sort].cost)
+
+
 ## One more of a kind (a pack, for hounds), beside him or at the Well.
 func raise(sort: StringName, at_well: bool = false) -> bool:
 	var def: KitUnitTuning = UNITS[sort]
-	if motes < def.cost or taken() + 0.99 > room() or not taln.is_up():
+	if motes < cost_of(sort) or taken() + 0.99 > room() or not taln.is_up():
 		return false
-	motes -= def.cost
+	motes -= cost_of(sort)
 	raised += 1
 	var look: Vector3 = KitTaln.way(camera.yaw)
 	for i in def.count:
@@ -135,7 +139,7 @@ func raise(sort: StringName, at_well: bool = false) -> bool:
 
 
 func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0) -> KitUnit:
-	var unit: KitUnit = run.add_unit(sort, UNITS[sort], at)
+	var unit: KitUnit = run.add_unit(sort, UNITS[sort], at, run.story.unit_seconds())
 	unit.army = self
 	unit.max_hp *= power()
 	unit.hp = unit.max_hp * hp_share
@@ -185,8 +189,8 @@ func press(button: StringName) -> void:
 			var sort: StringName = scarcest()
 			if taken() + 0.99 > room():
 				run.say(KitText.ARMY_FULL)
-			elif motes < UNITS[sort].cost:
-				run.say(KitText.NO_MOTES % UNITS[sort].cost)
+			elif motes < cost_of(sort):
+				run.say(KitText.NO_MOTES % ceili(cost_of(sort)))
 			elif raise(sort):
 				used.emit(RAISE, false)
 		GIANT:

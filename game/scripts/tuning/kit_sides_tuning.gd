@@ -30,6 +30,8 @@ extends Resource
 @export_range(0.0, 1.0) var army_tint: float = 0.25
 @export_range(0.1, 2.0) var army_shade: float = 0.9
 @export_range(0.0, 1.0) var army_line: float = 0.0
+## The same for one of the army so near the eye that only the line is left of him.
+@export_range(0.0, 1.0, 0.01) var army_line_near: float = 0.0
 
 
 func color(role: StringName) -> Color:

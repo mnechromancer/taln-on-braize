@@ -392,6 +392,9 @@ func _check_army() -> void:
 				or not is_zero_approx(unit._card.position.y) or unit._card.shown_pose().size() != FigurePoses.NUMBERS:
 			faults.append(unit.sort)
 	_check("Each of the army is shown as its own figure, and comes up out of the ground", faults.is_empty() and low < -0.5, "%.2f m; faults %s" % [low, faults])
+	var look: ShaderMaterial = run.find_children("*", "KitFigures", true, false)[0].material
+	_check("One of them right before the eye is only his line, so he is in nobody's aim", look.get_shader_parameter("see_through") == 3.2
+			and look.get_shader_parameter("army_near") != look.get_shader_parameter("army_line"), str(look.get_shader_parameter("see_through")))
 	var hurt: KitUnit = units[0]
 	hurt.hp = hurt.max_hp * 0.5
 	await process_frame

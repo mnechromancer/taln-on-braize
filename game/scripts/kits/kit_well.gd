@@ -1,7 +1,7 @@
 class_name KitWell
 extends Node3D
 ## The Well on the four-kit run (P2-41): what they go for. It shows how much of
-## it is left; the run keeps the count.
+## it is left; the run keeps the count. On Roshar a town stands there instead.
 
 @export var run: KitRun
 @export var radius: float = 5.0
@@ -12,9 +12,17 @@ var _light: OmniLight3D
 ## The whole pool as one light, facing up (Godot's AreaLight3D).
 var _pool: AreaLight3D
 var _flash: float = 0.0
+## The houses, where the map has them (KitMapLayout.goal).
+var town: KitTown
 
 
 func _ready() -> void:
+	if run.layout.goal != KitMapLayout.Goal.WELL:
+		set_process(false)
+		if run.layout.goal == KitMapLayout.Goal.TOWN:
+			town = KitTown.new(run)
+			add_child(town)
+		return
 	var honor: Color = KitLook.PALETTE.color(&"honor")
 	var stone: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"ground_mid"), honor, 0.9)
 	_water_material = ShaderMaterial.new()
@@ -48,7 +56,8 @@ func _ready() -> void:
 
 ## The pool lights what stands round it from below, or the lamp over it does.
 func show_pool(on: bool) -> void:
-	_pool.visible = on
+	if _pool:
+		_pool.visible = on
 
 
 func _process(delta: float) -> void:

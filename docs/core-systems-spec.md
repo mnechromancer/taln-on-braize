@@ -1546,3 +1546,105 @@ Jamison, 2026-12-28: "I'd like to make mac builds with controller support", and 
 
 The numbers are guesses. No real controller has been tried, nor its gyro.
 
+
+### v1.69 — 2026-12-29 (P2-54: they talk, and what he can give up)
+
+Jamison, 2026-12-29: "Go hard on these tonight, especially on dialogue. I want you to run tests until the smaller models can't tell if it's AI or not", with progression as the second priority. Nothing below is ruled: how much they talk, every line, and memories as the price for strength wait for him.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | **Taln and Toa'uma talk at his stations.** 20 long talks (113 pieces) are told a piece at a time when it is quiet round him: at most 3 enemies within 15 m for 1.2 s, and nobody has touched him for 2.5 s. 11 s between two pieces. With 9 of them on him they stop, and go on there later ("Where was I?" "Horse."), in the next run if they have to. Cut short twice, a piece is told to its end. A station has a talk of its own; the others come in an order | `KitTalk`, `KitTalkText`, `kit_talk_tuning.tres` | In place of row 9 of v1.66, three lines a run |
+| 2 | What happens is called out: the Thunderclast on its knees and up again, he is back on his feet, the Well under 35%, each trade and elite he meets. 12 s between two calls, 50 s before the same one. A call cuts in on a talk | `KitTalk.call_out` | They are in the fight with him |
+| 3 | Each station has its own words as he begins, when the Fortress falls, and on the end screen, several ways each. No piece comes twice before all of its kind have been used | `KitTalkText`, `MetaState.talk_used` | He plays a station more than once |
+| 4 | Between two runs the station screen tells the next piece, one after each run | `KitMenu` | Time to read it |
+| 5 | The pause menu sets how much they talk: all of it, only calls, or not at all. Kept when he begins the story again | `MetaState.talk_much` | Not everybody wants it |
+| 6 | **Memories**: after a run that Held a station for the first time he may give up one of up to three memories, once all of that talk is told. One kit hits a third harder for good (`Kit.step`), and he doesn't know the thing any more: now and then Toa'uma tells him about it. His name is asked for last, after six others, and is for all four kits. He may keep them all. `memories_on` turns it off | `KitTalk.memories_to_give`, `MetaState.memories_given`, `memories_due` | The demo page "Taln, nine stations" tried it; what makes him stronger between runs was open |
+| 7 | With three memories gone or five stations Held somebody else speaks with Toa'uma's voice now and then: he is kind, and his grammar is right. Toa'uma says it wasn't him. With six gone Taln loses his way in what he says | `other_*`, `far_*` | Narrative Bible §5.2: unreliable about who is speaking |
+| 8 | The log says what was told (`talk`) and where it was cut (`talk_stopped`) | `KitRunLog` | To see how much of it he heard |
+
+Every line went through blind tests: a sheet of 12 short exchanges, 3 of ours and 9 from novels and game scripts by people, and a judge who isn't told how many are which. First drafts were called AI nine times of ten. What was called AI was rewritten or thrown out, over ten rounds. Fresh judges on the pieces that are left, a random 108 of them: Sonnet called 15% of ours AI and 10% of what people wrote; Haiku called none of 15 and 9% of people's. The pieces had been picked by earlier rounds with Sonnet, which helps them.
+
+Kit bot, the whole story in one go (`--story --talk`), four seeds: all four stations Held in four runs each; 6 to 10 pieces and 4 to 6 calls a run with 7 s between pieces, which is 11 s now.
+
+
+### v1.70 — 2026-12-29 (P2-55: icons)
+
+Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tight tight. You could start making icons to build out a well-balanced visual UI that's not all text."
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | **88 icons of 16x16 and 5 faces of 24x24**, in the palette's colors, drawn from maps of letters: the kits and their abilities, the Well, a Fortress, the Thunderclast, the enemies with a trade and the elites, his memories, what is different at each station, every row of a menu | `art/pixel/icons`, `KitIcons` | Asked for |
+| 2 | On the HUD an ability is its icon, dark while it isn't ready and filling up from below, with its button over it and its name under it. After more than 1 s of waiting it lights up once. The two mouse buttons are drawn | `KitHud`, `KitIcon` | A bar under a word was slower to read |
+| 3 | Of his kits only the one in his hand is named; the others are an icon, their count, whether they go on or wait, and an arrow for each time they hit harder | `KitHud` | Four names stood there all the time |
+| 4 | What is new comes on a card with its icon. A long card has two lines and keeps clear of the kits | `KitHud` | It lay over them at 1280x720 |
+| 5 | Whoever talks has his face beside his line, with the line before it over it. Taln's face goes by how many memories he has given up (3, 6), and whoever has Toa'uma's voice doesn't look like him | `KitHud.face_of` | In a fight a line is missed easily, and the second voice was hard to notice |
+| 6 | A menu's row has its icon, and the line about it stands in the same box | `MenuLook.button` | It wasn't clear which row a line belonged to |
+| 7 | The station screen draws his stations as a path: Held, open, not yet | `StoryPath` | It was a list of names |
+| 8 | The end screen's facts are icons with a word or two | `KitMenu.end_facts` | |
+
+Every screen fits a window of 1280x720. The other maps (slice, lane map) keep their HUD.
+
+
+### v1.71 — 2026-12-29 (P2-56: stations five to nine)
+
+Jamison, 2026-12-29: "Progression is the second priority." His story had four of its nine stations; it has all nine now. None of these five has been played by a person.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | **The Parting** (two roads, Summoner): half of a wave isn't there. Those look like the rest, fall at one touch, count for nothing, do nothing to the Well and go when a Fortress falls. Nine figures stand far off; whoever he gets within 17 m of is gone | `KitStory.one_of`, `KitWatchers`, `ghosts` | His design: he can't be certain there |
+| 2 | **Ninefold Descent** (its own map: four steps down, one gap in each, Summoner): dark. He sees 10 m round himself, 22 m round the Well, 13 m round a lantern, 9 m round a tower, 7 m round a standing Fortress, and 3 m round a hard landing for 3.5 s. His map shows no more than that. He gets the lantern bearer there | `KitDark`, `PixelView.set_dark`, `pixel_outline.gdshader`, `sight_*` | |
+| 3 | **The Muster** (three roads, Summoner): a soldier stands for 14 s and costs half. Giants, bulls and what was there before keep their own time | `unit_seconds`, `unit_cost` | |
+| 4 | **The Unlettered Stair** (its own map: a stepped middle between two roads, all four kits): nothing has its name, only its icon, and the kit in his hand changes by itself every 26 s. The next one blinks for 3 s first, and it waits for a held button | `KitStory._tick_names`, `kit_seconds`, `kit_warning` | |
+| 5 | **Where He Kept the Count** (its own map: open, with his wall, all four kits): neither the Well nor the Thunderclast has a bar, nobody calls out that the Well is low, and the end screen doesn't say. His marks are on the wall, one for every run, and someone else's on another wall | `KitTally`, `tally_at`, `others_at` | |
+| 6 | The path forks twice: the Quiet Field leads to the Parting and the Descent, both of those to the Muster and the Stair, both of those to the Count | `after` in `game/data/map/kits/stations/` | He picks which first |
+| 7 | A station's kit may be empty: he has all four from the start | `KitStation.kit` | The last two |
+| 8 | A station gives a list of abilities, `gives`, the first after 9 s and the others as he fills his waves; what earlier stations gave he has from the start | `gives`, `gift_after` | It was one ability a station |
+| 9 | Where he begins with one kit, the others come back with the Fortresses, spread over as many as there are | `KitStory` | Three Fortresses gave one kit each and left one out |
+| 10 | A station's own map is on the map menu only once it is Held; that menu has two columns | `KitMenu.maps` | Ten maps |
+
+Kit bot, every earlier station Held, three seeds a station: it Held all 15, so there are more enemies now (`crowd`: Parting 1.6 to 2.1, Descent 0.7 to 0.9, Muster 0.8 to 1.0, Stair 0.9 to 1.25, Count 1.0 to 1.4). With those, two seeds a station: 9 of 10 Held, in 152 to 508 s; the Count lost its Well once after 634 s.
+
+### v1.72 — 2026-12-29 (P2-57: Roshar, before)
+
+Jamison, 2026-12-29: "I'm considering adding previous desolations to taln [...] I'm thinking we could get a lot of map variety from Roshar. Would be interesting to have that juxtaposition between Roshar and Rayse. Let's consider making a few maps/mechanical considerations for tomorrow playtest." "Rayse" is taken as Braize. Three runs to try, apart from the nine stations. Nobody has played them.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | A row on the start screen, "Roshar, before", with three runs. All are open from the first start, each has its own map, and he has all four kits and everything they do. What he gave up counts for nothing there: back then he had all of it | `KitStoryTuning.past`, `KitPast`, `KitMenu.ask_past` | He asked for a few to try, not for a place in the story |
+| 2 | They are kept apart: no station is Held, no mark goes on his wall, no memory comes due, the next run gets no kit for them. Only the best of each is kept, `past_best` | `MetaState.mark_past`, `KitStory.is_past` | |
+| 3 | `past_on` in `kit_story_tuning.tres`: off, the row is gone and nothing else changes | | He is considering it |
+| 4 | **Eleven Years**: a town instead of the Well, and a storm out of the east every 52 s, 10 s after the horizon goes dark. It takes everybody who stands in the open, his own army too (60% of their Health), and costs him 45. Out of it is who stands west of a stone, a wall or a tower, as far as 2.2 times its height, under the map, or in the town | `KitStorm`, `storm_*`, `lee_*` | Weather is what Roshar has and Braize doesn't. It is both the danger and the best weapon on the map |
+| 5 | In the air the front carries him west at 14 m/s and doesn't hurt him. After it, 12 s of rain: every ability is ready again, motes come down, and standing stones lose 20 Health | `storm_carry`, `rain_*` | A jump at the right moment is worth more than a hiding place |
+| 6 | **The Night Before**: things that look like him. They go where he goes, mirrored: he goes north, they come south. A stone in their way holds them. Where he lands, each leaps 14 m toward the town; whatever he does with a kit, each does its own of it (at most every 3.5 s). One in the town costs it 15. The first two come after 12 s, then one every 17 s, 6 at once at most | `KitCopies`, `copy_*`, `kit_copy.tres` | His ask was for mechanics; this one makes every step he takes a decision |
+| 7 | **The Ferry**: 120 people, a boat for ten that waits 11 s and is away 9 s. Whoever gets to the landing takes 1.4 people for each point of the Well. Every boat brings the next wave 25% sooner, down to 5 s. With the last of them away the Thunderclast gets up, waves come every 3 s, every hit hurts him 6% more for each second, and he goes down once. That is the end of the run, and the end screen says how many got over | `KitFerry`, `people`, `boat_*`, `wave_*` | He picked the stands nobody walks away from (Bible §5.2a). It is the one run that always ends with him on the ground |
+| 8 | A map's `goal` says what stands where the Well does: the Well, a town, or something the run makes itself. A map may have its own look (`place`) | `KitMapLayout.goal`, `KitTown` | |
+| 9 | Day on the four-kit run: a sun, shadows, colored ground, no light from below, and no outline on ground that only goes away from the camera | `KitPlace`, `kit_place_{day,night,dusk}.tres`, `kit_day` | Art Direction v1.5 |
+| 10 | They talk about each place there and nowhere else (37 pieces, in the book), and calls about the Well have their own words there | `KitTalkText.TOPICS` with `past`, `past.*` | |
+
+Kit bot: with four full kits nobody got to the landing until enemies had four times the Health, so a station may set it (`tougher`: 2 on the first two, 4.5 on the Ferry). With that, Eleven Years was Held in 409 s with the town at 81, and storms took 87. The Night Before was Held in 519 s with the town at 60, 18 copies broken and none in the town. On the Ferry 116, 90 and 120 of 120 got over (three seeds), and he went down 20 to 22 s after the last boat. The bot uses its abilities faster than a person does, so it says little about how hard they are.
+
+### v1.73 — 2026-12-29 (P2-58: Three roads with one kit, a row to try any station)
+
+The bot had Held Three roads in 10 of 24 runs, never when it began as Earthshaper or Plaguebringer (0 of 12). One kit without Meteor's reach can't be on two roads of that length.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | Until he has a second kit a wave there takes one road, each in its turn. From the second kit on it takes two again. A station keeps to two | `KitMapLayout.roads_alone` (0: no difference) | He learns the roads one after the other, and Jamison wants the kits "even more slowly" |
+| 2 | Twice as many of the Well's own guards on each road, 12 at most | `guards_times` | Somebody has to stand where he isn't |
+| 3 | 0.9 times as many walkers and runners. The Muster, on the same map, has 1.35 of its own to make up for both | `crowd` | |
+| 4 | No dark line along the lower edge of the picture | `pixel_outline.gdshader`, `repeat_disable` | Near the edge the pass looked round to the top of the picture, where the sky is, and drew an outline of 1 to 8 pixels |
+| 5 | On his path a row "Try any of the nine": he has what the stations before it give, and nothing of the run is kept. `try_on` in `kit_story_tuning.tres` takes it away, which a build for players needs | `KitStory.is_trying`, `KitMenu.ask_try` | The last five stations are eight runs away, and Jamison wants to review them today |
+| 6 | A number key or the controller's B on a row that goes to another map no longer closes a finished build | `KitMenu`: the press is marked as used before the row is answered. Checked by key in p2_51 | The menu asked for its viewport after the map had changed under it. The editor's build writes an error and goes on, a finished one crashes. In every Mac build so far |
+
+Kit bot, four kits: Meteor 1 of 1, Summoner 1 of 1, Plaguebringer 1 of 2, Earthshaper 1 of 3, the lost ones after 328 to 531 s. The Muster was Held in 249 s with the Well at 100, so it could be harder still.
+
+### v1.74 — 2026-12-29 (P2-59: what pictures of whole fights showed)
+
+Seventeen pictures of the bot playing the three runs on Roshar, start to end. Three faults (1 to 3), and a body for him there (4).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | One of his army within 3.2 m of the eye is only an outline (`see_through`; as at 60 degrees, so within about 9 m through the sight at three times), in a lighter line than usual (`army_line_near`). Theirs and he himself stay as they are | `kit_card.gdshader`, `KitFigures`, `kit_figure_tuning.tres`, `kit_sides_tuning.tres` | A shieldbearer filled the Plaguebringer's sight. Kits on auto keep out of his aim (v1.65), but whoever stands beside him is in it as soon as he turns |
+| 2 | It rains after a storm in Eleven Years: drops that stay where they are in the world as he walks, rings where they land, only where the storm has been | `kit_rain.gdshader`, `KitStorm` | The bar said Rain for 12 seconds and nothing fell |
+| 3 | A line over the middle goes under what they say while they talk, however long that is | `KitHud` | "It's over. Everything is ready again" stood on top of the second line of the talk |
+| 4 | On Roshar he looks as he did then: no scars, one whole suit of plate, short beard, hair tied back, a cloak in the colour the people there wear. The edges of his plate light with his speed, where the cracks do on Braize. The copies of him have the same body. `before` in `kit_figure_tuning.tres` takes it back. Proposed, not ruled: he was ruled as he is on Braize on 2026-12-26 | `taln_before.glb` (`art/blender/taln_before`), `KitFigures` | He is what a player sees all the time, so he says best that this was long ago |

@@ -6,13 +6,24 @@
 [ext_resource type="Resource" path="res://data/map/kits/stations/watch.tres" id="4_watch"]
 [ext_resource type="Resource" path="res://data/map/kits/stations/gates.tres" id="5_gates"]
 [ext_resource type="Resource" path="res://data/map/kits/stations/quiet_field.tres" id="6_quiet_field"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/parting.tres" id="7_parting"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/descent.tres" id="8_descent"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/muster.tres" id="9_muster"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/stair.tres" id="10_stair"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/count.tres" id="11_count"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/eleven.tres" id="12_eleven"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/night.tres" id="13_night"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/ferry.tres" id="14_ferry"]
 
 [resource]
 script = ExtResource("1_story")
-stations = Array[ExtResource("2_station")]([ExtResource("3_shelf"), ExtResource("4_watch"), ExtResource("5_gates"), ExtResource("6_quiet_field")])
+stations = Array[ExtResource("2_station")]([ExtResource("3_shelf"), ExtResource("4_watch"), ExtResource("5_gates"), ExtResource("6_quiet_field"), ExtResource("7_parting"), ExtResource("8_descent"), ExtResource("9_muster"), ExtResource("10_stair"), ExtResource("11_count")])
+past = Array[ExtResource("2_station")]([ExtResource("12_eleven"), ExtResource("13_night"), ExtResource("14_ferry")])
+past_on = true
+try_on = true
 begin_after = 2.0
 fortress_after = 2.5
-line_seconds = 6.0
+gift_after = 9.0
 gate_waves = 2
 gate_warning = 3.0
 gate_rise = 0.35

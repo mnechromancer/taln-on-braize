@@ -10,6 +10,17 @@
   "taln": {
     "skin": "#614333"
   },
+  "roshar": {
+    "day_high": "#54808F",
+    "day_low": "#C6BB9E",
+    "rock": "#6A574C",
+    "rock_light": "#A08C78",
+    "crem": "#4E3F38",
+    "grass": "#66753F",
+    "storm": "#23262E",
+    "water": "#437F7B",
+    "cloth": "#86403A"
+  },
   "signal": {
     "honor": "#CFE8FF",
     "stoneward_dark": "#8C6A43",

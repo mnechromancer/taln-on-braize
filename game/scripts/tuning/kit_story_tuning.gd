@@ -5,13 +5,21 @@ extends Resource
 ## defaults here are deliberately zero.
 
 @export var stations: Array[KitStation] = []
+## The Desolations before Braize, as he remembers them (P2-57): runs beside his
+## story, all open from the start. They give him nothing and leave no mark.
+## Without past_on nothing of them can be seen.
+@export var past: Array[KitStation] = []
+@export var past_on: bool = false
+## Whether his path has a row to try any station without the ones before it.
+## For whoever tests the game; nothing done there is kept.
+@export var try_on: bool = false
 
 @export_group("What they say")
 ## After he begins, and after the Fortress falls.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var begin_after: float = 0.0
 @export_range(0.0, 30.0, 0.1, "suffix:s") var fortress_after: float = 0.0
-## How long a line stays.
-@export_range(0.0, 30.0, 0.1, "suffix:s") var line_seconds: float = 0.0
+## A new ability of a kit he knows already comes this soon.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var gift_after: float = 0.0
 
 @export_group("Gates")
 ## Which way through is shut changes with every so many waves, after this long a
@@ -25,7 +33,7 @@ extends Resource
 
 
 func station(id: StringName) -> KitStation:
-	for one in stations:
+	for one in stations + past:
 		if one.id == id:
 			return one
 	return null

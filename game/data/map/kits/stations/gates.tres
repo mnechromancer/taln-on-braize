@@ -9,6 +9,6 @@ map = &"gates"
 kit = &"earth"
 rule = 3
 after = Array[StringName]([&"shelf"])
-abilities = 2
+gives = Array[StringName]([&"push", &"walk"])
 crowd = 1.2
 stones = 1.0

@@ -1,0 +1,371 @@
+extends "res://tools/checks/p2_41_base.gd"
+## P2-54 (spec v1.69): what Taln and Toa'uma say on his stations. The book and
+## its rules, a talk told in pieces while it is quiet, cut short and gone on
+## with, also in the next run, calls, the player's say in it, a piece between
+## runs, and the memories he gives up.
+##
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_54_checks.gd
+
+## Nobody says he wins or loses. Things get lost all the time.
+const BANNED: Array[String] = ["win", "won", "lose", "defeat", "defeated", "victory", "game over", "died", "death", "fail", "failed", "player", "level"]
+const MOMENTS: Array[String] = ["begin", "fortress", "held", "closed"]
+
+var story_tuning: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
+var tuning: KitTalkTuning = load("res://data/tuning/kits/kit_talk_tuning.tres")
+var said: Array[String] = []
+var talks: Array[String] = []
+
+
+func _run() -> void:
+	_check_book()
+	_check_voices()
+	_check_kept()
+	await _check_talk()
+	await _check_next_run()
+	await _check_calls()
+	await _check_asides()
+	await _check_much()
+	await _check_menu()
+	await _check_memories()
+	print("")
+	print("MANUAL  Whether the lines can be read in a fight, and whether it is too much or too little.")
+
+
+func _at(id: StringName) -> void:
+	var station: KitStation = story_tuning.station(id)
+	paused = false
+	Engine.time_scale = 1.0
+	if is_instance_valid(run):
+		run.queue_free()
+		await process_frame
+	run = (load(KitMapLayout.scene_of(station.map)) as PackedScene).instantiate()
+	root.add_child(run)
+	hands = run.hands
+	hands.by_player = false
+	taln = run.taln()
+	swarm = run.swarm()
+	camera = run.camera()
+	Cycle.director().next_seed = 54
+	await process_frame
+	(run.get_node(^"KitMenu") as KitMenu)._shut()
+	said.clear()
+	talks.clear()
+	run.story.spoke.connect(func(who: StringName, text: String) -> void: said.append("%s: %s" % [who, text]))
+	run.story.talk.began.connect(func(what: StringName, index: int) -> void: talks.append("%s %d" % [what, index]))
+	run.story.begin(station)
+	await _ticks(6)
+	_quiet(taln.home)
+
+
+func _line(pool: StringName, piece: int, line: int) -> String:
+	return "%s: %s" % KitTalkText.pieces(pool)[piece][line]
+
+
+## Until it says something begins, or so many seconds.
+func _until(what: Callable, most: float) -> bool:
+	for i in roundi(most * 60.0):
+		if what.call():
+			return true
+		await physics_frame
+	return what.call()
+
+
+# --- the words -------------------------------------------------------------------
+
+func _check_book() -> void:
+	var book: Dictionary[StringName, Array] = KitTalkText.book()
+	var faults: Array[String] = []
+	for id: StringName in KitTalkText.TOPICS:
+		var about: Dictionary = KitTalkText.TOPICS[id]
+		if KitTalkText.pieces(id).size() < 2:
+			faults.append("%s has nothing to tell" % id)
+		if about.has("memory") and KitTalkText.pieces(StringName("after." + id)).is_empty():
+			faults.append("nobody tells him about %s afterwards" % id)
+		if about.has("memory") and not (about.kit == &"all" or KitText.NAMES.has(about.kit)):
+			faults.append("%s goes to no kit" % id)
+		if about.has("at") and story_tuning.station(about.at) == null:
+			faults.append("%s is told nowhere" % id)
+	for station in story_tuning.stations:
+		for moment in MOMENTS:
+			if KitTalkText.pieces(StringName("%s.%s" % [station.id, moment])).is_empty():
+				faults.append("%s.%s is empty" % [station.id, moment])
+	for call: StringName in [KitTalk.OPENS, KitTalk.RISES, KitTalk.DOWN, KitTalk.WELL_LOW, KitTalk.SMALL, &"other", &"after.far"]:
+		if KitTalkText.pieces(call).is_empty():
+			faults.append("%s is empty" % call)
+	for kind: StringName in KitText.FOES:
+		if KitTalkText.pieces(StringName("bark." + kind)).is_empty():
+			faults.append("nobody calls %s" % kind)
+	_check("Book: every talk, station, call and memory has its words", faults.is_empty(), ", ".join(faults))
+	var known: Array[StringName] = []
+	known.assign(KitTalkText.TOPICS.keys())
+	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
+		var parts: PackedStringArray = String(name).split(".")
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "past"] or MOMENTS.has(parts[-1])))
+	var pieces: int = 0
+	for name in book:
+		pieces += book[name].size()
+	_check("Book: nothing in it is never said", strays.is_empty() and pieces > 200, "%d pieces; %s" % [pieces, strays])
+
+
+func _check_voices() -> void:
+	var article := RegEx.create_from_string("(?i)(?<!')\\b(the|a|an)\\b(?!')")
+	var framing: Array[String] = []
+	var articles: Array[String] = []
+	var marks: Array[String] = []
+	var long: Array[String] = []
+	for name in KitTalkText.book():
+		for piece: Array in KitTalkText.pieces(name):
+			for line: Array in piece:
+				for word in BANNED:
+					if RegEx.create_from_string("(?i)\\b%s\\b(?!')" % word).search(line[1]):
+						framing.append(line[1])
+				if line[0] == KitTalkText.TOAUMA and article.search(line[1]):
+					articles.append(line[1])
+				if (line[1] as String).contains("—") or (line[1] as String).contains(";") or (line[1] as String).contains("Uma"):
+					marks.append(line[1])
+				if (line[1] as String).length() > 180:
+					long.append(line[1])
+	_check("Voices: nobody wins or loses", framing.is_empty(), " / ".join(framing))
+	var strangers: Array = KitTalkText.book().keys().filter(func(name: StringName) -> bool:
+		return KitTalkText.pieces(name).any(func(piece: Array) -> bool: return piece.any(func(line: Array) -> bool: return line[0] == KitTalkText.OTHER)))
+	_check("Voices: somebody else has his voice only where that is what it is about", strangers == [&"other"], str(strangers))
+	_check("Voices: Toa'uma leaves out his articles", articles.is_empty(), " / ".join(articles))
+	_check("Voices: no dashes, and nobody calls him Uma", marks.is_empty(), " / ".join(marks))
+	_check("Voices: no line too long for the screen", long.is_empty(), " / ".join(long))
+
+
+func _check_kept() -> void:
+	meta.wipe()
+	meta.mark_station(&"shelf", true)
+	meta.tell(&"horse", 3)
+	meta.talk_topic = &"horse"
+	meta.stop_telling(2)
+	KitTalk.pick(&"shelf.held")
+	meta.set_talk_much(1)
+	meta.give_memory(&"roof")
+	meta.redirect(meta.path)
+	_check("Kept: what was told, where they stopped, what he gave up, in the file", meta.talk_told == {&"horse": 3} and meta.talk_topic == &"horse"
+			and meta.talk_line == 2 and meta.talk_used.get(&"shelf.held") == [0] and meta.talk_much == 1 and meta.memories_given == [&"roof"]
+			and meta.memories_due == 0, "%s %s" % [meta.talk_told, meta.talk_used])
+	meta.begin_story_again()
+	_check("Kept: begun again, nothing was told, and the player's choice stays", meta.talk_told.is_empty() and meta.memories_given.is_empty() and meta.talk_much == 1, "")
+	var seen: Array[int] = []
+	var most: int = KitTalkText.pieces(KitTalk.SMALL).size()
+	for i in most * 2:
+		seen.append(KitTalk.pick(KitTalk.SMALL))
+	var twice: bool = false
+	for i in range(1, seen.size()):
+		twice = twice or seen[i] == seen[i - 1]
+	_check("Kept: no piece twice before all were said, and never twice in a row", seen.slice(0, most).all(func(i: int) -> bool: return seen.slice(0, most).count(i) == 1) and not twice, str(seen))
+	meta.wipe()
+
+
+# --- telling ---------------------------------------------------------------------
+
+func _check_talk() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	await _until(func() -> bool: return not talks.is_empty(), story_tuning.begin_after + 1.0)
+	_check("Talk: first what they say about the place", talks == ["shelf.begin 0"] and said == [_line(&"shelf.begin", 0, 0)], str(said))
+	await _until(func() -> bool: return talks.size() > 1, 30.0)
+	_check("Talk: then, in a quiet moment, the horse", talks[-1] == "horse 0" and said[-1] == _line(&"horse", 0, 0), str(talks))
+	var talk: KitTalk = run.story.talk
+	var stays: float = talk._left
+	_check("Talk: a line stays as long as it takes to read", absf(stays - tuning.seconds(KitTalkText.pieces(&"horse")[0][0][1])) < 0.1, "%.1f s" % stays)
+	await _until(func() -> bool: return said[-1] == _line(&"horse", 0, 2), 20.0)
+	# They come.
+	for i in tuning.stops_at + 2:
+		_put(run.walker, taln.global_position + Vector3(cos(i) * 9.0, 0, sin(i) * 9.0), false)
+	await _ticks(3)
+	_check("Talk: at the last line they have told it, whoever comes", not talk.is_talking() and meta.talk_told.get(&"horse") == 1 and meta.talk_line == 0, str(meta.talk_told))
+	var lines: int = said.size()
+	taln.since_hurt = 99.0
+	taln.process_mode = Node.PROCESS_MODE_DISABLED
+	taln.global_position += Vector3.UP * 0.01
+	await _seconds(1.0)
+	_check("Talk: nobody says anything with them on him", said.size() == lines, str(said.slice(lines)))
+	taln.process_mode = Node.PROCESS_MODE_INHERIT
+	_quiet(taln.home)
+	await _until(func() -> bool: return talks[-1] == "horse 1", 30.0)
+	await _ticks(2)
+	for i in tuning.stops_at + 2:
+		_put(run.walker, taln.global_position + Vector3(cos(i) * 9.0, 0, sin(i) * 9.0), false)
+	await _ticks(3)
+	_check("Talk: cut short, they know where they were", not talk.is_talking() and meta.talk_line == 1 and meta.talk_told.get(&"horse") == 1, "line %d" % meta.talk_line)
+	_quiet(taln.home)
+	lines = said.size()
+	await _until(func() -> bool: return said.size() >= lines + 3, 30.0)
+	_check("Talk: and go on there, not from the beginning of it all", said.slice(lines) == ["taln: " + KitTalkText.WHERE_WAS_I, "toauma: Horse.", _line(&"horse", 1, 0)],
+			str(said.slice(lines)))
+
+
+func _check_next_run() -> void:
+	# He leaves with the piece half told.
+	await _until(func() -> bool: return said[-1] == _line(&"horse", 1, 1), 20.0)
+	run.story.talk.stop()
+	var line: int = meta.talk_line
+	await _at(&"shelf")
+	await _until(func() -> bool: return said.has("taln: " + KitTalkText.WHERE_WAS_I), 40.0)
+	await _until(func() -> bool: return said.has(_line(&"horse", 1, 2)), 20.0)
+	_check("Next run: they go on where he left", line == 2 and talks.has("horse 1") and said.has(_line(&"horse", 1, 2)) and not said.has(_line(&"horse", 0, 0)), str(said))
+	_check("Next run: another line about the place", talks[0] == "shelf.begin 1", str(talks))
+	# A station has a talk of its own.
+	for i in 9:
+		meta.tell(&"horse", KitTalkText.pieces(&"horse").size())
+	meta.stations_held.assign([&"shelf"])
+	await _at(&"watch")
+	_check("Next run: at the Long Watch they talk about the pot", run.story.talk.topic() == &"pot", run.story.talk.topic())
+	for id: StringName in KitTalkText.TOPICS:
+		meta.tell(id, KitTalkText.pieces(id).size())
+	_check("Next run: with everything told there is no talk", run.story.talk.topic() == &"", "")
+
+
+func _check_calls() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	await _until(func() -> bool: return talks.size() > 1, 30.0)
+	run.breaker_opened.emit()
+	await _seconds(tuning.call_after + 0.2)
+	_check("Calls: what happens cuts in on a talk", talks[-1] == "bark.opens 0" and meta.talk_line >= 1, str(talks))
+	run.foes.met.emit(&"kit_duelist")
+	await _seconds(tuning.call_after + 2.0)
+	_check("Calls: not one on top of the other", not talks.has("bark.kit_duelist 0"), str(talks))
+	await _seconds(tuning.call_gap)
+	run.foes.met.emit(&"kit_duelist")
+	await _seconds(tuning.call_after + 0.2)
+	_check("Calls: later there is another", talks[-1] == "bark.kit_duelist 0", str(talks))
+	run.story.talk.stop()
+	run.story.talk._since_call = INF
+	run.well_health = run.tuning.well_health * (tuning.well_low - 0.02)
+	await _seconds(tuning.call_after + 0.2)
+	var low: int = talks.count("bark.well_low 0")
+	run.story.talk._since_call = INF
+	run.story.talk._last_call.clear()
+	await _seconds(3.0)
+	_check("Calls: the Well is low, once a run", low == 1 and talks.count("bark.well_low 1") == 0, str(talks))
+
+
+func _check_asides() -> void:
+	meta.wipe()
+	for id: StringName in [&"shelf", &"watch", &"gates", &"quiet_field"]:
+		meta.mark_station(id, true)
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	var early: Array[StringName] = _asides(talk)
+	meta.give_memory(&"horse")
+	var one: Array[StringName] = _asides(talk)
+	for id: StringName in [&"roof", &"bread", &"sword", &"nale", &"rain"]:
+		meta.give_memory(id)
+	var far: Array[StringName] = _asides(talk)
+	_check("Asides: first only small things", early == [KitTalk.SMALL], str(early))
+	_check("Asides: with a memory given up Toa'uma tells him about it", one.has(&"after.horse") and not one.has(&"other"), str(one))
+	_check("Asides: with more of them gone, somebody else speaks too, and he loses his way", far.has(&"other") and far.has(&"after.far") and far.has(&"after.rain"), str(far))
+
+
+func _asides(talk: KitTalk) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for i in range(1, 60):
+		talk._turn = i
+		var pool: StringName = talk._aside()
+		if pool != &"" and not out.has(pool):
+			out.append(pool)
+	return out
+
+
+func _check_much() -> void:
+	meta.wipe()
+	meta.set_talk_much(KitTalk.Much.CALLS)
+	await _at(&"shelf")
+	await _seconds(20.0)
+	var silent: bool = said.is_empty()
+	run.breaker_opened.emit()
+	await _seconds(2.0)
+	_check("Choice: only calls", silent and talks == ["bark.opens 0"] and run.story.talk.tell_a_piece().is_empty(), str(talks))
+	meta.set_talk_much(KitTalk.Much.NOTHING)
+	run.story.talk._since_call = INF
+	run.breaker_rose.emit()
+	await _seconds(3.0)
+	_check("Choice: or nothing at all", talks == ["bark.opens 0"], str(talks))
+	var pause: PauseMenu = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"talk")
+	_check("Choice: the pause menu has it", meta.talk_much == KitTalk.Much.ALL and pause.is_open and pause.row_texts().has(KitText.TALK_ROWS[0]), str(pause.row_texts()))
+	pause.close()
+
+
+# --- between runs, and what he gives up ------------------------------------------
+
+func _press(menu: KitMenu, row: int) -> void:
+	menu._held = 0.0
+	menu.press(row)
+
+
+func _screen(menu: KitMenu) -> String:
+	var texts: Array[String] = []
+	for label: Label in menu._column.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	return " | ".join(texts)
+
+
+func _end(held: bool) -> KitMenu:
+	if held:
+		for stone in run.outposts:
+			stone.hurt(99999.0, stone.global_position)
+		run.breaker.hurt(99999.0, run.breaker.global_position)
+	else:
+		run._hurt_well(9999.0)
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	await _until(func() -> bool: return menu.asks == &"end", 12.0)
+	return menu
+
+
+func _check_menu() -> void:
+	meta.wipe()
+	KitMenu._told_at = 0
+	await _at(&"shelf")
+	var menu: KitMenu = await _end(true)
+	var end: String = _screen(menu)
+	_check("Screens: at the end they talk to each other", end.contains(KitTalkText.pieces(&"shelf.held")[0][0][1]) and end.contains(KitTalkText.pieces(&"shelf.held")[0][-1][1]), end)
+	var told: int = meta.talk_told.get(&"horse", 0)
+	_press(menu, 0)
+	var first: String = _screen(menu)
+	menu.ask_story()
+	_check("Screens: a piece of the horse before the next run, and the same if he looks again", menu.asks == &"story" and meta.talk_told.get(&"horse") == told + 1
+			and first.contains(KitTalkText.pieces(&"horse")[told][0][1]) and _screen(menu) == first, first)
+	paused = false
+
+
+func _check_memories() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	_check("Memories: nothing to give up at first", run.story.talk.memories_to_give().is_empty() and run.meteor().step == 0, "")
+	for id: StringName in [&"horse", &"roof", &"sword", &"bread", &"name"]:
+		meta.tell(id, KitTalkText.pieces(id).size())
+	var early: Array[StringName] = run.story.talk.memories_to_give()
+	var menu: KitMenu = await _end(true)
+	_press(menu, 0)
+	_check("Memories: after a station Held for the first time, three he has told, and not his name", early.is_empty() and menu.asks == &"memory"
+			and menu.option_texts().size() == 4 and menu.option_texts()[0].contains("The gray horse") and not _all(menu).contains("His name"), _all(menu))
+	_check("Memories: what he would press without looking keeps them", menu._rows[-1].has_focus() and menu.option_texts()[-1].contains(KitText.GIVE_NONE), "")
+	_press(menu, 0)
+	_check("Memories: given up, it is gone from the list, and he has chosen", meta.memories_given == [&"horse"] and menu.asks == &"story" and meta.memories_due == 0
+			and _screen(menu).contains(KitText.GIVEN % "The gray horse"), _screen(menu))
+	meta.stations_held.assign([&"shelf"])
+	await _at(&"watch")
+	_check("Memories: his kit hits harder for it, and only his", run.meteor().step == 1 and run.plague().step == 0, "")
+	menu = await _end(false)
+	_check("Memories: none for a run he didn't Hold", run.story.talk.memories_to_give().is_empty(), "")
+	meta.mark_station(&"watch", true)
+	meta.give_memory(&"")
+	_check("Memories: kept, he isn't asked twice", meta.memories_due == 0 and meta.memories_given.size() == 1, "")
+	meta.give_memory(&"name")
+	_check("Memories: his name is for all four", KitTalk.steps_of(&"meteor") == 2 and KitTalk.steps_of(&"earth") == 1, "")
+	run.story.talk.tuning.memories_on = false
+	meta.memories_due = 1
+	_check("Memories: switched off, he keeps them all", run.story.talk.memories_to_give().is_empty(), "")
+	run.story.talk.tuning.memories_on = true
+	paused = false
+
+
+func _all(menu: KitMenu) -> String:
+	return " | ".join(menu.option_texts())

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"muster"
+map = &"three"
+kit = &"summon"
+rule = 7
+after = Array[StringName]([&"parting", &"descent"])
+gives = Array[StringName]([])
+crowd = 1.35
+stones = 0.7
+unit_seconds = 14.0
+unit_cost = 0.5

@@ -16,5 +16,7 @@
 	"swarm": "Skitter",
 	"place": "Wind",
 	"crack": "Split",
-	"light": "Rise, then bell"
+	"light": "Rise, then bell",
+	"storm_far": "Far thunder",
+	"storm": "Wall"
 }

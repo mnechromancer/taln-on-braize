@@ -1,4 +1,4 @@
-# Unbroken: Taln on Braize — Art Direction v1.4
+# Unbroken: Taln on Braize — Art Direction v1.5
 
 *v1.0 approved 2026-09-25; v1.1 is a conformance revision to Narrative Bible v1.0; v1.2 (2026-12-01) renders the 3D world as pixel art; v1.3 (2026-12-26) gives Taln a skin colour and draws everybody on the four-kit run as pixel pictures; v1.4 (2026-12-26) gives friend and enemy on that run a light and a stone each. Live doc: https://claude.ai/code/artifact/a2b626e6-f594-4f80-a75f-ca3a70e59fec — that version is authoritative if the two differ.*
 
@@ -78,6 +78,22 @@ Environment uses a narrow near-neutral range; the signal hues are reserved for g
 | Role | Hex | Notes |
 | --- | --- | --- |
 | Skin | #614333 | His face, arms and chest, on nobody else (v1.3). 38% value, inside the environment's range, so his gem, scars and cracks stay brighter than he is |
+
+**Roshar, as he remembers it (v1.5)**
+
+Only on the maps of the past Desolations on the four-kit run (P2-57). Braize is black, cold and lit from below. Roshar is the other way round: daylight from above, color in the ground, things that grow. Warmth still belongs to Taln, because this place is in nobody's head but his. Never on Braize, and no signal: the ground stays under 63% value so that every mark on it reads.
+
+| Role | Hex | Notes |
+| --- | --- | --- |
+| Sky, high | #54808F | |
+| Sky, low, and the light in the air | #C6BB9E | Also what the edge of the map fades into: past it he doesn't remember |
+| Rock | #6A574C | In layers, worn round on the side the storms come from |
+| Rock in the sun | #A08C78 | |
+| Crem | #4E3F38 | What the rain leaves: the foot of everything, houses |
+| What grows | #66753F | Far duller than Ashynite |
+| Storm | #23262E | |
+| Water | #437F7B | |
+| Cloth | #86403A | On the people who stand with him |
 
 **Rules**
 1. Environment within ~5–45% value; signals above 60%. Grayscale screenshot check: every hazard must read. Value is HSV value (the brightest channel), not grayscale luma: enemy threat #C2185B is 76% value at 39% luma, and passes. The dark middle of enemy Voidlight is below that range; its rim is the signal.
@@ -203,6 +219,7 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 
 | Version | Question | Decision |
 | --- | --- | --- |
+| v1.5 | Roshar by day (2026-12-29, **proposed, not ruled**) | Jamison: "Would be interesting to have that juxtaposition between Roshar and Rayse" (read as Braize). Three runs of the four-kit game in older Desolations: sun, shadows, colored ground, cloth. Taln himself is unscarred there, in whole plate and a cloak (`taln_before`). This goes against rule 5 and against "no sun" on those three maps only; `past_on` takes them all away |
 | v1.4 | Whose light is whose (2026-12-26) | Jamison: "Distinguishing between friendly and enemy colors would be good". Picked from a page with both colors tried: "Violet, heavy Thunderclast". On the four-kit run the enemy is black stone with violet light, dark in the middle, and red in eyes and cracks; his army is pale stone with Honor's white-blue. Changes rules 2 and 3. The slice and the lane map keep magenta-red |
 | v1.4 | The Thunderclast's body (2026-12-26) | The same pick: the heavy one of 10 m, over a lean one of 12 m. It kneels like a heap of rock until the last Fortress is down. No picture or model of anybody else's is in it |
 | v1.4 | Map, figures and effects in one style (2026-12-26) | Jamison: "a slight bit more merging in graphics style between map/sprite/effect". Effects are drawn in the map's 3 cm squares |

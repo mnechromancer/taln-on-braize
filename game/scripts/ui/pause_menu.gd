@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause (spec v1.52), on every map: Esc, P or the pad's Start stops the
-## game and shows Go on, Report a bug, Controller, Start over and Quit. The same button
+## game and shows Go on, Report a bug, Controller, how much they talk (at a
+## station of his story), Start over and Quit. The same button
 ## goes on again. Pressed while the game can't stop (the Return, a Welcome or
 ## Catalyze window, the breaker's fall) it stops as soon as that is over, or
 ## not at all if pressed again first. Under another paused menu it does
@@ -14,6 +15,12 @@ signal closed
 
 const WIDTH := 360.0
 const SHADE := 0.45
+const ICONS: Dictionary[StringName, StringName] = {
+	&"go_on": &"go_on", &"report": &"report", &"controller": &"controller", &"talk": &"talk",
+	&"start_over": &"again", &"quit": &"quit",
+}
+## By MetaState.talk_much.
+const TALK_ICONS: Array[StringName] = [&"talk", &"calls", &"silent"]
 
 @export var tuning: ReportTuning = preload("res://data/tuning/report_tuning.tres")
 
@@ -100,6 +107,8 @@ func open() -> void:
 	is_open = true
 	_disarm()
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
+	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
+	_show_talk()
 	_cover.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -118,7 +127,7 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, report, controller, start_over or quit.
+## Presses a row: go_on, report, controller, talk, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -129,6 +138,10 @@ func press(id: StringName) -> void:
 		&"controller":
 			_disarm()
 			controller.open()
+		&"talk":
+			_disarm()
+			Meta.state().set_talk_much((Meta.state().talk_much + 1) % KitText.TALK_ROWS.size())
+			_show_talk()
 		_:
 			if _armed != id:
 				_disarm()
@@ -140,6 +153,11 @@ func press(id: StringName) -> void:
 				Cycle.director().begin_next_cycle(0, true)
 			else:
 				get_tree().quit()
+
+
+func _show_talk() -> void:
+	_rows[&"talk"].text = KitText.TALK_ROWS[Meta.state().talk_much]
+	MenuLook.set_icon(_rows[&"talk"], TALK_ICONS[Meta.state().talk_much])
 
 
 ## What the rows say, in order (for checks).
@@ -163,9 +181,10 @@ func _build() -> void:
 	_cover = MenuLook.cover_of(column)
 	column.add_child(MenuLook.label(UiText.PAUSE_TITLE, 30, MenuLook.HONOR))
 	for id: StringName in UiText.PAUSE_ROWS:
-		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH)
+		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH, ICONS[id])
 		row.pressed.connect(press.bind(id))
 		column.add_child(row)
 		_rows[id] = row
 	_rows[&"controller"].visible = false
+	_rows[&"talk"].visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

@@ -9,9 +9,9 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
-uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-uniform sampler2D normal_tex : hint_normal_roughness_texture, filter_nearest;
-uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
+uniform sampler2D normal_tex : hint_normal_roughness_texture, filter_nearest, repeat_disable;
+uniform sampler2D screen_tex : hint_screen_texture, filter_nearest, repeat_disable;
 uniform float depth_threshold = 1.0;
 uniform float normal_threshold = 0.6;
 uniform vec3 outline_color : source_color = vec3(0.043, 0.043, 0.055);
@@ -21,6 +21,17 @@ uniform float crease_strength = 0.5;
 // 0. With it an edge of stone goes in steps as big as those squares, as a
 // sprite's does, and the line along it is one square thick.
 uniform float square = 0.0;
+// The four-kit run where it is dark (P2-56): only what is near one of these
+// (its place, and how far it lights) can be seen, in even steps, and what
+// shines in a strong color. -1: it isn't dark.
+const int MOST_LIGHTS = 16;
+uniform vec4 lights[MOST_LIGHTS];
+uniform int light_count = -1;
+uniform float dark = 0.05;
+const float DARK_STEPS = 4.0;
+// By day (Roshar, P2-57) the ground far off is seen to its end, and it may not
+// turn black there: ground that only goes on away from the eye is no edge.
+global uniform float kit_day;
 // The most pixels a square's side is taken for, right before the eye.
 const int MOST = 10;
 
@@ -43,6 +54,24 @@ float block(float d, float per) {
 	return clamp(floor(square * per / d + 0.5), 1.0, float(MOST));
 }
 
+vec3 in_the_dark(vec3 colour, vec2 uv, mat4 inv_projection, mat4 inv_view) {
+	vec4 view = inv_projection * vec4(uv * 2.0 - 1.0, texture(depth_tex, uv).r, 1.0);
+	vec3 at = (inv_view * vec4(view.xyz / view.w, 1.0)).xyz;
+	if (square > 0.0) {
+		at = (floor(at / (square * 4.0)) + 0.5) * square * 4.0;
+	}
+	float seen = 0.0;
+	for (int i = 0; i < light_count; i++) {
+		float far = distance(at, lights[i].xyz) / max(lights[i].w, 0.01);
+		seen = max(seen, 1.0 - smoothstep(0.55, 1.0, far));
+	}
+	seen = ceil(seen * DARK_STEPS) / DARK_STEPS;
+	float top = max(colour.r, max(colour.g, colour.b));
+	float strong = top > 0.0 ? (top - min(colour.r, min(colour.g, colour.b))) / top : 0.0;
+	seen = max(seen, smoothstep(0.5, 0.65, strong) * smoothstep(0.25, 0.4, top));
+	return colour * mix(dark, 1.0, seen);
+}
+
 // Drawn as a card, which has its own line (kit_card.gdshader).
 bool is_card(vec2 uv) {
 	return texture(normal_tex, uv).a < 0.02 && texture(depth_tex, uv).r > 0.0;
@@ -53,8 +82,10 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	float d = linear_depth(uv, INV_PROJECTION_MATRIX);
 	float wide = 1.0;
+	bool card = false;
 	if (square > 0.0) {
-		if (is_card(uv)) {
+		card = is_card(uv);
+		if (card && light_count < 0) {
 			discard;
 		}
 		// Whose square is this? The nearest stone's whose square's middle is on it.
@@ -94,9 +125,13 @@ void fragment() {
 	vec2 offsets[4] = vec2[](vec2(px.x, 0.0), vec2(-px.x, 0.0), vec2(0.0, px.y), vec2(0.0, -px.y));
 	float farther = 0.0;
 	float turn = 0.0;
+	float near[4];
 	for (int k = 0; k < 4; k++) {
-		float dn = linear_depth(uv + offsets[k], INV_PROJECTION_MATRIX);
-		farther = max(farther, dn - d);
+		near[k] = linear_depth(uv + offsets[k], INV_PROJECTION_MATRIX);
+	}
+	for (int k = 0; k < 4; k++) {
+		float dn = near[k];
+		farther = max(farther, dn - d - kit_day * 2.5 * max(d - near[k ^ 1], 0.0));
 		if (abs(dn - d) < depth_threshold) {
 			turn = max(turn, 1.0 - dot(n, view_normal(uv + offsets[k])));
 		}
@@ -109,6 +144,14 @@ void fragment() {
 		float top = max(base.r, max(base.g, base.b));
 		float saturation = top > 0.0 ? (top - min(base.r, min(base.g, base.b))) / top : 0.0;
 		colour = mix(base, crease_color, crease_strength * lit * (1.0 - smoothstep(0.3, 0.6, saturation)));
+	}
+	if (card) {
+		// Somebody on a card has his own line: only the dark is over him.
+		uv = SCREEN_UV;
+		colour = texture(screen_tex, uv).rgb;
+	}
+	if (light_count >= 0) {
+		colour = in_the_dark(colour, uv, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	}
 	ALBEDO = colour;
 	ALPHA = 1.0;

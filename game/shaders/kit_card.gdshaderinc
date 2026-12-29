@@ -29,6 +29,9 @@ vec3 card_shown(vec3 c, vec3 at, vec3 facing, float edge, bool under) {
 	if (under) {
 		return c * (0.3 + 0.3 * max(-facing.y, 0.0) + 0.12 * abs(facing.x));
 	}
+	if (kit_day > 0.5) {
+		return kit_by_day(c, at, facing) * 1.15 + mix(vec3(0.0), to_screen(card_ember) * 0.35, struck.b) + c * 0.18 * edge;
+	}
 	float foot = kit_foot(at, kit_open(at.xz) + struck.r * 1.4);
 	float top = smoothstep(0.5, 0.9, facing.y);
 	vec3 shown = c * (card_lift + 0.12 * facing.x + 0.24 * top);

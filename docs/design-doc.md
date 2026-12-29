@@ -292,7 +292,8 @@ Over the shoulder, in perspective, for every kit; and each kit's special may bri
 - Each of the first four brings **one kit**. The kits he already has come back to him when the Fortress falls.
 - At each he does without **one thing**: his footing, his sleep, his way out, his warning.
 - At a station this wins over §4 and §5 (one connected Braize, three regions a cycle), over §6 (Agony as what is kept) and over the kits a run has (below). They stand everywhere else, and whether they stay is open.
-- Open: what makes him stronger between runs (the page tried memories he gives up), how much he talks, stations five to nine.
+- *(First version, spec v1.69; not ruled.)* **They talk** in the quiet moments of a run, a piece of a long story at a time, and stop when somebody comes. After a station he Held for the first time he may **give up a memory** they have told: a kit hits a third harder for good, and he doesn't know it any more.
+- Open: whether memories are the price, how much they talk, stations five to nine.
 
 ### What is still open
 

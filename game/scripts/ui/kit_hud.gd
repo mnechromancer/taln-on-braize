@@ -17,12 +17,24 @@ const LINE_SECONDS := 1.8
 const POP_SECONDS := 0.9
 const POPS := 16
 const ELITES := 2
+const BAR_WIDE := 130.0
+const BAR_NARROW := 84.0
+const TALK_WIDE := 520.0
+const CARD_WIDE := 480.0
+const SLOT_WIDE := 66.0
+## An ability that is ready again lights up for this long.
+const READY_SECONDS := 0.35
+## But only if he had to wait for longer than this.
+const LONG_WAIT := 1.0
+## What was said last is still shown with a line that comes this soon after it.
+const LINE_KEPT := 1.0
 const SLOTS: Array[StringName] = [&"left", &"right", &"q", &"e", &"r", &"f"]
 
 @export var run: KitRun
 
 var _root: Control
 var _aim: Label
+var _aim_icon: KitIcon
 var _bars: Dictionary[StringName, Dictionary] = {}
 var _health: Dictionary
 var _light: Dictionary
@@ -32,12 +44,19 @@ var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
 var _line: Label
+var _line_home: float = 0.0
 var _line_left: float = 0.0
-## What Taln or Toa'uma says at a station.
+## What Taln or Toa'uma says at a station: his face, what he says, and what
+## was said before it.
+var _talk: PanelContainer
+var _face: KitIcon
+var _speaker: Label
 var _spoken: Label
+var _before: Label
 var _spoken_left: float = 0.0
 var _hint: Label
 var _card: PanelContainer
+var _card_icon: KitIcon
 var _card_name: Label
 var _card_line: Label
 var _card_style: StyleBoxFlat
@@ -45,7 +64,7 @@ var _card_left: float = 0.0
 ## What the card is about, if he can press it, and how long it is up.
 var _card_for: StringName = &""
 var _card_up: float = 0.0
-## Cards that wait: [name, line, color, ability].
+## Cards that wait: [name, line, color, ability, icon].
 var _cards: Array[Array] = []
 var _pops: Array[Dictionary] = []
 var _next_pop: int = 0
@@ -57,6 +76,8 @@ var _told_clear: bool = false
 var _told_won: bool = false
 ## Elites he has met: a bar each, for the nearest ones.
 var _elites: Array[Dictionary] = []
+## What a run on Roshar has a line for (KitPast.shown).
+var _past: Dictionary = {}
 
 
 func _ready() -> void:
@@ -102,29 +123,29 @@ func set_up() -> void:
 	run.said.connect(say)
 	run.popped.connect(_pop)
 	run.combo_done.connect(_on_combo)
-	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT))
+	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT, &"", &"hand"))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
 		var words: Array = KitText.of(kit.id, ability)
 		var key: StringName = kit.keys.get(ability, &"")
-		card(words[0] if key.is_empty() else "{%s}   %s" % [key, words[0]], words[1], kit.color(), ability))
+		card(words[0] if key.is_empty() else "{%s}   %s" % [key, words[0]], words[1], kit.color(), ability, ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
-		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color()))
+		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color(), &"", &"harder"))
 	run.progress.took.connect(_introduce)
 	run.progress.came_back.connect(func(kit: Kit) -> void:
-		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color()))
+		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color(), &"", kit.id))
 	run.story.spoke.connect(_on_spoke)
 	run.began.connect(func(_first: StringName, _everything: bool) -> void:
 		if run.story.is_on():
-			var words: Dictionary = KitText.STATIONS[run.story.station.id]
-			card(words.name, words.rule, KitLook.foe_light()))
+			var words: Dictionary = KitText.station(run.story.station.id)
+			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon))
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
 		if run.layout.under_pace > 1.0 and not _told_clear:
 			_told_clear = true
-			card("", KitText.HINT_CLEAR, TEXT))
+			card("", KitText.HINT_CLEAR, TEXT, &"", &"fast"))
 	run.road_won.connect(func(road: int) -> void:
 		if not _told_won:
 			_told_won = true
-			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor")))
+			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
 	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
 
@@ -133,7 +154,7 @@ func set_up() -> void:
 func _introduce(kit: Kit) -> void:
 	for button: StringName in [&"left", &"right"]:
 		var words: Array = KitText.of(kit.id, button)
-		card("{%s}   %s" % [button, words[0]], words[1], kit.color())
+		card("{%s}   %s" % [button, words[0]], words[1], kit.color(), &"", KitIcons.ability(kit.id, button))
 
 
 ## A new run on the same scene.
@@ -146,6 +167,8 @@ func reset() -> void:
 	_line.text = ""
 	_spoken_left = 0.0
 	_spoken.text = ""
+	_before.text = ""
+	_talk.visible = false
 
 
 # --- pieces ----------------------------------------------------------------------
@@ -185,65 +208,113 @@ func _build_top() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.position.y = 14.0
+	var aim := HBoxContainer.new()
+	aim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aim.add_theme_constant_override(&"separation", 8)
+	aim.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(aim)
+	_aim_icon = KitIcons.image(&"fortress", 1)
+	aim.add_child(_aim_icon)
 	_aim = _text("", 20, TEXT)
-	_aim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_aim)
+	aim.add_child(_aim)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 	var threat: Color = KitLook.foe_light()
-	var bars: Array[Array] = [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor")]]
+	# What, what it is called where there are several, its color and its icon.
+	var bars: Array[Array] = [[&"well", KitText.well_of(run.layout), KitLook.PALETTE.color(&"honor"), KitMenu.GOAL_ICONS[run.layout.goal]]]
 	for road in run.layout.roads:
 		var side: String = KitText.SIDES[road.id]
-		bars.append([road.id, ("%s %s" % [side.capitalize(), KitText.OUTPOST]).strip_edges(), threat])
-	bars.append([&"breaker", KitText.BREAKER, threat])
+		bars.append([road.id, side.capitalize() if not side.is_empty() else KitText.OUTPOST, threat, &"fortress"])
+	bars.append([&"breaker", KitText.BREAKER, threat, &"thunderclast"])
 	for one: Array in bars:
-		var cell := VBoxContainer.new()
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_theme_constant_override(&"separation", 2)
-		row.add_child(cell)
-		var caption: String = one[1]
-		var name_label := _text(caption, 14, DIM)
-		cell.add_child(name_label)
-		var bar: Dictionary = _bar(Vector2(150.0, 11.0), one[2])
-		cell.add_child(bar.back)
-		bar["name"] = name_label
-		bar["caption"] = caption
+		var bar: Dictionary = _bar(Vector2(BAR_WIDE if bars.size() < 5 else BAR_NARROW, 11.0), one[2])
+		bar["caption"] = one[1]
+		row.add_child(_with_icon(bar, one[3], one[1], DIM, 14))
 		_bars[one[0]] = bar
+	_past = _bar(Vector2(200.0, 9.0), KitLook.PALETTE.color(&"day_low"))
+	var past: Control = _with_icon(_past, &"storm", "", TEXT, 15)
+	past.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	past.visible = false
+	column.add_child(past)
 	var those := HBoxContainer.new()
 	those.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	those.add_theme_constant_override(&"separation", 14)
 	those.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(those)
 	for i in ELITES:
-		var cell := VBoxContainer.new()
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_theme_constant_override(&"separation", 2)
+		var bar: Dictionary = _bar(Vector2(220.0, 11.0), KitLook.elite_gold())
+		var cell: Control = _with_icon(bar, &"kit_duelist", "", TEXT, 15)
 		cell.visible = false
 		those.add_child(cell)
-		var bar: Dictionary = _bar(Vector2(260.0, 11.0), KitLook.elite_gold())
-		bar["name"] = _text("", 16, TEXT)
-		bar["cell"] = cell
-		cell.add_child(bar.name)
-		cell.add_child(bar.back)
 		_elites.append(bar)
-	_spoken = _text("", 20, TEXT)
-	_spoken.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_spoken)
+	column.add_child(_build_talk())
 	_line = _text("", 24, TEXT)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_line)
 	_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_line.position.y -= 130.0
+	_line_home = _line.offset_top
 	_hint = _text("", 16, TEXT)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_hint)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.position.y += 46.0
+
+
+## A bar with its icon before it and what it is called over it.
+func _with_icon(bar: Dictionary, icon: StringName, caption: String, color: Color, size: int) -> Control:
+	var cell := HBoxContainer.new()
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_theme_constant_override(&"separation", 6)
+	bar["icon"] = KitIcons.image(icon, 2)
+	cell.add_child(bar.icon)
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override(&"separation", 1)
+	cell.add_child(words)
+	bar["name"] = _text(caption, size, color)
+	words.add_child(bar.name)
+	words.add_child(bar.back)
+	bar["cell"] = cell
+	return cell
+
+
+## Whoever talks: his face, and what he says beside it.
+func _build_talk() -> Control:
+	_talk = PanelContainer.new()
+	_talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_talk.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("0b0b0e", 0.62)
+	style.set_content_margin_all(6.0)
+	style.content_margin_right = 16.0
+	_talk.add_theme_stylebox_override(&"panel", style)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 12)
+	_talk.add_child(row)
+	_face = KitIcons.image(&"taln", 2)
+	row.add_child(_face)
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override(&"separation", 1)
+	row.add_child(words)
+	_before = _text("", 14, DIM)
+	_speaker = _text("", 13, DIM)
+	_spoken = _text("", 19, TEXT)
+	for label: Label in [_before, _speaker, _spoken]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = TALK_WIDE
+		words.add_child(label)
+	_talk.visible = false
+	return _talk
 
 
 func _build_bottom() -> void:
@@ -264,12 +335,19 @@ func _build_bottom() -> void:
 	_card_style.set_content_margin_all(12.0)
 	_card.add_theme_stylebox_override(&"panel", _card_style)
 	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var beside := HBoxContainer.new()
+	beside.add_theme_constant_override(&"separation", 14)
+	_card.add_child(beside)
+	_card_icon = KitIcons.image(&"light", 3)
+	beside.add_child(_card_icon)
 	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override(&"separation", 2)
-	_card.add_child(words)
+	beside.add_child(words)
 	_card_name = _text("", 20, TEXT)
 	words.add_child(_card_name)
 	_card_line = _text("", 16, TEXT)
+	_card_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(_card_line)
 	_card.visible = false
 	column.add_child(_card)
@@ -282,9 +360,15 @@ func _build_bottom() -> void:
 	for button in SLOTS:
 		slots.add_child(_build_slot(button))
 
+	var health := HBoxContainer.new()
+	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	health.add_theme_constant_override(&"separation", 8)
+	health.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(health)
+	health.add_child(KitIcons.image(&"health", 2))
 	_health = _bar(Vector2(420.0, 14.0), KitLook.PALETTE.color(&"bone"))
-	(_health.back as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(_health.back)
+	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	health.add_child(_health.back)
 
 
 ## His kits in the corner, out of the way of what he looks at.
@@ -303,6 +387,7 @@ func _build_kits() -> void:
 	var light := HBoxContainer.new()
 	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	light.add_theme_constant_override(&"separation", 8)
+	light.add_child(KitIcons.image(&"light", 1))
 	_light_text = _text(KitText.LIGHT, 13, DIM)
 	light.add_child(_light_text)
 	_light = _bar(Vector2(130.0, 8.0), KitLook.PALETTE.color(&"honor"))
@@ -317,21 +402,28 @@ func _build_slot(button: StringName) -> Control:
 	var style := StyleBoxFlat.new()
 	style.bg_color = DARK
 	style.border_width_bottom = 3
-	style.set_content_margin_all(8.0)
-	style.content_margin_left = 12.0
-	style.content_margin_right = 12.0
+	style.set_content_margin_all(5.0)
 	box.add_theme_stylebox_override(&"panel", style)
-	box.custom_minimum_size = Vector2(92.0, 0.0)
 	var words := VBoxContainer.new()
-	words.add_theme_constant_override(&"separation", 0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override(&"separation", 1)
+	words.custom_minimum_size.x = SLOT_WIDE
 	box.add_child(words)
-	var key := _text(KitText.button(button, true), 12, DIM)
-	words.add_child(key)
-	var name_label := _text("", 17, TEXT)
+	# The mouse's two buttons are drawn, since a word for them is long.
+	var top := HBoxContainer.new()
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.custom_minimum_size.y = 18.0
+	words.add_child(top)
+	var mouse := KitIcons.image(StringName("mouse_" + button) if button in [&"left", &"right"] else &"mouse_left", 1)
+	top.add_child(mouse)
+	var key := _text(KitText.button(button, true), 13, DIM)
+	top.add_child(key)
+	var icon: KitIcon = KitIcons.image(&"light", 3)
+	words.add_child(icon)
+	var name_label := _text("", 13, TEXT)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_child(name_label)
-	var wait: Dictionary = _bar(Vector2(68.0, 5.0), TEXT)
-	words.add_child(wait.back)
-	_slots[button] = {"box": box, "key": key, "name": name_label, "wait": wait, "style": style}
+	_slots[button] = {"box": box, "key": key, "mouse": mouse, "name": name_label, "icon": icon, "style": style, "waited": 0.0, "lit": 0.0}
 	return box
 
 
@@ -348,13 +440,19 @@ func _build_kit() -> Control:
 	var words := HBoxContainer.new()
 	words.add_theme_constant_override(&"separation", 8)
 	box.add_child(words)
+	var icon: KitIcon = KitIcons.image(&"meteor", 2)
+	words.add_child(icon)
 	var name_label := _text("", 14, TEXT)
 	words.add_child(name_label)
 	var count := _text("", 13, TEXT)
 	words.add_child(count)
-	var state := _text("", 13, DIM)
+	var harder: KitIcon = KitIcons.image(&"harder", 1)
+	words.add_child(harder)
+	var steps := _text("", 12, TEXT)
+	words.add_child(steps)
+	var state: KitIcon = KitIcons.image(&"auto", 1)
 	words.add_child(state)
-	_kits.append({"box": box, "style": style, "name": name_label, "count": count, "state": state})
+	_kits.append({"box": box, "style": style, "icon": icon, "name": name_label, "count": count, "harder": harder, "steps": steps, "state": state})
 	return box
 
 
@@ -367,21 +465,35 @@ func say(text: String) -> void:
 
 
 func _on_spoke(who: StringName, text: String) -> void:
-	_spoken.text = "%s:  %s" % [KitText.SPEAKERS[who], text]
-	_spoken.add_theme_color_override(&"font_color", KitLook.PALETTE.color(&"honor") if who == &"toauma" else TEXT)
-	_spoken_left = run.story.tuning.line_seconds
+	# The line before stays over it, for whoever was looking elsewhere.
+	_before.text = "%s:  %s" % [_speaker.text, _spoken.text] if _spoken_left > -LINE_KEPT and not _spoken.text.is_empty() else ""
+	_before.visible = not _before.text.is_empty()
+	_speaker.text = KitText.SPEAKERS[who]
+	_face.shown = face_of(who)
+	_spoken.text = text
+	_spoken.add_theme_color_override(&"font_color", TEXT if who == KitTalkText.TALN else KitLook.PALETTE.color(&"honor"))
+	_spoken_left = run.story.talk.tuning.seconds(text) + 0.4
+
+
+## Taln looks like what he has given up.
+static func face_of(who: StringName) -> StringName:
+	if who != KitTalkText.TALN:
+		return who
+	var given: int = Meta.state().memories_given.size()
+	var tuning: KitTalkTuning = KitTalk.TUNING
+	return &"taln_far" if given >= tuning.far_given else (&"taln_less" if given >= tuning.other_given else &"taln")
 
 
 ## Something new, over the buttons, one after the other.
-func card(title: String, line: String, color: Color, ability: StringName = &"") -> void:
-	_cards.append([title, line, color, ability])
+func card(title: String, line: String, color: Color, ability: StringName = &"", icon: StringName = &"light") -> void:
+	_cards.append([title, line, color, ability, icon])
 
 
 ## Told of one kind once, on a card; later its name is enough.
 func _on_met(kind: StringName) -> void:
 	var words: Array = KitText.FOES[kind]
 	if Meta.state().know_kit_hint(kind):
-		card(words[0], words[1], KitLook.elite_gold() if KitFoes.ELITES.has(kind) else KitLook.foe_light())
+		card(words[0], words[1], KitLook.elite_gold() if KitFoes.ELITES.has(kind) else KitLook.foe_light(), &"", kind)
 	else:
 		say(words[0])
 
@@ -389,7 +501,7 @@ func _on_met(kind: StringName) -> void:
 func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
 	var words: Array = KitText.COMBOS[id]
 	if first:
-		card(words[0], words[1], KitLook.PALETTE.color(&"honor"))
+		card(words[0], words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
 	else:
 		say(words[0])
 
@@ -411,18 +523,21 @@ func _process(delta: float) -> void:
 	visible = true
 	var dt: float = KitClock.real_delta(delta)
 	_aim.text = run.aim_text()
+	_aim_icon.shown = &"fortress" if run.breaker.is_shut else &"thunderclast"
 	_fill(_bars[&"well"], run.well_health / run.tuning.well_health)
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
 	_show_stone(_bars[&"breaker"], run.breaker)
+	_leave_out()
 	_show_elites()
+	_show_past()
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
 	if health.current < _last_health - 0.5:
 		_hurt.color.a = minf(0.35, _hurt.color.a + (_last_health - health.current) / 120.0)
 	_last_health = health.current
 	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
-	_show_slots()
+	_show_slots(dt)
 	_show_kits()
 	_light_text.text = KitText.with_buttons(run.progress.share_text())
 	(_light.back as Control).visible = not run.progress.has_everything()
@@ -431,7 +546,13 @@ func _process(delta: float) -> void:
 	_line_left -= dt
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
 	_spoken_left -= dt
-	_spoken.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
+	_talk.visible = _spoken_left > 0.0
+	_talk.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
+	# Under what they say, however many lines that has.
+	var middle: float = _root.size.y * 0.5
+	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible else _line_home
+	_line.offset_bottom += maxf(_line_home, least) - _line.offset_top
+	_line.offset_top = maxf(_line_home, least)
 	_card_left -= dt
 	_card_up += dt
 	var waits: bool = _cards.is_empty() and _card_up < CARD_MOST and run.progress.waits_for(_card_for)
@@ -443,8 +564,12 @@ func _process(delta: float) -> void:
 			_card_name.visible = not (next[0] as String).is_empty()
 			_card_name.add_theme_color_override(&"font_color", next[2])
 			_card_line.text = KitText.with_buttons(next[1])
+			# As wide as it needs, but clear of the kits beside it.
+			_card_line.custom_minimum_size.x = minf(CARD_WIDE, ceilf(_card_line.get_theme_font(&"font").get_string_size(
+					_card_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16).x) + 2.0)
 			_card_style.border_color = next[2]
 			_card_for = next[3]
+			_card_icon.shown = next[4]
 			_card_left = CARD_SECONDS
 			_card_up = 0.0
 	_show_pops(dt)
@@ -454,8 +579,34 @@ func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
 	_fill(bar, stone.share())
 	var shut: bool = stone.is_shut
 	(bar.fill as ColorRect).color.a = 0.35 if shut else 1.0
+	(bar.icon as KitIcon).share = 1.0
+	(bar.icon as KitIcon).modulate.a = 0.45 if shut else 1.0
 	(bar.name as Label).text = "%s   %s" % [bar.caption, KitText.SHUT] if shut else bar.caption
-	((bar.back as Control).get_parent() as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
+	(bar.cell as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
+
+
+## Two of his stations: one where nobody can say how the Well or the
+## Thunderclast stands, and one where nothing has a name (P2-56).
+func _leave_out() -> void:
+	var counts: bool = not run.story.has_rule(KitStation.Rule.COUNT)
+	for one: StringName in [&"well", &"breaker"]:
+		(_bars[one].back as Control).visible = counts
+	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
+	for one: StringName in _bars:
+		(_bars[one].name as Label).visible = named
+
+
+func _show_past() -> void:
+	var told: Dictionary = run.story.past.shown() if run.story.past else {}
+	(_past.cell as Control).visible = not told.is_empty()
+	if told.is_empty():
+		return
+	(_past.icon as KitIcon).shown = told.icon
+	(_past.name as Label).text = told.text
+	(_past.back as Control).visible = told.share >= 0.0
+	(_past.fill as ColorRect).color = KitLook.foe_crack() if told.hot else KitLook.PALETTE.color(&"day_low")
+	(_past.name as Label).add_theme_color_override(&"font_color", KitLook.elite_gold() if told.hot else TEXT)
+	_fill(_past, told.share)
 
 
 func _show_elites() -> void:
@@ -467,11 +618,12 @@ func _show_elites() -> void:
 			continue
 		_fill(bar, there[i].hp / there[i].most)
 		var state: String = run.foes.state_text(there[i])
+		(bar.icon as KitIcon).shown = there[i].type.id
 		var called: String = KitText.FOES[there[i].type.id][0]
 		(bar.name as Label).text = called if state.is_empty() else "%s   %s" % [called, state]
 
 
-func _show_slots() -> void:
+func _show_slots(dt: float) -> void:
 	var kit: Kit = run.hand
 	for button: StringName in _slots:
 		var slot: Dictionary = _slots[button]
@@ -481,13 +633,21 @@ func _show_slots() -> void:
 		if not there:
 			continue
 		(slot.key as Label).text = KitText.button(button, true)
-		(slot.name as Label).text = KitText.of(kit.id, ability)[0]
-		var ready: float = kit.readiness(ability)
-		_fill(slot.wait, ready)
-		(slot.box as Control).modulate.a = 1.0 if ready >= 1.0 else 0.6
-		var held: bool = run.hands.held(button)
-		(slot.style as StyleBoxFlat).border_color = kit.color()
-		(slot.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.35) if held else DARK
+		(slot.mouse as Control).visible = button in [&"left", &"right"] and not KitPad.on
+		(slot.key as Label).visible = not (slot.mouse as Control).visible
+		(slot.name as Label).text = "" if run.story.has_rule(KitStation.Rule.NAMES) else KitText.of(kit.id, ability)[0]
+		var icon: KitIcon = slot.icon
+		icon.shown = KitIcons.ability(kit.id, ability)
+		icon.share = kit.readiness(ability)
+		var ready: bool = icon.share >= 1.0
+		if ready and slot.waited > LONG_WAIT:
+			slot.lit = READY_SECONDS
+		slot.waited = 0.0 if ready else slot.waited + dt
+		slot.lit = maxf(0.0, slot.lit - dt)
+		(slot.name as Label).modulate.a = 1.0 if ready else 0.6
+		var lit: float = 0.35 if run.hands.held(button) else 0.5 * slot.lit / READY_SECONDS
+		(slot.style as StyleBoxFlat).border_color = Color(kit.color(), 1.0 if ready else 0.4)
+		(slot.style as StyleBoxFlat).bg_color = DARK if lit <= 0.0 else DARK.lerp(Color(kit.color(), 0.8), lit)
 
 
 func _show_kits() -> void:
@@ -497,15 +657,21 @@ func _show_kits() -> void:
 		(cell.box as Control).visible = kit.owned
 		if not kit.owned:
 			continue
+		# The one that comes next by itself blinks.
+		var comes: bool = run.story.next_kit == kit and fposmod(run.story.kit_left, 0.5) < 0.25
+		(cell.icon as KitIcon).share = 0.0 if comes else 1.0
 		(cell.style as StyleBoxFlat).border_color = kit.color()
 		(cell.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.28) if kit.in_hand else DARK
-		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]]
+		(cell.icon as KitIcon).shown = kit.id
+		# Its name only while it is in his hand: the picture says the rest.
+		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]] if kit.in_hand and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.kit_key(i)
 		(cell.count as Label).text = kit.count_text()
 		(cell.count as Label).visible = not kit.count_text().is_empty()
-		var state: String = KitText.IN_HAND if kit.in_hand else (KitText.AUTO if kit.auto_on else KitText.OFF)
-		(cell.state as Label).text = state
-		(cell.state as Label).add_theme_color_override(&"font_color",
-				TEXT if kit.in_hand or kit.auto_on else DIM)
+		(cell.harder as Control).visible = kit.step > 0
+		(cell.steps as Label).visible = kit.step > 1
+		(cell.steps as Label).text = str(kit.step)
+		(cell.state as KitIcon).visible = not kit.in_hand
+		(cell.state as KitIcon).shown = &"auto" if kit.auto_on else &"wait"
 
 
 func _show_pops(dt: float) -> void:
@@ -612,6 +778,8 @@ class KitMap:
 			else:
 				var corner: Vector2 = at(one.global_position - one.size * 0.5)
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
+		if run.story.past:
+			run.story.past.draw_on(self, at)
 		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
 		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():

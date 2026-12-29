@@ -67,10 +67,16 @@ func _check_data() -> void:
 		for id in station.after:
 			if tuning.station(id) == null:
 				faults.append("%s waits for %s" % [station.id, id])
-	_check("Stations: each has its words and its map", faults.is_empty() and tuning.stations.size() == 4, ", ".join(faults))
+	_check("Stations: each has its words and its map", faults.is_empty() and tuning.stations.size() == 9, ", ".join(faults))
 	var kits: Array = tuning.stations.map(func(one: KitStation) -> StringName: return one.kit)
-	_check("Stations: each brings a kit of its own", kits == [&"meteor", &"plague", &"earth", &"summon"], str(kits))
-	_check("Stations: at most three new things at one", tuning.stations.all(func(one: KitStation) -> bool: return one.abilities <= 3), "")
+	_check("Stations: each of the first four brings a kit of its own", kits.slice(0, 4) == [&"meteor", &"plague", &"earth", &"summon"], str(kits))
+	var gives: Array[StringName] = []
+	for one in tuning.stations:
+		gives.append_array(one.gives)
+	# Meteor's one, Plaguebringer's two, Earthshaper's two, Summoner's six.
+	var all: int = 11
+	_check("Stations: every ability comes at one of them, and none twice", gives.size() == all and gives.all(func(one: StringName) -> bool: return gives.count(one) == 1), str(gives))
+	_check("Stations: at most three new things at one", tuning.stations.all(func(one: KitStation) -> bool: return one.gives.size() <= 3), "")
 
 
 func _check_fork() -> void:
@@ -89,6 +95,17 @@ func _check_fork() -> void:
 			first == [&"shelf"] and fork == [&"watch", &"gates"] and other == [&"watch"] and last == [&"quiet_field"], "%s %s %s %s" % [first, fork, other, last])
 	_check("Fork: a run he didn't Hold leaves him where he was", lost == [&"shelf"], str(lost))
 	meta.mark_station(&"quiet_field", true)
+	var second: Array = _ids(story.open_stations())
+	meta.mark_station(&"parting", true)
+	var one_of_two: Array = _ids(story.open_stations())
+	meta.mark_station(&"descent", true)
+	var third: Array = _ids(story.open_stations())
+	meta.mark_station(&"stair", true)
+	meta.mark_station(&"muster", true)
+	var end: Array = _ids(story.open_stations())
+	_check("Fork: one in each part, and the ninth alone", second == [&"parting", &"descent"] and one_of_two == [&"descent"]
+			and third == [&"muster", &"stair"] and end == [&"count"], "%s %s %s %s" % [second, one_of_two, third, end])
+	meta.mark_station(&"count", true)
 	_check("Fork: nothing is open after the last one there is", story.open_stations().is_empty(), "")
 	story.free()
 
@@ -106,6 +123,20 @@ func _check_kept() -> void:
 	meta.redirect(meta.path)
 	_check("Kept: a file from before the story still loads", meta.kit_runs_held == 2 and meta.station_marks == 0 and meta.stations_held.is_empty(), "")
 	meta.wipe()
+
+
+## The first line of a pool's first piece, as said has it.
+func _line_of(pool: StringName) -> String:
+	var line: Array = KitTalkText.pieces(pool)[0][0]
+	return "%s: %s" % line
+
+
+## Everything a menu says.
+func _screen(menu: KitMenu) -> String:
+	var texts: Array[String] = []
+	for label: Label in menu._column.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	return " | ".join(texts)
 
 
 func _rows_of(menu: KitMenu) -> String:
@@ -130,7 +161,7 @@ func _check_menu() -> void:
 	var rows: String = _rows_of(menu)
 	_check("Menu: his story is the first row, and shows what is open", row.contains(KitText.STORY) and menu.asks == &"story" and rows.contains("The Long Watch")
 			and rows.contains("The Gates") and not rows.contains("The Shelf") and not rows.contains("Quiet"), rows)
-	_press(menu, 2)
+	_press(menu, menu.option_texts().size() - 1)
 	for i in 10:
 		await process_frame
 	var back: bool = menu.asks == &"start"
@@ -160,7 +191,7 @@ func _check_shelf() -> void:
 	var station: KitStation = run.story.station
 	_check("Shelf: he begins as Meteor, with nothing else", run.hand == run.meteor() and run.owned_kits().size() == 1, "")
 	await _seconds(tuning.begin_after + 0.5)
-	_check("Lines: Taln says something as he begins", said == ["taln: " + KitText.STATIONS[&"shelf"].taln], str(said))
+	_check("Lines: they say something as he begins", not said.is_empty() and said[0] == _line_of(&"shelf.begin"), str(said))
 	# A throw of his own, onto an open place.
 	var at := Vector3(0, 0, -20)
 	_quiet(at)
@@ -206,11 +237,12 @@ func _check_watch() -> void:
 	var alone: int = run.owned_kits().size()
 	said.clear()
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
-	await _seconds(tuning.fortress_after + 0.5)
+	# What happened is called out first.
+	await _seconds(tuning.fortress_after + 4.0)
 	var meteor: MeteorKit = run.meteor()
 	_check("Fortress: his other kit is back with all it could do, and he keeps the one in his hand",
 			alone == 1 and meteor.owned and meteor.known.has(&"cairn") and run.hand == run.plague() and run.owned_kits().size() == 2, "")
-	_check("Fortress: Toa'uma says something", said == ["toauma: " + KitText.STATIONS[&"watch"].toauma], str(said))
+	_check("Fortress: they say something about it", said.has(_line_of(&"watch.fortress")), str(said))
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	run.progress._in_spell = true
 	await _seconds(5.0)
@@ -326,7 +358,7 @@ func _check_ends() -> void:
 	await _seconds(4.0)
 	var texts: String = " ".join(menu.end_lines(Cycle.Outcome.CLOSED))
 	_check("End: a run he didn't Hold is a mark, and he goes again", menu.asks == &"end" and meta.station_marks == 1 and meta.stations_held.is_empty()
-			and texts.contains(KitText.STORY_ENDS[false]) and menu.option_texts()[0].contains(KitText.AGAIN), texts)
+			and _screen(menu).contains(KitTalkText.pieces(&"shelf.closed")[0][0][1]) and menu.option_texts()[0].contains(KitText.AGAIN), texts)
 	await _at(&"shelf")
 	menu = run.get_node(^"KitMenu")
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
@@ -334,10 +366,11 @@ func _check_ends() -> void:
 	await _seconds(4.0)
 	texts = " ".join(menu.end_lines(Cycle.Outcome.HELD))
 	var row: String = menu.option_texts()[0]
+	var end: String = _screen(menu)
 	_press(menu, 0)
 	var rows: String = _rows_of(menu)
 	_check("End: he Held it, and goes on to the two after it", meta.station_marks == 1 and meta.stations_held == [&"shelf"] and meta.kit_runs_held == 0
-			and texts.contains(KitText.STORY_ENDS[true]) and row.contains(KitText.GO_ON) and menu.asks == &"story" and rows.contains("The Long Watch") and rows.contains("The Gates"), rows)
+			and end.contains(KitTalkText.pieces(&"shelf.held")[0][0][1]) and row.contains(KitText.GO_ON) and menu.asks == &"story" and rows.contains("The Long Watch") and rows.contains("The Gates"), rows)
 
 
 ## As he plays it: the game's own scene, and from one station's end to the next map.
@@ -374,11 +407,33 @@ func _check_scenes() -> void:
 	pause.press(&"start_over")
 	menu = await _next_menu()
 	_check("Scenes: started over from the pause menu, he can pick again", menu.asks == &"start" and KitStory.chosen == &"" and meta.station_marks == 1, menu.asks)
+	# By the keys themselves: the menu is out of the tree once the next map is
+	# asked for, and whatever it does after that closes a release build (v1.73).
+	menu._held = 0.0
+	await _key(KEY_2)
+	var asked: StringName = menu.asks
+	menu._held = 0.0
+	await _key(KEY_1)
+	run = null
+	await _next_menu()
+	_check("Scenes: a number key goes to another map, and the menu does nothing after it", asked == &"past" and run.layout.id == &"eleven"
+			and run.story.is_past(), "%s, %s" % [asked, run.layout.id])
 	paused = false
 	unload_current_scene()
 	run = null
 	Cycle.director().scene_override = ""
 	await process_frame
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.keycode = code
+		key.pressed = down
+		root.push_input(key)
+	for i in 30:
+		await process_frame
 
 
 func _next_menu() -> KitMenu:

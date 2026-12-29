@@ -16,9 +16,9 @@ TAU = math.tau
 
 with open(os.path.join(ROOT, "art", "palette.json"), encoding="utf-8") as _f:
     _PALETTE = json.load(_f)
-PALETTE = {**_PALETTE["environment"], **_PALETTE["taln"], **_PALETTE["signal"]}
+PALETTE = {**_PALETTE["environment"], **_PALETTE["taln"], **_PALETTE["roshar"], **_PALETTE["signal"]}
 # Skin is Taln's alone, but like the environment it never glows.
-ENVIRONMENT_ROLES = set(_PALETTE["environment"]) | set(_PALETTE["taln"])
+ENVIRONMENT_ROLES = set(_PALETTE["environment"]) | set(_PALETTE["taln"]) | set(_PALETTE["roshar"])
 
 
 def reset():

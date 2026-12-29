@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("2_road")
+id = &"left"
+points = PackedVector2Array(-5, -14, -7.5, -43, -11, -60, -11, -68, -7.5, -89, -15, -106, -9, -134)
+outpost = Vector2(-11, -76)
+guards_stop = 2
+guards_from = Vector2(-4, -10)
+first_from = Vector2(-10, -63)
+wave_from = Vector2(-8, -90)
+wave_from_far = Vector2(-9, -138)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("2_road")
+id = &"right"
+points = PackedVector2Array(5, -14, 7.5, -43, 10, -50, 11, -66, 7.5, -89, 15, -106, 9, -134)
+outpost = Vector2(11, -58)
+guards_stop = 1
+guards_from = Vector2(4, -10)
+first_from = Vector2(8, -45)
+wave_from = Vector2(9, -72)
+wave_from_far = Vector2(9, -138)
+
+[resource]
+script = ExtResource("1_map")
+id = &"count"
+rect = Rect2(-34, -174, 68, 184)
+ground_size = 192
+ground_at = Vector2(0, -80)
+start = Vector2(0, -9)
+well = Vector2(0, 2)
+breaker = Vector2(0, -150)
+roads = Array[ExtResource("2_road")]([SubResource("left"), SubResource("right")])
+pillars = PackedVector2Array(-14.1, -46.6, -22.8, -58.6, -22.8, -73.4, -14.1, -85.4, -0, -90, 14.1, -85.4, 22.8, -73.4, 22.8, -58.6, 14.1, -46.6, -28, -44, 28, -44, -24, -140, 24, -140)
+ledges = Array[Rect2]([Rect2(-24, -26, 13, 3), Rect2(11, -26, 13, 3), Rect2(-33, -118, 12, 8), Rect2(21, -118, 12, 8)])
+ledge_heights = PackedFloat32Array(3.4, 3.4, 3, 3)
+seams = PackedVector2Array(0, -28, -14, -33, 14, -33, 0, -54, 0, -76, -29, -66, 29, -66, -21, -96, 21, -96, 0, -104, -5, -118, 5, -118, 0, -130)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower"])
+tally_at = Vector2(-17.5, -23)
+others_at = Vector2(17.5, -23)
+tally_wide = 11.5
+kits_most = 0
+crowd = 1
+roads_a_wave = 2
+walk_pace = 1
+under_pace = 1
+under_near = 0

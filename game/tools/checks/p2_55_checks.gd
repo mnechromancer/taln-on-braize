@@ -1,0 +1,243 @@
+extends "res://tools/checks/p2_41_base.gd"
+## P2-55 (spec v1.70): the four-kit run's icons and faces: the sheet, a picture
+## for everything that needs one, how an ability shows that it isn't ready, who
+## talks with which face, the rows of the menus and how high they get, his
+## stations as a path.
+##
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_55_checks.gd
+
+## The lowest window it is played in.
+const WINDOW_HIGH := 720.0
+
+var story_tuning: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
+
+
+func _run() -> void:
+	_check_sheet()
+	_check_names()
+	_check_path()
+	await _check_hud()
+	await _check_faces()
+	await _check_menus()
+	print("")
+	print("MANUAL  Whether somebody who has never seen them can tell the icons apart in a fight.")
+
+
+func _check_sheet() -> void:
+	var sheet: Image = (load("res://art/sprites/icons.png") as Texture2D).get_image()
+	var palette: Dictionary = {}
+	for group: Dictionary in [KitLook.PALETTE.environment, KitLook.PALETTE.signals, KitLook.PALETTE.taln, KitLook.PALETTE.roshar]:
+		for color: Color in group.values():
+			palette[color.to_html(false)] = true
+	var alpha: int = 0
+	var strange: Dictionary = {}
+	for y in sheet.get_height():
+		for x in sheet.get_width():
+			var at: Color = sheet.get_pixel(x, y)
+			if at.a8 != 0 and at.a8 != 255:
+				alpha += 1
+			elif at.a8 == 255 and not palette.has(at.to_html(false)):
+				strange[at.to_html(false)] = true
+	_check("Sheet: only the palette's colors, each pixel there or not", alpha == 0 and strange.is_empty(), "%d half there, %s" % [alpha, strange.keys()])
+	var empty: Array = []
+	for name: String in KitIcons.names():
+		var region: Rect2 = KitIcons.texture(name).region
+		if not Rect2(Vector2.ZERO, sheet.get_size()).encloses(region) or sheet.get_region(Rect2i(region)).is_invisible():
+			empty.append(name)
+	_check("Sheet: a picture at every place it says there is one", empty.is_empty() and KitIcons.names().size() > 80, "%d icons, empty: %s" % [KitIcons.names().size(), empty])
+
+
+func _check_names() -> void:
+	var wanted: Array[StringName] = [&"taln", &"taln_less", &"taln_far", &"toauma", &"other", &"held"]
+	for id: StringName in KitText.NAMES:
+		wanted.append(id)
+	wanted.append_array(KitText.FOES.keys())
+	wanted.append_array(KitMenu.MAP_ICONS.values())
+	wanted.append_array(PauseMenu.ICONS.values())
+	wanted.append_array(PauseMenu.TALK_ICONS)
+	wanted.append_array(KitTalkText.memories())
+	for id: StringName in KitText.STATIONS:
+		wanted.append(KitText.STATIONS[id].icon)
+	var without: Array = wanted.filter(func(name: StringName) -> bool: return not KitIcons.has(name))
+	_check("Names: kits, enemies, maps, stations, memories and rows all have one", without.is_empty(), str(without))
+	_check("Names: every map and every pause row", KitText.MAPS.keys().all(func(id: StringName) -> bool: return KitMenu.MAP_ICONS.has(id))
+			and UiText.PAUSE_ROWS.keys().all(func(id: StringName) -> bool: return PauseMenu.ICONS.has(id))
+			and PauseMenu.TALK_ICONS.size() == KitText.TALK_ROWS.size(), "")
+
+
+func _check_path() -> void:
+	var steps: Array[Array] = StoryPath.columns(story_tuning)
+	var count: int = 0
+	var wrong: Array = []
+	var where: Dictionary = {}
+	for i in steps.size():
+		for one: KitStation in steps[i]:
+			count += 1
+			where[one.id] = i
+	for one in story_tuning.stations:
+		for before in one.after:
+			if where[before] >= where[one.id]:
+				wrong.append(one.id)
+	_check("Path: every station once, right of all that come before it", count == story_tuning.stations.size() and wrong.is_empty() and steps[0].size() == 1,
+			str(steps.map(func(step: Array) -> int: return step.size())))
+
+
+func _check_hud() -> void:
+	await _fresh(&"plague", true)
+	var hud: KitHud = run.get_node(^"KitHud")
+	await process_frame
+	var without: Array = []
+	for kit in run.kits:
+		run.take_kit(kit)
+		await process_frame
+		await process_frame
+		for button: StringName in hud._slots:
+			var slot: Dictionary = hud._slots[button]
+			var ability: StringName = button if button in [&"left", &"right"] else kit.ability_on(button)
+			if (slot.box as Control).visible and (slot.icon as KitIcon).shown != KitIcons.ability(kit.id, ability):
+				without.append([kit.id, button])
+		if hud._kits.any(func(cell: Dictionary) -> bool: return (cell.icon as KitIcon).shown == &""):
+			without.append(kit.id)
+	_check("HUD: each button shows its ability's icon, whatever is in his hand", without.is_empty(), str(without))
+	run.take_kit(run.plague())
+	await _ticks(4)
+	await _tap(&"q")
+	await _ticks(4)
+	await process_frame
+	var spores: Dictionary = hud._slots[&"q"]
+	var share: float = (spores.icon as KitIcon).share
+	var dim: float = (spores.name as Label).modulate.a
+	_check("HUD: used, its icon fills up again from below", share < 0.5 and dim < 1.0, "%.2f" % share)
+	run.plague().cooldowns.clear()
+	spores.waited = 2.0
+	await process_frame
+	await process_frame
+	_check("HUD: and lights up once when it is ready", (spores.icon as KitIcon).share >= 1.0 and spores.lit > 0.0, "%.2f" % spores.lit)
+	for i in 40:
+		await process_frame
+	_check("HUD: for a moment only", is_zero_approx(spores.lit), "")
+	run.plague().auto_on = true
+	run.take_kit(run.earth())
+	run.earth().step = 2
+	await process_frame
+	await process_frame
+	var cells: Array = hud._kits
+	_check("HUD: a kit put away shows whether it goes on or waits, and how much harder it hits",
+			(cells[1].state as KitIcon).shown == &"auto" and not (cells[2].state as KitIcon).visible and (cells[2].harder as KitIcon).visible
+			and (cells[2].steps as Label).text == "2" and not (cells[1].harder as KitIcon).visible, "")
+	hud.card("A", "Short.", Color.WHITE)
+	hud._card_left = 0.0
+	for i in 3:
+		await process_frame
+	var short: float = hud._card.size.x
+	hud._cards.clear()
+	hud._card_left = 0.0
+	hud.card("A", KitText.FOES[&"kit_duelist"][1], Color.WHITE, &"", &"kit_duelist")
+	for i in 4:
+		await process_frame
+	var kits_end: float = (cells[0].box as Control).get_global_rect().end.x
+	var wide: Rect2 = hud._card.get_global_rect()
+	_check("HUD: a long card has two lines and keeps clear of the kits", hud._card_icon.shown == &"kit_duelist" and wide.size.x > short and wide.size.x < 1280.0 - 2.0 * kits_end,
+			"%.0f and %.0f wide, the kits end at %.0f" % [short, wide.size.x, kits_end])
+
+
+func _check_faces() -> void:
+	meta.wipe()
+	var tuning: KitTalkTuning = KitTalk.TUNING
+	var faces: Array = [KitHud.face_of(&"taln")]
+	var given: Array[StringName] = KitTalkText.memories()
+	meta.memories_given = given.slice(0, tuning.other_given)
+	faces.append(KitHud.face_of(&"taln"))
+	meta.memories_given = given.slice(0, tuning.far_given)
+	faces.append(KitHud.face_of(&"taln"))
+	_check("Faces: Taln looks like what he has given up", faces == [&"taln", &"taln_less", &"taln_far"], str(faces))
+	_check("Faces: Toa'uma has his own, and so has whoever has his voice", KitHud.face_of(&"toauma") == &"toauma" and KitHud.face_of(&"other") == &"other", "")
+	meta.wipe()
+	var hud: KitHud = run.get_node(^"KitHud")
+	hud._on_spoke(&"taln", "They're slow today.")
+	var first: String = hud._before.text
+	await process_frame
+	hud._on_spoke(&"toauma", "Mud.")
+	await process_frame
+	await process_frame
+	_check("Talk: his face, his line, and the one before it over it", hud._talk.visible and hud._face.shown == &"toauma" and hud._spoken.text == "Mud."
+			and hud._before.text.contains("They're slow today.") and first.is_empty(), hud._before.text)
+	hud._on_spoke(&"taln", "The long one. This is somewhere in the middle of it. The sixth year, I think, or it could be the one after.")
+	hud._line.text = "It's over"
+	hud._line_left = 1.0
+	for f in 4:
+		await process_frame
+	var talk: Rect2 = hud._talk.get_global_rect()
+	_check("Talk: a line over the middle goes under what they say, however long that is", not talk.intersects(hud._line.get_global_rect())
+			and hud._line.get_global_rect().position.y - talk.end.y < 40.0, "%s, %s" % [talk, hud._line.get_global_rect()])
+
+
+## The panel fits the window, and no row's line is longer than its box.
+func _fits(menu: KitMenu) -> String:
+	for i in 3:
+		await process_frame
+	var panel: Control = menu._column.get_parent()
+	if panel.size.y > WINDOW_HIGH:
+		return "%.0f high" % panel.size.y
+	for row in menu._rows:
+		if not row.has_meta(&"icon"):
+			return "no icon: %s" % row.text
+		for label: Label in row.find_children("*", "Label", false, false):
+			var needs: float = label.get_line_count() * label.get_line_height()
+			if label.position.y + needs > row.size.y:
+				return "too long: %s" % label.text
+	return ""
+
+
+func _check_menus() -> void:
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	var wrong: Array[String] = []
+	menu.ask_start()
+	for i in 6:
+		await process_frame
+	# That run has begun, so it doesn't ask: the start screen comes from a new one.
+	run.queue_free()
+	paused = false
+	await process_frame
+	run = (load(KitMapLayout.scene_of(&"two")) as PackedScene).instantiate()
+	root.add_child(run)
+	menu = run.get_node(^"KitMenu")
+	for i in 10:
+		await process_frame
+	wrong.append(await _fits(menu))
+	menu._shut()
+	menu.ask_map()
+	wrong.append(await _fits(menu))
+	# The most his screen can have: two stations to pick from, memories gone, and a piece to read.
+	meta.wipe()
+	for one in story_tuning.stations.slice(0, story_tuning.stations.size() - 1):
+		meta.mark_station(one.id, true)
+	meta.memories_given = KitTalkText.memories().slice(0, 6)
+	menu._shut()
+	menu.ask_story()
+	wrong.append(await _fits(menu))
+	menu._shut()
+	menu.ask_try()
+	wrong.append(await _fits(menu))
+	meta.memories_given = []
+	meta.memories_due = 1
+	for id in KitTalkText.memories():
+		meta.talk_told[id] = 99
+	menu._shut()
+	menu.ask_memory()
+	wrong.append(await _fits(menu))
+	menu._shut()
+	menu.ask_offer([{"kit": run.earth(), "ability": &"tower"}, {"kit": run.summon(), "ability": &"hound"}, {"kit": run.meteor(), "ability": &""}] as Array[Dictionary])
+	var offered: Array = menu._rows.map(func(row: Button) -> StringName: return (row.get_meta(&"icon") as KitIcon).shown)
+	wrong.append(await _fits(menu))
+	menu._shut()
+	_check("Menus: every row has its icon and room for its line, and every screen fits 720 lines", wrong.all(func(one: String) -> bool: return one.is_empty()), str(wrong))
+	_check("Menus: what he picks from shows what it is", offered == [&"tower", &"hound", &"harder"], str(offered))
+	run.begin(&"meteor", true)
+	await _ticks(4)
+	run.pause_menu.open()
+	var rows: Dictionary = run.pause_menu._rows
+	var before: StringName = (rows[&"talk"].get_meta(&"icon") as KitIcon).shown
+	run.pause_menu.press(&"talk")
+	_check("Pause: how much they talk is on its row's icon", before == &"talk" and (rows[&"talk"].get_meta(&"icon") as KitIcon).shown == &"calls", "")
+	run.pause_menu.close()

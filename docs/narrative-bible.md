@@ -192,6 +192,31 @@ Design:
 - **The eldritch edge:** the Voidlight in him has been working on him for four thousand years with no Sja-Anat to check it. He drifts. Mid-to-late meta-progression, his lines should start acquiring a second register underneath the first — the same sentence meaning two things, one of them Odium's. He never becomes an enemy. He becomes *unreliable about who is speaking.* **[INVENTED]**
 - **The relationship:** this is the only relationship in the game. It is two prisoners who have been in the same cell for four and a half thousand years. They are not friends. They cannot be separated. Write it like that.
 
+### 5.2a What they tell each other (v1.3, spec v1.69)
+
+The game's lines are in `game/scripts/kits/kit_talk_text.gd`; change them there. What they settle, all **[INVENTED]** unless marked:
+
+- **Taln before the Oathpact.** A soldier's son or near it. His father wanted a longer name for him; *Taln* comes from an uncle on the other side of the family. He went up on roofs as a boy, came down on his feet, did it again until he broke a wrist. As a grown man he looked after forty horses for the army with two boys who were no use. A gray mare whose rider was killed walked back alone in three days; she bit, and took the end off Orrin's finger.
+- **His grandmother** came over with the culture tied round her under two dresses and told the man at the gate she was expecting. It got into the well once. It is never fed meat. Her song has a second verse that isn't for children. She wouldn't have Ishar's or Honor's name in the house: which of the two is left open.
+- **Nale** picked him, after two days of arguing over hay and whether a man can be hanged for a cow. He said they'd have to ask somebody else if Taln wouldn't (**[CANON]** in outline: he argues with Nale, and he wasn't meant to be one of them).
+- **Kalak's sword** is in a river by the old ferry. Taln said it was stolen, Kalak put a lock on his door, and Chana told Kalak the truth that week. **[CANON]** in outline.
+- **Ash** cooked while the cook was ill: black outside, raw inside. **Vedel** wanted a house by the sea. **Pailiah** had a cough. **Jezrien** ran from the rain with him past the camp.
+- **The recruits**: thirty-six, nine days, the names written down wrong. Dob couldn't march and came home. Harran was the quick one and didn't.
+- **The boots**: he owes a man five for a pair.
+- **Toa'uma** had a hill of his own past a cousin, who is a cliff by the sea and stopped talking to him over a wedding. She asked him, and he said yes, for one season he thought.
+- **The nine at the back** of the Parting: figures far off, one of them with a hand up. They are gone when he gets near. Nobody says who they are, and he doesn't ask them for anything.
+- **His marks**: one for every time he has got up again, on a wall at the ninth station. There is a second wall with somebody else's, older and fewer. He never says whose.
+- **Somebody else** speaks with Toa'uma's voice late on. The sign is that he is kind and his articles are right. Nobody in the game says who it is.
+- **What he gives up**: he doesn't know it any more, and nothing marks the loss but that he asks. Toa'uma keeps it for him and gets it slightly wrong.
+
+He never says he resents the nine, and nobody tells him that somebody will come.
+
+**Three older Desolations (2026-12-29, spec v1.72), all [INVENTED] unless marked.** He remembers them while Toa'uma listens, so Toa'uma walks along in places he never was. No names or dates out of canon, and nothing on the maps or models is taken from published art.
+
+- **Eleven Years**: the long one, about its sixth year, a farm town on a plain. **[CANON]** in outline: a Desolation could last for years, and storms come from the east. Barley that never came in, a hut on a hill, a man with a cart who brought crab, a barn with a dry end.
+- **The Night Before**: things with his face walk into a town the night before a Desolation begins. **[CANON]** in outline: such things came first and looked like people. Nale had everybody say their names. One sat down in the big house and nobody said anything, because they thought it was him. Kalak shouted at another.
+- **The Ferry**: a road between a river and rocks, wide enough for three. Jezrien asked could he manage, and said he'd send somebody up. A hundred and twenty people wait for a boat for ten. **[CANON]** in outline: he took the stands nobody expects to come back from. He doesn't come back from this one, and the game says only how many got over.
+
 ### 5.3 Why the Honorblade is the safer option, in fiction
 
 Sja-Anat's advice in the Design Doc — prefer the Blade, the spren is unpredictable — is well-founded and should be voiced in-world: **the Blade is Honor's, and Honor is dead but his Investiture is inert and obedient. The spren is Odium's now, partly, and Odium is very much awake.** Drawing Voidlight on Braize is drawing on the local god's own power inside the local god's own prison. Of course something notices. **[EXTRAPOLATED]**

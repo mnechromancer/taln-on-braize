@@ -45,7 +45,7 @@ func _check_start() -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	for i in 10:
 		await process_frame
-	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 8,
+	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 9,
 			", ".join(menu.option_texts()))
 	await create_timer(0.5).timeout
 	menu.press(KitMenu.FIRST_KIT + 1)
@@ -598,7 +598,7 @@ func _check_words() -> void:
 	var found: Array[String] = []
 	for text in words:
 		for word in BANNED:
-			var regex := RegEx.create_from_string("(?i)\\b%s\\b" % word)
+			var regex := RegEx.create_from_string("(?i)\\b%s\\b(?!')" % word)
 			if regex.search(text) and text != KitText.TOWER_FELL:
 				found.append("%s: %s" % [word, text])
 	_check("Words: nothing about winning or losing", found.is_empty() and words.size() > 80, "%d lines, %s" % [words.size(), found])

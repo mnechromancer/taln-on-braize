@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"descent"
+map = &"descent"
+kit = &"summon"
+rule = 6
+after = Array[StringName]([&"quiet_field"])
+gives = Array[StringName]([&"lantern"])
+crowd = 0.9
+stones = 0.8
+sight = 10.0
+sight_well = 22.0
+sight_lantern = 13.0
+sight_tower = 9.0
+sight_stone = 7.0
+sight_landing = 3.0
+sight_landing_seconds = 3.5
+dark = 0.05

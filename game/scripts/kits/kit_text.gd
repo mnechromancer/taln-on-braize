@@ -11,7 +11,7 @@ const NAMES: Dictionary[StringName, String] = {
 }
 const KIT_LINES: Dictionary[StringName, String] = {
 	&"meteor": "You throw yourself. The faster you land, the harder you hit.",
-	&"plague": "You shoot from far off and make them ill. The sick make others sick.",
+	&"plague": "You shoot from far off. The sick make others sick.",
 	&"earth": "You build. Walls stop them, towers strike them.",
 	&"summon": "You raise an army and tell it where to stand.",
 }
@@ -150,6 +150,12 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"gaps": ["Gaps", "One kit. Ground for Earthshaper."],
 	&"field": ["Open field", "One kit. Ground for Summoner."],
 	&"gates": ["Three gaps", "One kit. One of the three ways through the wall is always shut."],
+	&"descent": ["The way down", "One kit. One road, and the walls get higher."],
+	&"stair": ["The stair", "Five steps up the middle, and a road on each side."],
+	&"count": ["The ring", "Nine stones in a ring, and room for one more."],
+	&"eleven": ["The plain", "Rock and grass, and a town at the end of it."],
+	&"night": ["The pens", "Stone pens to walk them into, and a town."],
+	&"ferry": ["The crossing", "A way between two cliffs, down to the water."],
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
@@ -159,48 +165,140 @@ const WELL := "Well"
 const HEALTH := "Health"
 const SHUT := "shut"
 
-## Taln's story, by KitStation.id (P2-51). name; kit: how he comes by it; rule:
-## what he does without there; taln: as he begins; toauma: when the Fortress falls.
+## Taln's story, by KitStation.id (P2-51). icon and name; kit: how he comes by
+## it; rule: what he does without there. What they say there is KitTalkText's.
 const STORY := "Taln's stations"
-const STORY_LINE := "One station a run. You come to a new kit at each."
+const STORY_LINE := "One station a run. There are nine."
 const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"shelf": {
+		"icon": &"footing",
 		"name": "The Shelf",
 		"kit": "You throw yourself and hit by how fast you land.",
 		"rule": "You fall through if you stand where you just landed.",
-		"taln": "I've fallen here before. I know where not to stand.",
-		"toauma": "You fall here nine times. I counted.",
 	},
 	&"watch": {
+		"icon": &"sleep",
 		"name": "The Long Watch",
-		"kit": "\"My grandmother kept this alive on the crossing. I've fed it since.\"",
+		"kit": "\"This is my grandmother's. You have to feed it every day.\"",
 		"rule": "You get no quiet between the waves.",
-		"taln": "I'll take the first watch. Jezrien can have the second.",
-		"toauma": "Nobody comes for second watch. I looked.",
 	},
 	&"gates": {
+		"icon": &"way_out",
 		"name": "The Gates",
-		"kit": "\"I've had time to get good at walls.\"",
+		"kit": "\"I've built a lot of these. The corners are the hard part.\"",
 		"rule": "They come through three gaps, and one of them is always shut.",
-		"taln": "Kalak would build this better. I'll build it twice.",
-		"toauma": "Wall is crooked. I said left.",
 	},
 	&"quiet_field": {
+		"icon": &"warning",
 		"name": "The Quiet Field",
-		"kit": "\"I trained soldiers for this. I can do the same with stone.\"",
+		"kit": "\"I trained soldiers for years. Farm boys, mostly.\"",
 		"rule": "They come from any side, and you can't see them on the map.",
-		"taln": "They aren't coming back. I hope they're resting.",
-		"toauma": "These soldiers do not talk back. You will like them.",
+	},
+	&"parting": {
+		"icon": &"not_there",
+		"name": "The Parting",
+		"kit": "Four of them can become a giant now, and you can call a bull.",
+		"rule": "Half of them aren't there. You find out when you hit them.",
+	},
+	&"descent": {
+		"icon": &"dark",
+		"name": "Ninefold Descent",
+		"kit": "You can call somebody who carries a lantern.",
+		"rule": "It's dark. You see what is near you, near the Well or near a lantern.",
+	},
+	&"muster": {
+		"icon": &"brief",
+		"name": "The Muster",
+		"kit": "\"They won't last here.\"",
+		"rule": "Whoever you call falls within seconds. You can call twice as many.",
+	},
+	&"stair": {
+		"icon": &"nameless",
+		"name": "The Unlettered Stair",
+		"kit": "You have all four from the start.",
+		"rule": "You don't know what they're called here, and they change without you.",
+	},
+	&"count": {
+		"icon": &"tally",
+		"name": "Where He Kept the Count",
+		"kit": "You have all four from the start.",
+		"rule": "Nobody can tell you how the Well stands, or the Thunderclast.",
 	},
 }
-const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma"}
-## What he says at the end, by whether he Held it.
-const STORY_ENDS: Dictionary[bool, String] = {true: "That's one more. I'm still here.", false: "That one was bad. Again."}
+## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
+const TRY_ROW := "Try any of the nine"
+const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
+const PAST_ROW := "Roshar, before"
+const PAST_LINE := "Desolations he remembers. You have everything there."
+const PAST_NOTE := "They are apart from the nine stations and change nothing there."
+const PAST: Dictionary[StringName, Dictionary] = {
+	&"eleven": {
+		"icon": &"storm",
+		"name": "Eleven Years",
+		"kit": "\"The long one. About the sixth year, I think.\"",
+		"rule": "Storms come from the east. Get behind something, or jump.",
+	},
+	&"night": {
+		"icon": &"copies",
+		"name": "The Night Before",
+		"kit": "\"Stand still! When you walk, they walk.\"",
+		"rule": "You go up the road, they go down it to the town.",
+	},
+	&"ferry": {
+		"icon": &"ferry",
+		"name": "The Ferry",
+		"kit": "\"It was only supposed to be for the morning.\"",
+		"rule": "Ten people get on each boat. You go down once here.",
+	},
+}
+const PAST_WELL: Dictionary[StringName, String] = {
+	&"eleven": "Town",
+	&"night": "Town",
+	&"ferry": "Landing",
+}
+const STORM_COMES := "A storm is coming"
+const STORM_OVER := "It's over. Everything is ready again"
+const STORM_IN := "Storm in %d"
+const STORM_NOW := "Storm"
+const STORM_RAIN := "Rain"
+const STORM_NEXT := "Next storm"
+const STORM_RIDDEN := "It takes you along"
+const END_STORMS := "%d storms took %d of them"
+const COPIES_NONE := "No copies yet"
+const COPIES_NEAR := "%d of them, the nearest %d m from the town"
+const END_COPIES := "%d copies of you broken, %d got into the town"
+const FERRY_AIM := "Keep them off the landing."
+const FERRY_ALONE := "They're away. You're still here."
+const FERRY_LAST := "That was the last of them"
+const FERRY_LEAVES := "Boat leaves in %d"
+const FERRY_BACK := "Boat back in %d"
+const FERRY_COUNT := "%d waiting, %d over"
+const FERRY_DONE := "%d over"
+const FERRY_LOST := "%d of them gone"
+const FERRY_TITLE := "%d of them got over."
+const END_FERRY := "%d people over, %d not"
+const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
-const STORY_HELD := "Held: %s"
-const STORY_ALL := "You've been to every station there is so far."
+const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_LINE := "You go back to the first station, without your marks."
+## He gives up a memory for a kit's strength (P2-54).
+const GIVE_TITLE := "You can give one of these up"
+const GIVE_LINE := "You won't know it afterwards. Toa'uma will."
+const GIVE_ROW := "%s hits a third harder from now on."
+const GIVE_ALL := "All four hit a third harder from now on."
+const GIVE_NONE := "Keep them"
+const GIVE_NONE_LINE := "Nothing changes."
+const GIVEN := "Given up: %s"
+const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
+## Where his kits have no names: what he should do now (KitRun.aim_text).
+const NAMELESS: Dictionary[StringName, String] = {
+	&"both": "Break both of those.",
+	&"other": "Break the other one.",
+	&"breaker": "Bring that one down.",
+	&"walks": "It walks. Stop it.",
+}
+const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back. It goes on by itself until you take it."
 const FELL_THROUGH := "You fell through"
 const GO_ON := "Go on"
@@ -276,6 +374,16 @@ const HOLD_FOR: Dictionary[int, String] = {
 const END_GROUND := "%s: %d:%02d there, %d down and %d damage a minute"
 const AGAIN := "Go again"
 const QUIT := "Quit"
+
+
+## A station's words, on Braize or before.
+static func station(id: StringName) -> Dictionary:
+	return STATIONS[id] if STATIONS.has(id) else PAST[id]
+
+
+## What they go for on a map.
+static func well_of(layout: KitMapLayout) -> String:
+	return PAST_WELL.get(layout.id, WELL)
 
 
 ## A button by the name it has on whatever he plays with.

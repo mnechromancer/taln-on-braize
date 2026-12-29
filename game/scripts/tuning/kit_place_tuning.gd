@@ -16,6 +16,30 @@ enum Under { OPEN, ICE }
 ## What is between him and them in the view under the map.
 @export var under: Under = Under.OPEN
 
+@export_group("Roshar, as he remembers it")
+## No light out of the ground, but the day's (P2-57). Everything else in here counts as it does on Braize.
+@export var day: bool = false
+## The colors of the sky (high up, at its edge), the ground, its rock and what lies on it.
+@export var sky_role: StringName = &"sky"
+@export var edge_role: StringName = &"sky"
+@export var ground_role: StringName = &"ground_base"
+@export var ground_lit_role: StringName = &"ground_mid"
+@export var rock_role: StringName = &"ground_mid"
+@export var rock_lit_role: StringName = &"bone"
+## The sun: where it comes from (it shines the way this points), its color and how bright.
+@export var sun_from: Vector3 = Vector3.ZERO
+@export var sun_role: StringName = &"bone"
+@export_range(0.0, 8.0, 0.05) var sun: float = 0.0
+## How bright the air is: 1 is day, and a night has stars.
+@export_range(0.0, 2.0, 0.01) var air: float = 1.0
+@export_range(0.0, 4.0, 0.05) var stars: float = 0.0
+## Rock in layers, how much grows on top of it, and how many tufts on the ground.
+@export_range(0.0, 1.0, 0.05) var layers: float = 0.0
+@export_range(0.0, 1.0, 0.05) var mossy: float = 0.0
+@export_range(0, 20000, 100) var tufts: int = 0
+## Every memory he has given up brings the edge of what he remembers so much nearer (share of the fog).
+@export_range(0.0, 2.0, 0.05) var fog_a_memory: float = 0.0
+
 @export_group("Light from the cracks")
 @export var palette: Palette
 @export var seep_role: StringName = &"well_glow"

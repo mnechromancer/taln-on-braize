@@ -9,6 +9,8 @@ extends Resource
 ## The map kit_run.tscn has.
 const FIRST := &"two"
 
+enum Goal { WELL, TOWN, OTHER }
+
 @export var id: StringName = &""
 ## The ground he may be on.
 @export var rect: Rect2 = Rect2()
@@ -42,6 +44,20 @@ const FIRST := &"two"
 @export var gate_size: Vector2 = Vector2.ZERO
 @export var gate_points: PackedInt32Array = []
 
+@export_group("His marks")
+## A wall he has made a mark on after every run: the middle of its foot (x, z)
+## as he looks at it from the Well, and how much of it is his. The one beside it
+## has as many, and they aren't his. 0: there is none.
+@export var tally_at: Vector2 = Vector2.ZERO
+@export var others_at: Vector2 = Vector2.ZERO
+@export_range(0.0, 100.0, 0.5, "suffix:m") var tally_wide: float = 0.0
+
+@export_group("Where it is")
+## How the place looks; empty: as Braize does (KitPlace).
+@export var place: KitPlaceTuning
+## What they go for: the Well, a town (KitTown), or something the run brings itself.
+@export var goal: Goal = Goal.WELL
+
 @export_group("A run there")
 ## How many kits a run there has; 0: as KitRunTuning says.
 @export_range(0, 4, 1) var kits_most: int = 0
@@ -49,6 +65,10 @@ const FIRST := &"two"
 @export_range(0.0, 10.0, 0.05) var crowd: float = 1.0
 ## A wave comes down this many of the roads; which one it leaves out goes round.
 @export_range(1, 9, 1) var roads_a_wave: int = 1
+## The same while he has only one kit; 0: no difference. A station keeps to the other one.
+@export_range(0, 9, 1) var roads_alone: int = 0
+## The Well's own guards, this many times as many on each road.
+@export_range(1.0, 5.0, 0.25) var guards_times: float = 1.0
 ## The breaker walks this many times as fast as KitRunTuning says.
 @export_range(0.1, 10.0, 0.05) var walk_pace: float = 1.0
 ## Under a road whose outpost is down he goes this many times as fast, so near
@@ -58,10 +78,10 @@ const FIRST := &"two"
 
 
 ## The roads a wave comes down, from left to right.
-func roads_of(wave: int) -> Array[int]:
+func roads_of(wave: int, alone: bool = false) -> Array[int]:
 	var out: Array[int] = []
 	out.assign(range(roads.size()))
-	for i in maxi(roads.size() - roads_a_wave, 0):
+	for i in maxi(roads.size() - (roads_alone if alone and roads_alone > 0 else roads_a_wave), 0):
 		out.erase((wave + 1 + i) % roads.size())
 	return out
 
