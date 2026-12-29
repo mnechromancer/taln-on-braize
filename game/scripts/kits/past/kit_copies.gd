@@ -213,7 +213,7 @@ func shown() -> Dictionary:
 
 
 func facts() -> Array[Array]:
-	return [[&"copies", KitText.END_COPIES % [fallen, reached]]]
+	return [[&"copies", KitText.counted(KitText.END_COPIES % [fallen, reached])]]
 
 
 func draw_on(map: Control, at: Callable) -> void:

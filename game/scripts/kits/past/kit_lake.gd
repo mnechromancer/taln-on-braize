@@ -523,7 +523,7 @@ func number() -> float:
 
 
 func title() -> String:
-	return KitText.LAKE_TITLE % baskets
+	return KitText.counted(KitText.LAKE_TITLE % baskets)
 
 
 func aim_text() -> String:
@@ -535,12 +535,12 @@ func aim_text() -> String:
 func shown() -> Dictionary:
 	var long: float = [station.lake_first if times == 0 else station.lake_every, station.lake_goes, station.lake_out, station.lake_comes][state]
 	var line: String = [KitText.LAKE_IN, KitText.LAKE_GOES, KitText.LAKE_OUT, KitText.LAKE_COMES][state]
-	return {"icon": &"lake", "text": "%s   %s" % [line % ceili(left) if line.contains("%d") else line, KitText.LAKE_COUNT % baskets],
+	return {"icon": &"lake", "text": "%s   %s" % [line % ceili(left) if line.contains("%d") else line, KitText.counted(KitText.LAKE_COUNT % baskets)],
 			"share": clampf(left / long, 0.0, 1.0), "hot": state == At.GOES or _alarm > 0.0}
 
 
 func facts() -> Array[Array]:
-	return [[&"fish", KitText.END_LAKE % [baskets, gone]], [&"lake", KitText.END_HOLES % drawn]]
+	return [[&"fish", KitText.counted(KitText.END_LAKE % [baskets, gone])], [&"lake", KitText.END_HOLES % drawn]]
 
 
 func draw_on(map: Control, at: Callable) -> void:

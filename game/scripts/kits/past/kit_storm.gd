@@ -291,7 +291,7 @@ func shown() -> Dictionary:
 
 
 func facts() -> Array[Array]:
-	return [[&"storm", KitText.END_STORMS % [storms, taken]]]
+	return [[&"storm", KitText.counted(KitText.END_STORMS % [storms, taken])]]
 
 
 func draw_on(map: Control, at: Callable) -> void:

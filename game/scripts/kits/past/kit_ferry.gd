@@ -145,7 +145,7 @@ func shown() -> Dictionary:
 
 
 func facts() -> Array[Array]:
-	return [[&"ferry", KitText.END_FERRY % [over_there, lost + waiting]]]
+	return [[&"ferry", KitText.counted(KitText.END_FERRY % [over_there, lost + waiting])]]
 
 
 # --- how it looks ------------------------------------------------------------------

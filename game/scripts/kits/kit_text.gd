@@ -599,6 +599,19 @@ static func talk_icon(id: StringName) -> StringName:
 	return PAST[id].icon if PAST.has(id) else id
 
 
+## What there may be only one of.
+const ONE: Dictionary[String, String] = {
+	"motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket"}
+
+
+## "1 motes" is one mote: a line with its numbers in it, put right.
+static func counted(text: String) -> String:
+	for many in ONE:
+		for before: String in [" ", "\n"]:
+			text = (before + text).replace(before + "1 " + many, before + "1 " + ONE[many]).substr(1)
+	return text
+
+
 static func marks(times: int) -> String:
 	return STORY_MARKS[2] % times if times > 1 else STORY_MARKS[times]
 

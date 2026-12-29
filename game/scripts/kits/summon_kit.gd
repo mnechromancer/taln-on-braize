@@ -193,7 +193,7 @@ func press(button: StringName) -> void:
 			if taken() + 0.99 > room():
 				run.say(KitText.ARMY_FULL)
 			elif motes < cost_of(sort):
-				run.say(KitText.NO_MOTES % ceili(cost_of(sort)))
+				run.say(KitText.counted(KitText.NO_MOTES % ceili(cost_of(sort))))
 			elif raise(sort):
 				used.emit(RAISE, false)
 		GIANT:
@@ -580,5 +580,5 @@ func fancy(unit: KitUnit, at: Vector3) -> float:
 
 
 func count_text() -> String:
-	return KitText.MOTES % [int(motes), roundi(taken()), room()]
+	return KitText.counted(KitText.MOTES % [int(motes), roundi(taken()), room()])
 

@@ -9,8 +9,13 @@ extends CanvasLayer
 ## How dark it is behind the lines at the top, and how far down.
 const SHADE := 0.62
 const SHADE_HIGH := 104.0
+## The same under a bright sky.
+const SHADE_DAY := 0.9
+const SHADE_HIGH_DAY := 156.0
 const TEXT := Color("d8d2c4")
 const DIM := Color("8c867a")
+## What the bars are, over the sky.
+const NAME := Color("aaa395")
 const DARK := Color("0b0b0e", 0.72)
 const TRACK := Color("0b0b0e", 0.85)
 const CARD_SECONDS := 7.0
@@ -109,6 +114,7 @@ var _past: Dictionary = {}
 ## and a small picture for each thing he does without.
 var _top_row: Control
 var _bottom: Control
+var _health_row: Control
 var _corner: Control
 var _without: HBoxContainer
 ## What stays where it is on the screen in this frame, so what comes up in the
@@ -281,6 +287,22 @@ func _text(text: String, size: int, color: Color) -> Label:
 	return label
 
 
+## Small words need something dark behind them: rings, light and bright stone
+## all come by down there.
+func _backed(what: Control, beside: float, over: float) -> PanelContainer:
+	var plate := PanelContainer.new()
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = DARK
+	style.content_margin_left = beside
+	style.content_margin_right = beside
+	style.content_margin_top = over
+	style.content_margin_bottom = over
+	plate.add_theme_stylebox_override(&"panel", style)
+	plate.add_child(what)
+	return plate
+
+
 func _bar(size: Vector2, color: Color) -> Dictionary:
 	var back := ColorRect.new()
 	back.color = TRACK
@@ -301,10 +323,12 @@ func _fill(bar: Dictionary, share: float) -> void:
 
 ## Dark behind the top lines: a Fortress's crystals and a bright sky stand right there.
 func _build_shade() -> void:
+	var by_day: bool = run.layout.place != null and run.layout.place.day
+	var dark: float = SHADE_DAY if by_day else SHADE
 	var fade := Gradient.new()
-	fade.set_color(0, Color(0.0, 0.0, 0.0, SHADE))
+	fade.set_color(0, Color(0.0, 0.0, 0.0, dark))
 	fade.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
-	fade.add_point(0.55, Color(0.0, 0.0, 0.0, SHADE * 0.8))
+	fade.add_point(0.55, Color(0.0, 0.0, 0.0, dark * 0.8))
 	var picture := GradientTexture2D.new()
 	picture.gradient = fade
 	picture.width = 4
@@ -316,7 +340,7 @@ func _build_shade() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	shade.offset_bottom = SHADE_HIGH
+	shade.offset_bottom = SHADE_HIGH_DAY if by_day else SHADE_HIGH
 
 
 func _build_top() -> void:
@@ -359,7 +383,7 @@ func _build_top() -> void:
 	for one: Array in bars:
 		var bar: Dictionary = _bar(Vector2(BAR_WIDE if bars.size() < 5 else BAR_NARROW, 11.0), one[2])
 		bar["caption"] = one[1]
-		row.add_child(_with_icon(bar, one[3], one[1], DIM, 14))
+		row.add_child(_with_icon(bar, one[3], one[1], NAME, 14))
 		_bars[one[0]] = bar
 	_risk = ColorRect.new()
 	_risk.color = KitLook.foe_crack()
@@ -383,6 +407,7 @@ func _build_top() -> void:
 		_elites.append(bar)
 	column.add_child(_build_talk())
 	_line = _text("", 24, TEXT)
+	_line.add_theme_constant_override(&"outline_size", 9)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_line)
 	_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -451,7 +476,7 @@ func _build_talk() -> Control:
 func _build_bottom() -> void:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override(&"separation", 8)
+	column.add_theme_constant_override(&"separation", 5)
 	_root.add_child(column)
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -471,7 +496,9 @@ func _build_bottom() -> void:
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	health.add_theme_constant_override(&"separation", 8)
 	health.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(health)
+	_health_row = _backed(health, 8.0, 2.0)
+	_health_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(_health_row)
 	health.add_child(KitIcons.image(&"health", 2))
 	_health = _bar(Vector2(HEALTH_WIDE, 14.0), KitLook.PALETTE.color(&"bone"))
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -547,7 +574,9 @@ func _build_kits() -> void:
 	_light = _bar(Vector2(130.0, 8.0), KitLook.PALETTE.color(&"honor"))
 	(_light.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	light.add_child(_light.back)
-	column.add_child(light)
+	var plate: PanelContainer = _backed(light, 10.0, 2.0)
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(plate)
 
 
 func _build_slot(button: StringName) -> Control:
@@ -749,13 +778,11 @@ func _process(delta: float) -> void:
 
 func _see_what_is_taken() -> void:
 	taken.clear()
-	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _corner, _card, _map, _health.back]
+	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _corner, _card, _map, _health_row]
 	for bar in _elites:
 		there.append(bar.cell)
 	for button in _slots:
 		there.append(_slots[button].box)
-	for button in _ways_out:
-		there.append(_ways_out[button].box)
 	if _line_left > 0.0 and not _line.text.is_empty():
 		there.append(_line)
 	if not _hint.text.is_empty():
@@ -910,7 +937,7 @@ func _show_kits() -> void:
 		var comes: bool = run.story.next_kit == kit and fposmod(run.story.kit_left, 0.5) < 0.25
 		(cell.icon as KitIcon).share = 0.0 if comes else 1.0
 		(cell.style as StyleBoxFlat).border_color = kit.color()
-		(cell.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.28) if kit.in_hand else DARK
+		(cell.style as StyleBoxFlat).bg_color = DARK.lerp(Color(kit.color(), 1.0), 0.34) if kit.in_hand else DARK
 		(cell.icon as KitIcon).shown = kit.id
 		# Its name only while it is in his hand: the picture says the rest.
 		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]] if kit.in_hand and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.kit_key(i)

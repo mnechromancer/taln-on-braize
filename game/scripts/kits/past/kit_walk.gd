@@ -333,12 +333,12 @@ func aim_text() -> String:
 
 func shown() -> Dictionary:
 	var line: String = [KitText.WALK_GOES, KitText.WALK_HURRIES, KitText.WALK_FORTRESS, KitText.WALK_CROWD][why]
-	return {"icon": &"auntie", "text": "%s   %s" % [line, KitText.WALK_COUNT % [left_of_them, roundi(to_go())]],
+	return {"icon": &"auntie", "text": "%s   %s" % [line, KitText.counted(KitText.WALK_COUNT % [left_of_them, roundi(to_go())])],
 			"share": 1.0 - to_go() / maxf(way.get_baked_length() - station.walk_from, 1.0), "hot": _alarm > 0.0 or clast_behind() < 20.0}
 
 
 func facts() -> Array[Array]:
-	return [[&"auntie", KitText.END_WALK % [left_of_them, taken]]]
+	return [[&"auntie", KitText.counted(KitText.END_WALK % [left_of_them, taken])]]
 
 
 func draw_on(map: Control, at: Callable) -> void:

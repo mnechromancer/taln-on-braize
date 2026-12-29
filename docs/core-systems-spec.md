@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.02 — 2026-12-29 (P2-88: small words he can read)
+
+Pictures out of real fights, one every few seconds, with each kit and at six places. What was hard to read in them:
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | His Health, his two ways out and the wave stand on dark plates like his buttons. The kit in his hand has a solid one in its color | `KitHud._backed`, `_build_bottom`, `_build_kits` | Rings, cracks and grass came by right behind "Space", "Shift" and the numbers |
+| 2 | On Roshar by day the top of the screen is darker (0.9 for 0.62) and farther down, behind the storm's bar too. The names of the bars are brighter everywhere, the line in the middle has a wider edge | `KitHud.SHADE_DAY`, `SHADE_HIGH_DAY`, `NAME` | The names were gone against a bright sky |
+| 3 | One mote is "1 mote", one storm "1 storm", and so on | `KitText.counted` | It said "1 motes" |
+
 ### v2.01 — 2026-12-29 (P2-87: music for the four-kit run)
 
 The run had sounds and no music. Now it has seventeen loops on one beat, made by script like the sounds. Theirs count in nines, his in tens. Over them go ten notes, one for each who swore, and nine of those are what he remembers. PROPOSAL: all of it. He hasn't asked for music and hasn't heard it, and it can only be measured here.

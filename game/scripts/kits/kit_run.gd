@@ -1250,7 +1250,6 @@ func _on_went_down() -> void:
 		_end(Cycle.Outcome.HELD)
 
 
-## What he should do now, for the HUD.
 ## What he is told to break: the Fortress nearest him, then the Thunderclast.
 func goal_stone() -> KitFoeStone:
 	var best: KitFoeStone = null
@@ -1263,6 +1262,7 @@ func goal_stone() -> KitFoeStone:
 	return story.past.goal(best) if story.past else best
 
 
+## What he should do now, for the HUD.
 func aim_text() -> String:
 	if story.march and story.march.aim_text() != "":
 		return story.march.aim_text()

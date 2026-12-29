@@ -20,6 +20,7 @@ func _run() -> void:
 	await _check_no()
 	await _check_ways_out()
 	await _check_left()
+	await _check_words()
 
 
 func _begin(kit: StringName = &"meteor", everything: bool = true) -> void:
@@ -233,3 +234,28 @@ func _check_left() -> void:
 	_check("Left: nothing else does", not hands.held(Kit.RIGHT) and not run.plague().sighted, "")
 	hands.release(Kit.LEFT)
 	_check("Left: until he lets go", not hands.held(Kit.LEFT), "")
+
+
+## P2-88: small words can be read wherever he is, and one mote is one.
+func _check_words() -> void:
+	_check("Words: one of a thing is one", KitText.counted(KitText.MOTES % [1, 1, 8]) == "1 mote   1 of 8" and KitText.counted("1 storms took 1 of them") == "1 storm took 1 of them", KitText.counted(KitText.MOTES % [1, 1, 8]))
+	_check("Words: eleven are eleven", KitText.counted(KitText.MOTES % [11, 1, 8]) == KitText.MOTES % [11, 1, 8] and KitText.counted("21 people") == "21 people", "")
+	await _begin(&"earth")
+	var row: Rect2 = hud._health_row.get_global_rect()
+	_check("Words: his Health and both ways out stand on something dark", hud._health_row is PanelContainer and row.encloses((hud._health.back as Control).get_global_rect())
+			and hud._ways_out.values().all(func(one: Dictionary) -> bool: return row.encloses((one.box as Control).get_global_rect())), "%s" % row)
+	_check("Words: so does the wave", hud._light_text.get_parent().get_parent() is PanelContainer, "")
+	var shade: float = _shade()
+	scene = KitMapLayout.scene_of(&"eleven")
+	await _fresh()
+	hud = run.get_node(^"KitHud")
+	await _ticks(4)
+	_check("Words: under a bright sky it is darker behind the top row", _shade() > shade + 0.15 and hud._top_row.get_global_rect().end.y < KitHud.SHADE_HIGH_DAY, "%.2f, was %.2f" % [_shade(), shade])
+
+
+## How dark it is behind the names at the top.
+func _shade() -> float:
+	for one: Node in hud._root.get_children():
+		if one is TextureRect and (one as TextureRect).texture is GradientTexture2D:
+			return ((one as TextureRect).texture as GradientTexture2D).gradient.sample(0.55).a
+	return 0.0
