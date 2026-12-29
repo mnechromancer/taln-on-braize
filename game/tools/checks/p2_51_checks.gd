@@ -108,6 +108,20 @@ func _check_kept() -> void:
 	meta.wipe()
 
 
+## The first line of a pool's first piece, as said has it.
+func _line_of(pool: StringName) -> String:
+	var line: Array = KitTalkText.pieces(pool)[0][0]
+	return "%s: %s" % line
+
+
+## Everything a menu says.
+func _screen(menu: KitMenu) -> String:
+	var texts: Array[String] = []
+	for label: Label in menu._column.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	return " | ".join(texts)
+
+
 func _rows_of(menu: KitMenu) -> String:
 	return " | ".join(menu.option_texts())
 
@@ -160,7 +174,7 @@ func _check_shelf() -> void:
 	var station: KitStation = run.story.station
 	_check("Shelf: he begins as Meteor, with nothing else", run.hand == run.meteor() and run.owned_kits().size() == 1, "")
 	await _seconds(tuning.begin_after + 0.5)
-	_check("Lines: Taln says something as he begins", said == ["taln: " + KitText.STATIONS[&"shelf"].taln], str(said))
+	_check("Lines: they say something as he begins", not said.is_empty() and said[0] == _line_of(&"shelf.begin"), str(said))
 	# A throw of his own, onto an open place.
 	var at := Vector3(0, 0, -20)
 	_quiet(at)
@@ -206,11 +220,12 @@ func _check_watch() -> void:
 	var alone: int = run.owned_kits().size()
 	said.clear()
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
-	await _seconds(tuning.fortress_after + 0.5)
+	# What happened is called out first.
+	await _seconds(tuning.fortress_after + 4.0)
 	var meteor: MeteorKit = run.meteor()
 	_check("Fortress: his other kit is back with all it could do, and he keeps the one in his hand",
 			alone == 1 and meteor.owned and meteor.known.has(&"cairn") and run.hand == run.plague() and run.owned_kits().size() == 2, "")
-	_check("Fortress: Toa'uma says something", said == ["toauma: " + KitText.STATIONS[&"watch"].toauma], str(said))
+	_check("Fortress: they say something about it", said.has(_line_of(&"watch.fortress")), str(said))
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	run.progress._in_spell = true
 	await _seconds(5.0)
@@ -326,7 +341,7 @@ func _check_ends() -> void:
 	await _seconds(4.0)
 	var texts: String = " ".join(menu.end_lines(Cycle.Outcome.CLOSED))
 	_check("End: a run he didn't Hold is a mark, and he goes again", menu.asks == &"end" and meta.station_marks == 1 and meta.stations_held.is_empty()
-			and texts.contains(KitText.STORY_ENDS[false]) and menu.option_texts()[0].contains(KitText.AGAIN), texts)
+			and _screen(menu).contains(KitTalkText.pieces(&"shelf.closed")[0][0][1]) and menu.option_texts()[0].contains(KitText.AGAIN), texts)
 	await _at(&"shelf")
 	menu = run.get_node(^"KitMenu")
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
@@ -334,10 +349,11 @@ func _check_ends() -> void:
 	await _seconds(4.0)
 	texts = " ".join(menu.end_lines(Cycle.Outcome.HELD))
 	var row: String = menu.option_texts()[0]
+	var end: String = _screen(menu)
 	_press(menu, 0)
 	var rows: String = _rows_of(menu)
 	_check("End: he Held it, and goes on to the two after it", meta.station_marks == 1 and meta.stations_held == [&"shelf"] and meta.kit_runs_held == 0
-			and texts.contains(KitText.STORY_ENDS[true]) and row.contains(KitText.GO_ON) and menu.asks == &"story" and rows.contains("The Long Watch") and rows.contains("The Gates"), rows)
+			and end.contains(KitTalkText.pieces(&"shelf.held")[0][0][1]) and row.contains(KitText.GO_ON) and menu.asks == &"story" and rows.contains("The Long Watch") and rows.contains("The Gates"), rows)
 
 
 ## As he plays it: the game's own scene, and from one station's end to the next map.

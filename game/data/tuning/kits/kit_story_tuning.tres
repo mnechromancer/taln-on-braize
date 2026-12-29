@@ -12,7 +12,6 @@ script = ExtResource("1_story")
 stations = Array[ExtResource("2_station")]([ExtResource("3_shelf"), ExtResource("4_watch"), ExtResource("5_gates"), ExtResource("6_quiet_field")])
 begin_after = 2.0
 fortress_after = 2.5
-line_seconds = 6.0
 gate_waves = 2
 gate_warning = 3.0
 gate_rise = 0.35

@@ -1546,3 +1546,22 @@ Jamison, 2026-12-28: "I'd like to make mac builds with controller support", and 
 
 The numbers are guesses. No real controller has been tried, nor its gyro.
 
+
+### v1.69 — 2026-12-29 (P2-54: they talk, and what he can give up)
+
+Jamison, 2026-12-29: "Go hard on these tonight, especially on dialogue. I want you to run tests until the smaller models can't tell if it's AI or not", with progression as the second priority. Nothing below is ruled: how much they talk, every line, and memories as the price for strength wait for him.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | **Taln and Toa'uma talk at his stations.** 20 long talks (113 pieces) are told a piece at a time when it is quiet round him: at most 3 enemies within 15 m for 1.2 s, and nobody has touched him for 2.5 s. 11 s between two pieces. With 9 of them on him they stop, and go on there later ("Where was I?" "Horse."), in the next run if they have to. Cut short twice, a piece is told to its end. A station has a talk of its own; the others come in an order | `KitTalk`, `KitTalkText`, `kit_talk_tuning.tres` | In place of row 9 of v1.66, three lines a run |
+| 2 | What happens is called out: the Thunderclast on its knees and up again, he is back on his feet, the Well under 35%, each trade and elite he meets. 12 s between two calls, 50 s before the same one. A call cuts in on a talk | `KitTalk.call_out` | They are in the fight with him |
+| 3 | Each station has its own words as he begins, when the Fortress falls, and on the end screen, several ways each. No piece comes twice before all of its kind have been used | `KitTalkText`, `MetaState.talk_used` | He plays a station more than once |
+| 4 | Between two runs the station screen tells the next piece, one after each run | `KitMenu` | Time to read it |
+| 5 | The pause menu sets how much they talk: all of it, only calls, or not at all. Kept when he begins the story again | `MetaState.talk_much` | Not everybody wants it |
+| 6 | **Memories**: after a run that Held a station for the first time he may give up one of up to three memories, once all of that talk is told. One kit hits a third harder for good (`Kit.step`), and he doesn't know the thing any more: now and then Toa'uma tells him about it. His name is asked for last, after six others, and is for all four kits. He may keep them all. `memories_on` turns it off | `KitTalk.memories_to_give`, `MetaState.memories_given`, `memories_due` | The demo page "Taln, nine stations" tried it; what makes him stronger between runs was open |
+| 7 | With three memories gone or five stations Held somebody else speaks with Toa'uma's voice now and then: he is kind, and his grammar is right. Toa'uma says it wasn't him. With six gone Taln loses his way in what he says | `other_*`, `far_*` | Narrative Bible §5.2: unreliable about who is speaking |
+| 8 | The log says what was told (`talk`) and where it was cut (`talk_stopped`) | `KitRunLog` | To see how much of it he heard |
+
+Every line went through blind tests: a sheet of 12 short exchanges, 3 of ours and 9 from novels and game scripts by people, and a judge who isn't told how many are which. First drafts were called AI nine times of ten. What was called AI was rewritten or thrown out, over ten rounds. Fresh judges on the pieces that are left, a random 108 of them: Sonnet called 15% of ours AI and 10% of what people wrote; Haiku called none of 15 and 9% of people's. The pieces had been picked by earlier rounds with Sonnet, which helps them.
+
+Kit bot, the whole story in one go (`--story --talk`), four seeds: all four stations Held in four runs each; 6 to 10 pieces and 4 to 6 calls a run with 7 s between pieces, which is 11 s now.

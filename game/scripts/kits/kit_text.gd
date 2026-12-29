@@ -160,7 +160,7 @@ const HEALTH := "Health"
 const SHUT := "shut"
 
 ## Taln's story, by KitStation.id (P2-51). name; kit: how he comes by it; rule:
-## what he does without there; taln: as he begins; toauma: when the Fortress falls.
+## what he does without there. What they say there is KitTalkText's.
 const STORY := "Taln's stations"
 const STORY_LINE := "One station a run. You come to a new kit at each."
 const STATIONS: Dictionary[StringName, Dictionary] = {
@@ -168,39 +168,38 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"name": "The Shelf",
 		"kit": "You throw yourself and hit by how fast you land.",
 		"rule": "You fall through if you stand where you just landed.",
-		"taln": "I've fallen here before. I know where not to stand.",
-		"toauma": "You fall here nine times. I counted.",
 	},
 	&"watch": {
 		"name": "The Long Watch",
-		"kit": "\"My grandmother kept this alive on the crossing. I've fed it since.\"",
+		"kit": "\"This is my grandmother's. You have to feed it every day.\"",
 		"rule": "You get no quiet between the waves.",
-		"taln": "I'll take the first watch. Jezrien can have the second.",
-		"toauma": "Nobody comes for second watch. I looked.",
 	},
 	&"gates": {
 		"name": "The Gates",
-		"kit": "\"I've had time to get good at walls.\"",
+		"kit": "\"I've built a lot of these. The corners are the hard part.\"",
 		"rule": "They come through three gaps, and one of them is always shut.",
-		"taln": "Kalak would build this better. I'll build it twice.",
-		"toauma": "Wall is crooked. I said left.",
 	},
 	&"quiet_field": {
 		"name": "The Quiet Field",
-		"kit": "\"I trained soldiers for this. I can do the same with stone.\"",
+		"kit": "\"I trained soldiers for years. Farm boys, mostly.\"",
 		"rule": "They come from any side, and you can't see them on the map.",
-		"taln": "They aren't coming back. I hope they're resting.",
-		"toauma": "These soldiers do not talk back. You will like them.",
 	},
 }
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma"}
-## What he says at the end, by whether he Held it.
-const STORY_ENDS: Dictionary[bool, String] = {true: "That's one more. I'm still here.", false: "That one was bad. Again."}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
 const STORY_HELD := "Held: %s"
 const STORY_ALL := "You've been to every station there is so far."
 const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_LINE := "You go back to the first station, without your marks."
+## He gives up a memory for a kit's strength (P2-54).
+const GIVE_TITLE := "You can give one of these up"
+const GIVE_LINE := "You won't know it afterwards. Toa'uma will."
+const GIVE_ROW := "%s hits a third harder from now on."
+const GIVE_ALL := "All four hit a third harder from now on."
+const GIVE_NONE := "Keep them"
+const GIVE_NONE_LINE := "Nothing changes."
+const GIVEN := "Given up: %s"
+const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
 const KIT_BACK := "You have it back. It goes on by itself until you take it."
 const FELL_THROUGH := "You fell through"
 const GO_ON := "Go on"

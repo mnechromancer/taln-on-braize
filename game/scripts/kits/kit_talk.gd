@@ -1,0 +1,346 @@
+class_name KitTalk
+extends RefCounted
+## Who says what on a station of Taln's story, and when (P2-54, spec v1.69).
+## Taln and Toa'uma tell long things in pieces, when it is quiet round him. They
+## stop as soon as it isn't and go on later, in the next run if they have to.
+## What happens in the run cuts in: a call, or what they say about the place.
+## KitStory makes one and ticks it at a station only, so free play is silent.
+##
+## The words are KitTalkText's, the times KitTalkTuning's, and what has been
+## said is kept in MetaState.
+
+## How much they talk (MetaState.talk_much).
+enum Much { ALL, CALLS, NOTHING }
+
+## A line of his story's: what, and which piece of it.
+signal began(name: StringName, index: int)
+signal stopped(name: StringName, index: int, line: int)
+
+const TUNING: KitTalkTuning = preload("res://data/tuning/kits/kit_talk_tuning.tres")
+## The elites' and the trades' own calls are "bark." and their id.
+const OPENS := &"bark.opens"
+const RISES := &"bark.rises"
+const DOWN := &"bark.down"
+const WELL_LOW := &"bark.well_low"
+const SMALL := &"bark.quiet"
+
+var tuning: KitTalkTuning = TUNING
+var story: KitStory
+var run: KitRun
+
+## Lines still to come of what is being said, each [who, text].
+var _lines: Array = []
+var _left: float = 0.0
+## What is being said: its name, its piece and how many lines are out. Empty: nobody talks.
+var _name: StringName = &""
+var _index: int = 0
+var _said: int = 0
+## Lines that only lead back into a talk don't count as told.
+var _lead: int = 0
+## How often this piece was cut short in this run.
+var _cuts: int = 0
+## {name, left, waits} of what is to be said soon.
+var _due: Array[Dictionary] = []
+var _quiet: float = 0.0
+var _gap: float = 0.0
+var _since_call: float = INF
+var _last_call: Dictionary[StringName, float] = {}
+var _clock: float = 0.0
+var _turn: int = 0
+var _well_told: bool = false
+
+
+func _init(of: KitStory) -> void:
+	story = of
+	run = of.run
+	run.breaker_opened.connect(call_out.bind(OPENS))
+	run.breaker_rose.connect(call_out.bind(RISES))
+	run.taln().came_back.connect(call_out.bind(DOWN))
+	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
+
+
+func reset() -> void:
+	_lines.clear()
+	_due.clear()
+	_name = &""
+	_quiet = 0.0
+	_cuts = 0
+	_gap = tuning.gap
+	_since_call = INF
+	_last_call.clear()
+	_clock = 0.0
+	_well_told = false
+
+
+func is_talking() -> bool:
+	return _name != &""
+
+
+## Said at this moment of the run, this much later.
+func moment(name: StringName, after: float) -> void:
+	if story.is_on() and _much() == Much.ALL and not KitTalkText.pieces(name).is_empty():
+		_due.append({"name": name, "left": after, "waits": INF})
+
+
+## Something happened, and one of them says so, unless one of them just did.
+func call_out(name: StringName) -> void:
+	if not story.is_on() or run.over or _much() == Much.NOTHING or KitTalkText.pieces(name).is_empty():
+		return
+	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
+		return
+	_since_call = 0.0
+	_last_call[name] = _clock
+	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})
+
+
+func tick(delta: float) -> void:
+	_clock += delta
+	_since_call += delta
+	_gap -= delta
+	_quiet = _quiet + delta if is_quiet() else 0.0
+	if not _well_told and run.well_health < run.tuning.well_health * tuning.well_low:
+		_well_told = true
+		call_out(WELL_LOW)
+	_tick_due(delta)
+	if is_talking():
+		_left -= delta
+		if _is_talk() and _cuts < tuning.cuts_most and _near() >= tuning.stops_at:
+			stop()
+		elif _left <= 0.0:
+			_next_line()
+	elif _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL:
+		_say_next()
+
+
+## Nobody much is near him and nobody has touched him.
+func is_quiet() -> bool:
+	var body: KitTaln = run.taln()
+	return body.is_up() and body.since_hurt >= tuning.unhurt_for and _near() <= tuning.few
+
+
+func _near() -> int:
+	return run.swarm().query_count_in_radius(run.taln().global_position, tuning.near)
+
+
+func _much() -> Much:
+	return Meta.state().talk_much as Much
+
+
+func _is_talk() -> bool:
+	return KitTalkText.TOPICS.has(_name)
+
+
+func _tick_due(delta: float) -> void:
+	for one: Dictionary in _due.duplicate():
+		one.left -= delta
+		if one.left > 0.0:
+			continue
+		# A call or a moment waits for another, and a talk for both.
+		if is_talking() and not _is_talk():
+			one.waits -= delta
+			if one.waits <= 0.0:
+				_due.erase(one)
+			continue
+		stop()
+		_due.erase(one)
+		_say(one.name, pick(one.name), 0)
+
+
+# --- what comes next -------------------------------------------------------------
+
+## A piece of a pool he hasn't heard yet; all heard, they begin again.
+static func pick(pool: StringName) -> int:
+	var state: Meta = Meta.state()
+	var most: int = KitTalkText.pieces(pool).size()
+	var used: Array = state.talk_used.get(pool, [])
+	if used.size() >= most:
+		# Not the last one again at once.
+		used = [used[-1]] if most > 1 else []
+	for i in most:
+		if not used.has(i):
+			used.append(i)
+			state.talk_used[pool] = used
+			state.keep_talk()
+			return i
+	return -1
+
+
+static func _has_fresh(pool: StringName) -> bool:
+	return (Meta.state().talk_used.get(pool, []) as Array).size() < KitTalkText.pieces(pool).size()
+
+
+## The talk they are at, or the next one: the station's own first, then in order.
+func topic() -> StringName:
+	var state: Meta = Meta.state()
+	if is_left(state.talk_topic):
+		return state.talk_topic
+	var held: int = state.stations_held.size()
+	var next: StringName = &""
+	for id: StringName in KitTalkText.TOPICS:
+		var about: Dictionary = KitTalkText.TOPICS[id]
+		if not is_left(id):
+			continue
+		if story.is_on() and about.get("at", &"") == story.station.id:
+			next = id
+			break
+		if next == &"" and about.from <= held:
+			next = id
+	return next
+
+
+## Whether some of a talk is still to be told.
+static func is_left(id: StringName) -> bool:
+	return id != &"" and Meta.state().talk_told.get(id, 0) < KitTalkText.pieces(id).size()
+
+
+static func is_told(id: StringName) -> bool:
+	return Meta.state().talk_told.get(id, 0) >= KitTalkText.pieces(id).size()
+
+
+## Every so many pieces something else than the talk they are at.
+func _aside() -> StringName:
+	var state: Meta = Meta.state()
+	var given: Array[StringName] = state.memories_given
+	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and _has_fresh(&"after.far"):
+		return &"after.far"
+	if (state.stations_held.size() >= tuning.other_held or given.size() >= tuning.other_given) \
+			and _turn % tuning.other_every == 0 and _has_fresh(&"other"):
+		return &"other"
+	if not given.is_empty() and _turn % tuning.after_every == 0:
+		for i in range(given.size() - 1, -1, -1):
+			var pool := StringName("after." + given[i])
+			if _has_fresh(pool):
+				return pool
+	if _turn % tuning.small_every == 0:
+		return SMALL
+	return &""
+
+
+func _say_next() -> void:
+	_turn += 1
+	var state: Meta = Meta.state()
+	# Cut short, they go on with that first.
+	var pool: StringName = _aside() if state.talk_line == 0 else &""
+	if pool != &"":
+		_say(pool, pick(pool), 0)
+		return
+	var id: StringName = topic()
+	if id == &"":
+		_gap = tuning.gap
+		_say(SMALL, pick(SMALL), 0)
+		return
+	if state.talk_topic != id:
+		state.talk_topic = id
+		state.talk_line = 0
+	_say(id, state.talk_told.get(id, 0), state.talk_line)
+
+
+# --- saying it -------------------------------------------------------------------
+
+func _say(name: StringName, index: int, from: int) -> void:
+	var piece: Array = KitTalkText.pieces(name)[index]
+	_name = name
+	_index = index
+	_lead = 0
+	_lines = piece.duplicate()
+	if from > 0:
+		# Asked once where he was, he remembers it the next time.
+		_lines = (_lead_in(KitTalkText.TOPICS[name]) if _cuts <= 1 else []) + piece.slice(_back_to(name, piece, from))
+	_said = piece.size() - (_lines.size() - _lead)
+	began.emit(name, index)
+	_next_line()
+
+
+## Where they go on: at the teller's own last line, or from the beginning.
+func _back_to(name: StringName, piece: Array, from: int) -> int:
+	var teller: StringName = KitTalkText.TOPICS[name].get("tells", &"")
+	for i in range(mini(from, piece.size() - 1), 0, -1):
+		if piece[i][0] == teller:
+			return i
+	return 0
+
+
+func _lead_in(about: Dictionary) -> Array:
+	if not about.has("tells"):
+		return []
+	_lead = 2
+	var other: StringName = KitTalkText.TOAUMA if about.tells == KitTalkText.TALN else KitTalkText.TALN
+	return [[about.tells, KitTalkText.WHERE_WAS_I], [other, about.word]]
+
+
+func _next_line() -> void:
+	if _lines.is_empty():
+		_finish()
+		return
+	var line: Array = _lines.pop_front()
+	if _lead > 0:
+		_lead -= 1
+	else:
+		_said += 1
+	_left = tuning.seconds(line[1])
+	story.spoke.emit(line[0], line[1])
+
+
+func _finish() -> void:
+	if _is_talk():
+		Meta.state().tell(_name, _index + 1)
+		_cuts = 0
+	_name = &""
+	_gap = tuning.gap
+
+
+## Whatever is being said stops there. A talk goes on at that place another time.
+func stop() -> void:
+	if not is_talking():
+		return
+	if _is_talk():
+		if _lines.is_empty():
+			_finish()
+			return
+		Meta.state().stop_telling(_said)
+		_cuts += 1
+		stopped.emit(_name, _index, _said)
+	_name = &""
+	_lines.clear()
+	_gap = tuning.gap_after_stop
+
+
+# --- between runs ----------------------------------------------------------------
+
+## The next piece of the talk they are at, whole, for a screen where he can
+## take his time. Empty: nothing left. It counts as told.
+func tell_a_piece() -> Array:
+	if _much() != Much.ALL:
+		return []
+	var id: StringName = topic()
+	if id == &"":
+		return []
+	var state: Meta = Meta.state()
+	var index: int = state.talk_told.get(id, 0)
+	state.talk_topic = id
+	state.tell(id, index + 1)
+	return KitTalkText.pieces(id)[index]
+
+
+## What they say once it is over.
+func last_words(held: bool) -> Array:
+	var pool := StringName("%s.%s" % [story.station.id, "held" if held else "closed"])
+	return [] if KitTalkText.pieces(pool).is_empty() else KitTalkText.pieces(pool)[pick(pool)]
+
+
+# --- memories --------------------------------------------------------------------
+
+## Memories he can give up now: told to the end, his name after the others.
+func memories_to_give() -> Array[StringName]:
+	var state: Meta = Meta.state()
+	if not tuning.memories_on or state.memories_due <= 0:
+		return []
+	var out: Array[StringName] = KitTalkText.memories().filter(func(id: StringName) -> bool:
+		return is_told(id) and not state.memories_given.has(id) and (id != &"name" or state.memories_given.size() >= tuning.name_after))
+	return out.slice(0, tuning.memories_shown)
+
+
+## How much harder a kit hits for what he has given up.
+static func steps_of(kit: StringName) -> int:
+	return Meta.state().memories_given.filter(func(id: StringName) -> bool:
+		return KitTalkText.TOPICS[id].get("kit", &"") in [kit, &"all"]).size()

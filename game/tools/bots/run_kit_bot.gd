@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates] [--station=shelf|watch|gates|quiet_field|each] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates] [--station=shelf|watch|gates|quiet_field|each] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -15,6 +15,10 @@ extends SceneTree
 ## --held: how many runs he has Held before (0), which says how many kits this one has.
 ## --manners: prints how the kits he has put away got in his way (KitManners).
 ## --told: prints when each new thing came.
+## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
+## --story: plays his story from the first station to the last it has, going again where the Well
+##   went dark, with everything kept from run to run; he gives up a memory whenever he can
+##   (--keeps: never).
 ## --grounds: prints how each kit did on each kind of ground.
 ## --set: a what-if for this run only; map: the layout, after --map. Nothing is saved.
 
@@ -36,6 +40,11 @@ var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
 var away: bool = false
 var told: bool = false
+var talk: bool = false
+var whole_story: bool = false
+var keeps: bool = false
+## Runs at one station before the bot gives up on it.
+const MOST_RUNS := 5
 var grounds: bool = false
 var manners: bool = false
 var held_before: int = 0
@@ -89,12 +98,22 @@ func _run() -> void:
 			manners = true
 		elif arg == "--told":
 			told = true
+		elif arg == "--talk":
+			talk = true
+		elif arg == "--story":
+			whole_story = true
+		elif arg == "--keeps":
+			keeps = true
 		elif arg.begins_with("--set="):
 			_set_number(arg.trim_prefix("--set="))
 	var meta: MetaState = Meta.state()
 	meta.redirect(BOT_META)
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
+	if whole_story:
+		firsts.clear()
+		for run_seed in seeds:
+			await _whole_story(run_seed)
 	for one in stations:
 		station = one
 		map = one.map
@@ -115,6 +134,27 @@ func _run() -> void:
 			await _one(first, run_seed)
 	meta.wipe()
 	quit(failed)
+
+
+## Every station there is, one run after the other, as a player would go through them.
+func _whole_story(run_seed: int) -> void:
+	var meta: Meta = Meta.state()
+	meta.wipe()
+	var story := KitStory.new()
+	var runs: int = 0
+	var tries: int = 0
+	while not story.open_stations().is_empty() and tries < MOST_RUNS:
+		# Which of two is up to the seed.
+		var open: Array[KitStation] = story.open_stations()
+		station = open[(run_seed + runs) % open.size()]
+		map = station.map
+		print(station.id, "   given up: ", ", ".join(meta.memories_given))
+		await _one(station.kit, run_seed * 100 + runs)
+		runs += 1
+		tries = 0 if meta.stations_held.has(station.id) else tries + 1
+	print("story: %d of %d stations Held in %d runs; told: %s; given up: %s" % [meta.stations_held.size(), story.tuning.stations.size(), runs,
+			meta.talk_told, ", ".join(meta.memories_given)])
+	story.free()
 
 
 ## what is <map|run|body|kit|bot>.<key>=<value>, the value written as GDScript would.
@@ -172,6 +212,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
 	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))
 	run.progress.hinted.connect(func(text: String) -> void: new_thing.call("told: " + text))
+	var spoken: Array[String] = []
+	run.story.talk.began.connect(func(what: StringName, index: int) -> void: spoken.append("%d %s %d" % [cycle.play_time, what, index]))
+	run.story.talk.stopped.connect(func(what: StringName, _index: int, line: int) -> void: spoken.append("%d stopped %s at line %d" % [cycle.play_time, what, line]))
 	run.progress.took.connect(func(kit: Kit) -> void:
 		new_thing.call("takes " + kit.id)
 		kits_at.append(str(int(cycle.play_time))))
@@ -235,6 +278,14 @@ func _one(first: StringName, run_seed: int) -> void:
 			var one: KitRun.OnGround = run.by_ground[key]
 			print("      %-15s %4d s  %3d kills a minute  %3d damage a minute" % [key, one.seconds,
 					one.kills * 60.0 / maxf(one.seconds, 1.0), one.hurt * 60.0 / maxf(one.seconds, 1.0)])
+	if talk:
+		print("      talk: ", ", ".join(spoken))
+	if whole_story and menu.asks == &"end":
+		menu._held = 0.0
+		menu.press(0)
+		menu._held = 0.0
+		if menu.asks == &"memory":
+			menu.press(menu._rows.size() - 1 if keeps else 0)
 	if manners:
 		print(watch.line())
 	if told:

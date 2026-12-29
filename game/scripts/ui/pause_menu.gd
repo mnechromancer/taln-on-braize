@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause (spec v1.52), on every map: Esc, P or the pad's Start stops the
-## game and shows Go on, Report a bug, Controller, Start over and Quit. The same button
+## game and shows Go on, Report a bug, Controller, how much they talk (at a
+## station of his story), Start over and Quit. The same button
 ## goes on again. Pressed while the game can't stop (the Return, a Welcome or
 ## Catalyze window, the breaker's fall) it stops as soon as that is over, or
 ## not at all if pressed again first. Under another paused menu it does
@@ -100,6 +101,8 @@ func open() -> void:
 	is_open = true
 	_disarm()
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
+	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
+	_rows[&"talk"].text = KitText.TALK_ROWS[Meta.state().talk_much]
 	_cover.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -118,7 +121,7 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, report, controller, start_over or quit.
+## Presses a row: go_on, report, controller, talk, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -129,6 +132,10 @@ func press(id: StringName) -> void:
 		&"controller":
 			_disarm()
 			controller.open()
+		&"talk":
+			_disarm()
+			Meta.state().set_talk_much((Meta.state().talk_much + 1) % KitText.TALK_ROWS.size())
+			_rows[&"talk"].text = KitText.TALK_ROWS[Meta.state().talk_much]
 		_:
 			if _armed != id:
 				_disarm()
@@ -168,4 +175,5 @@ func _build() -> void:
 		column.add_child(row)
 		_rows[id] = row
 	_rows[&"controller"].visible = false
+	_rows[&"talk"].visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

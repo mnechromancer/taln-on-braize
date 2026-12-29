@@ -1,0 +1,65 @@
+class_name KitTalkTuning
+extends Resource
+## When Taln and Toa'uma talk on the four-kit run, and for how long (P2-54,
+## spec v1.69). What they say is KitTalkText's. Values live in
+## data/tuning/kits/kit_talk_tuning.tres; the defaults here are deliberately
+## zero.
+
+@export_group("A line")
+## A line stays this long, and so much longer for each letter.
+@export_range(0.0, 10.0, 0.05, "suffix:s") var line_base: float = 0.0
+@export_range(0.0, 1.0, 0.001, "suffix:s") var line_letter: float = 0.0
+@export_range(0.0, 30.0, 0.1, "suffix:s") var line_least: float = 0.0
+@export_range(0.0, 30.0, 0.1, "suffix:s") var line_most: float = 0.0
+
+@export_group("When they talk")
+## It is quiet with at most so many of them this near him, for so long, and
+## nobody has touched him for a while.
+@export_range(0.0, 100.0, 0.5, "suffix:m") var near: float = 0.0
+@export_range(0, 100, 1) var few: int = 0
+@export_range(0.0, 30.0, 0.1, "suffix:s") var quiet_for: float = 0.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var unhurt_for: float = 0.0
+## Between two pieces, and before they go on where they stopped.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var gap: float = 0.0
+@export_range(0.0, 120.0, 0.5, "suffix:s") var gap_after_stop: float = 0.0
+## They stop with this many near.
+@export_range(1, 200, 1) var stops_at: int = 1
+## Cut short so often, they tell a piece to its end whoever comes.
+@export_range(1, 20, 1) var cuts_most: int = 1
+
+@export_group("What happens")
+## Between two calls, and before the same thing is called again. One that has
+## waited too long isn't said.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var call_gap: float = 0.0
+@export_range(0.0, 600.0, 1.0, "suffix:s") var call_again: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var call_waits: float = 0.0
+@export_range(0.0, 10.0, 0.1, "suffix:s") var call_after: float = 0.0
+## The Well is low under this share of its Health.
+@export_range(0.0, 1.0, 0.01) var well_low: float = 0.0
+
+@export_group("Between the talks")
+## Every so many pieces is something small instead.
+@export_range(1, 50, 1) var small_every: int = 1
+## With a memory given up, every so many pieces is about it.
+@export_range(1, 50, 1) var after_every: int = 1
+## Somebody else speaks with Toa'uma's voice, every so many pieces, once he has
+## Held so many stations or given up so many memories.
+@export_range(1, 50, 1) var other_every: int = 1
+@export_range(0, 9, 1) var other_held: int = 0
+@export_range(0, 20, 1) var other_given: int = 0
+## With so many memories given up he loses his way in what he says.
+@export_range(1, 50, 1) var far_every: int = 1
+@export_range(0, 20, 1) var far_given: int = 0
+
+@export_group("Memories")
+## After a station he Held for the first time he may give one up. Off: he can't.
+@export var memories_on: bool = true
+## He picks from so many.
+@export_range(1, 9, 1) var memories_shown: int = 1
+## His name is only asked for once he has given up so many others.
+@export_range(0, 20, 1) var name_after: int = 0
+
+
+## How long a line stays.
+func seconds(text: String) -> float:
+	return clampf(line_base + text.length() * line_letter, line_least, line_most)

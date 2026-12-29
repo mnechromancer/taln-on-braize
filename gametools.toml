@@ -990,3 +990,17 @@ watch = [
     "game/tools/build_kit_run.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_54]
+script = "game/tools/checks/p2_54_checks.gd"
+about = "what Taln and Toa'uma say on his stations: the book and its rules, a talk told in pieces while it is quiet, cut short and gone on with, calls, how much they talk, a piece between runs, the memories he gives up"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/",
+    "game/scripts/meta/",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/tools/checks/p2_41_base.gd",
+]

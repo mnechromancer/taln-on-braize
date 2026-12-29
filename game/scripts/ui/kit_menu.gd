@@ -17,9 +17,13 @@ const FIRST_KIT := 1
 const APART := 12
 const START_APART := 5
 
+## After which run a piece was told between runs, and that piece.
+static var _told_at: int = 0
+static var _told: Array = []
+
 @export var run: KitRun
 
-## &"start", &"story", &"map", &"next", &"offer", &"end", or empty while it is shut.
+## &"start", &"story", &"map", &"next", &"offer", &"end", &"memory", or empty while it is shut.
 var asks: StringName = &""
 
 var _column: VBoxContainer
@@ -132,6 +136,11 @@ func ask_story() -> void:
 	if not held.is_empty():
 		_column.add_child(MenuLook.label(KitText.STORY_HELD % ", ".join(held.map(func(one: KitStation) -> String:
 			return KitText.STATIONS[one.id].name)), 16, MenuLook.TEXT))
+	var given: Array[StringName] = Meta.state().memories_given
+	if not given.is_empty():
+		_column.add_child(MenuLook.label(KitText.GIVEN % ", ".join(given.map(func(id: StringName) -> String:
+			return KitTalkText.TOPICS[id].memory)), 16, MenuLook.DIM))
+	_talk(_piece_between())
 	if open.is_empty():
 		_column.add_child(MenuLook.label(KitText.STORY_ALL, 16, MenuLook.TEXT))
 		_row(KitText.STORY_AGAIN, KitText.STORY_AGAIN_LINE, MenuLook.TEXT, func() -> void:
@@ -142,6 +151,18 @@ func ask_story() -> void:
 		_row(words.name, "%s: %s\n%s" % [KitText.NAMES[station.kit], words.kit, words.rule], run.kit(station.kit).color(), _go_to_station.bind(station))
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back)
 	_rows[0].grab_focus()
+
+
+## Before a run there is time for a piece of what they are telling: one after
+## each run, and the same one if he looks again.
+func _piece_between() -> Array:
+	var marks: int = Meta.state().station_marks
+	if marks == 0:
+		return []
+	if _told_at != marks:
+		_told_at = marks
+		_told = run.story.talk.tell_a_piece()
+	return _told
 
 
 func _go_back() -> void:
@@ -220,11 +241,13 @@ func ask_offer(from: Array[Dictionary]) -> void:
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
 	_open(&"end", KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
+	var held: bool = outcome == Cycle.Outcome.HELD
+	if run.story.is_on():
+		_talk(run.story.talk.last_words(held))
 	for line in end_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
-	var held: bool = outcome == Cycle.Outcome.HELD
 	if run.story.is_on() and held:
-		_row(KitText.GO_ON, "", MenuLook.HONOR, ask_story)
+		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on)
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over)
 	elif run.story.is_on():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station))
@@ -235,11 +258,45 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	_rows[0].grab_focus()
 
 
+## After a station he Held for the first time he may give something up.
+func _go_on() -> void:
+	if run.story.talk.memories_to_give().is_empty():
+		ask_story()
+	else:
+		ask_memory()
+
+
+func ask_memory() -> void:
+	_open(&"memory", KitText.GIVE_TITLE, KitText.GIVE_LINE)
+	for id in run.story.talk.memories_to_give():
+		var about: Dictionary = KitTalkText.TOPICS[id]
+		var all: bool = about.kit == &"all"
+		_row(about.memory, KitText.GIVE_ALL if all else KitText.GIVE_ROW % KitText.NAMES[about.kit],
+				MenuLook.HONOR if all else run.kit(about.kit).color(), _give.bind(id))
+	_row(KitText.GIVE_NONE, KitText.GIVE_NONE_LINE, MenuLook.TEXT, _give.bind(&""))
+	# Kept is what a hasty press does.
+	_rows[-1].grab_focus()
+
+
+func _give(id: StringName) -> void:
+	Meta.state().give_memory(id)
+	ask_story()
+
+
+## What they say on a screen, one line under the other.
+func _talk(piece: Array) -> void:
+	for line: Array in piece:
+		var said: Label = MenuLook.label("%s:  %s" % [KitText.SPEAKERS[line[0]], line[1]], 17,
+				MenuLook.HONOR if line[0] == KitTalkText.TOAUMA else Color("d8d2c4"))
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.custom_minimum_size.x = WIDTH
+		_column.add_child(said)
+
+
 func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 	var seconds: int = int(Cycle.director().play_time)
 	var lines: Array[String] = []
 	if run.story.is_on():
-		lines.append("%s:  %s" % [KitText.SPEAKERS[&"taln"], KitText.STORY_ENDS[outcome == Cycle.Outcome.HELD]])
 		lines.append(KitText.marks(Meta.state().station_marks))
 	lines.append_array([
 		"%s      %s      %s" % [KitText.END_TIME % [seconds / 60, seconds % 60], KitText.END_KILLS % run.kills,

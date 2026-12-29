@@ -5,7 +5,8 @@ extends Node
 ## Return sequence has been seen, the chosen Aspect and the opened gates
 ## (P2-10), the gates a breaker has revealed (P2-23) and the skills Taln
 ## has owned (P2-24), how many four-kit runs he has Held (P2-43), and his
-## story's stations and the count of its runs (P2-51); optional
+## story's stations and the count of its runs (P2-51), with what has been told
+## there and the memories he has given up (P2-54); optional
 ## keys, so older files still load. Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
@@ -47,6 +48,19 @@ var kit_hints: Array[StringName] = []
 ## at one, Held or not (P2-51).
 var stations_held: Array[StringName] = []
 var station_marks: int = 0
+## What Taln and Toa'uma have told each other (P2-54, KitTalkText): pieces told
+## of each talk, the one they are at, how many lines of its next piece are out,
+## and which pieces of a pool were used.
+var talk_told: Dictionary[StringName, int] = {}
+var talk_topic: StringName = &""
+var talk_line: int = 0
+var talk_used: Dictionary[StringName, Array] = {}
+## How much they talk (KitTalk.Much): the player's own choice, his story begun
+## again or not.
+var talk_much: int = 0
+## Memories he has given up, in that order, and how often he may still choose one.
+var memories_given: Array[StringName] = []
+var memories_due: int = 0
 
 
 ## The MetaState autoload.
@@ -169,14 +183,56 @@ func mark_station(id: StringName, held: bool) -> void:
 	station_marks += 1
 	if held and not stations_held.has(id):
 		stations_held.append(id)
+		memories_due += 1
+	_changed()
+
+
+## So many pieces of a talk are told.
+func tell(talk: StringName, pieces: int) -> void:
+	talk_told[talk] = pieces
+	talk_line = 0
+	_changed()
+
+
+## They were cut short in the talk they are at, after so many lines.
+func stop_telling(lines: int) -> void:
+	talk_line = lines
+	_changed()
+
+
+## A piece of a pool was used.
+func keep_talk() -> void:
+	_changed()
+
+
+func set_talk_much(much: int) -> void:
+	talk_much = much
+	_changed()
+
+
+## He gives up a memory for good, or keeps them all (empty): either way he has chosen.
+func give_memory(id: StringName) -> void:
+	memories_due = maxi(0, memories_due - 1)
+	if id != &"" and not memories_given.has(id):
+		memories_given.append(id)
 	_changed()
 
 
 ## His story from the first station, with no marks.
 func begin_story_again() -> void:
+	_forget_story()
+	_changed()
+
+
+func _forget_story() -> void:
 	stations_held.clear()
 	station_marks = 0
-	_changed()
+	talk_told.clear()
+	talk_topic = &""
+	talk_line = 0
+	talk_used.clear()
+	memories_given.clear()
+	memories_due = 0
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -207,8 +263,8 @@ func wipe() -> void:
 	known_skills.clear()
 	kit_runs_held = 0
 	kit_hints.clear()
-	stations_held.clear()
-	station_marks = 0
+	_forget_story()
+	talk_much = 0
 	_changed()
 
 
@@ -224,8 +280,8 @@ func load_state() -> void:
 	known_skills.clear()
 	kit_runs_held = 0
 	kit_hints.clear()
-	stations_held.clear()
-	station_marks = 0
+	_forget_story()
+	talk_much = 0
 	if FileAccess.file_exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary and int((data as Dictionary).get("schema_version", 0)) == SCHEMA_VERSION:
@@ -250,6 +306,18 @@ func load_state() -> void:
 			for station: Variant in d.get("stations_held", []):
 				stations_held.append(StringName(station))
 			station_marks = int(d.get("station_marks", 0))
+			var told: Dictionary = d.get("talk_told", {})
+			for talk: String in told:
+				talk_told[StringName(talk)] = int(told[talk])
+			talk_topic = StringName(d.get("talk_topic", ""))
+			talk_line = int(d.get("talk_line", 0))
+			var used: Dictionary = d.get("talk_used", {})
+			for pool: String in used:
+				talk_used[StringName(pool)] = (used[pool] as Array).map(func(i: Variant) -> int: return int(i))
+			talk_much = int(d.get("talk_much", 0))
+			for memory: Variant in d.get("memories_given", []):
+				memories_given.append(StringName(memory))
+			memories_due = int(d.get("memories_due", 0))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -278,7 +346,21 @@ func save() -> void:
 		"kit_hints": kit_hints.map(func(h: StringName) -> String: return String(h)),
 		"stations_held": stations_held.map(func(s: StringName) -> String: return String(s)),
 		"station_marks": station_marks,
+		"talk_told": _named(talk_told),
+		"talk_topic": String(talk_topic),
+		"talk_line": talk_line,
+		"talk_used": _named(talk_used),
+		"talk_much": talk_much,
+		"memories_given": memories_given.map(func(m: StringName) -> String: return String(m)),
+		"memories_due": memories_due,
 	}, "\t"))
+
+
+func _named(from: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for id: StringName in from:
+		out[String(id)] = from[id]
+	return out
 
 
 func _changed() -> void:

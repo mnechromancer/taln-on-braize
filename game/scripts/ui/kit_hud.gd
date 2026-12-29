@@ -369,7 +369,7 @@ func say(text: String) -> void:
 func _on_spoke(who: StringName, text: String) -> void:
 	_spoken.text = "%s:  %s" % [KitText.SPEAKERS[who], text]
 	_spoken.add_theme_color_override(&"font_color", KitLook.PALETTE.color(&"honor") if who == &"toauma" else TEXT)
-	_spoken_left = run.story.tuning.line_seconds
+	_spoken_left = run.story.talk.tuning.seconds(text) + 0.4
 
 
 ## Something new, over the buttons, one after the other.

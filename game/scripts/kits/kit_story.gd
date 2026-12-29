@@ -30,8 +30,9 @@ var station: KitStation
 var holes: Array[Hole] = []
 ## Where the last wave came from, on a station with places of its own.
 var wave_place: int = -1
+## Who says what (P2-54).
+var talk: KitTalk
 
-var _due: Array[Dictionary] = []
 var _fallen_left: float = -1.0
 
 
@@ -40,6 +41,7 @@ func set_up(of: KitRun) -> void:
 	run.landed_hard.connect(_on_landed_hard)
 	run.outpost_fell.connect(_on_outpost_fell)
 	run.ended.connect(_on_ended)
+	talk = KitTalk.new(self)
 
 
 # --- what is open, and what he has ------------------------------------------------
@@ -91,14 +93,18 @@ func begin(at: KitStation) -> void:
 	reset()
 	station = at
 	run.begin(at.kit)
-	_say_soon(&"taln", KitText.STATIONS[at.id].taln, tuning.begin_after)
+	# What he has given up, his kits hit harder for.
+	for kit in run.kits:
+		kit.step = KitTalk.steps_of(kit.id)
+	talk.moment(StringName(at.id + ".begin"), tuning.begin_after)
 
 
 func reset() -> void:
 	station = null
 	wave_place = -1
 	_fallen_left = -1.0
-	_due.clear()
+	if talk:
+		talk.reset()
 	for hole in holes:
 		hole.ring.queue_free()
 	holes.clear()
@@ -107,28 +113,21 @@ func reset() -> void:
 func tick(delta: float) -> void:
 	if station == null:
 		return
-	for i in range(_due.size() - 1, -1, -1):
-		_due[i].left -= delta
-		if _due[i].left <= 0.0:
-			var line: Dictionary = _due.pop_at(i)
-			spoke.emit(line.who, line.text)
+	talk.tick(delta)
 	_tick_holes(delta)
-
-
-func _say_soon(who: StringName, text: String, after: float) -> void:
-	_due.append({"who": who, "text": text, "left": after})
 
 
 ## With the Fortress down he has his other kits back, and all they could do.
 func _on_outpost_fell(_stone: KitFoeStone) -> void:
 	if station == null:
 		return
-	_say_soon(&"toauma", KitText.STATIONS[station.id].toauma, tuning.fortress_after)
+	talk.moment(StringName(station.id + ".fortress"), tuning.fortress_after)
 	run.progress.give_back(kits_from_before())
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
 	if station:
+		talk.stop()
 		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD)
 
 
