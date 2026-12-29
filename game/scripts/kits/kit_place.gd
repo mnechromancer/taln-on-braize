@@ -406,16 +406,16 @@ func _cut_pillar(stone: KitStone, to: float) -> void:
 
 func _on_pillar_broke(stone: KitStone, toward: Vector3) -> void:
 	var which: Vector2i = _columns_of[stone]
-	_cut_pillar(stone, KitPillars.TUNING.stump)
+	_cut_pillar(stone, KitPillars.tuning.stump)
 	var pieces := KitFallen.new(_pillar_columns.slice(which.x, which.x + which.y), stone.global_position, toward,
-			KitPillars.TUNING.stump, _pillars.material_override, _rng)
+			KitPillars.tuning.stump, _pillars.material_override, _rng)
 	_dressed.add_child(pieces)
 	_fallen[stone] = pieces
 
 
 func _on_pillar_landed(from: Vector3, to: Vector3, _hits: int) -> void:
 	for share: float in [0.2, 0.55, 0.9]:
-		marks.strike(from.lerp(to, share), KitPillars.TUNING.wide * 1.3, 0.8, 0.0)
+		marks.strike(from.lerp(to, share), KitPillars.tuning.wide * 1.3, 0.8, 0.0)
 
 
 func _on_pillar_grew(stone: KitStone) -> void:
@@ -436,7 +436,7 @@ func _show_fallen() -> void:
 			KitPillars.GROWING:
 				var share: float = KitPillars.share_of(one)
 				pieces.show_sinking(minf(1.0, share * 1.6))
-				_cut_pillar(one.stone, lerpf(KitPillars.TUNING.stump, one.stone.height - 0.01, share))
+				_cut_pillar(one.stone, lerpf(KitPillars.tuning.stump, one.stone.height - 0.01, share))
 
 
 func _around_the_map(tall: float) -> AABB:

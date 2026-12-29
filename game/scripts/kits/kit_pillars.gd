@@ -14,7 +14,9 @@ signal grew(stone: KitStone)
 
 enum { FALLING, LYING, GROWING }
 
-const TUNING: KitPillarTuning = preload("res://data/tuning/kits/kit_pillar_tuning.tres")
+## No constant: what is read off one is fixed when the script is built, and a
+## what-if of the bot (--set=pillar.<key>) would change nothing.
+static var tuning: KitPillarTuning = preload("res://data/tuning/kits/kit_pillar_tuning.tres")
 
 
 class Fallen:
@@ -57,32 +59,32 @@ func stands(stone: KitStone) -> bool:
 ## Whether it comes down if he, or his wall, comes into it like this.
 func would_fall(stone: Object, going: Vector3) -> bool:
 	var pillar := stone as KitStone
-	return TUNING.on and _run.layout.pillars_fall and pillar != null and pillar.radius > 0.0 \
-			and Vector2(going.x, going.z).length() >= TUNING.speed and stands(pillar)
+	return tuning.on and _run.layout.pillars_fall and pillar != null and pillar.radius > 0.0 \
+			and Vector2(going.x, going.z).length() >= tuning.speed and stands(pillar)
 
 
 ## Where it goes over, from its foot to its top, and on to where its pieces stop.
 static func line_of(stone: KitStone, toward: Vector3) -> Array[Vector3]:
 	var line: Array[Vector3] = _under(stone, toward)
-	return [line[0], line[1] + toward * TUNING.rolls]
+	return [line[0], line[1] + toward * tuning.rolls]
 
 
 ## How far to each side of that line it reaches, so far from the pillar's middle:
 ## its pieces come apart.
 static func reach_at(stone: KitStone, off: float) -> float:
-	return lerpf(TUNING.wide, TUNING.rolls_wide, clampf(off / (_tall(stone) + TUNING.rolls), 0.0, 1.0))
+	return lerpf(tuning.wide, tuning.rolls_wide, clampf(off / (_tall(stone) + tuning.rolls), 0.0, 1.0))
 
 
 ## Whether somebody there is struck by it, between so far and so far off.
 static func is_under(stone: KitStone, toward: Vector3, at: Vector3, near: float = 0.0, far: float = INF) -> bool:
 	var off := Vector3(at.x - stone.global_position.x, 0.0, at.z - stone.global_position.z)
 	var along: float = off.dot(toward)
-	return along >= near and along <= minf(far, _tall(stone) + TUNING.rolls) and (off - toward * along).length() <= reach_at(stone, along)
+	return along >= near and along <= minf(far, _tall(stone) + tuning.rolls) and (off - toward * along).length() <= reach_at(stone, along)
 
 
 ## From its middle to where its top comes down.
 static func _tall(stone: KitStone) -> float:
-	return stone.height - TUNING.stump + stone.radius
+	return stone.height - tuning.stump + stone.radius
 
 
 static func _under(stone: KitStone, toward: Vector3) -> Array[Vector3]:
@@ -98,10 +100,10 @@ func strike(stone: KitStone, going: Vector3, by: Kit) -> void:
 	one.toward = Vector3(going.x, 0.0, going.z).normalized()
 	fallen.append(one)
 	count += 1
-	stone.cut(TUNING.stump)
+	stone.cut(tuning.stump)
 	broke.emit(stone, one.toward)
 	var at: Vector3 = stone.global_position
-	_run.fx.puff(at + Vector3.UP * TUNING.stump, 18, KitLook.PALETTE.color(&"bone"), 6.0, 0.26)
+	_run.fx.puff(at + Vector3.UP * tuning.stump, 18, KitLook.PALETTE.color(&"bone"), 6.0, 0.26)
 	_run.sounds.play(&"broke", at, 0.6, 1.25)
 
 
@@ -110,18 +112,18 @@ func tick(delta: float) -> void:
 		one.clock += delta
 		match one.step:
 			FALLING:
-				if one.clock >= TUNING.seconds:
+				if one.clock >= tuning.seconds:
 					_next(one, LYING)
 					_come_down(one)
 			LYING:
-				if one.rolled < TUNING.rolls:
+				if one.rolled < tuning.rolls:
 					_roll(one)
 				var off: Vector3 = _run.taln().global_position - one.stone.global_position
-				if one.clock >= TUNING.lies and Vector2(off.x, off.z).length() > one.stone.radius + TUNING.room:
+				if one.clock >= tuning.lies and Vector2(off.x, off.z).length() > one.stone.radius + tuning.room:
 					_next(one, GROWING)
 					_run.sounds.play(&"raise", one.stone.global_position, 0.35, 0.8)
 			GROWING:
-				if one.clock >= TUNING.grows:
+				if one.clock >= tuning.grows:
 					_stand(one)
 
 
@@ -129,10 +131,10 @@ func tick(delta: float) -> void:
 static func share_of(one: Fallen) -> float:
 	match one.step:
 		FALLING:
-			return clampf(one.clock / TUNING.seconds, 0.0, 1.0)
+			return clampf(one.clock / tuning.seconds, 0.0, 1.0)
 		GROWING:
-			return clampf(one.clock / TUNING.grows, 0.0, 1.0)
-	return clampf(one.clock / TUNING.lies, 0.0, 1.0)
+			return clampf(one.clock / tuning.grows, 0.0, 1.0)
+	return clampf(one.clock / tuning.lies, 0.0, 1.0)
 
 
 func _next(one: Fallen, step: int) -> void:
@@ -151,13 +153,13 @@ func _come_down(one: Fallen) -> void:
 	var line: Array[Vector3] = _under(one.stone, one.toward)
 	var from: Vector3 = line[0]
 	var to: Vector3 = line[1]
-	var hits: int = _strike_between(one, 0.0, _tall(one.stone), TUNING.damage)
+	var hits: int = _strike_between(one, 0.0, _tall(one.stone), tuning.damage)
 	for stone: KitFoeStone in _run.foe_stones():
 		var there: Vector3 = stone.global_position
 		there.y = 0.0
 		var near: Vector3 = Geometry3D.get_closest_point_to_segment(there, from, to)
-		if near.distance_to(there) < stone.radius + TUNING.wide * 0.5:
-			stone.hurt(TUNING.stone_damage * one.by.power(), near)
+		if near.distance_to(there) < stone.radius + tuning.wide * 0.5:
+			stone.hurt(tuning.stone_damage * one.by.power(), near)
 	for share: float in [0.15, 0.5, 0.85]:
 		_run.fx.puff(from.lerp(to, share) + Vector3.UP * 0.4, 16, KitLook.PALETTE.color(&"bone"), 6.5, 0.3, 0.8)
 	_run.shake(0.45)
@@ -168,12 +170,12 @@ func _come_down(one: Fallen) -> void:
 ## Its pieces, going on: fast at first.
 func _roll(one: Fallen) -> void:
 	var to: Vector3 = _under(one.stone, one.toward)[1]
-	var share: float = clampf(one.clock / TUNING.rolls_for, 0.0, 1.0)
-	var far: float = TUNING.rolls * (1.0 - pow(1.0 - share, 2.0))
-	_strike_between(one, _tall(one.stone) + one.rolled, _tall(one.stone) + far, TUNING.rolls_damage)
+	var share: float = clampf(one.clock / tuning.rolls_for, 0.0, 1.0)
+	var far: float = tuning.rolls * (1.0 - pow(1.0 - share, 2.0))
+	_strike_between(one, _tall(one.stone) + one.rolled, _tall(one.stone) + far, tuning.rolls_damage)
 	one.rolled = far
 	if share >= 1.0:
-		one.rolled = TUNING.rolls
+		one.rolled = tuning.rolls
 		if one.met.size() > 1:
 			_run.pop(KitText.UNDER_IT % one.met.size(), to + Vector3.UP * 2.0)
 
@@ -182,14 +184,14 @@ func _roll(one: Fallen) -> void:
 func _strike_between(one: Fallen, near: float, far: float, amount: float) -> int:
 	var foot: Vector3 = one.stone.global_position
 	var hits: int = 0
-	for slot: int in _run.swarm().indices_in_radius(foot + one.toward * (near + far) * 0.5, (far - near) * 0.5 + TUNING.rolls_wide):
+	for slot: int in _run.swarm().indices_in_radius(foot + one.toward * (near + far) * 0.5, (far - near) * 0.5 + tuning.rolls_wide):
 		var at: Vector3 = _run.swarm().get_enemy_position(slot)
 		if one.met.has(slot) or at.y > 3.0 or not is_under(one.stone, one.toward, at, near, far):
 			continue
 		one.met[slot] = true
 		hits += 1
 		var side: Vector3 = Vector3(at.x - foot.x, 0.0, at.z - foot.z).slide(one.toward).normalized()
-		one.by.swarm.lift_enemy(slot, TUNING.lift)
-		one.by.swarm.strike(slot, amount * one.by.power(), Damage.Type.KINETIC, (side * 0.6 + one.toward).normalized() * TUNING.push)
+		one.by.swarm.lift_enemy(slot, tuning.lift)
+		one.by.swarm.strike(slot, amount * one.by.power(), Damage.Type.KINETIC, (side * 0.6 + one.toward).normalized() * tuning.push)
 	under += hits
 	return hits

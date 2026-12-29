@@ -68,7 +68,7 @@ func _stands_this_high() -> float:
 
 func _check_slow() -> void:
 	_quiet(foot + Vector3(0.0, 0.0, 6.0))
-	await _into(KitPillars.TUNING.speed - 1.5)
+	await _into(KitPillars.tuning.speed - 1.5)
 	await _ticks(4)
 	_check("Pillar: too slow, and he only comes off it", run.pillars.count == 0 and taln.velocity.z > 5.0 and is_equal_approx(_stands_this_high(), pillar.height),
 			"%d down, off it at %.1f m/s" % [run.pillars.count, taln.velocity.z])
@@ -87,18 +87,18 @@ func _check_falls() -> void:
 	var up_yet: bool = is_equal_approx(swarm.get_enemy_hp(under), full)
 	taln.global_position = foot + Vector3(12.0, 0.1, 12.0)
 	taln.velocity = Vector3.ZERO
-	await _seconds(KitPillars.TUNING.seconds + 0.1)
+	await _seconds(KitPillars.tuning.seconds + 0.1)
 	_check("Pillar: fast enough, and it falls the way he was going, on whoever is behind it", run.pillars.count == 1 and up_yet
-			and swarm.get_enemy_hp(under) <= full - KitPillars.TUNING.damage + 0.1 and is_equal_approx(swarm.get_enemy_hp(beside), full)
+			and swarm.get_enemy_hp(under) <= full - KitPillars.tuning.damage + 0.1 and is_equal_approx(swarm.get_enemy_hp(beside), full)
 			and is_equal_approx(swarm.get_enemy_hp(behind_him), full),
 			"%.0f of %.0f left, beside it %.0f, behind him %.0f" % [swarm.get_enemy_hp(under), full, swarm.get_enemy_hp(beside), swarm.get_enemy_hp(behind_him)])
 	var missed: bool = is_equal_approx(swarm.get_enemy_hp(ahead), full)
 	var once: float = swarm.get_enemy_hp(under)
-	await _seconds(KitPillars.TUNING.rolls_for + 0.1)
-	_check("Pillar: its pieces go on and strike whoever they meet, nobody twice", missed and is_equal_approx(swarm.get_enemy_hp(ahead), full - KitPillars.TUNING.rolls_damage)
+	await _seconds(KitPillars.tuning.rolls_for + 0.1)
+	_check("Pillar: its pieces go on and strike whoever they meet, nobody twice", missed and is_equal_approx(swarm.get_enemy_hp(ahead), full - KitPillars.tuning.rolls_damage)
 			and is_equal_approx(swarm.get_enemy_hp(under), once) and run.pillars.under == 2,
 			"%.0f of %.0f left, the first still %.0f, %d counted" % [swarm.get_enemy_hp(ahead), full, swarm.get_enemy_hp(under), run.pillars.under])
-	_check("Pillar: a stump is left, and he can't bring that down", absf(_stands_this_high() - KitPillars.TUNING.stump) < 0.05
+	_check("Pillar: a stump is left, and he can't bring that down", absf(_stands_this_high() - KitPillars.tuning.stump) < 0.05
 			and not run.pillars.would_fall(pillar, Vector3(0.0, 0.0, -30.0)), "%.2f m high" % _stands_this_high())
 	var place: KitPlace = run.find_children("*", "KitPlace", true, false)[0]
 	var lies: KitFallen = place._fallen.get(pillar)
@@ -109,18 +109,18 @@ func _check_falls() -> void:
 			var at: Vector3 = piece.origin
 			low = low and at.y < 1.2
 			out = maxf(out, foot.z - at.z)
-	_check("Pillar: what is drawn of it lies on the ground, as far as its pieces went", low and out > 8.0 and out < 5.7 + KitPillars.TUNING.rolls + 3.0,
+	_check("Pillar: what is drawn of it lies on the ground, as far as its pieces went", low and out > 8.0 and out < 5.7 + KitPillars.tuning.rolls + 3.0,
 			"%d pieces, the farthest %.1f m off" % [lies.pieces.size() if lies else 0, out])
 
 
 func _check_again() -> void:
 	var fallen: KitPillars.Fallen = run.pillars.fallen[0]
-	fallen.clock = KitPillars.TUNING.lies
+	fallen.clock = KitPillars.tuning.lies
 	taln.reset_body(foot + Vector3(2.0, 0.0, 2.0))
 	await _ticks(5)
 	var waits: bool = not run.pillars.stands(pillar) and fallen.step == KitPillars.LYING
 	taln.reset_body(foot + Vector3(9.0, 0.0, 9.0))
-	await _seconds(KitPillars.TUNING.grows + 0.1)
+	await _seconds(KitPillars.tuning.grows + 0.1)
 	var place: KitPlace = run.find_children("*", "KitPlace", true, false)[0]
 	_check("Pillar: it grows again, once he is out of its way", waits and run.pillars.stands(pillar) and is_equal_approx(_stands_this_high(), pillar.height)
 			and place._fallen.is_empty(), "%.1f m high" % _stands_this_high())
@@ -169,8 +169,8 @@ func _check_fortress() -> void:
 	var full: float = stone.hp
 	await _into(18.0)
 	taln.reset_body(foot + Vector3(0.0, 0.0, 16.0))
-	await _seconds(KitPillars.TUNING.seconds + 0.1)
-	_check("Pillar: on a Fortress it does more than he does himself", is_equal_approx(full - stone.hp, KitPillars.TUNING.stone_damage),
+	await _seconds(KitPillars.tuning.seconds + 0.1)
+	_check("Pillar: on a Fortress it does more than he does himself", is_equal_approx(full - stone.hp, KitPillars.tuning.stone_damage),
 			"%.0f of %.0f off" % [full - stone.hp, full])
 	stone.global_position = was
 

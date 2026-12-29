@@ -64,7 +64,7 @@ func _down(piece: Transform3D, radius: float, high: float, rng: RandomNumberGene
 	var flat: Transform3D = _over(piece, PI * 0.5)
 	var by := Basis(Vector3.UP, rng.randfn(0.0, 0.3 + high))
 	var side: float = (flat.origin - _pivot).dot(_axis)
-	var at: Vector3 = flat.origin + _axis * (side * (0.5 + high) + rng.randf_range(-0.8, 0.8) * KitPillars.TUNING.rolls_wide * high) + _axis.cross(Vector3.UP) * KitPillars.TUNING.rolls * high * rng.randf_range(0.75, 1.05)
+	var at: Vector3 = flat.origin + _axis * (side * (0.5 + high) + rng.randf_range(-0.8, 0.8) * KitPillars.tuning.rolls_wide * high) + _axis.cross(Vector3.UP) * KitPillars.tuning.rolls * high * rng.randf_range(0.75, 1.05)
 	at.y = radius * rng.randf_range(0.55, 0.85)
 	return Transform3D(by * flat.basis, at)
 
@@ -78,7 +78,7 @@ func show_falling(share: float) -> void:
 
 ## Seconds since it hit the ground.
 func show_lying(clock: float) -> void:
-	var lasts: float = KitPillars.TUNING.rolls_for
+	var lasts: float = KitPillars.tuning.rolls_for
 	if clock > lasts + 0.1:
 		return
 	var share: float = clampf(clock / lasts, 0.0, 1.0)

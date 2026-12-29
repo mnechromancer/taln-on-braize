@@ -1727,7 +1727,7 @@ Jamison: "we still want those basic loops and QoL/UI to be tight tight tight". A
 
 ### v1.81 — 2026-12-29 (P2-66: pillars come down)
 
-"Stones" was meant as Meteor's ground (v1.62), and it gave him nothing: a bot that threw itself at the pillars and picked the way out did worse there than one that ignored them (Held 0 of 4 against 4 of 4). All numbers are in `kit_pillar_tuning.tres`.
+"Stones" was meant as Meteor's ground (v1.62), and its pillars were worth nothing: a bot that threw itself at them and picked the way out was no faster there than one that ignored them (about 245 s a run either way, Held 3 of 4 against 4 of 4). All numbers are in `kit_pillar_tuning.tres`.
 
 | # | Change | Where | Why |
 |---|---|---|---|
@@ -1739,7 +1739,7 @@ Jamison: "we still want those basic loops and QoL/UI to be tight tight tight". A
 | 6 | On "Stones" nine pillars stand beside the road where it bends, so one falls across it | `stones.tres` | There they were off in the corners |
 | 7 | They don't fall on the plain (they are cover from the storm) and in the ring (they are his nine) | `KitMapLayout.pillars_fall` | |
 
-Bot, first map as Meteor, six runs each: Held 5 with it, 3 without. "Stones": about 235 s a run with either way of playing.
+Bot, first map as Meteor, eight runs each: Held 6 with it and 6 without, so the map is as hard as it was. "Stones", four runs each: with the pillars Held 4, about 220 s; ignoring them Held 3, about 230 s. Too few runs to call that a difference; what one throw does to a wave is (18 of 30).
 
 ### v1.82 — 2026-12-29 (P2-67: up on a stone)
 

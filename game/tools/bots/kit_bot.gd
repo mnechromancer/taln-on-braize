@@ -500,13 +500,13 @@ func _stone_on_the_way(to: Vector3) -> Variant:
 			var line: Array[Vector3] = KitPillars.line_of(stone as KitStone, toward)
 			for slot: int in _swarm.indices_in_radius((line[0] + line[1]) * 0.5, 17.0):
 				# They walk on while he flies and while it falls.
-				var who: Vector3 = _swarm.get_enemy_position(slot) + _swarm.get_enemy_velocity(slot) * (takes - beat + KitPillars.TUNING.seconds)
+				var who: Vector3 = _swarm.get_enemy_position(slot) + _swarm.get_enemy_velocity(slot) * (takes - beat + KitPillars.tuning.seconds)
 				if KitPillars.is_under(stone as KitStone, toward, who):
 					worth += 1.0
 			for foe: KitFoeStone in run.foe_stones():
 				var at_foot := Vector3(foe.global_position.x, 0.0, foe.global_position.z)
-				if Geometry3D.get_closest_point_to_segment(at_foot, line[0], line[0] + toward * 5.7).distance_to(at_foot) < foe.radius + KitPillars.TUNING.wide * 0.5:
-					worth += KitPillars.TUNING.stone_damage / OF_A_STONE
+				if Geometry3D.get_closest_point_to_segment(at_foot, line[0], line[0] + toward * 5.7).distance_to(at_foot) < foe.radius + KitPillars.tuning.wide * 0.5:
+					worth += KitPillars.tuning.stone_damage / OF_A_STONE
 		var out: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z)
 		var fast: float = minf(Vector2(came[0].x, came[0].z).length() * meteor.tuning.bounce_keep * meteor.tuning.catch_keep, _taln.body.top_speed)
 		var up: float = maxf(6.0, 4.0 + fast * 0.24)

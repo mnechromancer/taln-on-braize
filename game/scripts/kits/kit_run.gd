@@ -646,7 +646,7 @@ func _process(_delta: float) -> void:
 		fx.hide_way()
 		fx.show_falls([], Vector2.ZERO, Color.WHITE)
 	else:
-		fx.show_falls(way.falls, Vector2(KitPillars.TUNING.wide, KitPillars.TUNING.rolls_wide), KitLook.kit_color(&"meteor"),
+		fx.show_falls(way.falls, Vector2(KitPillars.tuning.wide, KitPillars.tuning.rolls_wide), KitLook.kit_color(&"meteor"),
 				lerpf(1.0, 3.4, camera().far_share))
 		fx.show_way(way.path, way.to, meteor().radius_at(way.speed), KitLook.kit_color(&"meteor"), way.bold,
 				lerpf(1.0, 3.4, camera().far_share))
