@@ -25,6 +25,7 @@ func _run() -> void:
 	await _check_gives_way()
 	await _check_page()
 	await _check_end()
+	await _check_goes_on()
 	await _check_memories()
 	await _check_way()
 	await _check_stones()
@@ -179,20 +180,20 @@ func _check_page() -> void:
 	_check("Sound page: each row has an icon", SoundMenu.LIST.all(func(one: Array) -> bool: return KitIcons.has(one[2])), "")
 	for i in 90:
 		await process_frame
-	var as_made: float = music._player.volume_db
+	var as_made: float = music.deck.volume_db
 	_check("Sound page: there he hears it as it is in a run, not from behind the pause", music.share() == 1.0 and not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(KitMusic.BUS), 0), "%.2f" % music.share())
 	for i in 12:
 		page.change(&"music", 1)
 	for i in 3:
 		await process_frame
-	var loudest: float = music._player.volume_db
+	var loudest: float = music.deck.volume_db
 	var most: int = PlaySettings.music
 	for i in 12:
 		page.change(&"music", -1)
 	for i in 3:
 		await process_frame
-	_check("Sound page: the music louder than it came, and off", most == PlaySettings.LOUDEST and loudest > as_made + 3.0 and PlaySettings.music == 0 and music._player.volume_db < -60.0
-			and is_zero_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(PlaySettings.BUS))), "%.0f dB, %.0f, %.0f" % [as_made, loudest, music._player.volume_db])
+	_check("Sound page: the music louder than it came, and off", most == PlaySettings.LOUDEST and loudest > as_made + 3.0 and PlaySettings.music == 0 and music.deck.volume_db < -60.0
+			and is_zero_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(PlaySettings.BUS))), "%.0f dB, %.0f, %.0f" % [as_made, loudest, music.deck.volume_db])
 	page.change(&"music", 1)
 	page.change(&"music", 1)
 	PlaySettings.music = 9
@@ -215,6 +216,25 @@ func _check_end() -> void:
 		await process_frame
 	_check("The end of a run: the ten notes stay, everything else goes", _notes() == "xxxxxxxxxx" and is_equal_approx(music.level(KitMusic.note(0)), TUNING.tune_menu)
 			and music.level(&"plague") == 0.0 and music.level(&"clast") == 0.0, _levels(KitMusic.parts()))
+
+
+## From one run to the next it goes on where it is.
+func _check_goes_on() -> void:
+	await _new(&"meteor")
+	await _settle()
+	var deck: KitMusic.Deck = music.deck
+	var began: int = deck.began
+	await _new(&"earth")
+	_check("The next run: the same music goes on, without a break", music.deck == deck and deck.began == began and deck.playing and music.level(&"ground") > 0.6
+			and root.find_children("KitMusicDeck*", "", false, false).size() == 1, _levels(KitMusic.parts()))
+	run.queue_free()
+	await process_frame
+	for i in 240:
+		await process_frame
+	_check("No run any more: it fades and is gone", not is_instance_valid(deck), "")
+	await _new(&"meteor")
+	await _ticks(4)
+	_check("A run after that has its own", music.is_playing() and music.deck.is_inside_tree(), "")
 
 
 # --- what he remembers ---------------------------------------------------------------
@@ -352,7 +372,7 @@ func _check_stones() -> void:
 	var lit: Array[bool] = []
 	lit.resize(KitMusic.NOTES)
 	for look in 100:
-		music._began -= 55
+		music.deck.began -= 55
 		for i in KitMusic.NOTES:
 			lit[i] = lit[i] or music.sounds(i) > 0.5
 	_check("Stones: in ten beats each that is there lights up once, and none that isn't", lit == music.remembered(), str(lit))

@@ -1950,7 +1950,7 @@ The run had sounds and no music. Now it has seventeen loops on one beat, made by
 
 | # | Change | Where | Why |
 |---|---|---|---|
-| 1 | All parts begin together and go on; only how loud each is changes | `KitMusic`, `AudioStreamSynchronized`, `kit_music_tuning.tres` | Nothing has to be cut or faded into anything, whatever he does |
+| 1 | All parts begin together and go on, from one run to the next as well; only how loud each is changes | `KitMusic`, `AudioStreamSynchronized`, `kit_music_tuning.tres` | Nothing has to be cut or faded into anything, whatever he does |
 | 2 | Theirs count in nines: the ground always (0.8, on Roshar 0.4), drums from 2 of them within 38 m up to 34, the Thunderclast at 0.3 on its knees and whole on its feet | `ground`, `crowd_*`, `clast_*` | He hears how many there are without looking |
 | 3 | His count in tens: a part for each kit he has. The one in his hand at 0.5, up to 1 while he strikes (0.05 for each he breaks, gone after 9 s), there within 0.25 s of a change; the others at 0.22 | `hand_*`, `others`, `heat_*` | It gets fuller with every kit he gets, and a change of kit is heard at once |
 | 4 | Ten notes over ten beats: 0.3 while he fights, whole in a quiet spell, 0.8 on the screens before and after | `tune_*`, `beats`, `steps` | A tune for the breaks, out of the way in a fight |

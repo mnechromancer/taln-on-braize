@@ -309,7 +309,8 @@ func _follow(which: StringName, cue: StringName, share: float, pitch: float, del
 
 ## Everything that is out there, through so much ground.
 func _muffle(share: float) -> void:
-	if is_equal_approx(share, _under):
+	# Not about: a last step too small to count would leave the filter on.
+	if share == _under:
 		return
 	_under = share
 	var bus: int = AudioServer.get_bus_index(WORLD)

@@ -11,7 +11,8 @@ extends Node
 ## away. Outside of his stations all ten are there. On the whole way one goes with
 ## each thing he gives up, and at the end there is only his.
 ##
-## Who else wants to know: level(part). The numbers are KitMusicTuning's.
+## Who else wants to know: level(part). The numbers are KitMusicTuning's. What plays
+## it (Deck) stays from one run to the next, so it doesn't break off between them.
 
 const TUNING: KitMusicTuning = preload("res://data/tuning/kits/kit_music_tuning.tres")
 const FILES := "res://art/sounds/music/%s.wav"
@@ -30,6 +31,49 @@ const BEAT := 24256.0 / 44100.0
 ## How long a note is shown as sounding, in beats.
 const RINGS := 1.1
 
+
+
+## All the parts, going on whatever scene there is; with no run left it fades and goes.
+class Deck extends AudioStreamPlayer:
+	const FADE := 45.0
+	var by: KitMusic
+	var parts: AudioStreamSynchronized
+	## By part: how loud it is, 0 to 1, and as it was last set (dB).
+	var now: PackedFloat32Array = []
+	var set_to: PackedFloat32Array = []
+	## When it began, in the computer's time (ms).
+	var began: int = 0
+
+	func _init() -> void:
+		name = "KitMusicDeck"
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		bus = BUS
+		var all: Array[StringName] = KitMusic.parts()
+		parts = AudioStreamSynchronized.new()
+		parts.stream_count = all.size()
+		for i in all.size():
+			parts.set_sync_stream(i, load(FILES % all[i]))
+			parts.set_sync_stream_volume(i, OFF)
+		stream = parts
+		now.resize(all.size())
+		set_to.resize(all.size())
+		set_to.fill(OFF)
+
+	func _ready() -> void:
+		began = Time.get_ticks_msec()
+		play()
+
+	func _exit_tree() -> void:
+		stop()
+
+	func _process(delta: float) -> void:
+		if is_instance_valid(by) and by.is_inside_tree():
+			return
+		volume_db -= KitClock.real_delta(delta) * FADE
+		if volume_db < OFF:
+			queue_free()
+
+
 @export var tuning: KitMusicTuning = TUNING
 
 var run: KitRun
@@ -39,14 +83,11 @@ var heat: float = 0.0
 var is_his: bool = false
 ## What it would be like: a memory, and whether he knows it (suppose).
 var _what_if: Dictionary[StringName, bool] = {}
-## When it began, in the computer's time (ms).
-var _began: int = 0
 
-var _player: AudioStreamPlayer
-var _stream: AudioStreamSynchronized
+var deck: Deck
+static var _last: Deck
+
 var _parts: Array[StringName] = []
-var _now: PackedFloat32Array = []
-var _set: PackedFloat32Array = []
 var _share: float = 1.0
 var _paused: float = 0.0
 ## By note: whether it is there, and how long yet it is new.
@@ -71,40 +112,32 @@ func set_up(of: KitRun) -> void:
 	run = of
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_parts = parts()
-	_stream = AudioStreamSynchronized.new()
-	_stream.stream_count = _parts.size()
-	for i in _parts.size():
-		_stream.set_sync_stream(i, load(FILES % _parts[i]))
-		_stream.set_sync_stream_volume(i, OFF)
-	_now.resize(_parts.size())
-	_set.resize(_parts.size())
-	_set.fill(OFF)
 	_fresh.resize(NOTES)
 	_there = remembered()
-	_player = AudioStreamPlayer.new()
-	_player.bus = BUS
-	_player.stream = _stream
-	add_child(_player)
-	_player.play()
-	_began = Time.get_ticks_msec()
+	if is_instance_valid(_last) and not _last.is_queued_for_deletion():
+		deck = _last
+	else:
+		deck = Deck.new()
+		# The tree is busy with this scene still.
+		get_tree().root.add_child.call_deferred(deck)
+	_last = deck
+	deck.by = self
 	run.swarm().enemy_died.connect(func(id: StringName, _at: Vector3, rewarded: bool) -> void:
 		if rewarded and id != KitStory.NOT_THERE:
 			heat = minf(1.0, heat + tuning.heat_each))
 
 
 func _exit_tree() -> void:
-	if _player:
-		_player.stop()
 	_shut(0.0)
 
 
 func is_playing() -> bool:
-	return _player != null and _player.playing
+	return is_instance_valid(deck) and deck.playing
 
 
 ## How loud a part is now, 0 to 1, before its own level.
 func level(part: StringName) -> float:
-	return _now[_parts.find(part)]
+	return deck.now[_parts.find(part)]
 
 
 ## How loud all of it is, against a run where nobody talks.
@@ -121,21 +154,21 @@ func _process(delta: float) -> void:
 	for i in _parts.size():
 		var to: float = wants(_parts[i])
 		var takes: float = tuning.goes
-		if to > _now[i]:
+		if to > deck.now[i]:
 			takes = tuning.hand_comes if run.hand and _parts[i] == run.hand.id else tuning.comes
 		if is_his:
 			takes = tuning.looks
-		_now[i] = move_toward(_now[i], to, real / takes)
-		var db: float = maxf(linear_to_db(_now[i] * tuning.gain(_parts[i])), OFF)
-		if not is_equal_approx(db, _set[i]):
-			_set[i] = db
-			_stream.set_sync_stream_volume(i, db)
+		deck.now[i] = move_toward(deck.now[i], to, real / takes)
+		var db: float = maxf(linear_to_db(deck.now[i] * tuning.gain(_parts[i])), OFF)
+		if not is_equal_approx(db, deck.set_to[i]):
+			deck.set_to[i] = db
+			deck.parts.set_sync_stream_volume(i, db)
 	# Behind the pause, unless he is just setting how loud it is.
 	var held: bool = get_tree().paused and run.hand != null and not run.over and not run.pause_menu.settings.sound.is_open
 	var all: float = tuning.paused_share if held else (tuning.talk_share if run.story.talk.is_talking() else 1.0)
 	_share = move_toward(_share, all, real / tuning.share_fade)
 	_shut(move_toward(_paused, float(held), real / tuning.share_fade))
-	_player.volume_db = tuning.master_db + linear_to_db(maxf(_share * PlaySettings.music_loudness(), 0.0001))
+	deck.volume_db = tuning.master_db + linear_to_db(maxf(_share * PlaySettings.music_loudness(), 0.0001))
 
 
 # --- what is there ---------------------------------------------------------------
@@ -230,7 +263,7 @@ func suppose(id: StringName = &"", knows: bool = false) -> void:
 
 ## Beats since it began, as he hears it.
 func beat() -> float:
-	return ((Time.get_ticks_msec() - _began) / 1000.0 - AudioServer.get_output_latency()) / BEAT
+	return ((Time.get_ticks_msec() - deck.began) / 1000.0 - AudioServer.get_output_latency()) / BEAT
 
 
 ## 1 as a note is struck, down to 0 as it rings out, and as loud as it is.
@@ -267,7 +300,7 @@ func _look_back(delta: float) -> void:
 
 ## Behind the pause it is farther off.
 func _shut(share_of: float) -> void:
-	if is_equal_approx(share_of, _paused) and share_of != 0.0:
+	if share_of == _paused:
 		return
 	_paused = share_of
 	var bus: int = AudioServer.get_bus_index(BUS)
