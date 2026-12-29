@@ -51,6 +51,7 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"eleven": {"at": &"eleven", "past": true, "tells": TALN, "word": "Crab."},
 	&"night": {"at": &"night", "past": true, "tells": TALN, "word": "Ones with your face."},
 	&"ferry": {"at": &"ferry", "past": true, "tells": TALN, "word": "Boat."},
+	&"pass": {"at": &"pass", "past": true, "tells": TALN, "word": "Auntie."},
 }
 ## Said by whoever tells it, before he goes on.
 const WHERE_WAS_I := "Where was I?"
@@ -1046,6 +1047,88 @@ T: Which one?
 T: Are they over?
 U: Most of them. I can't see it from here, you fell on me.
 
+# pass
+U: Auntie, is this her name?
+T: It's what they called her. I thought it was somebody's aunt they were talking about.
+
+U: Whose was she?
+T: She was the Hennas', I think. Or they had the stable and she was the brother's. They weren't speaking.
+
+T: You couldn't hurry her. There was a boy who walked in front with a bit of bread.
+U: She ate bread?
+T: She'd eat anything. She ate somebody's rope.
+
+U: Why did they go on foot?
+T: Well, there was only the one of her. The old people went up on top, and the pots.
+U: They could leave pots.
+T: You tell them that.
+
+U: Did it snow?
+T: Only on top. It was up to here, the last bit, and we had to dig her out.
+U: With what?
+T: Boards. They'd brought some boards.
+
+U: What was that cloth for?
+T: To keep the sun off. There was an old man up there who was sick if he sat in the sun.
+
+U: How did they carry it all?
+T: They had one animal, and she had all the pots.
+
+T: They slept underneath her, when it was wet.
+U: And she didn't step on them?
+T: She didn't step on anybody while I was there.
+
+U: How far was it?
+T: It's two days. It took us the best part of a week, because they would keep stopping.
+U: Why?
+T: Well, to eat, mostly.
+
+T: Half of them wanted to go round by the lake. They had it out right there in the yard, with everybody standing about.
+U: So who decided?
+T: I don't know, I was seeing to the rope.
+
+# pass.begin
+T: Is she moving?
+U: No. She's looking at something. Now she's moving.
+
+U: Where do they go?
+T: Up there, where it goes in between those two. It's not as far as it looks.
+
+T: Mind her feet.
+U: You mind her feet! I'm up here.
+
+T: You see that there, with the tent on it?
+U: I see her. What is she?
+T: I don't know what you'd call it. That's Auntie.
+
+# pass.fortress
+T: Tell them they can come on now.
+U: They saw it. They're coming.
+
+U: She won't go.
+T: Well, give her a minute.
+U: I gave her one already.
+
+T: Are they all there?
+U: One is missing. No, he's here, he went back for shoe.
+
+# pass.held
+U: They're counting. They got to forty, and now they start again.
+T: Did they get us?
+
+T: Is that the top?
+U: Yes. She sat down.
+
+U: Old one wants to give you pot.
+T: What would I do with a pot?
+
+# pass.closed
+U: There's nobody with her now.
+T: No.
+
+T: Where's she gone?
+U: She's up by rocks. She's just standing there.
+
 # past.rises
 T: It's getting up again.
 
@@ -1123,6 +1206,27 @@ T: Well, he can't.
 T: He's got them all down one end.
 U: So shout to him.
 T: He can't hear me from here.
+
+# past.behind
+U: Big one got up. That one behind us.
+T: How far back?
+U: Far. But it's walking.
+
+T: What was that?
+U: Behind! It's up, it comes after them.
+
+U: It's following them!
+T: Yes, I heard it.
+
+# past.runs
+T: There she goes.
+U: You scared her!
+
+U: She's running! Look, they're all running.
+T: That's all right, let them.
+
+T: I didn't know she could do that.
+U: You fell next to her head.
 
 # bark.opens
 T: It's down. Quick, get over there.

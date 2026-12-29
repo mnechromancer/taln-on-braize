@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"pass"
+map = &"pass"
+kit = &""
+rule = 13
+crowd = 0.85
+tougher = 2.0
+stones = 0.5
+wave_places = PackedVector2Array(-22, -30, -22, -92, -22, -148, -22, -204, 22, -42, 22, -84, 22, -134, 22, -190, -14, 34, 14, 34)
+people = 60
+people_a_point = 0.35
+walk = PackedVector2Array(0, 40, 0, 0, -4, -26, -7, -46, -6, -58, -2, -76, 6, -98, 8, -116, 4, -134, -4, -156, -5, -174, 0, -196, 1, -214, 0, -227)
+walk_from = 40.0
+walk_pace = 1.5
+run_pace = 4.2
+last_pace = 2.4
+run_hears = 11.0
+run_seconds = 3.5
+run_rest = 9.0
+run_hurts = 400.0
+stops_at = 22.0
+stops_for = 4
+stops_near = 7.0
+wave_ahead = 62.0
+wave_past = 12.0
+clast_wakes = 140.0
+clast_takes = 8
+clast_rests = 14.0
+clast_kneels = 14.0
+spears = 6

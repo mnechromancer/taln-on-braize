@@ -32,6 +32,8 @@ enum Rule {
 	COPIES,
 	## People get away behind him by boat, and he goes down once (KitFerry).
 	FERRY,
+	## People walk the length of the map with Auntie, and he clears it before them (KitWalk).
+	WALK,
 }
 
 @export var id: StringName = &""
@@ -153,7 +155,7 @@ enum Rule {
 @export_range(1, 100, 1) var boat_takes: int = 1
 @export_range(0.1, 120.0, 0.5, "suffix:s") var boat_waits: float = 1.0
 @export_range(0.1, 120.0, 0.5, "suffix:s") var boat_away: float = 1.0
-## People lost for each point the Well would lose.
+## People lost for each point the Well would lose (the Walk too).
 @export_range(0.0, 20.0, 0.05) var people_a_point: float = 0.0
 ## Waves come this much sooner with every boat that has left, and never sooner than this.
 @export_range(0.0, 1.0, 0.01) var wave_sooner: float = 0.0
@@ -162,3 +164,37 @@ enum Rule {
 @export_range(0.5, 120.0, 0.5, "suffix:s") var wave_alone: float = 1.0
 ## And every second from then on each hit hurts him this much more (a share).
 @export_range(0.0, 1.0, 0.005) var alone_hurt: float = 0.0
+
+@export_group("Walk")
+## The way they go (x, z), from behind them to the pass; how far along it they
+## begin, and where on it waves come in from the sides.
+@export var walk: PackedVector2Array = []
+@export_range(0.0, 200.0, 0.5, "suffix:m") var walk_from: float = 0.0
+## How fast she walks, and how fast she runs when he comes down hard this near
+## her, for how long, and how long after it nothing makes her run.
+@export_range(0.0, 10.0, 0.05, "suffix:m/s") var walk_pace: float = 0.0
+@export_range(0.0, 20.0, 0.05, "suffix:m/s") var run_pace: float = 0.0
+@export_range(0.0, 60.0, 0.1, "suffix:m") var run_hears: float = 0.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var run_seconds: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var run_rest: float = 0.0
+## How fast she walks once no Fortress is left.
+@export_range(0.0, 10.0, 0.05, "suffix:m/s") var last_pace: float = 0.0
+## Whoever is under her feet while she runs takes this much.
+@export_range(0.0, 1000.0, 1.0) var run_hurts: float = 0.0
+## She stops this far from a Fortress that stands, and for so many of them
+## within this far of her head.
+@export_range(0.0, 100.0, 0.5, "suffix:m") var stops_at: float = 0.0
+@export_range(1, 100, 1) var stops_for: int = 1
+@export_range(0.0, 60.0, 0.5, "suffix:m") var stops_near: float = 0.0
+## A wave comes this far ahead of her, or this far past the next Fortress.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var wave_ahead: float = 0.0
+@export_range(0.0, 100.0, 1.0, "suffix:m") var wave_past: float = 0.0
+## The Thunderclast gets up behind them after this long. Once it is there it
+## takes so many of them, and stands for as long as this.
+@export_range(0.0, 600.0, 1.0, "suffix:s") var clast_wakes: float = 0.0
+@export_range(0, 1000, 1) var clast_takes: int = 0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var clast_rests: float = 0.0
+## With every third of its Health that he takes it goes down on its knees for this long.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var clast_kneels: float = 0.0
+## How many of them carry spears and go beside her.
+@export_range(0, 50, 1) var spears: int = 0

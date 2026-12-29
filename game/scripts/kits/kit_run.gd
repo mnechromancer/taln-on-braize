@@ -648,6 +648,9 @@ func _outpost_on(road: int) -> KitFoeStone:
 func _wave_from(road: int) -> Vector3:
 	if story.wave_place >= 0:
 		return KitMapLayout.on_ground(story.station.wave_places[story.wave_place])
+	var there: Variant = story.past.wave_from(wave_roads.find(road)) if story.past else null
+	if there != null:
+		return there
 	var way: KitRoad = layout.roads[road]
 	return KitMapLayout.on_ground(way.wave_from_far if _outpost_on(road).is_down else way.wave_from)
 
@@ -669,7 +672,8 @@ func _send_waves(delta: float) -> void:
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
-		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 and story.wave_place < 0 else _wave_from(road)
+		var nearer: bool = wave == 1 and story.wave_place < 0 and not (story.past and story.past.wave_from(0) != null)
+		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if nearer else _wave_from(road)
 		_ring(walker, n, at, 3.4)
 	# One road is busier; which one takes turns.
 	var there: Vector3 = _wave_from(wave_roads[-1] if wave % 2 == 1 else wave_roads[0])
@@ -703,6 +707,8 @@ func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
 
 
 func _send_guards() -> void:
+	if story.past and story.past.sends_guards():
+		return
 	for road in layout.roads.size():
 		var way: KitRoad = layout.roads[road]
 		for i in roundi(tuning.guards * layout.guards_times):
@@ -744,6 +750,10 @@ func _send_won(road: int) -> void:
 func _walk_guards() -> void:
 	for unit in _units:
 		if not unit.on_road:
+			continue
+		var there: Variant = story.past.post_of(unit) if story.past else null
+		if there != null:
+			unit.post = there
 			continue
 		var stone: KitFoeStone = _outpost_on(unit.road)
 		var way: KitRoad = layout.roads[unit.road]
@@ -987,9 +997,17 @@ func _walk_breaker(delta: float) -> void:
 	var road: PackedVector2Array = layout.roads[_walk_road].points
 	var place: Vector2 = road[_walk_leg] if _walk_leg >= 0 else Vector2(well_at().x, well_at().z)
 	var at: Vector3 = breaker.global_position
+	var there: Variant = story.past.breaker_goes(at) if story.past else null
+	if there != null:
+		_walk_leg = -1
+		place = Vector2(there.x, there.z)
 	var way := Vector3(place.x - at.x, 0.0, place.y - at.z)
 	if way.length() < 1.0 and _walk_leg >= 0:
 		_walk_leg -= 1
+	elif way.length() < 0.05:
+		# It stands for a while.
+		breaker.step(at, delta, -1.0)
+		_stride = 0.0
 	else:
 		breaker_way = way.normalized()
 		breaker.step(at + breaker_way * tuning.walk_speed * layout.walk_pace * delta, delta, clampf(_stride / 1.1, 0.0, 1.0))
@@ -1009,7 +1027,7 @@ func _walk_breaker(delta: float) -> void:
 	var out := Vector3(_taln.global_position.x - at.x, 0.0, _taln.global_position.z - at.z)
 	if taln().in_reach() and _taln.global_position.y < 6.0 and out.length() < breaker.radius + 0.5:
 		_taln.global_position += out.normalized() * (breaker.radius + 0.55 - out.length())
-	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < 7.0:
+	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < 7.0 and not (story.past and story.past.breaker_came()):
 		_hurt_well(well_health)
 
 
@@ -1050,7 +1068,8 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 	_swarm.set_striker(0)
 	_swarm.blast(stone.global_position, 14.0, 40.0, Damage.Type.KINETIC, 16.0, 9.0, 4.0)
 	if stone == breaker:
-		_end(Cycle.Outcome.HELD)
+		if not (story.past and story.past.goes_on()):
+			_end(Cycle.Outcome.HELD)
 		return
 	# They can walk where it stood.
 	for node: Node in stone.find_children("*", "MeshInstance3D", true, false):
@@ -1062,7 +1081,7 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 	if not foes.tuning.won.is_empty():
 		_send_won(stone.road)
 		road_won.emit(stone.road)
-	if outposts.all(func(s: KitFoeStone) -> bool: return s.is_down):
+	if breaker.is_shut and outposts.all(func(s: KitFoeStone) -> bool: return s.is_down):
 		breaker.open_up()
 		breaker_opened.emit()
 

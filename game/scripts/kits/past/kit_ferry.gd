@@ -171,8 +171,10 @@ func _build() -> void:
 	_boat.add_child(KitLook.part(KitLook.box(Vector3(0.26, 6.4, 0.26)), wood, Vector3.UP * 3.6))
 	var cloth: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"cloth"), KitLook.PALETTE.color(&"day_low"), 0.4)
 	_boat.add_child(KitLook.part(KitLook.box(Vector3(4.6, 3.2, 0.14)), cloth, Vector3(0.0, 4.7, 0.25)))
-	_people = _crowd(self)
-	_riders = _crowd(_boat)
+	_people = KitPeople.crowd(station.people)
+	add_child(_people)
+	_riders = KitPeople.crowd(station.boat_takes)
+	_boat.add_child(_riders)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 10
 	for i in station.people:
@@ -180,55 +182,9 @@ func _build() -> void:
 		_spots.append(Vector3(side * (2.6 + rng.randf() * 11.0), 0.0, 1.2 + rng.randf() * (SHORE - 2.0)))
 
 
-## People as small as they are from there: a cloak and a head, everybody a little different.
-func _crowd(under: Node3D) -> MultiMeshInstance3D:
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.use_colors = true
-	many.mesh = _person()
-	many.instance_count = station.people if under == self else station.boat_takes
-	many.visible_instance_count = 0
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = many
-	var look := ShaderMaterial.new()
-	look.shader = preload("res://shaders/kit_people.gdshader")
-	node.material_override = look
-	under.add_child(node)
-	return node
-
-
-static func _person() -> ArrayMesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# A cloak, shoulders, a face, a hood over it, and a bundle on the back.
-	for piece: Array in [[KitLook.post(0.17, 0.32, 1.2, 6), Vector3(0.0, 0.6, 0.0), 0.0], [KitLook.box(Vector3(0.46, 0.2, 0.26)), Vector3(0.0, 1.17, 0.0), 0.0],
-			[KitLook.box(Vector3(0.22, 0.26, 0.22)), Vector3(0.0, 1.41, -0.03), 1.0], [KitLook.box(Vector3(0.28, 0.16, 0.28)), Vector3(0.0, 1.56, 0.03), 0.5],
-			[KitLook.box(Vector3(0.3, 0.42, 0.2)), Vector3(0.05, 0.98, 0.24), 0.5]]:
-		var arrays: Array = (piece[0] as PrimitiveMesh).get_mesh_arrays()
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var ways: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		for index: int in arrays[Mesh.ARRAY_INDEX]:
-			tool.set_uv(Vector2(piece[2], 0.0))
-			tool.set_normal(ways[index])
-			tool.add_vertex(points[index] + (piece[1] as Vector3))
-	return tool.commit()
-
-
 func _show_people() -> void:
-	_fill_crowd(_people, waiting, func(i: int) -> Vector3: return _spots[i])
-	_fill_crowd(_riders, _aboard, func(i: int) -> Vector3: return Vector3((i % 3 - 1) * 0.95, 0.75, (i / 3) * 1.25 - 2.4))
-
-
-func _fill_crowd(node: MultiMeshInstance3D, n: int, where: Callable) -> void:
-	var many: MultiMesh = node.multimesh
-	many.visible_instance_count = mini(n, many.instance_count)
-	var cloths: Array[Color] = [KitLook.PALETTE.color(&"cloth"), KitLook.PALETTE.color(&"rock_light"), KitLook.PALETTE.color(&"storm"), KitLook.PALETTE.color(&"day_high")]
-	for i in many.visible_instance_count:
-		var tall: float = 0.86 + 0.2 * fposmod(i * 0.618, 1.0)
-		if i % 7 == 3:
-			tall = 0.6
-		many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i * 2.4).scaled(Vector3.ONE * tall), where.call(i)))
-		many.set_instance_color(i, cloths[i % cloths.size()])
+	KitPeople.fill(_people, waiting, func(i: int) -> Vector3: return _spots[i])
+	KitPeople.fill(_riders, _aboard, func(i: int) -> Vector3: return Vector3((i % 3 - 1) * 0.95, 0.75, (i / 3) * 1.25 - 2.4))
 
 
 func _process(_delta: float) -> void:

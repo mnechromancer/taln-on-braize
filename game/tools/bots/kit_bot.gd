@@ -13,6 +13,8 @@ const TURN := 7.0
 const WATCH := 26.0
 ## So many of them there are worth turning back for.
 const ENOUGH := 5
+## How near behind them the Thunderclast has to be before he turns round for it.
+const CLAST_NEAR := 26.0
 
 ## Seconds between two things he decides to do.
 var beat: float = 0.45
@@ -131,6 +133,13 @@ func _threat() -> int:
 
 
 func _target() -> KitFoeStone:
+	var walk := run.story.past as KitWalk
+	if walk:
+		# What stands in their road, unless the Thunderclast is right behind them.
+		if walk.clast_behind() < CLAST_NEAR and not walk.clast_kneels():
+			return run.breaker
+		var ahead: Array[KitFoeStone] = run.outposts.filter(func(one: KitFoeStone) -> bool: return not one.is_down)
+		return ahead[0] if not ahead.is_empty() else null
 	if not run.breaker.is_shut:
 		return null if run.breaker.is_down or (stays_back and not run.breaker_walks) else run.breaker
 	# The one he began on, until it is down.
@@ -191,7 +200,7 @@ func _goal() -> Vector3:
 		return run.watch.nearest.move_toward(run.well_at(), 4.0)
 	var stone: KitFoeStone = _target()
 	if stone == null:
-		return Vector3(0.0, 0.0, -20.0)
+		return Vector3(0.0, 0.0, -20.0) if not run.story.past is KitWalk else run.well_at() + (run.story.past as KitWalk).heading((run.story.past as KitWalk).along) * 14.0
 	var off: float = stone.radius + 1.6
 	if run.hand == run.plague():
 		off = 24.0

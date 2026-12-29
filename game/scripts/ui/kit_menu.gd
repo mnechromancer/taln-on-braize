@@ -17,7 +17,7 @@ const SHOWN_FIRST := 3
 ## On the start screen the kits come after the story's row and Roshar's.
 const FIRST_KIT := 2
 ## What they go for on a map, by KitMapLayout.goal.
-const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry"]
+const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie"]
 ## Pixels between two rows.
 const APART := 10
 ## By KitMapLayout.id: whose ground it is.
@@ -25,7 +25,7 @@ const MAP_ICONS: Dictionary[StringName, StringName] = {
 	&"two": &"map", &"three": &"map", &"stones": &"meteor", &"view": &"plague",
 	&"gaps": &"earth", &"field": &"summon", &"gates": &"way_out",
 	&"descent": &"dark", &"stair": &"nameless", &"count": &"tally",
-	&"eleven": &"storm", &"night": &"copies", &"ferry": &"ferry",
+	&"eleven": &"storm", &"night": &"copies", &"ferry": &"ferry", &"pass": &"auntie",
 }
 
 ## After which run a piece was told between runs, and that piece.

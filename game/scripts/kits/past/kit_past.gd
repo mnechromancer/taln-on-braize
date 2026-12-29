@@ -26,6 +26,8 @@ static func of_rule(run: KitRun, station: KitStation) -> KitPast:
 			return KitCopies.new(run, station)
 		KitStation.Rule.FERRY:
 			return KitFerry.new(run, station)
+		KitStation.Rule.WALK:
+			return KitWalk.new(run, station)
 	return null
 
 
@@ -92,3 +94,33 @@ func safe_place(_from: Vector3) -> Variant:
 ## Whether there is still somebody to go back for.
 func can_be_saved() -> bool:
 	return true
+
+
+## Where the `place`th part of a wave comes from, or null: where the road says.
+func wave_from(_place: int) -> Variant:
+	return null
+
+
+## A wave comes: the Well's guards go with it, unless somebody else goes here (true).
+func sends_guards() -> bool:
+	return false
+
+
+## Where somebody who walks a road by himself should be, or null: as the road says.
+func post_of(_unit: KitUnit) -> Variant:
+	return null
+
+
+## Where the breaker walks to next, or null: down its road to the Well.
+func breaker_goes(_from: Vector3) -> Variant:
+	return null
+
+
+## The breaker is there. True: it is seen to here, and the run goes on.
+func breaker_came() -> bool:
+	return false
+
+
+## The breaker fell. True: that isn't the end here.
+func goes_on() -> bool:
+	return false

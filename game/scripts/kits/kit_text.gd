@@ -133,7 +133,8 @@ const AIM_BREAKER := "Bring the Thunderclast down."
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_WALKS := "It walks. Stop it before the Well."
 ## By KitRoad.id.
-const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": ""}
+const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
+		&"first": "first", &"second": "second", &"third": "third"}
 ## The kinds of ground, by the kit each was made for: its name, and what it is.
 const GROUNDS: Dictionary[StringName, Array] = {
 	&"meteor": ["Stones", "Pillars to come off, and high rocks to throw yourself from."],
@@ -156,6 +157,7 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"eleven": ["The plain", "Rock and grass, and a town at the end of it."],
 	&"night": ["The pens", "Stone pens to walk them into, and a town."],
 	&"ferry": ["The crossing", "A way between two cliffs, down to the water."],
+	&"pass": ["The valley", "One road north, with other valleys on both sides."],
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
@@ -250,11 +252,18 @@ const PAST: Dictionary[StringName, Dictionary] = {
 		"kit": "\"It was only supposed to be for the morning.\"",
 		"rule": "Ten people get on each boat. You go down once here.",
 	},
+	&"pass": {
+		"icon": &"auntie",
+		"name": "The Pass",
+		"kit": "\"They had one animal, and she had all the pots.\"",
+		"rule": "They walk north with her. She stops when somebody is in the way.",
+	},
 }
 const PAST_WELL: Dictionary[StringName, String] = {
 	&"eleven": "Town",
 	&"night": "Town",
 	&"ferry": "Landing",
+	&"pass": "People",
 }
 const STORM_COMES := "A storm is coming"
 const STORM_OVER := "It's over. Everything is ready again"
@@ -277,6 +286,19 @@ const FERRY_DONE := "%d over"
 const FERRY_LOST := "%d of them gone"
 const FERRY_TITLE := "%d of them got over."
 const END_FERRY := "%d people over, %d not"
+const WALK_AIM := "Get them to the pass."
+const WALK_AIM_FORTRESS := "Break the Fortress on their road."
+const WALK_AIM_BEHIND := "The Thunderclast is right behind them."
+const WALK_GOES := "Walking"
+const WALK_HURRIES := "Running"
+const WALK_FORTRESS := "Auntie won't go past the Fortress"
+const WALK_CROWD := "Auntie won't go on with them there"
+const WALK_COUNT := "%d people, %d m to go"
+const WALK_RUNS := "Auntie runs"
+const WALK_CLAST_KNEELS := "It's on its knees. It will get up again"
+const WALK_CLAST_DOWN := "Nobody is behind them any more"
+const WALK_TITLE := "%d of them got to the pass."
+const END_WALK := "%d people there, %d not"
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
 const STORY_ALL := "You've been to all nine."

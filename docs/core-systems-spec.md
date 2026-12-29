@@ -1671,3 +1671,21 @@ After v1.73 the bot Held Three roads in 2 of 8 runs begun as Earthshaper or Plag
 | 5 | Its three Fortresses have 0.7 of a Fortress's Health. A station there keeps its own (`stones`) | `KitMapLayout.fortress_times` | Together about what the two on the first map have |
 
 Fewer enemies didn't help: at 0.8 of a wave Earthshaper Held 0 of 4. With 4 and 5 the bot Held 11 of 16: Plaguebringer 8 of 8, Earthshaper 3 of 8. The first map with the same starts: 6 of 8. Earthshaper is still the hard way to begin there: three of its losses came after the third Fortress was down or nearly down, with the Thunderclast on its way.
+
+### v1.77 — 2026-12-29 (P2-62: The Pass)
+
+A fourth run in "Roshar, before", and the first where what they go for moves. Jamison: "I'm thinking we could get a lot of map variety from Roshar." Sixty people leave a valley and walk 227 m north to a pass with Auntie, an animal like a small hill. He clears the road before them. What counts is how many get there.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The Well's place is where Auntie is, so every kit, the warning (v1.76) and the enemies go by it as they are | `KitWalk`, `KitMapLayout.goal` `WALKERS`, rule `WALK` | One new thing on the map instead of a second set of rules |
+| 2 | She walks by herself at `walk_pace`. She stops `stops_at` before a Fortress that stands, and while `stops_for` or more of them are within `stops_near` of her head. The line under the bars says which it is, how many people are left and how far it is | `KitWalk._why`, `shown` | He can see at any time what he has to do for her to go on |
+| 3 | He comes down hard within `run_hears` of her: she runs for `run_seconds`, over whoever is before her (`run_hurts`), and not again for `run_rest`. Never past a Fortress | `KitWalk.frighten` | Meteor's own way to help her, and a way to spend a landing on something else than enemies |
+| 4 | Whoever reaches her takes some of them: `people_a_point` for each point of the Well, what is left over kept for the next one | `takes_hit` | |
+| 5 | The Thunderclast kneels behind them and gets up after `clast_wakes`. It walks after her at 0.8 of its pace, takes `clast_takes` of them once it is there, stands for `clast_rests`, and she runs. With every third of its Health it goes down on its knees for `clast_kneels`. Bringing it down is worth it and doesn't end the run | `KitWalk.breaker_goes`, `breaker_came`, `goes_on` | Whoever is slow at a Fortress feels it coming, and can choose to turn round for it |
+| 6 | A wave comes from past the next Fortress and out of the two nearest side valleys. With the last Fortress down nobody comes from ahead, she goes at `last_pace`, and they all come after her | `wave_from` | The end is a run for the pass |
+| 7 | Up to six people with spears walk beside her in the place of the Well's guards, and so does whoever he won at a Fortress | `sends_guards`, `post_of` | |
+| 8 | He can stand on her. Walls and towers in her way give in. He comes back beside her | `KitAuntie`, `_clear_before_her` | |
+| 9 | 28 exchanges for it. Sonnet judges said AI for 7 of 30 in the first round and of people's lines for 12 of 90. Those seven are new and got 1 of 15 in the second, people's 14 of 45 | `KitTalkText` (`pass`, `past.behind`, `past.runs`) | |
+
+The kit bot, four seeds: 33, 47 and 54 of 60 there after 283 to 330 s, once nobody, with the second Fortress standing when the Thunderclast came. The numbers are the bot's; a person who sees what stops her should do better.
