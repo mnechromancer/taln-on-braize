@@ -506,19 +506,38 @@ func _check_summon() -> void:
 	# Four or more bind.
 	_quiet()
 	summon.motes = 40.0
-	for i in 5:
+	summon.raise(&"hound")
+	for i in 4:
 		summon.raise(summon.scarcest())
 	await _ticks(3)
 	var many: int = summon.army().size()
+	var places: float = summon.taken()
 	await _tap(&"e")
 	await _ticks(3)
 	var giants: int = summon.count(&"giant")
+	_check("Summoner: a giant takes up what those in it did, a hound a third (P2-93)", absf(summon.taken() - places) < 0.01 and many > ceili(places - 0.01)
+			and summon.count_text().contains(" %d of %d" % [ceili(places - 0.01), summon.room()]), "%d of them on %.1f places, '%s'" % [many, places, summon.count_text()])
 	_check("Summoner: E binds them into a giant", many >= 4 and giants == 1 and summon.army().size() == 1, "%d into %d" % [many, giants])
 	var giant: KitUnit = summon.army()[0]
 	giant.take_damage(giant.hp * 0.4)
 	giant.lifetime_left = 0.05
 	await _ticks(8)
 	_check("Summoner: when its time is up they stand apart again", summon.count(&"giant") == 0 and summon.army().size() == many, "%d" % summon.army().size())
+
+	# Seven places and two hounds of a pack: the third one can be woken, a whole pack has no room.
+	_quiet()
+	for i in summon.room() - 1:
+		summon._stand(&"shield", OPEN + Vector3(i * 1.5, 0, -6))
+	for i in 2:
+		summon._stand(&"hound", OPEN + Vector3(i * 1.5, 0, -3))
+	summon._fallen.append({"sort": &"hound", "at": OPEN, "left": 5.0})
+	summon._fallen.append({"sort": &"shield", "at": OPEN + Vector3(20, 0, 0), "left": 5.0})
+	summon.motes = 40.0
+	await _ticks(2)
+	_check("Summoner: a fallen hound has room beside the two left of its pack, a shield doesn't (P2-93)", not summon.fallen_near(OPEN, 2.0).is_empty()
+			and summon.fallen_near(OPEN + Vector3(20, 0, 0), 2.0).is_empty() and not summon.raise(&"hound")
+			and summon.count_text().contains(" %d of %d" % [summon.room(), summon.room()]), summon.count_text())
+	summon._fallen.clear()
 
 	# In two lots, each of them enough: those near him.
 	_quiet()

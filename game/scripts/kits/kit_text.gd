@@ -224,7 +224,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"brief",
 		"name": "The Muster",
 		"kit": "\"They won't last here.\"",
-		"rule": "Whoever you call falls within seconds. You can call twice as many.",
+		"rule": "Whoever you call falls within seconds. They cost half the motes.",
 	},
 	&"stair": {
 		"icon": &"nameless",
@@ -247,7 +247,7 @@ const ALSO: Dictionary[StringName, Array] = {
 	&"quiet_field": ["Your map", "It doesn't show who's coming until they're near you."],
 	&"parting": ["Being sure", "Half of them aren't there."],
 	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
-	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. You can call twice as many."],
+	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. They cost half the motes."],
 	&"stair": ["Names", "You don't know what your kits are called, and they change without you."],
 	&"count": ["Word of the Well", "Nobody can tell you how it stands, or the Thunderclast."],
 }

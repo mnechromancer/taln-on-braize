@@ -84,12 +84,21 @@ func army() -> Array[KitUnit]:
 	return out
 
 
-## Places taken: a pack of hounds is one, a giant as many as it is made of.
+## Places taken: a pack of hounds is one, a giant as many as those it is made of had.
 func taken() -> float:
 	var sum: float = 0.0
 	for unit in army():
-		sum += float(unit.parts.size()) if unit.sort == &"giant" else 1.0 / maxf(unit.def.count, 1.0)
+		if unit.sort == &"giant":
+			for sort: StringName in unit.parts:
+				sum += place_of(sort)
+		else:
+			sum += place_of(unit.sort)
 	return sum
+
+
+## What one of a kind takes up: a hound a third, as three come at once.
+func place_of(sort: StringName) -> float:
+	return 1.0 / maxf(UNITS[sort].count, 1.0)
 
 
 func room() -> int:
@@ -164,10 +173,9 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 
 
 func fallen_near(at: Vector3, radius: float) -> Dictionary:
-	if taken() + 0.99 > room():
-		return {}
+	var full: float = taken() - 0.01
 	for one: Dictionary in _fallen:
-		if (one.at as Vector3).distance_to(at) < radius:
+		if (one.at as Vector3).distance_to(at) < radius and full + place_of(one.sort) <= room():
 			return one
 	return {}
 
@@ -593,5 +601,5 @@ func fancy(unit: KitUnit, at: Vector3) -> float:
 
 
 func count_text() -> String:
-	return KitText.counted(KitText.MOTES % [int(motes), roundi(taken()), room()])
+	return KitText.counted(KitText.MOTES % [int(motes), ceili(taken() - 0.01), room()])
 
