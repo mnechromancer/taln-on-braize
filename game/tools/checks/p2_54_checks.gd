@@ -108,7 +108,7 @@ func _check_book() -> void:
 	known.assign(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
-		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past"] or MOMENTS.has(parts[-1])))
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way"] or MOMENTS.has(parts[-1])))
 	var pieces: int = 0
 	for name in book:
 		pieces += book[name].size()
@@ -129,7 +129,7 @@ func _check_voices() -> void:
 						framing.append(line[1])
 				if line[0] == KitTalkText.TOAUMA and article.search(line[1]):
 					articles.append(line[1])
-				if (line[1] as String).contains("—") or (line[1] as String).contains(";") or (line[1] as String).contains("Uma"):
+				if (line[1] as String).contains("—") or (line[1] as String).contains(";") or (line[1] as String).contains("Uma") and name != &"way.deep":
 					marks.append(line[1])
 				if (line[1] as String).length() > 180:
 					long.append(line[1])
@@ -138,7 +138,7 @@ func _check_voices() -> void:
 		return KitTalkText.pieces(name).any(func(piece: Array) -> bool: return piece.any(func(line: Array) -> bool: return line[0] == KitTalkText.OTHER)))
 	_check("Voices: somebody else has his voice only where that is what it is about", strangers == [&"other"], str(strangers))
 	_check("Voices: Toa'uma leaves out his articles", articles.is_empty(), " / ".join(articles))
-	_check("Voices: no dashes, and nobody calls him Uma", marks.is_empty(), " / ".join(marks))
+	_check("Voices: no dashes, and nobody calls him Uma but Taln, far down", marks.is_empty(), " / ".join(marks))
 	_check("Voices: no line too long for the screen", long.is_empty(), " / ".join(long))
 
 

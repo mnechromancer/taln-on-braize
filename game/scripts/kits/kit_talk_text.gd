@@ -10,7 +10,9 @@ extends RefCounted
 ## is one piece at a time, none twice before all are used: "<station>.begin",
 ## ".fortress", ".held" and ".closed"; "bark.<what happened>"; "after.<memory>",
 ## what they say once he has given that memory up; "more.begin", ".fortress",
-## ".held" and ".closed", for any station once its own are used; "other", when somebody
+## ".held" and ".closed", for any station once its own are used; "way.begin", "way.<station>" once
+## he goes without that one's thing, "way.held", "way.closed", "way.deep" far down
+## and "way.end1" to "way.end6" at his wall, all on the whole way (KitMarch); "other", when somebody
 ## else has Toa'uma's voice (he is kind, and his grammar is right); "past.<call>",
 ## a call as it is on Roshar, where there is no Well, and what only happens there
 ## (a storm, a copy of him leaping, a boat: KitTalk.there).
@@ -757,6 +759,306 @@ T: Let them look.
 
 T: I had one hanging on my leg. I couldn't get back.
 U: You could go back with him on leg.
+
+# way.begin
+T: We're doing all of them this time.
+U: All nine?
+T: Yes.
+U: Without stopping?
+
+U: Do you know how far it is?
+T: To the wall? No. I've never measured it.
+U: You said two days once.
+
+T: Have you got everything?
+U: I have pot.
+
+U: Why do we go down there again?
+T: It's my wall.
+U: It was there last time also.
+
+T: If I go too fast you tell me.
+U: I always tell you.
+
+U: What do you do at wall when we come there?
+T: Put one up, same as always.
+U: And then?
+T: I don't know. Come back.
+
+# way.watch
+U: You didn't lie down.
+T: When was I going to lie down?
+U: There was some time, after big one.
+
+T: What was I doing?
+U: You wanted to do your strap.
+
+T: Is it my turn?
+U: For what?
+T: To keep watch.
+U: It's always your turn. I'm in pot.
+
+U: You fell asleep.
+T: When?
+U: Now, by that wall. I shouted.
+T: I thought that was one of them.
+
+# way.shelf
+U: Don't stand there.
+T: I've only just got here.
+
+U: You went through again.
+T: Yes, I've got it all down my back.
+
+T: It was all right this morning, that bit.
+U: Which bit?
+T: Where I'm standing.
+
+# way.quiet_field
+T: Which side are they on?
+U: I don't know. I look out of same hole you put me in.
+
+T: Can you hear anybody?
+U: I hear you. You breathe loud.
+
+U: Somebody is there.
+T: Where?
+U: I don't know where. It's smell.
+
+T: They were on the right before.
+U: That was other place. Here they come from everywhere.
+
+# way.parting
+U: That one was nobody, that one also nobody.
+T: Just tell me when it's somebody.
+
+T: Did I get him?
+U: Who?
+T: There was one just there.
+U: I saw two.
+
+T: There's nobody on the left, is there?
+U: There is big one on left!
+T: Is there?
+
+T: Was there somebody standing there, by the big stone?
+U: Now? No.
+T: Just before.
+U: I didn't look.
+
+# way.descent
+T: Can you make it any brighter?
+U: No. It's bright as it goes.
+T: All right. I only asked.
+
+U: There is step.
+T: Where?
+U: There. You found it.
+
+T: I can't see my hand.
+U: Which one?
+T: Either.
+
+U: Don't put me down here. You won't find me.
+T: I'm not putting you down.
+
+# way.muster
+T: Where's he gone, that big one?
+U: He fell over.
+T: I'd only just called him.
+
+T: Is that the same one as before?
+U: No, that is new one.
+T: He's got the same hat.
+
+T: How many have I got?
+U: Three.
+T: I had six.
+U: You had six when you asked first time.
+
+# way.stair
+T: Give me the other one.
+U: What other one?
+T: With the rocks.
+U: They all have rocks.
+
+T: What do you call that, when I go up and come down?
+U: Jumping.
+T: No, there was a name for it.
+
+T: What's this one do?
+U: Push it and see.
+
+T: What was he called, the one with the cough?
+U: You don't mean cough. You mean tooth.
+T: Do I?
+
+# way.count
+T: Is it still full, the Well?
+U: How would I know? I'm here with you.
+
+U: Is it one more or two more?
+T: What?
+U: Places.
+T: I've not been counting.
+U: You?
+
+T: How much longer, do you think?
+U: With that one? You did half. Maybe more than half.
+
+# way.held
+T: That's that one. Come on.
+U: You're bleeding on pot.
+T: I'll wipe it when we get there.
+
+U: How many is that now?
+T: Four. No, five.
+U: Which is it?
+
+T: Have we been here before?
+U: Yes.
+T: Today?
+
+T: My hand won't shut.
+U: Which one?
+T: This one. It did before.
+
+U: You go wrong way.
+T: It's down. It's all down.
+U: There is wall in front of you.
+
+T: Let me just do this strap.
+U: They come already.
+T: It'll take a minute.
+
+U: You have something in your back.
+T: Can you see what it is?
+U: Long. Black.
+T: Leave it in, then.
+
+T: Did you say something?
+U: I said they come from left.
+
+U: Drink something.
+T: There isn't anything.
+U: There was some in bag.
+T: I had that.
+
+# way.deep
+T: Uma.
+U: What?
+T: No, nothing. I thought you'd gone.
+
+U: Are you there still?
+T: Yes. Sorry. What was it?
+U: I asked about your arm.
+
+T: Is he still behind us?
+U: Who?
+T: The man with the cart.
+U: There is no man with cart here.
+
+T: He's got to get down there first.
+U: Who has?
+T: Taln has.
+U: You are Taln.
+T: Yes. I know.
+
+U: You are walking in circle.
+T: Am I?
+U: We passed that stone. That stone also.
+
+T: Who's got the horses?
+U: What horses?
+T: Somebody's got to be with them.
+
+U: Which leg is it?
+T: I don't know. The one that hurts.
+U: Lean on other one.
+
+T: Uma, what comes after six?
+U: Seven.
+T: Seven. Right.
+
+# way.closed
+U: You should have turned round.
+T: When?
+U: When I said turn round!
+
+T: They were through before I'd got there.
+U: I said they were on that side.
+T: You said a lot of things.
+
+T: We'll have to go back up and start again.
+U: From Shelf?
+T: From the Shelf, yes.
+
+U: How far did we get?
+T: I don't know. Down past the steps somewhere.
+
+T: I should have stayed by the Well.
+U: You were by Well.
+T: Was I?
+
+# way.end1
+U: Is he dead, that one?
+T: I think so. Stay away from it for a bit.
+
+T: Is that all of them?
+U: I don't hear anybody.
+T: Well, listen again.
+U: I listen. There is nobody.
+
+# way.end2
+T: Which way's the wall?
+U: Go past Well, and then more.
+
+U: You're limping.
+T: I'm not.
+U: Up, down, up, down. I'm in pot, I know when you limp.
+
+# way.end3
+T: How many's that, then?
+U: I don't know. I only count mine.
+T: You've got your own?
+U: Yes. In here. On side of pot.
+T: Since when?
+U: Since long time. You never look in.
+
+T: Have I got anything sharp?
+U: You have nail.
+T: Where?
+U: Where you left it. In crack, by your knee.
+T: Oh, yes.
+
+# way.end4
+U: It's crooked.
+T: They're all crooked.
+U: That one more.
+
+U: Do it bigger.
+T: They're all the same size.
+U: So do it bigger!
+
+# way.end5
+U: It's long, this time.
+T: What is?
+U: Before they come.
+
+T: I'm going to sit here a minute.
+U: You sit on my strap.
+
+# way.end6
+U: You hear that?
+T: Yes.
+U: That's many of them.
+T: Right. Where did I put the nail?
+U: You have it in your hand.
+
+U: They come.
+T: From which side?
+U: From side where we came in.
+T: All right. Hold on, then.
 
 # back.horse
 T: She was gray.

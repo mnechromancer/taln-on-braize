@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -16,6 +16,7 @@ extends SceneTree
 ## --manners: prints how the kits he has put away got in his way (KitManners).
 ## --told: prints when each new thing came.
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
+## --way: the whole way (P2-81) with all nine Held, from the first place or a later one; what he gives up is up to the seed.
 ## --also: goes back to that station with all nine Held, and does without this one's thing as well (P2-76).
 ## --story: plays his story from the first station to the last it has, going again where the Well
 ##   went dark, with everything kept from run to run; he gives up a memory whenever he can
@@ -31,6 +32,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
+		"march": "res://data/tuning/kits/kit_march_tuning.tres",
 		"foes": "res://data/tuning/kits/kit_foes_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
 ## The map it plays on (KitMapLayout.id).
@@ -42,6 +44,9 @@ var station: KitStation
 ## these, one run each. Empty: his first time there.
 var alsos: Array[KitStation] = []
 var also: KitStation
+## The whole way (P2-81): the place it begins at, from 1; 0: it isn't played.
+var way_from: int = 0
+var way: KitMarch.State
 var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
 var away: bool = false
@@ -114,6 +119,8 @@ func _run() -> void:
 			talk = true
 		elif arg == "--story":
 			whole_story = true
+		elif arg.begins_with("--way"):
+			way_from = maxi(1, int(value)) if arg.contains("=") else 1
 		elif arg == "--keeps":
 			keeps = true
 		elif arg.begins_with("--set="):
@@ -123,6 +130,10 @@ func _run() -> void:
 	PlaySettings.redirect("user://bot_settings.json")
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
+	if way_from > 0:
+		firsts.clear()
+		for run_seed in seeds:
+			await _whole_way(run_seed)
 	if whole_story:
 		firsts.clear()
 		for run_seed in seeds:
@@ -176,6 +187,33 @@ func _whole_story(run_seed: int) -> void:
 	print("story: %d of %d stations Held in %d runs; told: %s; given up: %s" % [meta.stations_held.size(), story.tuning.stations.size(), runs,
 			meta.talk_told, ", ".join(meta.memories_given)])
 	story.free()
+
+
+## All nine in a row with one Well, as far as he gets.
+func _whole_way(run_seed: int) -> void:
+	var meta: Meta = Meta.state()
+	meta.wipe()
+	meta.stations_held.assign(story.stations.map(func(one: KitStation) -> StringName: return one.id))
+	way = KitMarch.fresh(story, way_from - 1)
+	way.dice = run_seed
+	way.well = 1.0
+	var picks := RandomNumberGenerator.new()
+	picks.seed = run_seed
+	var wells: Array[String] = []
+	while true:
+		var at: KitStation = story.stations[way.at]
+		var before: int = way.at
+		map = at.map
+		printraw("%-12s" % at.id)
+		KitMarch.chosen = way
+		await _one(at.kit if at.kit != &"" else &"all", run_seed * 100 + way.at)
+		wells.append(str(roundi(way.well * 100.0)))
+		if way.at == before or way.at >= story.stations.size():
+			break
+		KitMarch.give_up(way, picks.randi() % way.offer.size())
+	print("way: seed %d, %d of %d in %d:%02d, down %d times, the Well after each %s; without %s; harder %s" % [run_seed, way.at, story.stations.size(), int(way.seconds) / 60, int(way.seconds) % 60,
+			way.downs, " ".join(wells), ", ".join(way.without), ", ".join(way.gains)])
+	way = null
 
 
 ## what is <map|run|body|kit|bot>.<key>=<value>, the value written as GDScript would.
@@ -243,10 +281,12 @@ func _one(first: StringName, run_seed: int) -> void:
 	# The start screen, answered as a person would.
 	for i in 40:
 		await process_frame
-	if menu.asks != &"start":
+	if menu.asks != &"start" and way == null:
 		push_error("No start screen.")
 		failed += 1
-	if station and story.past.has(station):
+	if way:
+		pass
+	elif station and story.past.has(station):
 		menu.press(1)
 		menu._held = 0.0
 		menu.press(story.past.find(station))
@@ -278,7 +318,7 @@ func _one(first: StringName, run_seed: int) -> void:
 	# The longest waits between two ticks, by when they came.
 	var hitches: Array[Dictionary] = []
 	var since: int = Time.get_ticks_usec()
-	while menu.asks != &"end" and cycle.play_time < limit:
+	while not menu.asks in [&"end", &"without"] and cycle.play_time < limit:
 		await physics_frame
 		if away and menu.asks == &"next":
 			menu.press(0)
@@ -297,7 +337,7 @@ func _one(first: StringName, run_seed: int) -> void:
 	for button in bot.presses:
 		pressed += bot.presses[button]
 	var how: String = "time"
-	if menu.asks == &"end":
+	if menu.asks in [&"end", &"without"]:
 		how = "held" if cycle.outcome == Cycle.Outcome.HELD else "closed"
 	print("%-8s %4d  %-6s %5d  %4d  %5d  %4d  %5d  %-14s  %5s  %5s  %-15s  %10d  %7s  %6d  %8d  %4d  %.1f (%.1f)" % [first, run_seed, how,
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,

@@ -102,6 +102,11 @@ func is_talking() -> bool:
 	return _name != &""
 
 
+## Whether somebody talks or is about to.
+func is_busy() -> bool:
+	return is_talking() or not _due.is_empty()
+
+
 ## Said at this moment of the run, this much later.
 func moment(name: StringName, after: float) -> void:
 	if story.is_on() and _much() == Much.ALL and not KitTalkText.pieces(name).is_empty():
@@ -162,7 +167,7 @@ func tick(delta: float) -> void:
 			stop()
 		elif _left <= 0.0:
 			_next_line()
-	elif _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL:
+	elif _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL and not story.is_quiet():
 		_say_next()
 
 
@@ -384,6 +389,12 @@ func _finish() -> void:
 	_gap = tuning.gap
 
 
+## Nobody says anything any more of what they were about to.
+func hush() -> void:
+	stop()
+	_due.clear()
+
+
 ## Whatever is being said stops there. A talk goes on at that place another time.
 func stop() -> void:
 	if not is_talking():
@@ -419,7 +430,7 @@ func tell_a_piece() -> Array:
 
 ## What they say once it is over.
 func last_words(held: bool) -> Array:
-	var pool := StringName("%s.%s" % [story.station.id, "held" if held else "closed"])
+	var pool := StringName("%s.%s" % ["way" if story.march else String(story.station.id), "held" if held else "closed"])
 	if KitTalkText.pieces(pool).is_empty():
 		return []
 	pool = _or_more(pool)

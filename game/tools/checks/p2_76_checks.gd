@@ -119,13 +119,14 @@ func _check_ways() -> void:
 	run.hand = null
 	menu.ask_story()
 	var rows: Array[String] = menu.option_texts()
-	_check("Menu: with all nine Held the first row goes back, and beginning over isn't under his thumb",
-			rows[0].contains(KitText.AGAIN_ROW) and menu._rows[0].has_focus() and rows[1].contains(KitText.STORY_AGAIN), " | ".join(rows))
+	# The first is the whole way (P2-81).
+	_check("Menu: with all nine Held a row goes back, and beginning over isn't under his thumb",
+			rows[1].contains(KitText.STORY_AGAIN) and menu._rows[0].has_focus() and rows[2].contains(KitText.AGAIN_ROW), " | ".join(rows))
 	_press(1)
 	var asks: bool = menu.asks == &"over" and menu._rows[-1].has_focus()
 	_press(1)
 	_check("Menu: it asks before it takes his marks away, and a hasty press keeps them", asks and menu.asks == &"story" and meta.stations_held.size() == 9, "")
-	_press(0)
+	_press(2)
 	rows = menu.option_texts()
 	_check("Menu: he picks a station, and sees he hasn't been back", menu.asks == &"again" and rows.size() == 10 and _texts(menu).count(KitText.AGAIN_NOT_YET) == 9, " | ".join(rows))
 	meta.stations_again[&"shelf"] = [&"descent"]

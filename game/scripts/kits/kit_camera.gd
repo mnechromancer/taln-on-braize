@@ -47,6 +47,10 @@ var pan_wish: Vector2 = Vector2.ZERO
 var by_pad: bool = false
 var pad_cursor: Vector2 = Vector2.ZERO
 
+## Where it is taken to at the end of the whole way (KitMarch), and how far it is there.
+var lifted: Transform3D
+var lifted_share: float = 0.0
+
 var _body: KitTaln
 var _at: Vector3 = Vector3.ZERO
 var _lean: float = 0.0
@@ -424,6 +428,10 @@ func _frame_him(dt: float) -> void:
 			placed.origin = _from.origin.lerp(placed.origin, u)
 			placed.basis = Basis(_from.basis.get_rotation_quaternion().slerp(placed.basis.get_rotation_quaternion(), u))
 			fov = lerpf(_from_fov, fov, u)
+	if lifted_share > 0.0:
+		var up: float = smoothstep(0.0, 1.0, lifted_share)
+		placed.origin = placed.origin.lerp(lifted.origin, up)
+		placed.basis = Basis(placed.basis.get_rotation_quaternion().slerp(lifted.basis.get_rotation_quaternion(), up))
 	global_position = _at
 	_camera.global_transform = placed
 	_camera.fov = clampf(fov, 1.0, 170.0)

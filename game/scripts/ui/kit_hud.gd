@@ -39,6 +39,8 @@ const READY_SECONDS := 0.35
 const LONG_WAIT := 1.0
 ## What was said last is still shown with a line that comes this soon after it.
 const LINE_KEPT := 1.0
+## Things he does without are drawn this faint.
+const GONE := Color(0.72, 0.72, 0.72)
 const SLOTS: Array[StringName] = [&"left", &"right", &"q", &"e", &"r", &"f"]
 
 @export var run: KitRun
@@ -97,6 +99,12 @@ var _told_won: bool = false
 var _elites: Array[Dictionary] = []
 ## What a run on Roshar has a line for (KitPast.shown).
 var _past: Dictionary = {}
+## The bars at the top, and under them, on the whole way, which place he is at
+## and a small picture for each thing he does without.
+var _top_row: Control
+var _bottom: Control
+var _corner: Control
+var _without: HBoxContainer
 
 
 func _ready() -> void:
@@ -173,6 +181,8 @@ func set_up() -> void:
 		if run.story.is_on():
 			var words: Dictionary = KitText.station(run.story.station.id)
 			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon)
+			if run.story.march:
+				_card_of_way(run.story.march.state)
 			if run.story.is_again():
 				card(KitText.ALSO_CARD % KitText.ALSO[run.story.also.id][0], KitText.ALSO[run.story.also.id][1], KitLook.foe_light(), &"", KitText.STATIONS[run.story.also.id].icon))
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
@@ -185,6 +195,21 @@ func set_up() -> void:
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
 	run.breaker_opened.connect(func() -> void: say(KitText.NAMELESS_OPENED if run.story.has_rule(KitStation.Rule.NAMES) else KitText.BREAKER_OPENED))
+
+
+## What he has just given up on the whole way, and what he does without anyway.
+func _card_of_way(way: KitMarch.State) -> void:
+	for old: Node in _without.get_children():
+		_without.remove_child(old)
+		old.queue_free()
+	_without.add_child(_text(KitText.MARCH_LEG % (way.at + 1), 15, TEXT))
+	for id in way.without:
+		var icon: KitIcon = KitIcons.image(KitText.STATIONS[id].icon, 1)
+		icon.modulate = GONE
+		_without.add_child(icon)
+	if not way.without.is_empty():
+		var newest: StringName = way.without[-1]
+		card(KitText.MARCH_CARD % KitText.ALSO[newest][0], KitText.ALSO[newest][1], KitLook.foe_light(), &"", KitText.STATIONS[newest].icon)
 
 
 ## What the kit can do as it comes to him: its own two buttons, and what it has
@@ -303,6 +328,12 @@ func _build_top() -> void:
 	row.add_theme_constant_override(&"separation", 14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
+	_top_row = row
+	_without = HBoxContainer.new()
+	_without.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_without.add_theme_constant_override(&"separation", 8)
+	_without.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(_without)
 	var threat: Color = KitLook.foe_light()
 	# What, what it is called where there are several, its color and its icon.
 	var bars: Array[Array] = [[&"well", KitText.well_of(run.layout), KitLook.PALETTE.color(&"honor"), KitMenu.GOAL_ICONS[run.layout.goal]]]
@@ -411,6 +442,7 @@ func _build_bottom() -> void:
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.offset_bottom = -14.0
+	_bottom = column
 
 	var slots := HBoxContainer.new()
 	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -469,6 +501,7 @@ func _build_kits() -> void:
 	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.offset_left = 16.0
 	column.offset_bottom = -14.0
+	_corner = column
 	for i in 4:
 		column.add_child(_build_kit())
 
@@ -596,6 +629,8 @@ func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
 
 
 func _pop(text: String, at: Vector3) -> void:
+	if run.story.is_quiet():
+		return
 	var one: Dictionary = _pops[_next_pop]
 	_next_pop = (_next_pop + 1) % POPS
 	(one.label as Label).text = text
@@ -611,7 +646,7 @@ func _process(delta: float) -> void:
 		return
 	visible = true
 	var dt: float = KitClock.real_delta(delta)
-	_aim.text = run.aim_text()
+	_aim.text = KitText.with_buttons(run.aim_text())
 	_aim_icon.shown = &"fortress" if run.breaker.is_shut else &"thunderclast"
 	_show_well()
 	for stone in run.outposts:
@@ -709,6 +744,16 @@ func _leave_out() -> void:
 	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
 	for one: StringName in _bars:
 		(_bars[one].name as Label).visible = named
+	_without.visible = run.story.march != null and not run.story.is_quiet()
+	# At the very end there is nothing to see to any more.
+	var quiet: bool = run.story.is_quiet()
+	for one: CanvasItem in [_top_row, _aim_icon, _bottom, _corner, _map, _cross, _hint]:
+		one.visible = not quiet
+	if quiet:
+		_cards.clear()
+		_teaches.clear()
+		_card_left = 0.0
+		_card_for = &""
 
 
 func _show_past() -> void:

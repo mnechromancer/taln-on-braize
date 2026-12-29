@@ -1106,6 +1106,31 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_81]
+script = "game/tools/checks/p2_81_checks.gd"
+about = "the whole way: all nine places in a row with one Well, what he gives up between two of them, what is kept, his wall at the end"
+watch = [
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/tuning/kit_march_tuning.gd",
+    "game/data/tuning/kits/kit_march_tuning.tres",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/data/map/kits/stations/",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_tally.gd",
+    "game/scripts/kits/kit_dark.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/ui/march_path.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_goal_mark.gd",
+    "game/scripts/meta/meta_state.gd",
+]
+
 [suites.p2_79]
 script = "game/tools/checks/p2_79_checks.gd"
 about = "what they have said, to go over again: the page from the pause and the stations screen, this run's talk, every talk as far as it is told, his lines gone with a memory he gave up"

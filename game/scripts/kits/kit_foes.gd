@@ -88,6 +88,14 @@ func reset() -> void:
 	_turn = 0
 
 
+## Nobody of them is there any more, and nothing they lit burns.
+func leave() -> void:
+	for foe in _foes:
+		_unmark(foe)
+	_foes.clear()
+	_fuses.clear()
+
+
 # --- who comes -------------------------------------------------------------------
 
 ## With a wave: busy is where the busier road's comes from, other the other's.

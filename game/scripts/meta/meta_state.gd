@@ -71,6 +71,14 @@ var memories_due: int = 0
 ## choose one. What he got for them stays.
 var memories_back: Array[StringName] = []
 var memories_back_due: int = 0
+## The whole way (P2-81, KitMarch.State): the one he is on, as he began the last
+## third of it, how many places he ever got through, how often he has gone all of
+## it and the quickest of those, in seconds.
+var march: Dictionary = {}
+var march_third: Dictionary = {}
+var march_far: int = 0
+var march_times: int = 0
+var march_best: float = 0.0
 
 
 ## The MetaState autoload.
@@ -256,6 +264,27 @@ func take_memory_back(id: StringName) -> void:
 	_changed()
 
 
+## The whole way as it stands, and as he began the last third of it. Empty: he is on none.
+func keep_march(now: Dictionary, third: Dictionary) -> void:
+	march = now
+	march_third = third
+	_changed()
+
+
+func reach_on_march(places: int) -> void:
+	march_far = maxi(march_far, places)
+	_changed()
+
+
+## He has gone the whole way.
+func end_march(seconds: float) -> void:
+	march = {}
+	march_third = {}
+	march_times += 1
+	march_best = seconds if march_best <= 0.0 else minf(march_best, seconds)
+	_changed()
+
+
 ## His story from the first station, with no marks.
 func begin_story_again() -> void:
 	_forget_story()
@@ -275,6 +304,11 @@ func _forget_story() -> void:
 	memories_back.clear()
 	memories_back_due = 0
 	past_best.clear()
+	march = {}
+	march_third = {}
+	march_far = 0
+	march_times = 0
+	march_best = 0.0
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -369,6 +403,11 @@ func load_state() -> void:
 			for memory: Variant in d.get("memories_back", []):
 				memories_back.append(StringName(memory))
 			memories_back_due = int(d.get("memories_back_due", 0))
+			march = d.get("march", {})
+			march_third = d.get("march_third", {})
+			march_far = int(d.get("march_far", 0))
+			march_times = int(d.get("march_times", 0))
+			march_best = float(d.get("march_best", 0.0))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -408,6 +447,11 @@ func save() -> void:
 		"stations_again": _named(stations_again),
 		"memories_back": memories_back.map(func(m: StringName) -> String: return String(m)),
 		"memories_back_due": memories_back_due,
+		"march": march,
+		"march_third": march_third,
+		"march_far": march_far,
+		"march_times": march_times,
+		"march_best": march_best,
 	}, "\t"))
 
 

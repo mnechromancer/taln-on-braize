@@ -81,6 +81,8 @@ var _open_for: float = 0.0
 var breaker_way: Vector3 = Vector3.BACK
 var well_health: float = 0.0
 var wave: int = 0
+## The number of the first wave he sees here. On the whole way he has some behind him.
+var first_wave: int = 1
 ## The roads the last wave came down.
 var wave_roads: Array[int] = []
 var combos: Dictionary[StringName, int] = {}
@@ -249,6 +251,7 @@ func reset_for_cycle() -> void:
 	_open_for = 0.0
 	breaker_way = Vector3.BACK
 	wave = 0
+	first_wave = 1
 	wave_roads.clear()
 	combos.clear()
 	by_ground.clear()
@@ -617,12 +620,17 @@ func _physics_process(delta: float) -> void:
 		one.tick(delta)
 	pillars.tick(delta)
 	if over:
+		if story.is_quiet():
+			story.march.tick(delta)
 		if _end_left > 0.0:
 			_end_left -= KitClock.real_delta(delta)
 			if _end_left <= 0.0:
 				ended.emit(Cycle.director().outcome)
 		return
 	_clock += delta
+	if story.is_quiet():
+		story.tick(delta)
+		return
 	sense.step(delta)
 	progress.tick(delta)
 	_send_waves(delta)
@@ -703,13 +711,15 @@ func _send_waves(delta: float) -> void:
 	_next_wave = progress.wave_wait(wave)
 	if story.past:
 		_next_wave = story.past.wave_wait(_next_wave)
+	if story.march:
+		_next_wave *= KitMarch.TUNING.wave_wait
 	var size: float = progress.wave_size(wave) * layout.crowd * story.crowd()
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
-		var nearer: bool = wave == 1 and story.wave_place < 0 and not (story.past and story.past.wave_from(0) != null)
+		var nearer: bool = wave < first_wave + (KitMarch.TUNING.near_waves if story.march else 1) and story.wave_place < 0 and not (story.past and story.past.wave_from(0) != null)
 		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if nearer else _wave_from(road)
 		_ring(walker, n, at, 3.4)
 	# One road is busier; which one takes turns.
@@ -741,6 +751,11 @@ func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
 		var angle: float = i * 2.399963 + rng.randf() * 0.4
 		var spot: Vector3 = within_map(at + Vector3(cos(angle), 0.0, sin(angle)) * out, 1.0)
 		_swarm.spawn(story.one_of(type), spot, tougher, 1.0)
+
+
+## So many of them there, as strong as a wave is now.
+func send_ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
+	_ring(type, n, at, radius)
 
 
 func _send_guards() -> void:
@@ -1114,6 +1129,12 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 	fx.ring(stone.global_position, 14.0, KitLook.PALETTE.color(&"honor"), 0.8)
 	_swarm.set_striker(0)
 	_swarm.blast(stone.global_position, 14.0, 40.0, Damage.Type.KINETIC, 16.0, 9.0, 4.0)
+	if story.march and story.march.is_through(stone):
+		if story.march.is_last():
+			story.march.begin_quiet()
+		else:
+			_end(Cycle.Outcome.HELD)
+		return
 	if stone == breaker:
 		if not (story.past and story.past.goes_on()):
 			_end(Cycle.Outcome.HELD)
@@ -1135,6 +1156,11 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 
 # --- the end ---------------------------------------------------------------------
 
+## The end of the whole way, which nobody has to fall for.
+func finish(how: Cycle.Outcome) -> void:
+	_end(how)
+
+
 func _end(how: Cycle.Outcome) -> void:
 	if over:
 		return
@@ -1143,7 +1169,7 @@ func _end(how: Cycle.Outcome) -> void:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)
 	clock.reset()
-	if how == Cycle.Outcome.HELD:
+	if how == Cycle.Outcome.HELD and not story.is_quiet():
 		_swarm.kill_in_radius(_taln.global_position, 500.0, 999.0)
 		clock.slow(&"end", 0.35)
 	_end_left = 2.6
@@ -1174,6 +1200,8 @@ func goal_stone() -> KitFoeStone:
 
 
 func aim_text() -> String:
+	if story.march and story.march.aim_text() != "":
+		return story.march.aim_text()
 	if story.past and story.past.aim_text() != "":
 		return story.past.aim_text()
 	if story.has_rule(KitStation.Rule.NAMES):
@@ -1219,7 +1247,7 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts["kits"] = ", ".join(owned_kits().map(func(one: Kit) -> String:
 		return "%s %d%s" % [one.id, one.known.size(), "" if one.auto_on else " (auto off)"]))
 	facts.erase("skills")
-	facts["station"] = (String(story.station.id) + (" without " + story.also.id if story.also else "")) if story.is_on() else ""
+	facts["station"] = (String(story.station.id) + "".join(story.without.map(func(one: KitStation) -> String: return " without " + one.id)) + (" (way %d)" % (story.march.state.at + 1) if story.march else "")) if story.is_on() else ""
 	facts["controller"] = "%s, gyro %d" % [KitPad.maker(), PadSettings.gyro if KitPad.has_gyro() else -1] if KitPad.on else ""
 	facts["kits in a run"] = progress.kits_most
 	facts["came"] = progress.book_text()

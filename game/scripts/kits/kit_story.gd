@@ -44,6 +44,11 @@ var station: KitStation
 ## Back at a station he has Held, he does without one more thing: this one's
 ## (P2-76, spec v1.90). Null on his first time there.
 var also: KitStation
+## Everything he does without on top of the station's own thing: that one, or all
+## he has given up on the whole way.
+var without: Array[KitStation] = []
+## The whole way (P2-81), where this run is part of it; null elsewhere.
+var march: KitMarch
 var is_trying: bool = false
 var holes: Array[Hole] = []
 ## Where the last wave came from, on a station with places of its own.
@@ -78,6 +83,8 @@ func set_up(of: KitRun) -> void:
 # --- what is open, and what he has ------------------------------------------------
 
 func is_held(id: StringName) -> bool:
+	if march:
+		return true
 	if is_trying and station:
 		return tuning.stations.find(tuning.station(id)) < tuning.stations.find(station)
 	return Meta.state().stations_held.has(id)
@@ -163,12 +170,15 @@ func is_past() -> bool:
 
 
 func has_rule(rule: KitStation.Rule) -> bool:
-	return station != null and (station.rule == rule or (also != null and also.rule == rule))
+	return station != null and (station.rule == rule or without.any(func(one: KitStation) -> bool: return one.rule == rule))
 
 
 ## Whose numbers go for a rule here: the station's own, or the other's.
 func by(rule: KitStation.Rule) -> KitStation:
-	return also if also and also.rule == rule else station
+	for one in without:
+		if one.rule == rule:
+			return one
+	return station
 
 
 ## Whether he has been here and Held it, and does without more this time. He has
@@ -177,40 +187,61 @@ func is_again() -> bool:
 	return also != null
 
 
+## Whether he has everything he ever got from the start here.
+func has_all() -> bool:
+	return is_again() or march != null
+
+
 ## Whether he has a kit from the start.
 func begins_with(kit: Kit) -> bool:
-	return is_again() and kits_held().has(kit.id)
+	return has_all() and kits_held().has(kit.id)
+
+
+## Nobody comes any more, at the end of the whole way.
+func is_quiet() -> bool:
+	return march != null and march.is_quiet()
 
 
 ## How many of them come, how much they and their stones take, against the map without the story.
 func crowd() -> float:
 	if not is_on():
 		return 1.0
+	if march:
+		return station.crowd * march.crowd()
 	return station.crowd * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else 1.0)
 
 
 func tougher() -> float:
-	return station.tougher if is_on() else 1.0
+	return station.tougher * (march.tougher() if march else 1.0) if is_on() else 1.0
 
 
 func stones() -> float:
+	if march:
+		return station.stones * march.stones()
 	return station.stones * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
 
 
 # --- a run -----------------------------------------------------------------------
 
 ## Begins a run at this station, or only tries it. without: he has Held it, and
-## does without this one's thing as well.
-func begin(at: KitStation, only_try: bool = false, without: KitStation = null) -> void:
+## does without this one's thing as well. way: this run is part of the whole way.
+func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, way: KitMarch.State = null) -> void:
 	reset()
 	station = at
-	also = without
+	also = that_too
+	if also:
+		without.append(also)
+	if way:
+		march = KitMarch.new(self, way)
+		add_child(march)
+		for id in way.without:
+			without.append(tuning.station(id))
 	is_trying = only_try and not tuning.past.has(at)
 	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
 		kit.step = KitTalk.steps_of(kit.id) if not is_past() else 0
-	if not is_again() and not at.gives.is_empty() and kits_held().has(at.kit):
+	if not has_all() and not at.gives.is_empty() and kits_held().has(at.kit):
 		_gift_left = tuning.gift_after
 	kit_left = by(KitStation.Rule.NAMES).kit_seconds
 	if has_rule(KitStation.Rule.SIGHT):
@@ -223,12 +254,18 @@ func begin(at: KitStation, only_try: bool = false, without: KitStation = null) -
 	if not at.watchers.is_empty():
 		watchers = KitWatchers.new(run)
 		add_child(watchers)
-	talk.moment(&"again.begin" if is_again() else StringName(at.id + ".begin"), tuning.begin_after)
+	if march:
+		march.begin()
+	talk.moment(march.first_words() if march else &"again.begin" if is_again() else StringName(at.id + ".begin"), tuning.begin_after)
 
 
 func reset() -> void:
 	station = null
 	also = null
+	without.clear()
+	if march:
+		march.queue_free()
+		march = null
 	is_trying = false
 	wave_place = -1
 	_fallen_left = -1.0
@@ -255,6 +292,10 @@ func tick(delta: float) -> void:
 	if station == null:
 		return
 	talk.tick(delta)
+	if march:
+		march.tick(delta)
+		if march.is_quiet():
+			return
 	if past:
 		past.tick(delta)
 	_tick_holes(delta)
@@ -279,7 +320,10 @@ func _on_outpost_fell(_stone: KitFoeStone) -> void:
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
-	if is_past():
+	if march:
+		talk.stop()
+		march.leg_over(outcome == Cycle.Outcome.HELD)
+	elif is_past():
 		talk.stop()
 		var number: float = past.number() if past else 0.0
 		Meta.state().mark_past(station.id, outcome == Cycle.Outcome.HELD, number if number > 0.0 else Cycle.director().play_time, number > 0.0)

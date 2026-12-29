@@ -115,6 +115,9 @@ func _physics_process(_delta: float) -> void:
 			_perch = _place_up_high()
 	else:
 		_perch = null
+	if run.story.is_quiet():
+		_at_the_wall(dt)
+		return
 	_shy = maxf(0.0, _shy - dt)
 	var goal: Vector3 = _goal()
 	_go(goal)
@@ -136,6 +139,24 @@ func _physics_process(_delta: float) -> void:
 		_hands.release(&"right")
 	if _next <= 0.0 and _decide(goal):
 		_next = beat * rng.randf_range(0.7, 1.3)
+
+
+## The end of the whole way: he goes to his wall and makes his mark.
+func _at_the_wall(dt: float) -> void:
+	_holding = {}
+	for button: StringName in [&"left", &"right", &"q", &"e", &"r", &"under"]:
+		_hands.release(button)
+	var it: KitMarch = run.story.march
+	_look(it.wall_at())
+	_turn(dt)
+	if it.takes_mark():
+		_hands.walk(Vector2.ZERO)
+		_next -= dt
+		if _next <= 0.0:
+			_next = beat
+			_tap(&"f")
+	else:
+		_go(it.wall_at() + Vector3(0.0, 0.0, 2.0) if it.wants_wall() else _taln.global_position)
 
 
 # --- menus -----------------------------------------------------------------------
@@ -230,7 +251,7 @@ func _goal() -> Vector3:
 	for hole in run.story.holes:
 		var out: Vector3 = me - hole.at
 		out.y = 0.0
-		if out.length() < run.story.station.hole_radius + 0.5:
+		if out.length() < run.story.by(KitStation.Rule.FOOTING).hole_radius + 0.5:
 			return me + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * 4.0
 	if _shy > 0.0:
 		return me + (run.well_at() - me).normalized() * 8.0

@@ -18,6 +18,8 @@ const ICON_MARGIN := 54.0
 const LINE_SIZE := 15
 const LINE_DOWN := 31.0
 ## The name under a tile's picture, and how much of the tile is for it.
+## How much of a card its last line takes.
+const CARD_FOOT := 30.0
 const TILE_TEXT := 17
 const TILE_FOOT := 30.0
 const ROW := Color("2a2825", 0.6)
@@ -137,6 +139,36 @@ static func tile(text: String, number: int, size: Vector2, picture: Control) -> 
 	var which: Label = label(str(number), LINE_SIZE, DIM)
 	which.position = Vector2(8.0, 4.0)
 	made.add_child(which)
+	return made
+
+
+## One of a few cards beside each other: its icon and name, a line about it that
+## may be long, and at its foot what comes with it.
+static func card(text: String, number: int, size: Vector2, icon: StringName, line: String, foot: String, foot_icon: StringName, color: Color) -> Button:
+	var made: Button = button("%d   %s" % [number, text], size.x, icon)
+	made.custom_minimum_size = size
+	made.add_theme_font_size_override(&"font_size", TILE_TEXT)
+	for state: StringName in [&"normal", &"pressed", &"disabled", &"hover"]:
+		var style: StyleBoxFlat = _flat(ROW_UNDER_MOUSE if state == &"hover" else ROW, ICON_MARGIN - 8.0)
+		style.content_margin_right = 4.0
+		style.content_margin_bottom = size.y - ROW_HIGH
+		made.add_theme_stylebox_override(state, style)
+	# The icon stays by the name, however high the card is.
+	made.resized.disconnect(made.resized.get_connections()[0].callable)
+	(made.get_meta(&"icon") as KitIcon).position.y = roundf((ROW_HIGH - (made.get_meta(&"icon") as KitIcon).custom_minimum_size.y) * 0.5)
+	var about: Label = label(line, LINE_SIZE, DIM)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.add_theme_constant_override(&"line_spacing", 0)
+	about.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	about.position = Vector2(MARGIN, ROW_HIGH)
+	about.size = Vector2(size.x - MARGIN * 2.0, size.y - ROW_HIGH - CARD_FOOT)
+	made.add_child(about)
+	var gets: HBoxContainer = fact(foot_icon, foot)
+	(gets.get_child(1) as Label).add_theme_color_override(&"font_color", color)
+	(gets.get_child(1) as Label).add_theme_font_size_override(&"font_size", LINE_SIZE)
+	gets.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gets.position = Vector2(MARGIN, size.y - CARD_FOOT)
+	made.add_child(gets)
 	return made
 
 

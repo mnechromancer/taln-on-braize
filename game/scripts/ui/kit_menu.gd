@@ -19,6 +19,8 @@ const KIT_HIGH := 104.0
 ## Settings and Quit, beside the map's row.
 const LAST_WIDE := 190.0
 const MAP_HIGH := 156.0
+## A card with something he can give up.
+const CARD_HIGH := 134.0
 const MAPS_BESIDE := 5
 ## The most room a plan has in its tile.
 const PLAN := Vector2(84.0, 108.0)
@@ -29,9 +31,10 @@ const FIRST_KIT := 2
 ## What they go for on a map, by KitMapLayout.goal.
 const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"lake"]
 ## Screens whose last row goes back.
-const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try", &"again", &"also", &"over"]
+const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try"]
 ## Pixels between two rows.
 const APART := 10
+const TALK_APART := 2
 
 ## After which run a piece was told between runs, and that piece.
 static var _told_at: int = 0
@@ -40,7 +43,7 @@ static var _told: Array = []
 @export var run: KitRun
 
 ## &"start", &"story", &"again", &"also", &"over", &"try", &"past", &"map", &"next", &"offer",
-## &"end", &"memory", &"return", or empty while it is shut.
+## &"end", &"memory", &"return", &"march", &"march_over", &"march_try", &"without", or empty while it is shut.
 var asks: StringName = &""
 
 var _column: VBoxContainer
@@ -101,6 +104,10 @@ func _row(text: String, line: String, color: Color, answer: Callable, icon: Stri
 	var number: int = _rows.size() + 1
 	var button: Button = MenuLook.button("%d   %s" % [number, text] if number <= 9 else text, WIDTH if _into == _column else _half, icon, line)
 	button.add_theme_color_override(&"font_color", color)
+	_add_row(button, answer)
+
+
+func _add_row(button: Button, answer: Callable) -> void:
 	var index: int = _rows.size()
 	button.pressed.connect(func() -> void: press(index))
 	_into.add_child(button)
@@ -180,6 +187,12 @@ func ask_start() -> void:
 		await get_tree().process_frame
 	if run.hand or Cycle.director().station == run:
 		return
+	if KitMarch.chosen:
+		var way: KitMarch.State = KitMarch.chosen
+		KitMarch.chosen = null
+		if run.story.tuning.stations[way.at].map == run.layout.id:
+			_begin_march(way)
+			return
 	if KitStory.chosen != &"":
 		var station: KitStation = run.story.tuning.station(KitStory.chosen)
 		var also: KitStation = run.story.tuning.station(KitStory.chosen_also)
@@ -242,18 +255,20 @@ func ask_story() -> void:
 	var back: bool = can_go_back()
 	if open.is_empty() and not back:
 		_column.add_child(MenuLook.label(KitText.STORY_ALL, 16, MenuLook.TEXT))
+	if open.is_empty() and KitMarch.TUNING.on:
+		_row(KitText.MARCH_ROW, KitText.MARCH_LINE, MenuLook.HONOR, ask_march, &"march")
 	for station in open:
 		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
 		if station.kit != &"":
 			MenuLook.tag(_rows[-1], KitText.NAMES[station.kit], KitIcons.image(station.kit, 1), station_color(station))
-	if back and open.is_empty():
-		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.HONOR, ask_again, &"tally")
+	if back and open.is_empty() and not KitMarch.TUNING.on:
+		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.TEXT, ask_again, &"tally")
 	if back or open.is_empty() or story.tuning.try_on or run.pause_menu.said.has_any():
 		_two_columns((WIDTH - APART) * 0.5)
 	if open.is_empty():
 		_row(KitText.STORY_AGAIN, "", MenuLook.DIM, ask_over, &"again")
-	if back and not open.is_empty():
+	if back and (KitMarch.TUNING.on or not open.is_empty()):
 		_row(KitText.AGAIN_ROW, "", MenuLook.TEXT, ask_again, &"tally")
 	if story.tuning.try_on:
 		_row(KitText.TRY_ROW, "", MenuLook.DIM, ask_try, &"story")
@@ -335,8 +350,152 @@ func ask_try() -> void:
 		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, words.rule, station_color(station),
 				ask_also.bind(station, true) if run.story.tuning.again_on and not run.story.things_for(station, true).is_empty() else _go_to_station.bind(station, true), words.icon)
+	if KitMarch.TUNING.on:
+		_row(KitText.MARCH_ROW, KitText.MARCH_LINE, MenuLook.HONOR, ask_march_try, &"march")
 	_into = _column
 	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
+	_rows[0].grab_focus()
+
+
+# --- the whole way (P2-81) -------------------------------------------------------
+
+func _called(place: int) -> String:
+	return KitText.station(run.story.tuning.stations[place].id).name
+
+
+## On with the way he is on, again from its last third, or a new one.
+func ask_march() -> void:
+	var meta: Meta = Meta.state()
+	var now: KitMarch.State = KitMarch.kept()
+	_open(&"march", KitText.MARCH_ROW, "")
+	var about: Label = MenuLook.label(KitText.MARCH_ABOUT, 16, MenuLook.TEXT)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.custom_minimum_size.x = TILES_WIDTH
+	_column.add_child(about)
+	_column.add_child(MarchPath.new(now if now else KitMarch.State.new(), run.story.tuning, TILES_WIDTH))
+	if meta.march_times > 0:
+		var best: Array = [int(meta.march_best) / 60, int(meta.march_best) % 60]
+		_column.add_child(MenuLook.fact(&"tally", KitText.MARCH_TIMES[mini(meta.march_times, 2)] % (best if meta.march_times == 1 else [meta.march_times] + best)))
+	elif meta.march_far > 0:
+		_column.add_child(MenuLook.fact(&"tally", KitText.MARCH_FAR % meta.march_far))
+	_two_columns((TILES_WIDTH - APART) * 0.5)
+	if now:
+		_row(KitText.MARCH_ON % _called(now.at), KitText.MARCH_WELL % roundi(now.well * 100.0) if not now.without.has(&"count") else "", MenuLook.HONOR, _march_on.bind(now), KitText.station(run.story.tuning.stations[now.at].id).icon)
+	_third_row(now)
+	_row(KitText.MARCH_BEGIN % _called(0), "" if now == null else KitText.MARCH_OVER_LINE, MenuLook.HONOR if now == null else MenuLook.DIM,
+			_go_to_march.bind(KitMarch.fresh(run.story.tuning)) if now == null else ask_march_over, KitText.station(run.story.tuning.stations[0].id).icon)
+	_into = _column
+	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
+	_rows[0].grab_focus()
+
+
+## Again from where he began the last third, unless he is there anyway.
+func _third_row(now: KitMarch.State) -> void:
+	var third: KitMarch.State = KitMarch.kept_third()
+	if third and (now == null or now.at != third.at):
+		_row(KitText.MARCH_ANEW % _called(third.at), KitText.MARCH_ANEW_LINE, MenuLook.TEXT, _go_to_march.bind(third), KitText.station(run.story.tuning.stations[third.at].id).icon)
+
+
+## A new way ends the one he is on, so it asks.
+func ask_march_over() -> void:
+	_open(&"march_over", KitText.MARCH_BEGIN % _called(0), KitText.MARCH_OVER_LINE)
+	_row(KitText.MARCH_BEGIN % _called(0), "", MenuLook.TEXT, func() -> void:
+		Meta.state().keep_march({}, {})
+		_go_to_march(KitMarch.fresh(run.story.tuning)), &"march")
+	_row(KitText.BACK, "", MenuLook.HONOR, ask_march, &"back")
+	_rows[-1].grab_focus()
+
+
+## For whoever tests the game: from any of its thirds, or its last place.
+func ask_march_try() -> void:
+	_open(&"march_try", KitText.MARCH_ROW, KitText.TRY_NOTE)
+	for place: int in [0, 3, 6, 8]:
+		var one: KitStation = run.story.tuning.stations[place]
+		_row(KitText.MARCH_TRY % _called(place), "", station_color(one), func() -> void:
+			_go_to_march(KitMarch.fresh(run.story.tuning, place, true)), KitText.station(one.id).icon)
+	_row(KitText.BACK, "", MenuLook.DIM, ask_try, &"back")
+	_rows[0].grab_focus()
+
+
+func _march_on(way: KitMarch.State) -> void:
+	if way.offer.is_empty():
+		_go_to_march(way)
+	else:
+		ask_without(way, false)
+
+
+## One place is behind him: how he stands, and what he goes on without.
+func ask_without(way: KitMarch.State, just_now: bool) -> void:
+	_open(&"without", KitText.MARCH_THROUGH % _called(way.at - 1), "")
+	_column.add_child(MarchPath.new(way, run.story.tuning, TILES_WIDTH))
+	if just_now:
+		_talk(run.story.talk.last_words(true))
+	var facts := HBoxContainer.new()
+	facts.add_theme_constant_override(&"separation", 26)
+	if not way.without.has(&"count"):
+		facts.add_child(MenuLook.fact(&"well", KitText.MARCH_WELL % roundi(way.well * 100.0)))
+	facts.add_child(MenuLook.fact(&"time", KitText.END_TIME % [int(way.seconds) / 60, int(way.seconds) % 60]))
+	facts.add_child(MenuLook.fact(&"down", KitText.downs(way.downs)))
+	_column.add_child(facts)
+	var next: Dictionary = KitText.station(run.story.tuning.stations[way.at].id)
+	_column.add_child(MenuLook.label(KitText.MARCH_NEXT % [next.name, next.rule], 16, MenuLook.TEXT))
+	_column.add_child(MenuLook.label(KitText.MARCH_ASK, 20, MenuLook.HONOR))
+	_beside()
+	_half = floorf((TILES_WIDTH - APART * (way.offer.size() - 1)) / way.offer.size())
+	for i in way.offer.size():
+		var thing: Array = KitText.ALSO[way.offer[i][0]]
+		var kit: Kit = run.kit(way.offer[i][1])
+		_add_row(MenuLook.card(thing[0], i + 1, Vector2(_half, CARD_HIGH), KitText.STATIONS[way.offer[i][0]].icon, thing[1],
+				KitText.MARCH_THING % KitText.NAMES[kit.id], kit.id, kit.color()), _give_up.bind(way, i))
+	_into = _column
+	if not way.only_try:
+		_row(KitText.MARCH_STOP, KitText.MARCH_STOP_LINE % next.name, MenuLook.DIM, _start_over, &"back")
+	_rows[0].grab_focus()
+
+
+func _give_up(way: KitMarch.State, which: int) -> void:
+	KitMarch.give_up(way, which)
+	_go_to_march(way)
+
+
+func _go_to_march(way: KitMarch.State) -> void:
+	var station: KitStation = run.story.tuning.stations[way.at]
+	if station.map == run.layout.id and not run.over:
+		_begin_march(way)
+		return
+	KitMarch.chosen = way
+	Cycle.director().scene_override = KitMapLayout.scene_of(station.map)
+	_start_over()
+
+
+func _begin_march(way: KitMarch.State) -> void:
+	run.story.begin(run.story.tuning.stations[way.at], way.only_try, null, way)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## The way is over: he has been to all nine, or the Well is dark.
+func _march_ended(held: bool) -> void:
+	var way: KitMarch.State = run.story.march.state
+	_open(&"end", KitText.MARCH_DONE if held else KitText.CLOSED, "" if held else KitText.MARCH_LEFT % _called(way.at))
+	_column.add_child(MarchPath.new(way, run.story.tuning, TILES_WIDTH))
+	if not held:
+		_talk(run.story.talk.last_words(false))
+	var facts := HBoxContainer.new()
+	facts.add_theme_constant_override(&"separation", 26)
+	facts.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
+	facts.add_child(MenuLook.fact(&"time", KitText.END_TIME % [int(way.seconds) / 60, int(way.seconds) % 60]))
+	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % way.kills))
+	facts.add_child(MenuLook.fact(&"down", KitText.downs(way.downs)))
+	_column.add_child(facts)
+	if held and not way.only_try:
+		_column.add_child(MenuLook.label(KitText.MARCH_MORE, 17, MenuLook.TEXT))
+	elif way.only_try:
+		_row(KitText.MARCH_ROW, "", MenuLook.TEXT, ask_march_try, &"march")
+	else:
+		_third_row(null)
+		_row(KitText.MARCH_BEGIN % _called(0), "", MenuLook.TEXT, _go_to_march.bind(KitMarch.fresh(run.story.tuning)), &"march")
+	_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
+	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()
 
 
@@ -468,6 +627,13 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	var title: String = run.story.past.title() if run.story.past else ""
 	# What the run had to say is said: the screen is this one's.
 	(run.get_node(^"KitHud") as KitHud).visible = false
+	if run.story.march:
+		var on_he_goes: bool = outcome == Cycle.Outcome.HELD and not run.story.march.is_done()
+		if on_he_goes:
+			ask_without(run.story.march.state, true)
+		else:
+			_march_ended(outcome == Cycle.Outcome.HELD)
+		return
 	_open(&"end", title if title != "" else KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
 	var held: bool = outcome == Cycle.Outcome.HELD
 	if run.story.is_on():
@@ -544,6 +710,9 @@ func _give(id: StringName) -> void:
 ## What they say on a screen, one line under the other.
 func _talk(piece: Array) -> void:
 	var before: StringName = &""
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override(&"separation", TALK_APART)
+	_column.add_child(all)
 	for line: Array in piece:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 14)
@@ -562,7 +731,7 @@ func _talk(piece: Array) -> void:
 		said.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(said)
 		row.custom_minimum_size.x = WIDTH
-		_column.add_child(row)
+		all.add_child(row)
 
 
 ## How the run went: [icon, words].

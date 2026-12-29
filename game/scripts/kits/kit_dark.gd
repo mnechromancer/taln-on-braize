@@ -16,6 +16,8 @@ const TALL := Vector3.UP
 
 var run: KitRun
 var lights: PackedVector4Array = []
+## How much of the dark has gone off again, 0 to 1 (KitMarch, at the very end).
+var lift: float = 0.0
 
 var _station: KitStation
 var _flashes: Array[Flash] = []
@@ -56,7 +58,7 @@ func _process(delta: float) -> void:
 	_flashes = _flashes.filter(func(flash: Flash) -> bool: return flash.left > 0.0)
 	_gather()
 	if _view:
-		_view.set_dark(lights, _station.dark)
+		_view.set_dark(lights, lerpf(_station.dark, 1.0, lift))
 
 
 ## Every light there is, the nearest to him first.
@@ -87,6 +89,8 @@ static func _light(at: Vector3, radius: float) -> Vector4:
 
 ## Whether there is light on whoever stands here.
 func sees(at: Vector3) -> bool:
+	if lift > 0.5:
+		return true
 	for one in lights:
 		if Vector2(at.x - one.x, at.z - one.z).length() < one.w * 0.85:
 			return true

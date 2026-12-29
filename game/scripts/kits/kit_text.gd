@@ -131,6 +131,10 @@ const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Bre
 const AIM_OUTPOSTS_LEFT := "%d Fortresses left: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
+## On the whole way (P2-81): one of them is enough, and at its end his wall.
+const MARCH_AIM_ANY := "Break one Fortress. Any of them."
+const MARCH_AIM_WALL := "Go to your wall."
+const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_WALKS := "It walks. Stop it before the Well."
 ## By KitRoad.id.
@@ -258,6 +262,30 @@ const ALSO_NOTHING_LINE := "The station as it is."
 const RETURN_TITLE := "One of these comes back to you"
 const RETURN_LINE := "What you got for it stays."
 const RETURN_ROW := "You know it again."
+## The whole way (P2-81).
+const MARCH_ROW := "The whole way"
+const MARCH_LINE := "All nine in a row. After each you give something up."
+const MARCH_ABOUT := "At each place you break one Fortress, or the Thunderclast. You have one Well for all nine, and it gets a little back in between. After each place you give one thing up until the end, and one kit hits a third harder."
+const MARCH_BEGIN := "From %s"
+const MARCH_ON := "Go on to %s"
+const MARCH_ANEW := "Again from %s"
+const MARCH_ANEW_LINE := "With what you'd given up by then."
+const MARCH_OVER_LINE := "The way you're on is gone then."
+const MARCH_FAR := "You got through %d of the nine."
+const MARCH_TIMES := ["", "You've gone the whole way once. The quickest: %d:%02d", "You've gone the whole way %d times. The quickest: %d:%02d"]
+const MARCH_THROUGH := "Through %s"
+const MARCH_ASK := "What do you go on without?"
+const MARCH_THING := "%s hits harder"
+const MARCH_STOP := "Stop here for now"
+const MARCH_STOP_LINE := "You can go on to %s another time."
+const MARCH_LEG := "%d of 9"
+const MARCH_CARD := "From here on without: %s"
+const MARCH_WELL := "The Well stands at %d%%"
+const MARCH_NEXT := "%s is next. %s"
+const MARCH_TRY := "The whole way, from %s"
+const MARCH_LEFT := "You got as far as %s."
+const MARCH_DONE := "The whole way"
+const MARCH_MORE := "There are more of them the next time."
 ## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
 const TRY_ROW := "Try any of the nine"
 const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
@@ -389,6 +417,7 @@ const TALKS: Dictionary[StringName, Array] = {
 }
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {
+	&"any": "Break one of those. Any of them.",
 	&"one": "Break that one.",
 	&"both": "Break both of those.",
 	&"three": "Break all three of those.",

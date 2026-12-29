@@ -235,8 +235,9 @@ func _check_try() -> void:
 	run.story.reset()
 	run.hand = null
 	menu.ask_try()
+	# Those, the whole way (P2-81) and the row back.
 	var rows: int = menu.option_texts().size()
-	_check("Try: a tester can pick any of the nine from the first start", tuning.try_on and rows == tuning.stations.size() + 1 and meta.stations_held.is_empty(), "%d rows" % rows)
+	_check("Try: a tester can pick any of the nine from the first start", tuning.try_on and rows == tuning.stations.size() + 2 and meta.stations_held.is_empty(), "%d rows" % rows)
 	menu._shut()
 	run.story.begin(tuning.station(&"muster"), true)
 	await _ticks(3)

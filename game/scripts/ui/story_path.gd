@@ -5,7 +5,7 @@ extends Control
 ## goes by KitStation.after alone, so a new station needs nothing here.
 
 const APART := 74.0
-const HIGH := 56.0
+const HIGH := 52.0
 const SIDE := 32.0
 const RING := 5.0
 ## A dot for each thing he has gone back and Held it without.

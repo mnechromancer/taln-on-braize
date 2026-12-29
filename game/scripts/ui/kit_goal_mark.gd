@@ -14,7 +14,17 @@ var _idle: float = 0.0
 var _there: float = 0.0
 
 
+## At the end of the whole way he is shown his wall instead.
+func _to_wall() -> bool:
+	return run.story.is_quiet()
+
+
 func _wants(dt: float) -> bool:
+	if _to_wall():
+		_icon.shown = &"tally"
+		_there = move_toward(_there, 1.0 if run.story.march.wants_wall() else 0.0, dt * 3.0)
+		modulate.a = _there
+		return _there > 0.0
 	var goal: KitFoeStone = run.goal_stone()
 	if goal == null:
 		_stone = null
@@ -39,11 +49,11 @@ func _wants(dt: float) -> bool:
 
 
 func _where() -> Vector3:
-	return _stone.global_position if _stone else run.well_at()
+	return run.story.march.wall_at() if _to_wall() else _stone.global_position if _stone else run.well_at()
 
 
 func _over() -> float:
-	return _stone.height + 3.0 if _stone else OVER
+	return KitMarch.WALL_OVER if _to_wall() else _stone.height + 3.0 if _stone else OVER
 
 
 func _picture() -> StringName:
@@ -56,4 +66,4 @@ func _says() -> String:
 
 
 func _color(_beat: float) -> Color:
-	return Color(KitLook.foe_light(), 0.6)
+	return Color(KitLook.PALETTE.color(&"honor") if _to_wall() else KitLook.foe_light(), 0.6)

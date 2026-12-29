@@ -76,6 +76,9 @@ func press(button: StringName) -> void:
 	if held(button) or not can_act():
 		return
 	_down[button] = true
+	if button == &"f" and run.story.march and run.story.march.takes_mark():
+		run.story.march.blow()
+		return
 	match button:
 		&"space":
 			_space()

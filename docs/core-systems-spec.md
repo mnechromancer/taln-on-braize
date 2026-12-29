@@ -1906,3 +1906,25 @@ He comes to a station again after it is Closed, and since v1.90 after it is Held
 | 6 | Back at the last four and The Parting: less Health for the Fortresses and the Thunderclast (`again_stones` The Parting 0.75, The Muster and Where He Kept the Count 0.6, The Unlettered Stair 0.5, and there fewer of them, `again_crowd` 0.6), and half as many where he doesn't sleep (`also_crowd` 0.5) | the stations' `.tres` | The bot's runs there took 6 to 9 minutes. Now 2:40 to 5:50, without Sleep 3:30 to 8:20, and one of the last fifteen Closed (The Quiet Field without Sleep) |
 
 The 55 pieces were written as 71, judged blind by Sonnet (3 of ours among 12, the others by people): 15 of 66 called an AI's, people's 25 of 198. The 16 most suspected went. The other 50 with fresh judges: 10 of 51 called an AI's, people's 31 of 153.
+
+### v1.95 — 2026-12-29 (P2-81: the whole way)
+
+With all nine Held the story had no end, only stations to go back to. Now he can go from the first to the last in one go. `KitMarch` in the code; its numbers are in `kit_march_tuning.tres`, and `on` there takes it away.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "The whole way" is the first row of the stations screen once all nine are Held. He goes through all nine in order. At six of them any one Fortress has to come down, at the third, sixth and ninth the Thunderclast, which kneels from the start | `KitMarch`, `goals` | A place is over in one to three minutes, so nine of them fit in one sitting |
+| 2 | One Well does for all nine. It gets 12 % back between two places (`well_back`). Whoever leaves in the middle of a place comes back to the Well as low as it was | `KitMarch.tick`, `leg_over` | It is the one thing he carries through |
+| 3 | He has all four kits with everything from the start, and the rule of the place he is at | `KitStory.has_all` | He has Held all of them |
+| 4 | Between two places he picks one of three things to do without from there to the end (P2-76's eight). Each comes with a kit that hits a third harder from then on. What the next place takes anyway isn't among them. The same three are there if he looks again. By the ninth place all eight are gone | `KitMarch._offer`, `KitMenu.ask_without`, `KitStory.without` | A choice every two minutes that he feels for the rest of the way |
+| 5 | He can stop between two places and go on another day. From the fourth and the seventh place he can begin again, with at least 60 % in the Well. If the Well goes dark the way is over, and those two stay | `MetaState.march`, `march_third` | Fifteen minutes shouldn't have to be fifteen minutes in one go |
+| 6 | He arrives with waves behind him (`waves`), so runners, slingers and big ones come at once. The first two waves of a place are nearer, and all of them come a quarter sooner after one another | `near_waves`, `wave_wait`, `KitRun.first_wave` | In two minutes a run's slow beginning would be all there is |
+| 7 | At the top of the screen: which of the nine he is at, and a small picture for everything he does without | `KitHud._card_of_way` | Eight things are more than he remembers |
+| 8 | When the last Thunderclast is down it doesn't end. Nobody is there and nobody comes, the dark goes off the place, and the screen empties. A mark shows where on his wall the next stroke goes. He strikes three times (F), and the count is one more. Then it is quiet for a while. Then they are all there again, the picture goes up over the wall, and it goes dark | `KitMarch._tick_quiet`, `KitTally.show_fresh`, `KitCamera.lifted` | The Bible: the end stays inside the cycle, and the best there is is still holding. No scene out of his hands: it stays quiet as long as he stays away from the wall |
+| 9 | Each time he has gone the whole way, there are 20 % more of them the next time. The quickest way is kept | `more_each_time`, `MetaState.march_best` | Something to come back for |
+| 10 | 69 pieces for it: as he sets out, for each thing he goes without, between two places, far down (from the seventh place on he is far gone), the Well dark, and six at the wall | the pools `way.*` | |
+| 11 | "Try any of the nine" has a row for it, from the first, fourth, seventh or ninth place; nothing is kept | `KitMenu.ask_march_try` | Testers needn't Hold nine stations first |
+
+The 69 pieces, judged blind by Sonnet (3 of ours among 12, the others by people): 18 of 69 called an AI's in the first round, people's 25 of 207. The 19 most suspected were written again. With fresh judges: 9 of 69, people's 20 of 207.
+
+The bot with a good player's hands went the whole way three times out of three, in 15:18, 16:05 and 17:59 (about a minute of each at the wall), with 100, 48 and 58 % in the Well at the end and as low as 22 % on the way. With slow hands (`--beat=1.1 --skill=0.6`) it got through seven and eight places before the Well went dark, two of two, at stones about a tenth harder than now.
