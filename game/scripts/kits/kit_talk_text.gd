@@ -2,20 +2,23 @@ class_name KitTalkText
 extends RefCounted
 ## Everything Taln and Toa'uma say on the four-kit run (P2-54, spec v1.69), in
 ## one place. BOOK is plain text: "# name" begins a talk or a pool, an empty
-## line ends a piece, "T:" is Taln and "U:" is Toa'uma. Change a line here and
-## it is changed in the game.
+## line ends a piece, "T:" is Taln, "U:" is Toa'uma, and "O:" is whoever speaks
+## with Toa'uma's voice when it isn't him. Change a line here and it is changed
+## in the game.
 ##
 ## A talk (TOPICS) is told piece by piece, in this order, over many runs. A pool
 ## is one piece at a time, none twice before all are used: "<station>.begin",
 ## ".fortress", ".held" and ".closed"; "bark.<what happened>"; "after.<memory>",
-## what they say once he has given that memory up; "other", when it isn't
-## Toa'uma who speaks (his grammar is right then).
+## what they say once he has given that memory up; "other", when somebody
+## else has Toa'uma's voice (he is kind, and his grammar is right).
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
 
 const TALN := &"taln"
 const TOAUMA := &"toauma"
+const OTHER := &"other"
+const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:": OTHER}
 
 ## The talks, in the order they come up.
 ##   from: stations he has Held by then.   at: told there first.
@@ -439,15 +442,15 @@ U: Haliki!
 T: Haliki, all right.
 
 # other
-U: The road's clear on the left. You could sit down for a bit.
+O: The road's clear on the left. You could sit down for a bit.
 T: Could I?
 U: Could you what? Who are you talking to?
 
-U: Nobody would blame you, you know.
+O: Nobody would blame you, you know.
 T: For what?
 U: What, for what? I was asleep.
 
-U: You've done more than any of them did.
+O: You've done more than any of them did.
 T: Don't talk about them.
 U: I said there's thrower on right side. I didn't talk about anybody.
 
@@ -460,12 +463,12 @@ U: If I tell you to stop, don't listen to me.
 T: What if you mean it?
 U: I won't mean it. I would shout it, if I mean it.
 
-U: It would be all right if you stopped.
+O: It would be all right if you stopped.
 T: What did you say?
 U: I said mind your foot.
 T: No, before that.
 
-U: I'm so tired of this, Taln. Aren't you?
+O: I'm so tired of this, Taln. Aren't you?
 T: You don't get tired.
 U: Who said I'm tired?
 
@@ -1004,7 +1007,7 @@ static func parse(text: String) -> Dictionary[StringName, Array]:
 				if not out.has(name):
 					out[name] = []
 			continue
-		piece.append([TALN if line.begins_with("T:") else TOAUMA, line.substr(2).strip_edges()])
+		piece.append([LETTERS[line.left(2)], line.substr(2).strip_edges()])
 	return out
 
 

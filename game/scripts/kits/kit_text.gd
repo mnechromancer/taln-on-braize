@@ -159,35 +159,38 @@ const WELL := "Well"
 const HEALTH := "Health"
 const SHUT := "shut"
 
-## Taln's story, by KitStation.id (P2-51). name; kit: how he comes by it; rule:
-## what he does without there. What they say there is KitTalkText's.
+## Taln's story, by KitStation.id (P2-51). icon and name; kit: how he comes by
+## it; rule: what he does without there. What they say there is KitTalkText's.
 const STORY := "Taln's stations"
 const STORY_LINE := "One station a run. You come to a new kit at each."
 const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"shelf": {
+		"icon": &"footing",
 		"name": "The Shelf",
 		"kit": "You throw yourself and hit by how fast you land.",
 		"rule": "You fall through if you stand where you just landed.",
 	},
 	&"watch": {
+		"icon": &"sleep",
 		"name": "The Long Watch",
 		"kit": "\"This is my grandmother's. You have to feed it every day.\"",
 		"rule": "You get no quiet between the waves.",
 	},
 	&"gates": {
+		"icon": &"way_out",
 		"name": "The Gates",
 		"kit": "\"I've built a lot of these. The corners are the hard part.\"",
 		"rule": "They come through three gaps, and one of them is always shut.",
 	},
 	&"quiet_field": {
+		"icon": &"warning",
 		"name": "The Quiet Field",
 		"kit": "\"I trained soldiers for years. Farm boys, mostly.\"",
 		"rule": "They come from any side, and you can't see them on the map.",
 	},
 }
-const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma"}
+const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
-const STORY_HELD := "Held: %s"
 const STORY_ALL := "You've been to every station there is so far."
 const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_LINE := "You go back to the first station, without your marks."

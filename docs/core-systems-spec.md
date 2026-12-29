@@ -1565,3 +1565,21 @@ Jamison, 2026-12-29: "Go hard on these tonight, especially on dialogue. I want y
 Every line went through blind tests: a sheet of 12 short exchanges, 3 of ours and 9 from novels and game scripts by people, and a judge who isn't told how many are which. First drafts were called AI nine times of ten. What was called AI was rewritten or thrown out, over ten rounds. Fresh judges on the pieces that are left, a random 108 of them: Sonnet called 15% of ours AI and 10% of what people wrote; Haiku called none of 15 and 9% of people's. The pieces had been picked by earlier rounds with Sonnet, which helps them.
 
 Kit bot, the whole story in one go (`--story --talk`), four seeds: all four stations Held in four runs each; 6 to 10 pieces and 4 to 6 calls a run with 7 s between pieces, which is 11 s now.
+
+
+### v1.70 — 2026-12-29 (P2-55: icons)
+
+Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tight tight. You could start making icons to build out a well-balanced visual UI that's not all text."
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | **88 icons of 16x16 and 5 faces of 24x24**, in the palette's colors, drawn from maps of letters: the kits and their abilities, the Well, a Fortress, the Thunderclast, the enemies with a trade and the elites, his memories, what is different at each station, every row of a menu | `art/pixel/icons`, `KitIcons` | Asked for |
+| 2 | On the HUD an ability is its icon, dark while it isn't ready and filling up from below, with its button over it and its name under it. After more than 1 s of waiting it lights up once. The two mouse buttons are drawn | `KitHud`, `KitIcon` | A bar under a word was slower to read |
+| 3 | Of his kits only the one in his hand is named; the others are an icon, their count, whether they go on or wait, and an arrow for each time they hit harder | `KitHud` | Four names stood there all the time |
+| 4 | What is new comes on a card with its icon. A long card has two lines and keeps clear of the kits | `KitHud` | It lay over them at 1280x720 |
+| 5 | Whoever talks has his face beside his line, with the line before it over it. Taln's face goes by how many memories he has given up (3, 6), and whoever has Toa'uma's voice doesn't look like him | `KitHud.face_of` | In a fight a line is missed easily, and the second voice was hard to notice |
+| 6 | A menu's row has its icon, and the line about it stands in the same box | `MenuLook.button` | It wasn't clear which row a line belonged to |
+| 7 | The station screen draws his stations as a path: Held, open, not yet | `StoryPath` | It was a list of names |
+| 8 | The end screen's facts are icons with a word or two | `KitMenu.end_facts` | |
+
+Every screen fits a window of 1280x720. The other maps (slice, lane map) keep their HUD.

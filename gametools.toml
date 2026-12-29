@@ -1004,3 +1004,17 @@ watch = [
     "game/scripts/ui/pause_menu.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_55]
+script = "game/tools/checks/p2_55_checks.gd"
+about = "the four-kit run's icons and faces: the sheet, a picture for everything that needs one, how an ability shows it isn't ready, who talks with which face, the menus' rows and height, his stations as a path"
+watch = [
+    "game/art/sprites/icons.*",
+    "game/scripts/ui/",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/data/map/kits/stations/",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/data/art/palette.tres",
+    "game/tools/checks/p2_41_base.gd",
+]

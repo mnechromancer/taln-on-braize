@@ -96,7 +96,7 @@ func begin(first: StringName, everything: bool) -> void:
 	_quiet_left = tuning.quiet * 0.5
 	book.clear()
 	kits_most = run.kits.size() if everything else kits_in_a_run()
-	counts = not everything and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
+	counts = not everything and not run.story.is_on() and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
 	if everything:

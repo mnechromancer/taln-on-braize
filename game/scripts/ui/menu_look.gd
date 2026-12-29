@@ -7,6 +7,14 @@ const PANEL := Color("0b0b0e", 0.92)
 const TEXT := Color("a69e8f")
 const DIM := Color("7d776c")
 const HONOR := Color("cfe8ff")
+## What isn't there for him yet.
+const WAITS := Color("4a473f")
+const ROW_HIGH := 42.0
+const MARGIN := 14.0
+const ICON_MARGIN := 54.0
+## The line under a row's text: its size, and how far down in the row it is.
+const LINE_SIZE := 15
+const LINE_DOWN := 31.0
 const ROW := Color("2a2825", 0.6)
 const ROW_UNDER_MOUSE := Color("5a564f", 0.6)
 
@@ -48,20 +56,56 @@ static func label(text: String, size: int, color: Color) -> Label:
 	return made
 
 
-static func button(text: String, width: float) -> Button:
+## A row. An icon of KitIcons goes before its text, and a line about it stands
+## under it in the same box, if there are any.
+static func button(text: String, width: float, icon: StringName = &"", line: String = "") -> Button:
 	var made := Button.new()
 	made.text = text
 	made.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	made.custom_minimum_size = Vector2(width, 42.0)
 	made.add_theme_color_override(&"font_color", TEXT)
 	made.add_theme_color_override(&"font_hover_color", HONOR)
 	made.add_theme_color_override(&"font_focus_color", HONOR)
 	made.add_theme_color_override(&"font_disabled_color", Color("5a564f"))
 	made.add_theme_font_size_override(&"font_size", 20)
+	var left: float = MARGIN if icon == &"" else ICON_MARGIN
+	var under: float = 0.0
+	if not line.is_empty():
+		var about: Label = label(line, LINE_SIZE, DIM)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.add_theme_constant_override(&"line_spacing", 0)
+		about.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		about.position = Vector2(left, LINE_DOWN)
+		about.size.x = width - left - MARGIN
+		under = about.get_theme_font(&"font").get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, about.size.x, LINE_SIZE).y
+		about.size.y = under
+		made.add_child(about)
+	made.custom_minimum_size = Vector2(width, ROW_HIGH if under == 0.0 else LINE_DOWN + under + 9.0)
 	for state: StringName in [&"normal", &"pressed", &"disabled"]:
-		made.add_theme_stylebox_override(state, _flat(ROW))
-	made.add_theme_stylebox_override(&"hover", _flat(ROW_UNDER_MOUSE))
+		made.add_theme_stylebox_override(state, _flat(ROW, left, under))
+	made.add_theme_stylebox_override(&"hover", _flat(ROW_UNDER_MOUSE, left, under))
 	made.add_theme_stylebox_override(&"focus", lit())
+	if icon != &"":
+		set_icon(made, icon)
+	return made
+
+
+## The icon of a row, new or another one.
+static func set_icon(row: Button, icon: StringName) -> void:
+	if row.has_meta(&"icon"):
+		(row.get_meta(&"icon") as KitIcon).shown = icon
+		return
+	var made: KitIcon = KitIcons.image(icon, 2)
+	made.position = Vector2(10.0, roundf((row.custom_minimum_size.y - made.custom_minimum_size.y) * 0.5))
+	row.add_child(made)
+	row.set_meta(&"icon", made)
+
+
+## A small fact: its icon and a word or two.
+static func fact(icon: StringName, text: String) -> HBoxContainer:
+	var made := HBoxContainer.new()
+	made.add_theme_constant_override(&"separation", 8)
+	made.add_child(KitIcons.image(icon, 1))
+	made.add_child(label(text, 17, TEXT))
 	return made
 
 
@@ -74,9 +118,10 @@ static func lit() -> StyleBoxFlat:
 	return style
 
 
-static func _flat(fill: Color) -> StyleBoxFlat:
+static func _flat(fill: Color, left: float = MARGIN, under: float = 0.0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
-	style.content_margin_left = 14.0
-	style.content_margin_right = 14.0
+	style.content_margin_left = left
+	style.content_margin_right = MARGIN
+	style.content_margin_bottom = under
 	return style

@@ -119,13 +119,16 @@ func _check_voices() -> void:
 				for word in BANNED:
 					if RegEx.create_from_string("(?i)\\b%s\\b(?!')" % word).search(line[1]):
 						framing.append(line[1])
-				if line[0] == KitTalkText.TOAUMA and name != &"other" and article.search(line[1]):
+				if line[0] == KitTalkText.TOAUMA and article.search(line[1]):
 					articles.append(line[1])
 				if (line[1] as String).contains("—") or (line[1] as String).contains(";") or (line[1] as String).contains("Uma"):
 					marks.append(line[1])
 				if (line[1] as String).length() > 180:
 					long.append(line[1])
 	_check("Voices: nobody wins or loses", framing.is_empty(), " / ".join(framing))
+	var strangers: Array = KitTalkText.book().keys().filter(func(name: StringName) -> bool:
+		return KitTalkText.pieces(name).any(func(piece: Array) -> bool: return piece.any(func(line: Array) -> bool: return line[0] == KitTalkText.OTHER)))
+	_check("Voices: somebody else has his voice only where that is what it is about", strangers == [&"other"], str(strangers))
 	_check("Voices: Toa'uma leaves out his articles", articles.is_empty(), " / ".join(articles))
 	_check("Voices: no dashes, and nobody calls him Uma", marks.is_empty(), " / ".join(marks))
 	_check("Voices: no line too long for the screen", long.is_empty(), " / ".join(long))

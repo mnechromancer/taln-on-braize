@@ -27,7 +27,7 @@ SPRITES = os.path.join(ROOT, "game", "art", "sprites")
 
 with open(os.path.join(ROOT, "art", "palette.json"), encoding="utf-8") as _f:
     _PALETTE = json.load(_f)
-PALETTE = {**_PALETTE["environment"], **_PALETTE["signal"]}
+PALETTE = {**_PALETTE["environment"], **_PALETTE["signal"], **_PALETTE["taln"]}
 ENVIRONMENT_ROLES = set(_PALETTE["environment"])
 SIGNAL_ROLES = set(_PALETTE["signal"])
 

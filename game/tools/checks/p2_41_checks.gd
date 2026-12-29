@@ -598,7 +598,7 @@ func _check_words() -> void:
 	var found: Array[String] = []
 	for text in words:
 		for word in BANNED:
-			var regex := RegEx.create_from_string("(?i)\\b%s\\b" % word)
+			var regex := RegEx.create_from_string("(?i)\\b%s\\b(?!')" % word)
 			if regex.search(text) and text != KitText.TOWER_FELL:
 				found.append("%s: %s" % [word, text])
 	_check("Words: nothing about winning or losing", found.is_empty() and words.size() > 80, "%d lines, %s" % [words.size(), found])

@@ -15,6 +15,12 @@ signal closed
 
 const WIDTH := 360.0
 const SHADE := 0.45
+const ICONS: Dictionary[StringName, StringName] = {
+	&"go_on": &"go_on", &"report": &"report", &"controller": &"controller", &"talk": &"talk",
+	&"start_over": &"again", &"quit": &"quit",
+}
+## By MetaState.talk_much.
+const TALK_ICONS: Array[StringName] = [&"talk", &"calls", &"silent"]
 
 @export var tuning: ReportTuning = preload("res://data/tuning/report_tuning.tres")
 
@@ -102,7 +108,7 @@ func open() -> void:
 	_disarm()
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
-	_rows[&"talk"].text = KitText.TALK_ROWS[Meta.state().talk_much]
+	_show_talk()
 	_cover.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -135,7 +141,7 @@ func press(id: StringName) -> void:
 		&"talk":
 			_disarm()
 			Meta.state().set_talk_much((Meta.state().talk_much + 1) % KitText.TALK_ROWS.size())
-			_rows[&"talk"].text = KitText.TALK_ROWS[Meta.state().talk_much]
+			_show_talk()
 		_:
 			if _armed != id:
 				_disarm()
@@ -147,6 +153,11 @@ func press(id: StringName) -> void:
 				Cycle.director().begin_next_cycle(0, true)
 			else:
 				get_tree().quit()
+
+
+func _show_talk() -> void:
+	_rows[&"talk"].text = KitText.TALK_ROWS[Meta.state().talk_much]
+	MenuLook.set_icon(_rows[&"talk"], TALK_ICONS[Meta.state().talk_much])
 
 
 ## What the rows say, in order (for checks).
@@ -170,7 +181,7 @@ func _build() -> void:
 	_cover = MenuLook.cover_of(column)
 	column.add_child(MenuLook.label(UiText.PAUSE_TITLE, 30, MenuLook.HONOR))
 	for id: StringName in UiText.PAUSE_ROWS:
-		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH)
+		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH, ICONS[id])
 		row.pressed.connect(press.bind(id))
 		column.add_child(row)
 		_rows[id] = row
