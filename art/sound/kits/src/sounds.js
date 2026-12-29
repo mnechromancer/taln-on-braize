@@ -225,5 +225,6 @@ const LIST = {
 const SOUNDS = Object.entries(LIST).map(([key, [side, name, when, many, how, loop]]) => ({ key, side, name, when, many, how, loop }))
 // The same one always comes out the same: its seed is its name and number.
 const make = (key, i = 0) => { const s = SOUNDS.find(q => q.key === key); seed(key + i); return s.how(i) }
-globalThis.KitSounds = { SR, SOUNDS, make, loud }
+// tools: what art/sound/music builds from as well.
+globalThis.KitSounds = { SR, SOUNDS, make, loud, tools: { tone, drops, throat, choir, drag, crumbs, BAR, CLAY, PLATE } }
 }

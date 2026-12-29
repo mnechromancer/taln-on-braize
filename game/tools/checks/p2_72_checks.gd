@@ -70,7 +70,7 @@ func _check_pages() -> void:
 	pause.press(&"settings")
 	var rows: Array[String] = page.row_texts()
 	_check("Page: every row says what it is set to", page.is_open and rows.size() == SettingsMenu.LIST.size()
-			and rows.has("Sound: 10") and rows.has("Mouse forward: you look up") and rows.has("How much you see: 94°"), str(rows))
+			and rows.has("Mouse forward: you look up") and rows.has("How much you see: 94°"), str(rows))
 	page.change(&"keys", 1)
 	var on_keys: bool = keys.is_open
 	await _tap_key(KEY_ESCAPE)
@@ -177,13 +177,13 @@ func _check_picture() -> void:
 func _check_sound() -> void:
 	var bus: int = AudioServer.get_bus_index(PlaySettings.BUS)
 	for i in 20:
-		page.change(&"sound", -1)
+		page.sound.change(&"sound", -1)
 	var silent: float = AudioServer.get_bus_volume_db(bus)
 	var least: int = PlaySettings.sound
-	page.change(&"sound", 1)
+	page.sound.change(&"sound", 1)
 	var quiet: float = AudioServer.get_bus_volume_db(bus)
 	for i in 20:
-		page.change(&"sound", 1)
+		page.sound.change(&"sound", 1)
 	_check("Sound: from nothing to what it was made for, and not round again", least == 0 and silent < -60.0 and quiet < -20.0 and quiet > -50.0
 			and PlaySettings.sound == PlaySettings.LOUDEST and is_zero_approx(AudioServer.get_bus_volume_db(bus)), "%.0f dB, one step %.0f dB" % [silent, quiet])
 

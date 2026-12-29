@@ -448,3 +448,18 @@ BeBB..........
 ..........HHHH
 ..........HHHH
 ...........HH.
+@ music
+..............
+.....BBBBBBBB.
+.....BBBBBBBB.
+.....BB....HH.
+.....BB....HH.
+.....BB....HH.
+.....BB....HH.
+.....BB....HH.
+.....BB..HHHH.
+..BBBBB.HHHHH.
+.BBBBBB.HHHHH.
+.BBBBBB..HHH..
+..BBBB........
+..............

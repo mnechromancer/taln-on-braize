@@ -14,6 +14,8 @@ const SIZES: Array[float] = [0.85, 1.0, 1.2, 1.45]
 const VIEWS: Array[float] = [-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0]
 const SHAKES: Array[float] = [0.0, 0.5, 1.0]
 const LOUDEST := 10
+## The music as the game comes: there is room above it.
+const MUSIC := 7
 ## The screens are made for this many lines; every one of them still fits a window this big.
 const MADE_FOR := 900.0
 const LEAST_WINDOW := Vector2(1280.0, 720.0)
@@ -25,6 +27,8 @@ static var size: int = 1
 ## Everything the picture has, or what a slow computer draws faster.
 static var fine: bool = true
 static var sound: int = LOUDEST
+## How loud the music is under everything else.
+static var music: int = MUSIC
 ## Whether Taln and Toa'uma can be heard, or only read.
 static var voices: bool = true
 static var mouse_speed: float = 1.0
@@ -54,6 +58,7 @@ static func read() -> void:
 	size = 1
 	fine = true
 	sound = LOUDEST
+	music = MUSIC
 	voices = true
 	mouse_speed = 1.0
 	turned_round = false
@@ -70,6 +75,7 @@ static func read() -> void:
 	size = clampi(int(d.get("size", size)), 0, SIZES.size() - 1)
 	fine = bool(d.get("fine", fine))
 	sound = clampi(int(d.get("sound", sound)), 0, LOUDEST)
+	music = clampi(int(d.get("music", music)), 0, LOUDEST)
 	voices = bool(d.get("voices", voices))
 	mouse_speed = clampf(float(d.get("mouse_speed", mouse_speed)), MOUSE_SPEEDS[0], MOUSE_SPEEDS[-1])
 	turned_round = bool(d.get("turned_round", turned_round))
@@ -88,7 +94,7 @@ static func save() -> void:
 		push_error("Can't write %s: %s" % [_path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify({
-		"full": full, "size": size, "fine": fine, "sound": sound, "voices": voices, "mouse_speed": mouse_speed,
+		"full": full, "size": size, "fine": fine, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
 		"turned_round": turned_round, "view": view, "shake": shake, "keys": keys,
 	}, "\t"))
 
@@ -125,6 +131,11 @@ static func is_held_back(window: Vector2i) -> bool:
 ## 0 to 1. A step sounds about the same at both ends.
 static func loudness() -> float:
 	return pow(float(sound) / LOUDEST, 1.7)
+
+
+## Against how loud it is as the game comes.
+static func music_loudness() -> float:
+	return pow(float(music) / MUSIC, 1.7)
 
 
 static func is_full(window: Window) -> bool:

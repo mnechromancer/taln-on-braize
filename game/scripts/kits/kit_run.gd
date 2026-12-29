@@ -102,6 +102,8 @@ var habit: KitHabit
 var foes: KitFoes
 ## The station this run is, if it is one of his story's (P2-51).
 var story: KitStory
+## What is played under it all (P2-87).
+var music: KitMusic
 ## The ways through a wall, on a map that has them.
 var gates: KitGates
 ## His marks on a wall, on a map that has it.
@@ -209,6 +211,10 @@ func _ready() -> void:
 		tally = KitTally.new(self)
 		add_child(tally)
 	sounds.set_up(self)
+	music = KitMusic.new()
+	music.name = "KitMusic"
+	add_child(music)
+	music.set_up(self)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override

@@ -1168,6 +1168,31 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_87]
+script = "game/tools/checks/p2_87_checks.gd"
+about = "the four-kit run's music: loops of whole beats that fit together, the kit in his hand in front, drums with the crowd, the Thunderclast, quiet spells, room for talk and the pause, the ten notes as what he remembers, one less with each thing given up on the whole way, only his at the wall, the Sound page"
+watch = [
+    "game/art/sounds/music/*",
+    "game/default_bus_layout.tres",
+    "game/data/tuning/kits/kit_music_tuning.tres",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/scripts/tuning/kit_music_tuning.gd",
+    "game/scripts/kits/kit_music.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/ui/sound_menu.gd",
+    "game/scripts/ui/settings_menu.gd",
+    "game/scripts/ui/settings_page.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_84]
 script = "game/tools/checks/p2_84_checks.gd"
 about = "the four-kit run's own sounds: every one asked for is there with its level, what goes on loops, he winds up and it ends with the throw, deaths and blows are heard, the Well over everything, muffled under the map, the air of each place, voices by syllable, menus"

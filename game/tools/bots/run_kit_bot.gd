@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|charge|grip|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -15,7 +15,8 @@ extends SceneTree
 ## --held: how many runs he has Held before (0), which says how many kits this one has.
 ## --manners: prints how the kits he has put away got in his way (KitManners).
 ## --screen: prints what was in the way on the screen (KitScreen): stone before him, the HUD on him and on itself.
-## --heard: prints how often a minute each sound was played and how loud at most, and which never; =all: each one as it is played.
+## --heard: prints how often a minute each sound was played and how loud at most, and which never,
+##   and how loud each part of the music was on average; =all: each sound as it is played.
 ## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
@@ -38,6 +39,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"march": "res://data/tuning/kits/kit_march_tuning.tres",
+		"sound": "res://data/tuning/kits/kit_sound_tuning.tres", "music": "res://data/tuning/kits/kit_music_tuning.tres",
 		"foes": "res://data/tuning/kits/kit_foes_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
 ## The map it plays on (KitMapLayout.id).
@@ -71,6 +73,9 @@ var record: String = ""
 var heard: Dictionary[StringName, int] = {}
 var loudest: Dictionary[StringName, float] = {}
 var heard_for: float = 0.0
+## By part of the music: how loud it was, over all looks at it, and how many those were.
+var music: Dictionary[StringName, float] = {}
+var music_looks: int = 0
 var held_before: int = 0
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
@@ -212,6 +217,8 @@ func _print_heard() -> void:
 		if not heard.has(cue):
 			never.append(cue)
 	print("not played: ", ", ".join(never))
+	print("music, how loud each part was on average: ", ", ".join(KitMusic.parts().map(func(part: StringName) -> String:
+		return "%s %.2f" % [part, music.get(part, 0.0) / maxi(music_looks, 1)])))
 
 
 ## Every station there is, one run after the other, as a player would go through them.
@@ -323,6 +330,12 @@ func _one(first: StringName, run_seed: int) -> void:
 			loudest[cue] = maxf(loudest.get(cue, 0.0), gain)
 			if log_heard:
 				print("PLAYED %.3f %s %.4f %.3f" % [run.sounds._clock, cue, gain, pitch]))
+	var listen := func() -> void:
+		music_looks += 1
+		for part in KitMusic.parts():
+			music[part] = music.get(part, 0.0) + run.music.level(part)
+	if hears:
+		physics_frame.connect(listen)
 	var spoken: Array[String] = []
 	run.story.talk.began.connect(func(what: StringName, index: int) -> void: spoken.append("%d %s %d" % [cycle.play_time, what, index]))
 	run.story.talk.stopped.connect(func(what: StringName, _index: int, line: int) -> void: spoken.append("%d stopped %s at line %d" % [cycle.play_time, what, line]))
@@ -428,6 +441,8 @@ func _one(first: StringName, run_seed: int) -> void:
 	if screen:
 		print(look.line())
 	heard_for += cycle.play_time
+	if hears:
+		physics_frame.disconnect(listen)
 	if told:
 		for line in lines:
 			print(line)

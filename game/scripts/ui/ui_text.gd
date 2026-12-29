@@ -284,11 +284,14 @@ const SETTINGS_VIEW := "How much you see"
 const SETTINGS_SHAKE := "The view shakes"
 ## By PlaySettings.SHAKES.
 const SETTINGS_SHAKES: Array[String] = ["no", "a little", "yes"]
-const SETTINGS_SOUND := "Sound"
-const SETTINGS_VOICES := "Their voices"
-const SETTINGS_ONLY_READ := "off, only to read"
 const SETTINGS_MOUSE := "Mouse speed"
 const SETTINGS_UP := "Mouse forward"
+# The Sound page (spec v2.01)
+const SOUND_TITLE := "Sound"
+const SOUND_ALL := "All of it"
+const SOUND_MUSIC := "Music"
+const SOUND_VOICES := "Their voices"
+const SOUND_ONLY_READ := "off, only to read"
 const KEYS_TITLE := "Keys"
 const KEYS_HINT := "Pick one and press its new key. A key that is taken changes places. Esc leaves it as it was"
 const KEYS_WAITS := "press a key"

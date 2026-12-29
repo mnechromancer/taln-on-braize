@@ -1,8 +1,8 @@
 class_name SettingsMenu
 extends SettingsPage
 ## The Settings page (P2-72, spec v1.87), from the pause and from the start
-## screen: the window, text and icons, the picture, sound, the mouse and the
-## view. Every turn counts at once and is kept (PlaySettings).
+## screen: the window, text and icons, the picture, the mouse and the view, and
+## the pages for sound, keys and controller. Every turn counts at once and is kept (PlaySettings).
 
 ## Something he sees or hears was turned.
 signal turned(id: StringName)
@@ -13,10 +13,9 @@ const LIST: Array[Array] = [
 	[&"fine", UiText.SETTINGS_FINE, &"picture"],
 	[&"view", UiText.SETTINGS_VIEW, &"eye"],
 	[&"shake", UiText.SETTINGS_SHAKE, &"rumble"],
-	[&"sound", UiText.SETTINGS_SOUND, &"sound"],
-	[&"voices", UiText.SETTINGS_VOICES, &"talk"],
 	[&"mouse_speed", UiText.SETTINGS_MOUSE, &"mouse"],
 	[&"turned_round", UiText.SETTINGS_UP, &"up_down"],
+	[&"sound", UiText.SOUND_TITLE, &"sound"],
 	[&"keys", UiText.KEYS_TITLE, &"keys"],
 	[&"controller", UiText.PAD_TITLE, &"controller"],
 ]
@@ -25,6 +24,7 @@ const LIST: Array[Array] = [
 var tuned_view: float = 62.0
 var controller: PadMenu
 var keys: KeysMenu
+var sound: SoundMenu
 
 
 func _title() -> String:
@@ -54,6 +54,11 @@ func open() -> void:
 	super.open()
 
 
+## One of the pages it leads to lies over it.
+func is_behind() -> bool:
+	return sound.is_open or keys.is_open or controller.is_open
+
+
 ## Back from one of the pages it leads to.
 func come_back(from: StringName) -> void:
 	_write()
@@ -74,10 +79,6 @@ func _value(id: StringName) -> Array:
 		&"shake":
 			var step: int = PadSettings.step_of(PlaySettings.SHAKES, PlaySettings.shake)
 			return [UiText.SETTINGS_SHAKES[step], step, PlaySettings.SHAKES.size()]
-		&"sound":
-			return [UiText.OFF if PlaySettings.sound == 0 else str(PlaySettings.sound), PlaySettings.sound, PlaySettings.LOUDEST + 1]
-		&"voices":
-			return [UiText.ON if PlaySettings.voices else UiText.SETTINGS_ONLY_READ, 0, 0]
 		&"mouse_speed":
 			return ["%.2f" % PlaySettings.mouse_speed, PadSettings.step_of(PlaySettings.MOUSE_SPEEDS, PlaySettings.mouse_speed), PlaySettings.MOUSE_SPEEDS.size()]
 		&"turned_round":
@@ -87,6 +88,9 @@ func _value(id: StringName) -> Array:
 
 func _turn(id: StringName, by: int) -> void:
 	match id:
+		&"sound":
+			sound.open()
+			return
 		&"keys":
 			keys.open()
 			return
@@ -103,11 +107,6 @@ func _turn(id: StringName, by: int) -> void:
 			PlaySettings.view = _step(PlaySettings.VIEWS, PlaySettings.view, by)
 		&"shake":
 			PlaySettings.shake = _step(PlaySettings.SHAKES, PlaySettings.shake, by)
-		&"sound":
-			PlaySettings.sound = clampi(PlaySettings.sound + by, 0, PlaySettings.LOUDEST)
-			AudioServer.set_bus_mute(AudioServer.get_bus_index(PlaySettings.BUS), false)
-		&"voices":
-			PlaySettings.voices = not PlaySettings.voices
 		&"mouse_speed":
 			PlaySettings.mouse_speed = _step(PlaySettings.MOUSE_SPEEDS, PlaySettings.mouse_speed, by)
 		&"turned_round":
@@ -119,7 +118,7 @@ func _turn(id: StringName, by: int) -> void:
 
 ## F11 and Alt+Enter, whether this page is open or not.
 func _input(event: InputEvent) -> void:
-	if keys.is_open or controller.is_open:
+	if is_behind():
 		return
 	if event.is_action_pressed("toggle_full", false, true):
 		change(&"full", 1)

@@ -1,0 +1,220 @@
+class_name KitMusic
+extends Node
+## The four-kit run's music (P2-87, spec v2.01): game/art/sounds/music/, made by
+## art/sound/music. Loops on one beat, all begun together, and only how loud each
+## is changes (wants). Theirs count in nines: the ground, louder drums the more of
+## them are near, the Thunderclast. His count in tens: a part for each kit, the
+## one in his hand in front.
+##
+## Over it go ten notes, one for each who swore. The last is his. The others are
+## there as far as he remembers: a memory told adds one, a memory given up takes it
+## away. Outside of his stations all ten are there. On the whole way one goes with
+## each thing he gives up, and at the end there is only his.
+##
+## Who else wants to know: level(part). The numbers are KitMusicTuning's.
+
+const TUNING: KitMusicTuning = preload("res://data/tuning/kits/kit_music_tuning.tres")
+const FILES := "res://art/sounds/music/%s.wav"
+const BUS := &"Music"
+const GROUND := &"ground"
+const CROWD := &"crowd"
+const CLAST := &"clast"
+const KITS: Array[StringName] = [&"meteor", &"plague", &"earth", &"summon"]
+const NOTES := 10
+## As good as silent (dB).
+const OFF := -60.0
+## Two looks at what he remembers are this far apart (s).
+const LOOKS_EVERY := 0.5
+
+@export var tuning: KitMusicTuning = TUNING
+
+var run: KitRun
+## 0 to 1: how much he strikes just now.
+var heat: float = 0.0
+
+var _player: AudioStreamPlayer
+var _stream: AudioStreamSynchronized
+var _parts: Array[StringName] = []
+var _now: PackedFloat32Array = []
+var _set: PackedFloat32Array = []
+var _share: float = 1.0
+var _paused: float = 0.0
+## By note: whether it is there, and how long yet it is new.
+var _there: Array[bool] = []
+var _fresh: PackedFloat32Array = []
+var _look: float = 0.0
+
+
+static func note(i: int) -> StringName:
+	return StringName("note_%d" % (i + 1))
+
+
+static func parts() -> Array[StringName]:
+	var all: Array[StringName] = [GROUND, CROWD, CLAST]
+	all.append_array(KITS)
+	for i in NOTES:
+		all.append(note(i))
+	return all
+
+
+func set_up(of: KitRun) -> void:
+	run = of
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_parts = parts()
+	_stream = AudioStreamSynchronized.new()
+	_stream.stream_count = _parts.size()
+	for i in _parts.size():
+		_stream.set_sync_stream(i, load(FILES % _parts[i]))
+		_stream.set_sync_stream_volume(i, OFF)
+	_now.resize(_parts.size())
+	_set.resize(_parts.size())
+	_set.fill(OFF)
+	_fresh.resize(NOTES)
+	_there = remembered()
+	_player = AudioStreamPlayer.new()
+	_player.bus = BUS
+	_player.stream = _stream
+	add_child(_player)
+	_player.play()
+	run.swarm().enemy_died.connect(func(id: StringName, _at: Vector3, rewarded: bool) -> void:
+		if rewarded and id != KitStory.NOT_THERE:
+			heat = minf(1.0, heat + tuning.heat_each))
+
+
+func _exit_tree() -> void:
+	if _player:
+		_player.stop()
+	_shut(0.0)
+
+
+func is_playing() -> bool:
+	return _player != null and _player.playing
+
+
+## How loud a part is now, 0 to 1, before its own level.
+func level(part: StringName) -> float:
+	return _now[_parts.find(part)]
+
+
+## How loud all of it is, against a run where nobody talks.
+func share() -> float:
+	return _share
+
+
+func _process(delta: float) -> void:
+	if run == null:
+		return
+	var real: float = KitClock.real_delta(delta)
+	heat = move_toward(heat, 0.0, real / tuning.heat_lasts)
+	_look_back(real)
+	for i in _parts.size():
+		var to: float = wants(_parts[i])
+		var takes: float = tuning.goes
+		if to > _now[i]:
+			takes = tuning.hand_comes if run.hand and _parts[i] == run.hand.id else tuning.comes
+		_now[i] = move_toward(_now[i], to, real / takes)
+		var db: float = maxf(linear_to_db(_now[i] * tuning.gain(_parts[i])), OFF)
+		if not is_equal_approx(db, _set[i]):
+			_set[i] = db
+			_stream.set_sync_stream_volume(i, db)
+	var held: bool = get_tree().paused and run.hand != null and not run.over
+	var all: float = tuning.paused_share if held else (tuning.talk_share if run.story.talk.is_talking() else 1.0)
+	_share = move_toward(_share, all, real / tuning.share_fade)
+	_shut(move_toward(_paused, float(held), real / tuning.share_fade))
+	_player.volume_db = tuning.master_db + linear_to_db(maxf(_share * PlaySettings.music_loudness(), 0.0001))
+
+
+# --- what is there ---------------------------------------------------------------
+
+## How loud a part should be now, 0 to 1.
+func wants(part: StringName) -> float:
+	var at: int = _parts.find(part) - (_parts.size() - NOTES)
+	if at >= 0:
+		return _tune() * (tuning.fresh if _fresh[at] > 0.0 else 1.0) if _there[at] else 0.0
+	var theirs: float = tuning.ground_past if run.story.is_past() else tuning.ground
+	if run.hand == null or run.over:
+		# Before a run and after it.
+		return theirs * 0.5 if part == GROUND and not _is_still() else 0.0
+	if _is_still():
+		return 0.0
+	match part:
+		GROUND:
+			return theirs
+		CROWD:
+			var many: int = run.swarm().query_count_in_radius(run.taln().global_position, tuning.crowd_reach)
+			return sqrt(clampf(inverse_lerp(tuning.crowd_from, tuning.crowd_full, many), 0.0, 1.0))
+		CLAST:
+			if run.breaker.is_down or run.breaker.is_shut or run.story.is_quiet():
+				return 0.0
+			return tuning.clast_kneels if run.breaker_kneels() else tuning.clast_up
+	if run.story.is_quiet() or not run.kit(part).owned:
+		return 0.0
+	return lerpf(tuning.hand_least, tuning.hand_most, heat) if part == run.hand.id else tuning.others
+
+
+## At his wall nothing of theirs is there until they come again; afterwards nothing at all.
+func _is_still() -> bool:
+	return run.story.is_quiet() and (run.over or run.story.march.quiet != KitMarch.Quiet.COMING)
+
+
+func _tune() -> float:
+	if run.story.is_quiet():
+		return 0.0 if run.over else tuning.tune_menu
+	if run.hand == null or run.over:
+		return tuning.tune_menu
+	return tuning.tune_quiet if run.progress.in_spell() else tuning.tune_fight
+
+
+# --- the ten notes ---------------------------------------------------------------
+
+## Which of the ten are there.
+func remembered() -> Array[bool]:
+	var there: Array[bool] = []
+	there.resize(NOTES)
+	there.fill(true)
+	var story: KitStory = run.story
+	if story.march:
+		# One goes with each thing he gives up. At his wall there is only his.
+		for i in NOTES - 1:
+			there[i] = i >= story.march.state.without.size() and not story.is_quiet()
+	elif story.is_on() and not story.is_past():
+		for i in NOTES - 1:
+			there[i] = _knows(tuning.notes[i]) or tuning.with.keys().any(func(id: StringName) -> bool: return tuning.with[id] == tuning.notes[i] and _knows(id))
+		there[NOTES - 1] = not Meta.state().forgotten().has(tuning.his)
+	return there
+
+
+## They have told it, and he hasn't given it up. Somebody who only tries a
+## station knows what he would have been told by then.
+func _knows(id: StringName) -> bool:
+	if run.story.is_trying:
+		return KitTalkText.TOPICS[id].from <= run.story.tuning.stations.find(run.story.station)
+	return KitTalk.is_told(id) and not Meta.state().forgotten().has(id)
+
+
+func _look_back(delta: float) -> void:
+	for i in NOTES:
+		_fresh[i] = maxf(0.0, _fresh[i] - delta)
+	_look -= delta
+	if _look > 0.0:
+		return
+	_look = LOOKS_EVERY
+	var before: Array[bool] = _there
+	_there = remembered()
+	if run.hand == null or run.over:
+		return
+	for i in NOTES:
+		if _there[i] and not before[i]:
+			_fresh[i] = tuning.fresh_for
+
+
+## Behind the pause it is farther off.
+func _shut(share_of: float) -> void:
+	if is_equal_approx(share_of, _paused) and share_of != 0.0:
+		return
+	_paused = share_of
+	var bus: int = AudioServer.get_bus_index(BUS)
+	if bus < 0:
+		return
+	AudioServer.set_bus_effect_enabled(bus, 0, share_of > 0.0)
+	(AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter).cutoff_hz = 18000.0 * pow(tuning.paused_cutoff / 18000.0, share_of)

@@ -75,6 +75,10 @@ func _ready() -> void:
 	settings.keys.name = "Keys"
 	settings.keys.closed.connect(settings.come_back.bind(&"keys"))
 	add_child(settings.keys)
+	settings.sound = SoundMenu.new()
+	settings.sound.name = "Sound"
+	settings.sound.closed.connect(settings.come_back.bind(&"sound"))
+	add_child(settings.sound)
 	add_child(settings)
 	settings.closed.connect(func() -> void:
 		if is_open:
@@ -99,7 +103,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if report.is_open or controller.is_open or settings.is_open or settings.keys.is_open or (said and said.is_open):
+	if report.is_open or settings.is_open or settings.is_behind() or (said and said.is_open):
 		return
 	if is_open and KitPad.is_back(event):
 		close()
