@@ -1944,6 +1944,27 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.00 — 2026-12-29 (P2-86: a third Thunderclast, which comes up out of the ground)
+
+The first one asks how far away he is, the second one where he stands. The third one asks when. At Ninefold Descent and The Unlettered Stair nine fingers of stone stand in a ring round a palm. They go into the ground, come after him, and close round where he is. He can get out, or he can be in there on purpose and break it open. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | It stands shut like a dome until the last Fortress is down. Then it opens like a crown, for 2.6 s at a time, and picks somebody within 28 m, him seven times in ten if he is one of them | `KitGrip`, `kit_grip_tuning.tres` | It has no arm and throws nothing |
+| 2 | It goes into the ground (0.6 s) and comes after them at 15 m/s, as nine tips and a ring of 5 m. Nothing can hurt it from above then. After 3.5 s at most, or once it has them, the ring stays for 1.0 s | `sinks`, `pace`, `follows`, `warns`, `KitFx.show_grip` | He sees it come, and can choose where it closes |
+| 3 | It comes up and closes in 0.3 s. Whoever is in there is thrown out: 36 Health from him, 60 from a soldier of his, 40 from its own | `closes`, `damage`, `ally_damage`, `own_damage` | The same prices as the second one's |
+| 4 | Closed, it is stuck for 2.8 s with every eye open, and a hit counts 1.5 times | `stuck`, `takes` | That is when he hits it |
+| 5 | **From below.** He holds `go under` in the ring and is under the map when it closes. When he comes up in the middle of it he breaks it open: 110 times his kit's strength, it lies open for 4.6 s, a hit counts twice, and he goes up out of it | `burst`, `lies_open`, `takes_open`, `KitTaln.rose_from` | The way under the map was only ever a way out. Every kit has it |
+| 6 | **From above.** Meteor, landing in the middle at 14 m/s or more while it closes or up to 0.9 s later, opens it as well, for twice what the landing would do | `palm_speed`, `palm_after`, `palm` | His own answer, harder to time and worth more |
+| 7 | Something hard in the ring keeps it shut for 4.2 s: a wall of the Earthshaper's (90 to it), a pillar (which comes down on it), the Summoner's giant. The Earthshaper he has put away puts a wall into the ring behind him by himself | `stuck_met`, `wall_damage`, `KitHabit.wall_for` | The same things stop it that stop the second one |
+| 8 | It never goes under high ground, nor more than 36 m from where it lay, and goes back there when nobody is near. For the Well it goes 12 m of its road at a time | `from_home`, `dash`, `waits_walking` | It can't close somewhere he can't see |
+| 9 | What the second and the third do has one shape now: wait, say where, do it, be stuck | `KitHabit`, `run.habit` | A fourth needs only what it does |
+| 10 | Four sounds, its own icon, three hints (one each time), 30 exchanges | `sounds.js`, `icons`, `KitText.HABITS`, `bark.hand_*` | Told once on the screen, then by Toa'uma |
+
+The 30 exchanges are what was left of 51 after two rounds with thirteen new judges (Sonnet). In the first 15 of 24 on their sheets were called a machine's, and 10 of 72 by people; the second, with 15 rewritten, 6 of 15 against 5 of 45. The 19 least doubted went in. The other 11 are calls of one line, too short for a judge to say anything about.
+
+The bot with slow hands, half a second late out of every ring, three seeds each at Ninefold Descent and The Unlettered Stair: 6 of 6 Held in 174 to 423 s against this one, 6 of 6 in 210 to 467 s against the first one at the same places. Of its 87 rings 5 closed round him, 29 on a wall or the giant, and 52 on nothing. The bot that goes under the map on purpose broke it open 7 times in two runs at the Stair, Held after 296 and 430 s.
+
 ### v1.99 — 2026-12-29 (P2-85: a second Thunderclast, which runs)
 
 On every map the same Thunderclast stood at the end and threw stones. At The Parting, The Muster and on Three roads another one lies there now: four legs, low, as wide as the lane it runs down. It asks for the other half of what he can do: where he stands counts, more than how far away he is. PROPOSAL: all of it, until he has played it.

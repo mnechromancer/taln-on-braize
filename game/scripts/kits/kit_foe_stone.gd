@@ -131,6 +131,9 @@ func _ready() -> void:
 ## Another body for the breaker (KitClast.of), before a run begins with it. Its
 ## size is the body's own.
 func be(to: StringName) -> void:
+	# A name nobody has a body for is the first one.
+	if to not in ICONS:
+		to = &""
 	if clast == null or kind == to:
 		return
 	var shown: bool = _dressed.visible

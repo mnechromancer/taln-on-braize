@@ -1,6 +1,6 @@
 # The four-kit run's sounds (P2-84)
 
-123 sounds, 234 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
+127 sounds, 242 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
 no recordings, no packages. The same two files run in the page where each can be heard.
 
 ```
@@ -147,6 +147,10 @@ Then let Godot import them: `--headless --editor --quit --path game`.
 | `digs_in` | Its front goes into the ground | At the end of a lane: now it is stuck | 2 |
 | `rams` | It runs into something | A wall of his, a pillar, high ground, or him | 2 |
 | `runs_over` | It runs him over | He stood in the lane | 2 |
+| `sinks` | It goes into the ground | The one with nine fingers: they go down one after the other | 2 |
+| `burrows` | It comes under the ground | While its ring goes after him | 3 |
+| `grabs` | It comes up and closes | Nine fingers, and then the fist | 2 |
+| `breaks_open` | He breaks it open | Up through the middle of it, or down into its palm | 1 |
 | `kneeling` | It goes down on its knees | On the pass, with every third of its Health | 1 |
 | `loosens` | One of the nine comes loose | Look up | 2 |
 | `ninth` | It comes down | On whoever stood there | 2 |
