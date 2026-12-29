@@ -27,6 +27,9 @@ var pictures: FigurePictures
 var material: ShaderMaterial
 var card: KitTalnCard
 
+## The poses of the people on Roshar, by who they are (KitPeople).
+var people_poses: Dictionary[StringName, Array] = {}
+
 var _view: PixelView
 var _last_ink: int = 0
 ## Poses of the army, by sort: "walk" (the gait), "stand", "act", and its stride.
@@ -60,6 +63,8 @@ func set_up(of: KitRun) -> void:
 	_read_army()
 	material.set_shader_parameter("army_inks", _last_ink)
 	_add(&"taln", _him(), ["Taln", "Gem"], KitLook.Whose.TALN)
+	if run.layout.goal != KitMapLayout.Goal.WELL:
+		KitPeople.read(self)
 	var sides: KitSidesTuning = KitLook.sides
 	material.set_shader_parameter("foe_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.foe_light(), sides.foe_line))
 	material.set_shader_parameter("army_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line))
@@ -214,10 +219,15 @@ func _read_army() -> void:
 	_ally(&"lantern", "KitLantern", two, FigurePoses.pose(Vector2.ZERO, Vector2.ZERO, Vector2(2.35, 2.35), Vector2(0.35, 0.35)))
 	# Four metres of giant: its pixels are twice as big, like everything about it.
 	_ally(&"giant", "KitGiant", steady, overhead, 1)
-	_ally(&"guard", "KitGuard", two, shove)
+	if run.layout.goal == KitMapLayout.Goal.WELL:
+		_ally(&"guard", "KitGuard", two, shove)
+	else:
+		# People with spears, who hold them upright and lower them to strike.
+		_ally(&"guard", "PersonSpear", FigurePoses.Gait.new(0.5, 0.0, 0.05), FigurePoses.pose(Vector2(0.5, -0.45), Vector2(-0.4, -0.2), Vector2(0.9, -0.55), Vector2(0.9, -0.95), 0.0, 0.0, 0.2),
+				0, KitPeople.MODELS)
 	_ally(&"warden", "KitWarden", steady, overhead)
 
 
-func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, coarse: int = 0) -> void:
-	var model: FigureModel = _add(StringName("kit_%s" % sort), ARMY, [node], KitLook.Whose.HIS, coarse)
+func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, coarse: int = 0, from: PackedScene = ARMY) -> void:
+	var model: FigureModel = _add(StringName("kit_%s" % sort), from, [node], KitLook.Whose.HIS, coarse)
 	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act}

@@ -24,9 +24,13 @@ var is_here: bool = true
 var alone: bool = false
 
 var _aboard: int = 0
+## How many went with it the last time.
+var _sailed: int = 0
 var _boat: Node3D
-var _people: MultiMeshInstance3D
-var _riders: MultiMeshInstance3D
+var people: KitPeople
+var riders: KitPeople
+## Who is on the way to the boat, and where: by number.
+var _goes: Dictionary[int, Vector3] = {}
 var _spots: PackedVector3Array = []
 var _alarm: float = 0.0
 var _alone_for: float = 0.0
@@ -41,7 +45,6 @@ func _ready() -> void:
 	waiting = station.people
 	left = station.boat_waits
 	_build()
-	_show_people()
 
 
 func tick(delta: float) -> void:
@@ -58,7 +61,7 @@ func tick(delta: float) -> void:
 		while _aboard < on and waiting > 0:
 			_aboard += 1
 			waiting -= 1
-			_show_people()
+			_goes[waiting] = _spots[waiting]
 		if left <= 0.0:
 			_leave()
 	elif left <= 0.0:
@@ -75,7 +78,9 @@ func _leave() -> void:
 	if _aboard >= station.boat_takes:
 		happened.emit(&"past.boat")
 	run.sounds.play(&"wave", DOCK, 0.5, 1.5)
+	_sailed = _aboard
 	_aboard = 0
+	_goes.clear()
 	_check_last()
 
 
@@ -100,7 +105,6 @@ func takes_hit(amount: float) -> bool:
 	if gone > 0:
 		lost_some.emit(gone)
 		run.pop(KitText.FERRY_LOST % gone, run.well_at() + Vector3.UP * 2.0)
-	_show_people()
 	run.well_health = run.tuning.well_health * waiting / maxf(station.people, 1.0)
 	_check_last()
 	return true
@@ -171,10 +175,10 @@ func _build() -> void:
 	_boat.add_child(KitLook.part(KitLook.box(Vector3(0.26, 6.4, 0.26)), wood, Vector3.UP * 3.6))
 	var cloth: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"cloth"), KitLook.PALETTE.color(&"day_low"), 0.4)
 	_boat.add_child(KitLook.part(KitLook.box(Vector3(4.6, 3.2, 0.14)), cloth, Vector3(0.0, 4.7, 0.25)))
-	_people = KitPeople.crowd(station.people)
-	add_child(_people)
-	_riders = KitPeople.crowd(station.boat_takes)
-	_boat.add_child(_riders)
+	people = KitPeople.crowd(run.figures, station.people)
+	add_child(people)
+	riders = KitPeople.crowd(run.figures, station.boat_takes)
+	_boat.add_child(riders)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 10
 	for i in station.people:
@@ -182,12 +186,29 @@ func _build() -> void:
 		_spots.append(Vector3(side * (2.6 + rng.randf() * 11.0), 0.0, 1.2 + rng.randf() * (SHORE - 2.0)))
 
 
-func _show_people() -> void:
-	KitPeople.fill(_people, waiting, func(i: int) -> Vector3: return _spots[i])
-	KitPeople.fill(_riders, _aboard, func(i: int) -> Vector3: return Vector3((i % 3 - 1) * 0.95, 0.75, (i / 3) * 1.25 - 2.4))
+func _show_people(delta: float) -> void:
+	people.only(waiting)
+	for i in waiting:
+		# They look at the water more than at each other.
+		people.stands(i, _spots[i], PI + sin(i * 2.4) * 1.1, KitPeople.Doing.DUCKS if _alarm > 0.0 and i % 4 != 0 else KitPeople.Doing.BY_ITSELF)
+	for i: int in _goes.keys():
+		var to := Vector3(0.0, 0.0, SHORE - 2.0) if absf(_goes[i].x) > 1.0 and _goes[i].z < SHORE - 2.0 else Vector3(0.0, 0.55, DOCK.z - 3.5)
+		var at: Vector3 = _goes[i].move_toward(to, station.boarding_pace * delta)
+		at.y = 0.55 if at.z > SHORE - 1.8 else 0.0
+		_goes[i] = at
+		if at.z >= DOCK.z - 3.6:
+			_goes.erase(i)
+		else:
+			people.stands(i, at, atan2(at.x - to.x, at.z - to.z))
+	# Whoever isn't there yet is still walking. It comes back empty.
+	var on: int = _aboard - _goes.size() if is_here else (_sailed if left > station.boat_away * 0.5 and not alone else 0)
+	riders.only(on)
+	for i in on:
+		riders.stands(i, Vector3((i % 3 - 1) * 0.95, 0.75, (i / 3) * 1.25 - 2.4), i * 2.4, KitPeople.Doing.SITS if i % 3 != 1 else KitPeople.Doing.BY_ITSELF)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_show_people(delta)
 	# Out over the first half of the time it is away, back over the second.
 	var share: float = 0.0
 	if not is_here or alone:
@@ -195,4 +216,3 @@ func _process(_delta: float) -> void:
 		share = 1.0 if alone else smoothstep(0.0, 0.5, gone) - smoothstep(0.5, 1.0, gone)
 	_boat.position = DOCK.lerp(FAR, share) + Vector3.UP * (sin(Time.get_ticks_msec() * 0.0016) * 0.07)
 	_boat.rotation.y = sin(share * PI) * 0.25
-	_riders.visible = is_here

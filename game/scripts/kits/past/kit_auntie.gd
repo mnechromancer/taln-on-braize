@@ -17,9 +17,10 @@ const DECK := Vector3(4.4, 4.7, 8.4)
 
 var parts: Dictionary[StringName, MeshInstance3D] = {}
 var rest: Dictionary[StringName, Vector3] = {}
+var figures: KitFigures
+var riders: KitPeople
 
 var _body: AnimatableBody3D
-var _riders: MultiMeshInstance3D
 var _walked: float = 0.0
 var _pace: float = 0.0
 var _shy: float = 0.0
@@ -29,8 +30,9 @@ var _clock: float = 0.0
 var _placed: bool = false
 
 
-func _init() -> void:
+func _init(of: KitFigures = null) -> void:
 	name = "KitAuntie"
+	figures = of
 
 
 func _ready() -> void:
@@ -59,17 +61,15 @@ func _ready() -> void:
 	shape.position.y = DECK.y * 0.5
 	_body.add_child(shape)
 	add_child(_body)
-	_riders = KitPeople.crowd(KitWalk.RIDERS)
-	parts[&"Load"].add_child(_riders)
+	riders = KitPeople.crowd(figures, KitWalk.RIDERS, [&"old", &"child", &"robe"] as Array[StringName])
+	parts[&"Load"].add_child(riders)
 	var floor_at: float = 0.02
-	KitPeople.fill(_riders, KitWalk.RIDERS, func(i: int) -> Vector3:
-		return Vector3((i % 3 - 1) * 1.05, floor_at, (i / 3) * 0.95 - 1.4))
-	# Sitting: half of them is under their blankets.
-	_riders.scale = Vector3(1.0, 0.62, 1.0)
+	for i in KitWalk.RIDERS:
+		riders.stands(i, Vector3((i % 3 - 1) * 1.05, floor_at, (i / 3) * 0.95 - 1.4), i * 2.4, KitPeople.Doing.SITS)
 
 
 func show_riders(many: int) -> void:
-	_riders.multimesh.visible_instance_count = many
+	riders.only(many)
 
 
 ## She lifts her head and her feelers.

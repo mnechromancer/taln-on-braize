@@ -13,6 +13,7 @@ const HOUSES: Array[Array] = [
 
 var run: KitRun
 var windows: Array[MeshInstance3D] = []
+var folk: KitTownsfolk
 var _lit: ShaderMaterial
 var _out: ShaderMaterial
 var _flash: float = 0.0
@@ -53,6 +54,12 @@ func _ready() -> void:
 			add_child(_shaded(KitLook.part(KitLook.box(Vector3(3.9, 1.5 - i * 0.2, 1.1)), walls, Vector3(x, 0.72 - i * 0.1, -2.2 + i * i * 0.5), Vector3(0.0, -side * 0.12 * i, 0.0))))
 		add_child(_shaded(KitLook.part(KitLook.box(Vector3(0.9, 3.4, 0.9)), walls, Vector3(side * 2.1, 1.7, -2.3))))
 	add_child(_shaded(KitLook.part(KitLook.box(Vector3(5.6, 0.5, 0.8)), roofs, Vector3(0.0, 3.6, -2.3))))
+	# The three houses on the street; the others have a wall before their doors.
+	var doors: Array[Vector3] = []
+	for house: Array in HOUSES.slice(0, 3):
+		doors.append((house[0] as Vector3) + Vector3.FORWARD * (house[1] as Vector3).z * 0.5)
+	folk = KitTownsfolk.new(run, doors)
+	add_child(folk)
 	run.well_hit.connect(func(_amount: float) -> void: _flash = 1.0)
 
 

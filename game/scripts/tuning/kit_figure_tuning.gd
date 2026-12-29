@@ -20,6 +20,11 @@ extends Resource
 ## How long a frame may wait for the swarm's new ones, which are drawn on several cores; whoever has to wait keeps the last.
 @export_range(0.1, 10.0, 0.1, "suffix:ms") var ms_a_frame: float = 1.0
 
+## As many of the people on Roshar get another picture in a frame, the nearest first.
+@export_range(1, 200, 1) var people_a_frame: int = 200
+## And no more once that took this long.
+@export_range(0.1, 10.0, 0.1, "suffix:ms") var people_ms: float = 10.0
+
 @export_group("Army")
 ## One of his army this near the eye is only an outline, so he never fills the
 ## picture: metres in the ordinary view, more the closer the sight brings him.

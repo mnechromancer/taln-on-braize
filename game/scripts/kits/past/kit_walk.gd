@@ -40,7 +40,7 @@ var _home_left: float = 0.0
 var _trampled: int = 0
 var _owed: float = 0.0
 var _guards_from: Vector3 = Vector3.ZERO
-var _people: MultiMeshInstance3D
+var people: KitPeople
 var _at: PackedVector3Array = []
 var _spots: PackedVector2Array = []
 
@@ -55,7 +55,7 @@ func _ready() -> void:
 	along = station.walk_from
 	for point in station.walk:
 		way.add_point(point)
-	auntie = KitAuntie.new()
+	auntie = KitAuntie.new(run.figures)
 	add_child(auntie)
 	_move_her(0.0)
 	_guards_from = run.well_at()
@@ -345,12 +345,12 @@ func draw_on(map: Control, at: Callable) -> void:
 # --- how they look ----------------------------------------------------------------------------
 
 func _build() -> void:
-	_people = KitPeople.crowd(maxi(station.people - RIDERS, 1))
-	add_child(_people)
+	people = KitPeople.crowd(run.figures, maxi(station.people - RIDERS, 1))
+	add_child(people)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 62
 	# At her sides from her shoulders back, and in a crowd behind her.
-	for i in _people.multimesh.instance_count:
+	for i in maxi(station.people - RIDERS, 1):
 		var side: float = 1.0 if i % 2 == 0 else -1.0
 		var row: int = i / 4
 		if i % 4 < 2:
@@ -358,7 +358,6 @@ func _build() -> void:
 		else:
 			_spots.append(Vector2(side * rng.randf_range(0.3, 3.4), -7.6 - row * 0.8 + rng.randf() * 0.6))
 		_at.append(_spot(i))
-		_people.multimesh.set_instance_color(i, KitPeople.cloth(i))
 
 
 func _spot(i: int) -> Vector3:
@@ -368,13 +367,13 @@ func _spot(i: int) -> Vector3:
 
 func _process(delta: float) -> void:
 	auntie.show_riders(mini(left_of_them, RIDERS))
-	var many: MultiMesh = _people.multimesh
-	many.visible_instance_count = clampi(left_of_them - RIDERS, 0, many.instance_count)
+	var many: int = clampi(left_of_them - RIDERS, 0, _at.size())
+	people.only(many)
 	# Each goes after their own place beside her, a little faster than she does.
-	for i in many.visible_instance_count:
+	for i in many:
 		var by: Vector3 = _spot(i) - _at[i]
 		var fast: float = clampf(by.length() * 1.6, 0.0, maxf(pace, 0.6) * 1.35 + 0.2)
 		var step: Vector3 = by.limit_length(fast * delta)
 		_at[i] += step
 		var turned: float = atan2(-by.x, -by.z) if by.length() > 0.5 else atan2(-heading(along).x, -heading(along).z)
-		many.set_instance_transform(i, KitPeople.stands(i, _at[i], turned + sin(i * 2.4) * 0.3))
+		people.stands(i, _at[i], turned + sin(i * 2.4) * 0.3, KitPeople.Doing.DUCKS if why == Why.CROWD and i % 3 != 0 else KitPeople.Doing.BY_ITSELF)

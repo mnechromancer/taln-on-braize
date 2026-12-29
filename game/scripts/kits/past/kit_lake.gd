@@ -85,7 +85,7 @@ var _gushed: Dictionary[int, bool] = {}
 var _rng := RandomNumberGenerator.new()
 var _water: MeshInstance3D
 var _look: ShaderMaterial
-var _people: MultiMeshInstance3D
+var people: KitPeople
 var _carried: MultiMeshInstance3D
 var _lies: MultiMeshInstance3D
 var _punts: Array[Node3D] = []
@@ -585,8 +585,8 @@ func _build() -> void:
 	_lies = _many((model.find_child("Fish") as MeshInstance3D), station.fish * FISH_A_PLACE)
 	_carried = _many((model.find_child("Basket") as MeshInstance3D), station.people)
 	model.queue_free()
-	_people = KitPeople.crowd(station.people)
-	add_child(_people)
+	people = KitPeople.crowd(run.figures, station.people, KitPeople.AT_THE_LAKE)
+	add_child(people)
 	for i in station.people:
 		var one := Fisher.new()
 		var side: float = 1.0 if i % 2 == 0 else -1.0
@@ -594,7 +594,6 @@ func _build() -> void:
 		one.at = one.home
 		one.turned = _rng.randf() * TAU
 		folk.append(one)
-		_people.multimesh.set_instance_color(i, KitPeople.cloth(i))
 
 
 func _looks_of(part: MeshInstance3D, node: GeometryInstance3D) -> void:
@@ -657,25 +656,26 @@ func _process(_delta: float) -> void:
 
 
 func _show_folk() -> void:
-	var many: MultiMesh = _people.multimesh
 	var baskets_on: MultiMesh = _carried.multimesh
-	var n: int = 0
 	var carried: int = 0
 	for i in folk.size():
 		var one: Fisher = folk[i]
 		if one.doing == Doing.GONE:
+			people.leaves(i)
 			continue
-		# Bent over what lies there while they pick it up.
-		var stands: Transform3D = KitPeople.stands(i, one.at, one.turned)
+		# A fisher has a model with the basket on the head, everybody else gets one put there.
+		var fishes: bool = people.sort_of(i) == &"fisher"
+		var does: KitPeople.Doing = KitPeople.Doing.BY_ITSELF
 		if one.doing == Doing.WORKS:
-			stands.basis = stands.basis * Basis(Vector3.RIGHT, -0.7)
-		many.set_instance_transform(n, stands)
-		many.set_instance_color(n, KitPeople.cloth(i))
-		n += 1
-		if one.has_some:
-			baskets_on.set_instance_transform(carried, Transform3D(Basis(Vector3.UP, one.turned), one.at + Vector3.UP * (1.62 * stands.basis.get_scale().y)))
+			does = KitPeople.Doing.PICKS
+		elif one.runs:
+			does = KitPeople.Doing.RUNS
+		elif one.doing == Doing.HOME and _alarm > 0.0 and i % 4 != 0:
+			does = KitPeople.Doing.DUCKS
+		people.stands(i, one.at, one.turned, does, &"basket" if one.has_some and fishes else &"")
+		if one.has_some and not fishes:
+			baskets_on.set_instance_transform(carried, Transform3D(Basis(Vector3.UP, one.turned), one.at + Vector3.UP * (people.height_of(i) - 0.04)))
 			carried += 1
-	many.visible_instance_count = n
 	baskets_on.visible_instance_count = carried
 
 

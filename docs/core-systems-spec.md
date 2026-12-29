@@ -1823,3 +1823,17 @@ A fifth run in "Roshar, before", and the first whose ground changes while he is 
 | 11 | 40 exchanges. Two blind rounds with 17 judges (Sonnet, three of ours among nine of people's): they said AI for 9 of 39 and then for 2 of the 12 rewritten ones, and for 21 of people's 153. All that were called AI are out | `KitTalkText` (`lake`, `past.goes`, `past.out`) | |
 
 The kit bot, four seeds before `people` went from 60 to 70: two Held after 399 and 447 s with 45 and 70 baskets, one Closed at 396 s with the Thunderclast at the huts, one still going at 461 s.
+
+### v1.89 — 2026-12-29 (P2-75: people on Roshar)
+
+Up to 120 people stood about on Roshar as one plain mesh each: a cloak, a head, no legs. Beside Taln they were the last smooth thing in the picture. Now they are pixel figures as he is.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Eight models: a woman in a robe, a man in a coat, an old one with a stick, a child, one with bedding and a pot on the back, a fisher in a reed hat, the same with a basket on the head, one with spear and shield. Each but the last in four dyes | `art/blender/kit_people`, `KitPeople.DYES` | |
+| 2 | They walk, run, stand in three ways, breathe, talk with their hands, sit, duck and pick things up. Whoever has a crowd says where each one is and what they do, and `KitPeople` does the rest | `KitPeople` | |
+| 3 | In a frame no more than `people_a_frame` of them take another picture, the nearest first, and no more than `people_ms` goes into drawing new ones | `kit_figure_tuning.tres` | 120 people who all turn at once would cost 20 ms and more |
+| 4 | At the ferry whoever gets on walks down to the boat at `boarding_pace` and sits in it on the way over. It comes back empty. While enemies are at the landing the others duck. What counts is as before | `KitFerry` | The boat used to leave without anybody in it |
+| 5 | The town has 22 people. They go between their doors, the street and the field, pull up weeds and talk. With enemies within 26 m or a storm on its way they run in, and they come out after 5 quiet seconds. There are fewer the more of the town is gone. They only show | `KitTownsfolk` | He sees whom it is about |
+| 6 | The Well's guards are people with spears on Roshar | `KitFigures._read_army` | |
+| 7 | One of them right before the camera is only an outline, as his army is | `kit_card.gdshader`, `see_through` | On The Pass he stands in the middle of them |

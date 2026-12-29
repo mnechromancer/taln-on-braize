@@ -286,7 +286,7 @@ func _set_copy(copy: KitCopies.Copy, to: Vector3) -> void:
 func _check_ferry() -> void:
 	var ferry: KitFerry = await _there(&"ferry")
 	var there: KitStation = tuning.station(&"ferry")
-	_check("They wait at the landing", ferry.waiting == there.people and ferry._people.multimesh.visible_instance_count == there.people and ferry.is_here, "")
+	_check("They wait at the landing", ferry.waiting == there.people and ferry.people.how_many() == there.people and ferry.is_here, "")
 	ferry.left = there.boat_waits * 0.5
 	await _ticks(2)
 	_check("They get on one after the other", ferry.waiting < there.people and ferry._aboard > 0 and ferry._aboard < there.boat_takes, "%d on" % ferry._aboard)
@@ -322,7 +322,7 @@ func _check_pass() -> void:
 	var went: float = run.well_at().distance_to(from)
 	_check("She walks by herself, and what they go for goes with her", went > there.walk_pace * 1.5 and walk.auntie.global_position.is_equal_approx(well.global_position)
 			and walk.why == KitWalk.Why.WALKS, "%.1f m in 3 s" % went)
-	_check("The people walk beside her", walk._people.multimesh.visible_instance_count == there.people - KitWalk.RIDERS
+	_check("The people walk beside her", walk.people.how_many() == there.people - KitWalk.RIDERS
 			and range(there.people - KitWalk.RIDERS).all(func(i: int) -> bool: return walk._at[i].distance_to(run.well_at()) < 24.0), "")
 	_check("He comes back where they are", taln.home.distance_to(run.well_at()) < 20.0, "%.0f m" % taln.home.distance_to(run.well_at()))
 

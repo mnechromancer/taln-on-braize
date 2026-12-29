@@ -21,7 +21,7 @@ uniform sampler2D inks : filter_nearest, repeat_disable;
 uniform float grain = 0.03;
 // A texel this many steps behind its neighbour is dark: an arm before a chest.
 uniform float behind = 3.0;
-// One of his army this near the eye (as at 60 degrees: farther off through the
+// One of his army, or of the people on Roshar, this near the eye (as at 60 degrees: farther off through the
 // sight) is only his line, so he stands in nobody's aim. 0: never.
 uniform float see_through = 0.0;
 uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
@@ -94,7 +94,9 @@ void fragment() {
 	if ((is_line && ahead < 0.5) || texel_number(vec2(t)) > custom.z / 0.3) {
 		discard;
 	}
-	if (!is_line && here.r > float(foe_inks) + 0.5 && here.r < float(army_inks) + 0.5 && texel_number(vec2(t)) < clear) {
+	// The people of Roshar (KitPeople) say so in custom.z: their inks may be anybody's.
+	bool is_folk = custom.z > 1.5;
+	if (!is_line && (is_folk || (here.r > float(foe_inks) + 0.5 && here.r < float(army_inks) + 0.5)) && texel_number(vec2(t)) < clear) {
 		discard;
 	}
 	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
@@ -109,7 +111,7 @@ void fragment() {
 	NORMAL = is_line ? vec3(0.0, 0.0, 1.0) : facing_card;
 	ALBEDO = vec3(0.0);
 	if (is_line) {
-		EMISSION = mix(card_line_of(whose), army_near, clear * step(float(foe_inks) + 0.5, whose) * step(whose, float(army_inks) + 0.5));
+		EMISSION = is_folk ? mix(card_line, army_near, clear) : mix(card_line_of(whose), army_near, clear * step(float(foe_inks) + 0.5, whose) * step(whose, float(army_inks) + 0.5));
 	} else {
 		vec4 ink = texelFetch(inks, ivec2(int(here.r), 0), 0);
 		vec3 c = ink.rgb;

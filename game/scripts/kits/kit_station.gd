@@ -157,6 +157,8 @@ enum Rule {
 @export_range(1, 100, 1) var boat_takes: int = 1
 @export_range(0.1, 120.0, 0.5, "suffix:s") var boat_waits: float = 1.0
 @export_range(0.1, 120.0, 0.5, "suffix:s") var boat_away: float = 1.0
+## How fast they go down to it, to look at: they count as on it at once.
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var boarding_pace: float = 0.0
 ## People lost for each point the Well would lose (the Walk too).
 @export_range(0.0, 20.0, 0.05) var people_a_point: float = 0.0
 ## Waves come this much sooner with every boat that has left, and never sooner than this.
