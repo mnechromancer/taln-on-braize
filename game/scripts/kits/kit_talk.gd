@@ -33,7 +33,11 @@ const CROWD := &"bark.crowd"
 const RAM_MET := &"bark.ram_met"
 const HAND_MET := &"bark.hand_met"
 const HAND_OPEN := &"bark.hand_open"
-const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN]
+## The Fortress whose nine stones go round it (KitWheel).
+const ROUND_MEETS := &"bark.round_meets"
+const ROUND_INSIDE := &"bark.round_inside"
+const ROUND_STUCK := &"bark.round_stuck"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -81,6 +85,12 @@ func _init(of: KitStory) -> void:
 			remark(HAND_OPEN, true)
 		elif by != KitGrip.CAUGHT:
 			remark(about_it(&"met"), by != KitCharge.LEDGE))
+	for wheel in run.wheels:
+		wheel.marked.connect(func(_goes_in: bool) -> void: remark(ROUND_MEETS, wheel.sees_him()))
+		wheel.went.connect(func(goes_in: bool) -> void: remark(ROUND_INSIDE, not goes_in and wheel.has_him_inside()))
+		wheel.got_stuck.connect(func(_by: StringName) -> void:
+			if wheel.sees_him():
+				call_out(ROUND_STUCK))
 	run.taln().came_back.connect(call_out.bind(DOWN))
 	run.watch.warned.connect(call_out.bind(AT_WELL))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))

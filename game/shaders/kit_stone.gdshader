@@ -176,24 +176,9 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 	return shown * min(1.0, power / max(max(shown.r, shown.g), max(shown.b, 0.001)));
 }
 
-// Whether it stands in the way of his back: nearer than he is, about the line
-// from the camera to him, wider toward him, and not well below that line.
-bool hides_him(vec3 eye) {
-	vec2 to_him = kit_him.xz - eye.xz;
-	float far = max(length(to_him), 0.01);
-	vec2 way = to_him / far;
-	vec2 here = stands - eye.xz;
-	float ahead = dot(here, way);
-	float beside = abs(here.x * way.y - here.y * way.x);
-	float line = mix(eye.y, kit_him.y + 1.2, clamp(ahead / far, 0.0, 1.0));
-	float over = smoothstep(raised_by_him + 0.8, raised_by_him + 2.0, line);
-	float cut = mix(foot_high, raised_by_him * 1.5, max(over, 1.0 - kit_him.w));
-	return ahead < far - 0.9 && beside < 2.6 + 0.9 * max(ahead, 0.0) && world_pos.y > cut;
-}
-
 void fragment() {
 	ROUGHNESS = 1.0;
-	if (raised_by_him > 0.0 && kit_him.w > 0.0 && hides_him(CAMERA_POSITION_WORLD)) {
+	if (raised_by_him > 0.0 && kit_him.w > 0.0 && kit_hides_him(CAMERA_POSITION_WORLD, stands, world_pos, raised_by_him, foot_high)) {
 		discard;
 	}
 	if (map_in.z > map_in.x) {

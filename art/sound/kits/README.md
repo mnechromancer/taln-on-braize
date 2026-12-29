@@ -1,6 +1,6 @@
 # The four-kit run's sounds (P2-84)
 
-127 sounds, 242 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
+129 sounds, 247 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
 no recordings, no packages. The same two files run in the page where each can be heard.
 
 ```

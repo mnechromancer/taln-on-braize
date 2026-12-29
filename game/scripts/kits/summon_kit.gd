@@ -378,12 +378,12 @@ func bind(loose_only: bool = false) -> bool:
 	var all: Array[KitUnit] = _loose() if loose_only else army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
 	if all.is_empty() or not taln.is_up():
 		return false
-	var middle := Vector3.ZERO
-	for unit in all:
-		middle += unit.global_position / all.size()
-	var close: Array[KitUnit] = all.filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(middle) < tuning.giant_radius)
+	var close: Array[KitUnit] = _closest_lot(all)
 	if close.size() < tuning.giant_least:
 		return false
+	var middle := Vector3.ZERO
+	for unit in close:
+		middle += unit.global_position / close.size()
 	var hp: float = 0.0
 	var parts: Array[StringName] = []
 	for unit in close:
@@ -411,6 +411,19 @@ func bind(loose_only: bool = false) -> bool:
 	run.sounds.play(&"giant", middle)
 	run.shake(0.3)
 	return true
+
+
+## The most of them that stand together, wherever the others are; of two such lots the one nearer to him.
+func _closest_lot(all: Array[KitUnit]) -> Array[KitUnit]:
+	var best: Array[KitUnit] = []
+	var off: float = INF
+	for one in all:
+		var lot: Array[KitUnit] = all.filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(one.global_position) < tuning.giant_radius)
+		var away: float = one.global_position.distance_to(taln.global_position)
+		if lot.size() > best.size() or (lot.size() == best.size() and away < off):
+			best = lot
+			off = away
+	return best
 
 
 func _apart(giant: KitUnit) -> void:

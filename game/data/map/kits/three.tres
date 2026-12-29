@@ -19,6 +19,7 @@ script = ExtResource("2_road")
 id = &"middle"
 points = PackedVector2Array(0, -16, 10, -40, 11, -64, 6, -96, 6, -116, 8, -128, 8, -133, -8, -150, -8, -155, 8, -172, 8, -177, 0, -196)
 outpost = Vector2(-3, -106)
+fort = &"wheel"
 guards_stop = 3
 guards_from = Vector2(0, -10)
 first_from = Vector2(10.7, -66)

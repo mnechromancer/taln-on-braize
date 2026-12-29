@@ -42,6 +42,8 @@ var _lane: MeshInstance3D
 var _lane_material: ShaderMaterial
 var _grip: MeshInstance3D
 var _grip_material: ShaderMaterial
+## The ground round a Fortress whose nine are about to close in or fly out, by whose it is.
+var _wheels: Dictionary[Node3D, MeshInstance3D] = {}
 
 
 func _ready() -> void:
@@ -328,6 +330,38 @@ func show_grip(at: Vector3, radius: float, share: float) -> void:
 func hide_grip() -> void:
 	if _grip:
 		_grip.visible = false
+
+
+## Where nobody may be when the nine that go round a Fortress close in or fly out
+## (KitWheel): from so near its middle to so far. share: how much of the warning is over.
+func show_wheel(whose: Node3D, zone: Vector2, share: float, goes_in: bool) -> void:
+	if not _wheels.has(whose):
+		var made := ShaderMaterial.new()
+		made.shader = preload("res://shaders/kit_wheel.gdshader")
+		made.render_priority = 1
+		made.set_shader_parameter("color", KitLook.foe_light())
+		made.set_shader_parameter("dark", Color(KitLook.core_of(KitLook.foe_light()), 0.6))
+		var card := PlaneMesh.new()
+		card.size = Vector2.ONE
+		var sign_of_it: MeshInstance3D = KitLook.part(card, made)
+		sign_of_it.top_level = true
+		sign_of_it.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sign_of_it)
+		_wheels[whose] = sign_of_it
+	var at: Vector3 = whose.global_position
+	var mark: MeshInstance3D = _wheels[whose]
+	mark.visible = true
+	mark.global_transform = Transform3D(Basis().scaled(Vector3(zone.y * 2.0 + 2.0, 1.0, zone.y * 2.0 + 2.0)), Vector3(at.x, 0.07, at.z))
+	var look := mark.material_override as ShaderMaterial
+	look.set_shader_parameter("middle", Vector2(at.x, at.z))
+	look.set_shader_parameter("zone", zone)
+	look.set_shader_parameter("share", share)
+	look.set_shader_parameter("goes_in", goes_in)
+
+
+func hide_wheel(whose: Node3D) -> void:
+	if _wheels.has(whose):
+		_wheels[whose].visible = false
 
 
 func _edge(node: MeshInstance3D, from: Vector3, to: Vector3, thick: float) -> void:

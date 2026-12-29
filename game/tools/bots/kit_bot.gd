@@ -77,6 +77,7 @@ var _stone: KitFoeStone
 var _shy: float = 0.0
 var _marked_for: float = 0.0
 var _under_left: float = 0.0
+var _bind_after: float = 0.0
 var _off: Vector3 = Vector3.ZERO
 ## Whom he wants to land on once he is off the stone; null: he hasn't thrown himself at one.
 var _past: Variant = null
@@ -771,7 +772,9 @@ func _summon() -> bool:
 		return true
 	var stone: KitFoeStone = _target()
 	if summon.knows(SummonKit.GIANT) and summon.is_ready(SummonKit.GIANT) and summon.army().size() > 7 \
-			and stone and stone.gap_to(me) < 18.0:
+			and stone and stone.gap_to(me) < 18.0 and Cycle.director().play_time > _bind_after:
+		# Too far apart: not again at once.
+		_bind_after = Cycle.director().play_time + 4.0
 		_tap(&"e")
 		return true
 	if summon.army().size() > 3 and rng.randf() < 0.15:

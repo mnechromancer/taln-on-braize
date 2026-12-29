@@ -20,6 +20,8 @@ levels = Dictionary[StringName, float]({
 &"bull": -8.0,
 &"burrows": -5.0,
 &"burst": -1.0,
+&"goes_round": -8.0,
+&"nine_go": 1.0,
 &"cairn": -4.0,
 &"call": -8.0,
 &"cannon": -11.0,
@@ -136,7 +138,7 @@ levels = Dictionary[StringName, float]({
 &"well": 3.0,
 &"wind": -4.0
 })
-loose = Array[StringName]([&"step", &"swing", &"leap", &"drop", &"down", &"hurt", &"bowl", &"thorn", &"stuck", &"dies", &"dies_big", &"lands", &"hurl", &"chunk", &"thud", &"sling", &"clay", &"stride", &"gallops", &"scrapes", &"burrows"])
+loose = Array[StringName]([&"step", &"swing", &"leap", &"drop", &"down", &"hurt", &"bowl", &"thorn", &"stuck", &"dies", &"dies_big", &"lands", &"hurl", &"chunk", &"thud", &"sling", &"clay", &"stride", &"gallops", &"scrapes", &"burrows", &"goes_round"])
 gaps = Dictionary[StringName, float]({
 &"clink": 0.07,
 &"eye_opens": 0.5,
@@ -147,7 +149,8 @@ gaps = Dictionary[StringName, float]({
 &"pop": 0.03,
 &"stride": 0.3,
 &"well": 0.3,
-&"burrows": 0.1
+&"burrows": 0.1,
+&"goes_round": 0.2
 })
 most = Dictionary[StringName, int]({
 &"clink": 4,
@@ -160,7 +163,8 @@ most = Dictionary[StringName, int]({
 &"other": 2,
 &"warns": 1,
 &"well": 2,
-&"burrows": 2
+&"burrows": 2,
+&"goes_round": 2
 })
 worth = Dictionary[StringName, int]({
 &"boom": 3,

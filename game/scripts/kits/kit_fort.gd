@@ -4,7 +4,8 @@ extends Node3D
 ## in it, with nine stones round it. The nine are its Health: KitFoeStone says
 ## which of them goes over, and it leaves a lit stump. Its halves lean apart as
 ## it goes, and come down with it. Only how it looks: KitFoeStone is what stands
-## there. The models are art/blender/kit_fort's.
+## there. The models are art/blender/kit_fort's. KitRound is the one whose nine
+## go round it.
 
 const KINDS: Array[PackedScene] = [
 	preload("res://art/models/kit_fort_a.glb"), preload("res://art/models/kit_fort_b.glb"), preload("res://art/models/kit_fort_c.glb"),
@@ -43,7 +44,7 @@ func set_up(of: KitFortTuning, kind: int) -> void:
 	stone_look.set_shader_parameter("rim", tuning.rim)
 	crack_look = KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45))
 	light_look = KitLook.glow(KitLook.foe_light(), KitLook.foe_light().lerp(Color.WHITE, 0.5))
-	var model: Node3D = KINDS[posmod(kind, KINDS.size())].instantiate()
+	var model: Node3D = _model(kind).instantiate()
 	add_child(model)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
@@ -54,6 +55,10 @@ func set_up(of: KitFortTuning, kind: int) -> void:
 			var made_of := StringName(part.mesh.surface_get_material(i).resource_name)
 			part.set_surface_override_material(i, stone_look if made_of == STONE else (light_look if made_of == LIGHT else crack_look))
 	reset()
+
+
+func _model(kind: int) -> PackedScene:
+	return KINDS[posmod(kind, KINDS.size())]
 
 
 ## Whole again.
@@ -80,7 +85,7 @@ func struck(left: float) -> void:
 func let_go(which: int) -> void:
 	var called := StringName("Stone%d" % (which + 1))
 	var out: Vector3 = KitFoeStone.way_of(which)
-	_loose[called] = {"over": 0.0, "speed": 0.5, "axis": Vector3.UP.cross(out).normalized(), "lies": 0.0}
+	_loose[called] = {"over": 0.0, "speed": 0.5, "axis": Vector3.UP.cross(out).normalized(), "lies": 0.0, "from": rest[called]}
 
 
 func flash(much: float) -> void:
@@ -111,6 +116,11 @@ func _process(delta: float) -> void:
 	var lit: float = lerpf(tuning.lit, tuning.lit_worn, _worn)
 	crack_look.set_shader_parameter("lit", lit * (0.9 + 0.1 * sin(_clock * (1.6 + 4.0 * _worn))))
 	stone_look.set_shader_parameter("veins", tuning.veins * _worn)
+	_stand(delta)
+
+
+## While it stands.
+func _stand(_delta: float) -> void:
 	for i in HALVES.size():
 		var away: float = -1.0 if i == 0 else 1.0
 		var half: MeshInstance3D = parts[HALVES[i]]
@@ -134,7 +144,7 @@ func _tip(delta: float) -> void:
 			how.lies += delta
 		var under: float = maxf(0.0, how.lies - tuning.lies) / maxf(tuning.sinks, 0.01)
 		part.visible = under < 1.0
-		part.transform = Transform3D(Basis(how.axis, how.over) * rest[called].basis, rest[called].origin + Vector3.DOWN * under * 1.2)
+		part.transform = Transform3D(Basis(how.axis, how.over) * how.from.basis, how.from.origin + Vector3.DOWN * under * 1.2)
 
 
 ## All of it, once it has fallen.

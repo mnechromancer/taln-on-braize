@@ -495,6 +495,17 @@ func _check_summon() -> void:
 	await _ticks(8)
 	_check("Summoner: when its time is up they stand apart again", summon.count(&"giant") == 0 and summon.army().size() == many, "%d" % summon.army().size())
 
+	# In two lots, each of them enough: those near him.
+	_quiet()
+	for i in 4:
+		summon._stand(&"hound", OPEN + Vector3(i * 1.5, 0, -3))
+		summon._stand(&"hound", OPEN + Vector3(i * 1.5, 0, -34))
+	await _ticks(3)
+	await _tap(&"e")
+	await _ticks(3)
+	var bound: Array[KitUnit] = summon.army().filter(func(u: KitUnit) -> bool: return u.sort == &"giant")
+	_check("Summoner: in two lots far apart, E binds the one near him", bound.size() == 1 and summon.army().size() == 5 and bound[0].global_position.distance_to(OPEN) < 15.0, "%d left" % summon.army().size())
+
 	# Bulls charge along the line.
 	_quiet()
 	var bull: KitUnit = summon._stand(&"bull", OPEN)

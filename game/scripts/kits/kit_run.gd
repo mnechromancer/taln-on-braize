@@ -77,6 +77,8 @@ var sense: KitSense
 var watch: KitWatch
 var pillars: KitPillars
 var outposts: Array[KitFoeStone] = []
+## What those do whose nine stones go round them (KitRoad.fort); empty on most maps.
+var wheels: Array[KitWheel] = []
 var breaker: KitFoeStone
 var breaker_walks: bool = false
 ## How long it has knelt there and could be hurt.
@@ -121,6 +123,8 @@ var _walk_road: int = 0
 var _walk_leg: int = 0
 var _stride: float = 0.0
 var _combo_told: Dictionary[StringName, float] = {}
+## How often he has been told what a Fortress whose nine go round it does (KitText.WHEEL).
+var _wheel_told: Dictionary[StringName, int] = {}
 var _clock: float = 0.0
 var _go_under: bool = false
 var _units: Array[KitUnit] = []
@@ -181,6 +185,12 @@ func _ready() -> void:
 			_units.erase(gone))
 	body.went_down.connect(_on_went_down)
 	body.came_back.connect(func() -> void: _camera_rig.call(&"recenter"))
+	for stone in outposts:
+		if layout.roads[stone.road].fort == KitFoeStone.WHEEL and KitFoeStone.FORT.on:
+			var wheel := KitWheel.new(self, stone)
+			wheel.marked.connect(func(goes_in: bool) -> void: _tell_of(wheel, &"in" if goes_in else &"out"))
+			wheel.got_stuck.connect(func(_by: StringName) -> void: _tell_of(wheel, &"stuck"))
+			wheels.append(wheel)
 	for stone in all_stones():
 		stone.chipped.connect(_on_chipped.bind(stone))
 		stone.fell.connect(_on_stone_fell)
@@ -291,6 +301,8 @@ func reset_for_cycle() -> void:
 	_counted_kills = 0
 	watch.reset()
 	pillars.reset()
+	for wheel in wheels:
+		wheel.reset()
 	if habit:
 		habit.reset()
 	over = false
@@ -579,11 +591,17 @@ func aim(most: float, pad: float = 0.05) -> Dictionary:
 	var length: float = from.distance_to(point) + 0.3
 	# Not whoever stands between the camera and his back.
 	var skip: float = maxf(0.0, (_taln.global_position + Vector3.UP - from).dot(dir)) if cam.view == KitCamera.View.BEHIND else 0.0
+	# One of those that go round a Fortress may be in between.
+	var chest: Vector3 = _taln.global_position + Vector3.UP * 1.5
+	var ring: Dictionary = ring_hit(chest, (point - chest).normalized(), chest.distance_to(point))
+	if not ring.is_empty():
+		point = chest + (point - chest).normalized() * (ring.along as float)
+		length = minf(length, from.distance_to(point))
 	var hits: PackedFloat32Array = _swarm.ray_hits(from, dir, length, pad)
 	for k in range(0, hits.size(), 3):
 		if hits[k + 1] > skip:
 			return {"point": from + dir * hits[k + 1], "slot": int(hits[k]), "eye": hits[k + 2] > 0.5, "stone": null}
-	var stone: KitFoeStone = null
+	var stone: KitFoeStone = ring.get("stone")
 	for one in foe_stones():
 		if one.gap_to(point) < 0.6 and point.y < one.height + 0.5:
 			stone = one
@@ -972,12 +990,14 @@ func _targets(at: Vector3, radius: float, blocks_too: bool = false) -> Array[Nod
 
 
 func _outposts_throw(delta: float) -> void:
+	for wheel in wheels:
+		wheel.tick(delta)
 	_next_throw -= delta
 	if _next_throw > 0.0:
 		return
 	_next_throw = tuning.outpost_throw_interval
 	for stone in outposts:
-		if stone.is_down:
+		if stone.is_down or stone.wheel:
 			continue
 		var list: Array[Node3D] = _targets(stone.global_position, tuning.outpost_range)
 		if list.is_empty():
@@ -1079,14 +1099,37 @@ func _run_slams(delta: float) -> void:
 	sounds.play_until(&"marks", to, tuning.slam_warning, KitSounds.MARK_LASTS)
 
 
-## Where to go from here to be out of what the Thunderclast has marked, give or
+## Where to go from here to be out of what a Fortress or the Thunderclast has marked, give or
 ## take, or null for a place that isn't in it.
 func clear_of_marks(at: Vector3, more: float) -> Variant:
 	for slam: Dictionary in _slams:
 		var out := Vector3(at.x - slam.at.x, 0.0, at.z - slam.at.z)
 		if out.length() < tuning.slam_radius + more:
 			return slam.at + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * (tuning.slam_radius + more + 0.6)
+	for wheel in wheels:
+		var out: Variant = wheel.clear_of(at, more)
+		if out != null:
+			return out
 	return habit.clear_of(at, more) if habit else null
+
+
+## Which of those that go round a Fortress a shot meets first, and how far on: {stone, along}, or nothing.
+func ring_hit(from: Vector3, dir: Vector3, length: float) -> Dictionary:
+	var met: Dictionary = {}
+	for wheel in wheels:
+		var along: float = wheel.stops(from, dir, length)
+		if along < length:
+			length = along
+			met = {"stone": wheel.stone, "along": along}
+	return met
+
+
+## What he is told about one of those, the first two times, if he is there to see it.
+func _tell_of(wheel: KitWheel, what: StringName) -> void:
+	if _wheel_told.get(what, 0) >= 2 or not wheel.sees_him():
+		return
+	_wheel_told[what] = _wheel_told.get(what, 0) + 1
+	say(KitText.WHEEL[what])
 
 
 ## How far it still walks before its road turns, or to where it is going.

@@ -2323,6 +2323,47 @@ U: Don't stand there!
 T: Where?
 U: There! Where you stand!
 
+# bark.round_meets
+T: Do they ever stop?
+U: I watch it now. No.
+
+T: How do you get in there?
+U: Between! You wait, then you go.
+
+T: Can we leave that one?
+U: No! It sits on road!
+
+U: Don't stand there! Stone comes round!
+
+# bark.round_inside
+U: Now they go round us!
+T: I know. Keep down.
+
+T: All right, we're in.
+U: And out? How do we go out?
+
+U: I don't like it here.
+T: It won't be long.
+
+T: Shout when they come in.
+U: Now?
+T: No. When they do.
+
+U: Behind you! No. It went by.
+T: Say it sooner.
+
+# bark.round_stuck
+T: What's it caught on?
+U: Who cares? Hit it!
+
+T: It's stopped.
+U: It still pushes! Go, go!
+
+T: How long have we got?
+U: Until that breaks.
+
+U: It can't turn! Hit it!
+
 # bark.hurt
 U: Go under for while.
 T: In a minute.

@@ -1944,6 +1944,28 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.05 — 2026-12-29 (P2-91: a Fortress whose nine stones go round it)
+
+Every Fortress stood still and threw stones, and the answer to all of them was to get near. On four roads (The Quiet Field and the free Summoner map, the free Earthshaper map, the middle of Three roads and so The Muster, the right road of Where He Kept the Count) one stands now that throws nothing. Its nine stones go round it, off the ground, and near isn't enough: he has to be in between them, and out again in time. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The nine go round a boulder that burns, 6.4 m from its middle, 1.8 m of room between two of them. Whoever is in their way is struck (12 from him, 14 from a soldier of his) and thrown off the ring on the side he is on, in or out | `KitWheel`, `kit_wheel_tuning.tres` | Walking in at the right moment is something to learn, and a miss is cheap |
+| 2 | For their own people each goes up as they come, so he can walk through with a wave | `lets_through`, `sees_own` | The waves have to get out, and he can use that |
+| 3 | Every 6 s with somebody there, the ground says for 1.6 s what comes next. They close **in** (nobody within 5.3 m), if more of his are inside, he counting for three, or they fly **out** (nobody from 5.5 to 11.8 m). 28 from him, 28 from a soldier. Then they stand in the ground for 1.8 s with every eye open | `warns`, `in_reach`, `out_from`, `out_to`, `KitFx.show_wheel` | In or out, one look says which. The one who read it gets to hit |
+| 4 | They are its Health, as every Fortress's nine are. With each one gone there is a gap, and the others go faster, from 0.36 to 0.95 rad/s | `slow`, `fast` | It gets easier to get in and harder to stay |
+| 5 | **Earthshaper:** a wall in their way keeps them stuck for 5 s, costs the Fortress 45, every eye is open and a hit counts 1.6 times. Then they break it and go the other way, and for 7 s nothing keeps them. A tower the same. **Summoner:** a giant for 3.5 s, for 60 of its Health | `stuck`, `stuck_giant`, `takes`, `free_for` | The things that stop two of the Thunderclasts stop this as well |
+| 6 | **Meteor:** thrown into one of them at 14 m/s or more he isn't struck. It costs the Fortress 0.7 of a landing, they turn round, and he flies back. **Plaguebringer:** a shot into one of them counts on the Fortress but doesn't get to an eye, one between two of them does | `knock`, `knock_speed`, `KitRun.ring_hit` | Each kit has its own way in |
+| 7 | His army gets out of what is marked, his kits' own thorns see the ring | `KitRun.clear_of_marks` | What goes on by itself has to know it too |
+| 8 | Its body is a boulder in three claws with an eye on three sides, 2190 triangles. A stone between the camera and him is cut down to its point | `art/blender/kit_wheel`, `KitRound` | It has to be told from the others from far off, and mustn't be in his way |
+| 9 | Its own picture beside its Health, two sounds, three hints (in, out, stuck, twice each and only near it), 13 exchanges | `icons`, `sounds.js`, `KitText.WHEEL`, `bark.round_*` | |
+| 10 | Which road has one is the layout's to say | `KitRoad.fort` | His first map stays as it is |
+| 11 | The Summoner's giant is made of whoever stands closest together, wherever the rest of his army is; of two such lots the one nearer to him | `SummonKit._closest_lot` | It went by the middle of all of them. With four here and four at the other end of the road the middle was empty, and he was told "Four or more, close together" while he stood beside four |
+
+Of 15 exchanges five new judges (Sonnet) called 4 a machine's, and 7 of 45 by people. The four aren't in; two calls of one line are.
+
+The bot, the same seeds against this one and against the one that throws: The Quiet Field 6 of 7 Held and 6 of 7, the Fortress down after 90 and 92 s, the Well at 43 and 52 % at the end (with 22 and 45 to a soldier it was 5 of 7 and 23 %, so those came down). Three roads with all four kits 3 of 3 each in 427 and 400 s, the free Summoner map 3 of 3 each in 158 and 169 s, Where He Kept the Count 2 of 2 each in 340 and 428 s. The bot stays outside and never gets in between on purpose, so none of this says how good it is to be in there.
+
 ### v2.04 — 2026-12-29 (P2-90: a DualSense's light and touchpad)
 
 He plays with a DualSense on the Mac. Two things it has weren't used. PROPOSAL.

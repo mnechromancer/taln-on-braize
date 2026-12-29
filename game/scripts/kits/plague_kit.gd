@@ -176,10 +176,14 @@ func _fly(delta: float) -> void:
 		query.exclude = [taln.get_rid()]
 		var wall: Dictionary = space.intersect_ray(query)
 		var stop: float = from.distance_to(wall.position) if not wall.is_empty() else length
+		var ring: Dictionary = run.ring_hit(from, dir, stop)
+		if not ring.is_empty():
+			stop = ring.along
+			wall = {"position": from + dir * stop, "collider": ring.stone}
 		var gone: bool = not wall.is_empty()
 		# An open eye sits on the stone's face: it counts before the stone does.
 		for stone: KitFoeStone in run.foe_stones():
-			var eye: Dictionary = stone.eye_hit(from, dir, stop + 0.8, 0.1)
+			var eye: Dictionary = stone.eye_hit(from, dir, stop + (0.8 if ring.is_empty() else 0.0), 0.1)
 			if not eye.is_empty():
 				stone.hurt((tuning.thorn_stone_eye_full if thorn.full else tuning.thorn_stone_eye) * power(), from + dir * (eye.along as float))
 				stone.shut_eye(eye.which, 0.4)

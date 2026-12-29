@@ -8,6 +8,9 @@ extends Resource
 ## Where the breaker and the Well's guards walk, from the Well out.
 @export var points: PackedVector2Array = []
 @export var outpost: Vector2 = Vector2.ZERO
+## Which Fortress that is: &"" for the one that throws, KitFoeStone.WHEEL for the
+## one whose nine stones go round it, which needs 12 m of open ground round it.
+@export var fort: StringName = &""
 ## The last of the points the guards go to while the outpost stands.
 @export var guards_stop: int = 0
 @export var guards_from: Vector2 = Vector2.ZERO

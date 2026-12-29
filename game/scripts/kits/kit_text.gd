@@ -506,6 +506,12 @@ const HABITS: Dictionary[StringName, Dictionary] = {
 		&"stuck": "It's stuck. Hit it now",
 	},
 }
+## The Fortress whose nine stones go round it (KitWheel).
+const WHEEL: Dictionary[StringName, String] = {
+	&"in": "The stones close in. Get out from between them",
+	&"out": "The stones fly out. Get in close, or far away",
+	&"stuck": "They're stuck. Go in and hit it",
+}
 const TOWER_FELL := "They broke a tower of yours"
 
 const HELD := "The Well stands"
