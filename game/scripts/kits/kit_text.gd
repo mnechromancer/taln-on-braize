@@ -369,8 +369,11 @@ const CAME_BACK := "Came back: %s"
 const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {
+	&"one": "Break that one.",
 	&"both": "Break both of those.",
+	&"three": "Break all three of those.",
 	&"other": "Break the other one.",
+	&"others": "Break the other two.",
 	&"breaker": "Bring that one down.",
 	&"walks": "It walks. Stop it.",
 }

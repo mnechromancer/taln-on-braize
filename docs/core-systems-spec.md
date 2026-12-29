@@ -1878,3 +1878,4 @@ Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tig
 | 3 | At a fork each station says **which kit he gets there**, with its picture | `MenuLook.tag` | The rows had only what Taln says about it |
 | 4 | At the end of a run the HUD is gone from behind the menu | `KitMenu._on_ended` | A card and the bars stood half dimmed round it |
 | 5 | The pointer to the Well and the new mark write their distance over the ring when they point back at him | `KitPointer._draw` | Under it, it stood behind his buttons, and behind him is where the Well mostly is |
+| 6 | Without names, what he has to break is **counted by what stands on the map**: "Break that one.", "Break both of those.", "Break all three of those.", then "Break the other one." or "Break the other two." | `KitText.NAMELESS`, `KitRun._nameless_aim` | Back at a station with one Fortress or three (v1.90) it still said both |

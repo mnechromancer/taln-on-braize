@@ -1177,8 +1177,7 @@ func aim_text() -> String:
 	if story.past and story.past.aim_text() != "":
 		return story.past.aim_text()
 	if story.has_rule(KitStation.Rule.NAMES):
-		return KitText.NAMELESS[&"walks" if breaker_walks else (&"breaker" if not breaker.is_shut
-				else (&"other" if outposts.any(func(s: KitFoeStone) -> bool: return s.is_down) else &"both"))]
+		return KitText.NAMELESS[_nameless_aim()]
 	if breaker_walks:
 		return KitText.AIM_WALKS
 	if not breaker.is_shut:
@@ -1193,6 +1192,18 @@ func aim_text() -> String:
 	if left.size() > 1:
 		return KitText.AIM_OUTPOSTS_LEFT % [left.size(), side_of(left[0]), side_of(left[1])]
 	return KitText.AIM_BREAKER
+
+
+## The same where nothing has a name. He may do without names on any map.
+func _nameless_aim() -> StringName:
+	if breaker_walks:
+		return &"walks"
+	if not breaker.is_shut:
+		return &"breaker"
+	var left: int = outposts.reduce(func(sum: int, s: KitFoeStone) -> int: return sum if s.is_down else sum + 1, 0)
+	if left == outposts.size():
+		return ([&"one", &"both", &"three"] as Array[StringName])[clampi(left, 1, 3) - 1]
+	return &"other" if left == 1 else &"others"
 
 
 func report_facts() -> Dictionary[String, Variant]:

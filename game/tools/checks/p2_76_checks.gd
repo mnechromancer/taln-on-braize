@@ -238,6 +238,13 @@ func _check_rules() -> void:
 			or absf(story.kit_left - tuning.station(&"stair").kit_seconds) < 0.2, "%s, %.1f s" % [run.hand.id, story.kit_left])
 	hud._process(0.1)
 	_check("Run: and have no names", not _texts(hud).contains(KitText.NAMES[run.hand.id]), "")
+	var told_to: Array[String] = [run.aim_text()]
+	await _at(&"muster", &"stair")
+	told_to.append(run.aim_text())
+	for i in 2:
+		run.outposts[i].is_down = true
+		told_to.append(run.aim_text())
+	_check("Run: what he has to break is counted right without names, on every map", told_to == [KitText.NAMELESS[&"one"], KitText.NAMELESS[&"three"], KitText.NAMELESS[&"others"], KitText.NAMELESS[&"other"]], "%s" % [told_to])
 
 	await _at(&"shelf")
 	_check("Run: on his first time there nothing of this is so", not run.story.is_again() and run.owned_kits().size() == 1 and is_equal_approx(run.story.crowd(), run.story.station.crowd), "")
