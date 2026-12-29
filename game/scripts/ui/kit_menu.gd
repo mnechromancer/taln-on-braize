@@ -454,13 +454,14 @@ func option_texts() -> Array[String]:
 
 ## The controller's B goes back, where there is a way back.
 func _unhandled_input(event: InputEvent) -> void:
-	if asks in [&"story", &"map", &"past"] and KitPad.is_back(event):
+	if asks in [&"story", &"map", &"past", &"try"] and KitPad.is_back(event):
+		# Before the row: some take this menu out of the tree, and then there is no viewport.
+		get_viewport().set_input_as_handled()
 		if asks != &"map":
 			press(_rows.size() - 1)
 		elif _held <= 0.0:
 			_shut()
 			_go_back()
-		get_viewport().set_input_as_handled()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -468,5 +469,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key: InputEventKey = event as InputEventKey
 	if key and key.pressed and not key.echo and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
-		press(key.physical_keycode - KEY_1)
 		get_viewport().set_input_as_handled()
+		press(key.physical_keycode - KEY_1)

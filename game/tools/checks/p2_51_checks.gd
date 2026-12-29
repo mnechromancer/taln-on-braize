@@ -407,11 +407,33 @@ func _check_scenes() -> void:
 	pause.press(&"start_over")
 	menu = await _next_menu()
 	_check("Scenes: started over from the pause menu, he can pick again", menu.asks == &"start" and KitStory.chosen == &"" and meta.station_marks == 1, menu.asks)
+	# By the keys themselves: the menu is out of the tree once the next map is
+	# asked for, and whatever it does after that closes a release build (v1.73).
+	menu._held = 0.0
+	await _key(KEY_2)
+	var asked: StringName = menu.asks
+	menu._held = 0.0
+	await _key(KEY_1)
+	run = null
+	await _next_menu()
+	_check("Scenes: a number key goes to another map, and the menu does nothing after it", asked == &"past" and run.layout.id == &"eleven"
+			and run.story.is_past(), "%s, %s" % [asked, run.layout.id])
 	paused = false
 	unload_current_scene()
 	run = null
 	Cycle.director().scene_override = ""
 	await process_frame
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.keycode = code
+		key.pressed = down
+		root.push_input(key)
+	for i in 30:
+		await process_frame
 
 
 func _next_menu() -> KitMenu:

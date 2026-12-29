@@ -1634,5 +1634,6 @@ The bot had Held Three roads in 10 of 24 runs, never when it began as Earthshape
 | 3 | 0.9 times as many walkers and runners. The Muster, on the same map, has 1.35 of its own to make up for both | `crowd` | |
 | 4 | No dark line along the lower edge of the picture | `pixel_outline.gdshader`, `repeat_disable` | Near the edge the pass looked round to the top of the picture, where the sky is, and drew an outline of 1 to 8 pixels |
 | 5 | On his path a row "Try any of the nine": he has what the stations before it give, and nothing of the run is kept. `try_on` in `kit_story_tuning.tres` takes it away, which a build for players needs | `KitStory.is_trying`, `KitMenu.ask_try` | The last five stations are eight runs away, and Jamison wants to review them today |
+| 6 | A number key or the controller's B on a row that goes to another map no longer closes a finished build | `KitMenu`: the press is marked as used before the row is answered. Checked by key in p2_51 | The menu asked for its viewport after the map had changed under it. The editor's build writes an error and goes on, a finished one crashes. In every Mac build so far |
 
 Kit bot, four kits: Meteor 1 of 1, Summoner 1 of 1, Plaguebringer 1 of 2, Earthshaper 1 of 3, the lost ones after 328 to 531 s. The Muster was Held in 249 s with the Well at 100, so it could be harder still.
