@@ -54,7 +54,7 @@ func _reset() -> void:
 
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
-	if owned and rewarded:
+	if owned and rewarded and type_id != KitStory.NOT_THERE:
 		stone = minf(tuning.stone_most, stone + (tuning.stone_per_big if run.is_big(type_id) else tuning.stone_per_kill))
 
 

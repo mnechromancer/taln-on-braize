@@ -1583,3 +1583,23 @@ Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tig
 | 8 | The end screen's facts are icons with a word or two | `KitMenu.end_facts` | |
 
 Every screen fits a window of 1280x720. The other maps (slice, lane map) keep their HUD.
+
+
+### v1.71 — 2026-12-29 (P2-56: stations five to nine)
+
+Jamison, 2026-12-29: "Progression is the second priority." His story had four of its nine stations; it has all nine now. None of these five has been played by a person.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | **The Parting** (two roads, Summoner): half of a wave isn't there. Those look like the rest, fall at one touch, count for nothing, do nothing to the Well and go when a Fortress falls. Nine figures stand far off; whoever he gets within 17 m of is gone | `KitStory.one_of`, `KitWatchers`, `ghosts` | His design: he can't be certain there |
+| 2 | **Ninefold Descent** (its own map: four steps down, one gap in each, Summoner): dark. He sees 10 m round himself, 22 m round the Well, 13 m round a lantern, 9 m round a tower, 7 m round a standing Fortress, and 3 m round a hard landing for 3.5 s. His map shows no more than that. He gets the lantern bearer there | `KitDark`, `PixelView.set_dark`, `pixel_outline.gdshader`, `sight_*` | |
+| 3 | **The Muster** (three roads, Summoner): a soldier stands for 14 s and costs half. Giants, bulls and what was there before keep their own time | `unit_seconds`, `unit_cost` | |
+| 4 | **The Unlettered Stair** (its own map: a stepped middle between two roads, all four kits): nothing has its name, only its icon, and the kit in his hand changes by itself every 26 s. The next one blinks for 3 s first, and it waits for a held button | `KitStory._tick_names`, `kit_seconds`, `kit_warning` | |
+| 5 | **Where He Kept the Count** (its own map: open, with his wall, all four kits): neither the Well nor the Thunderclast has a bar, nobody calls out that the Well is low, and the end screen doesn't say. His marks are on the wall, one for every run, and someone else's on another wall | `KitTally`, `tally_at`, `others_at` | |
+| 6 | The path forks twice: the Quiet Field leads to the Parting and the Descent, both of those to the Muster and the Stair, both of those to the Count | `after` in `game/data/map/kits/stations/` | He picks which first |
+| 7 | A station's kit may be empty: he has all four from the start | `KitStation.kit` | The last two |
+| 8 | A station gives a list of abilities, `gives`, the first after 9 s and the others as he fills his waves; what earlier stations gave he has from the start | `gives`, `gift_after` | It was one ability a station |
+| 9 | Where he begins with one kit, the others come back with the Fortresses, spread over as many as there are | `KitStory` | Three Fortresses gave one kit each and left one out |
+| 10 | A station's own map is on the map menu only once it is Held; that menu has two columns | `KitMenu.maps` | Ten maps |
+
+Kit bot, every earlier station Held, three seeds a station: it Held all 15, so there are more enemies now (`crowd`: Parting 1.6 to 2.1, Descent 0.7 to 0.9, Muster 0.8 to 1.0, Stair 0.9 to 1.25, Count 1.0 to 1.4). With those, two seeds a station: 9 of 10 Held, in 152 to 508 s; the Count lost its Well once after 634 s.

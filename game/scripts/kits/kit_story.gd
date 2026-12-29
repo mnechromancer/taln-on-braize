@@ -5,7 +5,9 @@ extends Node
 ## those he Held, and it does what is different there. The run makes it itself,
 ## so it is in no scene. Without a station (free play) it does nothing.
 ##
-## What he has Held and the count of his runs are kept in MetaState.
+## What he has Held and the count of his runs are kept in MetaState. What is
+## seen in the dark is KitDark's, and the nine who stand at the back are
+## KitWatchers' (P2-56, spec v1.71).
 
 ## Somebody says something: &"taln" or &"toauma".
 signal spoke(who: StringName, text: String)
@@ -13,6 +15,10 @@ signal spoke(who: StringName, text: String)
 signal fell_through(at: Vector3)
 
 const MOST_HOLES := 12
+## The type of whoever isn't there. No kill, no light, no toll.
+const NOT_THERE := &"not_there"
+## A kit that should change waits this long for him to stand and let go.
+const CHANGE_PATIENCE := 4.0
 
 ## Where he came down on a station that takes no weight twice.
 class Hole:
@@ -32,8 +38,19 @@ var holes: Array[Hole] = []
 var wave_place: int = -1
 ## Who says what (P2-54).
 var talk: KitTalk
+## What he sees where it is dark, and the nine at the back; null elsewhere.
+var dark: KitDark
+var watchers: KitWatchers
+## Where his kits change by themselves: which comes next (null: he isn't told
+## yet), and in how long.
+var next_kit: Kit
+var kit_left: float = 0.0
 
 var _fallen_left: float = -1.0
+## Seconds until he gets what this station has for a kit he knows already.
+var _gift_left: float = -1.0
+var _ghost_types: Dictionary[StringName, SwarmType] = {}
+var _ghost_share: float = 0.0
 
 
 func set_up(of: KitRun) -> void:
@@ -61,21 +78,32 @@ func held_stations() -> Array[KitStation]:
 	return tuning.stations.filter(func(one: KitStation) -> bool: return is_held(one.id))
 
 
-## Kits he has from before, without the one he comes to here.
-func kits_from_before() -> Array[StringName]:
+## The kits of the stations he has Held, each once.
+func kits_held() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for one in held_stations():
-		if station == null or one.kit != station.kit:
+		if one.kit != &"" and not out.has(one.kit):
 			out.append(one.kit)
 	return out
 
 
-## How many of a kit's abilities he can have in this run.
-func abilities_of(kit: Kit) -> int:
+## Kits he has from before, without the one he has from the start here.
+func kits_from_before() -> Array[StringName]:
+	return kits_held().filter(func(id: StringName) -> bool: return station == null or id != station.kit)
+
+
+## A kit's abilities from the stations he has Held and, with_this, from this
+## one, in the kit's order.
+func abilities_of(kit: Kit, with_this: bool = true) -> Array[StringName]:
+	var given: Array[StringName] = []
 	for one in tuning.stations:
-		if one.kit == kit.id:
-			return mini(one.abilities, kit.order.size())
-	return kit.order.size()
+		if one.kit == kit.id and (with_this if one == station else is_held(one.id)):
+			given.append_array(one.gives)
+	var out: Array[StringName] = []
+	for ability in kit.order:
+		if given.has(ability):
+			out.append(ability)
+	return out
 
 
 func is_on() -> bool:
@@ -92,10 +120,19 @@ func has_rule(rule: KitStation.Rule) -> bool:
 func begin(at: KitStation) -> void:
 	reset()
 	station = at
-	run.begin(at.kit)
+	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for.
 	for kit in run.kits:
 		kit.step = KitTalk.steps_of(kit.id)
+	if not at.gives.is_empty() and kits_held().has(at.kit):
+		_gift_left = tuning.gift_after
+	kit_left = at.kit_seconds
+	if at.rule == KitStation.Rule.SIGHT:
+		dark = KitDark.new(run)
+		add_child(dark)
+	if not at.watchers.is_empty():
+		watchers = KitWatchers.new(run)
+		add_child(watchers)
 	talk.moment(StringName(at.id + ".begin"), tuning.begin_after)
 
 
@@ -103,6 +140,15 @@ func reset() -> void:
 	station = null
 	wave_place = -1
 	_fallen_left = -1.0
+	_gift_left = -1.0
+	_ghost_share = 0.0
+	next_kit = null
+	if dark:
+		dark.queue_free()
+		dark = null
+	if watchers:
+		watchers.queue_free()
+		watchers = null
 	if talk:
 		talk.reset()
 	for hole in holes:
@@ -115,14 +161,24 @@ func tick(delta: float) -> void:
 		return
 	talk.tick(delta)
 	_tick_holes(delta)
+	if _gift_left > 0.0:
+		_gift_left -= delta
+		if _gift_left <= 0.0:
+			run.progress.give_next()
+	if has_rule(KitStation.Rule.NAMES):
+		_tick_names(delta)
 
 
 ## With the Fortress down he has his other kits back, and all they could do.
+## Where there are more, each has its share of them.
 func _on_outpost_fell(_stone: KitFoeStone) -> void:
 	if station == null:
 		return
 	talk.moment(StringName(station.id + ".fortress"), tuning.fortress_after)
-	run.progress.give_back(kits_from_before())
+	var missing: Array[StringName] = kits_from_before().filter(func(id: StringName) -> bool: return not run.kit(id).owned)
+	var left: int = run.outposts.filter(func(one: KitFoeStone) -> bool: return not one.is_down).size()
+	run.progress.give_back(missing.slice(0, ceili(missing.size() / (left + 1.0))))
+	_send_ghosts_off()
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
@@ -143,6 +199,8 @@ func pick_wave_place() -> void:
 
 ## Whether his map shows somebody who stands here.
 func shows(at: Vector3) -> bool:
+	if dark:
+		return dark.sees(at)
 	if not has_rule(KitStation.Rule.WARNING):
 		return true
 	return at.distance_to(run.taln().global_position) < station.sees
@@ -204,3 +262,65 @@ func _fall(body: KitTaln) -> void:
 	run.say(KitText.FELL_THROUGH)
 	run.shake(0.4)
 	fell_through.emit(at)
+
+
+# --- his certainty ---------------------------------------------------------------
+
+## The type of the next one of a wave: some of them look the same and aren't there.
+func one_of(type: SwarmType) -> SwarmType:
+	if not has_rule(KitStation.Rule.CERTAINTY):
+		return type
+	_ghost_share += station.ghosts
+	if _ghost_share < 1.0:
+		return type
+	_ghost_share -= 1.0
+	if not _ghost_types.has(type.id):
+		var ghost: SwarmType = type.duplicate()
+		ghost.id = NOT_THERE
+		ghost.hp = 1.0
+		ghost.contact_damage = 0.0
+		ghost.structure_damage_mult = 0.0
+		ghost.throw_range = 0.0
+		ghost.investiture_drop = 0.0
+		_ghost_types[type.id] = ghost
+	return _ghost_types[type.id]
+
+
+## Whoever isn't there doesn't stay once the Fortress is down.
+func _send_ghosts_off() -> void:
+	if not has_rule(KitStation.Rule.CERTAINTY):
+		return
+	var swarm: SwarmServer = run.swarm()
+	for slot: int in run.everyone():
+		if swarm.get_enemy_type(slot).id == NOT_THERE:
+			swarm.set_enemy_lifetime(slot, 0.001)
+
+
+# --- his company -----------------------------------------------------------------
+
+## How long whoever he calls stands.
+func unit_seconds() -> float:
+	return station.unit_seconds if has_rule(KitStation.Rule.COMPANY) else INF
+
+
+func unit_cost(cost: float) -> float:
+	return cost * station.unit_cost if has_rule(KitStation.Rule.COMPANY) else cost
+
+
+# --- the names of things ---------------------------------------------------------
+
+## Another kit comes into his hand by itself, once he stands and holds nothing.
+func _tick_names(delta: float) -> void:
+	kit_left -= delta
+	if next_kit == null and kit_left <= station.kit_warning:
+		var others: Array[Kit] = run.owned_kits().filter(func(kit: Kit) -> bool: return kit != run.hand)
+		if not others.is_empty():
+			next_kit = others[run.rng.randi() % others.size()]
+	if kit_left > 0.0 or next_kit == null:
+		return
+	var body: KitTaln = run.taln()
+	if (body.state != KitTaln.State.GROUND or run.hands.holds_any()) and kit_left > -CHANGE_PATIENCE:
+		return
+	run.hands.take(next_kit, false)
+	next_kit = null
+	kit_left = station.kit_seconds

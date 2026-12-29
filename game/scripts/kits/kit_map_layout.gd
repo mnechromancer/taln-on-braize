@@ -42,6 +42,14 @@ const FIRST := &"two"
 @export var gate_size: Vector2 = Vector2.ZERO
 @export var gate_points: PackedInt32Array = []
 
+@export_group("His marks")
+## A wall he has made a mark on after every run: the middle of its foot (x, z)
+## as he looks at it from the Well, and how much of it is his. The one beside it
+## has as many, and they aren't his. 0: there is none.
+@export var tally_at: Vector2 = Vector2.ZERO
+@export var others_at: Vector2 = Vector2.ZERO
+@export_range(0.0, 100.0, 0.5, "suffix:m") var tally_wide: float = 0.0
+
 @export_group("A run there")
 ## How many kits a run there has; 0: as KitRunTuning says.
 @export_range(0, 4, 1) var kits_most: int = 0

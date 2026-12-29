@@ -150,6 +150,9 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"gaps": ["Gaps", "One kit. Ground for Earthshaper."],
 	&"field": ["Open field", "One kit. Ground for Summoner."],
 	&"gates": ["Three gaps", "One kit. One of the three ways through the wall is always shut."],
+	&"descent": ["The way down", "One kit. One road, and the walls get higher."],
+	&"stair": ["The stair", "Five steps up the middle, and a road on each side."],
+	&"count": ["The ring", "Nine stones in a ring, and room for one more."],
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
@@ -162,7 +165,7 @@ const SHUT := "shut"
 ## Taln's story, by KitStation.id (P2-51). icon and name; kit: how he comes by
 ## it; rule: what he does without there. What they say there is KitTalkText's.
 const STORY := "Taln's stations"
-const STORY_LINE := "One station a run. You come to a new kit at each."
+const STORY_LINE := "One station a run. There are nine."
 const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"shelf": {
 		"icon": &"footing",
@@ -188,10 +191,40 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"kit": "\"I trained soldiers for years. Farm boys, mostly.\"",
 		"rule": "They come from any side, and you can't see them on the map.",
 	},
+	&"parting": {
+		"icon": &"not_there",
+		"name": "The Parting",
+		"kit": "Four of them can become a giant now, and you can call a bull.",
+		"rule": "Half of them aren't there. You find out when you hit them.",
+	},
+	&"descent": {
+		"icon": &"dark",
+		"name": "Ninefold Descent",
+		"kit": "You can call somebody who carries a lantern.",
+		"rule": "It's dark. You see what is near you, near the Well or near a lantern.",
+	},
+	&"muster": {
+		"icon": &"brief",
+		"name": "The Muster",
+		"kit": "\"They won't last here.\"",
+		"rule": "Whoever you call falls within seconds. You can call twice as many.",
+	},
+	&"stair": {
+		"icon": &"nameless",
+		"name": "The Unlettered Stair",
+		"kit": "You have all four from the start.",
+		"rule": "You don't know what they're called here, and they change without you.",
+	},
+	&"count": {
+		"icon": &"tally",
+		"name": "Where He Kept the Count",
+		"kit": "You have all four from the start.",
+		"rule": "Nobody can tell you how the Well stands, or the Thunderclast.",
+	},
 }
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
-const STORY_ALL := "You've been to every station there is so far."
+const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_LINE := "You go back to the first station, without your marks."
 ## He gives up a memory for a kit's strength (P2-54).
@@ -203,6 +236,14 @@ const GIVE_NONE := "Keep them"
 const GIVE_NONE_LINE := "Nothing changes."
 const GIVEN := "Given up: %s"
 const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
+## Where his kits have no names: what he should do now (KitRun.aim_text).
+const NAMELESS: Dictionary[StringName, String] = {
+	&"both": "Break both of those.",
+	&"other": "Break the other one.",
+	&"breaker": "Bring that one down.",
+	&"walks": "It walks. Stop it.",
+}
+const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back. It goes on by itself until you take it."
 const FELL_THROUGH := "You fell through"
 const GO_ON := "Go on"

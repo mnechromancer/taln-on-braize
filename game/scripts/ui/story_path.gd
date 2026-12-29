@@ -66,4 +66,4 @@ func _draw() -> void:
 			var mark: AtlasTexture = KitIcons.texture(&"held")
 			draw_texture_rect_region(mark.atlas, Rect2(place.end - Vector2.ONE * 9.0, mark.region.size), mark.region)
 		elif open.has(one):
-			draw_rect(place.grow(RING), story.run.kit(one.kit).color(), false, 2.0)
+			draw_rect(place.grow(RING), (story.run.kit(one.kit).color() if one.kit != &"" else MenuLook.HONOR), false, 2.0)

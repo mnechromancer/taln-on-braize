@@ -10,6 +10,8 @@ extends Resource
 ## After he begins, and after the Fortress falls.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var begin_after: float = 0.0
 @export_range(0.0, 30.0, 0.1, "suffix:s") var fortress_after: float = 0.0
+## A new ability of a kit he knows already comes this soon.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var gift_after: float = 0.0
 
 @export_group("Gates")
 ## Which way through is shut changes with every so many waves, after this long a

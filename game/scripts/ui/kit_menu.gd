@@ -7,6 +7,8 @@ extends CanvasLayer
 ## meanwhile. Every row has its icon (P2-55, spec v1.70).
 
 const WIDTH := 540.0
+## A row where there are two beside each other.
+const MAP_WIDTH := 400.0
 const SHADE := 0.55
 ## Presses don't count for this long, so a held button picks nothing.
 const HOLD := 0.35
@@ -20,6 +22,7 @@ const APART := 10
 const MAP_ICONS: Dictionary[StringName, StringName] = {
 	&"two": &"map", &"three": &"map", &"stones": &"meteor", &"view": &"plague",
 	&"gaps": &"earth", &"field": &"summon", &"gates": &"way_out",
+	&"descent": &"dark", &"stair": &"nameless", &"count": &"tally",
 }
 
 ## After which run a piece was told between runs, and that piece.
@@ -33,6 +36,8 @@ var asks: StringName = &""
 
 var _column: VBoxContainer
 var _cover: ColorRect
+## Where the next row goes.
+var _into: Container
 var _rows: Array[Button] = []
 var _answers: Array[Callable] = []
 var _held: float = 0.0
@@ -68,6 +73,7 @@ func _open(what: StringName, title: String, line: String) -> void:
 	_column.add_theme_constant_override(&"separation", APART)
 	_rows.clear()
 	_answers.clear()
+	_into = _column
 	_column.add_child(MenuLook.label(title, 28, MenuLook.HONOR))
 	if not line.is_empty():
 		_column.add_child(MenuLook.label(line, 16, MenuLook.TEXT))
@@ -77,11 +83,11 @@ func _open(what: StringName, title: String, line: String) -> void:
 
 
 func _row(text: String, line: String, color: Color, answer: Callable, icon: StringName) -> void:
-	var button: Button = MenuLook.button("%d   %s" % [_rows.size() + 1, text], WIDTH, icon, line)
+	var button: Button = MenuLook.button("%d   %s" % [_rows.size() + 1, text], WIDTH if _into == _column else MAP_WIDTH, icon, line)
 	button.add_theme_color_override(&"font_color", color)
 	var index: int = _rows.size()
 	button.pressed.connect(func() -> void: press(index))
-	_column.add_child(button)
+	_into.add_child(button)
 	_rows.append(button)
 	_answers.append(answer)
 
@@ -148,9 +154,14 @@ func ask_story() -> void:
 			ask_story(), &"again")
 	for station in open:
 		var words: Dictionary = KitText.STATIONS[station.id]
-		_row(words.name, "%s: %s\n%s" % [KitText.NAMES[station.kit], words.kit, words.rule], run.kit(station.kit).color(), _go_to_station.bind(station), words.icon)
+		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
+
+
+## The kit's he comes to there, or everybody's.
+func station_color(station: KitStation) -> Color:
+	return run.kit(station.kit).color() if station.kit != &"" else MenuLook.HONOR
 
 
 ## Before a run there is time for a piece of what they are telling: one after
@@ -183,7 +194,8 @@ func _go_to_station(station: KitStation) -> void:
 
 func _begin_station(station: KitStation) -> void:
 	run.story.begin(station)
-	run.progress.took.emit(run.kit(station.kit))
+	if station.kit != &"" and not run.story.kits_held().has(station.kit):
+		run.progress.took.emit(run.kit(station.kit))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -196,9 +208,25 @@ func _start_over() -> void:
 ## Another map to play on.
 func ask_map() -> void:
 	_open(&"map", KitText.MAP_TITLE, "")
-	for map: StringName in KitText.MAPS:
+	var two := GridContainer.new()
+	two.columns = 2
+	two.add_theme_constant_override(&"h_separation", APART)
+	two.add_theme_constant_override(&"v_separation", APART)
+	_column.add_child(two)
+	_into = two
+	for map in maps():
 		_row(KitText.MAPS[map][0], KitText.MAPS[map][1], MenuLook.HONOR if map == run.layout.id else MenuLook.TEXT, _go_to.bind(map), MAP_ICONS[map])
 	_rows[0].grab_focus()
+
+
+## His stations' own maps come with the stations he has Held.
+func maps() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for map: StringName in KitText.MAPS:
+		var whose: Array[KitStation] = run.story.tuning.stations.filter(func(one: KitStation) -> bool: return one.map == map and one.id == map)
+		if whose.is_empty() or map == run.layout.id or run.story.is_held(map) or map == &"gates":
+			out.append(map)
+	return out
 
 
 func _go_to(map: StringName) -> void:
@@ -322,7 +350,8 @@ func end_facts() -> Array[Array]:
 		facts.append([&"tally", KitText.marks(Meta.state().station_marks)])
 	facts.append([&"time", KitText.END_TIME % [seconds / 60, seconds % 60]])
 	facts.append([&"fell", KitText.END_KILLS % run.kills])
-	facts.append([&"well", KitText.END_WELL % roundi(run.well_health / run.tuning.well_health * 100.0)])
+	if not run.story.has_rule(KitStation.Rule.COUNT):
+		facts.append([&"well", KitText.END_WELL % roundi(run.well_health / run.tuning.well_health * 100.0)])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
 	if run.meteor().owned:
 		facts.append([&"fast", KitText.END_FASTEST % roundi(run.meteor().fastest)])

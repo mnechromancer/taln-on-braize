@@ -67,10 +67,16 @@ func _check_data() -> void:
 		for id in station.after:
 			if tuning.station(id) == null:
 				faults.append("%s waits for %s" % [station.id, id])
-	_check("Stations: each has its words and its map", faults.is_empty() and tuning.stations.size() == 4, ", ".join(faults))
+	_check("Stations: each has its words and its map", faults.is_empty() and tuning.stations.size() == 9, ", ".join(faults))
 	var kits: Array = tuning.stations.map(func(one: KitStation) -> StringName: return one.kit)
-	_check("Stations: each brings a kit of its own", kits == [&"meteor", &"plague", &"earth", &"summon"], str(kits))
-	_check("Stations: at most three new things at one", tuning.stations.all(func(one: KitStation) -> bool: return one.abilities <= 3), "")
+	_check("Stations: each of the first four brings a kit of its own", kits.slice(0, 4) == [&"meteor", &"plague", &"earth", &"summon"], str(kits))
+	var gives: Array[StringName] = []
+	for one in tuning.stations:
+		gives.append_array(one.gives)
+	# Meteor's one, Plaguebringer's two, Earthshaper's two, Summoner's six.
+	var all: int = 11
+	_check("Stations: every ability comes at one of them, and none twice", gives.size() == all and gives.all(func(one: StringName) -> bool: return gives.count(one) == 1), str(gives))
+	_check("Stations: at most three new things at one", tuning.stations.all(func(one: KitStation) -> bool: return one.gives.size() <= 3), "")
 
 
 func _check_fork() -> void:
@@ -89,6 +95,17 @@ func _check_fork() -> void:
 			first == [&"shelf"] and fork == [&"watch", &"gates"] and other == [&"watch"] and last == [&"quiet_field"], "%s %s %s %s" % [first, fork, other, last])
 	_check("Fork: a run he didn't Hold leaves him where he was", lost == [&"shelf"], str(lost))
 	meta.mark_station(&"quiet_field", true)
+	var second: Array = _ids(story.open_stations())
+	meta.mark_station(&"parting", true)
+	var one_of_two: Array = _ids(story.open_stations())
+	meta.mark_station(&"descent", true)
+	var third: Array = _ids(story.open_stations())
+	meta.mark_station(&"stair", true)
+	meta.mark_station(&"muster", true)
+	var end: Array = _ids(story.open_stations())
+	_check("Fork: one in each part, and the ninth alone", second == [&"parting", &"descent"] and one_of_two == [&"descent"]
+			and third == [&"muster", &"stair"] and end == [&"count"], "%s %s %s %s" % [second, one_of_two, third, end])
+	meta.mark_station(&"count", true)
 	_check("Fork: nothing is open after the last one there is", story.open_stations().is_empty(), "")
 	story.free()
 

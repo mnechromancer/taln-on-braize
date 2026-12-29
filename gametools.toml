@@ -1018,3 +1018,18 @@ watch = [
     "game/data/art/palette.tres",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_56]
+script = "game/tools/checks/p2_56_checks.gd"
+about = "stations five to nine: those who aren't there and the nine at the back, the dark and what lights it, soldiers who fall within seconds, kits that change by themselves and have no names, a run where nobody counts and the wall with his marks"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/",
+    "game/scripts/meta/",
+    "game/scripts/render/pixel_view.gd",
+    "game/shaders/pixel_outline.gdshader",
+    "game/scripts/ui/kit_hud.gd",
+    "game/tools/checks/p2_41_base.gd",
+]

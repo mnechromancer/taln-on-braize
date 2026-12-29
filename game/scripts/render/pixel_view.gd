@@ -18,6 +18,9 @@ extends Node
 ## camera, the pre-art-pass view, so a kit can be judged apart from the look
 ## (Design Doc §12, roadmap P2-29).
 
+## As pixel_outline.gdshader has it.
+const MOST_LIGHTS := 16
+
 @export var tuning: RenderTuning
 ## The rig whose camera this mirrors; set by the station builder.
 @export var rig: CameraRig
@@ -109,6 +112,26 @@ func set_pixel(on: bool) -> void:
 func set_square(metres: float) -> void:
 	if _outline:
 		(_outline.material_override as ShaderMaterial).set_shader_parameter("square", metres)
+
+
+## Dark from here on but for what is near one of these (its place and how far it
+## lights), and what shines by itself. left: how much of the rest there is.
+func set_dark(lights: PackedVector4Array, left: float) -> void:
+	if not _outline:
+		return
+	var material: ShaderMaterial = _outline.material_override
+	var count: int = mini(lights.size(), MOST_LIGHTS)
+	lights = lights.duplicate()
+	lights.resize(MOST_LIGHTS)
+	material.set_shader_parameter("lights", lights)
+	material.set_shader_parameter("light_count", count)
+	material.set_shader_parameter("dark", left)
+
+
+## Light again.
+func set_light() -> void:
+	if _outline:
+		(_outline.material_override as ShaderMaterial).set_shader_parameter("light_count", -1)
 
 
 ## Draws the world at this many lines or more from here on, as few as whole

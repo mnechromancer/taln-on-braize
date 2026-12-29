@@ -136,8 +136,17 @@ func change_kit(by: int) -> void:
 	take(owned[posmod(owned.find(run.hand) + by, owned.size())])
 
 
-func take(kit: Kit) -> void:
+## Whether he holds one of the kit's buttons.
+func holds_any() -> bool:
+	return [LEFT, RIGHT, &"q", &"e", &"r", &"f"].any(func(button: StringName) -> bool: return _down.has(button))
+
+
+## by_him: he pressed for it. At one of his stations they change without him.
+func take(kit: Kit, by_him: bool = true) -> void:
 	if kit == run.hand or not kit.owned:
+		return
+	if by_him and run.story.has_rule(KitStation.Rule.NAMES):
+		run.say(KitText.NOT_BY_HIM)
 		return
 	done[&"switch"] = true
 	# What he held belonged to the other kit.

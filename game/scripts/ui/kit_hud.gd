@@ -519,6 +519,7 @@ func _process(delta: float) -> void:
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
 	_show_stone(_bars[&"breaker"], run.breaker)
+	_leave_out()
 	_show_elites()
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
@@ -569,6 +570,17 @@ func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
 	(bar.cell as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
 
 
+## Two of his stations: one where nobody can say how the Well or the
+## Thunderclast stands, and one where nothing has a name (P2-56).
+func _leave_out() -> void:
+	var counts: bool = not run.story.has_rule(KitStation.Rule.COUNT)
+	for one: StringName in [&"well", &"breaker"]:
+		(_bars[one].back as Control).visible = counts
+	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
+	for one: StringName in _bars:
+		(_bars[one].name as Label).visible = named
+
+
 func _show_elites() -> void:
 	var there: Array[KitFoes.Foe] = run.foes.elites()
 	for i in _elites.size():
@@ -595,7 +607,7 @@ func _show_slots(dt: float) -> void:
 		(slot.key as Label).text = KitText.button(button, true)
 		(slot.mouse as Control).visible = button in [&"left", &"right"] and not KitPad.on
 		(slot.key as Label).visible = not (slot.mouse as Control).visible
-		(slot.name as Label).text = KitText.of(kit.id, ability)[0]
+		(slot.name as Label).text = "" if run.story.has_rule(KitStation.Rule.NAMES) else KitText.of(kit.id, ability)[0]
 		var icon: KitIcon = slot.icon
 		icon.shown = KitIcons.ability(kit.id, ability)
 		icon.share = kit.readiness(ability)
@@ -617,11 +629,14 @@ func _show_kits() -> void:
 		(cell.box as Control).visible = kit.owned
 		if not kit.owned:
 			continue
+		# The one that comes next by itself blinks.
+		var comes: bool = run.story.next_kit == kit and fposmod(run.story.kit_left, 0.5) < 0.25
+		(cell.icon as KitIcon).share = 0.0 if comes else 1.0
 		(cell.style as StyleBoxFlat).border_color = kit.color()
 		(cell.style as StyleBoxFlat).bg_color = Color(kit.color(), 0.28) if kit.in_hand else DARK
 		(cell.icon as KitIcon).shown = kit.id
 		# Its name only while it is in his hand: the picture says the rest.
-		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]] if kit.in_hand else KitText.kit_key(i)
+		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]] if kit.in_hand and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.kit_key(i)
 		(cell.count as Label).text = kit.count_text()
 		(cell.count as Label).visible = not kit.count_text().is_empty()
 		(cell.harder as Control).visible = kit.step > 0

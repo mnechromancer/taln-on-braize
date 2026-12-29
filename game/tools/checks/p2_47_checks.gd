@@ -181,11 +181,11 @@ func _check_menu() -> void:
 	menu.press(KitMenu.FIRST_KIT + 4)
 	var maps: Array[String] = menu.option_texts()
 	menu._held = 0.0
-	menu.press(KitText.MAPS.keys().find(&"view"))
+	menu.press(maps.find(maps.filter(func(row: String) -> bool: return row.ends_with(KitText.MAPS[&"view"][0]))[0]))
 	for i in 10:
 		await process_frame
 	_check("Menu: he can pick a map, and comes back to the kits", start.size() == 7 and start[KitMenu.FIRST_KIT + 4].ends_with("Map: Long view") \
-			and maps.size() == KitText.MAPS.size() and menu.asks == &"start", ", ".join(maps))
+			and maps.size() == 7 and menu.maps().size() == 7 and menu.asks == &"start", ", ".join(maps))
 	paused = false
 
 

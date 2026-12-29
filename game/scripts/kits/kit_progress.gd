@@ -105,6 +105,10 @@ func begin(first: StringName, everything: bool) -> void:
 		if everything or kit.id == first:
 			kit.owned = true
 			_write_down(kit, &"kit")
+			# What he could do with it before he came here.
+			if run.story.is_on() and not everything:
+				for ability in run.story.abilities_of(kit, false):
+					kit.learn(ability)
 		if everything:
 			for ability in kit.order:
 				kit.learn(ability)
@@ -214,7 +218,7 @@ func _look_for_spell() -> void:
 # --- what he gets ----------------------------------------------------------------
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
-	if rewarded:
+	if rewarded and type_id != KitStory.NOT_THERE:
 		light += tuning.light_big if run.is_big(type_id) else 1.0
 
 
@@ -255,17 +259,27 @@ func _next() -> Dictionary:
 			return a.in_hand
 		return a.known.size() < b.known.size())
 	for kit in kits:
-		if kit.next_ability() != &"" and not _is_full(kit):
-			return {"kit": kit, "ability": kit.next_ability()}
+		var ability: StringName = _next_of(kit)
+		if ability != &"":
+			return {"kit": kit, "ability": ability}
 	return _next_step()
 
 
 ## At a station he gets what it has for him and no more.
-func _is_full(kit: Kit) -> bool:
+func _next_of(kit: Kit) -> StringName:
 	if not run.story.is_on():
-		return false
-	# Some he knows from the start: those aren't in the order.
-	return kit.order.filter(func(one: StringName) -> bool: return kit.known.get(one, false)).size() >= run.story.abilities_of(kit)
+		return kit.next_ability()
+	for ability in run.story.abilities_of(kit):
+		if not kit.known.get(ability, false):
+			return ability
+	return &""
+
+
+## The next thing now, whatever the waves do.
+func give_next() -> void:
+	var next: Dictionary = _next()
+	if not next.is_empty():
+		_give(next.kit, next.ability)
 
 
 func _next_step() -> Dictionary:
@@ -405,8 +419,8 @@ func give_back(ids: Array[StringName]) -> void:
 			continue
 		kit.owned = true
 		_write_down(kit, &"kit")
-		for i in run.story.abilities_of(kit):
-			kit.learn(kit.order[i])
+		for ability in run.story.abilities_of(kit):
+			kit.learn(ability)
 		came_back.emit(kit)
 	if not ids.is_empty():
 		_show_seams()
