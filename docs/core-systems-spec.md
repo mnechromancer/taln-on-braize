@@ -1790,3 +1790,16 @@ With all four kits (`--held=2`, one run for each first kit, before and after): 2
 | 1 | A wall or a tower he raised doesn't draw the camera in, and an aim goes past it when it is nearer to the camera than he is. In front of him both are as before | `KitCamera._ray`, `is_his` | An Earthshaper stands with his back to his own walls. In stills from the bot's runs the camera was in his shoulder, and the rest of the picture was the wall |
 | 2 | Between the camera and him only the foot of it is drawn, 0.3 m high, a whole block at a time. All of it is there again when the camera looks over it, and in the views from far off | `kit_stone.gdshader` (`raised_by_him`), `kit_him` | He sees where the wall is and what comes at him |
 | 3 | "They broke a tower of yours" | `KitText.TOWER_FELL` | It said "You lost a tower" |
+
+### v1.87 — 2026-12-29 (P2-72 and P2-73: what a player sets for himself)
+
+Only a controller had settings. A mouse had one speed, sound was on or off, and text on a big screen was as small as on a little one.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Settings**, from the pause and from the start screen: full screen, size of text and icons, glow and haze and dust, how much he sees, whether the view shakes, sound, mouse speed, which way is up. Each row counts at once and is kept in `settings.json` | `SettingsMenu`, `PlaySettings` | |
+| 2 | F11 or Alt+Enter: full screen and back, any time | `toggle_full` | |
+| 3 | Text and icons grow with the window from 900 lines on: 1.2 times at 1080, 2.4 at 2160. He can have them smaller or up to 1.45 times that, never so big that a screen no longer fits. The world is drawn as before, in the window's own pixels, and the mouse turns the view as far as his hand goes | `PlaySettings.scale_in`, `Window.content_scale_factor`, `PixelView` | At 2160 lines a line of text on the HUD was 13 of them |
+| 4 | An icon keeps whole pixels at every size | `KitIcon._draw` | |
+| 5 | **Keys**: every key and mouse button of the run, but for the numbers, Esc, P, M and the function keys. A key that is taken changes places with the old one. Texts and the HUD name the new key, by what is written on his own keyboard | `KeysMenu`, `KeySettings` | Shift under the little finger isn't for everybody, and on a French keyboard the game said Q for the key with an A on it |
+| 6 | The Controller page has the same rows, with arrows and steps | `SettingsPage`, `SettingValue` | |

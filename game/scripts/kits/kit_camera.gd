@@ -292,9 +292,11 @@ func look_by(pixels: Vector2) -> void:
 	if view == View.MAP:
 		var metres: float = maxf(metres_per_pixel(), 0.02)
 		var right := Vector3(cos(yaw), 0.0, -sin(yaw))
-		dragged.emit(right * pixels.x * metres - KitTaln.way(yaw) * pixels.y * metres * 1.15)
+		dragged.emit((right * pixels.x * metres - KitTaln.way(yaw) * pixels.y * metres * 1.15) * PlaySettings.mouse_speed)
 		return
-	turn(-pixels.x * deg_to_rad(kit_tuning.mouse_deg), -pixels.y * deg_to_rad(kit_tuning.mouse_deg))
+	# As far as the hand went, whatever size text and icons have.
+	var by: Vector2 = pixels * get_window().content_scale_factor * PlaySettings.mouse_speed * deg_to_rad(kit_tuning.mouse_deg)
+	turn(-by.x, by.y if PlaySettings.turned_round else -by.y)
 
 
 ## Comes round to a bearing by itself on the way back from the map, so a throw
@@ -373,7 +375,7 @@ func _frame_him(dt: float) -> void:
 	_lean = _near(_lean, fall, 5.0, dt)
 	_fast = _near(_fast, clampf((_body.whole_speed() - t.slow_speed) / maxf(t.fast_speed - t.slow_speed, 1.0), 0.0, 1.0), 5.0, dt)
 	_behind = _near(_behind, t.distance + _fast * t.fast_distance + clampf(foot.y - 2.0, 0.0, 20.0) * t.height_distance, 6.0, dt)
-	_behind_fov = _near(_behind_fov, t.fov_deg + _fast * t.fast_fov_deg, 7.0, dt)
+	_behind_fov = _near(_behind_fov, PlaySettings.view_of(t.fov_deg) + _fast * t.fast_fov_deg, 7.0, dt)
 	_lift = _near(_lift, t.air_lift * (1.0 + _fast) if air else 0.0, 4.0, dt)
 
 	# What the sight closes in on, before it moves.
@@ -517,7 +519,7 @@ func _clamped(at: Vector3) -> Vector3:
 
 func _shake(dt: float) -> void:
 	_trauma *= exp(-kit_tuning.shake_decay * dt)
-	var k: float = _trauma * _trauma * (1.0 - far_share * 0.7) * deg_to_rad(kit_tuning.shake_deg)
+	var k: float = _trauma * _trauma * (1.0 - far_share * 0.7) * deg_to_rad(kit_tuning.shake_deg) * PlaySettings.shake
 	if k < 0.0001:
 		return
 	var beat: float = _clock * 31.0

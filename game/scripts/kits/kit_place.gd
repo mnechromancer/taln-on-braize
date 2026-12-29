@@ -69,10 +69,11 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if run.layout.place:
 		tuning = run.layout.place
+	PlaySettings.read()
 	light = tuning.light
 	stones = tuning.stones
 	under = tuning.under
-	fine = tuning.fine
+	fine = tuning.fine and PlaySettings.fine
 	texel = tuning.texel
 	_lines = tuning.lines
 	for word: String in OS.get_cmdline_user_args():
@@ -171,6 +172,15 @@ func _by_air(color: Color) -> Color:
 ## how dark, how wet the ground, and how near it is to coming (0 to 1 each).
 func show_storm(front: float, dark: float, wet: float, coming: float) -> void:
 	_push(&"kit_storm", Vector4(front, dark, wet, coming))
+
+
+## With what a slow computer does without, or not, at once.
+func set_fine(on: bool) -> void:
+	fine = on and tuning.fine and not OS.get_cmdline_user_args().has("--look=fast")
+	if _sun:
+		_sun.shadow_enabled = fine
+	if _dressed:
+		show_as(light, stones, under)
 
 
 ## Changes the look, at once.

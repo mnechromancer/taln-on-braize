@@ -39,11 +39,16 @@ func _fit() -> void:
 	queue_redraw()
 
 
+## Text and icons may be bigger than they are made (PlaySettings): its pixels
+## stay whole ones of the window, and it stands in the middle.
 func _draw() -> void:
 	if shown == &"":
 		return
 	var from: AtlasTexture = KitIcons.texture(shown)
 	var side: Vector2 = from.region.size
+	var bigger: float = get_window().content_scale_factor if is_inside_tree() else 1.0
+	var times: float = maxf(roundf(self.times * bigger), 1.0) / bigger
+	draw_set_transform((side * (self.times - times) * 0.5 * bigger).floor() / bigger)
 	if share >= 1.0:
 		draw_texture_rect_region(from.atlas, Rect2(Vector2.ZERO, side * times), from.region)
 		return

@@ -432,7 +432,7 @@ func _build_slot(button: StringName) -> Control:
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.custom_minimum_size.y = 18.0
 	words.add_child(top)
-	var mouse := KitIcons.image(StringName("mouse_" + button) if button in [&"left", &"right"] else &"mouse_left", 1)
+	var mouse := KitIcons.image(&"mouse_left", 1)
 	top.add_child(mouse)
 	var key := _text(KitText.button(button, true), 13, DIM)
 	top.add_child(key)
@@ -670,7 +670,9 @@ func _show_slots(dt: float) -> void:
 		if not there:
 			continue
 		(slot.key as Label).text = KitText.button(button, true)
-		(slot.mouse as Control).visible = button in [&"left", &"right"] and not KitPad.on
+		var code: int = 0 if KitPad.on else KeySettings.of("kit_" + button)
+		(slot.mouse as Control).visible = code in [-MOUSE_BUTTON_LEFT, -MOUSE_BUTTON_RIGHT]
+		(slot.mouse as KitIcon).shown = &"mouse_right" if code == -MOUSE_BUTTON_RIGHT else &"mouse_left"
 		(slot.key as Label).visible = not (slot.mouse as Control).visible
 		(slot.name as Label).text = "" if run.story.has_rule(KitStation.Rule.NAMES) else KitText.of(kit.id, ability)[0]
 		var icon: KitIcon = slot.icon

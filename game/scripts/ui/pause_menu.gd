@@ -1,8 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause (spec v1.52), on every map: Esc, P or the pad's Start stops the
-## game and shows Go on, Report a bug, Controller, how much they talk (at a
-## station of his story), Start over and Quit. The same button
+## game and shows Go on, Report a bug, Settings, Controller, how much they talk
+## (at a station of his story), Start over and Quit. The same button
 ## goes on again. Pressed while the game can't stop (the Return, a Welcome or
 ## Catalyze window, the breaker's fall) it stops as soon as that is over, or
 ## not at all if pressed again first. Under another paused menu it does
@@ -16,7 +16,7 @@ signal closed
 const WIDTH := 360.0
 const SHADE := 0.45
 const ICONS: Dictionary[StringName, StringName] = {
-	&"go_on": &"go_on", &"report": &"report", &"controller": &"controller", &"talk": &"talk",
+	&"go_on": &"go_on", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk",
 	&"start_over": &"again", &"quit": &"quit",
 }
 ## By MetaState.talk_much.
@@ -30,6 +30,8 @@ var catalysis: Catalysis
 var report: BugReport
 ## The Controller page; its row is there on the four-kit run, with one plugged in.
 var controller: PadMenu
+## The Settings page, on the four-kit run; the start screen opens this one too.
+var settings: SettingsMenu
 
 var is_open: bool = false
 ## Asked for while the game couldn't stop.
@@ -59,8 +61,21 @@ func _ready() -> void:
 	controller.name = "Controller"
 	add_child(controller)
 	controller.closed.connect(func() -> void:
-		if is_open:
+		if settings.is_open:
+			settings.come_back(&"controller")
+		elif is_open:
 			_rows[&"controller"].grab_focus())
+	settings = SettingsMenu.new()
+	settings.name = "Settings"
+	settings.controller = controller
+	settings.keys = KeysMenu.new()
+	settings.keys.name = "Keys"
+	settings.keys.closed.connect(settings.come_back.bind(&"keys"))
+	add_child(settings.keys)
+	add_child(settings)
+	settings.closed.connect(func() -> void:
+		if is_open:
+			_rows[&"settings"].grab_focus())
 
 
 func _process(delta: float) -> void:
@@ -73,7 +88,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if report.is_open or controller.is_open:
+	if report.is_open or controller.is_open or settings.is_open or settings.keys.is_open:
 		return
 	if is_open and KitPad.is_back(event):
 		close()
@@ -106,6 +121,7 @@ func open() -> void:
 	pending = false
 	is_open = true
 	_disarm()
+	_rows[&"settings"].visible = station is KitRun
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
 	_show_talk()
@@ -127,7 +143,7 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, report, controller, talk, start_over or quit.
+## Presses a row: go_on, report, settings, controller, talk, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -135,6 +151,9 @@ func press(id: StringName) -> void:
 		&"report":
 			_disarm()
 			report.open()
+		&"settings":
+			_disarm()
+			settings.open()
 		&"controller":
 			_disarm()
 			controller.open()
@@ -185,6 +204,7 @@ func _build() -> void:
 		row.pressed.connect(press.bind(id))
 		column.add_child(row)
 		_rows[id] = row
+	_rows[&"settings"].visible = false
 	_rows[&"controller"].visible = false
 	_rows[&"talk"].visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

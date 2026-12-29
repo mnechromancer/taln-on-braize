@@ -84,7 +84,7 @@ func _check_menu() -> void:
 	var start: PackedStringArray = menu.option_texts()
 	menu.press(1)
 	var shown: PackedStringArray = menu.option_texts()
-	_check("The start screen has a row for them, and all four are open from the first run", start.size() == 9 and start[1].contains(KitText.PAST_ROW)
+	_check("The start screen has a row for them, and all four are open from the first run", start.size() == 10 and start[1].contains(KitText.PAST_ROW)
 			and shown.size() == 5 and menu.asks == &"past", "%s / %s" % [start, shown])
 	tuning.past_on = false
 	menu.ask_start()

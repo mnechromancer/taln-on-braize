@@ -113,6 +113,7 @@ func _run() -> void:
 			_set_number(arg.trim_prefix("--set="))
 	var meta: MetaState = Meta.state()
 	meta.redirect(BOT_META)
+	PlaySettings.redirect("user://bot_settings.json")
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
 	if whole_story:

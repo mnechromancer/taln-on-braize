@@ -29,6 +29,8 @@ const MOST_LIGHTS := 16
 ## the window as it is now.
 var scale_factor: int = 1
 var internal_size: Vector2i = Vector2i.ZERO
+## The window's pixels for one of the canvas (Window.content_scale_factor).
+var _canvas: float = 1.0
 ## The SubViewport the world renders into, its camera, and the scaled-up image.
 var viewport: SubViewport
 var camera: Camera3D
@@ -160,12 +162,14 @@ func margin() -> int:
 
 
 func _resize() -> void:
-	var window: Vector2i = Vector2i(get_viewport().get_visible_rect().size)
+	# In the window's own pixels, whatever size text and icons have on it.
+	_canvas = get_window().content_scale_factor if get_window() else 1.0
+	var window := Vector2i((get_viewport().get_visible_rect().size * _canvas).round())
 	scale_factor = RenderTuning.scale_leaving(window.y, _lines) if _lines > 0 else RenderTuning.scale_for(window.y, tuning.target_internal_height)
 	internal_size = RenderTuning.internal_size_at(window, scale_factor)
 	var m: int = margin()
 	viewport.size = internal_size + Vector2i(2 * m, 2 * m)
-	display.size = Vector2(viewport.size * scale_factor)
+	display.size = Vector2(viewport.size * scale_factor) / _canvas
 	_place_display()
 
 
@@ -202,7 +206,7 @@ func _place_display() -> void:
 	if not display:
 		return
 	var m: float = float(margin())
-	display.position = Vector2((-m + snap_offset.x) * scale_factor, (-m - snap_offset.y) * scale_factor)
+	display.position = Vector2((-m + snap_offset.x) * scale_factor, (-m - snap_offset.y) * scale_factor) / _canvas
 
 
 ## Moves a camera transform onto the internal pixel grid in its own plane

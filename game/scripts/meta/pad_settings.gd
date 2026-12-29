@@ -64,8 +64,13 @@ static func save() -> void:
 
 ## The next of these after the one it is on, and round again.
 static func next_of(speeds: Array[float], now: float, by: int) -> float:
+	return speeds[posmod(step_of(speeds, now) + by, speeds.size())]
+
+
+## Which of these it is on, or nearest to.
+static func step_of(steps: Array[float], now: float) -> int:
 	var at: int = 0
-	for i in speeds.size():
-		if absf(speeds[i] - now) < absf(speeds[at] - now):
+	for i in steps.size():
+		if absf(steps[i] - now) < absf(steps[at] - now):
 			at = i
-	return speeds[posmod(at + by, speeds.size())]
+	return at

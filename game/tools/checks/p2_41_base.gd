@@ -12,6 +12,9 @@ var failures: int = 0
 var run: KitRun
 var hands: KitHands
 var taln: KitTaln
+## The player's own settings stay his.
+const SETTINGS := "user://checks_settings.json"
+
 var swarm: SwarmServer
 var camera: KitCamera
 var meta: MetaState
@@ -21,6 +24,8 @@ func _initialize() -> void:
 	meta = Meta.state()
 	meta.redirect("user://checks_meta.json")
 	meta.wipe()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+	PlaySettings.redirect(SETTINGS)
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 

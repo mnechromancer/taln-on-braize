@@ -16,6 +16,8 @@ const HOLD := 0.35
 ## with a kit's icon and one with a map's plan.
 const TILES_WIDTH := 690.0
 const KIT_HIGH := 104.0
+## Settings and Quit, beside the map's row.
+const LAST_WIDE := 190.0
 const MAP_HIGH := 156.0
 const MAPS_BESIDE := 5
 ## The most room a plan has in its tile.
@@ -94,7 +96,9 @@ func _open(what: StringName, title: String, line: String) -> void:
 
 
 func _row(text: String, line: String, color: Color, answer: Callable, icon: StringName) -> void:
-	var button: Button = MenuLook.button("%d   %s" % [_rows.size() + 1, text], WIDTH if _into == _column else _half, icon, line)
+	# Only the first nine have a key.
+	var number: int = _rows.size() + 1
+	var button: Button = MenuLook.button("%d   %s" % [number, text] if number <= 9 else text, WIDTH if _into == _column else _half, icon, line)
 	button.add_theme_color_override(&"font_color", color)
 	var index: int = _rows.size()
 	button.pressed.connect(func() -> void: press(index))
@@ -112,6 +116,14 @@ func _two_columns(wide: float) -> void:
 	_column.add_child(two)
 	_into = two
 	_half = wide
+
+
+## All of the rows from here on in one line; _half says how wide each is.
+func _beside() -> void:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", APART)
+	_column.add_child(line)
+	_into = line
 
 
 ## Tiles from here on, so many beside each other, and under them a line about
@@ -147,7 +159,9 @@ func press(index: int) -> void:
 	if asks == &"" or _held > 0.0 or index < 0 or index >= _answers.size():
 		return
 	var answer: Callable = _answers[index]
-	_shut()
+	# The settings lie over this screen, and it is there again after them.
+	if answer != _settings:
+		_shut()
 	answer.call()
 
 
@@ -188,10 +202,23 @@ func ask_start() -> void:
 		_tile(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false), KitIcons.image(kit.id, 3), KIT_HIGH)
 	if all:
 		_tile(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true), KitIcons.image(&"all_four", 3), KIT_HIGH)
-	_two_columns((TILES_WIDTH - APART) * 0.5)
+	_beside()
+	_half = TILES_WIDTH - (LAST_WIDE + APART) * 2.0
 	_row(KitText.MAP_ROW % KitText.MAPS[run.layout.id][0], "", MenuLook.TEXT, ask_map, &"map")
+	_half = LAST_WIDE
+	_row(UiText.SETTINGS_TITLE, "", MenuLook.TEXT, _settings, &"settings")
 	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()
+
+
+## The pause's own page, over this one. What he picks here goes on from there.
+func _settings() -> void:
+	var from: Button = _rows[_answers.find(_settings)]
+	var page: SettingsMenu = run.pause_menu.settings
+	page.open()
+	page.closed.connect(func() -> void:
+		if is_instance_valid(from) and from.is_inside_tree():
+			from.grab_focus(), CONNECT_ONE_SHOT)
 
 
 ## Which station of his story, of those that are open.

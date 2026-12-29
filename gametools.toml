@@ -1083,6 +1083,31 @@ watch = [
     "game/tools/checks/p2_63_checks.gd",
 ]
 
+[suites.p2_72]
+script = "game/tools/checks/p2_72_checks.gd"
+about = "what the player sets for himself on the four-kit run: the Settings and Keys pages from the pause and the start screen, what each row does at once, that it is kept, how big text and icons are in a window, that a key given away changes places"
+watch = [
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/meta/key_settings.gd",
+    "game/scripts/meta/pad_settings.gd",
+    "game/scripts/ui/settings_*.gd",
+    "game/scripts/ui/setting_value.gd",
+    "game/scripts/ui/keys_menu.gd",
+    "game/scripts/ui/pad_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/render/pixel_view.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/data/tuning/kits/kit_camera_tuning.tres",
+    "game/tools/setup_input_map.gd",
+    "game/project.godot",
+]
+
 [suites.p2_66]
 script = "game/tools/checks/p2_66_checks.gd"
 about = "pillars that come down on the four-kit run, and coming up on top of a stone: how fast he has to be, whom one falls on and where its pieces go, a Fortress under one, what he is shown first, what is left, that it grows again, a wave on its way round one, a wall into one, up high as Plaguebringer"

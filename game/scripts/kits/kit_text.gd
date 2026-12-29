@@ -43,15 +43,14 @@ const ABILITIES: Dictionary[StringName, Array] = {
 	&"giant": ["Giant", "Four or more of yours bind into one."],
 	&"call": ["Call", "They all come back to you."],
 }
-## What a button is called; a text says {under} for the one that takes him under.
+## What a button is called as the game comes; a text says {under} for the one that
+## takes him under. What he plays with now is button()'s.
 const BUTTONS: Dictionary[StringName, String] = {
 	&"left": "Left button", &"right": "Right button", &"q": "Q", &"e": "E", &"r": "R", &"f": "F",
 	&"space": "Space", &"under": "Shift", &"over": "Tab",
 	&"switch": "Scroll to change kits", &"auto": "1 to 4",
 }
-const SHORT_BUTTONS: Dictionary[StringName, String] = {
-	&"left": "LEFT", &"right": "RIGHT", &"q": "Q", &"e": "E", &"r": "R", &"f": "F",
-}
+const SWITCH_BY := "%s and %s change kits"
 ## On a controller, by KitPad.maker().
 const PAD_BUTTONS: Dictionary[StringName, Dictionary] = {
 	&"xbox": {
@@ -417,7 +416,14 @@ static func well_of(layout: KitMapLayout) -> String:
 ## A button by the name it has on whatever he plays with.
 static func button(id: StringName, short: bool = false) -> String:
 	if not KitPad.on:
-		return SHORT_BUTTONS[id] if short else BUTTONS[id]
+		if id == &"auto":
+			return BUTTONS[id]
+		if id == &"switch":
+			var on: int = KeySettings.of(&"kit_next")
+			var back: int = KeySettings.of(&"kit_prev")
+			return BUTTONS[id] if on == KeySettings.made(&"kit_next") and back == KeySettings.made(&"kit_prev") \
+					else SWITCH_BY % [KeySettings.called(on), KeySettings.called(back)]
+		return KeySettings.called(KeySettings.of("kit_" + id), short)
 	match id:
 		&"switch":
 			return PAD_SWITCH

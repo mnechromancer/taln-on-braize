@@ -98,6 +98,8 @@
 | P2-69: The start screen in three parts, and maps by their plans (spec v1.84) | Feature | 🔶 In Progress — checks and pictures only; **your playtest next** |
 | P2-70: What they say about what happens to him (spec v1.85) | Feature | 🔶 In Progress — blind tests, checks and bot only; **your playtest next** |
 | P2-71: His own walls and towers out of his view (spec v1.86) | Feature | 🔶 In Progress — stills and checks only; **your playtest next** |
+| P2-72: Settings: the window, text and icons, the picture, sound, mouse and view (spec v1.87) | Feature | 🔶 In Progress — suite p2_72 and stills; full screen not yet tried on a real one; **your playtest next** |
+| P2-73: Keys he can change (spec v1.87) | Feature | 🔶 In Progress — suite p2_72; **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

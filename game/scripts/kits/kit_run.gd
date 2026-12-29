@@ -148,6 +148,13 @@ func _ready() -> void:
 	body.bounds = map_rect.grow(-0.7)
 	body.over_him = stone_over
 	camera().map_rect = map_rect
+	PlaySettings.read()
+	_fit_window()
+	get_window().size_changed.connect(_fit_window)
+	pause_menu.settings.tuned_view = camera().kit_tuning.fov_deg
+	pause_menu.settings.turned.connect(func(id: StringName) -> void:
+		if id == &"fine":
+			($KitPlace as KitPlace).set_fine(PlaySettings.fine))
 	sounds.taln = _taln
 	sounds.rig = _camera_rig
 	scent = KitScent.new()
@@ -199,6 +206,11 @@ func _ready() -> void:
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override
+
+
+## The player's own settings, on the window as big as it is now.
+func _fit_window() -> void:
+	PlaySettings.apply(get_window())
 
 
 func _holds_for_start() -> bool:
