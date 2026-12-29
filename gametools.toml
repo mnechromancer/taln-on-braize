@@ -1187,6 +1187,8 @@ watch = [
     "game/scripts/meta/meta_state.gd",
     "game/scripts/meta/play_settings.gd",
     "game/scripts/ui/sound_menu.gd",
+    "game/scripts/ui/memory_stones.gd",
+    "game/scripts/ui/kit_menu.gd",
     "game/scripts/ui/settings_menu.gd",
     "game/scripts/ui/settings_page.gd",
     "game/scripts/ui/pause_menu.gd",

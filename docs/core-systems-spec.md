@@ -1944,6 +1944,25 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.01 — 2026-12-29 (P2-87: music for the four-kit run)
+
+The run had sounds and no music. Now it has seventeen loops on one beat, made by script like the sounds. Theirs count in nines, his in tens. Over them go ten notes, one for each who swore, and nine of those are what he remembers. PROPOSAL: all of it. He hasn't asked for music and hasn't heard it, and it can only be measured here.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | All parts begin together and go on; only how loud each is changes | `KitMusic`, `AudioStreamSynchronized`, `kit_music_tuning.tres` | Nothing has to be cut or faded into anything, whatever he does |
+| 2 | Theirs count in nines: the ground always (0.8, on Roshar 0.4), drums from 2 of them within 38 m up to 34, the Thunderclast at 0.3 on its knees and whole on its feet | `ground`, `crowd_*`, `clast_*` | He hears how many there are without looking |
+| 3 | His count in tens: a part for each kit he has. The one in his hand at 0.5, up to 1 while he strikes (0.05 for each he breaks, gone after 9 s), there within 0.25 s of a change; the others at 0.22 | `hand_*`, `others`, `heat_*` | It gets fuller with every kit he gets, and a change of kit is heard at once |
+| 4 | Ten notes over ten beats: 0.3 while he fights, whole in a quiet spell, 0.8 on the screens before and after | `tune_*`, `beats`, `steps` | A tune for the breaks, out of the way in a fight |
+| 5 | At his stations the nine others are his memories, in the order they are told: one told adds its note (louder for its first 16.5 s), one given up falls silent, one that comes back sounds again. The roofs and the rain share one. The tenth is his own and goes only with his name | `notes`, `with`, `his`, `KitMusic.remembered` | Giving a memory up costs something he can hear |
+| 6 | Free play, the start screen and Roshar have all ten | `KitMusic.remembered` | Whoever knows the tune hears what is missing later |
+| 7 | On the whole way one note goes with each thing he gives up. At his wall there is only his. Their ground comes back as they do, then nothing | `KitMusic.remembered`, `_is_still` | The nine go one by one there too |
+| 8 | The stations screen and the two screens about memories show the ten as stones, each as high as its note, lit as it sounds. Not told: a shadow. Given up: broken off. While he looks at a memory he could give up, its note is silent | `MemoryStones`, `KitMusic.suppose` | He hears what it costs before he does it |
+| 9 | Less while they talk (0.45), farther off in the pause (0.5, nothing over 900 Hz), muffled under the map with everything else | `talk_share`, `paused_*`, the `Music` bus | Words first |
+| 10 | Settings has a Sound page: all of it, the music (7 of 10 as it comes), their voices | `SoundMenu`, `PlaySettings.music` | The Settings page had no room for another row |
+
+Measured with the bot, 80 s each with the same seed: the sounds alone -22.6 dB RMS, the music alone -31.6 dB (-27 in a quiet spell), both -21.7 dB, no sample near the limit.
+
 ### v2.00 — 2026-12-29 (P2-86: a third Thunderclast, which comes up out of the ground)
 
 The first one asks how far away he is, the second one where he stands. The third one asks when. At Ninefold Descent and The Unlettered Stair nine fingers of stone stand in a ring round a palm. They go into the ground, come after him, and close round where he is. He can get out, or he can be in there on purpose and break it open. PROPOSAL: all of it, until he has played it.

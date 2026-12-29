@@ -215,6 +215,8 @@ He never says he resents the nine, and nobody tells him that somebody will come.
 
 **The whole way (2026-12-29, spec v1.95), all [INVENTED].** Once he has Held all nine he goes down all of them in one go, and leaves something behind at each. It is the late movements in fifteen minutes: from the seventh place on he speaks of himself as somebody else and calls Toa'uma "Uma", and at the ninth he has nothing left that he could give up. When the last Thunderclast is down nobody comes for a while. He goes to his wall and makes his mark. They talk about whether it is crooked. Then they hear them again, and he looks for the nail. Nothing is over, nobody comes for him, and neither of them says what it was for. New facts: his nail stays in a crack in the wall by his knee, and Toa'uma keeps a count of his own on the inside of the pot, for a long time now, which Taln never knew.
 
+**The ten notes (2026-12-29, spec v2.01), all [INVENTED].** A tune of ten notes goes under everything, one for each who swore. Nine of them are there as far as he remembers something, and the last is his. Nobody in the game talks about it or explains it, and no note is said to be this or that Herald's. Theirs count in nines, his in tens.
+
 **Five older Desolations (2026-12-29, spec v1.72, v1.77 and v1.88), all [INVENTED] unless marked.** He remembers them while Toa'uma listens, so Toa'uma walks along in places he never was. No names or dates out of canon, and nothing on the maps or models is taken from published art.
 
 Whoever lives there wears wrapped cloth, a sash and sandals; fishers have reed hats. Farmers and fishers, no uniforms and no writing on anything. **[INVENTED]**

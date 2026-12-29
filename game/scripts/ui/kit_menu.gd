@@ -9,6 +9,8 @@ extends CanvasLayer
 const WIDTH := 540.0
 ## A row where there are two beside each other.
 const MAP_WIDTH := 400.0
+## The screens on which the music is what he remembers.
+const HIS: Array[StringName] = [&"story", &"again", &"also", &"over", &"memory", &"return"]
 const SHADE := 0.55
 ## Presses don't count for this long, so a held button picks nothing.
 const HOLD := 0.35
@@ -83,6 +85,8 @@ func _process(delta: float) -> void:
 func _open(what: StringName, title: String, line: String) -> void:
 	asks = what
 	_held = HOLD
+	run.music.is_his = what in HIS
+	run.music.suppose()
 	UiSounds.hush()
 	for old: Node in _column.get_children():
 		_column.remove_child(old)
@@ -176,6 +180,8 @@ func press(index: int) -> void:
 
 
 func _shut() -> void:
+	run.music.is_his = false
+	run.music.suppose()
 	asks = &""
 	_cover.visible = false
 	get_tree().paused = false
@@ -250,6 +256,7 @@ func ask_story() -> void:
 	var story: KitStory = run.story
 	var open: Array[KitStation] = story.open_stations()
 	_open(&"story", KitText.STORY, "")
+	_stones(true)
 	_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
 	_column.add_child(StoryPath.new(story, WIDTH))
 	_memories()
@@ -289,6 +296,22 @@ func ask_over() -> void:
 	_row(KitText.STORY_KEEP, "", MenuLook.HONOR, ask_story, &"hand")
 	# Kept is what a hasty press does, and Escape.
 	_rows[-1].grab_focus()
+
+
+## The ten notes of the music as stones: at the right of the title, or under it.
+func _stones(beside: bool) -> void:
+	var stones := MemoryStones.new(run.music)
+	if not beside:
+		stones.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_column.add_child(stones)
+		return
+	_column.get_child(0).add_child(stones)
+	stones.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+
+
+## The music is as it would be while he looks at a row.
+func _hear_with(id: StringName, knows: bool) -> void:
+	_rows[-1].focus_entered.connect(run.music.suppose.bind(id, knows))
 
 
 ## His memories by name: what he has given up, and what came back.
@@ -682,14 +705,18 @@ func _go_on() -> void:
 
 func ask_memory() -> void:
 	_open(&"memory", KitText.GIVE_TITLE, KitText.GIVE_LINE)
+	_stones(false)
 	for id in run.story.talk.memories_to_give():
 		var about: Dictionary = KitTalkText.TOPICS[id]
 		var all: bool = about.kit == &"all"
 		_row(about.memory, KitText.GIVE_ALL if all else KitText.GIVE_ROW % KitText.NAMES[about.kit],
 				MenuLook.HONOR if all else run.kit(about.kit).color(), _give.bind(id), id)
+		_hear_with(id, false)
 	# To look at them once more first.
 	_row(KitText.SAID_TITLE, "", MenuLook.TEXT, _said, &"said")
+	_hear_with(&"", true)
 	_row(KitText.GIVE_NONE, KitText.GIVE_NONE_LINE, MenuLook.TEXT, _give.bind(&""), &"hand")
+	_hear_with(&"", true)
 	# Kept is what a hasty press does.
 	_rows[-1].grab_focus()
 
@@ -697,10 +724,12 @@ func ask_memory() -> void:
 ## Which of what he has given up he knows again (P2-76).
 func ask_return() -> void:
 	_open(&"return", KitText.RETURN_TITLE, KitText.RETURN_LINE)
+	_stones(false)
 	for id in run.story.talk.memories_to_come_back():
 		_row(KitTalkText.TOPICS[id].memory, KitText.RETURN_ROW, MenuLook.HONOR, func() -> void:
 			Meta.state().take_memory_back(id)
 			_go_on(), id)
+		_hear_with(id, true)
 	_rows[0].grab_focus()
 
 

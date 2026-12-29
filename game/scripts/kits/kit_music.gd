@@ -25,12 +25,22 @@ const NOTES := 10
 const OFF := -60.0
 ## Two looks at what he remembers are this far apart (s).
 const LOOKS_EVERY := 0.5
+## A beat, in seconds: 24256 samples of 44100 a second.
+const BEAT := 24256.0 / 44100.0
+## How long a note is shown as sounding, in beats.
+const RINGS := 1.1
 
 @export var tuning: KitMusicTuning = TUNING
 
 var run: KitRun
 ## 0 to 1: how much he strikes just now.
 var heat: float = 0.0
+## A screen about his story is open: the ten notes are what he remembers, though no run is on.
+var is_his: bool = false
+## What it would be like: a memory, and whether he knows it (suppose).
+var _what_if: Dictionary[StringName, bool] = {}
+## When it began, in the computer's time (ms).
+var _began: int = 0
 
 var _player: AudioStreamPlayer
 var _stream: AudioStreamSynchronized
@@ -76,6 +86,7 @@ func set_up(of: KitRun) -> void:
 	_player.stream = _stream
 	add_child(_player)
 	_player.play()
+	_began = Time.get_ticks_msec()
 	run.swarm().enemy_died.connect(func(id: StringName, _at: Vector3, rewarded: bool) -> void:
 		if rewarded and id != KitStory.NOT_THERE:
 			heat = minf(1.0, heat + tuning.heat_each))
@@ -112,12 +123,15 @@ func _process(delta: float) -> void:
 		var takes: float = tuning.goes
 		if to > _now[i]:
 			takes = tuning.hand_comes if run.hand and _parts[i] == run.hand.id else tuning.comes
+		if is_his:
+			takes = tuning.looks
 		_now[i] = move_toward(_now[i], to, real / takes)
 		var db: float = maxf(linear_to_db(_now[i] * tuning.gain(_parts[i])), OFF)
 		if not is_equal_approx(db, _set[i]):
 			_set[i] = db
 			_stream.set_sync_stream_volume(i, db)
-	var held: bool = get_tree().paused and run.hand != null and not run.over
+	# Behind the pause, unless he is just setting how loud it is.
+	var held: bool = get_tree().paused and run.hand != null and not run.over and not run.pause_menu.settings.sound.is_open
 	var all: float = tuning.paused_share if held else (tuning.talk_share if run.story.talk.is_talking() else 1.0)
 	_share = move_toward(_share, all, real / tuning.share_fade)
 	_shut(move_toward(_paused, float(held), real / tuning.share_fade))
@@ -177,16 +191,59 @@ func remembered() -> Array[bool]:
 		# One goes with each thing he gives up. At his wall there is only his.
 		for i in NOTES - 1:
 			there[i] = i >= story.march.state.without.size() and not story.is_quiet()
-	elif story.is_on() and not story.is_past():
+	elif is_his or story.is_on() and not story.is_past():
 		for i in NOTES - 1:
-			there[i] = _knows(tuning.notes[i]) or tuning.with.keys().any(func(id: StringName) -> bool: return tuning.with[id] == tuning.notes[i] and _knows(id))
-		there[NOTES - 1] = not Meta.state().forgotten().has(tuning.his)
+			there[i] = _who_share(i).any(_knows)
+		there[NOTES - 1] = _what_if.get(tuning.his, not Meta.state().forgotten().has(tuning.his))
 	return there
+
+
+## The memories in one of the nine.
+func _who_share(i: int) -> Array:
+	return [tuning.notes[i]] + tuning.with.keys().filter(func(id: StringName) -> bool: return tuning.with[id] == tuning.notes[i])
+
+
+## Whose picture is over a note: of two that share it, one that he still knows.
+func stands_for(i: int) -> StringName:
+	if i == NOTES - 1:
+		return tuning.his
+	var known: Array = _who_share(i).filter(_knows)
+	return tuning.notes[i] if known.is_empty() else known[0]
+
+
+## Whether it was there and he gave it up, or would.
+func is_given(i: int) -> bool:
+	if run.story.march:
+		return i < run.story.march.state.without.size()
+	var gone: Array[StringName] = Meta.state().forgotten()
+	var whose: Array = [tuning.his] if i == NOTES - 1 else _who_share(i)
+	return whose.any(func(id: StringName) -> bool: return gone.has(id) or not _what_if.get(id, true))
+
+
+## The notes as they would be if he knew this one or didn't; nothing: as they are.
+func suppose(id: StringName = &"", knows: bool = false) -> void:
+	_what_if.clear()
+	if id != &"":
+		_what_if[id] = knows
+	_there = remembered()
+
+
+## Beats since it began, as he hears it.
+func beat() -> float:
+	return ((Time.get_ticks_msec() - _began) / 1000.0 - AudioServer.get_output_latency()) / BEAT
+
+
+## 1 as a note is struck, down to 0 as it rings out, and as loud as it is.
+func sounds(i: int) -> float:
+	var since: float = fposmod(beat() - tuning.beats[i], NOTES)
+	return maxf(0.0, 1.0 - since / RINGS) * minf(1.0, level(note(i)) / tuning.tune_menu)
 
 
 ## They have told it, and he hasn't given it up. Somebody who only tries a
 ## station knows what he would have been told by then.
 func _knows(id: StringName) -> bool:
+	if _what_if.has(id):
+		return _what_if[id]
 	if run.story.is_trying:
 		return KitTalkText.TOPICS[id].from <= run.story.tuning.stations.find(run.story.station)
 	return KitTalk.is_told(id) and not Meta.state().forgotten().has(id)

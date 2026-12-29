@@ -45,6 +45,10 @@ extends Resource
 ## These sound with another's.
 @export var with: Dictionary[StringName, StringName] = {}
 @export var his: StringName = &"name"
+## Where each of the ten stands: its beat of ten, and how far over the first one
+## (semitones). As in TUNE in art/sound/music/src/music.js.
+@export var beats: PackedFloat32Array = [0.0, 1.0, 1.5, 3.0, 4.0, 5.0, 5.5, 7.0, 8.0, 9.0]
+@export var steps: PackedInt32Array = [0, 3, 5, 7, 5, 3, 0, -2, -5, 0]
 
 @export_group("Coming and going")
 ## How long a part takes to come all the way and to go again.
@@ -52,6 +56,8 @@ extends Resource
 @export_range(0.05, 20.0, 0.05, "suffix:s") var goes: float = 3.0
 ## The kit in his hand: at once, as it changes.
 @export_range(0.05, 20.0, 0.05, "suffix:s") var hand_comes: float = 0.25
+## A note, as he looks at what he could give up.
+@export_range(0.05, 20.0, 0.05, "suffix:s") var looks: float = 0.3
 ## All of it while they talk, and in the pause.
 @export_range(0.0, 1.0, 0.05) var talk_share: float = 0.45
 @export_range(0.0, 1.0, 0.05) var paused_share: float = 0.5

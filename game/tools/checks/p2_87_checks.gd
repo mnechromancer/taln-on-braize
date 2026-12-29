@@ -27,6 +27,7 @@ func _run() -> void:
 	await _check_end()
 	await _check_memories()
 	await _check_way()
+	await _check_stones()
 	print("")
 	print("MANUAL  Whether it is good to hear, whether it is too much under a fight, and whether anybody notices the ten notes.")
 
@@ -179,6 +180,7 @@ func _check_page() -> void:
 	for i in 90:
 		await process_frame
 	var as_made: float = music._player.volume_db
+	_check("Sound page: there he hears it as it is in a run, not from behind the pause", music.share() == 1.0 and not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(KitMusic.BUS), 0), "%.2f" % music.share())
 	for i in 12:
 		page.change(&"music", 1)
 	for i in 3:
@@ -299,4 +301,80 @@ func _check_way() -> void:
 	for i in 500:
 		await process_frame
 	_check("And then nothing", KitMusic.parts().all(func(part: StringName) -> bool: return music.level(part) == 0.0), _levels(KitMusic.parts()))
+	meta.wipe()
+
+
+# --- the ten stones ------------------------------------------------------------------
+
+func _stones() -> MemoryStones:
+	var all: Array[Node] = run.get_node(^"KitMenu").find_children("*", "MemoryStones", true, false)
+	return null if all.is_empty() else all[0]
+
+
+func _there() -> String:
+	return "".join(music.remembered().map(func(one: bool) -> String: return "x" if one else "."))
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
+func _check_stones() -> void:
+	meta.wipe()
+	scene = RUN
+	run.queue_free()
+	await process_frame
+	run = (load(scene) as PackedScene).instantiate()
+	root.add_child(run)
+	hands = run.hands
+	hands.by_player = false
+	music = run.music
+	# Until its start screen is up.
+	await _frames(14)
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	for i in 5:
+		meta.mark_station(story_tuning.stations[i].id, true)
+	for id: StringName in [&"horse", &"roof", &"rain", &"sword", &"bread", &"recruits"]:
+		_tell(id)
+	meta.memories_given.assign([&"roof"])
+	var at_start: String = _there()
+	menu.ask_story()
+	await _frames(120)
+	var stones: MemoryStones = _stones()
+	_check("Stations screen: ten stones, and what is heard is what he remembers", at_start == "xxxxxxxxxx" and stones != null and _there() == "xxxxx....x" and _notes() == _there(), "%s, %s, %s" % [at_start, _there(), _notes()])
+	_check("Stones: two memories in one, and the one he still knows is over it", music.stands_for(1) == &"rain" and music.is_given(1) and not music.is_given(5), music.stands_for(1))
+	_check("Stones: each has a picture", range(KitMusic.NOTES).all(func(i: int) -> bool: return KitIcons.has(music.stands_for(i))), "")
+	var fits: Rect2 = stones.get_global_rect()
+	var path: Rect2 = (menu.find_children("*", "StoryPath", true, false)[0] as Control).get_global_rect()
+	_check("Stones: beside the title, over nothing", fits.end.y <= path.position.y + 6.0 and fits.position.x > (stones.get_parent() as Label).get_global_rect().position.x + 220.0, "%s over %s" % [fits, path])
+	# A round of ten beats, looked at by the clock.
+	var lit: Array[bool] = []
+	lit.resize(KitMusic.NOTES)
+	for look in 100:
+		music._began -= 55
+		for i in KitMusic.NOTES:
+			lit[i] = lit[i] or music.sounds(i) > 0.5
+	_check("Stones: in ten beats each that is there lights up once, and none that isn't", lit == music.remembered(), str(lit))
+	menu.ask_memory()
+	await _frames(60)
+	var kept: String = _there()
+	menu._rows[0].grab_focus()
+	await _frames(60)
+	var without: Array = [_there(), _notes(), music.is_given(0)]
+	menu._rows[-1].grab_focus()
+	await _frames(60)
+	_check("Giving one up: while he looks at it its note is gone, and with Keep them it is back", kept == "xxxxx....x" and without == [".xxxx....x", ".xxxx....x", true] and _notes() == kept, "%s, %s, %s" % [kept, without, _notes()])
+	meta.memories_given.append(&"bread")
+	meta.memories_back_due = 1
+	menu.ask_return()
+	await _frames(60)
+	menu._rows[-1 if run.story.talk.memories_to_come_back()[-1] == &"bread" else 0].grab_focus()
+	await _frames(60)
+	var back: String = _notes()
+	menu.ask_start()
+	await _frames(60)
+	_check("One that would come back is heard again, and nothing of it stays on the start screen", back == "xxxxx....x" and _there() == "xxxxxxxxxx", "%s, %s" % [back, _there()])
+	menu._shut()
+	paused = false
 	meta.wipe()
