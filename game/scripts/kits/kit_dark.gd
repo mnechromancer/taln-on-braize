@@ -25,7 +25,7 @@ var _view: PixelView
 func _init(of: KitRun) -> void:
 	name = "KitDark"
 	run = of
-	_station = run.story.station
+	_station = run.story.by(KitStation.Rule.SIGHT)
 
 
 func _ready() -> void:

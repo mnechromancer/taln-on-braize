@@ -211,6 +211,8 @@ The game's lines are in `game/scripts/kits/kit_talk_text.gd`; change them there.
 
 He never says he resents the nine, and nobody tells him that somebody will come.
 
+**What comes back (2026-12-29, spec v1.90), all [INVENTED].** When he Holds a place a second time without one more thing, something he gave up is there again. Nobody explains it, and neither of them makes much of it: Taln says a small fact Toa'uma never told him, and Toa'uma minds that he told it for nothing or told it wrong. His gray horse had one white foot. He never gets all of it back at once, and it is never a reward that somebody hands him.
+
 **Five older Desolations (2026-12-29, spec v1.72, v1.77 and v1.88), all [INVENTED] unless marked.** He remembers them while Toa'uma listens, so Toa'uma walks along in places he never was. No names or dates out of canon, and nothing on the maps or models is taken from published art.
 
 Whoever lives there wears wrapped cloth, a sash and sandals; fishers have reed hats. Farmers and fishers, no uniforms and no writing on anything. **[INVENTED]**

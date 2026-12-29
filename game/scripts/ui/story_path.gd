@@ -8,6 +8,9 @@ const APART := 74.0
 const HIGH := 56.0
 const SIDE := 32.0
 const RING := 5.0
+## A dot for each thing he has gone back and Held it without.
+const DOT := 4.0
+const DOTS_APART := 6.0
 
 var story: KitStory
 
@@ -65,5 +68,9 @@ func _draw() -> void:
 			draw_rect(place.grow(RING), MenuLook.HONOR, false, 2.0)
 			var mark: AtlasTexture = KitIcons.texture(&"held")
 			draw_texture_rect_region(mark.atlas, Rect2(place.end - Vector2.ONE * 9.0, mark.region.size), mark.region)
+			var again: int = (Meta.state().stations_again.get(one.id, []) as Array).size()
+			for i in again:
+				draw_rect(Rect2(Vector2(roundf(place.get_center().x + (i - (again - 1) * 0.5) * DOTS_APART - DOT * 0.5), place.end.y + RING + 2.0),
+						Vector2.ONE * DOT), MenuLook.HONOR)
 		elif open.has(one):
 			draw_rect(place.grow(RING), (story.run.kit(one.kit).color() if one.kit != &"" else MenuLook.HONOR), false, 2.0)

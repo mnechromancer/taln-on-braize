@@ -1052,6 +1052,27 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_76]
+script = "game/tools/checks/p2_76_checks.gd"
+about = "back at a station he has Held: where he can go back to and what else he does without there, what that changes in a run, what is kept, the memory that comes back, a tester's way in"
+watch = [
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_station.gd",
+    "game/scripts/kits/kit_dark.gd",
+    "game/scripts/kits/kit_talk*",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/tuning/kit_story_tuning.gd",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/data/map/kits/stations/",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/story_path.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/tools/checks/p2_76_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_75]
 script = "game/tools/checks/p2_75_checks.gd"
 about = "the people on Roshar as pixel pictures: their models and dyes, what a crowd shows somebody doing and what it costs, who goes to the boat, who lives in the town and runs in, the ones with spears, none of it on Braize"

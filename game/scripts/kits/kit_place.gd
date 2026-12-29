@@ -143,7 +143,7 @@ func _set_up() -> void:
 		stone.add_child(lamp)
 		_foe_lights[stone] = lamp
 	if tuning.day:
-		_forgotten = 1.0 + tuning.fog_a_memory * Meta.state().memories_given.size()
+		_forgotten = 1.0 + tuning.fog_a_memory * Meta.state().forgotten().size()
 		_sun = DirectionalLight3D.new()
 		_sun.light_color = _by_air(KitLook.PALETTE.color(tuning.sun_role))
 		_sun.light_energy = tuning.sun

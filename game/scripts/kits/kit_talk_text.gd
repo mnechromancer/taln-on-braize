@@ -606,6 +606,135 @@ T: I think I owe somebody some money.
 U: Five. For boots.
 T: I haven't got any boots.
 
+# again.begin
+U: This is same place.
+T: Yes.
+U: We were finished with it.
+
+T: Does it look the same to you?
+U: That stone was bigger, I think.
+
+U: Why do we come back here?
+T: I left it in a bit of a state.
+
+U: You said we go on.
+T: We will. After this.
+
+T: Have I been here?
+U: Yes.
+T: I thought so.
+
+T: Somebody's moved that.
+U: Nobody moved it. You came from other side last time.
+
+U: There are more of them this time.
+T: Yes, I'd seen that.
+
+T: It's all on the left here, if I remember.
+U: Some is on right.
+
+# back.horse
+T: She was gray.
+U: Who?
+T: The horse. She'd got one white foot, this one here.
+U: You never said about foot.
+
+U: So now you remember horse.
+T: Yes.
+U: And I don't have to tell it any more.
+T: You can if you want.
+
+# back.roof
+T: It was my uncle's hat.
+U: I told you it was hat.
+T: You said it was mine.
+
+T: I broke this wrist, you know, coming off a roof.
+U: You told me.
+T: Did I? I'd forgotten I told you.
+
+# back.sword
+T: I ought to have told Kalak about that sword.
+U: Now you remember it!
+T: It's been in that river all this time.
+
+T: He had me hold the screws for him.
+U: What screws?
+T: For the lock.
+
+# back.bread
+T: Ash was the short one.
+U: I know this.
+T: You told me she was the tall one.
+U: I said that was Nale!
+
+T: I could eat some of that bread now.
+U: It was black!
+T: I know it was.
+
+# back.recruits
+T: I've got nearly all of them now, the names. There's one I can't get.
+U: Dannel?
+T: No, that's the brother.
+
+T: Dob! Dob couldn't march.
+U: Yes.
+T: I've been trying to think of that.
+
+# back.nale
+T: It was about the hay.
+U: What was?
+T: Me and Nale. He had a point, actually, about the hay.
+
+U: Why do you smile?
+T: I was thinking about Nale and that cow.
+U: What cow?
+T: Didn't I tell you about the cow?
+
+# back.boots
+T: Five, I owed him.
+U: I know.
+T: I would like to pay him, you know.
+
+T: They pinched a bit, to start with.
+U: Boots?
+T: You had to wear them in.
+
+# back.song
+T: It does go down there.
+U: I said!
+T: No, you were right. It goes down and then it goes up.
+
+U: Sing it, then.
+T: What, now?
+U: When they are gone.
+
+# back.rain
+T: It was coming down so hard you couldn't see your hand. We thought it was very funny, I don't know why.
+U: Because you were wet.
+
+T: I was trying to think what was so funny, that time in the rain.
+U: With Jezrien?
+T: Yes. I can't tell you. You'd have to have been there.
+
+# back.oath
+T: I said yes, didn't I?
+U: You said all right.
+T: All right, then. I knew it was something like that.
+
+T: He didn't even sit down, you know. I said all right, and he went off to tell the others.
+U: And you?
+T: I went back and finished the horses.
+
+# back.name
+T: Taln.
+U: What?
+T: I was only saying it.
+
+T: You can call me by it, if you like.
+U: I did call you by it! All this time!
+T: Did you?
+
 # shelf.begin
 T: Don't stand about where you land. It goes out from under you.
 U: I know this. I was there also.

@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -16,6 +16,7 @@ extends SceneTree
 ## --manners: prints how the kits he has put away got in his way (KitManners).
 ## --told: prints when each new thing came.
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
+## --also: goes back to that station with all nine Held, and does without this one's thing as well (P2-76).
 ## --story: plays his story from the first station to the last it has, going again where the Well
 ##   went dark, with everything kept from run to run; he gives up a memory whenever he can
 ##   (--keeps: never).
@@ -26,7 +27,7 @@ const BOT_META := "user://bot_meta.json"
 ## A tick this long is one he would see, in ms.
 const HITCH := 30.0
 const KITS: Array[StringName] = [&"meteor", &"plague", &"earth", &"summon"]
-const TUNING := {"run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "res://data/tuning/kits/kit_body_tuning.tres",
+const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run": "res://data/tuning/kits/kit_run_tuning.tres", "body": "res://data/tuning/kits/kit_body_tuning.tres",
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
@@ -37,6 +38,10 @@ var map: StringName = KitMapLayout.FIRST
 ## His story's stations to play, if any, and the one being played.
 var stations: Array[KitStation] = []
 var station: KitStation
+## What else he does without there, back at a station he has Held (P2-76): any of
+## these, one run each. Empty: his first time there.
+var alsos: Array[KitStation] = []
+var also: KitStation
 var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
 var away: bool = false
@@ -79,6 +84,8 @@ func _run() -> void:
 					continue
 				elif value == "each" or value == String(one.id):
 					stations.append(one)
+		elif arg.begins_with("--also="):
+			alsos = story.stations.filter(func(one: KitStation) -> bool: return value == "each" or value.split(",").has(String(one.id)))
 		elif arg.begins_with("--map="):
 			map = StringName(value)
 		elif arg.begins_with("--limit="):
@@ -127,10 +134,18 @@ func _run() -> void:
 		for run_seed in seeds:
 			meta.wipe()
 			for before in story.stations:
-				if before == one:
+				if before == one and alsos.is_empty():
 					break
 				meta.stations_held.append(before.id)
-			await _one(one.kit, run_seed)
+			if alsos.is_empty():
+				await _one(one.kit, run_seed)
+			for other in alsos:
+				if other == one or other.rule in KitStory.ONLY_THERE \
+						or (one.rule in KitStory.THE_SAME and other.rule in KitStory.THE_SAME):
+					continue
+				also = other
+				printraw("+", other.id, " ")
+				await _one(one.kit, run_seed)
 	if not stations.is_empty():
 		firsts.clear()
 	for first in firsts:
@@ -238,7 +253,12 @@ func _one(first: StringName, run_seed: int) -> void:
 	elif station:
 		menu.press(0)
 		menu._held = 0.0
-		menu.press(run.story.open_stations().find(station))
+		if also:
+			menu.ask_also(station)
+			menu._held = 0.0
+			menu.press(run.story.things_for(station).find(also))
+		else:
+			menu.press(run.story.open_stations().find(station))
 	else:
 		menu.press(KitMenu.FIRST_KIT + (KITS.find(first) if first != &"all" else KITS.size()))
 	await process_frame

@@ -222,8 +222,7 @@ func begin(first: StringName, everything: bool = false) -> void:
 	Cycle.director().begin_cycle(self)
 	progress.begin(first, everything)
 	var tougher: float = tuning.everything_health if everything else progress.stone_size()
-	if story.is_on():
-		tougher *= story.station.stones
+	tougher *= story.stones()
 	for stone in all_stones():
 		stone.set_up(stone.max_hp * tougher * (1.0 if stone.is_breaker or story.is_on() else layout.fortress_times), stone.is_shut)
 	take_kit(kit(first))
@@ -704,7 +703,7 @@ func _send_waves(delta: float) -> void:
 	_next_wave = progress.wave_wait(wave)
 	if story.past:
 		_next_wave = story.past.wave_wait(_next_wave)
-	var size: float = progress.wave_size(wave) * layout.crowd * (story.station.crowd if story.is_on() else 1.0)
+	var size: float = progress.wave_size(wave) * layout.crowd * story.crowd()
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
@@ -732,7 +731,7 @@ func _send_waves(delta: float) -> void:
 
 
 func _tougher() -> float:
-	return (1.0 + (wave - 1) * tuning.tougher_per_wave) * (story.station.tougher if story.is_on() else 1.0)
+	return (1.0 + (wave - 1) * tuning.tougher_per_wave) * story.tougher()
 
 
 func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
@@ -1188,7 +1187,7 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts["kits"] = ", ".join(owned_kits().map(func(one: Kit) -> String:
 		return "%s %d%s" % [one.id, one.known.size(), "" if one.auto_on else " (auto off)"]))
 	facts.erase("skills")
-	facts["station"] = String(story.station.id) if story.is_on() else ""
+	facts["station"] = (String(story.station.id) + (" without " + story.also.id if story.also else "")) if story.is_on() else ""
 	facts["controller"] = "%s, gyro %d" % [KitPad.maker(), PadSettings.gyro if KitPad.has_gyro() else -1] if KitPad.on else ""
 	facts["kits in a run"] = progress.kits_most
 	facts["came"] = progress.book_text()

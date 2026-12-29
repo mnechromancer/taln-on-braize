@@ -99,12 +99,15 @@ func _check_book() -> void:
 	for kind: StringName in KitText.FOES:
 		if KitTalkText.pieces(StringName("bark." + kind)).is_empty():
 			faults.append("nobody calls %s" % kind)
+	for memory in KitTalkText.memories():
+		if KitTalkText.pieces(StringName("back." + memory)).is_empty():
+			faults.append("%s comes back without a word" % memory)
 	_check("Book: every talk, station, call and memory has its words", faults.is_empty(), ", ".join(faults))
 	var known: Array[StringName] = []
 	known.assign(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
-		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "past"] or MOMENTS.has(parts[-1])))
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past"] or MOMENTS.has(parts[-1])))
 	var pieces: int = 0
 	for name in book:
 		pieces += book[name].size()

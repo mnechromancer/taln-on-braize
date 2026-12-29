@@ -231,6 +231,33 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"rule": "Nobody can tell you how the Well stands, or the Thunderclast.",
 	},
 }
+## Back at a station he has Held (P2-76): what he does without there as well, by
+## the station he knows it from: [name, line].
+const ALSO: Dictionary[StringName, Array] = {
+	&"shelf": ["Your footing", "You fall through if you stand where you just landed."],
+	&"watch": ["Sleep", "You get no quiet between the waves."],
+	&"quiet_field": ["Your map", "It doesn't show who's coming until they're near you."],
+	&"parting": ["Being sure", "Half of them aren't there."],
+	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
+	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. You can call twice as many."],
+	&"stair": ["Names", "You don't know what your kits are called, and they change without you."],
+	&"count": ["Word of the Well", "Nobody can tell you how it stands, or the Thunderclast."],
+}
+const AGAIN_ROW := "Go back to one"
+const AGAIN_LINE := "You have all your kits there, and do without one more thing."
+const AGAIN_TITLE := "Where do you go back to?"
+const AGAIN_NOTE := "Hold it without something you haven't done without there, and a memory comes back."
+const AGAIN_NOTE_PLAIN := "You've Held all of these. This time you do without one more thing."
+const AGAIN_DONE := "You've Held it without %d of %d more things."
+const AGAIN_NOT_YET := "You haven't been back."
+const ALSO_TITLE := "%s, and without what?"
+const ALSO_HELD := "%s  (Held)"
+const ALSO_CARD := "And without: %s"
+const ALSO_NOTHING := "Nothing more"
+const ALSO_NOTHING_LINE := "The station as it is."
+const RETURN_TITLE := "One of these comes back to you"
+const RETURN_LINE := "What you got for it stays."
+const RETURN_ROW := "You know it again."
 ## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
 const TRY_ROW := "Try any of the nine"
 const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
@@ -328,7 +355,8 @@ const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "T
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
 const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
-const STORY_AGAIN_LINE := "You go back to the first station, without your marks."
+const STORY_AGAIN_LINE := "You go back to the first station. Your marks are gone then, and so is what you've Held."
+const STORY_KEEP := "No, keep them"
 ## He gives up a memory for a kit's strength (P2-54).
 const GIVE_TITLE := "You can give one of these up"
 const GIVE_LINE := "You won't know it afterwards. Toa'uma will."
@@ -337,6 +365,7 @@ const GIVE_ALL := "All four hit a third harder from now on."
 const GIVE_NONE := "Keep them"
 const GIVE_NONE_LINE := "Nothing changes."
 const GIVEN := "Given up: %s"
+const CAME_BACK := "Came back: %s"
 const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {

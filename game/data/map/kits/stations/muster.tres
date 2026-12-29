@@ -12,5 +12,7 @@ after = Array[StringName]([&"parting", &"descent"])
 gives = Array[StringName]([])
 crowd = 1.35
 stones = 0.7
+again_crowd = 0.65
+again_stones = 0.7
 unit_seconds = 14.0
 unit_cost = 0.5

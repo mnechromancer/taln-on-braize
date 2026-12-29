@@ -29,7 +29,7 @@ const FIRST_KIT := 2
 ## What they go for on a map, by KitMapLayout.goal.
 const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"lake"]
 ## Screens whose last row goes back.
-const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try"]
+const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try", &"again", &"also", &"over"]
 ## Pixels between two rows.
 const APART := 10
 
@@ -39,7 +39,8 @@ static var _told: Array = []
 
 @export var run: KitRun
 
-## &"start", &"story", &"map", &"next", &"offer", &"end", &"memory", or empty while it is shut.
+## &"start", &"story", &"again", &"also", &"over", &"try", &"past", &"map", &"next", &"offer",
+## &"end", &"memory", &"return", or empty while it is shut.
 var asks: StringName = &""
 
 var _column: VBoxContainer
@@ -181,11 +182,13 @@ func ask_start() -> void:
 		return
 	if KitStory.chosen != &"":
 		var station: KitStation = run.story.tuning.station(KitStory.chosen)
+		var also: KitStation = run.story.tuning.station(KitStory.chosen_also)
 		var only_try: bool = KitStory.chosen_to_try
 		KitStory.chosen = &""
+		KitStory.chosen_also = &""
 		KitStory.chosen_to_try = false
 		if station and station.map == run.layout.id:
-			_begin_station(station, only_try)
+			_begin_station(station, only_try, also)
 			return
 	_open(&"start", KitText.START_TITLE, "")
 	_two_columns((TILES_WIDTH - APART) * 0.5)
@@ -228,27 +231,90 @@ func ask_story() -> void:
 	_open(&"story", KitText.STORY, "")
 	_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
 	_column.add_child(StoryPath.new(story, WIDTH))
-	var given: Array[StringName] = Meta.state().memories_given
-	if not given.is_empty():
-		var gone: Label = MenuLook.label(KitText.GIVEN % ", ".join(given.map(func(id: StringName) -> String:
-			return KitTalkText.TOPICS[id].memory)), 16, MenuLook.DIM)
-		gone.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		gone.custom_minimum_size.x = WIDTH
-		_column.add_child(gone)
+	_memories()
 	_talk(_piece_between())
-	if open.is_empty():
+	var back: bool = can_go_back()
+	if open.is_empty() and not back:
 		_column.add_child(MenuLook.label(KitText.STORY_ALL, 16, MenuLook.TEXT))
-		_row(KitText.STORY_AGAIN, KitText.STORY_AGAIN_LINE, MenuLook.TEXT, func() -> void:
-			Meta.state().begin_story_again()
-			ask_story(), &"again")
 	for station in open:
 		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
-	if story.tuning.try_on:
+	if back and open.is_empty():
+		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.HONOR, ask_again, &"tally")
+	if back or open.is_empty() or story.tuning.try_on:
 		_two_columns((WIDTH - APART) * 0.5)
+	if open.is_empty():
+		_row(KitText.STORY_AGAIN, "", MenuLook.DIM, ask_over, &"again")
+	if back and not open.is_empty():
+		_row(KitText.AGAIN_ROW, "", MenuLook.TEXT, ask_again, &"tally")
+	if story.tuning.try_on:
 		_row(KitText.TRY_ROW, "", MenuLook.DIM, ask_try, &"story")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
+
+
+## All of it from the beginning? What he has goes with it, so it asks.
+func ask_over() -> void:
+	_open(&"over", KitText.STORY_AGAIN, KitText.STORY_AGAIN_LINE)
+	_row(KitText.STORY_AGAIN, "", MenuLook.TEXT, func() -> void:
+		Meta.state().begin_story_again()
+		ask_story(), &"again")
+	_row(KitText.STORY_KEEP, "", MenuLook.HONOR, ask_story, &"hand")
+	# Kept is what a hasty press does, and Escape.
+	_rows[-1].grab_focus()
+
+
+## His memories by name: what he has given up, and what came back.
+func _memories() -> void:
+	var parts: PackedStringArray = []
+	for one: Array in [[KitText.GIVEN, Meta.state().forgotten()], [KitText.CAME_BACK, Meta.state().memories_back]]:
+		if not (one[1] as Array).is_empty():
+			parts.append(one[0] % ", ".join((one[1] as Array).map(func(id: StringName) -> String: return KitTalkText.TOPICS[id].memory)))
+	if parts.is_empty():
+		return
+	var line: Label = MenuLook.label(".  ".join(parts), 16, MenuLook.DIM)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size.x = WIDTH
+	_column.add_child(line)
+
+
+func can_go_back() -> bool:
+	return run.story.tuning.again_on and not run.story.stations_again().is_empty()
+
+
+## Which of the stations he has Held he goes back to (P2-76).
+func ask_again() -> void:
+	_open(&"again", KitText.AGAIN_TITLE, KitText.AGAIN_NOTE_PLAIN if Meta.state().forgotten().is_empty() else KitText.AGAIN_NOTE)
+	_column.add_child(StoryPath.new(run.story, MAP_WIDTH * 2.0 + APART))
+	_two_columns(MAP_WIDTH)
+	for station in run.story.stations_again():
+		var words: Dictionary = KitText.station(station.id)
+		var done: Array = Meta.state().stations_again.get(station.id, [])
+		_row(words.name, KitText.AGAIN_NOT_YET if done.is_empty() else KitText.AGAIN_DONE % [done.size(), run.story.things_for(station).size()], station_color(station), ask_also.bind(station), words.icon)
+	_into = _column
+	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
+	_rows[0].grab_focus()
+
+
+## And what he does without there, on top of what it takes from him anyway.
+func ask_also(station: KitStation, only_try: bool = false) -> void:
+	var words: Dictionary = KitText.station(station.id)
+	_open(&"also", KitText.ALSO_TITLE % words.name, words.rule)
+	_two_columns(MAP_WIDTH)
+	var done: Array = Meta.state().stations_again.get(station.id, []) if not only_try else []
+	var first: int = -1
+	if only_try:
+		_row(KitText.ALSO_NOTHING, KitText.ALSO_NOTHING_LINE, station_color(station), _go_to_station.bind(station, true), words.icon)
+	for also in run.story.things_for(station, only_try):
+		var about: Array = KitText.ALSO[also.id]
+		_row(KitText.ALSO_HELD % about[0] if done.has(also.id) else about[0], about[1], MenuLook.DIM if done.has(also.id) else MenuLook.TEXT,
+				_go_to_station.bind(station, only_try, also), KitText.STATIONS[also.id].icon)
+		if not only_try and first < 0 and not done.has(also.id):
+			first = _rows.size() - 1
+	_into = _column
+	_row(KitText.BACK, "", MenuLook.DIM, ask_try if only_try else ask_again, &"back")
+	# On the first thing he hasn't done without yet.
+	_rows[maxi(first, 0)].grab_focus()
 
 
 ## Any of the nine, for whoever tests the game.
@@ -257,7 +323,8 @@ func ask_try() -> void:
 	_two_columns(MAP_WIDTH)
 	for station in run.story.tuning.stations:
 		var words: Dictionary = KitText.station(station.id)
-		_row(words.name, words.rule, station_color(station), _go_to_station.bind(station, true), words.icon)
+		_row(words.name, words.rule, station_color(station),
+				ask_also.bind(station, true) if run.story.tuning.again_on and not run.story.things_for(station, true).is_empty() else _go_to_station.bind(station, true), words.icon)
 	_into = _column
 	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
 	_rows[0].grab_focus()
@@ -297,19 +364,20 @@ func _go_back() -> void:
 		ask_start()
 
 
-func _go_to_station(station: KitStation, only_try: bool = false) -> void:
+func _go_to_station(station: KitStation, only_try: bool = false, also: KitStation = null) -> void:
 	if station.map == run.layout.id and not run.over:
-		_begin_station(station, only_try)
+		_begin_station(station, only_try, also)
 		return
 	KitStory.chosen = station.id
+	KitStory.chosen_also = also.id if also else &""
 	KitStory.chosen_to_try = only_try
 	Cycle.director().scene_override = KitMapLayout.scene_of(station.map)
 	_start_over()
 
 
-func _begin_station(station: KitStation, only_try: bool = false) -> void:
-	run.story.begin(station, only_try)
-	if station.kit != &"" and not run.story.kits_held().has(station.kit):
+func _begin_station(station: KitStation, only_try: bool = false, also: KitStation = null) -> void:
+	run.story.begin(station, only_try, also)
+	if also == null and station.kit != &"" and not run.story.kits_held().has(station.kit):
 		run.progress.took.emit(run.kit(station.kit))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -406,14 +474,14 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_trying:
-		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, true), &"again")
+		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, true, run.story.also), &"again")
 		_row(KitText.TRY_ROW, "", MenuLook.TEXT, ask_try, &"story")
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_on() and held:
 		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on, &"go_on")
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_on():
-		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
+		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, false, run.story.also), &"again")
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	else:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _start_over, &"again")
@@ -421,12 +489,15 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	_rows[0].grab_focus()
 
 
-## After a station he Held for the first time he may give something up.
+## After a station he Held for the first time he may give something up, and after
+## one he went back to something may come back.
 func _go_on() -> void:
-	if run.story.talk.memories_to_give().is_empty():
-		ask_story()
-	else:
+	if not run.story.talk.memories_to_come_back().is_empty():
+		ask_return()
+	elif not run.story.talk.memories_to_give().is_empty():
 		ask_memory()
+	else:
+		ask_story()
 
 
 func ask_memory() -> void:
@@ -439,6 +510,16 @@ func ask_memory() -> void:
 	_row(KitText.GIVE_NONE, KitText.GIVE_NONE_LINE, MenuLook.TEXT, _give.bind(&""), &"hand")
 	# Kept is what a hasty press does.
 	_rows[-1].grab_focus()
+
+
+## Which of what he has given up he knows again (P2-76).
+func ask_return() -> void:
+	_open(&"return", KitText.RETURN_TITLE, KitText.RETURN_LINE)
+	for id in run.story.talk.memories_to_come_back():
+		_row(KitTalkText.TOPICS[id].memory, KitText.RETURN_ROW, MenuLook.HONOR, func() -> void:
+			Meta.state().take_memory_back(id)
+			_go_on(), id)
+	_rows[0].grab_focus()
 
 
 func _give(id: StringName) -> void:

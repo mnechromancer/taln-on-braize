@@ -55,6 +55,13 @@ enum Rule {
 @export_range(0.1, 10.0, 0.05) var tougher: float = 1.0
 ## And its Fortress and Thunderclast have this many times the Health.
 @export_range(0.1, 10.0, 0.05) var stones: float = 1.0
+## When he comes back here with all his kits, this much of what more come then
+## (KitStoryTuning.again_crowd): less where he needs long as it is.
+@export_range(0.1, 2.0, 0.05) var again_crowd: float = 1.0
+## The same for what more Health its Fortress and Thunderclast have then.
+@export_range(0.1, 2.0, 0.05) var again_stones: float = 1.0
+## And when he does without this one's thing somewhere else, this much there.
+@export_range(0.1, 2.0, 0.05) var also_crowd: float = 1.0
 
 @export_group("Footing")
 ## Where he came down: this wide and for this long. He has so long to get off it.

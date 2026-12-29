@@ -148,7 +148,9 @@ func set_up() -> void:
 	run.began.connect(func(_first: StringName, _everything: bool) -> void:
 		if run.story.is_on():
 			var words: Dictionary = KitText.station(run.story.station.id)
-			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon))
+			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon)
+			if run.story.is_again():
+				card(KitText.ALSO_CARD % KitText.ALSO[run.story.also.id][0], KitText.ALSO[run.story.also.id][1], KitLook.foe_light(), &"", KitText.STATIONS[run.story.also.id].icon))
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
 		if run.layout.under_pace > 1.0 and not _told_clear:
 			_told_clear = true
@@ -497,7 +499,7 @@ func _on_spoke(who: StringName, text: String) -> void:
 static func face_of(who: StringName) -> StringName:
 	if who != KitTalkText.TALN:
 		return who
-	var given: int = Meta.state().memories_given.size()
+	var given: int = Meta.state().forgotten().size()
 	var tuning: KitTalkTuning = KitTalk.TUNING
 	return &"taln_far" if given >= tuning.far_given else (&"taln_less" if given >= tuning.other_given else &"taln")
 

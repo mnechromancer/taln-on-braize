@@ -1837,3 +1837,21 @@ Up to 120 people stood about on Roshar as one plain mesh each: a cloak, a head, 
 | 5 | The town has 22 people. They go between their doors, the street and the field, pull up weeds and talk. With enemies within 26 m or a storm on its way they run in, and they come out after 5 quiet seconds. There are fewer the more of the town is gone. They only show | `KitTownsfolk` | He sees whom it is about |
 | 6 | The Well's guards are people with spears on Roshar | `KitFigures._read_army` | |
 | 7 | One of them right before the camera is only an outline, as his army is | `kit_card.gdshader`, `see_through` | On The Pass he stands in the middle of them |
+
+### v1.90 — 2026-12-29 (P2-76: back at a station he has Held)
+
+Jamison, 2026-12-29: "Progression is the second priority". After a station was Held nothing led back to it, and after the ninth there was only the story from the beginning. A memory he gave up was gone for good. Not ruled: whether he goes back, and whether anything comes back to him.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | From two Held stations on he can **go back to one**. He does without its thing as before, and **without one more**, which he knows from another station he has Held. With all nine Held there are 62 ways | `KitStory.things_for`, `stations_again`, `KitMenu.ask_again`, `ask_also` | Every station is worth going to more than once, and what he learned at one goes along to the others |
+| 2 | The other station's numbers go for the other thing (`KitStory.by(rule)`). The walls of The Gates stay there. The dark and the empty map don't go together, for he sees nothing on the map in the dark anyway. Soldiers who fall need the Summoner, and kits that change by themselves need two | `KitStory.ONLY_THERE`, `THE_SAME` | |
+| 3 | He has **all the kits he had** from the start, with all they could do. `again_crowd` (1.6) times as many come, and the Fortress and the Thunderclast have `again_stones` (1.4) times the Health | `KitProgress.begin`, `kit_story_tuning.tres` | At 1.4 and 1.3 the bot Held 21 of 22, at 2.2 and 2.0 it Held 2 of 5. At these numbers it Held 21 of 24 on the first six stations, one seed each |
+| 3b | A station has its own part of that: `again_crowd` and `again_stones` where he needs long as it is (The Muster 0.65 and 0.7, The Unlettered Stair 0.7 and 0.7, Where He Kept the Count 0.7 and 0.8), `also_crowd` where its thing goes along to another (Sleep 0.7, since they never stop coming) | `KitStation`, `stations/*.tres` | The bot was still going after 7 minutes in 6 of 6 there. Now it Holds 7 of 9 on those three, 4:26 to 7:28 a run; both others were without Sleep |
+| 3c | Where He Kept the Count, the first time too: `crowd` 1.25 (was 1.4), `stones` 0.8 (was 1.15) | `stations/count.tres` | Since the Fortress has its nine stones (v1.79) the bot needed 8 to 10 minutes and Held 1 of 3. Now 4 of 4, 4:35 to 7:05 |
+| 4 | The first time he Holds a station without a thing he hasn't done without there, **a memory he gave up comes back**, his choice of the last three. **What he got for it stays.** They talk about it first of all in the next quiet moment. Taln's face and the fog go by what is still gone | `MetaState.stations_again`, `memories_back`, `KitTalk.memories_to_come_back` | A way back that asks more of him than the way there |
+| 5 | On his path a dot under a station stands for each thing he has Held it without | `StoryPath` | Seen, not read |
+| 6 | "Begin the story again" asks first, and a hasty press keeps his marks | `KitMenu.ask_over` | It wiped everything with one press |
+| 7 | Testers: "Try any of the nine" has a page for one more thing as well | `KitMenu.ask_try` | |
+| 8 | 30 new pieces: eight for going back, two for each of the eleven memories. In two blind rounds Sonnet named ours 26 of 36 times beside one by a person (guessing: 18); six it was surest of were rewritten | `KitTalkText.BOOK` | |
+| 9 | `again_on` takes it all away. The kit bot goes back with `--also=<station,station>` or `each` | `kit_story_tuning.tres`, `run_kit_bot.gd` | |

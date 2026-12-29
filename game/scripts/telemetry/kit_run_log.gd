@@ -152,7 +152,7 @@ func add_to_summary(event: Dictionary) -> void:
 
 
 func _on_began(first: StringName, everything: bool) -> void:
-	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "at_station": _station(), "marks": Meta.state().station_marks, "kits_most": _run.progress.kits_most,
+	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "at_station": _station(), "without": String(_run.story.also.id) if _run.story.also else "", "marks": Meta.state().station_marks, "kits_most": _run.progress.kits_most,
 			"held_before": Meta.state().kit_runs_held, "comes": _run.tuning.comes, "many": _run.tuning.many})
 	for one in _run.progress.book:
 		_write.call({"ev": "came", "kit": one.kit, "what": one.what})

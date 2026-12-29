@@ -19,6 +19,10 @@ const MOST_HOLES := 12
 const NOT_THERE := &"not_there"
 ## A kit that should change waits this long for him to stand and let go.
 const CHANGE_PATIENCE := 4.0
+## What can't be taken along to another station: it takes that one's own walls.
+const ONLY_THERE: Array[KitStation.Rule] = [KitStation.Rule.WAY_OUT]
+## In the dark his map shows only what he sees, so there is nothing left to warn him.
+const THE_SAME: Array[KitStation.Rule] = [KitStation.Rule.SIGHT, KitStation.Rule.WARNING]
 
 ## Where he came down on a station that takes no weight twice.
 class Hole:
@@ -30,11 +34,16 @@ class Hole:
 static var chosen: StringName = &""
 ## Whether he only tries it: as if he had Held all before it, and nothing is kept.
 static var chosen_to_try: bool = false
+## And the station whose thing he does without there as well (P2-76), or empty.
+static var chosen_also: StringName = &""
 
 var tuning: KitStoryTuning = preload("res://data/tuning/kits/kit_story_tuning.tres")
 var run: KitRun
 ## This run's station, or null in free play.
 var station: KitStation
+## Back at a station he has Held, he does without one more thing: this one's
+## (P2-76, spec v1.90). Null on his first time there.
+var also: KitStation
 var is_trying: bool = false
 var holes: Array[Hole] = []
 ## Where the last wave came from, on a station with places of its own.
@@ -80,6 +89,37 @@ func open_stations() -> Array[KitStation]:
 		return not is_held(one.id) and one.after.all(is_held))
 
 
+## What else he could do without at a station he has Held: the things he knows
+## from the others he Held, or from any of them if he only tries it.
+func things_for(at: KitStation, only_try: bool = false) -> Array[KitStation]:
+	var kits: Array[StringName] = _kits_until(at) if only_try else kits_held()
+	return tuning.stations.filter(func(one: KitStation) -> bool:
+		if one == at or one.rule in ONLY_THERE or not (only_try or is_held(one.id)):
+			return false
+		if [at.rule, one.rule].all(func(rule: KitStation.Rule) -> bool: return rule in THE_SAME):
+			return false
+		match one.rule:
+			KitStation.Rule.COMPANY:
+				return kits.has(&"summon")
+			KitStation.Rule.NAMES:
+				return kits.size() > 1
+		return true)
+
+
+## The kits he has at a station that he only tries.
+func _kits_until(at: KitStation) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for one in tuning.stations.slice(0, tuning.stations.find(at) + 1):
+		if one.kit != &"" and not out.has(one.kit):
+			out.append(one.kit)
+	return out
+
+
+## The stations he can go back to.
+func stations_again() -> Array[KitStation]:
+	return held_stations().filter(func(one: KitStation) -> bool: return not things_for(one).is_empty())
+
+
 ## The stations he has Held, in their order.
 func held_stations() -> Array[KitStation]:
 	return tuning.stations.filter(func(one: KitStation) -> bool: return is_held(one.id))
@@ -123,24 +163,57 @@ func is_past() -> bool:
 
 
 func has_rule(rule: KitStation.Rule) -> bool:
-	return station != null and station.rule == rule
+	return station != null and (station.rule == rule or (also != null and also.rule == rule))
+
+
+## Whose numbers go for a rule here: the station's own, or the other's.
+func by(rule: KitStation.Rule) -> KitStation:
+	return also if also and also.rule == rule else station
+
+
+## Whether he has been here and Held it, and does without more this time. He has
+## all his kits from the start then.
+func is_again() -> bool:
+	return also != null
+
+
+## Whether he has a kit from the start.
+func begins_with(kit: Kit) -> bool:
+	return is_again() and kits_held().has(kit.id)
+
+
+## How many of them come, how much they and their stones take, against the map without the story.
+func crowd() -> float:
+	if not is_on():
+		return 1.0
+	return station.crowd * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else 1.0)
+
+
+func tougher() -> float:
+	return station.tougher if is_on() else 1.0
+
+
+func stones() -> float:
+	return station.stones * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
 
 
 # --- a run -----------------------------------------------------------------------
 
-## Begins a run at this station, or only tries it.
-func begin(at: KitStation, only_try: bool = false) -> void:
+## Begins a run at this station, or only tries it. without: he has Held it, and
+## does without this one's thing as well.
+func begin(at: KitStation, only_try: bool = false, without: KitStation = null) -> void:
 	reset()
 	station = at
+	also = without
 	is_trying = only_try and not tuning.past.has(at)
 	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
 		kit.step = KitTalk.steps_of(kit.id) if not is_past() else 0
-	if not at.gives.is_empty() and kits_held().has(at.kit):
+	if not is_again() and not at.gives.is_empty() and kits_held().has(at.kit):
 		_gift_left = tuning.gift_after
-	kit_left = at.kit_seconds
-	if at.rule == KitStation.Rule.SIGHT:
+	kit_left = by(KitStation.Rule.NAMES).kit_seconds
+	if has_rule(KitStation.Rule.SIGHT):
 		dark = KitDark.new(run)
 		add_child(dark)
 	past = KitPast.of_rule(run, at)
@@ -150,11 +223,12 @@ func begin(at: KitStation, only_try: bool = false) -> void:
 	if not at.watchers.is_empty():
 		watchers = KitWatchers.new(run)
 		add_child(watchers)
-	talk.moment(StringName(at.id + ".begin"), tuning.begin_after)
+	talk.moment(&"again.begin" if is_again() else StringName(at.id + ".begin"), tuning.begin_after)
 
 
 func reset() -> void:
 	station = null
+	also = null
 	is_trying = false
 	wave_place = -1
 	_fallen_left = -1.0
@@ -213,14 +287,14 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		talk.stop()
 	elif station:
 		talk.stop()
-		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD)
+		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD, also.id if also else &"")
 
 
 # --- where waves come from -------------------------------------------------------
 
 ## The next wave's place, where the station has places of its own.
 func pick_wave_place() -> void:
-	if not has_rule(KitStation.Rule.WARNING):
+	if station == null or station.wave_places.is_empty() or station.rule != KitStation.Rule.WARNING:
 		return
 	var next: int = run.rng.randi() % maxi(station.wave_places.size() - (1 if wave_place >= 0 else 0), 1)
 	wave_place = next + 1 if wave_place >= 0 and next >= wave_place else next
@@ -238,7 +312,7 @@ func shows(at: Vector3) -> bool:
 		return dark.sees(at)
 	if not has_rule(KitStation.Rule.WARNING):
 		return true
-	return at.distance_to(run.taln().global_position) < station.sees
+	return at.distance_to(run.taln().global_position) < by(KitStation.Rule.WARNING).sees
 
 
 # --- his footing -----------------------------------------------------------------
@@ -257,7 +331,7 @@ func _on_landed_hard(at: Vector3, _speed: float, _hits: int) -> void:
 	hole.ring.mesh = KitLook.ring_mesh(0.0)
 	run.fx.add_child(hole.ring)
 	hole.ring.global_position = hole.at + Vector3.UP * 0.05
-	hole.ring.scale = Vector3(station.hole_radius, 1.0, station.hole_radius)
+	hole.ring.scale = Vector3(1.0, 0.0, 1.0) * by(KitStation.Rule.FOOTING).hole_radius + Vector3.UP
 	holes.append(hole)
 
 
@@ -268,6 +342,7 @@ func _close(hole: Hole) -> void:
 
 func _tick_holes(delta: float) -> void:
 	var body: KitTaln = run.taln()
+	var from: KitStation = by(KitStation.Rule.FOOTING)
 	if _fallen_left > 0.0:
 		_fallen_left -= delta
 		if body.state != KitTaln.State.UNDER:
@@ -276,24 +351,24 @@ func _tick_holes(delta: float) -> void:
 			run.hands.come_up()
 	for hole: Hole in holes.duplicate():
 		hole.since += delta
-		var left: float = station.hole_seconds - hole.since
+		var left: float = from.hole_seconds - hole.since
 		(hole.ring.material_override as ShaderMaterial).set_shader_parameter("left", clampf(left, 0.0, 1.0))
 		if left <= 0.0:
 			_close(hole)
-		elif hole.since > station.hole_grace and body.state == KitTaln.State.GROUND and body.global_position.y < 1.0 \
-				and Vector2(body.global_position.x - hole.at.x, body.global_position.z - hole.at.z).length() < station.hole_radius * 0.8:
+		elif hole.since > from.hole_grace and body.state == KitTaln.State.GROUND and body.global_position.y < 1.0 \
+				and Vector2(body.global_position.x - hole.at.x, body.global_position.z - hole.at.z).length() < from.hole_radius * 0.8:
 			_close(hole)
 			_fall(body)
 
 
 func _fall(body: KitTaln) -> void:
 	var at: Vector3 = body.global_position
-	body.health.damage(station.fall_damage, Damage.Type.KINETIC)
+	body.health.damage(by(KitStation.Rule.FOOTING).fall_damage, Damage.Type.KINETIC)
 	if body.state != KitTaln.State.GROUND:
 		return
 	body.under_left = 0.0
 	run.hands.go_under(false)
-	_fallen_left = station.fall_seconds
+	_fallen_left = by(KitStation.Rule.FOOTING).fall_seconds
 	run.say(KitText.FELL_THROUGH)
 	run.shake(0.4)
 	fell_through.emit(at)
@@ -305,7 +380,7 @@ func _fall(body: KitTaln) -> void:
 func one_of(type: SwarmType) -> SwarmType:
 	if not has_rule(KitStation.Rule.CERTAINTY):
 		return type
-	_ghost_share += station.ghosts
+	_ghost_share += by(KitStation.Rule.CERTAINTY).ghosts
 	if _ghost_share < 1.0:
 		return type
 	_ghost_share -= 1.0
@@ -335,11 +410,11 @@ func _send_ghosts_off() -> void:
 
 ## How long whoever he calls stands.
 func unit_seconds() -> float:
-	return station.unit_seconds if has_rule(KitStation.Rule.COMPANY) else INF
+	return by(KitStation.Rule.COMPANY).unit_seconds if has_rule(KitStation.Rule.COMPANY) else INF
 
 
 func unit_cost(cost: float) -> float:
-	return cost * station.unit_cost if has_rule(KitStation.Rule.COMPANY) else cost
+	return cost * by(KitStation.Rule.COMPANY).unit_cost if has_rule(KitStation.Rule.COMPANY) else cost
 
 
 # --- the names of things ---------------------------------------------------------
@@ -347,7 +422,7 @@ func unit_cost(cost: float) -> float:
 ## Another kit comes into his hand by itself, once he stands and holds nothing.
 func _tick_names(delta: float) -> void:
 	kit_left -= delta
-	if next_kit == null and kit_left <= station.kit_warning:
+	if next_kit == null and kit_left <= by(KitStation.Rule.NAMES).kit_warning:
 		var others: Array[Kit] = run.owned_kits().filter(func(kit: Kit) -> bool: return kit != run.hand)
 		if not others.is_empty():
 			next_kit = others[run.rng.randi() % others.size()]
@@ -358,4 +433,4 @@ func _tick_names(delta: float) -> void:
 		return
 	run.hands.take(next_kit, false)
 	next_kit = null
-	kit_left = station.kit_seconds
+	kit_left = by(KitStation.Rule.NAMES).kit_seconds

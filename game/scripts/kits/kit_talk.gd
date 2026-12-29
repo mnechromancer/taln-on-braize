@@ -260,7 +260,12 @@ func _aside() -> StringName:
 	if story.is_past():
 		return &""
 	var state: Meta = Meta.state()
-	var given: Array[StringName] = state.memories_given
+	# What has come back to him is the first thing he talks about.
+	for id in state.memories_back:
+		var pool := StringName("back." + id)
+		if not KitTalkText.pieces(pool).is_empty() and _has_fresh(pool):
+			return pool
+	var given: Array[StringName] = state.forgotten()
 	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and _has_fresh(&"after.far"):
 		return &"after.far"
 	if (state.stations_held.size() >= tuning.other_held or given.size() >= tuning.other_given) \
@@ -400,7 +405,13 @@ func memories_to_give() -> Array[StringName]:
 	return out.slice(0, tuning.memories_shown)
 
 
-## How much harder a kit hits for what he has given up.
+## Those that can come back to him now (P2-76): of what he has given up.
+func memories_to_come_back() -> Array[StringName]:
+	var state: Meta = Meta.state()
+	return state.forgotten().slice(-tuning.memories_shown) if tuning.memories_on and state.memories_back_due > 0 else []
+
+
+## How much harder a kit hits for what he has given up. It stays when it comes back.
 static func steps_of(kit: StringName) -> int:
 	return Meta.state().memories_given.filter(func(id: StringName) -> bool:
 		return KitTalkText.TOPICS[id].get("kit", &"") in [kit, &"all"]).size()

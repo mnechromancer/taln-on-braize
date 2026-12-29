@@ -99,15 +99,15 @@ func begin(first: StringName, everything: bool) -> void:
 	counts = not everything and not run.story.is_on() and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
-	if everything:
+	if everything or run.story.is_again():
 		_add_hints(HINTS_KITS)
 	for kit in run.kits:
-		if everything or kit.id == first:
+		if everything or kit.id == first or run.story.begins_with(kit):
 			kit.owned = true
 			_write_down(kit, &"kit")
 			# What he could do with it before he came here.
 			if run.story.is_on() and not everything:
-				for ability in run.story.abilities_of(kit, false):
+				for ability in run.story.abilities_of(kit, run.story.is_again()):
 					kit.learn(ability)
 		if everything:
 			for ability in kit.order:

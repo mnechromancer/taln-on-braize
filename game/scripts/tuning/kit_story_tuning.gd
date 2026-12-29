@@ -14,6 +14,14 @@ extends Resource
 ## For whoever tests the game; nothing done there is kept.
 @export var try_on: bool = false
 
+@export_group("Again")
+## Back at a station he has Held, without one more thing and with all his kits
+## from the start (P2-76): so many times as many of them, and as much Health for
+## the Fortress and the Thunderclast. Without again_on he can't go back.
+@export var again_on: bool = false
+@export_range(0.1, 10.0, 0.05) var again_crowd: float = 1.0
+@export_range(0.1, 10.0, 0.05) var again_stones: float = 1.0
+
 @export_group("What they say")
 ## After he begins, and after the Fortress falls.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var begin_after: float = 0.0

@@ -48,6 +48,9 @@ var kit_hints: Array[StringName] = []
 ## at one, Held or not (P2-51).
 var stations_held: Array[StringName] = []
 var station_marks: int = 0
+## What else he did without at a station he had Held before, and Held it again
+## (P2-76): the stations he knew that from.
+var stations_again: Dictionary[StringName, Array] = {}
 ## Desolations before Braize that he has played (KitStation.id), and the best of
 ## each: seconds, or how many got over (P2-57).
 var past_best: Dictionary[StringName, float] = {}
@@ -64,6 +67,10 @@ var talk_much: int = 0
 ## Memories he has given up, in that order, and how often he may still choose one.
 var memories_given: Array[StringName] = []
 var memories_due: int = 0
+## Those of them that have come back to him (P2-76), and how often he may still
+## choose one. What he got for them stays.
+var memories_back: Array[StringName] = []
+var memories_back_due: int = 0
 
 
 ## The MetaState autoload.
@@ -182,9 +189,16 @@ func hold_kit_run() -> void:
 
 
 ## A run at a station is over: a mark either way, and the station if he Held it.
-func mark_station(id: StringName, held: bool) -> void:
+## also: the station whose thing he did without there on top (P2-76). The first
+## time he Holds it like that, something comes back to him.
+func mark_station(id: StringName, held: bool, also: StringName = &"") -> void:
 	station_marks += 1
-	if held and not stations_held.has(id):
+	if also != &"":
+		var before: Array = stations_again.get(id, [])
+		if held and not before.has(also):
+			stations_again[id] = before + [also]
+			memories_back_due += int(not forgotten().is_empty())
+	elif held and not stations_held.has(id):
 		stations_held.append(id)
 		memories_due += 1
 	_changed()
@@ -229,6 +243,19 @@ func give_memory(id: StringName) -> void:
 	_changed()
 
 
+## What he has given up and doesn't know now.
+func forgotten() -> Array[StringName]:
+	return memories_given.filter(func(id: StringName) -> bool: return not memories_back.has(id))
+
+
+## A memory comes back to him.
+func take_memory_back(id: StringName) -> void:
+	memories_back_due = maxi(0, memories_back_due - 1)
+	if memories_given.has(id) and not memories_back.has(id):
+		memories_back.append(id)
+	_changed()
+
+
 ## His story from the first station, with no marks.
 func begin_story_again() -> void:
 	_forget_story()
@@ -244,6 +271,9 @@ func _forget_story() -> void:
 	talk_used.clear()
 	memories_given.clear()
 	memories_due = 0
+	stations_again.clear()
+	memories_back.clear()
+	memories_back_due = 0
 	past_best.clear()
 
 
@@ -333,6 +363,12 @@ func load_state() -> void:
 			for memory: Variant in d.get("memories_given", []):
 				memories_given.append(StringName(memory))
 			memories_due = int(d.get("memories_due", 0))
+			var again: Dictionary = d.get("stations_again", {})
+			for id: String in again:
+				stations_again[StringName(id)] = (again[id] as Array).map(func(one: Variant) -> StringName: return StringName(one))
+			for memory: Variant in d.get("memories_back", []):
+				memories_back.append(StringName(memory))
+			memories_back_due = int(d.get("memories_back_due", 0))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -369,6 +405,9 @@ func save() -> void:
 		"talk_much": talk_much,
 		"memories_given": memories_given.map(func(m: StringName) -> String: return String(m)),
 		"memories_due": memories_due,
+		"stations_again": _named(stations_again),
+		"memories_back": memories_back.map(func(m: StringName) -> String: return String(m)),
+		"memories_back_due": memories_back_due,
 	}, "\t"))
 
 
