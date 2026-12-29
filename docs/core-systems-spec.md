@@ -1952,6 +1952,7 @@ The bot played every station and every run on Roshar, and 36 pictures of each we
 |---|---|---|---|
 | 1 | What they say, who says it and the line before stand on something darker (0.8), the names lighter. The line over the middle and the hint under it have a plate of their own (0.5) | `KitHud`, checks in `p2_82` | On Roshar a bright sky came through between the letters. The line before was gray on gray |
 | 2 | **Earthshaper:** a tap on Right at a wall of his that is short of a block's worth or more (`mend_from`) mends it, for as much stone as is missing, the worst block first. A hint says so with its cost. It doesn't matter whether he looks at its foot or at the wall itself. One the kit had raised is his from then on. Drawing a line is always for a new wall. PROPOSAL | `EarthKit.mend_wall`, `kit_earth_tuning.tres` | "No room there" was all he was told at his own wall. Coming up beside one was the only way to mend it |
+| 3 | A Windows build is made on Linux: MinGW compiles the swarm, the same script packs the game. Started in Wine: start screen, Settings, a run, the pause | `tools/windows/cross_windows.sh`, `tools/mac/export_mac.sh <folder> windows` | His PC had to compile and export for every build, which took it away from him |
 
 ### v2.06 — 2026-12-29 (P2-92: far ground is ground)
 
