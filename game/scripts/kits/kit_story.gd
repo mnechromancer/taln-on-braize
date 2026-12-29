@@ -146,6 +146,7 @@ func begin(at: KitStation, only_try: bool = false) -> void:
 	past = KitPast.of_rule(run, at)
 	if past:
 		add_child(past)
+		past.happened.connect(talk.there)
 	if not at.watchers.is_empty():
 		watchers = KitWatchers.new(run)
 		add_child(watchers)

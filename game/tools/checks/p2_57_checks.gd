@@ -20,6 +20,7 @@ func _run() -> void:
 	await _check_storm()
 	await _check_copies()
 	await _check_ferry()
+	await _check_calls()
 
 
 ## A run there, begun, with no waves of its own.
@@ -226,12 +227,16 @@ func _check_copies() -> void:
 	taln.reset_body(Vector3(14.0, 0.0, -30.0))
 	past._him = taln.global_position
 	await _ticks(2)
+	var told: Array[StringName] = []
+	past.happened.connect(func(call: StringName) -> void: told.append(call))
 	taln.launch(Vector3(0.0, 12.0, -14.0))
 	await _ticks(10)
 	while taln.state == KitTaln.State.AIR:
 		await _ticks(1)
 	await _ticks(70)
 	_check("One throw of his is a leap of its own, the other way", copy.at.z > from.z + 6.0 and copy.at.z < from.z + tuning.station(&"night").copy_leap + 1.0, "%.1f m" % (copy.at.z - from.z))
+
+	_check("A leap of theirs near him is something to talk about", told == [&"past.copy"], "%s" % [told])
 
 	var answers: Dictionary[StringName, bool] = {}
 	past.answered.connect(func(kit: StringName, _at: Vector3) -> void: answers[kit] = true)
@@ -300,3 +305,40 @@ func _check_ferry() -> void:
 	await _to_the_end()
 	_check("He goes down once, and that is the end of it", run.over and meta.past_best.get(&"ferry", 0.0) == float(ferry.over_there), "%s" % [meta.past_best])
 	_check("The end screen says how many got over", ferry.title().contains(str(ferry.over_there)), ferry.title())
+
+
+# --- what they say about it (P2-60, spec v1.75) ------------------------------------
+
+func _check_calls() -> void:
+	var storm: KitStorm = await _there(&"eleven")
+	var talk: KitTalk = run.story.talk
+	var said: Array[StringName] = []
+	talk.began.connect(func(name: StringName, _index: int) -> void: said.append(name))
+	storm.left = 0.01
+	await _ticks(90)
+	_check("Somebody says that there is a storm on the way", said.has(&"past.storm"), "%s" % [said])
+	for i in 1200:
+		if not talk.is_talking() and talk._due.is_empty():
+			break
+		await _ticks(1)
+	talk._since_call = INF
+	storm._rain()
+	await _ticks(400)
+	_check("And that it has gone over", said.has(&"past.storm_over"), "%s" % [said])
+	for i in 9:
+		talk._since_call = INF
+		talk._last_call.clear()
+		talk.there(&"past.storm_over")
+	_check("In one run they say none of it twice", talk._said_there[&"past.storm_over"] == KitTalkText.pieces(&"past.storm_over").size(), "%d" % talk._said_there[&"past.storm_over"])
+
+	var ferry: KitFerry = await _there(&"ferry")
+	var told: Array[StringName] = []
+	ferry.happened.connect(func(call: StringName) -> void: told.append(call))
+	ferry.waiting = 13
+	ferry.left = 0.01
+	await _ticks(2)
+	_check("A full boat that leaves is something to talk about", told == [&"past.boat"], "%s" % [told])
+	ferry.is_here = true
+	ferry.left = 0.01
+	await _ticks(2)
+	_check("One that isn't full they leave alone", told.size() == 1 and ferry.alone, "%s" % [told])

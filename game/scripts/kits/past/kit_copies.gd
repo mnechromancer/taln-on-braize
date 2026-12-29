@@ -139,6 +139,8 @@ func _on_came_down(_speed: float, _fall: float) -> void:
 		copy.leaping = true
 		run.swarm().leap_enemy(copy.slot, to, station.copy_leap_seconds, station.copy_leap_height)
 		run.shots.mark_for(to, station.copy_radius, station.copy_leap_seconds)
+		if to.distance_to(_him) < station.copy_range:
+			happened.emit(&"past.copy")
 	if not copies.is_empty():
 		run.sounds.play(&"throw", copies[0].at, 0.6, 0.7)
 

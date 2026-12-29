@@ -5,6 +5,9 @@ extends Node3D
 ## station's rule names and ticks it; nothing outside asks which one it is. Each
 ## has a line for the HUD, a few for the end screen, and what it draws on his map.
 
+## Something only this place has just happened, and one of them may say so (KitTalk.there).
+signal happened(call: StringName)
+
 var run: KitRun
 var station: KitStation
 

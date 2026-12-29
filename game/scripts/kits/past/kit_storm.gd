@@ -198,6 +198,7 @@ func _comes() -> void:
 	state = At.COMING
 	left = station.storm_warning
 	run.say(KitText.STORM_COMES)
+	happened.emit(&"past.storm")
 	run.sounds.tell(&"storm_far")
 
 
@@ -210,6 +211,7 @@ func _rain() -> void:
 	run.summon().motes += station.rain_motes
 	run.earth().stone += station.rain_stone
 	run.say(KitText.STORM_OVER)
+	happened.emit(&"past.storm_over")
 
 
 ## Everybody it reached in this step.

@@ -45,6 +45,8 @@ var _quiet: float = 0.0
 var _gap: float = 0.0
 var _since_call: float = INF
 var _last_call: Dictionary[StringName, float] = {}
+## How often in this run they said something about what only happens there.
+var _said_there: Dictionary[StringName, int] = {}
 var _clock: float = 0.0
 var _turn: int = 0
 var _well_told: bool = false
@@ -68,6 +70,7 @@ func reset() -> void:
 	_gap = tuning.gap
 	_since_call = INF
 	_last_call.clear()
+	_said_there.clear()
 	_clock = 0.0
 	_well_told = false
 
@@ -83,17 +86,25 @@ func moment(name: StringName, after: float) -> void:
 
 
 ## Something happened, and one of them says so, unless one of them just did.
-func call_out(name: StringName) -> void:
+func call_out(name: StringName) -> bool:
 	# Back on Roshar there is no Well to shout about.
 	if story.is_past() and not KitTalkText.pieces(StringName("past." + String(name).get_slice(".", 1))).is_empty():
 		name = StringName("past." + String(name).get_slice(".", 1))
 	if not story.is_on() or run.over or _much() == Much.NOTHING or KitTalkText.pieces(name).is_empty():
-		return
+		return false
 	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
-		return
+		return false
 	_since_call = 0.0
 	_last_call[name] = _clock
 	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})
+	return true
+
+
+## Something that happens over and over on one of the Roshar runs: they have so
+## many things to say about it, and in one run they say none of them twice.
+func there(name: StringName) -> void:
+	if _said_there.get(name, 0) < KitTalkText.pieces(name).size() and call_out(name):
+		_said_there[name] = _said_there.get(name, 0) + 1
 
 
 func tick(delta: float) -> void:

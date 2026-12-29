@@ -72,6 +72,8 @@ func _leave() -> void:
 	boats += 1
 	over_there += _aboard
 	left_with.emit(_aboard)
+	if _aboard >= station.boat_takes:
+		happened.emit(&"past.boat")
 	run.sounds.play(&"wave", DOCK, 0.5, 1.5)
 	_aboard = 0
 	_check_last()

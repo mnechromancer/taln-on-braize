@@ -1648,3 +1648,12 @@ Seventeen pictures of the bot playing the three runs on Roshar, start to end. Th
 | 2 | It rains after a storm in Eleven Years: drops that stay where they are in the world as he walks, rings where they land, only where the storm has been | `kit_rain.gdshader`, `KitStorm` | The bar said Rain for 12 seconds and nothing fell |
 | 3 | A line over the middle goes under what they say while they talk, however long that is | `KitHud` | "It's over. Everything is ready again" stood on top of the second line of the talk |
 | 4 | On Roshar he looks as he did then: no scars, one whole suit of plate, short beard, hair tied back, a cloak in the colour the people there wear. The edges of his plate light with his speed, where the cracks do on Braize. The copies of him have the same body. `before` in `kit_figure_tuning.tres` takes it back. Proposed, not ruled: he was ruled as he is on Braize on 2026-12-26 | `taln_before.glb` (`art/blender/taln_before`), `KitFigures` | He is what a player sees all the time, so he says best that this was long ago |
+
+### v1.75 — 2026-12-29 (P2-60: what they say on Roshar, tested again)
+
+The lines of the three runs on Roshar were called AI 31% of the time by the last judges, people's lines 12%. So 83 more versions were written and judged by 55 Sonnet judges (one sheet each: 3 of ours, 9 by people). The 21 below that changed were called AI 7 times in 44 by the last 25 judges, who said it of people's lines 65 times in 225. They were picked in part by those same judges, so that is a little kinder than fresh ones would be. All of the book: 254 of 288 exchanges judged, 49 of 453 answers said AI.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | 21 exchanges are new or changed: most of the talks of Eleven Years, The Night Before and The Ferry, and one each about the horse, the soldiers and the rain, and at five stations | `KitTalkText` | The ones judges caught had a small image or a reversal at the end. What passes is logistics, numbers and bickering |
+| 2 | On Roshar they say something about what only happens there: a storm on the way, a storm that has gone over, a full boat that leaves, a copy that leaps within `copy_range` of him. In one run nobody says any of it twice: a call comes at most as often as it has pieces. The usual gaps between calls apply | `KitTalk.there`, `KitPast.happened`, `KitTalkText` (`past.storm`, `past.storm_over`, `past.boat`, `past.copy`) | They talked through a storm as if there was none. The grass going in is also how a player who doesn't look at the bar learns that one is coming |

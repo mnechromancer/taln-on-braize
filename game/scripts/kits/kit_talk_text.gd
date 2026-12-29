@@ -11,7 +11,8 @@ extends RefCounted
 ## ".fortress", ".held" and ".closed"; "bark.<what happened>"; "after.<memory>",
 ## what they say once he has given that memory up; "other", when somebody
 ## else has Toa'uma's voice (he is kind, and his grammar is right); "past.<call>",
-## a call as it is on Roshar, where there is no Well.
+## a call as it is on Roshar, where there is no Well, and what only happens there
+## (a storm, a copy of him leaping, a boat: KitTalk.there).
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
@@ -61,9 +62,9 @@ T: I had to give my spear in, and they put me on the horses.
 U: On them?
 T: To look after them. Me and two boys, and the boys were no use.
 
-T: There was a gray mare. She'd belonged to somebody and he'd got himself killed off her.
-U: He fell?
-T: No, he was hit. She walked back on her own, three days, with the saddle hanging round under her belly.
+T: She'd come back without her man, this gray mare, and they were short of somebody to do the horses.
+U: So she was yours.
+T: No, no, she was the company's.
 
 U: What was her name?
 T: I never knew. He was the only one who knew it. I called her all sorts of things.
@@ -171,10 +172,8 @@ T: Harran was the quick one. He'd take the others through it again after I'd gon
 U: You let him?
 T: I told him to stop, and then they got worse, so I had to tell him to go on with it.
 
-U: How long did you have with them?
-T: Nine days.
-U: That's not long.
-T: It was meant to be two months, but then there was some trouble about the boats.
+U: You had them whole summer?
+T: No, no. Nine days, I think it was. Nine or ten.
 
 U: And how many came home?
 T: Eleven. Dob did.
@@ -365,6 +364,9 @@ T: Chana had to come out and find us. We'd gone right past the camp.
 U: It was good for me, rain. After, I was clean, and all little plants came out on me.
 T: Did it tickle?
 U: You get used to it. I would not mind it now.
+
+T: Do you think it's rained up there at all?
+U: On me? It rains every day in summer. Two hours, and then it stops.
 
 # tooth
 T: Feel that.
@@ -623,9 +625,9 @@ T: That's that one. Where's the big one got to?
 U: He's at far end. He didn't move.
 
 # shelf.held
-U: You see, you can do it when you listen.
-T: When did I listen?
-U: By big pillar. I said go, and you went.
+U: I said go!
+T: I did go.
+U: You went left!
 
 T: Was that the last one?
 U: There's one sitting by rocks, but he isn't doing anything.
@@ -756,6 +758,9 @@ U: That was real one. I felt it.
 T: Where did the others go?
 U: What others?
 
+T: I went right through that one. He's not there.
+U: That big one is there. He hit you.
+
 # parting.held
 T: Did you see some people, at the back there?
 U: How many?
@@ -772,15 +777,18 @@ U: And then?
 T: And then he hit me.
 
 # descent.begin
-U: There is step.
-T: Where?
-U: You are standing on it.
+U: There are steps here. Go slow.
+T: How many?
+U: I don't know. I can't see them also.
 
 T: How far is it?
 U: To bottom? We did it in half day last time, but you had rope.
 
 T: Hang on, I've lost the wall.
 U: It's by your hand. Other hand.
+
+T: Is this the edge?
+U: No, edge is more to left. Put your foot out.
 
 # descent.fortress
 T: Did it come down?
@@ -845,8 +853,8 @@ T: No, I know, but what do we call it?
 
 # stair.closed
 U: You called me Kalak.
-T: When?
-U: Just now, when you were on floor. I said yes, what is it, and you didn't say.
+T: I'm sorry.
+U: Don't be sorry. Get up.
 
 U: I said use other one!
 T: It wouldn't come.
@@ -893,25 +901,23 @@ U: I thought it was still good.
 T: So did I.
 
 # eleven
-T: They had eleven years of it here. I'd forgotten about the hill.
-U: Which hill?
-T: That one. There used to be a hut on it.
+T: That's the hill with the hut on it.
+U: There's no hut.
+T: No, well, there was one. We kept the rope in it.
 
 T: That field's where the barley was, only you couldn't get it in. You'd get it up so high, and then there'd be a lot of them through it, or us.
 U: Or storm.
 T: Yes, or that.
 
 U: What did you eat there?
-T: There was a man who had a cart, he used to come up, I think he was called Teshev.
-U: And?
-T: He brought the crab up. You were asking about the food.
+T: What they had. There was a fellow with a cart who did crab, and there was some sort of a cake.
 
 U: Where did you sleep?
 T: That barn. No, not that one. It's burnt, the one I mean.
 
 # eleven.begin
 U: Which one is this?
-T: The long one. This is somewhere in the middle of it. The sixth year, I think.
+T: Eleven years, this one. It's somewhere about the sixth, I should think, or the seventh.
 
 T: Get in behind that rock when it starts.
 U: Which rock? There's nothing here, only rocks.
@@ -921,8 +927,9 @@ T: There's a dog lives under that one.
 U: Under fortress?
 T: Well, he did.
 
-U: Did that one always have two floors?
-T: I don't know. Three. You broke one.
+T: That had another floor on it, I thought.
+U: You broke it.
+T: Did I? When?
 
 U: They're coming out of back.
 T: How many?
@@ -930,7 +937,7 @@ U: Some. Six, there's one carrying another one.
 
 # eleven.held
 T: Is it still raining?
-U: Yes.
+U: Not so much. You can go out.
 
 U: Somebody is shouting at you from that house.
 T: What's he want?
@@ -945,21 +952,18 @@ T: We had everybody in the one big house, and Nale had them all say their names.
 U: Why names?
 T: I don't know. It was his idea.
 
-U: They could say name also.
-T: No, they don't talk. Or I never heard one.
-U: I heard.
+U: Did they say anything, when they came?
+T: Not that I heard. Their mouths went a bit.
 
-T: One of them came in and sat down. Right there with everybody else, against the wall.
-U: And nobody said anything?
-T: They thought it was me. I was out the back.
+U: Did they come in?
+T: One did. It was stood in the kitchen, and the cook thought it was Nale.
 
-T: Kalak's one came up to the window.
-U: What did he do?
-T: Who, Kalak? He shouted at it.
+T: Kalak wouldn't have the shutters closed. He wanted to see his one when it came.
+U: Did it come?
+T: It came round about twice, I think. Then it went off up the road.
 
-U: Where was I?
-T: You weren't there yet, this was all before you.
-U: I was somewhere.
+U: Where was I then?
+T: I didn't know you then. You'd have been up on your mountain.
 
 # night.begin
 U: Stand still! When you walk, they walk.
@@ -991,9 +995,8 @@ T: What happened over there?
 U: They opened door. I said to you, left side, left side.
 
 # ferry
-T: It was only supposed to be for the morning.
-U: What was?
-T: Me, up there. Jezrien said he'd send somebody up after.
+U: Why was it only you?
+T: Well, it was just to be for the morning. Jezrien had the whole list of who was where, and I think he got it muddled.
 
 T: There was a sort of a path, about as wide as this, and the river that side, and you couldn't get round.
 U: So they come one by one.
@@ -1009,7 +1012,10 @@ U: On boat?
 T: No, he wouldn't have it on. It was still there after, it was on its side in the mud.
 
 U: How long did you stand there?
-T: All that day, and then it got dark, and then I don't know.
+T: Since it got light. He'd started the boat by then, he'd done two or three already.
+
+U: Did you sit down at all?
+T: I sat on the wall for a bit, after they'd had the second lot.
 
 # ferry.begin
 T: Where does it go from?
@@ -1017,6 +1023,10 @@ U: Down there by poles. He says ten people, and no animals.
 
 T: Is that all of them, or are there more coming down?
 U: There are more. There's whole road of them.
+
+U: What is that man carrying?
+T: That's his door. He won't leave it.
+U: They let him on with door?
 
 # ferry.fortress
 T: Are they getting on?
@@ -1046,6 +1056,63 @@ U: You let too many by!
 T: I can see that.
 
 T: Everyone back! Leave that, get back there!
+
+# past.storm
+U: What is that noise?
+T: That's only the grass. It goes in when there's one on the way.
+
+U: Sky is black over there.
+T: Over where?
+U: Behind you. It's coming this way.
+
+T: How long have we got?
+U: Not long. Go behind big one, there.
+
+T: That's wind. Get in behind something.
+U: You carry me! You get in behind something!
+
+U: There's another one coming.
+T: Already?
+
+U: Wind is turning. Go, go.
+T: I'm going!
+
+# past.storm_over
+T: Has it gone over?
+U: It's over hill now. There's still water coming down from roofs.
+
+T: Are you wet?
+U: Of course I'm wet!
+
+T: Has that taken some of them off the road?
+U: Some. There's one on roof.
+
+# past.copy
+U: That one jumped when you jumped.
+T: Yes, I saw it.
+
+U: He has same arm as you.
+T: Which arm?
+U: That one, he does same thing with it.
+
+U: It came down where you were standing!
+T: I wasn't standing there.
+U: You were just now!
+
+# past.boat
+T: There he goes. How many's that?
+U: Ten. It's always ten.
+
+U: He's pushing off.
+T: Did that woman get on, with the baskets?
+U: I didn't see baskets.
+
+U: One of them wants to get off again.
+T: Well, he can't.
+
+T: He's got them all down one end.
+U: So shout to him.
+T: He can't hear me from here.
 
 # bark.opens
 T: It's down. Quick, get over there.
