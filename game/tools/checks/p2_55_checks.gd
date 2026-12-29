@@ -135,10 +135,25 @@ func _check_hud() -> void:
 	hud.card("A", KitText.FOES[&"kit_duelist"][1], Color.WHITE, &"", &"kit_duelist")
 	for i in 4:
 		await process_frame
-	var kits_end: float = (cells[0].box as Control).get_global_rect().end.x
+	var was: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	# The longest thing there is to say about anybody.
+	var longest: String = KitText.FOES[&"kit_duelist"][1]
+	for words: Array in KitText.FOES.values():
+		longest = words[1] if (words[1] as String).length() > longest.length() else longest
+	hud._cards.clear()
+	hud._card_left = 0.0
+	hud.card("A", longest, Color.WHITE, &"", &"kit_duelist")
+	await _seconds(KitHud.CARD_COMES + 0.1)
 	var wide: Rect2 = hud._card.get_global_rect()
-	_check("HUD: a long card has two lines and keeps clear of the kits", hud._card_icon.shown == &"kit_duelist" and wide.size.x > short and wide.size.x < 1280.0 - 2.0 * kits_end,
-			"%.0f and %.0f wide, the kits end at %.0f" % [short, wide.size.x, kits_end])
+	var window: Vector2 = hud._root.size
+	# Not on him: he stands in the middle, and his buttons and his Health are under him.
+	var health: Rect2 = (hud._health.back as Control).get_global_rect()
+	var map: Rect2 = hud._map.get_global_rect()
+	_check("HUD: a long card has several lines and keeps clear of him, his Health and the small map", hud._card_icon.shown == &"kit_duelist" and wide.size.x > short
+			and wide.position.x >= health.end.x and wide.position.y >= map.end.y and wide.end.x <= window.x and wide.end.y <= window.y,
+			"%.0f and %.0f wide, from %.0f, Health ends at %.0f, the map at %.0f of %s" % [short, wide.size.x, wide.position.x, health.end.x, map.end.y, window])
+	root.size = was
 
 
 func _check_faces() -> void:

@@ -91,6 +91,7 @@
 | P2-62: The Pass, a fourth run on Roshar: what they go for walks the length of the map, and he clears the road before it (spec v1.77) | Feature | 🔶 In Progress — bots and pictures only; **your playtest next** |
 | P2-63: A Fortress shows how much of it is left: three models, nine stones that are its Health (spec v1.78) | Asset | 🔶 In Progress — checks and pictures only; **your playtest next** |
 | P2-64: What breaks off a Fortress is stone for the Earthshaper and falls on whoever stands there (spec v1.79) | Feature | 🔶 In Progress — checks and bots only; **your playtest next** |
+| P2-65: The cards that say what is new, out of his way (spec v1.80) | Feature | 🔶 In Progress — checks and pictures only; **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

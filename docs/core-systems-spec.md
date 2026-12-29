@@ -1715,3 +1715,12 @@ Begun as Earthshaper, the bot Held Three roads 3 of 8 times (v1.76). The first F
 | 4 | The bot goes up to a Fortress when it has no wall and no stone for one | `kit_bot.gd` | Its spikes cost nothing |
 
 The bot, Three roads begun as Earthshaper with two runs Held before, seeds 1 to 8: Held 6 of 8 in 288 to 536 s. With 2 and 4 but without 1: 2 of 4.
+
+### v1.80 — 2026-12-29 (P2-65: the cards out of his way)
+
+Jamison: "we still want those basic loops and QoL/UI to be tight tight tight". A card that says what is new (an ability, somebody he meets, what he won) lay over his buttons, and so over his legs and whoever was at his feet, for 7 to 25 seconds.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Cards are in the bottom right corner, under the small map and beside his Health. They come in from the side | `KitHud._build_card`, `CARD_WIDE` 288 | Nothing else is there, on any map |
+| 2 | The button of the ability a card is about glows until he has used it | `KitHud._show_slots` | The card is no longer right over it |

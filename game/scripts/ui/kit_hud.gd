@@ -20,7 +20,10 @@ const ELITES := 2
 const BAR_WIDE := 130.0
 const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
-const CARD_WIDE := 480.0
+const CARD_WIDE := 288.0
+## How a card comes in from the side, so he sees that one is there.
+const CARD_COMES := 0.2
+const CARD_FROM := 60.0
 const SLOT_WIDE := 66.0
 ## An ability that is ready again lights up for this long.
 const READY_SECONDS := 0.35
@@ -105,6 +108,7 @@ func _ready() -> void:
 	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top()
 	_build_bottom()
+	_build_card()
 	_build_kits()
 	_map = KitMap.new()
 	_map.run = run
@@ -338,31 +342,6 @@ func _build_bottom() -> void:
 	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.offset_bottom = -14.0
 
-	_card = PanelContainer.new()
-	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card_style = StyleBoxFlat.new()
-	_card_style.bg_color = Color("0b0b0e", 0.88)
-	_card_style.border_width_left = 4
-	_card_style.set_content_margin_all(12.0)
-	_card.add_theme_stylebox_override(&"panel", _card_style)
-	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var beside := HBoxContainer.new()
-	beside.add_theme_constant_override(&"separation", 14)
-	_card.add_child(beside)
-	_card_icon = KitIcons.image(&"light", 3)
-	beside.add_child(_card_icon)
-	var words := VBoxContainer.new()
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_theme_constant_override(&"separation", 2)
-	beside.add_child(words)
-	_card_name = _text("", 20, TEXT)
-	words.add_child(_card_name)
-	_card_line = _text("", 16, TEXT)
-	_card_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(_card_line)
-	_card.visible = false
-	column.add_child(_card)
-
 	var slots := HBoxContainer.new()
 	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slots.add_theme_constant_override(&"separation", 6)
@@ -380,6 +359,34 @@ func _build_bottom() -> void:
 	_health = _bar(Vector2(420.0, 14.0), KitLook.PALETTE.color(&"bone"))
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.add_child(_health.back)
+
+
+## What is new, in the corner under the small map: over his buttons it lay on
+## him and whoever was at his feet.
+func _build_card() -> void:
+	_card = PanelContainer.new()
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_style = StyleBoxFlat.new()
+	_card_style.bg_color = Color("0b0b0e", 0.88)
+	_card_style.border_width_left = 4
+	_card_style.set_content_margin_all(12.0)
+	_card.add_theme_stylebox_override(&"panel", _card_style)
+	var beside := HBoxContainer.new()
+	beside.add_theme_constant_override(&"separation", 14)
+	_card.add_child(beside)
+	_card_icon = KitIcons.image(&"light", 3)
+	beside.add_child(_card_icon)
+	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override(&"separation", 2)
+	beside.add_child(words)
+	_card_name = _text("", 20, TEXT)
+	words.add_child(_card_name)
+	_card_line = _text("", 16, TEXT)
+	_card_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(_card_line)
+	_card.visible = false
+	_root.add_child(_card)
 
 
 ## His kits in the corner, out of the way of what he looks at.
@@ -495,7 +502,7 @@ static func face_of(who: StringName) -> StringName:
 	return &"taln_far" if given >= tuning.far_given else (&"taln_less" if given >= tuning.other_given else &"taln")
 
 
-## Something new, over the buttons, one after the other.
+## Something new, one after the other.
 func card(title: String, line: String, color: Color, ability: StringName = &"", icon: StringName = &"light") -> void:
 	_cards.append([title, line, color, ability, icon])
 
@@ -575,7 +582,7 @@ func _process(delta: float) -> void:
 			_card_name.visible = not (next[0] as String).is_empty()
 			_card_name.add_theme_color_override(&"font_color", next[2])
 			_card_line.text = KitText.with_buttons(next[1])
-			# As wide as it needs, but clear of the kits beside it.
+			# As wide as it needs, but clear of his Health beside it.
 			_card_line.custom_minimum_size.x = minf(CARD_WIDE, ceilf(_card_line.get_theme_font(&"font").get_string_size(
 					_card_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16).x) + 2.0)
 			_card_style.border_color = next[2]
@@ -583,6 +590,11 @@ func _process(delta: float) -> void:
 			_card_icon.shown = next[4]
 			_card_left = CARD_SECONDS
 			_card_up = 0.0
+	if _card.visible:
+		var there: float = ease(clampf(_card_up / CARD_COMES, 0.0, 1.0), 0.4)
+		_card.modulate.a = there
+		_card.reset_size()
+		_card.position = _root.size - _card.size - Vector2(16.0 - CARD_FROM * (1.0 - there), 14.0)
 	_show_pops(dt)
 
 
@@ -671,6 +683,9 @@ func _show_slots(dt: float) -> void:
 		slot.lit = maxf(0.0, slot.lit - dt)
 		(slot.name as Label).modulate.a = 1.0 if ready else 0.6
 		var lit: float = 0.35 if run.hands.held(button) else 0.5 * slot.lit / READY_SECONDS
+		# The one a card is about, until he has used it.
+		if _card.visible and ability == _card_for and run.progress.waits_for(_card_for):
+			lit = maxf(lit, 0.28 + 0.22 * sin(_card_up * 6.0))
 		(slot.style as StyleBoxFlat).border_color = Color(kit.color(), 1.0 if ready else 0.4)
 		(slot.style as StyleBoxFlat).bg_color = DARK if lit <= 0.0 else DARK.lerp(Color(kit.color(), 0.8), lit)
 
