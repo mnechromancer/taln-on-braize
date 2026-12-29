@@ -30,6 +30,7 @@ const NINE := 9
 ## The size a Fortress is modelled in.
 const FORT_RADIUS := 2.4
 const FORT_HEIGHT := 7.0
+const ICONS: Dictionary[StringName, StringName] = {&"": &"thunderclast", KitClast.RAM: &"thunderclast_runs", KitClast.HAND: &"thunderclast_grips"}
 const FORT: KitFortTuning = preload("res://data/tuning/kits/kit_fort_tuning.tres")
 
 var max_hp: float = 1.0
@@ -37,6 +38,11 @@ var hp: float = 1.0
 ## Nobody can hurt it yet (the breaker, until every outpost is down).
 var is_shut: bool = false
 var is_down: bool = false
+## It is in the ground (KitGrip): nothing stands there, and only somebody down
+## there too can hurt it.
+var is_under: bool = false
+## Which Thunderclast it is (KitClast.of).
+var kind: StringName = &""
 ## A hit counts for this much of itself (the Thunderclast in the lake, KitLake).
 var takes: float = 1.0
 ## Seconds each eye stays open.
@@ -52,6 +58,7 @@ var _body: Node3D
 var _plain: Node3D
 var _dressed: Node3D
 var _shape: CollisionShape3D
+var _solid: bool = true
 var _shut_ring: MeshInstance3D
 ## As it is in the scene: radius and height.
 var _own_size := Vector2.ZERO
@@ -123,24 +130,23 @@ func _ready() -> void:
 
 ## Another body for the breaker (KitClast.of), before a run begins with it. Its
 ## size is the body's own.
-func be(kind: StringName) -> void:
-	if clast == null or (clast is KitRam) == (kind == KitClast.RAM):
+func be(to: StringName) -> void:
+	if clast == null or kind == to:
 		return
 	var shown: bool = _dressed.visible
 	_dressed.queue_free()
 	_lids.clear()
-	_wear(kind)
+	_wear(to)
 	_dressed.visible = shown
-	var ram: KitRamTuning = clast.tuning as KitRamTuning
-	radius = ram.radius if ram else _own_size.x
-	height = ram.height if ram else _own_size.y
+	radius = clast.tuning.radius if clast.tuning.radius > 0.0 else _own_size.x
+	height = clast.tuning.height if clast.tuning.height > 0.0 else _own_size.y
 	(_shape.shape as CylinderShape3D).radius = radius
-	(_shape.shape as CylinderShape3D).height = height
-	_shape.position.y = height * 0.5
+	cut_to(1.0)
 
 
-func _wear(kind: StringName) -> void:
-	clast = KitClast.of(kind)
+func _wear(to: StringName) -> void:
+	kind = to
+	clast = KitClast.of(to)
 	_dressed = clast
 	for i in eyes.size():
 		_lids.append(clast.add_eye(clast.tuning.eyes[i], clast.tuning.eyes_on[i], EYE_WIDE))
@@ -156,7 +162,7 @@ func show_dressed(on: bool) -> void:
 
 ## Its picture beside its bar and over its place.
 func icon() -> StringName:
-	return &"fortress" if not is_breaker else &"thunderclast_runs" if clast is KitRam else &"thunderclast"
+	return ICONS[kind] if is_breaker else &"fortress"
 
 
 ## True while the breaker's own body shows whether it is shut.
@@ -170,6 +176,8 @@ func set_up(full: float, shut: bool) -> void:
 	is_down = false
 	is_shut = shut
 	takes = 1.0
+	is_under = false
+	cut_to(1.0)
 	_shut_ring.visible = shut and not is_dressed()
 	_body.scale = Vector3.ONE
 	_coming.clear()
@@ -181,7 +189,7 @@ func set_up(full: float, shut: bool) -> void:
 		clast.reset(shut)
 	if fort:
 		fort.reset()
-	_shape.disabled = false
+	make_solid(true)
 	visible = true
 	for i in open_left.size():
 		open_left[i] = 0.0
@@ -194,9 +202,36 @@ func open_up() -> void:
 		clast.is_up = true
 
 
-## True if it counted.
-func hurt(amount: float, at: Vector3) -> bool:
-	if is_down or is_shut or amount <= 0.0:
+## Into the ground, or out of it.
+func go_under(on: bool) -> void:
+	is_under = on
+	make_solid(not on and not is_down)
+
+
+## Whether anything runs into it. Whoever is inside is let out first.
+func make_solid(on: bool) -> void:
+	_shape.set_deferred(&"disabled", not on)
+	_solid = on
+
+
+func is_solid() -> bool:
+	return _solid
+
+
+## Only this much of its height stands in anybody's way.
+func cut_to(share_of_it: float) -> void:
+	(_shape.shape as CylinderShape3D).height = height * share_of_it
+	_shape.position.y = height * share_of_it * 0.5
+
+
+## How high what stands in the way is now.
+func tall() -> float:
+	return (_shape.shape as CylinderShape3D).height
+
+
+## True if it counted. from_below: by somebody who is under the map too.
+func hurt(amount: float, at: Vector3, from_below: bool = false) -> bool:
+	if is_down or is_shut or amount <= 0.0 or (is_under and not from_below):
 		return false
 	amount *= takes
 	hp = maxf(0.0, hp - amount)
@@ -258,7 +293,7 @@ func gap_to(at: Vector3) -> float:
 
 
 func open_an_eye(which: int, seconds: float) -> void:
-	if which >= 0 and which < open_left.size() and not is_shut and not is_down:
+	if which >= 0 and which < open_left.size() and not is_shut and not is_down and not is_under:
 		open_left[which] = seconds
 
 

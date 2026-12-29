@@ -40,6 +40,8 @@ var _falls: Array[MeshInstance3D] = []
 var _falls_material: ShaderMaterial
 var _lane: MeshInstance3D
 var _lane_material: ShaderMaterial
+var _grip: MeshInstance3D
+var _grip_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -299,6 +301,33 @@ func show_lane(from: Vector3, to: Vector3, half: float, share: float) -> void:
 func hide_lane() -> void:
 	if _lane:
 		_lane.visible = false
+
+
+## The ring their Thunderclast is in under the ground, and where its fingers will
+## close (KitGrip). share: how much of the warning is over, 0 while it still goes.
+func show_grip(at: Vector3, radius: float, share: float) -> void:
+	if _grip == null:
+		_grip_material = ShaderMaterial.new()
+		_grip_material.shader = preload("res://shaders/kit_grip.gdshader")
+		_grip_material.render_priority = 1
+		_grip_material.set_shader_parameter("color", KitLook.foe_light())
+		_grip_material.set_shader_parameter("dark", Color(KitLook.core_of(KitLook.foe_light()), 0.6))
+		var card := PlaneMesh.new()
+		card.size = Vector2.ONE
+		_grip = KitLook.part(card, _grip_material)
+		_grip.top_level = true
+		_grip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_grip)
+	_grip.visible = true
+	_grip.global_transform = Transform3D(Basis().scaled(Vector3(radius * 2.0 + 2.0, 1.0, radius * 2.0 + 2.0)), Vector3(at.x, 0.07, at.z))
+	_grip_material.set_shader_parameter("middle", Vector2(at.x, at.z))
+	_grip_material.set_shader_parameter("wide", radius)
+	_grip_material.set_shader_parameter("share", share)
+
+
+func hide_grip() -> void:
+	if _grip:
+		_grip.visible = false
 
 
 func _edge(node: MeshInstance3D, from: Vector3, to: Vector3, thick: float) -> void:

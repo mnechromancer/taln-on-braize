@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="KitGraspTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_grasp_tuning.gd" id="1_grasp"]
+
+[resource]
+script = ExtResource("1_grasp")
+eyes = Array[Vector3]([Vector3(1.8, 4.7, 4.95), Vector3(-2.63, 4.7, -4.56), Vector3(0, 1.9, 0)])
+eyes_on = Array[StringName]([&"Mid0", &"Mid5", &"Chest"])
+eye_pull = 1.5
+palm_pull = 0.3
+kneel_down = 1.4
+rise_seconds = 1.6
+heart_energy = 4.0
+heart_range = 8.0
+wisps = 28
+radius = 3.9
+height = 6.6
+ring = 4.3
+ring_under = 4.8
+tips_out = 1.3
+long = 8.8
+turns = 0.16
+crown = Vector3(-0.3, 0.3, 0.45)
+fist = Vector3(0.12, 0.62, 0.72)
+open = Vector3(-1.32, -0.12, 0.1)
+shut = Vector3(0.1, 0.55, 0.95)
+opens = 4.5
+sinks = 11.0
+flung = 16.0
+after_another = 0.04
+drums = 0.55
+drums_far = 0.34
+leans = 0.24
+shakes = 0.035

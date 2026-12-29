@@ -136,7 +136,7 @@ const MARCH_AIM_ANY := "Break one Fortress. Any of them."
 const MARCH_AIM_WALL := "Go to your wall."
 const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
-const AIM_RAM_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
+const AIM_GOES_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
 const AIM_WALKS := "It walks. Stop it before the Well."
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
@@ -487,10 +487,22 @@ const NOT_NOW := "Not down here"
 const OUTPOST_FELL := "The %s Fortress is down"
 const BREAKER_OPENED := "You can hurt the Thunderclast now"
 const BREAKER_ROSE := "It gets up"
-const RAM_ROSE := "It goes for the Well"
-const RAM_MARKS := "It runs where the ground is marked. Get out of there"
-const RAM_STOPS := "Stand behind a pillar and it runs into it"
-const RAM_STUCK := "It's stuck. Hit it now"
+## What he is told about a Thunderclast that doesn't throw: when it gets up, the
+## first and the second time it marks the ground, and when it is stuck.
+const HABITS: Dictionary[StringName, Dictionary] = {
+	&"ram": {
+		&"rose": "It goes for the Well",
+		&"marks": "It runs where the ground is marked. Get out of there",
+		&"again": "Stand behind a pillar and it runs into it",
+		&"stuck": "It's stuck. Hit it now",
+	},
+	&"hand": {
+		&"rose": "It goes for the Well",
+		&"marks": "It comes after you under the ground. Get out of its ring",
+		&"again": "Hold {under} in its ring. Let go once it has closed, and you break it open",
+		&"stuck": "It's stuck. Hit it now",
+	},
+}
 const TOWER_FELL := "They broke a tower of yours"
 
 const HELD := "The Well stands"

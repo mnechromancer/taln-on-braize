@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="KitGripTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_grip_tuning.gd" id="1_grip"]
+
+[resource]
+script = ExtResource("1_grip")
+waits = 2.6
+sinks = 0.6
+sees = 28.0
+for_him = 0.7
+pace = 15.0
+near = 1.2
+follows = 3.5
+from_home = 36.0
+wide = 5.0
+warns = 1.0
+closes = 0.3
+over_it = 5.6
+damage = 36.0
+ally_damage = 60.0
+own_damage = 40.0
+throws_out = 11.0
+throws_up = 13.0
+stuck = 2.8
+stuck_met = 4.2
+takes = 1.5
+takes_open = 2.0
+wall_damage = 90.0
+burst = 110.0
+lies_open = 4.6
+burst_up = 9.0
+palm_speed = 14.0
+palm_after = 0.9
+palm = 2.0
+waits_walking = 3.6
+dash = 12.0
+stuck_walking = 2.2

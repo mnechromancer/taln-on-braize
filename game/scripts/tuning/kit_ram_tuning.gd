@@ -1,11 +1,8 @@
 class_name KitRamTuning
 extends KitClastTuning
-## How the body of the Thunderclast that runs moves (P2-85, spec v1.99), and how
-## big it is. What it does is KitChargeTuning's.
+## How the body of the Thunderclast that runs moves (P2-85, spec
+## v1.99). What it does is KitChargeTuning's.
 
-## What stands in the way of a blow, and of him.
-@export_range(0.5, 10.0, 0.1, "suffix:m") var radius: float = 0.5
-@export_range(1.0, 20.0, 0.1, "suffix:m") var height: float = 1.0
 ## The model is drawn this many times its size.
 @export_range(0.1, 5.0, 0.01) var big: float = 1.0
 ## How fast it turns on the spot.

@@ -4,13 +4,15 @@ extends Node3D
 ## joints. It kneels like a heap of rock while it is shut, gets up, breathes and
 ## looks at whoever it is after, lifts an arm to throw, walks with its feet on
 ## the ground, and comes apart when it falls. Only how it looks: KitFoeStone is
-## what stands there, and the run says what it does. The other one (KitRam) is of
-## the same stones, and has a body and a way of moving of its own.
+## what stands there, and the run says what it does. The other two (KitRam,
+## KitGrasp) are of the same stones, and have a body and a way of moving of their own.
 
 const BODY: PackedScene = preload("res://art/models/kit_clast.glb")
 const TUNING: KitClastTuning = preload("res://data/tuning/kits/kit_clast_tuning.tres")
-## The one that runs (P2-85). &"" is this one, which throws.
+## The one that runs (P2-85), and the one that comes up out of the ground (P2-86).
+## &"" is this one, which throws.
 const RAM := &"ram"
+const HAND := &"hand"
 const STONE := &"Clast_Stone"
 const SIDES: Array[StringName] = [&"R", &"L"]
 
@@ -54,8 +56,17 @@ var _rubble := KitRubble.new()
 
 ## The body of this kind of Thunderclast.
 static func of(kind: StringName) -> KitClast:
-	var out: KitClast = KitRam.new() if kind == RAM else KitClast.new()
-	out.set_up(KitRam.RAM_TUNING if kind == RAM else TUNING)
+	var out: KitClast
+	match kind:
+		RAM:
+			out = KitRam.new()
+			out.set_up(KitRam.RAM_TUNING)
+		HAND:
+			out = KitGrasp.new()
+			out.set_up(KitGrasp.GRASP_TUNING)
+		_:
+			out = KitClast.new()
+			out.set_up(TUNING)
 	return out
 
 

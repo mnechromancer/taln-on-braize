@@ -54,6 +54,11 @@ var stays_back: bool = false
 var banks: bool = false
 ## As Plaguebringer he comes up on top of a stone and shoots from there.
 var climbs: bool = false
+## Seconds before he does something about standing in what the Thunderclast has marked.
+var late: float = 0.0
+## In the ring of the one that comes up out of the ground he goes under the map, and
+## comes up in the middle of it (P2-86).
+var bursts: bool = false
 ## How far from a Fortress he stands as Plaguebringer. It throws 25 m.
 var thorns_from: float = 32.0
 
@@ -70,6 +75,7 @@ var _holding: Dictionary = {}
 var _way: KitWay
 var _stone: KitFoeStone
 var _shy: float = 0.0
+var _marked_for: float = 0.0
 var _under_left: float = 0.0
 var _off: Vector3 = Vector3.ZERO
 ## Whom he wants to land on once he is off the stone; null: he hasn't thrown himself at one.
@@ -119,6 +125,8 @@ func _physics_process(_delta: float) -> void:
 		_at_the_wall(dt)
 		return
 	_shy = maxf(0.0, _shy - dt)
+	if bursts and _bursts():
+		return
 	var goal: Vector3 = _goal()
 	_go(goal)
 	_turn(dt)
@@ -139,6 +147,27 @@ func _physics_process(_delta: float) -> void:
 		_hands.release(&"right")
 	if _next <= 0.0 and _decide(goal):
 		_next = beat * rng.randf_range(0.7, 1.3)
+
+
+## Whether he is in its ring for that, and does it.
+func _bursts() -> bool:
+	var grip := run.habit as KitGrip
+	if grip == null or run.breaker.is_down:
+		return false
+	var off: float = run.breaker.global_position.distance_to(_taln.global_position)
+	var is_down_there: bool = _taln.state == KitTaln.State.UNDER
+	var closes: bool = grip.step == KitHabit.RUNS or grip.is_set()
+	if is_down_there and (grip.step == KitHabit.STUCK and not grip.is_open or not closes and grip.step != KitHabit.MARKS):
+		if off < 2.0 or grip.step != KitHabit.STUCK:
+			_hands.release(&"under")
+	elif not closes or off > KitGrip.tuning.wide or not (is_down_there or _taln.state == KitTaln.State.GROUND and _taln.under_left <= 0.0):
+		return false
+	elif not is_down_there and grip.left < 0.5:
+		_holding = {}
+		_press(&"under")
+		_under_left = 3.0
+	_go(run.breaker.global_position)
+	return true
 
 
 ## The end of the whole way: he goes to his wall and makes his mark.
@@ -232,13 +261,9 @@ func _seam_to_fill() -> KitSeam:
 
 func _goal() -> Vector3:
 	var me: Vector3 = _taln.global_position
-	for slam: Dictionary in run._slams:
-		var out: Vector3 = me - (slam.at as Vector3)
-		out.y = 0.0
-		if out.length() < run.tuning.slam_radius + 1.0:
-			return me + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * 6.0
-	var aside: Variant = run.charge.clear_of(me, 1.0) if run.charge else null
-	if aside != null:
+	var aside: Variant = run.clear_of_marks(me, 1.0)
+	_marked_for = _marked_for + 1.0 / Engine.physics_ticks_per_second if aside != null else 0.0
+	if aside != null and _marked_for > late:
 		return me + (aside - me).normalized() * 6.0
 	# On Roshar: out of the storm, or where his copies go away from the town.
 	var safe: Variant = run.story.past.safe_place(me) if run.story.past else null

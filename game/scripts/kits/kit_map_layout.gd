@@ -62,7 +62,8 @@ enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 @export var goal: Goal = Goal.WELL
 
 @export_group("A run there")
-## Which Thunderclast it has: &"" for the one that throws, KitClast.RAM for the one that runs.
+## Which Thunderclast it has: &"" for the one that throws, KitClast.RAM for the
+## one that runs, KitClast.HAND for the one that comes up out of the ground.
 @export var clast: StringName = &""
 ## How many kits a run there has; 0: as KitRunTuning says.
 @export_range(0, 4, 1) var kits_most: int = 0

@@ -288,6 +288,9 @@ func _strike_up() -> void:
 	var at: Vector3 = taln.global_position
 	var slots: PackedInt32Array = run.swarm().indices_in_radius(at, body.below_radius)
 	var stone: KitFoeStone = run.foe_stone_near(at, body.below_radius)
+	if stone == null and run.breaker.is_under and run.breaker.gap_to(at) <= body.below_radius:
+		# It is down here with him.
+		stone = run.breaker
 	_below_left = body.below_interval
 	run.swarm().set_striker(Kit.STRIKERS.get(run.hand.id, 0))
 	for slot: int in slots:
@@ -299,7 +302,7 @@ func _strike_up() -> void:
 		run.swarm().strike(slot, body.below_damage * run.hand.power(), Damage.Type.KINETIC, out * 3.0)
 		run.swarm().lift_enemy(slot, body.below_lift * (1.4 if run.hand == run.meteor() else 1.0))
 	if stone:
-		stone.hurt(body.below_damage * run.hand.power(), at)
+		stone.hurt(body.below_damage * run.hand.power(), at, true)
 	run.fx.spike(at, run.hand.color())
 	run.fx.ring(at, body.below_radius, run.hand.color(), 0.25)
 	run.sounds.play(&"below", at, 0.6 if slots.is_empty() and stone == null else 1.0)

@@ -39,7 +39,7 @@ func _run() -> void:
 ## A new run on the map with three roads, every Fortress down and nobody else there.
 func _open_it(first: StringName = &"meteor") -> void:
 	await _fresh(first)
-	charge = run.charge
+	charge = run.habit as KitCharge
 	breaker = run.breaker
 	tuning = KitCharge.tuning
 	home = breaker.global_position
@@ -70,7 +70,7 @@ func _until_step(step: int, most: float) -> bool:
 
 func _check_where() -> void:
 	await _fresh()
-	_check("Where: the first map has the one that throws", run.charge == null and not run.breaker.clast is KitRam, "")
+	_check("Where: the first map has the one that throws", run.habit == null and not run.breaker.clast is KitRam, "")
 	var size := Vector2(run.breaker.radius, run.breaker.height)
 	run.breaker.be(KitClast.RAM)
 	var ram := Vector2(run.breaker.radius, run.breaker.height)
@@ -85,13 +85,13 @@ func _check_where() -> void:
 	(run.get_node(^"KitMenu") as KitMenu)._shut()
 	run.story.begin(STORY.station(&"parting"))
 	await _ticks(4)
-	_check("Where: at The Parting the same map has it", run.charge != null and run.breaker.clast is KitRam, "")
+	_check("Where: at The Parting the same map has it", run.habit is KitCharge and run.breaker.clast is KitRam, "")
 	run.breaker_walks = false
 
 
 ## Where he is told what it does, at The Parting: once each, and by its own names.
 func _check_words() -> void:
-	charge = run.charge
+	charge = run.habit as KitCharge
 	breaker = run.breaker
 	tuning = KitCharge.tuning
 	home = breaker.global_position
@@ -102,14 +102,14 @@ func _check_words() -> void:
 		stone.hurt(1.0e9, stone.global_position)
 	await _ticks(4)
 	called.assign(run.story.talk._due.map(func(one: Dictionary) -> StringName: return one.name))
-	_check("Words: Toa'uma says what lies there, not what he says about the other", called.has(KitTalk.RAM) and not called.has(KitTalk.OPENS), str(called))
+	_check("Words: Toa'uma says what lies there, not what he says about the other", called.has(&"bark.ram_opens") and not called.has(&"bark.opens"), str(called))
 	_check("Words: its own picture by its bar and over its place", breaker.icon() == &"thunderclast_runs" and KitIcons.has(breaker.icon()) and run.outposts[0].icon() == &"fortress", "")
 	for turn in 3:
 		await _runs_for(home + Vector3(0.0, 0.0, 16.0))
 		taln.reset_body(home + Vector3(30.0, 0.0, 16.0))
 		await _until_step(KitCharge.STUCK, 6.0)
 		await _until_step(KitCharge.WAITS, 6.0)
-	for text: String in [KitText.RAM_MARKS, KitText.RAM_STUCK, KitText.RAM_STOPS]:
+	for text: String in [KitText.HABITS[&"ram"].marks, KitText.HABITS[&"ram"].stuck, KitText.HABITS[&"ram"].again]:
 		_check("Words: he is told once: %s" % text, told.count(text) == 1, "%d times" % told.count(text))
 
 

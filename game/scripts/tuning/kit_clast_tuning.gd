@@ -2,6 +2,9 @@ class_name KitClastTuning
 extends Resource
 ## How the Thunderclast's body moves on the four-kit run (P2-48). Looks only.
 
+## What stands in the way of a blow, and of him; 0: as big as the stone in the scene.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var radius: float = 0.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var height: float = 0.0
 ## Where its eyes are in the straight body, and on which part.
 @export var eyes: Array[Vector3] = [Vector3(-0.8, 7.75, 3.3), Vector3(0.8, 7.75, 3.3), Vector3(0.0, 5.6, 2.3)]
 @export var eyes_on: Array[StringName] = [&"Head", &"Head", &"Chest"]

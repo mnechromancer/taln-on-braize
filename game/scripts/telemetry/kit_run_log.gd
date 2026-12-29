@@ -140,8 +140,8 @@ func add_to_summary(event: Dictionary) -> void:
 	event["foes_came"] = _run.foes.came.duplicate()
 	event["foes_fell"] = _run.foes.fell.duplicate()
 	event["combos"] = _run.combos.duplicate()
-	if _run.charge:
-		event["charge"] = {"runs": _run.charge.runs, "over_him": _run.charge.over_him, "ends": _run.charge.ends.duplicate()}
+	if _run.habit:
+		event[_run.habit.called()] = {"runs": _run.habit.runs, "over_him": _run.habit.over_him, "ends": _run.habit.ends.duplicate()}
 	event["uses"] = _all_uses.duplicate()
 	event["hand_seconds"] = _rounded(_hand_seconds)
 	event["view_seconds"] = _rounded(_view_seconds)

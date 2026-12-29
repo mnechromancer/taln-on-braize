@@ -428,13 +428,14 @@ func _wall_before(at: Vector3, radius: float, off: float, at_his_back: bool) -> 
 	return _raise_unless_in_his_way(across(at + way * (off - 0.5), KitTaln.bearing_of(way), tuning.wall_blocks))
 
 
-## The Thunderclast is about to run him down from where he doesn't look (P2-85).
+## The Thunderclast has marked where he stands (KitHabit), and he isn't looking there.
 func _wall_in_its_lane(at: Vector3) -> bool:
-	var charge: KitCharge = run.charge
-	if charge == null or not charge.is_set() or taln.state != KitTaln.State.GROUND or charge.clear_of(at, 0.0) == null \
-			or walls.any(func(wall: KitWall) -> bool: return wall.is_auto and charge.clear_of(wall.middle(), 0.0) != null):
+	var habit: KitHabit = run.habit
+	if habit == null or not habit.is_set() or taln.state != KitTaln.State.GROUND or habit.clear_of(at, 0.0) == null \
+			or walls.any(func(wall: KitWall) -> bool: return wall.is_auto and habit.clear_of(wall.middle(), 0.0) != null):
 		return false
-	return _raise_unless_in_his_way(across(at - charge.way * tuning.auto_lane_off, KitTaln.bearing_of(charge.way), tuning.wall_blocks))
+	var spot: Dictionary = habit.wall_for(at, tuning.auto_lane_off)
+	return _raise_unless_in_his_way(across(spot.at, KitTaln.bearing_of(spot.way), tuning.wall_blocks))
 
 
 ## Not where he looks, aims, walks or lands.

@@ -1987,7 +1987,7 @@ U: Where do you think? To Well!
 U: Taln, it looks at me.
 T: It's not looking at you.
 
-# bark.ram
+# bark.ram_opens
 T: That one's not kneeling. Is it getting up?
 U: It's up! It has four legs, this one.
 
@@ -2061,6 +2061,95 @@ U: I'm in pot. I hit my head on lid.
 
 U: Put another one there! Same place!
 T: With what?
+
+# bark.hand_opens
+T: What is that?
+U: I don't know. It wasn't there when we came.
+
+T: There's more of it under the ground.
+U: How much more?
+
+U: Go round it!
+T: Which way round?
+U: Any way!
+
+U: Nine. I counted twice.
+
+T: Don't stand on it.
+
+# bark.hand_rises
+T: It's gone down again. Where's it headed?
+U: To Well! Under road!
+
+T: That's not towards us.
+U: No. Well!
+
+T: Did it go past us?
+U: Yes, yes. Go back!
+
+U: It goes for Well now. I feel it in pot.
+
+U: Run! It's faster than you down there.
+
+# bark.hand_runs
+T: The ground's moving.
+U: Then you move!
+
+U: Move!
+T: Where to?
+U: Not there!
+
+U: It's under us!
+
+U: Stones in ground, all round you! Go!
+
+U: Here it comes, here, here!
+
+U: Out, out, out!
+
+# bark.hand_stuck
+T: How do I get in there?
+U: Why do you want in?
+
+T: Is that all of them shut?
+U: All nine. Hit!
+
+U: Hit that one!
+T: Which?
+U: That one, near you!
+
+U: It's shut! Hit it!
+
+T: It's got hold of nothing. Go on, quick.
+
+U: It caught only dirt. Ha!
+
+U: Eyes are open! On knuckles, there!
+
+# bark.hand_met
+T: Can it let go of that?
+U: Not soon. Go!
+
+U: That was loud.
+T: Your lid's off.
+U: Put it on, put it on.
+
+U: What was that?
+T: It hit something. Go on.
+
+# bark.hand_open
+U: Do they always open like that?
+T: First time I've tried it.
+
+U: Next time you say something before!
+T: I said hold on.
+U: You said nothing.
+
+U: You didn't say we go in there!
+T: I didn't know.
+
+T: Is it dead?
+U: No! It's only open. Hit it!
 
 # bark.down
 U: You were gone long time.

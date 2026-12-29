@@ -65,6 +65,8 @@ var lands: Callable
 var over_him: Callable
 ## Times he went down this run.
 var downs: int = 0
+## Where he was under the map when he last came up.
+var rose_from: Vector3 = Vector3.ZERO
 
 var body: KitBodyTuning
 var _down_left: float = 0.0
@@ -342,6 +344,7 @@ func rise() -> bool:
 		return false
 	collision_mask = 1
 	collision_layer = 1
+	rose_from = global_position
 	global_position = _top_of_it(global_position)
 	depth_share = 0.0
 	_sink(0.0)

@@ -18,14 +18,6 @@ signal stopped(name: StringName, index: int, line: int)
 
 const TUNING: KitTalkTuning = preload("res://data/tuning/kits/kit_talk_tuning.tres")
 ## The elites' and the trades' own calls are "bark." and their id.
-const OPENS := &"bark.opens"
-const RISES := &"bark.rises"
-## The same for the Thunderclast that runs (KitCharge), when it is about to run
-## him down, and when it is stuck.
-const RAM := &"bark.ram"
-const RAM_RISES := &"bark.ram_rises"
-const RAM_RUNS := &"bark.ram_runs"
-const RAM_STUCK := &"bark.ram_stuck"
 const DOWN := &"bark.down"
 const WELL_LOW := &"bark.well_low"
 const AT_WELL := &"bark.at_well"
@@ -39,7 +31,9 @@ const HURT := &"bark.hurt"
 const GIANT := &"bark.giant"
 const CROWD := &"bark.crowd"
 const RAM_MET := &"bark.ram_met"
-const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET]
+const HAND_MET := &"bark.hand_met"
+const HAND_OPEN := &"bark.hand_open"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -75,16 +69,18 @@ var heard: Array = []
 func _init(of: KitStory) -> void:
 	story = of
 	run = of.run
-	run.breaker_opened.connect(func() -> void: call_out(RAM if run.charge else OPENS))
-	run.breaker_rose.connect(func() -> void: call_out(RAM_RISES if run.charge else RISES))
-	run.lane_marked.connect(func(for_him: bool) -> void:
+	run.breaker_opened.connect(func() -> void: call_out(about_it(&"opens")))
+	run.breaker_rose.connect(func() -> void: call_out(about_it(&"rises")))
+	run.habit_marked.connect(func(for_him: bool) -> void:
 		if for_him:
-			call_out(RAM_RUNS))
-	run.lane_ended.connect(func(by: StringName) -> void:
-		if by == KitCharge.NOTHING:
-			call_out(RAM_STUCK)
-		else:
-			remark(RAM_MET, by != KitCharge.LEDGE))
+			call_out(about_it(&"runs")))
+	run.habit_ended.connect(func(by: StringName) -> void:
+		if by == KitHabit.NOTHING:
+			call_out(about_it(&"stuck"))
+		elif by in [KitGrip.BURST, KitGrip.PALM]:
+			remark(HAND_OPEN, true)
+		elif by != KitGrip.CAUGHT:
+			remark(about_it(&"met"), by != KitCharge.LEDGE))
 	run.taln().came_back.connect(call_out.bind(DOWN))
 	run.watch.warned.connect(call_out.bind(AT_WELL))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
@@ -95,6 +91,13 @@ func _init(of: KitStory) -> void:
 	run.taln().health.damaged.connect(func(_amount: float, _type: Damage.Type) -> void:
 		remark(HURT, run.taln().is_up() and run.taln().health.current < run.taln().health.tuning.max_health * tuning.hurt_low))
 	run.summon().bound.connect(remark.bind(GIANT, true))
+
+
+## The pool about this run's Thunderclast: when it can be hurt (&"opens"), goes for
+## the Well (&"rises"), and, for one that doesn't throw (KitHabit), goes for him
+## (&"runs"), is stuck (&"stuck") or has met something (&"met").
+func about_it(what: StringName) -> StringName:
+	return StringName("bark.%s_%s" % [run.habit.talks_as(), what]) if run.habit else StringName("bark.%s" % what)
 
 
 func reset() -> void:

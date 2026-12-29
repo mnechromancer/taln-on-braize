@@ -23,9 +23,10 @@ signal outpost_fell(stone: KitFoeStone)
 signal crushed(hits: int)
 signal breaker_opened
 signal breaker_rose
-## The Thunderclast that runs is about to (at him?), and what ended a run of it (KitCharge.WALL, ...).
-signal lane_marked(for_him: bool)
-signal lane_ended(by: StringName)
+## A Thunderclast that doesn't throw has marked where it will be (for him?), and
+## what came of it (KitHabit.WALL, ...).
+signal habit_marked(for_him: bool)
+signal habit_ended(by: StringName)
 signal well_hit(amount: float)
 ## Who joins the Well's guards on this road from now on, its outpost being down.
 signal road_won(road: int)
@@ -95,8 +96,8 @@ var over: bool = false
 ## "ground.kit": how he did on each kind of ground (KitMapLayout.stretches), by the kit in his hand.
 var by_ground: Dictionary[String, OnGround] = {}
 
-## What its Thunderclast does when it is the one that runs (P2-85); null for the one that throws.
-var charge: KitCharge
+## What its Thunderclast does when it is another than the one that throws (P2-85, P2-86); null for that one.
+var habit: KitHabit
 ## The enemies with a trade, and the elites (P2-49).
 var foes: KitFoes
 ## The station this run is, if it is one of his story's (P2-51).
@@ -230,10 +231,10 @@ func clast_kind() -> StringName:
 ## Begins with one kit, or with everything.
 func begin(first: StringName, everything: bool = false) -> void:
 	breaker.be(clast_kind())
-	charge = KitCharge.new(self) if clast_kind() == KitClast.RAM else null
-	if charge:
-		charge.marked.connect(_on_lane_marked)
-		charge.stopped.connect(_on_lane_ended)
+	habit = KitHabit.of(clast_kind(), self)
+	if habit:
+		habit.marked.connect(_on_habit_marked)
+		habit.stopped.connect(_on_habit_ended)
 	Cycle.director().begin_cycle(self)
 	progress.begin(first, everything)
 	var tougher: float = tuning.everything_health if everything else progress.stone_size()
@@ -271,8 +272,8 @@ func reset_for_cycle() -> void:
 	_counted_kills = 0
 	watch.reset()
 	pillars.reset()
-	if charge:
-		charge.reset()
+	if habit:
+		habit.reset()
 	over = false
 	_next_wave = tuning.first_wave
 	_next_eye = 5.0
@@ -363,7 +364,7 @@ func all_stones() -> Array[KitFoeStone]:
 
 ## Braize's stones that can be hurt now.
 func foe_stones() -> Array[KitFoeStone]:
-	return all_stones().filter(func(s: KitFoeStone) -> bool: return not s.is_down and not s.is_shut)
+	return all_stones().filter(func(s: KitFoeStone) -> bool: return not s.is_down and not s.is_shut and not s.is_under)
 
 
 ## Whether whoever has this id counts for much: a brute, an elite.
@@ -664,7 +665,7 @@ func _physics_process(delta: float) -> void:
 	_outposts_throw(delta)
 	_run_slams(delta)
 	if breaker_walks and not breaker.is_down:
-		if charge == null or charge.is_free():
+		if habit == null or habit.is_free():
 			_walk_breaker(delta)
 	elif breaker_kneels():
 		_open_for += delta
@@ -1027,14 +1028,15 @@ func _run_slams(delta: float) -> void:
 		sounds.play(&"slams", at)
 		shake(clampf(1.2 - at.distance_to(_taln.global_position) / 40.0, 0.0, 0.7))
 	_slams = still
-	if charge:
-		charge.tick(delta)
+	if breaker.clast:
+		breaker.clast.after = _taln.global_position if taln().in_reach() else null
+	if habit:
+		habit.tick(delta)
 		return
 	if breaker.is_shut or breaker.is_down:
 		return
 	_next_slam -= delta
 	if breaker.clast:
-		breaker.clast.after = _taln.global_position if taln().in_reach() else null
 		if _next_slam < breaker.clast.tuning.wind_seconds and _taln.global_position.distance_to(breaker.global_position) < tuning.slam_range + breaker.radius:
 			breaker.clast.wind_up(1.0 - _next_slam / breaker.clast.tuning.wind_seconds)
 	if _next_slam > 0.0:
@@ -1065,7 +1067,7 @@ func clear_of_marks(at: Vector3, more: float) -> Variant:
 		var out := Vector3(at.x - slam.at.x, 0.0, at.z - slam.at.z)
 		if out.length() < tuning.slam_radius + more:
 			return slam.at + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * (tuning.slam_radius + more + 0.6)
-	return charge.clear_of(at, more) if charge else null
+	return habit.clear_of(at, more) if habit else null
 
 
 ## How far it still walks before its road turns, or to where it is going.
@@ -1077,16 +1079,16 @@ func to_next_turn() -> float:
 
 
 ## What he is told the first time.
-func _on_lane_marked(for_him: bool) -> void:
-	if charge.runs < 2:
-		say(KitText.RAM_MARKS if charge.runs == 0 else KitText.RAM_STOPS)
-	lane_marked.emit(for_him)
+func _on_habit_marked(for_him: bool) -> void:
+	if habit.runs < 2:
+		say(habit.words(&"marks" if habit.runs == 0 else &"again"))
+	habit_marked.emit(for_him)
 
 
-func _on_lane_ended(by: StringName, _at: Vector3) -> void:
-	if charge.runs == 1:
-		say(KitText.RAM_STUCK)
-	lane_ended.emit(by)
+func _on_habit_ended(by: StringName, _at: Vector3) -> void:
+	if habit.runs == 1:
+		say(habit.words(&"stuck"))
+	habit_ended.emit(by)
 
 
 ## It walks to the Well along a road, and through whatever stands there.
@@ -1107,10 +1109,10 @@ func _walk_breaker(delta: float) -> void:
 		_stride = 0.0
 	else:
 		breaker_way = way.normalized()
-		var pace: float = tuning.walk_speed * layout.walk_pace * (KitCharge.tuning.walks if charge else 1.0)
+		var pace: float = tuning.walk_speed * layout.walk_pace * (habit.walks() if habit else 1.0)
 		breaker.step(at + breaker_way * pace * delta, delta, clampf(_stride / 1.1, 0.0, 1.0))
 	_stride += delta
-	if _stride > 1.1:
+	if _stride > 1.1 and (habit == null or habit.walks() > 0.0):
 		_stride = 0.0
 		sounds.play(&"stride", breaker.global_position)
 		shake(clampf(0.6 - breaker.gap_to(_taln.global_position) / 60.0, 0.0, 0.35))
@@ -1123,6 +1125,12 @@ func _walk_breaker(delta: float) -> void:
 		unit.take_damage(tuning.tread_damage * 0.45 * delta)
 		unit._move((unit.global_position - at).normalized() * 3.0 * delta)
 	push_him_out()
+	breaker_at_well()
+
+
+## If it is there, the Well goes dark.
+func breaker_at_well() -> void:
+	var at: Vector3 = breaker.global_position
 	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < 7.0 and not (story.past and story.past.breaker_came()):
 		_hurt_well(well_health)
 
@@ -1132,7 +1140,7 @@ func push_him_out() -> void:
 	var at: Vector3 = breaker.global_position
 	var out := Vector3(_taln.global_position.x - at.x, 0.0, _taln.global_position.z - at.z)
 	if taln().in_reach() and _taln.global_position.y < 6.0 and out.length() < breaker.radius + 0.5:
-		_taln.global_position += out.normalized() * (breaker.radius + 0.55 - out.length())
+		_taln.global_position += (out.normalized() if out.length() > 0.01 else Vector3.BACK) * (breaker.radius + 0.55 - out.length())
 
 
 func _on_chipped(amount: float, at: Vector3, stone: KitFoeStone) -> void:
@@ -1157,7 +1165,7 @@ func _rise() -> void:
 	# Down the road farthest from him.
 	_walk_road = layout.farthest_road(_taln.global_position)
 	_walk_leg = layout.roads[_walk_road].points.size() - 1
-	say(KitText.BREAKER_ROSE if charge == null else KitText.RAM_ROSE)
+	say(habit.words(&"rose") if habit else KitText.BREAKER_ROSE)
 	breaker_rose.emit()
 	sounds.tell(&"roars", 0.86)
 	shake(0.6)
@@ -1260,7 +1268,7 @@ func aim_text() -> String:
 		return KitText.AIM_WALKS
 	if not breaker.is_shut:
 		if kneels_left() <= tuning.kneels_told and not story.has_rule(KitStation.Rule.COUNT):
-			return (KitText.AIM_BREAKER_SOON if charge == null else KitText.AIM_RAM_SOON) % ceili(kneels_left())
+			return (KitText.AIM_GOES_SOON if habit else KitText.AIM_BREAKER_SOON) % ceili(kneels_left())
 		return KitText.AIM_BREAKER
 	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)
 	if left.size() == outposts.size():

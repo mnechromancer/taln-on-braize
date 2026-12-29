@@ -1,27 +1,13 @@
 class_name KitCharge
-extends RefCounted
+extends KitHabit
 ## What the Thunderclast that runs does (P2-85, spec v1.99). It picks somebody,
 ## marks a lane on the ground, runs down it, and is stuck at its end for a while:
 ## then every eye of it is open and a hit counts for more. A wall of his, a pillar
 ## or he himself in the way stops it sooner and for longer. On its way to the Well
-## it runs pieces of its road. KitRun has one of these when its breaker is a
-## KitRam, and none for the other one.
+## it runs pieces of its road.
 
-## The lane is on the ground, and he is who it runs for or not.
-signal marked(for_him: bool)
-## The run is over, and what stopped it.
-signal stopped(by: StringName, at: Vector3)
-## It ran over him.
-signal ran_over_him
-
-enum { WAITS, MARKS, RUNS, STUCK }
-
-## What can stop it.
-const NOTHING := &"nothing"
+## High ground stops it too.
 const LEDGE := &"ledge"
-const WALL := &"wall"
-const PILLAR := &"pillar"
-const HIM := &"him"
 ## How finely a lane is felt for what stands in it, and how far before its middle its front is.
 const FEELS := 1.0
 const FRONT := 1.4
@@ -32,53 +18,45 @@ const OVER_IT := 5.2
 ## what-if of the bot (--set=charge.<key>) would change nothing.
 static var tuning: KitChargeTuning = preload("res://data/tuning/kits/kit_charge_tuning.tres")
 
-var step: int = WAITS
-## Seconds left of what it does now.
-var left: float = 0.0
 ## The lane: from where, which way, and how long.
 var from: Vector3 = Vector3.ZERO
 var way: Vector3 = Vector3.BACK
 var long: float = 0.0
-## How many runs, what ended them, and how often he was under one.
-var runs: int = 0
-var ends: Dictionary[StringName, int] = {}
-var over_him: int = 0
 
-var _run: KitRun
-var _after: Node3D
 var _pace: float = 0.0
 var _went: float = 0.0
 var _thumps: float = 0.0
 ## Who has been struck by this run already.
 var _met: Dictionary[int, bool] = {}
 var _him: bool = false
-var _home: Vector3 = Vector3.ZERO
-
-
-func _init(of: KitRun) -> void:
-	_run = of
-	_home = KitMapLayout.on_ground(of.layout.breaker)
-	reset()
 
 
 func reset() -> void:
-	step = WAITS
+	super.reset()
 	left = tuning.waits
-	runs = 0
-	ends.clear()
-	over_him = 0
-	_run.breaker.global_position = _home
 	_run.fx.hide_lane()
 
 
-## Whether it goes where the run sends it (KitRun._walk_breaker).
-func is_free() -> bool:
-	return step == WAITS
+func called() -> String:
+	return "charge"
+
+
+func talks_as() -> StringName:
+	return &"ram"
+
+
+func walks() -> float:
+	return tuning.walks
 
 
 ## The lane is marked and doesn't follow anybody any more.
 func is_set() -> bool:
 	return step == MARKS and left <= tuning.warns - tuning.follows
+
+
+## Across the lane, before him.
+func wall_for(at: Vector3, off: float) -> Dictionary:
+	return {"at": at - way * off, "way": way}
 
 
 func body() -> KitRam:
@@ -92,7 +70,6 @@ func tick(delta: float) -> void:
 		return
 	left -= delta
 	breaker.takes = tuning.takes if step == STUCK else 1.0
-	body().after = _run.taln().global_position if _run.taln().in_reach() else null
 	match step:
 		WAITS:
 			if _run.breaker_walks:
@@ -111,11 +88,6 @@ func tick(delta: float) -> void:
 				body().stuck = 0.0
 				body().pulls = false
 				_next(WAITS, tuning.waits_walking if _run.breaker_walks else tuning.waits)
-
-
-func _next(to: int, seconds: float) -> void:
-	step = to
-	left = seconds
 
 
 ## Nobody there: back to where it lay. Else it turns to whoever it goes for next.
@@ -141,10 +113,9 @@ func _pick() -> bool:
 		way = _run.breaker_way
 		long = _room(at, way, minf(tuning.dash * _run.layout.walk_pace, _run.to_next_turn()))
 	else:
-		var list: Array[Node3D] = _run._targets(at, tuning.sees + _run.breaker.radius)
-		if list.is_empty():
+		_after = _pick_one(tuning.sees, tuning.for_him)
+		if _after == null:
 			return false
-		_after = _run.taln() if _run.taln() in list and _run.rng.randf() < tuning.for_him else list[_run.rng.randi() % list.size()]
 		_aim()
 	if long < tuning.shortest:
 		return false
@@ -273,7 +244,7 @@ func _go(delta: float) -> void:
 
 
 func _stop(by: StringName, at: Vector3) -> void:
-	ends[by] = ends.get(by, 0) + 1
+	_count(by)
 	var seconds: float = tuning.stuck_met
 	if by == NOTHING:
 		seconds = tuning.stuck_walking if _run.breaker_walks else tuning.stuck
@@ -322,7 +293,7 @@ func _meets_him(at: Vector3) -> bool:
 	him.launch(_aside(there, at) * tuning.throws_aside + way * tuning.throws_aside * 0.5 + Vector3.UP * tuning.throws_up)
 	_run.shake(0.6)
 	_run.sounds.play(&"runs_over", there)
-	ran_over_him.emit()
+	got_him.emit()
 	return false
 
 

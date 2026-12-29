@@ -91,7 +91,7 @@ func _check_book() -> void:
 		for moment in MOMENTS:
 			if KitTalkText.pieces(StringName("%s.%s" % [station.id, moment])).is_empty():
 				faults.append("%s.%s is empty" % [station.id, moment])
-	for call: StringName in [KitTalk.OPENS, KitTalk.RISES, KitTalk.DOWN, KitTalk.WELL_LOW, KitTalk.SMALL, &"other", &"after.far"]:
+	for call: StringName in [&"bark.opens", &"bark.rises", KitTalk.DOWN, KitTalk.WELL_LOW, KitTalk.SMALL, &"other", &"after.far"]:
 		if KitTalkText.pieces(call).is_empty():
 			faults.append("%s is empty" % call)
 	for remark: StringName in KitTalk.REMARKS:

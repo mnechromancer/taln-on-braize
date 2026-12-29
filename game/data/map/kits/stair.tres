@@ -40,6 +40,7 @@ ledges = Array[Rect2]([Rect2(-9, -44, 18, 14), Rect2(-9, -58, 18, 14), Rect2(-9,
 ledge_heights = PackedFloat32Array(1.5, 3, 4.5, 6, 7.5)
 seams = PackedVector2Array(-13, -22, 13, -22, 0, -26, -12, -42, 12, -46, -24, -54, 24, -72, -12, -62, 12, -76, -24, -84, 12, -92, -12, -96, 0, -106, -12, -116, 12, -116, 0, -126)
 seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower"])
+clast = &"hand"
 kits_most = 0
 crowd = 1
 roads_a_wave = 2

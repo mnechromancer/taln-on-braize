@@ -94,8 +94,8 @@ func _quiet(at: Vector3 = OPEN) -> void:
 	run._next_eye = 1.0e9
 	run._next_throw = 1.0e9
 	run._next_slam = 1.0e9
-	if run.charge:
-		run.charge.left = 1.0e9
+	if run.habit:
+		run.habit.left = 1.0e9
 	for kit in run.kits:
 		kit.auto_on = false
 		kit.let_go()
