@@ -105,6 +105,7 @@
 | P2-76: Back at a station he has Held, without one more thing: 62 ways, and a memory he gave up comes back (his words of 2026-12-29: "Progression is the second priority"; spec v1.90). Not ruled | Feature | 🔶 In Progress — built with its checks (`p2_76`) and played by the bot; **your playtest next** |
 | P2-77: The runs on Roshar shorter and easier, the copies of The Night Before counted right (spec v1.91) | Fix | 🔶 In Progress — built, checked (`p2_57`) and played by the bot; **your playtest next** |
 | P2-78: The first ten minutes of a new player: his first two buttons told until he has used them, where the Fortress is, which kit a station gives (his words of 2026-12-29: "basic loops and QoL/UI to be tight"; spec v1.92) | Feature | 🔶 In Progress — built with its checks (`p2_78`) and filmed; **your playtest next** |
+| P2-79: What they have said, to go over again: a page from the pause and the stations screen, a picture for each talk, his lines gone with a memory he gave up (his words of 2026-12-29: "especially on dialogue", "making icons"; spec v1.93) | Feature | 🔶 In Progress — built with its checks (`p2_79`); **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

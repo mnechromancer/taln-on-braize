@@ -54,7 +54,7 @@ func _check_names() -> void:
 	wanted.append_array(KitText.FOES.keys())
 	wanted.append_array(PauseMenu.ICONS.values())
 	wanted.append_array(PauseMenu.TALK_ICONS)
-	wanted.append_array(KitTalkText.memories())
+	wanted.append_array(KitTalkText.TOPICS.keys().map(KitText.talk_icon))
 	for id: StringName in KitText.STATIONS:
 		wanted.append(KitText.STATIONS[id].icon)
 	var without: Array = wanted.filter(func(name: StringName) -> bool: return not KitIcons.has(name))

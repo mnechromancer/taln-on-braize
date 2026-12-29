@@ -293,176 +293,208 @@
    128,
    64
   ],
-  "story": [
+  "left": [
    144,
    64
   ],
-  "all_four": [
+  "cousin": [
    160,
    64
   ],
-  "map": [
+  "guess": [
    176,
    64
   ],
-  "again": [
+  "woman": [
    192,
    64
   ],
-  "back": [
+  "tooth": [
    208,
    64
   ],
-  "go_on": [
+  "body": [
    224,
    64
   ],
-  "quit": [
+  "nine": [
    240,
    64
   ],
-  "report": [
+  "story": [
    0,
+   80
+  ],
+  "all_four": [
+   16,
+   80
+  ],
+  "map": [
+   32,
+   80
+  ],
+  "again": [
+   48,
+   80
+  ],
+  "back": [
+   64,
+   80
+  ],
+  "go_on": [
+   80,
+   80
+  ],
+  "quit": [
+   96,
+   80
+  ],
+  "report": [
+   112,
    80
   ],
   "controller": [
-   16,
+   128,
    80
   ],
   "talk": [
-   32,
+   144,
    80
   ],
   "calls": [
-   48,
+   160,
    80
   ],
   "silent": [
-   64,
+   176,
    80
   ],
   "held": [
-   80,
+   192,
    80
   ],
   "closed": [
-   96,
+   208,
    80
   ],
   "shut": [
-   112,
-   80
-  ],
-  "settings": [
-   128,
-   80
-  ],
-  "full": [
-   144,
-   80
-  ],
-  "text_size": [
-   160,
-   80
-  ],
-  "picture": [
-   176,
-   80
-  ],
-  "eye": [
-   192,
-   80
-  ],
-  "sound": [
-   208,
-   80
-  ],
-  "mouse": [
    224,
    80
   ],
-  "up_down": [
+  "settings": [
    240,
    80
   ],
-  "rumble": [
+  "full": [
    0,
    96
   ],
-  "gyro": [
+  "text_size": [
    16,
    96
   ],
-  "gyro_speed": [
+  "picture": [
    32,
    96
   ],
-  "stick": [
+  "eye": [
    48,
    96
   ],
-  "keys": [
+  "sound": [
    64,
    96
   ],
-  "roshar": [
+  "mouse": [
    80,
    96
   ],
-  "storm": [
+  "up_down": [
    96,
    96
   ],
-  "town": [
+  "rumble": [
    112,
    96
   ],
-  "copies": [
+  "gyro": [
    128,
    96
   ],
-  "ferry": [
+  "gyro_speed": [
    144,
    96
   ],
-  "water": [
+  "stick": [
    160,
    96
   ],
-  "auntie": [
+  "keys": [
    176,
    96
   ],
-  "lake": [
+  "said": [
    192,
    96
   ],
-  "fish": [
+  "roshar": [
    208,
    96
+  ],
+  "storm": [
+   224,
+   96
+  ],
+  "town": [
+   240,
+   96
+  ],
+  "copies": [
+   0,
+   112
+  ],
+  "ferry": [
+   16,
+   112
+  ],
+  "water": [
+   32,
+   112
+  ],
+  "auntie": [
+   48,
+   112
+  ],
+  "lake": [
+   64,
+   112
+  ],
+  "fish": [
+   80,
+   112
   ]
  },
  "face_size": 24,
  "faces": {
   "taln": [
    0,
-   112
+   128
   ],
   "taln_less": [
    24,
-   112
+   128
   ],
   "taln_far": [
    48,
-   112
+   128
   ],
   "toauma": [
    72,
-   112
+   128
   ],
   "other": [
    96,
-   112
+   128
   ]
  }
 }

@@ -425,7 +425,7 @@ func _check_memories() -> void:
 	var menu: KitMenu = await _end(true)
 	_press(menu, 0)
 	_check("Memories: after a station Held for the first time, three he has told, and not his name", early.is_empty() and menu.asks == &"memory"
-			and menu.option_texts().size() == 4 and menu.option_texts()[0].contains("The gray horse") and not _all(menu).contains("His name"), _all(menu))
+			and menu.option_texts().size() == 5 and menu.option_texts()[3].contains(KitText.SAID_TITLE) and menu.option_texts()[0].contains("The gray horse") and not _all(menu).contains("His name"), _all(menu))
 	_check("Memories: what he would press without looking keeps them", menu._rows[-1].has_focus() and menu.option_texts()[-1].contains(KitText.GIVE_NONE), "")
 	_press(menu, 0)
 	_check("Memories: given up, it is gone from the list, and he has chosen", meta.memories_given == [&"horse"] and menu.asks == &"story" and meta.memories_due == 0

@@ -7,6 +7,8 @@ const PANEL := Color("0b0b0e", 0.92)
 const TEXT := Color("a69e8f")
 const DIM := Color("7d776c")
 const HONOR := Color("cfe8ff")
+## What Taln says, on a screen.
+const SAID := Color("d8d2c4")
 ## What isn't there for him yet.
 const WAITS := Color("4a473f")
 const ROW_HIGH := 42.0

@@ -61,6 +61,8 @@ var _said_there: Dictionary[StringName, int] = {}
 var _clock: float = 0.0
 var _turn: int = 0
 var _well_told: bool = false
+## What he has heard in this run, piece by piece, as pieces are.
+var heard: Array = []
 
 
 func _init(of: KitStory) -> void:
@@ -93,6 +95,7 @@ func reset() -> void:
 	_said_there.clear()
 	_clock = 0.0
 	_well_told = false
+	heard.clear()
 
 
 func is_talking() -> bool:
@@ -255,6 +258,17 @@ static func is_told(id: StringName) -> bool:
 	return Meta.state().talk_told.get(id, 0) >= KitTalkText.pieces(id).size()
 
 
+## What is told of a talk so far, piece by piece; the last may be cut short.
+static func told_of(id: StringName) -> Array:
+	var state: Meta = Meta.state()
+	var all: Array = KitTalkText.pieces(id)
+	var told: int = mini(state.talk_told.get(id, 0), all.size())
+	var out: Array = all.slice(0, told)
+	if state.talk_topic == id and state.talk_line > 0 and told < all.size():
+		out.append((all[told] as Array).slice(0, state.talk_line))
+	return out
+
+
 ## Every so many pieces something else than the talk they are at.
 func _aside() -> StringName:
 	if story.is_past():
@@ -312,6 +326,7 @@ func _say(name: StringName, index: int, from: int) -> void:
 		# Asked once where he was, he remembers it the next time.
 		_lines = (_lead_in(KitTalkText.TOPICS[name]) if _cuts <= 1 else []) + piece.slice(_back_to(name, piece, from))
 	_said = piece.size() - (_lines.size() - _lead)
+	heard.append([])
 	began.emit(name, index)
 	_next_line()
 
@@ -343,6 +358,7 @@ func _next_line() -> void:
 	else:
 		_said += 1
 	_left = tuning.seconds(line[1])
+	heard[-1].append(line)
 	story.spoke.emit(line[0], line[1])
 
 

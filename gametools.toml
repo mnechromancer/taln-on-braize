@@ -1106,6 +1106,25 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_79]
+script = "game/tools/checks/p2_79_checks.gd"
+about = "what they have said, to go over again: the page from the pause and the stations screen, this run's talk, every talk as far as it is told, his lines gone with a memory he gave up"
+watch = [
+    "game/scripts/ui/said_menu.gd",
+    "game/scripts/ui/settings_page.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/art/sprites/icons.json",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_79_checks.gd",
+]
+
 [suites.p2_78]
 script = "game/tools/checks/p2_78_checks.gd"
 about = "what somebody sees who has never played: the two buttons of his first kit on cards until he has used them, where the Fortress or the Thunderclast is"

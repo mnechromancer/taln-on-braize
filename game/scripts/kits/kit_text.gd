@@ -367,6 +367,26 @@ const GIVE_NONE_LINE := "Nothing changes."
 const GIVEN := "Given up: %s"
 const CAME_BACK := "Came back: %s"
 const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
+## What they have said (P2-79): the page, and the talks that are no memory.
+const SAID_TITLE := "What they've said"
+const SAID_HINT := "Pick a picture. Press again to go further down"
+const SAID_RUN := "This run"
+const SAID_NOT_YET := "They haven't talked about this yet"
+const SAID_MORE := "They haven't finished"
+const SAID_ALL := "That was all of it"
+const SAID_GONE := "He doesn't know this any more. Toa'uma does"
+## [name, icon].
+const TALKS: Dictionary[StringName, Array] = {
+	&"left": ["Whose left", &"left"],
+	&"pot": ["His grandmother's pot", &"pot"],
+	&"cousin": ["Toa'uma's cousin", &"cousin"],
+	&"count": ["The marks on the wall", &"tally"],
+	&"guess": ["Guessing", &"guess"],
+	&"woman": ["Who brought Toa'uma", &"woman"],
+	&"tooth": ["The tooth", &"tooth"],
+	&"body": ["When Toa'uma was big", &"body"],
+	&"nine": ["The nine", &"nine"],
+}
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {
 	&"one": "Break that one.",
@@ -508,6 +528,19 @@ static func of(kit: StringName, ability: StringName) -> Array:
 		&"right":
 			return RIGHT[kit]
 	return ABILITIES[ability]
+
+
+## A talk's name: the memory's it is, the place's on Roshar it is about.
+static func talk_name(id: StringName) -> String:
+	if TALKS.has(id):
+		return TALKS[id][0]
+	return PAST[id].name if PAST.has(id) else KitTalkText.TOPICS[id].memory
+
+
+static func talk_icon(id: StringName) -> StringName:
+	if TALKS.has(id):
+		return TALKS[id][1]
+	return PAST[id].icon if PAST.has(id) else id
 
 
 static func marks(times: int) -> String:

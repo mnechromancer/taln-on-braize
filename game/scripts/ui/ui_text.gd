@@ -248,6 +248,7 @@ const PAUSE_ROWS: Dictionary[StringName, String] = {
 	&"settings": "Settings",
 	&"controller": "Controller",
 	&"talk": "They talk",
+	&"said": "What they've said",
 	&"start_over": "Start over",
 	&"quit": "Quit",
 }

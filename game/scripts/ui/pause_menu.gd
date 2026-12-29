@@ -2,7 +2,7 @@ class_name PauseMenu
 extends CanvasLayer
 ## The pause (spec v1.52), on every map: Esc, P or the pad's Start stops the
 ## game and shows Go on, Report a bug, Settings, Controller, how much they talk
-## (at a station of his story), Start over and Quit. The same button
+## and what they have said (at a station of his story), Start over and Quit. The same button
 ## goes on again. Pressed while the game can't stop (the Return, a Welcome or
 ## Catalyze window, the breaker's fall) it stops as soon as that is over, or
 ## not at all if pressed again first. Under another paused menu it does
@@ -16,7 +16,7 @@ signal closed
 const WIDTH := 360.0
 const SHADE := 0.45
 const ICONS: Dictionary[StringName, StringName] = {
-	&"go_on": &"go_on", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk",
+	&"go_on": &"go_on", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
 	&"start_over": &"again", &"quit": &"quit",
 }
 ## By MetaState.talk_much.
@@ -32,6 +32,9 @@ var report: BugReport
 var controller: PadMenu
 ## The Settings page, on the four-kit run; the start screen opens this one too.
 var settings: SettingsMenu
+
+## What they have said, where they talk; the stations screen opens this one too.
+var said: SaidMenu
 
 var is_open: bool = false
 ## Asked for while the game couldn't stop.
@@ -76,6 +79,14 @@ func _ready() -> void:
 	settings.closed.connect(func() -> void:
 		if is_open:
 			_rows[&"settings"].grab_focus())
+	if station is KitRun:
+		said = SaidMenu.new()
+		said.name = "Said"
+		said.run = station as KitRun
+		add_child(said)
+		said.closed.connect(func() -> void:
+			if is_open:
+				_rows[&"said"].grab_focus())
 
 
 func _process(delta: float) -> void:
@@ -88,7 +99,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if report.is_open or controller.is_open or settings.is_open or settings.keys.is_open:
+	if report.is_open or controller.is_open or settings.is_open or settings.keys.is_open or (said and said.is_open):
 		return
 	if is_open and KitPad.is_back(event):
 		close()
@@ -124,6 +135,7 @@ func open() -> void:
 	_rows[&"settings"].visible = station is KitRun
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
+	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
 	_show_talk()
 	_cover.visible = true
 	get_tree().paused = true
@@ -143,7 +155,7 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, report, settings, controller, talk, start_over or quit.
+## Presses a row: go_on, report, settings, controller, talk, said, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -157,6 +169,9 @@ func press(id: StringName) -> void:
 		&"controller":
 			_disarm()
 			controller.open()
+		&"said":
+			_disarm()
+			said.open()
 		&"talk":
 			_disarm()
 			Meta.state().set_talk_much((Meta.state().talk_much + 1) % KitText.TALK_ROWS.size())
@@ -207,4 +222,5 @@ func _build() -> void:
 	_rows[&"settings"].visible = false
 	_rows[&"controller"].visible = false
 	_rows[&"talk"].visible = false
+	_rows[&"said"].visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

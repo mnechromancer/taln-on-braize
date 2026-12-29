@@ -160,8 +160,8 @@ func press(index: int) -> void:
 	if asks == &"" or _held > 0.0 or index < 0 or index >= _answers.size():
 		return
 	var answer: Callable = _answers[index]
-	# The settings lie over this screen, and it is there again after them.
-	if answer != _settings:
+	# These lie over this screen, and it is there again after them.
+	if answer != _settings and answer != _said:
 		_shut()
 	answer.call()
 
@@ -214,10 +214,16 @@ func ask_start() -> void:
 	_rows[0].grab_focus()
 
 
-## The pause's own page, over this one. What he picks here goes on from there.
 func _settings() -> void:
-	var from: Button = _rows[_answers.find(_settings)]
-	var page: SettingsMenu = run.pause_menu.settings
+	_page(run.pause_menu.settings, _rows[_answers.find(_settings)])
+
+
+func _said() -> void:
+	_page(run.pause_menu.said, _rows[_answers.find(_said)])
+
+
+## The pause's own page, over this one. What he picks here goes on from there.
+func _page(page: SettingsPage, from: Button) -> void:
 	page.open()
 	page.closed.connect(func() -> void:
 		if is_instance_valid(from) and from.is_inside_tree():
@@ -243,7 +249,7 @@ func ask_story() -> void:
 			MenuLook.tag(_rows[-1], KitText.NAMES[station.kit], KitIcons.image(station.kit, 1), station_color(station))
 	if back and open.is_empty():
 		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.HONOR, ask_again, &"tally")
-	if back or open.is_empty() or story.tuning.try_on:
+	if back or open.is_empty() or story.tuning.try_on or run.pause_menu.said.has_any():
 		_two_columns((WIDTH - APART) * 0.5)
 	if open.is_empty():
 		_row(KitText.STORY_AGAIN, "", MenuLook.DIM, ask_over, &"again")
@@ -251,6 +257,8 @@ func ask_story() -> void:
 		_row(KitText.AGAIN_ROW, "", MenuLook.TEXT, ask_again, &"tally")
 	if story.tuning.try_on:
 		_row(KitText.TRY_ROW, "", MenuLook.DIM, ask_try, &"story")
+	if run.pause_menu.said.has_any():
+		_row(KitText.SAID_TITLE, "", MenuLook.TEXT, _said, &"said")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
 
@@ -511,6 +519,8 @@ func ask_memory() -> void:
 		var all: bool = about.kit == &"all"
 		_row(about.memory, KitText.GIVE_ALL if all else KitText.GIVE_ROW % KitText.NAMES[about.kit],
 				MenuLook.HONOR if all else run.kit(about.kit).color(), _give.bind(id), id)
+	# To look at them once more first.
+	_row(KitText.SAID_TITLE, "", MenuLook.TEXT, _said, &"said")
 	_row(KitText.GIVE_NONE, KitText.GIVE_NONE_LINE, MenuLook.TEXT, _give.bind(&""), &"hand")
 	# Kept is what a hasty press does.
 	_rows[-1].grab_focus()
@@ -546,7 +556,7 @@ func _talk(piece: Array) -> void:
 			face.custom_minimum_size.x = KitIcons.texture(&"taln").region.size.x * 2.0
 		before = line[0]
 		row.add_child(face)
-		var said: Label = MenuLook.label(line[1], 17, Color("d8d2c4") if line[0] == KitTalkText.TALN else MenuLook.HONOR)
+		var said: Label = MenuLook.label(line[1], 17, MenuLook.SAID if line[0] == KitTalkText.TALN else MenuLook.HONOR)
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		said.size_flags_vertical = Control.SIZE_SHRINK_CENTER

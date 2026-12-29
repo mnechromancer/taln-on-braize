@@ -1879,3 +1879,15 @@ Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tig
 | 4 | At the end of a run the HUD is gone from behind the menu | `KitMenu._on_ended` | A card and the bars stood half dimmed round it |
 | 5 | The pointer to the Well and the new mark write their distance over the ring when they point back at him | `KitPointer._draw` | Under it, it stood behind his buttons, and behind him is where the Well mostly is |
 | 6 | Without names, what he has to break is **counted by what stands on the map**: "Break that one.", "Break both of those.", "Break all three of those.", then "Break the other one." or "Break the other two." | `KitText.NAMELESS`, `KitRun._nameless_aim` | Back at a station with one Fortress or three (v1.90) it still said both |
+
+### v1.93 — 2026-12-29 (P2-79: what they have said)
+
+They tell their talks in pieces over many runs, in the middle of a fight, and a piece that goes by unheard was gone.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A page, **What they've said**, from the pause and from the stations screen: this run's talk with its calls, and every talk as far as they have told it, also a piece they were cut short in. It opens from the screen where he may give a memory up too, to look at them once more. A picture for each with a bar for how much is told, a shadow for one they haven't begun. A press goes further down, so do the wheel, Page Down and the right stick | `SaidMenu`, `KitTalk.heard`, `KitTalk.told_of` | Nothing could be looked up |
+| 2 | **Once he has given a memory up**, his own lines are gone from it (". . .") and Toa'uma's are still there. They are back when the memory comes back (v1.90) | `SaidMenu._piece` | The price is there to see. Before, only a few remarks told of it |
+| 3 | The talks that are no memory have a name and a picture too: Whose left, His grandmother's pot, Toa'uma's cousin, The marks on the wall, Guessing, Who brought Toa'uma, The tooth, When Toa'uma was big, The nine | `KitText.TALKS`, `art/pixel/icons/src/story.txt` | The page shows them all |
+
+The names in row 3 are proposals.
