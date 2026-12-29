@@ -185,7 +185,7 @@ func throw_to(to: Vector3) -> void:
 	left_at = taln.global_position
 	thrown = true
 	taln.launch(velocity_to(to))
-	run.sounds.play(&"throw", taln.global_position, 0.5 + minf(0.5, taln.whole_speed() / 60.0), 1.25 - taln.whole_speed() / 90.0)
+	run.sounds.play(&"throw", taln.global_position, 0.5 + minf(0.5, taln.whole_speed() / 60.0), 1.18 - taln.whole_speed() / 160.0)
 	run.threw_himself.emit(left_at)
 
 
@@ -235,7 +235,6 @@ func _in_hand(delta: float) -> void:
 			aiming = true
 			if camera.view == KitCamera.View.BEHIND:
 				camera.set_view(KitCamera.View.MAP)
-			run.sounds.play(&"charge", taln.global_position, 0.5)
 	if aiming:
 		var most: float = reach(wound)
 		if camera.view == KitCamera.View.OVER:
@@ -296,7 +295,7 @@ func strike() -> bool:
 	if stone:
 		stone.hurt(tuning.strike_stone_damage * power(), me + look * 2.0)
 	run.fx.swing(me, look, tuning.strike_reach, color())
-	run.sounds.play(&"strike" if hits or stone else &"throw", me, 0.35, 1.7)
+	run.sounds.play(&"fist" if hits or stone else &"swing", me)
 	used.emit(LEFT, false)
 	return true
 
@@ -319,7 +318,7 @@ func _trample() -> void:
 		swarm.strike(slot, damage_at(speed) * tuning.trample_share, Damage.Type.KINETIC,
 				aside + Vector3(taln.velocity.x, 0.0, taln.velocity.z) * 0.55)
 		swarm.lift_enemy(slot, 3.0 + speed * 0.12)
-		run.sounds.play(&"kill", at, 0.3, 1.4)
+		run.sounds.play(&"bowl", at)
 		if type and type.mass > run.tuning.big_mass:
 			taln.velocity.x *= 0.55
 			taln.velocity.z *= 0.55
@@ -376,7 +375,7 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 	run.fx.puff(at + Vector3.UP, 14, KitLook.PALETTE.color(&"bone"), 7.0, 0.24)
 	run.fx.ring(at + Vector3.UP * 0.6, 1.6, color(), 0.25)
 	run.shake(clampf(speed / 70.0, 0.1, 0.5))
-	run.sounds.play(&"crack", at, 0.45 + minf(0.5, speed / 60.0), 1.7 - minf(0.5, speed / 100.0) + chain * 0.05)
+	run.sounds.play(&"bank", at, 0.55 + minf(0.45, speed / 60.0), KitSounds.up(chain - 1))
 	if chain > 1:
 		run.say(KitText.IN_A_ROW % chain)
 	if _cairn and is_instance_valid(_cairn) and stone == _cairn.body:
@@ -390,6 +389,7 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 		_caught_speed = minf(taln.body.top_speed, taln.speed())
 		_caught_left = tuning.catch_seconds
 		run.clock.slow(&"caught", tuning.catch_pace)
+		run.sounds.play(&"caught", at)
 	else:
 		run.clock.stop(0.045)
 	return true
@@ -413,7 +413,7 @@ func _leave(look: Vector3) -> void:
 		look = out_normal
 	taln.launch(_way_out(look))
 	thrown = true
-	run.sounds.play(&"throw", taln.global_position, 0.8, 1.1)
+	run.sounds.play(&"throw", taln.global_position, 0.9, 1.06)
 
 
 func _add_to_chain() -> void:
@@ -489,7 +489,7 @@ func _show_landing(at: Vector3, speed: float, reach_of_it: float, hits: int) -> 
 	run.fx.ring(at, reach_of_it, color(), 0.4)
 	run.fx.puff(at + Vector3.UP * 0.3, 14 + int(hard * 26.0), KitLook.PALETTE.color(&"bone"), 6.0 + hard * 9.0, 0.22 + hard * 0.16)
 	run.shake(0.25 + hard * 0.6)
-	run.sounds.play(&"land", at, 0.5 + hard * 0.5, 1.25 - hard * 0.5)
+	run.sounds.play(&"land", at, 0.45 + hard * 0.55, 1.22 - hard * 0.4)
 	if hits > 1:
 		run.pop(KitText.STRUCK % hits, at + Vector3.UP * 2.2)
 
@@ -523,7 +523,7 @@ func set_cairn(at: Vector3) -> bool:
 	_cairn.pull_radius = tuning.cairn_pull
 	run.structures().add(_cairn, at, 1)
 	cool(CAIRN, tuning.cairn_cooldown)
-	run.sounds.play(&"raise", at, 0.7)
+	run.sounds.play(&"cairn", at)
 	run.fx.puff(at, 10, color(), 5.0)
 	return true
 
@@ -539,7 +539,7 @@ func _shatter() -> void:
 		stone.hurt(amount * tuning.stone_mult, at)
 	run.fx.ring(at, tuning.cairn_burst_radius, color(), 0.4)
 	run.fx.puff(at + Vector3.UP, 30, color(), 11.0, 0.3)
-	run.sounds.play(&"broke", at, 0.9, 0.9)
+	run.sounds.play(&"shatter", at)
 
 
 # --- on its own ------------------------------------------------------------------
@@ -569,7 +569,7 @@ func help(delta: float) -> void:
 				0.0 if softly else tuning.auto_push, 0.0 if softly else tuning.auto_lift, 3.0)
 		run.fx.ring(to, tuning.auto_radius, color(), 0.35)
 		run.fx.puff(to + Vector3.UP * 0.3, 16, color(), 8.0)
-		run.sounds.play(&"land", to, 0.5, 1.2), false, 0.1)
+		run.sounds.play(&"comet", to), false, 0.1)
 	used.emit(RIGHT, true)
 
 

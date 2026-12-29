@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 func _open(what: StringName, title: String, line: String) -> void:
 	asks = what
 	_held = HOLD
+	UiSounds.hush()
 	for old: Node in _column.get_children():
 		_column.remove_child(old)
 		old.queue_free()
@@ -167,6 +168,7 @@ func press(index: int) -> void:
 	if asks == &"" or _held > 0.0 or index < 0 or index >= _answers.size():
 		return
 	var answer: Callable = _answers[index]
+	UiSounds.press(_rows[index])
 	# These lie over this screen, and it is there again after them.
 	if answer != _settings and answer != _said:
 		_shut()

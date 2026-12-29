@@ -137,6 +137,7 @@ func open() -> void:
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
 	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
 	_show_talk()
+	UiSounds.play(&"ui_press", self)
 	_cover.visible = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -149,6 +150,7 @@ func close() -> void:
 		return
 	is_open = false
 	_disarm()
+	UiSounds.play(&"ui_back", self)
 	_cover.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

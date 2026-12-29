@@ -92,7 +92,7 @@ func set_sight(on: bool) -> void:
 	camera.set_sight(on)
 	if on:
 		used.emit(RIGHT, false)
-		run.sounds.play(&"shot", taln.global_position, 0.2, 1.9)
+		run.sounds.play(&"sight", taln.global_position)
 	else:
 		run.clock.clear(&"falling")
 
@@ -110,7 +110,10 @@ func _in_hand(delta: float) -> void:
 			run.clock.clear(&"falling")
 		var perched: bool = run.is_up_high()
 		if _reload <= 0.0:
+			var was: float = drawn
 			drawn = minf(1.0, drawn + delta / tuning.draw_seconds * (2.0 if perched else 1.0))
+			if was < 1.0 and drawn >= 1.0:
+				run.sounds.play(&"drawn", taln.global_position)
 		if perched and drawn >= 1.0 and run.on_a_tower():
 			run.combo(&"perch", taln.global_position, 20.0)
 	if run.hands.held(LEFT):
@@ -138,7 +141,7 @@ func shoot(at: Vector3) -> bool:
 	_reload_full = (tuning.thorn_interval_sighted if sighted else tuning.thorn_interval) / (1.0 + 0.1 * step)
 	_reload = _reload_full
 	drawn = 0.0
-	run.sounds.play(&"crack", from, 0.35, 1.9)
+	run.sounds.play(&"thorn", from)
 	used.emit(LEFT, false)
 	return true
 
@@ -224,7 +227,7 @@ func _struck_eye(at: Vector3, thorn: Dictionary) -> void:
 	farthest = maxf(farthest, far)
 	run.struck_eye.emit(true)
 	run.fx.puff(at, 10, KitLook.foe_crack(), 5.0, 0.12, 0.5)
-	run.sounds.play(&"shot", taln.global_position, 0.6, 1.4)
+	run.sounds.play(&"eye", taln.global_position)
 	if far > 30.0:
 		run.pop(KitText.FAR % far, at + Vector3.UP * 0.6)
 
@@ -259,7 +262,7 @@ func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary)
 	swarm.stagger(slot, tuning.thorn_stagger)
 	swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, push * 3.0)
 	run.fx.puff(at, 3, color(), 3.0, 0.1, 0.4)
-	run.sounds.play(&"kill", at, 0.3, 1.2)
+	run.sounds.play(&"stuck", at)
 
 
 # --- who bursts ------------------------------------------------------------------
@@ -288,7 +291,7 @@ func burst(slot: int) -> void:
 			swarm.strike(other, tuning.burst_splash * power(), Damage.Type.BLIGHT, (swarm.get_enemy_position(other) - at) * 3.0)
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
-	run.sounds.play(&"broke", at, 0.45, 1.1 + minf(0.8, _chain * 0.04))
+	run.sounds.play(&"pop", at, 1.0, KitSounds.up(_chain - 1))
 	if _chain > 2:
 		run.say(KitText.BURST % _chain)
 
@@ -330,7 +333,7 @@ func burst_all(at: Vector3 = taln.global_position, radius: float = 400.0) -> boo
 		_lit[list[i]] = _clock
 		_fuses.append({"slot": list[i], "left": i * 0.035})
 	cool(BURST, tuning.burst_cooldown)
-	run.sounds.play(&"gone", taln.global_position, 0.5, 1.5)
+	run.sounds.play(&"burst", taln.global_position)
 	return true
 
 
@@ -362,8 +365,8 @@ func throw_spores(at: Vector3) -> bool:
 		cloud.position = there
 		run.add_child(cloud)
 		run.fx.ring(there, tuning.spore_radius, color(), 0.4)
-		run.sounds.play(&"broke", there, 0.6, 0.7))
-	run.sounds.play(&"throw", taln.global_position, 0.5, 0.9)
+		run.sounds.play(&"spores", there))
+	run.sounds.play(&"lob", taln.global_position)
 	return true
 
 
@@ -390,7 +393,7 @@ func husk_bursts(at: Vector3) -> void:
 		swarm.stagger(slot, tuning.husk_stagger)
 	run.fx.ring(at, tuning.husk_radius, color(), 0.35)
 	run.fx.puff(at + Vector3.UP, 18, color(), 8.0)
-	run.sounds.play(&"broke", at, 0.6, 0.9)
+	run.sounds.play(&"husk", at)
 	if ill > 0:
 		run.pop(KitText.FELL_ILL % ill, at + Vector3.UP * 2.0)
 

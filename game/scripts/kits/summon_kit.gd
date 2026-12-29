@@ -137,7 +137,7 @@ func raise(sort: StringName, at_well: bool = false) -> bool:
 		if at_well:
 			unit.guards_well = true
 			unit.order(unit.global_position, 0.0)
-	run.sounds.play(&"raise", taln.global_position, 0.45, 1.2)
+	run.sounds.play(&"getup", taln.global_position)
 	return true
 
 
@@ -207,7 +207,7 @@ func press(button: StringName) -> void:
 			if knows(CALL):
 				for unit in army():
 					unit.come_back()
-				run.sounds.play(&"throw", taln.global_position, 0.4, 1.5)
+				run.sounds.play(&"call", taln.global_position)
 				used.emit(CALL, false)
 
 
@@ -254,7 +254,7 @@ func bolt() -> bool:
 	var look: Vector3 = KitTaln.way(camera.yaw)
 	var from: Vector3 = taln.global_position + Vector3.UP * 1.3 + look * 0.5
 	run.fx.streak(from, aimed.point, color(), 0.06, 0.18)
-	run.sounds.play(&"shot", from, 0.4, 1.7)
+	run.sounds.play(&"bolt", from)
 	if aimed.slot >= 0:
 		var slot: int = aimed.slot
 		if not swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0):
@@ -332,7 +332,7 @@ func send(a: Vector3, b: Vector3, by_him: bool = false) -> int:
 			unit.order(one.at, one.face)
 	if not places.is_empty():
 		run.fx.ring(b, 1.8, color(), 0.35)
-		run.sounds.play(&"throw", taln.global_position, 0.35, 1.5)
+		run.sounds.play(&"told", taln.global_position)
 	return places.size()
 
 
@@ -408,7 +408,7 @@ func bind(loose_only: bool = false) -> bool:
 		giant.is_placed = placed
 	cool(GIANT, tuning.giant_cooldown)
 	run.fx.ring(middle, 4.0, color(), 0.5)
-	run.sounds.play(&"fell", middle, 0.6, 1.3)
+	run.sounds.play(&"giant", middle)
 	run.shake(0.3)
 	return true
 

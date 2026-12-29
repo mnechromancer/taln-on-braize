@@ -737,6 +737,7 @@ func _process(delta: float) -> void:
 			_teaches.assign(next.slice(5))
 			_card_left = CARD_SECONDS
 			_card_up = 0.0
+			UiSounds.play(&"ui_card", self)
 	if _card.visible:
 		var there: float = ease(clampf(_card_up / CARD_COMES, 0.0, 1.0), 0.4)
 		_card.modulate.a = there

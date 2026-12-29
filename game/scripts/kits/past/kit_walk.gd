@@ -172,7 +172,7 @@ func frighten() -> void:
 	runs_left = station.run_seconds
 	rest_left = station.run_seconds + station.run_rest
 	auntie.calls()
-	run.sounds.play(&"wave", run.well_at(), 0.6, 0.7)
+	run.sounds.play(&"call", run.well_at(), 1.0, 0.5)
 	run.pop(KitText.WALK_RUNS, run.well_at() + Vector3.UP * 7.0)
 	started_to_run.emit()
 	happened.emit(&"past.runs")
@@ -215,7 +215,7 @@ func _bring_it_down() -> void:
 		_clast_thirds = thirds
 		_kneels_left = station.clast_kneels
 		run.say(KitText.WALK_CLAST_KNEELS)
-		run.sounds.play(&"land", breaker.global_position, 1.0, 0.5)
+		run.sounds.play(&"kneeling", breaker.global_position)
 		run.shake(0.4)
 	if breaker.clast:
 		breaker.clast.is_up = _kneels_left <= 0.0
@@ -244,7 +244,7 @@ func breaker_came() -> bool:
 	_take(station.clast_takes)
 	run.well_hit.emit(float(station.clast_takes))
 	run.shake(0.5)
-	run.sounds.play(&"land", run.well_at(), 1.0, 0.5)
+	run.sounds.play(&"slams", run.well_at())
 	rest_left = 0.0
 	frighten()
 	return true

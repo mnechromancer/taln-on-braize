@@ -505,7 +505,7 @@ func _raid() -> void:
 		var at: Vector3 = KitMapLayout.on_ground(place)
 		run._ring(run.walker, station.raid + station.raid_more * (times - 1), at, 3.0)
 		run._ring(run.runner, 1 + times / 2, at, 1.5)
-		run.sounds.play(&"wave", at, 0.5)
+		run.sounds.play(&"wave", at)
 	raided.emit()
 
 

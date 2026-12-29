@@ -1106,6 +1106,25 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_84]
+script = "game/tools/checks/p2_84_checks.gd"
+about = "the four-kit run's own sounds: every one asked for is there with its level, what goes on loops, he winds up and it ends with the throw, deaths and blows are heard, the Well over everything, muffled under the map, the air of each place, voices by syllable, menus"
+watch = [
+    "game/art/sounds/kits/*",
+    "game/default_bus_layout.tres",
+    "game/data/tuning/kits/kit_sound_tuning.tres",
+    "game/data/tuning/kits/kit_place_*.tres",
+    "game/scripts/tuning/kit_sound_tuning.gd",
+    "game/scripts/kits/*.gd",
+    "game/scripts/kits/past/*.gd",
+    "game/scripts/ui/ui_sounds.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_83]
 script = "game/tools/checks/p2_83_checks.gd"
 about = "whatever he holds down lets go of everything it changed, also when a stone, another kit, a leap, the way under the map, a fall or a pause comes between"

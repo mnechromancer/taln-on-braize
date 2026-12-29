@@ -1944,6 +1944,24 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v1.98 — 2026-12-29 (P2-84: the four-kit run's own sounds)
+
+The four-kit run still had the lane map's twenty sounds. Enemies broke without one, a blow at him was silent, and the winding-up sound went on after the throw. It has 117 of its own now, made by script (`art/sound/kits`), so none of them is a recording. PROPOSAL: all of it, until he has heard it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Every ability of the four kits, every kind of blow, death and warning has a sound. Up to seven deaths of one moment are heard, a big one louder | `KitSounds`, `kit_sound_tuning.tres` | What he does has to answer, also when he looks elsewhere |
+| 2 | Whatever is his is tuned to one scale (D F G A C). Pillars he flies off and enemies who burst go up a note each time, up to ten. Whatever is theirs lies between those notes | `KitSounds.up`, `art/sound/kits` | A good row can be heard, and so can whose something was |
+| 3 | The place, all of them near him, the air past him, the ground he slides on and the wind-up follow what is there in every frame | `KitSounds._follow_beds` | A sound that somebody starts and somebody stops can stay on |
+| 4 | Under the map everything above is muffled (620 Hz), and he hears the ground | `under_cutoff`, bus `World` | He knows with his eyes shut that he is down there |
+| 5 | An ability that took 3 s or more says when it is back, a press that does nothing says so | `ready_least`, `KitHands.refused` | Until now only the HUD did |
+| 6 | The Well is heard whole wherever he stands, and what is there all the time gives way to it | `ducks`, `worth` | In 5 of 8 cases a fight covered it |
+| 7 | Taln and Toa'uma have voices without words: a syllable for each of the line on the screen, by its vowel, 5 a second for Taln, 4 for Toa'uma, up at a question. Cut short, they stop | `KitVoices`, Settings: "Their voices" | In a fight he hears that somebody talks, and what it was is there to read |
+| 8 | Menus answer: from row to row, a press, the way back, a card with something new | `UiSounds`, `MenuLook` | Before, silence |
+| 9 | Each place has its own air: Braize, the dark on the way down, day and night on Roshar | `KitPlaceTuning.sound` | They looked different and sounded alike |
+
+Measured on recordings of the game with a bot playing: −20 to −24 dB on average, peaks at −3 dB, nothing at the limit. Nobody has heard it yet, the one who made it can't.
+
 ### v1.97 — 2026-12-29 (P2-83: whatever he holds down lets go)
 
 A new bot, `run_kit_monkey.gd`, plays with every button at random, the menus, the pause and its pages too, with keys or with a controller, on every map, station and run on Roshar and along the whole way. Once a second it asks whether something is stuck: a view, a slow world, a button, Taln himself.

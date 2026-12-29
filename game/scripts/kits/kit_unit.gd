@@ -270,7 +270,7 @@ func _hit(slot: int, at: Vector3, dir: Vector3) -> void:
 		var wide: float = army.tuning.giant_stomp * big
 		swarm.blast(at, wide, def.damage * power(), Damage.Type.KINETIC, def.push, 9.0, 3.0)
 		run.fx.ring(at, wide, KitLook.kit_color(&"summon"), 0.3)
-		run.sounds.play(&"land", at, 0.6, 0.8)
+		run.sounds.play(&"stomp", at)
 		return
 	var amount: float = def.damage * power()
 	if sort == &"hound":
@@ -284,7 +284,7 @@ func _hit(slot: int, at: Vector3, dir: Vector3) -> void:
 				_told_pack = true
 				run.combo(&"pack", at)
 	swarm.strike(slot, amount, Damage.Type.KINETIC, dir * def.push)
-	run.sounds.play(&"ally", at, 0.3, randf_range(0.9, 1.15))
+	run.sounds.play(&"clink", at)
 
 
 ## Over everybody's head, at the thickest of them.
@@ -326,7 +326,7 @@ func _throw() -> void:
 		run.combo(&"rampart", global_position)
 	run.throw_ours(&"shot", from, target, def.throw_radius, def.damage * power(), def.push,
 			run.summon().tuning.stone_mult, KitLook.kit_color(&"summon"))
-	run.sounds.play(&"shot", global_position, 0.35, 1.3)
+	run.sounds.play(&"sling", global_position)
 
 
 ## The lantern: mends whoever is near, and gets the fallen up.
@@ -371,7 +371,7 @@ func _charge(delta: float) -> bool:
 		velocity = Vector3.ZERO
 		face += clampf(angle_difference(face, KitTaln.bearing_of(_charge_dir)), -TURN * delta, TURN * delta)
 		if _wind <= 0.0:
-			run.sounds.play(&"throw", global_position, 0.6, 0.7)
+			run.sounds.play(&"bull", global_position)
 		return true
 	var by: float = tuning.charge_speed * delta
 	face = KitTaln.bearing_of(_charge_dir)
@@ -398,7 +398,7 @@ func _charge(delta: float) -> bool:
 		rammed = true
 	if rammed:
 		run.fx.puff(global_position + _charge_dir + Vector3.UP, 14, KitLook.PALETTE.color(&"bone"), 7.0)
-		run.sounds.play(&"land", global_position, 0.6, 0.9)
+		run.sounds.play(&"ram", global_position)
 	if rammed or _charge_left <= 0.0:
 		charging = false
 		_runs = false

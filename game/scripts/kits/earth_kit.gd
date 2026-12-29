@@ -151,7 +151,7 @@ func spikes() -> bool:
 		foe.hurt(tuning.spikes_stone * power(), middle)
 	for i in 4:
 		run.fx.spike(taln.global_position + look * (1.3 + i * tuning.spikes_length / 4.0), color(), i * 0.04)
-	run.sounds.play(&"broke", middle, 0.4, 1.3)
+	run.sounds.play(&"spikes", middle)
 	used.emit(LEFT, false)
 	return true
 
@@ -209,7 +209,7 @@ func raise_wall(places: Array[Vector3]) -> KitWall:
 		swarm.blast(places[i], tuning.block_radius + 0.3, tuning.raise_damage * power(), Damage.Type.KINETIC, 9.0, tuning.raise_lift, 1.5)
 		run.fx.puff(places[i] + Vector3.UP * 0.2, 4, KitLook.PALETTE.color(&"bone"), 4.0)
 	walls.append(wall)
-	run.sounds.play(&"raise", wall.middle(), 0.8)
+	run.sounds.play(&"wall", wall.middle())
 	run.shake(0.15)
 	return wall
 
@@ -219,7 +219,7 @@ func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void
 	if not by_swarm:
 		return
 	run.fx.puff(structure.global_position + Vector3.UP, 10, color(), 6.0)
-	run.sounds.play(&"broke", structure.global_position, 0.4, 0.8)
+	run.sounds.play(&"chunk", structure.global_position)
 	_get_up(structure.global_position)
 
 
@@ -255,7 +255,7 @@ func push_wall(look: Vector3) -> bool:
 	var way: Vector3 = normal if normal.angle_to(look) < 0.7 else look
 	best.push(way, tuning.push_speed, tuning.push_far)
 	cool(PUSH, tuning.push_cooldown)
-	run.sounds.play(&"throw", best.middle(), 0.9, 0.6)
+	run.sounds.play(&"push", best.middle())
 	run.shake(0.2)
 	used.emit(PUSH, false)
 	return true
@@ -298,7 +298,7 @@ func raise_tower(seam: KitSeam) -> KitTower:
 	swarm.blast(at, def.radius + 1.2, 6.0 * power(), Damage.Type.KINETIC, 10.0, 8.0, 2.0)
 	run.fx.ring(at, 4.0, color(), 0.4)
 	run.fx.puff(at + Vector3.UP * 0.4, 20, KitLook.PALETTE.color(&"bone"), 7.0)
-	run.sounds.play(&"raise", at, 1.0, 0.75)
+	run.sounds.play(&"tower", at)
 	run.shake(0.25)
 	# One that comes up under his feet takes him along.
 	var off: Vector3 = taln.global_position - at
@@ -317,7 +317,7 @@ func _on_tower_gone(structure: Structure, by_swarm: bool) -> void:
 		return
 	run.say(KitText.TOWER_FELL)
 	run.fx.puff(tower.global_position + Vector3.UP * 2.0, 30, color(), 9.0, 0.35)
-	run.sounds.play(&"broke", tower.global_position, 1.0, 0.55)
+	run.sounds.play(&"tower_fell", tower.global_position)
 	for i in 3:
 		_get_up(tower.global_position + Vector3(i - 1.0, 0.0, 0.5 * (i % 2)))
 
@@ -403,7 +403,7 @@ func _clear_his_way(delta: float) -> void:
 ## Down into the ground it came from, and some of its stone comes back.
 func sink(wall: KitWall) -> void:
 	stone = minf(tuning.stone_most, stone + wall.blocks.size() * tuning.auto_stone_back)
-	run.sounds.play(&"raise", wall.middle(), 0.3, 0.7)
+	run.sounds.play(&"sink", wall.middle())
 	for block: KitBlock in wall.blocks.duplicate():
 		run.fx.puff(block.global_position + Vector3.UP * 0.2, 4, KitLook.PALETTE.color(&"bone"), 3.0)
 		block.crumble(false)

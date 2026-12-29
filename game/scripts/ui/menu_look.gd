@@ -94,6 +94,7 @@ static func button(text: String, width: float, icon: StringName = &"", line: Str
 	if icon != &"":
 		set_icon(made, icon)
 	made.resized.connect(_settle.bind(made, under))
+	UiSounds.listen(made, icon == &"back")
 	return made
 
 

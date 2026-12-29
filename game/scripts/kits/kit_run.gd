@@ -157,8 +157,6 @@ func _ready() -> void:
 	pause_menu.settings.turned.connect(func(id: StringName) -> void:
 		if id == &"fine":
 			($KitPlace as KitPlace).set_fine(PlaySettings.fine))
-	sounds.taln = _taln
-	sounds.rig = _camera_rig
 	scent = KitScent.new()
 	scent.run = self
 	scent.range_m = tuning.taln_pull
@@ -180,7 +178,6 @@ func _ready() -> void:
 	sense = KitSense.new(self)
 	watch = KitWatch.new(self)
 	pillars = KitPillars.new(self)
-	watch.warned.connect(func() -> void: sounds.tell(&"well", 1.5))
 	for kit: Kit in $Kits.get_children():
 		kits.append(kit)
 		kit.set_up(self)
@@ -205,6 +202,7 @@ func _ready() -> void:
 	if layout.tally_wide > 0.0:
 		tally = KitTally.new(self)
 		add_child(tally)
+	sounds.set_up(self)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override
@@ -595,7 +593,7 @@ func springs_off(at: Vector3, speed: float) -> Vector3:
 
 func wall_stopped(wall: KitWall, at: Vector3, hard: bool) -> void:
 	fx.puff(at + Vector3.UP * 0.8, 20, KitLook.PALETTE.color(&"bone"), 8.0)
-	sounds.play(&"land", at, 1.0 if hard else 0.5, 0.65)
+	sounds.play(&"slam", at, 1.0 if hard else 0.6)
 	if at.distance_to(_taln.global_position) < 40.0:
 		shake(0.35)
 	if wall.crushed > 0:
@@ -737,7 +735,7 @@ func _send_waves(delta: float) -> void:
 	_send_guards()
 	wave_sent.emit(wave)
 	if story.shows(there):
-		sounds.play(&"wave", there, 0.5)
+		sounds.play(&"wave", there)
 
 
 func _tougher() -> float:
@@ -854,7 +852,7 @@ func _hurt_well(amount: float) -> void:
 	elif well_health <= 0.0:
 		return
 	well_hit.emit(amount)
-	sounds.play(&"well", well_at(), 0.8)
+	sounds.tell(&"well")
 	if story.past and story.past.ends_when_down():
 		return
 	if well_health <= 0.0:
@@ -915,7 +913,7 @@ func _open_eyes(delta: float) -> void:
 		stone.open_an_eye(rng.randi() % stone.eyes.size(), EYE_OPEN)
 		if plague().in_hand and stone.gap_to(_taln.global_position) < 60.0:
 			say(KitText.EYE_OPENS)
-			sounds.play(&"well", stone.global_position, 0.4, 1.7)
+			sounds.play(&"eye_opens", stone.global_position)
 
 
 ## Anyone they can throw at round here.
@@ -951,10 +949,11 @@ func _outposts_throw(delta: float) -> void:
 
 
 func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_others: float) -> void:
+	sounds.play(&"hurl", from)
 	shots.toss(&"stone", from, to, radius, func(at: Vector3) -> void:
 		hurt_around(at, radius, at_taln, at_others)
 		fx.puff(at + Vector3.UP * 0.2, 8, KitLook.foe_light(), 6.0, 0.2, 0.5)
-		sounds.play(&"broke", at, 0.35, 1.0), true)
+		sounds.play(&"lands", at), true)
 
 
 ## A stone from one of his, thrown so that it lands there. The run sees to the
@@ -976,7 +975,7 @@ func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amo
 			if ill > 0:
 				combo(&"foul", at)
 		fx.ring(at, radius, color, 0.24)
-		sounds.play(&"broke", at, 0.3, 1.35))
+		sounds.play(&"thud", at))
 
 
 ## A blow of theirs on the ground: Taln, and everything of his in it.
@@ -984,7 +983,6 @@ func hurt_around(at: Vector3, radius: float, at_taln: float, at_others: float) -
 	var me: Vector3 = _taln.global_position
 	if taln().in_reach() and me.y < 2.5 and Vector2(me.x - at.x, me.z - at.z).length() < radius + 0.3:
 		_taln.health.damage(at_taln, Damage.Type.KINETIC)
-		sounds.play(&"hurt", me, 0.7)
 		shake(0.3)
 	for one in _targets(at, radius + 1.0, true):
 		if one is Structure and one.global_position.distance_to(at) < radius + (one as Structure).body_radius:
@@ -1006,7 +1004,7 @@ func _run_slams(delta: float) -> void:
 		hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage)
 		fx.ring(at, tuning.slam_radius * 1.15, KitLook.foe_light(), 0.35)
 		fx.puff(at + Vector3.UP * 0.3, 34, KitLook.foe_light(), 11.0, 0.3)
-		sounds.play(&"land", at, 1.0, 0.6)
+		sounds.play(&"slams", at)
 		shake(clampf(1.2 - at.distance_to(_taln.global_position) / 40.0, 0.0, 0.7))
 	_slams = still
 	if breaker.is_shut or breaker.is_down:
@@ -1034,7 +1032,7 @@ func _run_slams(delta: float) -> void:
 		from = breaker.clast.hand()
 	shots.toss(&"stone", Vector3(from.x, breaker.height, from.z), to, tuning.slam_radius, Callable(), true,
 			KitShots.GRAVITY * tuning.slam_warning * tuning.slam_warning / 8.0)
-	sounds.play(&"strike", to, 0.7)
+	sounds.play_until(&"marks", to, tuning.slam_warning, KitSounds.MARK_LASTS)
 
 
 ## The marked circle this place is in, give or take: where, or null.
@@ -1068,7 +1066,7 @@ func _walk_breaker(delta: float) -> void:
 	_stride += delta
 	if _stride > 1.1:
 		_stride = 0.0
-		sounds.play(&"land", breaker.global_position, 0.6, 0.5)
+		sounds.play(&"stride", breaker.global_position)
 		shake(clampf(0.6 - breaker.gap_to(_taln.global_position) / 60.0, 0.0, 0.35))
 	at = breaker.global_position
 	for block in blocks_near(at, breaker.radius + 1.0):
@@ -1109,7 +1107,7 @@ func _rise() -> void:
 	_walk_leg = layout.roads[_walk_road].points.size() - 1
 	say(KitText.BREAKER_ROSE)
 	breaker_rose.emit()
-	sounds.tell(&"crack", 0.7)
+	sounds.tell(&"roars", 0.86)
 	shake(0.6)
 
 
@@ -1117,12 +1115,12 @@ func _rise() -> void:
 func _on_stone_broke(at: Vector3) -> void:
 	_swarm.set_striker(0)
 	crushed.emit(_swarm.blast(at, KitFoeStone.FORT.crush_radius, KitFoeStone.FORT.crush, Damage.Type.KINETIC, 6.0, 4.0, 3.0))
-	sounds.play(&"crack", at, 0.8, 1.3)
+	sounds.play(&"ninth", at)
 	fx.puff(Vector3(at.x, 0.4, at.z), 14, KitLook.PALETTE.color(&"bone"), 5.0, 0.3, 0.8)
 
 
 func _on_stone_fell(stone: KitFoeStone) -> void:
-	sounds.tell(&"fell")
+	sounds.tell(&"clast_fell" if stone == breaker else &"fort_fell")
 	shake(0.7)
 	clock.stop(0.12)
 	fx.puff(stone.global_position + Vector3.UP * 3.0, 60, KitLook.PALETTE.color(&"bone"), 14.0, 0.5, 1.2)
@@ -1181,7 +1179,7 @@ func _on_went_down() -> void:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)
 	clock.clear(&"over")
-	sounds.play(&"gone", _taln.global_position, 0.9)
+	sounds.play(&"gone", _taln.global_position)
 	if story.past and story.past.ends_when_down():
 		_end(Cycle.Outcome.HELD)
 

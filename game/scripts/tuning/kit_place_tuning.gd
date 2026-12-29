@@ -19,6 +19,8 @@ enum Under { OPEN, ICE }
 @export_group("Roshar, as he remembers it")
 ## No light out of the ground, but the day's (P2-57). Everything else in here counts as it does on Braize.
 @export var day: bool = false
+## What is heard there all the time (game/art/sounds/kits).
+@export var sound: StringName = &"braize"
 ## The colors of the sky (high up, at its edge), the ground, its rock and what lies on it.
 @export var sky_role: StringName = &"sky"
 @export var edge_role: StringName = &"sky"

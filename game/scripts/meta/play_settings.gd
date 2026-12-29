@@ -25,6 +25,8 @@ static var size: int = 1
 ## Everything the picture has, or what a slow computer draws faster.
 static var fine: bool = true
 static var sound: int = LOUDEST
+## Whether Taln and Toa'uma can be heard, or only read.
+static var voices: bool = true
 static var mouse_speed: float = 1.0
 ## Mouse forward looks down.
 static var turned_round: bool = false
@@ -52,6 +54,7 @@ static func read() -> void:
 	size = 1
 	fine = true
 	sound = LOUDEST
+	voices = true
 	mouse_speed = 1.0
 	turned_round = false
 	view = 0.0
@@ -67,6 +70,7 @@ static func read() -> void:
 	size = clampi(int(d.get("size", size)), 0, SIZES.size() - 1)
 	fine = bool(d.get("fine", fine))
 	sound = clampi(int(d.get("sound", sound)), 0, LOUDEST)
+	voices = bool(d.get("voices", voices))
 	mouse_speed = clampf(float(d.get("mouse_speed", mouse_speed)), MOUSE_SPEEDS[0], MOUSE_SPEEDS[-1])
 	turned_round = bool(d.get("turned_round", turned_round))
 	view = clampf(float(d.get("view", view)), VIEWS[0], VIEWS[-1])
@@ -84,7 +88,7 @@ static func save() -> void:
 		push_error("Can't write %s: %s" % [_path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify({
-		"full": full, "size": size, "fine": fine, "sound": sound, "mouse_speed": mouse_speed,
+		"full": full, "size": size, "fine": fine, "sound": sound, "voices": voices, "mouse_speed": mouse_speed,
 		"turned_round": turned_round, "view": view, "shake": shake, "keys": keys,
 	}, "\t"))
 

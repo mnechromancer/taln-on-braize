@@ -224,13 +224,13 @@ func _on_plate_struck(at: Vector3, broke: bool) -> void:
 		rang(at + Vector3.UP)
 		return
 	run.fx.puff(at + Vector3.UP, 16, KitLook.PALETTE.color(&"bone"), 7.0, 0.3)
-	run.sounds.play(&"broke", at, 0.7, 0.8)
+	run.sounds.play(&"unplate", at)
 
 
 ## Something came off a plate.
 func rang(at: Vector3) -> void:
 	run.fx.puff(at, 4, KitLook.PALETTE.color(&"bone"), 4.0, 0.08, 0.3)
-	run.sounds.play(&"strike", at, 0.35, 1.9)
+	run.sounds.play(&"plate", at)
 
 
 func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
@@ -254,7 +254,7 @@ func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
 		return
 	if gone.type == PORTER:
 		_let_out(at, Vector3.BACK, gone.inside, 1.5)
-	run.sounds.play(&"fell", at, 0.6, 1.3)
+	run.sounds.play(&"elite_fell", at)
 	run.fx.puff(at + Vector3.UP, 30, KitLook.elite_gold(), 9.0, 0.3, 1.0)
 	elite_fell.emit(id, gone.age)
 
@@ -279,7 +279,7 @@ func _run_lamp(foe: Foe) -> void:
 
 func _light_fuse(at: Vector3) -> void:
 	_fuses.append({"at": at, "left": tuning.fuse, "mark": run.shots.mark(Vector3(at.x, 0.0, at.z), tuning.boom_radius)})
-	run.sounds.play(&"light", at, 0.6, 1.6)
+	run.sounds.play_until(&"fuse", at, tuning.fuse, KitSounds.FUSE_LASTS)
 
 
 func _burn(delta: float) -> void:
@@ -294,7 +294,7 @@ func _burn(delta: float) -> void:
 		var at: Vector3 = fuse.at
 		run.fx.ring(at, tuning.boom_radius, KitLook.foe_light(), 0.35)
 		run.fx.puff(at + Vector3.UP, 26, KitLook.foe_light(), 10.0, 0.25)
-		run.sounds.play(&"broke", at, 0.9, 0.7)
+		run.sounds.play(&"boom", at)
 		run.hurt_around(at, tuning.boom_radius, tuning.boom_taln, tuning.boom_others)
 		swarm.set_striker(0)
 		swarm.blast(at, tuning.boom_radius, tuning.boom_foes, Damage.Type.KINETIC, 9.0, 6.0, 3.0)
@@ -320,7 +320,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 				foe.to = _spot_by(him)
 				foe.mark = run.shots.mark(foe.to, tuning.leap_radius)
 				_do(foe, Act.CROUCH, FigurePictures.DOING_CROUCH)
-				run.sounds.play(&"throw", foe.at, 0.6, 0.6)
+				run.sounds.play(&"crouches", foe.at)
 		Act.CROUCH:
 			if foe.time < tuning.crouch_follows and taln.in_reach():
 				foe.to = _spot_by(him)
@@ -328,7 +328,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 			if foe.time >= tuning.crouch:
 				_do(foe, Act.LEAP, FigurePictures.DOING_LEAP)
 				swarm.leap_enemy(foe.slot, foe.to, tuning.leap_seconds, tuning.leap_height)
-				run.sounds.play(&"throw", foe.at, 0.7, 0.9)
+				run.sounds.play(&"leaps", foe.at)
 		Act.LEAP:
 			if swarm.is_enemy_leaping(foe.slot):
 				return
@@ -336,7 +336,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 			run.hurt_around(foe.at, tuning.leap_radius, tuning.leap_taln, tuning.leap_others)
 			run.fx.ring(foe.at, tuning.leap_radius, KitLook.foe_light(), 0.3)
 			run.fx.puff(foe.at + Vector3.UP * 0.2, 18, KitLook.PALETTE.color(&"bone"), 7.0)
-			run.sounds.play(&"land", foe.at, 0.8, 1.1)
+			run.sounds.play(&"comes_down", foe.at)
 			_do(foe, Act.STUCK, FigurePictures.DOING_OPEN)
 			swarm.set_enemy_hurt_mult(foe.slot, tuning.stuck_hurt)
 		Act.STUCK:
@@ -367,7 +367,7 @@ func steps_aside(slot: int, dir: Vector3) -> bool:
 	foe.side = -foe.side
 	var by: Vector3 = Vector3(dir.z, 0.0, -dir.x).normalized() * foe.side * tuning.aside
 	swarm.leap_enemy(slot, run.slide(foe.at, by, foe.type.radius + 0.3), tuning.aside_seconds, 0.15)
-	run.sounds.play(&"throw", foe.at, 0.3, 1.7)
+	run.sounds.play(&"leaps", foe.at, 0.5, 1.25)
 	return true
 
 
@@ -384,7 +384,7 @@ func _run_student(foe: Foe, delta: float) -> void:
 		swarm.forget_enemy_taken(foe.slot)
 		swarm.set_enemy_dull(foe.slot, 0, 1.0)
 		swarm.set_enemy_figure(foe.slot, &"")
-		run.sounds.play(&"crack", foe.at, 0.5, 0.8)
+		run.sounds.play(&"opens", foe.at)
 		return
 	for kit: StringName in Kit.STRIKERS:
 		if swarm.get_enemy_taken(foe.slot, Kit.STRIKERS[kit]) < tuning.learns_at:
@@ -395,7 +395,7 @@ func _run_student(foe: Foe, delta: float) -> void:
 		swarm.set_enemy_dull(foe.slot, Kit.STRIKERS[kit], tuning.shut_share)
 		swarm.set_enemy_figure(foe.slot, StringName("%s_%s" % [foe.type.figure, kit]))
 		run.fx.ring(foe.at, foe.type.radius * 2.5, KitLook.kit_color(kit), 0.4)
-		run.sounds.play(&"land", foe.at, 0.5, 1.5)
+		run.sounds.play(&"shuts", foe.at)
 		run.say(KitText.SHUT_TO % run.called(kit))
 		shut.emit(kit)
 		return
@@ -410,14 +410,14 @@ func _run_porter(foe: Foe, delta: float) -> void:
 	foe.past = 0.0
 	if foe.act != Act.TIPPED and struck > tuning.staggers_at * tuning.plate_share:
 		if foe.act != Act.REEL:
-			run.sounds.play(&"land", foe.at, 0.7, 0.6)
+			run.sounds.play(&"ram", foe.at, 1.0, 0.8)
 		_do(foe, Act.REEL, FigurePictures.DOING_CROUCH)
 	match foe.act:
 		Act.WALK:
 			if foe.cool <= 0.0 and foe.inside > 0 and _flat(run.taln().global_position, foe.at) < tuning.kneels_near:
 				foe.opened = false
 				_do(foe, Act.KNEEL, FigurePictures.DOING_CROUCH)
-				run.sounds.play(&"land", foe.at, 0.5, 0.7)
+				run.sounds.play(&"kneels", foe.at)
 		Act.KNEEL:
 			if not foe.opened and foe.time >= tuning.kneels_opens:
 				foe.opened = true
@@ -485,7 +485,7 @@ func _tip(foe: Foe) -> void:
 	_do(foe, Act.TIPPED, FigurePictures.DOING_OPEN)
 	_let_some_out(foe)
 	run.fx.puff(foe.at + Vector3.UP, 30, KitLook.PALETTE.color(&"bone"), 9.0, 0.3)
-	run.sounds.play(&"fell", foe.at, 0.7, 1.1)
+	run.sounds.play(&"tips", foe.at)
 	run.say(KitText.TIPPED)
 	tipped.emit()
 

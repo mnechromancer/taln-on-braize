@@ -27,6 +27,7 @@ art/
       src/build.mjs          writes the picked takes
       picks.json             which take of each the game plays
       README.md              what each is, when it plays, how to swap one
+    kits/                    the four-kit run's: src/sounds.js (made with lane's synth.js), src/build.mjs
 game/art/
   models/<asset>.glb         what the game loads
   sprites/<asset>.png        sprite sheets, with <asset>.json beside them: frame rects and timing

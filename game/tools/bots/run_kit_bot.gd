@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -15,6 +15,8 @@ extends SceneTree
 ## --held: how many runs he has Held before (0), which says how many kits this one has.
 ## --manners: prints how the kits he has put away got in his way (KitManners).
 ## --screen: prints what was in the way on the screen (KitScreen): stone before him, the HUD on him and on itself.
+## --heard: prints how often a minute each sound was played and how loud at most, and which never; =all: each one as it is played.
+## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
 ## --way: the whole way (P2-81) with all nine Held, from the first place or a later one; what he gives up is up to the seed.
@@ -60,6 +62,13 @@ const MOST_RUNS := 5
 var grounds: bool = false
 var manners: bool = false
 var screen: bool = false
+var hears: bool = false
+var log_heard: bool = false
+var record: String = ""
+## By sound: how often it was played in all runs, and the loudest.
+var heard: Dictionary[StringName, int] = {}
+var loudest: Dictionary[StringName, float] = {}
+var heard_for: float = 0.0
 var held_before: int = 0
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
@@ -117,6 +126,14 @@ func _run() -> void:
 			manners = true
 		elif arg == "--screen":
 			screen = true
+		elif arg == "--heard" or arg == "--heard=all":
+			hears = true
+			log_heard = value == "all"
+		elif arg.begins_with("--record="):
+			record = arg.trim_prefix("--record=")
+			Engine.max_fps = 60
+			AudioServer.add_bus_effect(0, AudioEffectRecord.new())
+			(AudioServer.get_bus_effect(0, 0) as AudioEffectRecord).set_recording_active(true)
 			# As big as people play it: a window without a head is 64 pixels wide.
 			root.size = Vector2i(1280, 720)
 		elif arg == "--told":
@@ -171,7 +188,28 @@ func _run() -> void:
 			meta.kit_runs_held = held_before
 			await _one(first, run_seed)
 	meta.wipe()
+	if hears:
+		_print_heard()
+	if not record.is_empty():
+		var tape := AudioServer.get_bus_effect(0, 0) as AudioEffectRecord
+		tape.set_recording_active(false)
+		tape.get_recording().save_to_wav(record)
 	quit(failed)
+
+
+## Every file there is belongs to a sound somebody should hear at some time.
+func _print_heard() -> void:
+	var minutes: float = maxf(heard_for / 60.0, 0.1)
+	var cues: Array = heard.keys()
+	cues.sort_custom(func(a: StringName, b: StringName) -> bool: return heard[a] > heard[b])
+	print("heard in %.1f minutes, by sound: how often a minute, and how loud at most (dB)" % minutes)
+	for cue: StringName in cues:
+		print("  %-12s %6.1f   %5.1f" % [cue, heard[cue] / minutes, linear_to_db(maxf(loudest[cue], 0.0001))])
+	var never: Array[String] = []
+	for cue: StringName in KitSounds.TUNING.levels:
+		if not heard.has(cue):
+			never.append(cue)
+	print("not played: ", ", ".join(never))
 
 
 ## Every station there is, one run after the other, as a player would go through them.
@@ -277,6 +315,12 @@ func _one(first: StringName, run_seed: int) -> void:
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
 	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))
 	run.progress.hinted.connect(func(text: String) -> void: new_thing.call("told: " + text))
+	if hears:
+		run.sounds.played.connect(func(cue: StringName, gain: float, pitch: float) -> void:
+			heard[cue] = heard.get(cue, 0) + 1
+			loudest[cue] = maxf(loudest.get(cue, 0.0), gain)
+			if log_heard:
+				print("PLAYED %.3f %s %.4f %.3f" % [run.sounds._clock, cue, gain, pitch]))
 	var spoken: Array[String] = []
 	run.story.talk.began.connect(func(what: StringName, index: int) -> void: spoken.append("%d %s %d" % [cycle.play_time, what, index]))
 	run.story.talk.stopped.connect(func(what: StringName, _index: int, line: int) -> void: spoken.append("%d stopped %s at line %d" % [cycle.play_time, what, line]))
@@ -286,6 +330,8 @@ func _one(first: StringName, run_seed: int) -> void:
 
 	# The start screen, answered as a person would.
 	for i in 40:
+		await process_frame
+	while not record.is_empty() and menu._held > 0.0:
 		await process_frame
 	if menu.asks != &"start" and way == null:
 		push_error("No start screen.")
@@ -377,6 +423,7 @@ func _one(first: StringName, run_seed: int) -> void:
 		print(watch.line())
 	if screen:
 		print(look.line())
+	heard_for += cycle.play_time
 	if told:
 		for line in lines:
 			print(line)

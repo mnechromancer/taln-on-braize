@@ -199,7 +199,6 @@ func take(kit: Kit, by_him: bool = true) -> void:
 	if _early != &"space":
 		_early = &""
 	run.take_kit(kit)
-	run.sounds.play(&"shot", run.taln().global_position, 0.25, 1.6)
 	kit_changed.emit(kit)
 
 
@@ -229,13 +228,13 @@ func _space() -> void:
 				run.hand.let_go()
 				run.plague().on_leap(at)
 				meteor.on_left(at)
-				run.sounds.play(&"throw", at, 0.5, 1.4)
+				run.sounds.play(&"leap", at)
 		KitTaln.State.AIR:
 			if meteor.owned and taln.drop():
 				# A drop is a landing of his, whoever threw him up.
 				meteor.thrown = true
 				done[&"space"] = true
-				run.sounds.play(&"throw", taln.global_position, 0.5, 0.7)
+				run.sounds.play(&"drop", taln.global_position)
 			else:
 				# Nearly down: he leaps from there.
 				_early = &"space"
@@ -252,7 +251,7 @@ func go_under(on_purpose: bool = true) -> void:
 		run.hand.let_go()
 		run.camera().set_view(KitCamera.View.UNDER)
 		run.fx.puff(run.taln().global_position + Vector3.UP * 0.2, 14, KitLook.PALETTE.color(&"bone"), 5.0)
-		run.sounds.play(&"raise", run.taln().global_position, 0.6, 0.7)
+		run.sounds.play(&"under", run.taln().global_position)
 
 
 func come_up() -> void:
@@ -265,7 +264,7 @@ func come_up() -> void:
 	run.camera().set_view(KitCamera.View.BEHIND)
 	run.fx.ring(taln.global_position, radius, KitLook.PALETTE.color(&"bone"), 0.3)
 	run.fx.puff(taln.global_position + Vector3.UP * 0.3, 22, KitLook.PALETTE.color(&"bone"), 8.0)
-	run.sounds.play(&"land", taln.global_position, 0.6, 1.0)
+	run.sounds.play(&"rise", taln.global_position)
 	run.shake(0.25)
 
 
@@ -303,7 +302,7 @@ func _strike_up() -> void:
 		stone.hurt(body.below_damage * run.hand.power(), at)
 	run.fx.spike(at, run.hand.color())
 	run.fx.ring(at, body.below_radius, run.hand.color(), 0.25)
-	run.sounds.play(&"broke" if slots.is_empty() else &"strike", at, 0.4, 1.4)
+	run.sounds.play(&"below", at, 0.6 if slots.is_empty() and stone == null else 1.0)
 
 
 # --- every frame -----------------------------------------------------------------

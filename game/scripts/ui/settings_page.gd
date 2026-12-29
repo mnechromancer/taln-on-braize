@@ -93,6 +93,7 @@ func _way_of_press(id: StringName) -> int:
 
 func open() -> void:
 	is_open = true
+	UiSounds.hush()
 	_cover.visible = true
 	_write()
 	for id in _rows:
@@ -112,9 +113,13 @@ func close() -> void:
 ## Turns a row by one, on or back.
 func change(id: StringName, by: int) -> void:
 	if id == BACK:
+		UiSounds.press(_rows[id])
 		close()
 		return
 	_turn(id, by)
+	if not _values.has(id) or not _rows[id].has_focus():
+		return _write()
+	UiSounds.play(&"ui_move", _rows[id])
 	_write()
 
 

@@ -84,7 +84,7 @@ func walk_to(at: Vector3) -> bool:
 		seam.tower = null
 		seam = null
 	_shape.disabled = true
-	run.sounds.play(&"raise", global_position, 0.9, 0.6)
+	run.sounds.play(&"tower_walk", global_position)
 	run.fx.puff(global_position + Vector3.UP * 0.3, 16, KitLook.kit_color(&"earth"), 5.0)
 	return true
 
@@ -144,7 +144,7 @@ func _throw() -> void:
 	var foul: bool = foul_left > 0.0
 	run.throw_ours(&"spores" if foul else &"tower", from, target, def.width, def.damage * _power(), 6.0,
 			run.earth().tuning.tower_stone_mult, KitLook.kit_color(&"earth"), foul)
-	run.sounds.play(&"shot", at, 0.6, 0.9)
+	run.sounds.play(&"cannon", at)
 
 
 func _pound() -> void:
@@ -158,7 +158,7 @@ func _pound() -> void:
 	for stone in stones:
 		stone.hurt(def.damage * run.earth().tuning.tower_stone_mult * _power(), at)
 	run.fx.ring(at, def.width, KitLook.kit_color(&"earth"), 0.3)
-	run.sounds.play(&"land", at, 0.4, 0.9)
+	run.sounds.play(&"pound", at)
 
 
 func _toll() -> void:
@@ -171,7 +171,7 @@ func _toll() -> void:
 	for slot: int in slots:
 		swarm.slow_enemy(slot, def.slow, def.slow_seconds)
 	run.fx.ring(at, def.reach, KitLook.PALETTE.color(&"honor"), 0.5)
-	run.sounds.play(&"light", at, 0.25, 0.7)
+	run.sounds.play(&"toll", at)
 
 
 func _walk(delta: float) -> void:
@@ -203,7 +203,7 @@ func _sit() -> void:
 	var tuning: KitEarthTuning = run.earth().tuning
 	swarm.blast(global_position, def.radius + 2.0, tuning.sit_damage * _power(), Damage.Type.KINETIC, 11.0, 7.0, 3.0)
 	run.fx.ring(global_position, def.radius + 2.0, KitLook.kit_color(&"earth"), 0.3)
-	run.sounds.play(&"land", global_position, 0.7, 0.7)
+	run.sounds.play(&"slam", global_position, 0.7)
 	run.shake(0.2)
 	var near: KitSeam = run.seam_near(global_position, 1.6)
 	if near and near.kind == sort:

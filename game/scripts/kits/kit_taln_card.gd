@@ -35,6 +35,9 @@ const GESTURES: Dictionary[StringName, Dictionary] = {
 	&"summon": {&"left": &"strike", &"raise": &"raise", &"giant": &"raise", &"right": &"raise", &"call": &"raise"},
 }
 
+## A foot of his came down.
+signal stepped
+
 var figures: KitFigures
 var taln: KitTaln
 
@@ -71,7 +74,10 @@ func _process(delta: float) -> void:
 			take(doing, FigurePoses.between(_stand, _breath, 0.5 - 0.5 * cos(at * TAU)), tuning.blend)
 		&"run", &"aim":
 			var gait: FigurePoses.Gait = _run_gait if doing == &"run" else _walk_gait
+			var was: float = _strides
 			_strides += taln.speed() * delta / (gait.stride(0.92) * tuning.stride_mult)
+			if floorf(_strides * 2.0) > floorf(was * 2.0) and taln.state == KitTaln.State.GROUND:
+				stepped.emit()
 			var beat: float = floorf(fposmod(_strides, 1.0) * tuning.beats)
 			var pose: PackedFloat32Array = FigurePoses.step(gait, (beat + 0.5) / tuning.beats * TAU, minf(1.0, taln.speed() / 2.0))
 			if doing == &"aim":

@@ -14,6 +14,7 @@ const LIST: Array[Array] = [
 	[&"view", UiText.SETTINGS_VIEW, &"eye"],
 	[&"shake", UiText.SETTINGS_SHAKE, &"rumble"],
 	[&"sound", UiText.SETTINGS_SOUND, &"sound"],
+	[&"voices", UiText.SETTINGS_VOICES, &"talk"],
 	[&"mouse_speed", UiText.SETTINGS_MOUSE, &"mouse"],
 	[&"turned_round", UiText.SETTINGS_UP, &"up_down"],
 	[&"keys", UiText.KEYS_TITLE, &"keys"],
@@ -75,6 +76,8 @@ func _value(id: StringName) -> Array:
 			return [UiText.SETTINGS_SHAKES[step], step, PlaySettings.SHAKES.size()]
 		&"sound":
 			return [UiText.OFF if PlaySettings.sound == 0 else str(PlaySettings.sound), PlaySettings.sound, PlaySettings.LOUDEST + 1]
+		&"voices":
+			return [UiText.ON if PlaySettings.voices else UiText.SETTINGS_ONLY_READ, 0, 0]
 		&"mouse_speed":
 			return ["%.2f" % PlaySettings.mouse_speed, PadSettings.step_of(PlaySettings.MOUSE_SPEEDS, PlaySettings.mouse_speed), PlaySettings.MOUSE_SPEEDS.size()]
 		&"turned_round":
@@ -103,6 +106,8 @@ func _turn(id: StringName, by: int) -> void:
 		&"sound":
 			PlaySettings.sound = clampi(PlaySettings.sound + by, 0, PlaySettings.LOUDEST)
 			AudioServer.set_bus_mute(AudioServer.get_bus_index(PlaySettings.BUS), false)
+		&"voices":
+			PlaySettings.voices = not PlaySettings.voices
 		&"mouse_speed":
 			PlaySettings.mouse_speed = _step(PlaySettings.MOUSE_SPEEDS, PlaySettings.mouse_speed, by)
 		&"turned_round":

@@ -333,7 +333,7 @@ func blow() -> void:
 	_since_blow = 0.0
 	blows += 1
 	var at: Vector3 = run.tally.show_fresh(float(blows) / TUNING.blows)
-	run.sounds.play(&"crack", at, 0.5, 1.9 + 0.1 * blows)
+	run.sounds.play(&"chisel", at)
 	run.fx.puff(at, 7, KitLook.PALETTE.color(&"bone"), 2.6, 0.09, 0.5)
 	if blows < TUNING.blows:
 		return
@@ -391,7 +391,7 @@ func _they_come() -> void:
 	var from: Vector3 = run.within_map(wall_at() + Vector3.FORWARD * TUNING.comes_from, 4.0)
 	for i in 3:
 		run.send_ring(run.walker, TUNING.comes / 3, run.within_map(Vector3((i - 1) * run.map_rect.size.x * 0.3, 0.0, from.z), 4.0), 9.0)
-	run.sounds.tell(&"wave", 0.8)
+	run.sounds.tell(&"wave", 0.84, 0.8)
 	story.talk.moment(&"way.end6", 1.6)
 
 

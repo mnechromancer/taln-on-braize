@@ -106,7 +106,7 @@ func strike(stone: KitStone, going: Vector3, by: Kit) -> void:
 	broke.emit(stone, one.toward)
 	var at: Vector3 = stone.global_position
 	_run.fx.puff(at + Vector3.UP * tuning.stump, 18, KitLook.PALETTE.color(&"bone"), 6.0, 0.26)
-	_run.sounds.play(&"broke", at, 0.6, 1.25)
+	_run.sounds.play(&"cracks", at)
 
 
 func tick(delta: float) -> void:
@@ -123,7 +123,7 @@ func tick(delta: float) -> void:
 				var off: Vector3 = _run.taln().global_position - one.stone.global_position
 				if one.clock >= tuning.lies and Vector2(off.x, off.z).length() > one.stone.radius + tuning.room:
 					_next(one, GROWING)
-					_run.sounds.play(&"raise", one.stone.global_position, 0.35, 0.8)
+					_run.sounds.play(&"grows", one.stone.global_position)
 			GROWING:
 				if one.clock >= tuning.grows:
 					_stand(one)
@@ -165,7 +165,7 @@ func _come_down(one: Fallen) -> void:
 	for share: float in [0.15, 0.5, 0.85]:
 		_run.fx.puff(from.lerp(to, share) + Vector3.UP * 0.4, 16, KitLook.PALETTE.color(&"bone"), 6.5, 0.3, 0.8)
 	_run.shake(0.45)
-	_run.sounds.play(&"land", (from + to) * 0.5, 0.9, 0.7)
+	_run.sounds.play(&"topples", (from + to) * 0.5)
 	landed.emit(from, to, hits)
 
 

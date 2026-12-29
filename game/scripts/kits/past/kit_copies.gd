@@ -112,7 +112,7 @@ func _come() -> void:
 	copy.cool = station.copy_answers
 	copies.append(copy)
 	run.fx.ring(at, 3.0, KitLook.foe_crack(), 0.6)
-	run.sounds.play(&"wave", at, 0.6, 0.6)
+	run.sounds.play(&"roars", at, 0.7, 1.35)
 	came.emit(at)
 
 
@@ -142,14 +142,14 @@ func _on_came_down(_speed: float, _fall: float) -> void:
 		if to.distance_to(_him) < station.copy_range:
 			happened.emit(&"past.copy")
 	if not copies.is_empty():
-		run.sounds.play(&"throw", copies[0].at, 0.6, 0.7)
+		run.sounds.play(&"leaps", copies[0].at)
 
 
 func _strike(at: Vector3) -> void:
 	run.hurt_around(at, station.copy_radius, station.copy_his, station.copy_ours)
 	run.fx.ring(at, station.copy_radius, KitLook.foe_crack(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.2, 12, KitLook.PALETTE.color(&"storm"), 7.0)
-	run.sounds.play(&"land", at, 0.6, 0.9)
+	run.sounds.play(&"comes_down", at)
 
 
 ## Whatever he does with a kit in his hand, whoever is near does something like it.

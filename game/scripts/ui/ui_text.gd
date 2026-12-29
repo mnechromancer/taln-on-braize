@@ -285,6 +285,8 @@ const SETTINGS_SHAKE := "The view shakes"
 ## By PlaySettings.SHAKES.
 const SETTINGS_SHAKES: Array[String] = ["no", "a little", "yes"]
 const SETTINGS_SOUND := "Sound"
+const SETTINGS_VOICES := "Their voices"
+const SETTINGS_ONLY_READ := "off, only to read"
 const SETTINGS_MOUSE := "Mouse speed"
 const SETTINGS_UP := "Mouse forward"
 const KEYS_TITLE := "Keys"

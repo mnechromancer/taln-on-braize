@@ -457,7 +457,6 @@ func _give(kit: Kit, ability: StringName) -> void:
 	given += 1
 	_quiet_left = tuning.quiet
 	_waited = 0.0
-	run.sounds.tell(&"light", 1.4)
 	_write_down(kit, &"step" if ability == &"" else ability)
 	if ability == &"":
 		kit.step += 1
