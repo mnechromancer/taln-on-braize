@@ -680,7 +680,7 @@ func _process(delta: float) -> void:
 	visible = true
 	var dt: float = KitClock.real_delta(delta)
 	_aim.text = KitText.with_buttons(run.aim_text())
-	_aim_icon.shown = &"fortress" if run.breaker.is_shut else &"thunderclast"
+	_aim_icon.shown = &"fortress" if run.breaker.is_shut else run.breaker.icon()
 	_show_well()
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
@@ -784,6 +784,7 @@ func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
 	_fill(bar, stone.share())
 	var shut: bool = stone.is_shut
 	(bar.fill as ColorRect).color.a = 0.35 if shut else 1.0
+	(bar.icon as KitIcon).shown = stone.icon()
 	(bar.icon as KitIcon).share = 1.0
 	(bar.icon as KitIcon).modulate.a = 0.45 if shut else 1.0
 	(bar.name as Label).text = "%s   %s" % [bar.caption, KitText.SHUT] if shut else bar.caption

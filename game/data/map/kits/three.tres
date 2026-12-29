@@ -53,6 +53,7 @@ seams = PackedVector2Array(-12, -20, 13, -21, -34, -42, -52, -64, -36, -86, 0, -
 seam_kinds = Array[StringName]([&"thrower", &"bell", &"thrower", &"hammer", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"hammer", &"bell", &"thrower", &"hammer", &"thrower", &"hammer", &"thrower", &"bell", &"thrower", &"hammer", &"bell", &"thrower", &"hammer"])
 stretches = Array[Rect2]([Rect2(-58, -108, 39, 86), Rect2(-58, -188, 39, 80), Rect2(-19, -102, 38, 82), Rect2(-19, -184, 38, 82), Rect2(19, -98, 39, 76), Rect2(19, -184, 39, 86), Rect2(-58, -238, 116, 50)])
 stretch_kinds = Array[StringName]([&"plague", &"meteor", &"summon", &"earth", &"meteor", &"earth", &"summon"])
+clast = &"ram"
 kits_most = 0
 crowd = 0.9
 roads_a_wave = 2

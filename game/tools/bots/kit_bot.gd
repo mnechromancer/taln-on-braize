@@ -237,6 +237,9 @@ func _goal() -> Vector3:
 		out.y = 0.0
 		if out.length() < run.tuning.slam_radius + 1.0:
 			return me + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * 6.0
+	var aside: Variant = run.charge.clear_of(me, 1.0) if run.charge else null
+	if aside != null:
+		return me + (aside - me).normalized() * 6.0
 	# On Roshar: out of the storm, or where his copies go away from the town.
 	var safe: Variant = run.story.past.safe_place(me) if run.story.past else null
 	if safe != null:

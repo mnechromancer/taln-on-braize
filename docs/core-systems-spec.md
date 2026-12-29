@@ -1944,6 +1944,26 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v1.99 — 2026-12-29 (P2-85: a second Thunderclast, which runs)
+
+On every map the same Thunderclast stood at the end and threw stones. At The Parting, The Muster and on Three roads another one lies there now: four legs, low, as wide as the lane it runs down. It asks for the other half of what he can do: where he stands counts, more than how far away he is. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | It lies at the end of the roads until the last Fortress is down, like the first one. Then it picks somebody within 26 m, every 2.4 s, him two times in three if he is one of them | `KitCharge`, `kit_charge_tuning.tres` | It has no hands and throws nothing |
+| 2 | It marks a lane 5.6 m wide on the ground, 9 m past whoever it is after. For 0.6 s the lane goes with him, then it is set, and 1.0 s later it runs, at 26 m/s | `warns`, `follows`, `KitFx.show_lane` | One look says where to stand, and it can't turn |
+| 3 | In the lane it costs him 36 Health and throws him out at the side. A soldier of his takes 60, those of its own 40: he can have it run through a wave | `damage`, `ally_damage`, `own_damage` | It is a danger that he can point |
+| 4 | At the end it is stuck: 2.6 s after nothing, 3.2 s after high ground, 4.2 s after something of his. Every eye is open then, and a hit counts 1.5 times | `stuck`, `stuck_ledge`, `stuck_met`, `takes` | That is when he hits it |
+| 5 | A pillar or a big stone in its lane stops it, and the pillar comes down on it | `KitPillars` | The stones he hides behind are worth something once more |
+| 6 | Each kit has its answer. **Meteor**, thrown at it at 16 m/s or more while it runs at him, stops it for twice what a landing there would do, and flies back the way he came. **Earthshaper's** wall stops it and costs it 90. **Plaguebringer** and whoever is 7 m up are over it. **Summoner's** army gets out of the lane by itself | `head_on`, `wall_damage`, each kit's `help` | A kit on auto has to know it as well: the Earthshaper he has put away puts a wall in its lane, never one between the camera and him |
+| 7 | When it gets up it walks a little over half as fast as the first one, and runs 10 m of the road every 8 s, so both come to the Well at about the same time | `walks`, `dash`, `waits_walking` | A new enemy, not a new clock |
+| 8 | Which one a run has is the station's to say, or its map's | `KitStation.clast`, `KitMapLayout.clast` | The Shelf and what follows it stay as they are |
+| 9 | Six sounds, its own icon, three hints (one each time), 28 exchanges | `sounds.js`, `icons`, `KitText.RAM_*`, `bark.ram*` | Told once on the screen, then by Toa'uma |
+
+The 28 exchanges are what was left of 35 after seven new judges (Sonnet): 7 of 21 on their sheets called a machine's, and 5 of 63 by people. The seven they doubted aren't in.
+
+The bot with slow hands, three seeds each at The Parting, The Muster and on Three roads: 9 of 9 Held in 215 to 397 s against this one, 8 of 9 in 259 to 450 s against the first one at the same places. Of its 131 runs 10 went over him and 102 ended in nothing: the bot steps aside, it lures nobody into a pillar. With good hands 9 of 9 Held.
+
 ### v1.98 — 2026-12-29 (P2-84: the four-kit run's own sounds)
 
 The four-kit run still had the lane map's twenty sounds. Enemies broke without one, a blow at him was silent, and the winding-up sound went on after the throw. It has 117 of its own now, made by script (`art/sound/kits`), so none of them is a recording. PROPOSAL: all of it, until he has heard it.

@@ -113,7 +113,7 @@ Only on the maps of the past Desolations on the four-kit run (P2-57). Braize is 
 
 - Invented Fused only; no canon reskins. Family-level shared DNA allowed.
 - Invented Fused roster organized in **nine families**, each owning one ground decal shape that is also its telegraph language; the nine shapes are set in the Enemy Design doc.
-- **Nine breakers** (called Thunderclasts in the game since 2026-12-26; the name changes, the shapes stay our own) in the rotating cast, named for the pressure they apply. The four-kit run's is a giant of boulders with a mane of splinters, a face like an arrowhead and hands as big as Taln (v1.4).
+- **Nine breakers** (called Thunderclasts in the game since 2026-12-26; the name changes, the shapes stay our own) in the rotating cast, named for the pressure they apply. The four-kit run's is a giant of boulders with a mane of splinters, a face like an arrowhead and hands as big as Taln (v1.4). PROPOSAL (2026-12-29, spec v1.99): a second one there, low and wide on four legs, its front a slab with two eyes in it and no face, a third eye behind.
 - **Voidspren read as staff, not wildlife**: uniform, regimented motion. Spindly reaching shapes belong to the Fused swarm.
 - Every character gets a rim or emissive edge. Telegraphs are ground-plane decals.
 
@@ -220,6 +220,7 @@ All visual assets original. No reproduction or tracing of covers, interior art, 
 | Version | Question | Decision |
 | --- | --- | --- |
 | v1.5 | Roshar by day (2026-12-29, **proposed, not ruled**) | Jamison: "Would be interesting to have that juxtaposition between Roshar and Rayse" (read as Braize). Three runs of the four-kit game in older Desolations (four since P2-62, five since P2-74): sun, shadows, colored ground, cloth. Taln himself is unscarred there, in whole plate and a cloak (`taln_before`). This goes against rule 5 and against "no sun" on those three maps only; `past_on` takes them all away |
+| v1.5 | A second Thunderclast's body (2026-12-29, **proposed, not ruled**) | Four legs, low and as wide as its lane, splinters on its back, a slab for a front (`art/blender/kit_ram`, spec v1.99). The same black stone with violet and red. Our own shape |
 | v1.5 | The Fortresses' bodies (2026-12-29, **proposed, not ruled**) | A split column with an eye and nine stones round it, which fall one by one as its Health goes (`art/blender/kit_fort`, spec v1.78). Black stone with violet and red, as ruled for v1.4. Our own shape |
 | v1.4 | Whose light is whose (2026-12-26) | Jamison: "Distinguishing between friendly and enemy colors would be good". Picked from a page with both colors tried: "Violet, heavy Thunderclast". On the four-kit run the enemy is black stone with violet light, dark in the middle, and red in eyes and cracks; his army is pale stone with Honor's white-blue. Changes rules 2 and 3. The slice and the lane map keep magenta-red |
 | v1.4 | The Thunderclast's body (2026-12-26) | The same pick: the heavy one of 10 m, over a lean one of 12 m. It kneels like a heap of rock until the last Fortress is down. No picture or model of anybody else's is in it |

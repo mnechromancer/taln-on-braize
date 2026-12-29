@@ -20,6 +20,12 @@ const TUNING: KitTalkTuning = preload("res://data/tuning/kits/kit_talk_tuning.tr
 ## The elites' and the trades' own calls are "bark." and their id.
 const OPENS := &"bark.opens"
 const RISES := &"bark.rises"
+## The same for the Thunderclast that runs (KitCharge), when it is about to run
+## him down, and when it is stuck.
+const RAM := &"bark.ram"
+const RAM_RISES := &"bark.ram_rises"
+const RAM_RUNS := &"bark.ram_runs"
+const RAM_STUCK := &"bark.ram_stuck"
 const DOWN := &"bark.down"
 const WELL_LOW := &"bark.well_low"
 const AT_WELL := &"bark.at_well"
@@ -32,7 +38,8 @@ const NINE := &"bark.nine"
 const HURT := &"bark.hurt"
 const GIANT := &"bark.giant"
 const CROWD := &"bark.crowd"
-const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD]
+const RAM_MET := &"bark.ram_met"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -68,8 +75,16 @@ var heard: Array = []
 func _init(of: KitStory) -> void:
 	story = of
 	run = of.run
-	run.breaker_opened.connect(call_out.bind(OPENS))
-	run.breaker_rose.connect(call_out.bind(RISES))
+	run.breaker_opened.connect(func() -> void: call_out(RAM if run.charge else OPENS))
+	run.breaker_rose.connect(func() -> void: call_out(RAM_RISES if run.charge else RISES))
+	run.lane_marked.connect(func(for_him: bool) -> void:
+		if for_him:
+			call_out(RAM_RUNS))
+	run.lane_ended.connect(func(by: StringName) -> void:
+		if by == KitCharge.NOTHING:
+			call_out(RAM_STUCK)
+		else:
+			remark(RAM_MET, by != KitCharge.LEDGE))
 	run.taln().came_back.connect(call_out.bind(DOWN))
 	run.watch.warned.connect(call_out.bind(AT_WELL))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))

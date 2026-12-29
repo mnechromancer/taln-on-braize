@@ -36,6 +36,7 @@ levels = Dictionary[StringName, float]({
 &"day": -15.0,
 &"dies": -10.0,
 &"dies_big": -4.0,
+&"digs_in": 1.0,
 &"down": -8.0,
 &"drawn": -14.0,
 &"drop": -5.0,
@@ -45,6 +46,7 @@ levels = Dictionary[StringName, float]({
 &"fist": -3.0,
 &"fort_fell": 3.0,
 &"fuse": -4.0,
+&"gallops": -4.0,
 &"gate": 0.0,
 &"getup": -9.0,
 &"giant": 0.0,
@@ -75,10 +77,14 @@ levels = Dictionary[StringName, float]({
 &"pound": -7.0,
 &"push": -3.0,
 &"ram": -5.0,
+&"rams": 3.0,
 &"ready": -14.0,
 &"rise": -2.0,
 &"roars": 2.0,
+&"runs": 1.0,
+&"runs_over": 1.0,
 &"rush": -8.0,
+&"scrapes": -5.0,
 &"shatter": 0.0,
 &"shuts": -3.0,
 &"sight": -12.0,
@@ -126,10 +132,11 @@ levels = Dictionary[StringName, float]({
 &"well": 3.0,
 &"wind": -4.0
 })
-loose = Array[StringName]([&"step", &"swing", &"leap", &"drop", &"down", &"hurt", &"bowl", &"thorn", &"stuck", &"dies", &"dies_big", &"lands", &"hurl", &"chunk", &"thud", &"sling", &"clay", &"stride"])
+loose = Array[StringName]([&"step", &"swing", &"leap", &"drop", &"down", &"hurt", &"bowl", &"thorn", &"stuck", &"dies", &"dies_big", &"lands", &"hurl", &"chunk", &"thud", &"sling", &"clay", &"stride", &"gallops", &"scrapes"])
 gaps = Dictionary[StringName, float]({
 &"clink": 0.07,
 &"eye_opens": 0.5,
+&"gallops": 0.08,
 &"hurt": 0.15,
 &"lands": 0.06,
 &"notyet": 0.25,
@@ -140,6 +147,7 @@ gaps = Dictionary[StringName, float]({
 most = Dictionary[StringName, int]({
 &"clink": 4,
 &"dies": 7,
+&"gallops": 3,
 &"pop": 5,
 &"stride": 2,
 &"taln": 2,
@@ -163,7 +171,11 @@ worth = Dictionary[StringName, int]({
 &"hurt": 3,
 &"land": 3,
 &"marks": 3,
+&"rams": 3,
 &"roars": 3,
+&"runs": 3,
+&"runs_over": 3,
+&"digs_in": 3,
 &"slams": 3,
 &"sling": 0,
 &"step": 0,
@@ -184,7 +196,9 @@ ducks = Dictionary[StringName, float]({
 &"gone": 0.8,
 &"held": 1.0,
 &"land": 0.4,
+&"rams": 0.6,
 &"roars": 0.7,
+&"runs": 0.4,
 &"slams": 0.5,
 &"warns": 0.7,
 &"well": 0.6

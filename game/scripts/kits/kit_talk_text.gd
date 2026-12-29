@@ -1987,6 +1987,81 @@ U: Where do you think? To Well!
 U: Taln, it looks at me.
 T: It's not looking at you.
 
+# bark.ram
+T: That one's not kneeling. Is it getting up?
+U: It's up! It has four legs, this one.
+
+U: This one runs. Don't stand before it.
+
+T: What is it, a cow?
+U: You go ask.
+
+U: Don't stand where it looks!
+
+T: It's one of the running ones. Keep to the side of it.
+
+# bark.ram_rises
+T: It's off down the road. Come on.
+
+U: It goes to Well! Get in front!
+T: I'm not getting in front of that.
+U: Then behind! Go!
+
+T: Which road's it on?
+U: That one. Go, go!
+
+U: It stops looking at you. It goes for Well now.
+
+T: Is it leaving?
+U: To Well, it leaves. Run!
+
+# bark.ram_runs
+U: It scrapes with foot. Move!
+
+T: Here it comes.
+
+U: Side! Go to side!
+
+T: Is it me it's after?
+U: Who else is here?
+
+U: It comes, it comes!
+
+U: Left! No, your left!
+
+T: Who's it looking at?
+U: You! It looks at you!
+
+# bark.ram_stuck
+U: It's stuck! Hit it!
+
+T: It's got its head in the ground. Go on.
+
+U: Look, it can't get out. Go!
+
+T: Behind it, quick.
+
+U: All eyes are open! All of them!
+
+T: How long's it going to stay like that?
+U: You ask me now? Hit it!
+
+U: Ha! Pull, pull!
+T: Are you talking to that thing?
+
+T: Is it stuck?
+U: Stuck, yes! Go!
+
+# bark.ram_met
+U: It doesn't look where it goes.
+T: No, it's all head.
+
+T: Did you feel that?
+U: I'm in pot. I hit my head on lid.
+
+U: Put another one there! Same place!
+T: With what?
+
 # bark.down
 U: You were gone long time.
 T: How long?

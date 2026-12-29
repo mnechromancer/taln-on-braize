@@ -93,6 +93,8 @@ extends Resource
 @export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_well_off: float = 0.0
 ## At his back it stands beyond the camera.
 @export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_back_off: float = 0.0
+## And one in a lane of the Thunderclast that runs, this far before him (P2-85).
+@export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_lane_off: float = 0.0
 ## Its own walls go down when nobody has been this near for so long.
 @export_range(0.0, 1000.0, 0.1, "suffix:m") var auto_idle_range: float = 0.0
 @export_range(0.0, 1000.0, 0.1, "suffix:s") var auto_idle: float = 0.0

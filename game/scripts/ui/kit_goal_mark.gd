@@ -57,7 +57,7 @@ func _over() -> float:
 
 
 func _picture() -> StringName:
-	return &"thunderclast" if _stone and _stone.is_breaker else &"fortress"
+	return _stone.icon() if _stone else &"fortress"
 
 
 ## At Where He Kept the Count nobody counts.

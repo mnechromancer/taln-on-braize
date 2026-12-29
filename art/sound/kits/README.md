@@ -1,6 +1,6 @@
 # The four-kit run's sounds (P2-84)
 
-117 sounds, 221 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
+123 sounds, 234 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
 no recordings, no packages. The same two files run in the page where each can be heard.
 
 ```
@@ -141,6 +141,12 @@ Then let Godot import them: `--headless --editor --quit --path game`.
 | `elite_fell` | An elite falls | The one with the gold on it | 1 |
 | `stride` | The Thunderclast walks | Each step | 3 |
 | `roars` | The Thunderclast gets up | And again, lower, when it walks for the Well | 1 |
+| `scrapes` | It scrapes the ground | The one that runs, before it does | 3 |
+| `runs` | It runs | Down the lane that was marked | 1 |
+| `gallops` | Its feet | While it runs | 3 |
+| `digs_in` | Its front goes into the ground | At the end of a lane: now it is stuck | 2 |
+| `rams` | It runs into something | A wall of his, a pillar, high ground, or him | 2 |
+| `runs_over` | It runs him over | He stood in the lane | 2 |
 | `kneeling` | It goes down on its knees | On the pass, with every third of its Health | 1 |
 | `loosens` | One of the nine comes loose | Look up | 2 |
 | `ninth` | It comes down | On whoever stood there | 2 |

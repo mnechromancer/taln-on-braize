@@ -35,6 +35,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
+		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"march": "res://data/tuning/kits/kit_march_tuning.tres",
 		"foes": "res://data/tuning/kits/kit_foes_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
@@ -404,6 +405,8 @@ func _one(first: StringName, run_seed: int) -> void:
 		print("      throws %d, by way of a stone %d, came off it %d; %d pillars down on %d" % [bot.throws, bot.banked, bot.came_off, run.pillars.count, run.pillars.under])
 	if bot.climbs:
 		print("      up on something %d of %d s as Plaguebringer" % [bot.up_high, bot.as_plague])
+	if run.charge:
+		print("      it ran %d times: over him %d, ended %s" % [run.charge.runs, run.charge.over_him, run.charge.ends])
 	if run.story.past:
 		print("      ", ", ".join(run.story.past.facts().map(func(fact: Array) -> String: return fact[1])))
 	if grounds:

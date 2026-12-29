@@ -1106,6 +1106,36 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_85]
+script = "game/tools/checks/p2_85_checks.gd"
+about = "the Thunderclast that runs: where it is and its body, the lane it marks, him in it and beside it, stuck with its eyes open, a wall, a pillar or him in its way, its own and his army in the lane, what the kits he has put away do, its way to the Well"
+watch = [
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_pillars.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/kits/kit_station.gd",
+    "game/scripts/kits/kit_map_layout.gd",
+    "game/scripts/tuning/kit_charge_tuning.gd",
+    "game/scripts/tuning/kit_ram_tuning.gd",
+    "game/data/tuning/kits/kit_charge_tuning.tres",
+    "game/data/tuning/kits/kit_ram_tuning.tres",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/data/map/kits/three.tres",
+    "game/data/map/kits/two.tres",
+    "game/data/map/kits/stations/*.tres",
+    "game/art/models/kit_ram.glb",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_84]
 script = "game/tools/checks/p2_84_checks.gd"
 about = "the four-kit run's own sounds: every one asked for is there with its level, what goes on loops, he winds up and it ends with the throw, deaths and blows are heard, the Well over everything, muffled under the map, the air of each place, voices by syllable, menus"

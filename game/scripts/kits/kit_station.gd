@@ -47,6 +47,8 @@ enum Rule {
 @export var rule: Rule = Rule.NONE
 ## It is open once he has Held all of these.
 @export var after: Array[StringName] = []
+## Which Thunderclast it has (KitClast.RAM), or as the map says.
+@export var clast: StringName = &""
 ## The kit's abilities he gets there, and has from then on.
 @export var gives: Array[StringName] = []
 ## This many times as many of them as on the map without the story.

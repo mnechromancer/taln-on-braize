@@ -416,6 +416,13 @@ func _leave(look: Vector3) -> void:
 	run.sounds.play(&"throw", taln.global_position, 0.9, 1.06)
 
 
+## He is thrown back by something that came the other way.
+func came_off(velocity: Vector3) -> void:
+	taln.launch(velocity)
+	thrown = true
+	_add_to_chain()
+
+
 func _add_to_chain() -> void:
 	chain += 1
 	best_chain = maxi(best_chain, chain)

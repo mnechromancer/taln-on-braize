@@ -57,6 +57,7 @@ auto_look = 0.3
 auto_well_range = 26.0
 auto_well_off = 11.0
 auto_back_off = 9.5
+auto_lane_off = 9.5
 auto_idle_range = 13.0
 auto_idle = 7.0
 auto_stone_back = 0.5

@@ -380,6 +380,9 @@ func help(delta: float) -> void:
 			if raise_tower(seam):
 				used.emit(TOWER, true)
 				return
+	if stone >= tuning.wall_blocks and _wall_in_its_lane(me):
+		used.emit(RIGHT, true)
+		return
 	if _auto_left > 0.0 or walls.size() >= tuning.auto_walls or stone < tuning.wall_blocks + tuning.auto_keep:
 		return
 	if _wall_before(run.well_at(), tuning.auto_well_range, tuning.auto_well_off, false) \
@@ -422,7 +425,20 @@ func _wall_before(at: Vector3, radius: float, off: float, at_his_back: bool) -> 
 	way = way.normalized()
 	if at_his_back and (way.dot(KitTaln.way(camera.yaw)) > 0.3 or taln.state != KitTaln.State.GROUND or taln.speed() > taln.body.move_speed + 1.0):
 		return false
-	var places: Array[Vector3] = across(at + way * (off - 0.5), KitTaln.bearing_of(way), tuning.wall_blocks)
+	return _raise_unless_in_his_way(across(at + way * (off - 0.5), KitTaln.bearing_of(way), tuning.wall_blocks))
+
+
+## The Thunderclast is about to run him down from where he doesn't look (P2-85).
+func _wall_in_its_lane(at: Vector3) -> bool:
+	var charge: KitCharge = run.charge
+	if charge == null or not charge.is_set() or taln.state != KitTaln.State.GROUND or charge.clear_of(at, 0.0) == null \
+			or walls.any(func(wall: KitWall) -> bool: return wall.is_auto and charge.clear_of(wall.middle(), 0.0) != null):
+		return false
+	return _raise_unless_in_his_way(across(at - charge.way * tuning.auto_lane_off, KitTaln.bearing_of(charge.way), tuning.wall_blocks))
+
+
+## Not where he looks, aims, walks or lands.
+func _raise_unless_in_his_way(places: Array[Vector3]) -> bool:
 	var sense: KitSense = run.sense
 	for place: Vector3 in places:
 		if sense.in_view(place) or sense.in_lane(place) or sense.in_path(place, 12.0) or sense.he_lands_on(place, 2.0):

@@ -4,9 +4,13 @@ extends Node3D
 ## joints. It kneels like a heap of rock while it is shut, gets up, breathes and
 ## looks at whoever it is after, lifts an arm to throw, walks with its feet on
 ## the ground, and comes apart when it falls. Only how it looks: KitFoeStone is
-## what stands there, and the run says what it does.
+## what stands there, and the run says what it does. The other one (KitRam) is of
+## the same stones, and has a body and a way of moving of its own.
 
 const BODY: PackedScene = preload("res://art/models/kit_clast.glb")
+const TUNING: KitClastTuning = preload("res://data/tuning/kits/kit_clast_tuning.tres")
+## The one that runs (P2-85). &"" is this one, which throws.
+const RAM := &"ram"
 const STONE := &"Clast_Stone"
 const SIDES: Array[StringName] = [&"R", &"L"]
 
@@ -48,10 +52,21 @@ var _lit: float = 0.0
 var _rubble := KitRubble.new()
 
 
-func set_up(of: KitClastTuning) -> void:
-	tuning = of
+## The body of this kind of Thunderclast.
+static func of(kind: StringName) -> KitClast:
+	var out: KitClast = KitRam.new() if kind == RAM else KitClast.new()
+	out.set_up(KitRam.RAM_TUNING if kind == RAM else TUNING)
+	return out
+
+
+func _model() -> PackedScene:
+	return BODY
+
+
+func set_up(of_it: KitClastTuning) -> void:
+	tuning = of_it
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var model: Node3D = BODY.instantiate()
+	var model: Node3D = _model().instantiate()
 	add_child(model)
 	stone_look = KitLook.stone(KitLook.sides.stone_of_theirs(), KitLook.PALETTE.color(&"ground_mid").darkened(tuning.dark))
 	stone_look.set_shader_parameter("toned", true)
@@ -267,27 +282,29 @@ func _step(walking: bool, delta: float) -> void:
 	_last_stride = stride if walking else -1.0
 
 
-## Bends a leg so that its foot is where it stands.
 func _leg(i: int) -> void:
-	var thigh: StringName = StringName("Thigh%s" % SIDES[i])
-	var shin: StringName = StringName("Shin%s" % SIDES[i])
-	var foot: StringName = StringName("Foot%s" % SIDES[i])
-	var hips: Transform3D = parts[&"Hips"].transform
-	var from: Vector3 = hips * rest[thigh]
-	var to: Vector3 = to_local(_stands[i])
+	# Its knees go forward and a little out.
+	_bend(SIDES[i], parts[&"Hips"].transform, to_local(_stands[i]), Vector3((-1.0 if i == 0 else 1.0) * (0.25 + 0.5 * kneels), 0.0, 1.0))
+
+
+## Bends a leg so that its foot is there. of_it: what it hangs from. knee_way:
+## where its knee goes.
+func _bend(leg: StringName, of_it: Transform3D, to: Vector3, knee_way: Vector3) -> void:
+	var thigh: StringName = StringName("Thigh%s" % leg)
+	var shin: StringName = StringName("Shin%s" % leg)
+	var foot: StringName = StringName("Foot%s" % leg)
+	var from: Vector3 = of_it * rest[thigh]
 	var upper: float = rest[shin].length()
 	var lower: float = rest[foot].length()
 	var way: Vector3 = to - from
 	var long: float = clampf(way.length(), absf(upper - lower) + 0.05, upper + lower - 0.02)
 	way = way.normalized()
-	# Its knees go forward and a little out.
-	var knee_way := Vector3((-1.0 if i == 0 else 1.0) * (0.25 + 0.5 * kneels), 0.0, 1.0)
 	knee_way = (knee_way - way * knee_way.dot(way)).normalized()
 	var along: float = (upper * upper - lower * lower + long * long) / (2.0 * long)
 	var knee: Vector3 = from + way * along + knee_way * sqrt(maxf(0.0, upper * upper - along * along))
 	var turned_upper: Basis = _turn(rest[shin], knee - from, knee_way)
 	var turned_lower: Basis = _turn(rest[foot], from + way * long - knee, knee_way)
-	parts[thigh].basis = hips.basis.inverse() * turned_upper
+	parts[thigh].basis = of_it.basis.inverse() * turned_upper
 	parts[shin].basis = turned_upper.inverse() * turned_lower
 	parts[foot].basis = turned_lower.inverse()
 

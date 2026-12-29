@@ -38,6 +38,8 @@ var _places_material: ShaderMaterial
 ## Three edges a strip: along each side, and across its far end.
 var _falls: Array[MeshInstance3D] = []
 var _falls_material: ShaderMaterial
+var _lane: MeshInstance3D
+var _lane_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -263,6 +265,40 @@ func show_falls(lines: Array[Array], wide: Vector2, color: Color, thick: float =
 		_edge(_falls[i * 3], from + side * wide.x, to + side * wide.y, thick)
 		_edge(_falls[i * 3 + 1], from - side * wide.x, to - side * wide.y, thick)
 		_edge(_falls[i * 3 + 2], to - side * wide.y, to + side * wide.y, thick)
+
+
+## The lane their Thunderclast is about to run down (KitCharge), half as wide as
+## this. share: how much of the warning is over.
+func show_lane(from: Vector3, to: Vector3, half: float, share: float) -> void:
+	if _lane == null:
+		_lane_material = ShaderMaterial.new()
+		_lane_material.shader = preload("res://shaders/kit_lane.gdshader")
+		_lane_material.render_priority = 1
+		_lane_material.set_shader_parameter("color", KitLook.foe_light())
+		_lane_material.set_shader_parameter("dark", Color(KitLook.core_of(KitLook.foe_light()), 0.6))
+		var card := PlaneMesh.new()
+		card.size = Vector2.ONE
+		_lane = KitLook.part(card, _lane_material)
+		_lane.top_level = true
+		_lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_lane)
+	var along: Vector3 = to - from
+	var long: float = along.length()
+	_lane.visible = long > 0.5
+	if not _lane.visible:
+		return
+	along /= long
+	_lane.global_transform = Transform3D(Basis.looking_at(along).scaled_local(Vector3(half * 2.0 + 1.0, 1.0, long + 1.0)), (from + to) * 0.5 + Vector3.UP * 0.07)
+	_lane_material.set_shader_parameter("from", Vector2(from.x, from.z))
+	_lane_material.set_shader_parameter("way", Vector2(along.x, along.z))
+	_lane_material.set_shader_parameter("along", long)
+	_lane_material.set_shader_parameter("half_wide", half)
+	_lane_material.set_shader_parameter("share", share)
+
+
+func hide_lane() -> void:
+	if _lane:
+		_lane.visible = false
 
 
 func _edge(node: MeshInstance3D, from: Vector3, to: Vector3, thick: float) -> void:

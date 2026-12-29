@@ -8,6 +8,7 @@ id = &"parting"
 map = &"two"
 kit = &"summon"
 rule = 5
+clast = &"ram"
 after = Array[StringName]([&"quiet_field"])
 gives = Array[StringName]([&"giant", &"bull"])
 crowd = 2.1

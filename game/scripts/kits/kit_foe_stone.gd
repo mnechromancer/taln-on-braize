@@ -30,7 +30,6 @@ const NINE := 9
 ## The size a Fortress is modelled in.
 const FORT_RADIUS := 2.4
 const FORT_HEIGHT := 7.0
-const CLAST: KitClastTuning = preload("res://data/tuning/kits/kit_clast_tuning.tres")
 const FORT: KitFortTuning = preload("res://data/tuning/kits/kit_fort_tuning.tres")
 
 var max_hp: float = 1.0
@@ -54,6 +53,8 @@ var _plain: Node3D
 var _dressed: Node3D
 var _shape: CollisionShape3D
 var _shut_ring: MeshInstance3D
+## As it is in the scene: radius and height.
+var _own_size := Vector2.ZERO
 var _base: Color
 ## The breaker's body with joints (P2-48); null on an outpost.
 var clast: KitClast
@@ -67,6 +68,7 @@ var nine: Array[bool] = []
 func _ready() -> void:
 	sync_to_physics = false
 	_base = KitLook.sides.stone_of_theirs()
+	_own_size = Vector2(radius, height)
 	_shape = CollisionShape3D.new()
 	var post := CylinderShape3D.new()
 	post.radius = radius
@@ -89,12 +91,7 @@ func _ready() -> void:
 	_plain.add_child(KitLook.part(KitLook.post(radius * 0.8, radius * 0.5, height * 0.3, 6), dark, Vector3.UP * height * 0.85))
 	_plain.add_child(KitLook.part(KitLook.post(radius * 0.5, radius * 0.62, height * 0.12, 6), core, Vector3.UP * height * 0.69))
 	if is_breaker:
-		clast = KitClast.new()
-		var tuning: KitClastTuning = CLAST
-		clast.set_up(tuning)
-		_dressed = clast
-		for i in eyes.size():
-			_lids.append(clast.add_eye(tuning.eyes[i], tuning.eyes_on[i], EYE_WIDE))
+		_wear(&"")
 	else:
 		var looks: KitFortTuning = FORT
 		if looks.on:
@@ -114,7 +111,8 @@ func _ready() -> void:
 			_body.add_child(eye)
 			_lids.append(eye)
 	_dressed.visible = false
-	_body.add_child(_dressed)
+	if clast == null:
+		_body.add_child(_dressed)
 	for eye in _lids:
 		eye.visible = false
 		open_left.append(0.0)
@@ -123,11 +121,42 @@ func _ready() -> void:
 	add_child(_shut_ring)
 
 
+## Another body for the breaker (KitClast.of), before a run begins with it. Its
+## size is the body's own.
+func be(kind: StringName) -> void:
+	if clast == null or (clast is KitRam) == (kind == KitClast.RAM):
+		return
+	var shown: bool = _dressed.visible
+	_dressed.queue_free()
+	_lids.clear()
+	_wear(kind)
+	_dressed.visible = shown
+	var ram: KitRamTuning = clast.tuning as KitRamTuning
+	radius = ram.radius if ram else _own_size.x
+	height = ram.height if ram else _own_size.y
+	(_shape.shape as CylinderShape3D).radius = radius
+	(_shape.shape as CylinderShape3D).height = height
+	_shape.position.y = height * 0.5
+
+
+func _wear(kind: StringName) -> void:
+	clast = KitClast.of(kind)
+	_dressed = clast
+	for i in eyes.size():
+		_lids.append(clast.add_eye(clast.tuning.eyes[i], clast.tuning.eyes_on[i], EYE_WIDE))
+	_body.add_child(clast)
+
+
 ## The dressed stone, or the plain one.
 func show_dressed(on: bool) -> void:
 	_dressed.visible = on
 	_plain.visible = not on
 	_shut_ring.visible = is_shut and not is_dressed()
+
+
+## Its picture beside its bar and over its place.
+func icon() -> StringName:
+	return &"fortress" if not is_breaker else &"thunderclast_runs" if clast is KitRam else &"thunderclast"
 
 
 ## True while the breaker's own body shows whether it is shut.

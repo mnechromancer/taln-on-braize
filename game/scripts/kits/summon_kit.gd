@@ -550,12 +550,9 @@ func detour(unit: KitUnit, to: Vector3) -> Vector3:
 	var me: Vector3 = unit.global_position
 	var more: float = unit.radius_now() + sense.tuning.dodge
 	if unit.sort != &"giant":
-		var circle: Variant = run.slam_over(me, more)
-		if circle != null:
-			var out: Vector3 = me - (circle as Vector3)
-			out.y = 0.0
-			out = out.normalized() if out.length() > 0.1 else Vector3.RIGHT
-			return (circle as Vector3) + out * (run.tuning.slam_radius + more + 0.6)
+		var out: Variant = run.clear_of_marks(me, more)
+		if out != null:
+			return out
 	if unit.has_post or not _gives_way() or not sense.is_shooting():
 		return Vector3.INF
 	var here: Vector2 = sense.ahead_and_aside(me)
