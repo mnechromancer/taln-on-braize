@@ -1944,6 +1944,14 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.06 — 2026-12-29 (P2-92: far ground is ground)
+
+The same moment in all three sizes of pixels, side by side, showed it: far off the ground of Braize turned into a black band, thin with the smallest pixels and as high as a wall with the biggest, which a slow computer now gets by itself (v2.03).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Ground that only goes on away from the eye is no edge and gets no line, at night as by day. What the next pixel's distance would be is worked out from the last one's (along something flat 1 / distance goes in even steps), in place of a rule of thumb that only day had | `pixel_outline.gdshader`, `goes_on` | So flat, one pixel of ground is metres from the next, and the line pass took each for the edge of a stone. Where a wave comes from was the blackest part of the picture |
+
 ### v2.05 — 2026-12-29 (P2-91: a Fortress whose nine stones go round it)
 
 Every Fortress stood still and threw stones, and the answer to all of them was to get near. On four roads (The Quiet Field and the free Summoner map, the free Earthshaper map, the middle of Three roads and so The Muster, the right road of Where He Kept the Count) one stands now that throws nothing. Its nine stones go round it, off the ground, and near isn't enough: he has to be in between them, and out again in time. PROPOSAL: all of it, until he has played it.

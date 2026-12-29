@@ -29,9 +29,6 @@ uniform vec4 lights[MOST_LIGHTS];
 uniform int light_count = -1;
 uniform float dark = 0.05;
 const float DARK_STEPS = 4.0;
-// By day (Roshar, P2-57) the ground far off is seen to its end, and it may not
-// turn black there: ground that only goes on away from the eye is no edge.
-global uniform float kit_day;
 // The most pixels a square's side is taken for, right before the eye.
 const int MOST = 10;
 
@@ -47,6 +44,18 @@ float linear_depth(vec2 uv, mat4 inv_projection) {
 
 vec3 view_normal(vec2 uv) {
 	return normalize(texture(normal_tex, uv).xyz * 2.0 - 1.0);
+}
+
+// How far off the next pixel would be if what is here only went on the way it
+// came (P2-92). Far ground is seen so flat that one pixel of it is metres from
+// the next: that is no edge, and it would turn black there, the sooner the
+// bigger the pixels are. Along something flat 1 / depth goes in even steps.
+float goes_on(float d, float before) {
+	if (square <= 0.0 || before >= d) {
+		return d;
+	}
+	float next = 2.0 / d - 1.0 / before;
+	return next > 0.0001 ? 1.0 / next : 10000.0;
 }
 
 // How many pixels a square is, that far off.
@@ -131,7 +140,7 @@ void fragment() {
 	}
 	for (int k = 0; k < 4; k++) {
 		float dn = near[k];
-		farther = max(farther, dn - d - kit_day * 2.5 * max(d - near[k ^ 1], 0.0));
+		farther = max(farther, dn - goes_on(d, near[k ^ 1]));
 		if (abs(dn - d) < depth_threshold) {
 			turn = max(turn, 1.0 - dot(n, view_normal(uv + offsets[k])));
 		}
