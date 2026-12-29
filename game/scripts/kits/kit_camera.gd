@@ -372,7 +372,7 @@ func _frame_him(dt: float) -> void:
 	var air: bool = _body.airborne
 	_at.x = _near(_at.x, foot.x, 22.0 if air else 30.0, dt)
 	_at.z = _near(_at.z, foot.z, 22.0 if air else 30.0, dt)
-	_at.y = _near(_at.y, foot.y, 9.0 if air else 14.0, dt)
+	_at.y = minf(_near(_at.y, foot.y, 9.0 if air else 14.0, dt), foot.y + t.fall_behind)
 	var fall: float = 0.0
 	if air and Engine.time_scale > 0.5:
 		fall = clampf(atan2(_body.velocity.y, maxf(6.0, _body.speed())), -1.1, 0.25) * t.fall_lean

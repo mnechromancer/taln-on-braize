@@ -13,6 +13,8 @@ extends Node
 
 signal kit_changed(kit: Kit)
 signal auto_changed(kit: Kit)
+## He pressed for something that isn't ready, and not for a good while.
+signal refused(button: StringName)
 
 const LEFT := Kit.LEFT
 const RIGHT := Kit.RIGHT
@@ -40,6 +42,9 @@ var _walk: Vector2 = Vector2.ZERO
 var _below_left: float = 0.0
 ## Triggers that are down: one sends an event for every bit it moves.
 var _pulled: Dictionary[StringName, bool] = {}
+## What he pressed a moment before it was ready, and how long that still counts.
+var _early: StringName = &""
+var _early_left: float = 0.0
 
 
 func set_up(of: KitRun) -> void:
@@ -105,9 +110,44 @@ func press(button: StringName) -> void:
 		_:
 			var ability: StringName = run.hand.ability_on(button)
 			if ability != &"" and run.hand.knows(ability):
-				run.hand.press(ability)
+				if not _comes_later(button, run.hand.cooldowns.get(ability, 0.0)):
+					run.hand.press(ability)
 			elif button == &"f" and ability == &"":
 				run.progress.ask()
+
+
+## Not ready yet: a moment too early counts once it is, anything else is refused.
+func _comes_later(button: StringName, left: float) -> bool:
+	if left <= 0.0:
+		return false
+	var early: float = run.taln().body.press_early
+	if left <= early:
+		_early = button
+		_early_left = early
+	else:
+		refused.emit(button)
+	return true
+
+
+## What he pressed too early, as soon as it is ready.
+func _catch_up(delta: float) -> void:
+	if _early == &"":
+		return
+	_early_left -= delta
+	var button: StringName = _early
+	if button == &"space":
+		if run.taln().state == KitTaln.State.GROUND and run.taln().leap_left <= 0.0:
+			_early = &""
+			_space()
+	else:
+		var ability: StringName = run.hand.ability_on(button)
+		if run.hand.is_ready(ability):
+			_early = &""
+			run.hand.press(ability)
+			if not held(button):
+				run.hand.release(ability)
+	if _early_left <= 0.0:
+		_early = &""
 
 
 func release(button: StringName) -> void:
@@ -152,9 +192,12 @@ func take(kit: Kit, by_him: bool = true) -> void:
 		run.say(KitText.NOT_BY_HIM)
 		return
 	done[&"switch"] = true
-	# What he held belonged to the other kit.
-	for button: StringName in [LEFT, RIGHT, &"q", &"e", &"r", &"f"]:
+	# What he held belonged to the other kit. The left button strikes with every
+	# one of them, so held it goes on.
+	for button: StringName in [RIGHT, &"q", &"e", &"r", &"f"]:
 		_down.erase(button)
+	if _early != &"space":
+		_early = &""
 	run.take_kit(kit)
 	run.sounds.play(&"shot", run.taln().global_position, 0.25, 1.6)
 	kit_changed.emit(kit)
@@ -177,6 +220,8 @@ func _space() -> void:
 	var meteor: MeteorKit = run.meteor()
 	match taln.state:
 		KitTaln.State.GROUND:
+			if _comes_later(&"space", taln.leap_left):
+				return
 			var at: Vector3 = taln.global_position
 			meteor.thrown = false
 			if taln.leap():
@@ -191,6 +236,10 @@ func _space() -> void:
 				meteor.thrown = true
 				done[&"space"] = true
 				run.sounds.play(&"throw", taln.global_position, 0.5, 0.7)
+			else:
+				# Nearly down: he leaps from there.
+				_early = &"space"
+				_early_left = taln.body.press_early
 		KitTaln.State.UNDER:
 			come_up()
 
@@ -268,12 +317,14 @@ func tick(delta: float) -> void:
 	taln.faces_look = camera.sighted or held(LEFT)
 	if not can_act():
 		taln.wish = Vector3.ZERO
+		_early = &""
 		return
 	if camera.view == KitCamera.View.OVER:
 		taln.wish = Vector3.ZERO
 	else:
 		var ahead: Vector3 = KitTaln.way(camera.yaw)
 		taln.wish = Vector3(-ahead.z, 0.0, ahead.x) * _walk.x + ahead * _walk.y
+	_catch_up(delta)
 	if held(&"under") and taln.state == KitTaln.State.GROUND:
 		go_under()
 	if held(LEFT) and taln.state == KitTaln.State.UNDER:

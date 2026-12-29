@@ -28,6 +28,7 @@ const ELITES := 2
 const BAR_WIDE := 130.0
 const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
+const HEALTH_WIDE := 260.0
 const CARD_WIDE := 288.0
 ## How a card comes in from the side, so he sees that one is there.
 const CARD_COMES := 0.2
@@ -41,6 +42,10 @@ const LONG_WAIT := 1.0
 const LINE_KEPT := 1.0
 ## Things he does without are drawn this faint.
 const GONE := Color(0.72, 0.72, 0.72)
+## How long a button that isn't ready shakes when he presses it, how far, how fast.
+const NO_SECONDS := 0.28
+const NO_FAR := 3.0
+const NO_FAST := 70.0
 const SLOTS: Array[StringName] = [&"left", &"right", &"q", &"e", &"r", &"f"]
 
 @export var run: KitRun
@@ -53,6 +58,7 @@ var _health: Dictionary
 var _light: Dictionary
 var _light_text: Label
 var _slots: Dictionary[StringName, Dictionary] = {}
+var _ways_out: Dictionary[StringName, Dictionary] = {}
 var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
@@ -105,6 +111,9 @@ var _top_row: Control
 var _bottom: Control
 var _corner: Control
 var _without: HBoxContainer
+## What stays where it is on the screen in this frame, so what comes up in the
+## world's places keeps out of it (P2-82).
+var taken: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -125,10 +134,12 @@ func _ready() -> void:
 	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mark = KitGoalMark.new()
 	_mark.run = run
+	_mark.hud = self
 	_root.add_child(_mark)
 	_mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pointer = KitPointer.new()
 	_pointer.run = run
+	_pointer.hud = self
 	_root.add_child(_pointer)
 	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top()
@@ -170,6 +181,10 @@ func set_up() -> void:
 	run.progress.came_back.connect(func(kit: Kit) -> void:
 		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color(), &"", kit.id))
 	run.story.spoke.connect(_on_spoke)
+	run.hands.refused.connect(func(button: StringName) -> void:
+		var one: Dictionary = _ways_out[button] if _ways_out.has(button) else _slots[button]
+		one.no = NO_SECONDS
+		one["refused"] = true)
 	for kit in run.kits:
 		kit.used.connect(func(ability: StringName, by_itself: bool) -> void:
 			if not by_itself:
@@ -458,9 +473,27 @@ func _build_bottom() -> void:
 	health.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(health)
 	health.add_child(KitIcons.image(&"health", 2))
-	_health = _bar(Vector2(420.0, 14.0), KitLook.PALETTE.color(&"bone"))
+	_health = _bar(Vector2(HEALTH_WIDE, 14.0), KitLook.PALETTE.color(&"bone"))
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.add_child(_health.back)
+	for button: StringName in [&"space", &"under"]:
+		health.add_child(_build_way_out(button))
+
+
+## Out of there: his leap and the way under the map, whatever kit he has.
+func _build_way_out(button: StringName) -> Control:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 5)
+	var room := MarginContainer.new()
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(room)
+	var icon: KitIcon = KitIcons.image(&"leap" if button == &"space" else &"under", 2)
+	room.add_child(icon)
+	var key := _text("", 13, DIM)
+	row.add_child(key)
+	_ways_out[button] = {"box": row, "room": room, "icon": icon, "key": key, "no": 0.0}
+	return row
 
 
 ## What is new, in the corner under the small map: over his buttons it lay on
@@ -544,7 +577,7 @@ func _build_slot(button: StringName) -> Control:
 	var name_label := _text("", 13, TEXT)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_child(name_label)
-	_slots[button] = {"box": box, "key": key, "mouse": mouse, "name": name_label, "icon": icon, "style": style, "waited": 0.0, "lit": 0.0}
+	_slots[button] = {"box": box, "key": key, "mouse": mouse, "name": name_label, "icon": icon, "style": style, "waited": 0.0, "lit": 0.0, "no": 0.0, "refused": false}
 	return box
 
 
@@ -662,6 +695,7 @@ func _process(delta: float) -> void:
 	_last_health = health.current
 	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
 	_show_slots(dt)
+	_show_ways_out(dt)
 	_show_kits()
 	_light_text.text = KitText.with_buttons(run.progress.share_text())
 	(_light.back as Control).visible = not run.progress.has_everything()
@@ -708,7 +742,27 @@ func _process(delta: float) -> void:
 		_card.modulate.a = there
 		_card.reset_size()
 		_card.position = _root.size - _card.size - Vector2(16.0 - CARD_FROM * (1.0 - there), 14.0)
+	_see_what_is_taken()
 	_show_pops(dt)
+
+
+func _see_what_is_taken() -> void:
+	taken.clear()
+	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _corner, _card, _map, _health.back]
+	for bar in _elites:
+		there.append(bar.cell)
+	for button in _slots:
+		there.append(_slots[button].box)
+	for button in _ways_out:
+		there.append(_ways_out[button].box)
+	if _line_left > 0.0 and not _line.text.is_empty():
+		there.append(_line)
+	if not _hint.text.is_empty():
+		there.append(_hint)
+	for one in there:
+		var box: Rect2 = one.get_global_rect()
+		if box.has_area() and one.is_visible_in_tree():
+			taken.append(box)
 
 
 ## How the Well stands, and the end of it that those near it are about to take.
@@ -807,12 +861,40 @@ func _show_slots(dt: float) -> void:
 		slot.waited = 0.0 if ready else slot.waited + dt
 		slot.lit = maxf(0.0, slot.lit - dt)
 		(slot.name as Label).modulate.a = 1.0 if ready else 0.6
-		var lit: float = 0.35 if run.hands.held(button) else 0.5 * slot.lit / READY_SECONDS
+		slot.refused = slot.refused and run.hands.held(button)
+		var lit: float = 0.35 if run.hands.held(button) and not slot.refused else 0.5 * slot.lit / READY_SECONDS
 		# The one a card is about, until he has used it.
 		if _card.visible and ability == (_card_for if _teaches.is_empty() else _teaches[1]) and _card_waits():
 			lit = maxf(lit, 0.28 + 0.22 * sin(_card_up * 6.0))
 		(slot.style as StyleBoxFlat).border_color = Color(kit.color(), 1.0 if ready else 0.4)
 		(slot.style as StyleBoxFlat).bg_color = DARK if lit <= 0.0 else DARK.lerp(Color(kit.color(), 0.8), lit)
+		var aside: float = _shaken(slot, dt)
+		(slot.style as StyleBoxFlat).content_margin_left = 5.0 + aside
+		(slot.style as StyleBoxFlat).content_margin_right = 5.0 - aside
+
+
+func _show_ways_out(dt: float) -> void:
+	var taln: KitTaln = run.taln()
+	for button: StringName in _ways_out:
+		var one: Dictionary = _ways_out[button]
+		var icon: KitIcon = one.icon
+		if button == &"space":
+			var drops: bool = taln.state == KitTaln.State.AIR and run.meteor().owned
+			icon.shown = &"drop" if drops else &"leap"
+			icon.share = float(not taln.dropping) if drops else 1.0 - taln.leap_left / taln.body.leap_cooldown
+		else:
+			icon.share = 1.0 - taln.under_left / taln.body.under_cooldown
+		(one.key as Label).text = KitText.button(button, true)
+		(one.key as Label).modulate.a = 1.0 if icon.share >= 1.0 else 0.5
+		var aside: int = roundi(_shaken(one, dt))
+		(one.room as MarginContainer).add_theme_constant_override(&"margin_left", int(NO_FAR) + aside)
+		(one.room as MarginContainer).add_theme_constant_override(&"margin_right", int(NO_FAR) - aside)
+
+
+## How far to one side a button stands that said no.
+func _shaken(one: Dictionary, dt: float) -> float:
+	one.no = maxf(0.0, one.no - dt)
+	return sin(one.no * NO_FAST) * NO_FAR * one.no / NO_SECONDS
 
 
 func _show_kits() -> void:
@@ -841,6 +923,11 @@ func _show_kits() -> void:
 
 func _show_pops(dt: float) -> void:
 	var cam: Camera3D = run.camera().view_camera()
+	# Each keeps out of the ones before it as well.
+	var full: Array[Rect2] = taken.duplicate()
+	for mark: KitPointer in [_mark, _pointer]:
+		if mark.is_visible_in_tree():
+			full.append(mark.box())
 	for one: Dictionary in _pops:
 		var label: Label = one.label
 		if one.left <= 0.0:
@@ -850,7 +937,11 @@ func _show_pops(dt: float) -> void:
 		var at: Vector3 = (one.at as Vector3) + Vector3.UP * (POP_SECONDS - one.left) * 1.2
 		label.visible = not cam.is_position_behind(at)
 		if label.visible:
-			label.position = cam.unproject_position(at) - label.size * 0.5
+			var on: Vector2 = cam.unproject_position(at) - label.size * 0.5
+			if _root.get_global_rect().encloses(Rect2(on, label.size)):
+				on = HudRoom.clear(Rect2(on, label.size), full, _root.get_global_rect())
+				full.append(Rect2(on, label.size))
+			label.position = on
 			label.modulate.a = clampf(one.left * 3.0, 0.0, 1.0)
 
 

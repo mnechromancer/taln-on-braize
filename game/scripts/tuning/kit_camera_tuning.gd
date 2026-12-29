@@ -25,6 +25,8 @@ extends Resource
 @export_range(0.0, 10.0, 0.1, "suffix:m") var air_lift: float = 0.0
 ## It leans with his fall by this share of the angle he falls at.
 @export_range(0.0, 1.0, 0.01) var fall_lean: float = 0.0
+## It comes down after him by no more than this, or he falls behind his own buttons.
+@export_range(0.0, 10.0, 0.05, "suffix:m") var fall_behind: float = 10.0
 ## Stone between him and the camera draws it in; this close at the nearest.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var nearest: float = 0.0
 

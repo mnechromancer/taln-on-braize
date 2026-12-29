@@ -50,3 +50,4 @@ below_damage = 8.0
 below_lift = 8.0
 down_seconds = 2.2
 back_safe_time = 1.5
+press_early = 0.3

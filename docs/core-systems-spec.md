@@ -1928,3 +1928,18 @@ With all nine Held the story had no end, only stations to go back to. Now he can
 The 69 pieces, judged blind by Sonnet (3 of ours among 12, the others by people): 18 of 69 called an AI's in the first round, people's 25 of 207. The 19 most suspected were written again. With fresh judges: 9 of 69, people's 20 of 207.
 
 The bot with a good player's hands went the whole way three times out of three, in 15:18, 16:05 and 17:59 (about a minute of each at the wall), with 100, 48 and 58 % in the Well at the end and as low as 22 % on the way. With slow hands (`--beat=1.1 --skill=0.6`) it got through seven and eight places before the Well went dark, two of two, at stones about a tenth harder than now.
+
+### v1.96 — 2026-12-29 (P2-82: a clear picture, and buttons that answer)
+
+The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a second it asks what stands before Taln and which parts of the HUD lie on him or on each other, at 1280x720. Over 18 runs, what pops up in the world lay on the talk box up to 18 % of the time, the ability row covered more than a third of him 2 to 8 % (nearly always as Meteor, falling), and the mark over the goal lay on something 1 to 2 %. Stone hid him at most 0.3 %, so nothing changed there.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | What pops up at a place in the world ("13 burst") and the marks over the Fortress and the Well step aside, by the shortest way, for whatever else is on the screen, and for each other. A mark that had to go still points at its place | `HudRoom`, `KitHud.taken`, `KitPointer.box` | Two texts on each other are none |
+| 2 | The camera comes down no more than 0.3 m after him when he falls (`fall_behind`), and stands 0.6 m higher while he is in the air, not 0.9 (`air_lift`) | `kit_camera_tuning.tres` | He fell behind his own buttons just when he aims a landing |
+| 3 | An ability pressed up to 0.3 s before it is ready goes off as soon as it is (`press_early`). The same with the leap, also pressed that long before he lands. Another kit in his hand, and it is forgotten | `KitHands`, `kit_body_tuning.tres` | Until now such a press did nothing, and he had to press again |
+| 4 | Pressed earlier than that, the button shakes and doesn't light | `KitHands.refused` | It lit as if it had worked |
+| 5 | Beside his Health: his leap (in the air with Meteor his: the drop) and the way under the map, each filling up again until it is ready. The Health bar is shorter for it | `KitHud._show_ways_out` | They take 5 and 4 s, and nothing on the screen said so |
+| 6 | The left button held goes on when he takes another kit | `KitHands.take` | Every kit strikes with it |
+
+Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).

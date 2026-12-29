@@ -62,3 +62,7 @@ extends TalnTuning
 ## How long he lies there, and how long nobody can touch him once he is back.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var down_seconds: float = 0.0
 @export_range(0.0, 30.0, 0.1, "suffix:s") var back_safe_time: float = 0.0
+
+@export_group("Buttons")
+## Pressed this long before it is ready, a button still counts once it is.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var press_early: float = 0.0

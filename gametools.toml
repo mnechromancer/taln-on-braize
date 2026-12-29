@@ -1106,6 +1106,23 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_82]
+script = "game/tools/checks/p2_82_checks.gd"
+about = "a clear picture and buttons that answer: what pops up in the world keeps out of the HUD, he stays over his buttons when he falls, a button pressed a moment too early counts and one pressed much too early says no, his two ways out on the HUD, the left button held from kit to kit"
+watch = [
+    "game/scripts/ui/hud_room.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_pointer.gd",
+    "game/scripts/ui/kit_goal_mark.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/data/tuning/kits/kit_camera_tuning.tres",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/data/tuning/kits/kit_body_tuning.tres",
+    "game/scripts/kits/kit.gd",
+    "game/art/sprites/icons.json",
+]
+
 [suites.p2_81]
 script = "game/tools/checks/p2_81_checks.gd"
 about = "the whole way: all nine places in a row with one Well, what he gives up between two of them, what is kept, his wall at the end"

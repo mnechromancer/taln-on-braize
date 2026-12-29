@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -14,6 +14,7 @@ extends SceneTree
 ## --auto=<kit,kit>: only these go on by themselves, to see what one is worth.
 ## --held: how many runs he has Held before (0), which says how many kits this one has.
 ## --manners: prints how the kits he has put away got in his way (KitManners).
+## --screen: prints what was in the way on the screen (KitScreen): stone before him, the HUD on him and on itself.
 ## --told: prints when each new thing came.
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
 ## --way: the whole way (P2-81) with all nine Held, from the first place or a later one; what he gives up is up to the seed.
@@ -58,6 +59,7 @@ var keeps: bool = false
 const MOST_RUNS := 5
 var grounds: bool = false
 var manners: bool = false
+var screen: bool = false
 var held_before: int = 0
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
@@ -113,6 +115,10 @@ func _run() -> void:
 			grounds = true
 		elif arg == "--manners":
 			manners = true
+		elif arg == "--screen":
+			screen = true
+			# As big as people play it: a window without a head is 64 pixels wide.
+			root.size = Vector2i(1280, 720)
 		elif arg == "--told":
 			told = true
 		elif arg == "--talk":
@@ -311,6 +317,11 @@ func _one(first: StringName, run_seed: int) -> void:
 	var watch := KitManners.new()
 	run.add_child(watch)
 	watch.set_up(run)
+	var look: KitScreen
+	if screen:
+		look = KitScreen.new()
+		run.add_child(look)
+		look.set_up(run)
 	for kit in run.kits:
 		kit.auto_on = alone.is_empty() or kit.id in alone
 	var most: int = 0
@@ -364,6 +375,8 @@ func _one(first: StringName, run_seed: int) -> void:
 			menu.press(menu._rows.size() - 1 if keeps else 0)
 	if manners:
 		print(watch.line())
+	if screen:
+		print(look.line())
 	if told:
 		for line in lines:
 			print(line)

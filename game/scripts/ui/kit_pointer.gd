@@ -9,12 +9,17 @@ const OUT := Vector2(0.3, 0.27)
 const OVER := 7.0
 const RADIUS := 25.0
 const BEATS := 1.6
+## From its middle to the end of its point or of the words with it.
+const ROOM := Vector2(RADIUS + 5.0, RADIUS + 24.0)
 
 var run: KitRun
+## Who knows what else is on the screen; null: nothing is.
+var hud: KitHud
 
 var _icon: KitIcon
 var _far: Label
 var _clock: float = 0.0
+var _at: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -38,10 +43,11 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_clock += dt
-	var at: Vector2 = place()
-	_icon.position = (at - _icon.custom_minimum_size * 0.5).round()
 	_far.text = _says()
-	_far.position = Vector2(at.x - 40.0, at.y + RADIUS + 4.0).round()
+	_at = _clear_of_hud()
+	_icon.position = (_at - _icon.custom_minimum_size * 0.5).round()
+	# Over the ring when it points down: under it are his buttons.
+	_far.position = Vector2(_at.x - 40.0, _at.y - RADIUS - 26.0 if _to().y > 0.3 else _at.y + RADIUS + 4.0).round()
 	queue_redraw()
 
 
@@ -90,23 +96,41 @@ func way() -> Vector2:
 	return Vector2(to.dot(Vector3(-ahead.z, 0.0, ahead.x)), -to.dot(ahead)).normalized()
 
 
+## The middle of the ring, before anything else on the screen is asked.
 func place() -> Vector2:
 	if is_in_view():
 		return run.camera().view_camera().unproject_position(_where() + Vector3.UP * _over())
 	return size * 0.5 + way() * size * OUT
 
 
-func _draw() -> void:
+## The same, clear of what else is on the screen: the ring, its point and how far it is.
+func _clear_of_hud() -> Vector2:
 	var at: Vector2 = place()
+	if hud == null:
+		return at
+	return HudRoom.clear(Rect2(at - ROOM, ROOM * 2.0), hud.taken, Rect2(Vector2.ZERO, size)) + ROOM
+
+
+## What it takes up on the screen.
+func box() -> Rect2:
+	return Rect2(_at - ROOM, ROOM * 2.0)
+
+
+## Where its point goes: down on the place under it, toward it from the side.
+func _to() -> Vector2:
+	if not is_in_view():
+		return way()
+	var on: Vector2 = place() + Vector2.DOWN * RADIUS * 1.5 - _at
+	return Vector2.DOWN if on.is_zero_approx() else on.normalized()
+
+
+func _draw() -> void:
 	var beat: float = 0.5 + 0.5 * sin(_clock * TAU * BEATS)
 	var red: Color = _color(beat)
-	draw_circle(at, RADIUS, Color("0b0b0e", 0.72))
-	draw_arc(at, RADIUS, 0.0, TAU, 40, red, 3.0)
-	var to: Vector2 = Vector2.DOWN if is_in_view() else way()
+	draw_circle(_at, RADIUS, Color("0b0b0e", 0.72))
+	draw_arc(_at, RADIUS, 0.0, TAU, 40, red, 3.0)
+	var to: Vector2 = _to()
 	var side := Vector2(-to.y, to.x)
-	var tip: Vector2 = at + to * (RADIUS + 13.0 + 3.0 * beat)
-	var foot: Vector2 = at + to * (RADIUS + 3.0)
+	var tip: Vector2 = _at + to * (RADIUS + 13.0 + 3.0 * beat)
+	var foot: Vector2 = _at + to * (RADIUS + 3.0)
 	draw_colored_polygon(PackedVector2Array([tip, foot + side * 9.0, foot - side * 9.0]), red)
-	# Over the ring too when it points down: under it are his buttons.
-	if to.y > 0.3:
-		_far.position.y = at.y - RADIUS - 26.0

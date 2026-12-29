@@ -1,0 +1,235 @@
+extends "res://tools/checks/p2_41_base.gd"
+## P2-82 (spec v1.96): a clear picture and buttons that answer. What pops up in the
+## world keeps out of the HUD, he stays over his buttons when he falls, a button
+## pressed a moment too early counts, one pressed much too early says no, and his
+## two ways out show when they are ready.
+##
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_82_checks.gd
+
+const LONG := "The first lot I ever had was thirty-six. Somebody'd given me a list, but he'd written it down how it sounded, so they were all wrong."
+
+var hud: KitHud
+
+
+func _run() -> void:
+	_check_room()
+	await _check_pops()
+	await _check_mark()
+	await _check_fall()
+	await _check_early()
+	await _check_no()
+	await _check_ways_out()
+	await _check_left()
+
+
+func _begin(kit: StringName = &"meteor", everything: bool = true) -> void:
+	for one: StringName in KitMarch.KITS:
+		meta.know_kit_hint(StringName("kit." + one))
+	await _fresh(kit, everything)
+	root.size = Vector2i(1280, 720)
+	hud = run.get_node(^"KitHud")
+	await _ticks(4)
+
+
+func _check_room() -> void:
+	var screen := Rect2(0.0, 0.0, 1000.0, 500.0)
+	var box := Rect2(100.0, 100.0, 80.0, 20.0)
+	_check("Room: nothing there, it stays", HudRoom.clear(box, [Rect2(300.0, 100.0, 50.0, 50.0)] as Array[Rect2], screen) == box.position, "")
+	var at: Vector2 = HudRoom.clear(box, [Rect2(50.0, 60.0, 400.0, 50.0)] as Array[Rect2], screen)
+	_check("Room: the shortest way out", at == Vector2(100.0, 110.0 + HudRoom.GAP), "%s" % at)
+	at = HudRoom.clear(box, [Rect2(50.0, 60.0, 400.0, 50.0), Rect2(90.0, 112.0, 100.0, 60.0)] as Array[Rect2], screen)
+	_check("Room: and not into the next thing", at == Vector2(100.0, 60.0 - 20.0 - HudRoom.GAP), "%s" % at)
+	at = HudRoom.clear(box, [Rect2(0.0, 0.0, 1000.0, 500.0)] as Array[Rect2], screen)
+	_check("Room: with none anywhere it stays on the screen", at == box.position, "%s" % at)
+
+
+## Where what is over that spot of the screen would be, so many metres off.
+func _under(on: Vector2, far: float = 30.0) -> Vector3:
+	var lens: Camera3D = camera.view_camera()
+	return lens.project_position(on, far)
+
+
+func _check_pops() -> void:
+	await _begin()
+	run.story.spoke.emit(KitTalkText.TALN, LONG)
+	await _ticks(3)
+	var talk: Rect2 = hud._talk.get_global_rect()
+	for i in 3:
+		run.popped.emit("%d burst" % (20 + i), _under(talk.get_center()))
+	await _ticks(3)
+	var shown: Array[Rect2] = []
+	for one in hud._pops:
+		if (one.label as Label).visible:
+			shown.append((one.label as Label).get_global_rect())
+	_check("Pops: over what they say there would be three", shown.size() == 3 and hud._talk.visible, "%d" % shown.size())
+	_check("Pops: none lies on it", shown.all(func(box: Rect2) -> bool: return not box.intersects(talk)), "%s, the talk %s" % [shown, talk])
+	var clear: bool = true
+	for i in shown.size():
+		for j in range(i + 1, shown.size()):
+			clear = clear and not shown[i].intersects(shown[j])
+	_check("Pops: and none on another", clear, "")
+	await _seconds(KitHud.POP_SECONDS + 0.2)
+	run.popped.emit("22 burst", _under(Vector2(640.0, 400.0)))
+	await _ticks(1)
+	await process_frame
+	var one: Label = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
+	_check("Pops: where nothing is they stand at their place", one.visible and absf(one.get_global_rect().get_center().x - 640.0) < 6.0
+			and absf(one.get_global_rect().get_center().y - 400.0) < 20.0, "%s" % one.get_global_rect().get_center())
+
+
+func _check_mark() -> void:
+	await _begin()
+	var mark: KitGoalMark = hud._mark
+	var goal: KitFoeStone = run.goal_stone()
+	taln.reset_body(goal.global_position + Vector3(4.0, 0.0, 60.0))
+	_look_at(goal.global_position)
+	run.story.spoke.emit(KitTalkText.TALN, LONG)
+	# Down until the place over the Fortress is behind what he says.
+	var on: bool = false
+	for i in 60:
+		camera.pitch = deg_to_rad(4.0 - i * 0.8)
+		await _ticks(1)
+		await process_frame
+		if mark.visible and mark.is_in_view() and hud._talk.get_global_rect().has_point(mark.place()):
+			on = true
+			break
+	_check("Mark: there is a way to look where it would lie on what he says", on, "%s" % mark.place())
+	await process_frame
+	var talk: Rect2 = hud._talk.get_global_rect()
+	_check("Mark: it stands beside it instead", not mark.box().intersects(talk) and not mark._far.get_global_rect().grow_individual(-12.0, 0.0, -12.0, 0.0).intersects(talk), "%s, the talk %s" % [mark.box(), talk])
+	var to: Vector2 = (mark.place() + Vector2.DOWN * KitPointer.RADIUS * 1.5 - mark._at).normalized()
+	_check("Mark: and points at the Fortress from there", mark._to().dot(to) > 0.99, "%s" % mark._to())
+	var bad: Array[String] = []
+	camera.pitch = deg_to_rad(-8.0)
+	for i in 24:
+		camera.yaw = TAU * i / 24.0
+		await _ticks(1)
+		await process_frame
+		for box in hud.taken:
+			if mark.visible and mark.box().intersects(box):
+				bad.append("%d° %s" % [i * 15, box])
+	_check("Mark: whichever way he looks, on nothing else of the HUD", bad.is_empty(), ", ".join(bad))
+
+
+func _check_fall() -> void:
+	await _begin()
+	var slots: float = (hud._slots[&"left"].box as Control).get_global_rect().position.y
+	var worst: float = 0.0
+	for speed: float in [6.0, 14.0, 25.0, 40.0]:
+		_quiet()
+		camera.recenter()
+		await _ticks(20)
+		var way: Vector3 = KitTaln.way(camera.yaw)
+		taln.launch(way * speed * 0.7 + Vector3.UP * minf(speed * 0.7, 18.0))
+		for i in 240:
+			await _ticks(1)
+			await process_frame
+			if not taln.airborne:
+				break
+			var lens: Camera3D = camera.view_camera()
+			var middle: Vector2 = lens.unproject_position(taln.get_global_transform_interpolated().origin + Vector3.UP * 0.5)
+			worst = maxf(worst, middle.y)
+	_check("Fall: at any speed he stays over his buttons, down to his knees", worst < slots, "%.0f of %.0f" % [worst, slots])
+
+
+func _check_early() -> void:
+	await _begin(&"plague")
+	var plague: PlagueKit = run.plague()
+	var early: float = taln.body.press_early
+	_look_at(taln.global_position + Vector3(0.0, 0.0, -12.0))
+	var threw: Array[StringName] = []
+	plague.used.connect(func(ability: StringName, by_itself: bool) -> void:
+		if not by_itself:
+			threw.append(ability))
+	plague.cool(PlagueKit.SPORES, early * 0.7)
+	await _tap(&"q")
+	_check("Early: pressed a moment before it is ready, nothing yet", threw.is_empty(), "")
+	await _seconds(early)
+	_check("Early: it goes as soon as it is", threw.size() == 1 and threw[0] == PlagueKit.SPORES, "%s" % [threw])
+	await _seconds(0.5)
+	_check("Early: once", threw.size() == 1, "%s" % [threw])
+	threw.clear()
+	plague.cool(PlagueKit.SPORES, early * 3.0)
+	await _tap(&"q")
+	await _seconds(early * 4.0)
+	_check("Early: much too early doesn't count", threw.is_empty() and plague.is_ready(PlagueKit.SPORES), "%s" % [threw])
+	plague.cool(PlagueKit.SPORES, early * 0.7)
+	await _tap(&"q")
+	hands.take(run.meteor())
+	await _seconds(early * 2.0)
+	_check("Early: another kit in hand, it is forgotten", threw.is_empty() and run.meteor().is_ready(MeteorKit.CAIRN), "%s" % [threw])
+	_quiet()
+	taln.leap_left = early * 0.7
+	await _tap(&"space")
+	_check("Early: the leap as well, not yet", not taln.airborne, "")
+	await _seconds(early)
+	_check("Early: then he leaps", taln.airborne and taln.leap_left > 0.0, "")
+
+
+func _check_no() -> void:
+	await _begin(&"plague")
+	var slot: Dictionary = hud._slots[&"e"]
+	run.plague().cool(PlagueKit.BURST, 9.0)
+	await _ticks(2)
+	hands.press(&"e")
+	var least: float = 0.0
+	for i in 8:
+		await _ticks(1)
+		await process_frame
+		least = maxf(least, absf((slot.style as StyleBoxFlat).content_margin_left - 5.0))
+	_check("No: pressed much too early its button shakes", least > 1.0, "%.1f" % least)
+	_check("No: and doesn't light as if it had worked", (slot.style as StyleBoxFlat).bg_color == KitHud.DARK, "")
+	await _seconds(KitHud.NO_SECONDS + 0.1)
+	_check("No: then it stands still", is_equal_approx((slot.style as StyleBoxFlat).content_margin_left, 5.0), "")
+	hands.release(&"e")
+	run.plague().cooldowns.clear()
+	await _ticks(2)
+	hands.press(&"q")
+	await _ticks(2)
+	await process_frame
+	_check("No: a button that works lights", (hud._slots[&"q"].style as StyleBoxFlat).bg_color != KitHud.DARK, "")
+	hands.release(&"q")
+
+
+func _check_ways_out() -> void:
+	await _begin(&"earth", false)
+	var leap: Dictionary = hud._ways_out[&"space"]
+	var under: Dictionary = hud._ways_out[&"under"]
+	await _ticks(2)
+	_check("Ways out: both ready, each with its button", (leap.icon as KitIcon).share >= 1.0 and (under.icon as KitIcon).share >= 1.0
+			and (leap.key as Label).text == KitText.button(&"space", true) and (under.key as Label).text == KitText.button(&"under", true), "%s, %s" % [leap.key.text, under.key.text])
+	await _tap(&"space")
+	await _ticks(4)
+	_check("Ways out: he has leapt, it fills again", (leap.icon as KitIcon).share < 0.2 and (leap.icon as KitIcon).shown == &"leap", "%.2f" % (leap.icon as KitIcon).share)
+	await _begin(&"meteor")
+	leap = hud._ways_out[&"space"]
+	under = hud._ways_out[&"under"]
+	await _tap(&"space")
+	await _ticks(4)
+	_check("Ways out: with Meteor his, in the air it is the drop", taln.airborne and (leap.icon as KitIcon).shown == &"drop" and (leap.icon as KitIcon).share >= 1.0, "%s" % (leap.icon as KitIcon).shown)
+	await _seconds(2.0)
+	hands.press(&"under")
+	await _seconds(0.6)
+	hands.release(&"under")
+	await _seconds(0.5)
+	_check("Ways out: up again, the way down has to wait", taln.under_left > 0.0 and (under.icon as KitIcon).share < 0.5, "%.2f" % (under.icon as KitIcon).share)
+	await _seconds(taln.under_left + 0.1)
+	_check("Ways out: and is there again", (under.icon as KitIcon).share >= 1.0, "")
+	# On nothing else, with the longest card there is.
+	hud.card("Spores", "You throw spores. Everybody they come down on is ill, and so is whoever stands near them a while later.", Color.WHITE)
+	hud._card_left = 0.0
+	await _seconds(0.5)
+	_check("Ways out: clear of the card beside them", hud._card.visible and not hud._card.get_global_rect().intersects((under.box as Control).get_global_rect()),
+			"%s, %s" % [hud._card.get_global_rect(), (under.box as Control).get_global_rect()])
+
+
+func _check_left() -> void:
+	await _begin(&"plague")
+	hands.press(Kit.LEFT)
+	hands.press(Kit.RIGHT)
+	await _ticks(3)
+	hands.take(run.earth())
+	_check("Left: held while he takes another kit, it goes on", hands.held(Kit.LEFT), "")
+	_check("Left: nothing else does", not hands.held(Kit.RIGHT) and not run.plague().sighted, "")
+	hands.release(Kit.LEFT)
+	_check("Left: until he lets go", not hands.held(Kit.LEFT), "")
