@@ -239,6 +239,25 @@ func _check_camera() -> void:
 	_check("Camera: over his shoulder, in perspective", cam.projection == Camera3D.PROJECTION_PERSPECTIVE and off.z > 2.5 and off.z < 6.0 and off.y > 1.0 and off.y < 4.0,
 			"%.1v from him" % off)
 
+	# What he raised himself doesn't push it into his back, or catch his aim there.
+	var there: Vector3 = camera.aim_point(200.0)
+	run.earth().stone = 99.0
+	var at_his_back: KitWall = run.earth().raise_wall(run.earth().across(taln.global_position + Vector3(0, 0, 2.2), 0.0, 7))
+	await _seconds(1.0)
+	var still: Vector3 = cam.global_position - taln.global_position
+	_check("Camera: a wall of his behind him doesn't push it in", still.distance_to(off) < 0.3 and at_his_back.blocks.size() >= 5, "%.1v, %.1v before" % [still, off])
+	_check("Camera: and he aims past it", camera.aim_point(200.0).distance_to(there) < 1.0, "%.1f m off" % camera.aim_point(200.0).distance_to(there))
+	run.earth().raise_wall(run.earth().across(taln.global_position + Vector3(0, 0, -6.0), 0.0, 7))
+	camera.pitch = deg_to_rad(-4.0)
+	await _seconds(0.5)
+	var before_him: float = camera.aim_point(200.0).distance_to(taln.global_position)
+	_check("Camera: one in front of him still catches it", before_him > 3.0 and before_him < 8.0, "%.1f m" % before_him)
+	camera.pitch = deg_to_rad(camera.kit_tuning.start_pitch_deg)
+	for wall in run.earth().walls.duplicate():
+		for block in wall.blocks.duplicate():
+			block.take_damage(9999.0)
+	await _seconds(0.3)
+
 	# Only he turns it.
 	var yaw: float = camera.yaw
 	run.meteor().throw_to(OPEN + Vector3(8, 0, -14))
@@ -599,7 +618,7 @@ func _check_words() -> void:
 	for text in words:
 		for word in BANNED:
 			var regex := RegEx.create_from_string("(?i)\\b%s\\b(?!')" % word)
-			if regex.search(text) and text != KitText.TOWER_FELL:
+			if regex.search(text):
 				found.append("%s: %s" % [word, text])
 	_check("Words: nothing about winning or losing", found.is_empty() and words.size() > 80, "%d lines, %s" % [words.size(), found])
 

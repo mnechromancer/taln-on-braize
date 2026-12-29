@@ -379,7 +379,7 @@ const NOT_NOW := "Not down here"
 const OUTPOST_FELL := "The %s Fortress is down"
 const BREAKER_OPENED := "You can hurt the Thunderclast now"
 const BREAKER_ROSE := "It gets up"
-const TOWER_FELL := "You lost a tower"
+const TOWER_FELL := "They broke a tower of yours"
 
 const HELD := "The Well stands"
 const CLOSED := "The Well is dark"

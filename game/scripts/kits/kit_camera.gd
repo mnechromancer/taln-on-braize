@@ -177,10 +177,10 @@ func aim_point(most: float = 400.0) -> Vector3:
 		return _within(under if under != null else over_at, most)
 	var from: Vector3 = _camera.global_position
 	var dir: Vector3 = -_camera.global_basis.z
-	var hit: Dictionary = _ray(from, from + dir * 500.0)
+	var foot: Vector3 = target.global_position
+	var hit: Dictionary = _ray(from, from + dir * 500.0, (foot - from).dot(dir))
 	if not hit.is_empty():
 		return _within(hit.position, most)
-	var foot: Vector3 = target.global_position
 	return _within(foot + KitTaln.way(yaw) * most, most)
 
 
@@ -245,14 +245,28 @@ func cursor_point() -> Variant:
 func _middle() -> Vector3:
 	var from: Vector3 = _camera.global_position
 	var to: Vector3 = from - _camera.global_basis.z * 300.0
-	var hit: Dictionary = _ray(from, to)
+	var hit: Dictionary = _ray(from, to, (target.global_position - from).dot(from.direction_to(to)))
 	return to if hit.is_empty() else hit.position
 
 
-func _ray(from: Vector3, to: Vector3) -> Dictionary:
+## What is in the way from here to there. A wall or a tower of his isn't, nearer than this
+## (metres): what stands between him and the camera is cut down to its foot (kit_stone.gdshader).
+func _ray(from: Vector3, to: Vector3, through_his: float = 0.0) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, SOLID_MASK)
-	query.exclude = [(target as CollisionObject3D).get_rid()]
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	var past: Array[RID] = [(target as CollisionObject3D).get_rid()]
+	while true:
+		query.exclude = past
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or not is_his(hit.collider) or from.distance_to(hit.position) >= through_his:
+			return hit
+		past.append(hit.rid)
+	return {}
+
+
+## Something Earthshaper raised.
+static func is_his(body: Object) -> bool:
+	var of: Node = (body as Node).get_parent() if body is Node else null
+	return of is KitBlock or of is KitTower
 
 
 # --- the player's hand -----------------------------------------------------------
@@ -427,7 +441,7 @@ func _behind_him(dt: float) -> Transform3D:
 	var from: Vector3 = _at + right * lerpf(t.shoulder, 0.0, q) + Vector3.UP * lerpf(t.height + _lift, t.sight_height, q)
 	var off: float = lerpf(_behind, 0.05, q)
 	if off > 0.6:
-		var hit: Dictionary = _ray(from, from - dir * (off + 0.3))
+		var hit: Dictionary = _ray(from, from - dir * (off + 0.3), INF)
 		var free: float = 1.0
 		if not hit.is_empty():
 			free = clampf((from.distance_to(hit.position) - 0.3) / off, 0.0, 1.0)

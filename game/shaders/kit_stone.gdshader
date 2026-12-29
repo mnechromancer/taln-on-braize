@@ -43,6 +43,10 @@ uniform vec4 ground_in = vec4(0.0);
 // Where he can go (least x and z, most x and z). When the camera backs out past
 // it, what stands between is not drawn: only for the map's edge.
 uniform vec4 map_in = vec4(0.0);
+// How high he raised it (metres), 0 for what isn't his. Between the camera and him
+// only its foot is drawn, unless the camera looks over it.
+uniform float raised_by_him = 0.0;
+uniform float foot_high = 0.3;
 uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
 // By day: what grows, and what the rain leaves on everything.
 uniform vec3 grass : source_color = vec3(0.13, 0.18, 0.05);
@@ -60,11 +64,14 @@ varying vec3 own_pos;
 varying flat vec3 own_x;
 varying flat vec3 own_y;
 varying flat vec3 own_z;
+// Where it stands, for what is left out as a whole.
+varying flat vec2 stands;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 long = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	own_pos = VERTEX * long;
+	stands = MODEL_MATRIX[3].xz;
 	own_x = MODEL_MATRIX[0].xyz / long.x;
 	own_y = MODEL_MATRIX[1].xyz / long.y;
 	own_z = MODEL_MATRIX[2].xyz / long.z;
@@ -169,8 +176,26 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 	return shown * min(1.0, power / max(max(shown.r, shown.g), max(shown.b, 0.001)));
 }
 
+// Whether it stands in the way of his back: nearer than he is, about the line
+// from the camera to him, wider toward him, and not well below that line.
+bool hides_him(vec3 eye) {
+	vec2 to_him = kit_him.xz - eye.xz;
+	float far = max(length(to_him), 0.01);
+	vec2 way = to_him / far;
+	vec2 here = stands - eye.xz;
+	float ahead = dot(here, way);
+	float beside = abs(here.x * way.y - here.y * way.x);
+	float line = mix(eye.y, kit_him.y + 1.2, clamp(ahead / far, 0.0, 1.0));
+	float over = smoothstep(raised_by_him + 0.8, raised_by_him + 2.0, line);
+	float cut = mix(foot_high, raised_by_him * 1.5, max(over, 1.0 - kit_him.w));
+	return ahead < far - 0.9 && beside < 2.6 + 0.9 * max(ahead, 0.0) && world_pos.y > cut;
+}
+
 void fragment() {
 	ROUGHNESS = 1.0;
+	if (raised_by_him > 0.0 && kit_him.w > 0.0 && hides_him(CAMERA_POSITION_WORLD)) {
+		discard;
+	}
 	if (map_in.z > map_in.x) {
 		vec2 out_by = max(map_in.xy - CAMERA_POSITION_WORLD.xz, CAMERA_POSITION_WORLD.xz - map_in.zw);
 		float past = max(out_by.x, out_by.y);

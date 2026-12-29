@@ -102,6 +102,7 @@ func _exit_tree() -> void:
 	_push(&"kit_finer", 1.0)
 	_push(&"kit_day", 0.0)
 	_push(&"kit_storm", Vector4.ZERO)
+	_push(&"kit_him", Vector4.ZERO)
 	for name_of: StringName in GLOBALS:
 		_push(name_of, Vector4(0.0, 0.0, 1.0, 0.0))
 	RenderingServer.global_shader_parameter_set(&"kit_marks", null)
@@ -263,6 +264,9 @@ func _on_came_down(_look: StringName, at: Vector3, _radius: float) -> void:
 
 
 func _process(delta: float) -> void:
+	# Where he is, and how much of what he raised in front of the camera is left out: none in a far view.
+	var him: Vector3 = run.taln().get_global_transform_interpolated().origin
+	_push(&"kit_him", Vector4(him.x, him.y, him.z, 1.0 - smoothstep(0.0, 0.3, run.camera().far_share)))
 	if _dressed == null:
 		return
 	marks.close(delta, tuning.strike_seconds)
@@ -282,9 +286,6 @@ func _process(delta: float) -> void:
 			var high: float = smoothstep(tuning.fog_low, tuning.fog_high, eye.y)
 			_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
 			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high) * _forgotten
-	if tuning.day:
-		var him: Vector3 = run.taln().get_global_transform_interpolated().origin
-		_push(&"kit_him", Vector4(him.x, him.y, him.z, 1.0))
 	for stone: KitFoeStone in _foe_lights:
 		_foe_lights[stone].visible = light == KitPlaceTuning.Light.CRACKS and not stone.is_down
 	_specks.global_position = Vector3(run.taln().global_position.x, 0.0, run.taln().global_position.z)

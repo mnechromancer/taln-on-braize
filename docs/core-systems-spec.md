@@ -1783,3 +1783,10 @@ With all four kits (`--held=2`, one run for each first kit, before and after): 2
 | 2 | A remark is less than a call: at least 30 s between two, at most 2 in a run about the same thing, none when they are set to "Only calls", and a call he needs cuts it short. None on Roshar, where Toa'uma never was | the same | He has to hear that somebody is at the Well |
 | 3 | 25 exchanges. Two blind rounds of 33 with 22 judges (Sonnet, three of ours among nine of people's): they said AI for 11 and for 10 of 33, and for 13 and 20 of people's 99. The eleven from the first round were written again; in the game are those with the lowest scores | `KitTalkText.BOOK` | The short, neat ones were found out ("You said it after."), the plain ones weren't |
 
+### v1.86 — 2026-12-29 (P2-71: his own stone out of his view)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A wall or a tower he raised doesn't draw the camera in, and an aim goes past it when it is nearer to the camera than he is. In front of him both are as before | `KitCamera._ray`, `is_his` | An Earthshaper stands with his back to his own walls. In stills from the bot's runs the camera was in his shoulder, and the rest of the picture was the wall |
+| 2 | Between the camera and him only the foot of it is drawn, 0.3 m high, a whole block at a time. All of it is there again when the camera looks over it, and in the views from far off | `kit_stone.gdshader` (`raised_by_him`), `kit_him` | He sees where the wall is and what comes at him |
+| 3 | "They broke a tower of yours" | `KitText.TOWER_FELL` | It said "You lost a tower" |
