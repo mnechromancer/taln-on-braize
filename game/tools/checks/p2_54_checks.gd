@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_talk()
 	await _check_next_run()
 	await _check_calls()
+	await _check_remarks()
 	await _check_asides()
 	await _check_much()
 	await _check_menu()
@@ -92,6 +93,9 @@ func _check_book() -> void:
 	for call: StringName in [KitTalk.OPENS, KitTalk.RISES, KitTalk.DOWN, KitTalk.WELL_LOW, KitTalk.SMALL, &"other", &"after.far"]:
 		if KitTalkText.pieces(call).is_empty():
 			faults.append("%s is empty" % call)
+	for remark: StringName in KitTalk.REMARKS:
+		if KitTalkText.pieces(remark).size() < 3:
+			faults.append("%s has too few" % remark)
 	for kind: StringName in KitText.FOES:
 		if KitTalkText.pieces(StringName("bark." + kind)).is_empty():
 			faults.append("nobody calls %s" % kind)
@@ -243,6 +247,79 @@ func _check_calls() -> void:
 	run.story.talk._last_call.clear()
 	await _seconds(3.0)
 	_check("Calls: the Well is low, once a run", low == 1 and talks.count("bark.well_low 1") == 0, str(talks))
+
+
+## What happens to him: now and then a word about it, and never over what he needs to hear.
+func _check_remarks() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	await _until(func() -> bool: return talks.size() > 0 and not talk.is_talking(), 30.0)
+	var wait: float = tuning.call_after + 0.3
+	run.pillars.settled.emit(tuning.pillar_least - 1)
+	run.crushed.emit(tuning.nine_least - 1)
+	run.landed_hard.emit(Vector3.ZERO, 20.0, tuning.crowd_least - 1)
+	await _seconds(wait)
+	var few: int = talks.filter(func(one: String) -> bool: return one.begins_with("bark.")).size()
+	var told: Array[String] = []
+	for one: Callable in [func() -> void: run.pillars.settled.emit(tuning.pillar_least),
+			func() -> void: run.crushed.emit(tuning.nine_least),
+			func() -> void: run.landed_hard.emit(Vector3.ZERO, 20.0, tuning.crowd_least),
+			func() -> void: run.summon().bound.emit(),
+			func() -> void:
+				taln.health.current = taln.health.tuning.max_health * tuning.hurt_low * 0.9
+				taln.health.damaged.emit(1.0, Damage.Type.KINETIC)]:
+		talk.stop()
+		talk._since_remark = INF
+		one.call()
+		await _seconds(wait)
+		told.append(talks[-1].get_slice(" ", 0))
+	_check("Remarks: a pillar, one of the nine, a crowd, a giant, badly hurt: each has its own, and small things none",
+			few == 0 and told == ["bark.pillar", "bark.nine", "bark.crowd", "bark.giant", "bark.hurt"], "%d, %s" % [few, told])
+	talk.stop()
+	run.pillars.settled.emit(20)
+	await _seconds(wait)
+	var soon: int = talks.filter(func(one: String) -> bool: return one.begins_with("bark.pillar")).size() - 1
+	talk._since_remark = INF
+	talk._since_call = 0.0
+	run.pillars.settled.emit(20)
+	await _seconds(wait)
+	var after_a_call: int = talks.filter(func(one: String) -> bool: return one.begins_with("bark.pillar")).size()
+	for i in 6:
+		talk.stop()
+		talk._since_remark = INF
+		talk._since_call = INF
+		run.pillars.settled.emit(20)
+		await _seconds(wait)
+	var pillars: Array = talks.filter(func(one: String) -> bool: return one.begins_with("bark.pillar"))
+	_check("Remarks: not one after the other, not on top of a call, and only so many about the same thing in a run", soon == 0 and after_a_call == 1
+			and pillars.size() == tuning.remarks_most and pillars[0] != pillars[1], "%d, %d, %s" % [soon, after_a_call, pillars])
+	talk.stop()
+	talk._since_remark = INF
+	talk._since_call = INF
+	run.crushed.emit(9)
+	await _seconds(wait)
+	run.breaker_opened.emit()
+	await _seconds(wait)
+	_check("Remarks: a call he needs cuts one short", talks[-2].begins_with("bark.nine") and talks[-1].begins_with("bark.opens"), str(talks.slice(-3)))
+	# From under the map onto a stone, with some of them near.
+	var stone: KitStone = run.get_node(^"Map").get_children().filter(func(one: KitStone) -> bool: return one.radius > 0.0 and one.height > KitRun.HIGH)[0]
+	var foot: Vector3 = stone.global_position
+	for i in tuning.perch_least + 2:
+		swarm.spawn(run.walker, foot + Vector3(cos(i * 1.0) * 6.0, 0.0, sin(i * 1.0) * 6.0), 1.0, 1.0)
+	taln.reset_body(foot + Vector3(0.0, 0.0, stone.radius + 1.5))
+	await _ticks(3)
+	taln.go_under()
+	await _ticks(30)
+	taln.global_position = Vector3(foot.x, 0.0, foot.z)
+	talk.stop()
+	talk._due.clear()
+	talk._since_remark = INF
+	talk._since_call = INF
+	var up: bool = taln.rise()
+	await _seconds(wait)
+	_check("Remarks: up on a stone with them below", up and talks[-1].begins_with("bark.perch"), str(talks.slice(-3)))
+	run.story.talk.reset()
 
 
 func _check_asides() -> void:

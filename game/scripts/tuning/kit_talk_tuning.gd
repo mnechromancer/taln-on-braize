@@ -37,6 +37,19 @@ extends Resource
 ## The Well is low under this share of its Health.
 @export_range(0.0, 1.0, 0.01) var well_low: float = 0.0
 
+@export_group("What happens to him")
+## Between two remarks about it, and how often in a run about the same thing.
+@export_range(0.0, 600.0, 1.0, "suffix:s") var remark_gap: float = 0.0
+@export_range(0, 20, 1) var remarks_most: int = 0
+## So many under a pillar, under one of a Fortress's nine, struck by one landing,
+## and near him when he comes up on a stone.
+@export_range(1, 200, 1) var pillar_least: int = 1
+@export_range(1, 200, 1) var nine_least: int = 1
+@export_range(1, 200, 1) var crowd_least: int = 1
+@export_range(1, 200, 1) var perch_least: int = 1
+## He is badly hurt under this share of his Health.
+@export_range(0.0, 1.0, 0.01) var hurt_low: float = 0.0
+
 @export_group("Between the talks")
 ## Every so many pieces is something small instead.
 @export_range(1, 50, 1) var small_every: int = 1

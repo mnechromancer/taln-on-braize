@@ -1336,6 +1336,95 @@ U: Go under it. It's soft down there.
 
 T: I can't do anything to it from up here.
 U: So go down.
+
+# bark.pillar
+U: What was that?
+T: The pillar. It's all right, it's down.
+
+T: Look at that, it's come down the whole length of them.
+U: Where?
+T: There. On the road.
+
+T: Did it get them?
+U: Some. Rest went round other side.
+
+U: Do next one! Next one!
+T: I've got to get up first.
+
+U: That was standing there very long time.
+T: It'll be back up in a minute.
+
+# bark.perch
+T: Keep still, will you?
+U: I don't move. It's you.
+
+U: I don't like up here.
+T: It's not that high.
+U: It's high for me.
+
+T: They can't get up here, can they?
+U: No. They walk past.
+T: Past where?
+U: To Well! Where else?
+
+U: They're going by!
+T: I see them.
+U: So shoot!
+
+T: How do I get down?
+U: Same as you came up.
+
+# bark.nine
+U: It dropped one on them!
+T: Good. That side again, then.
+
+T: How many has it got left?
+U: I can't see back of it.
+
+U: Don't stand there!
+T: Where?
+U: There! Where you stand!
+
+# bark.hurt
+U: Go under for while.
+T: In a minute.
+U: Now!
+
+T: I'll have to sit down soon.
+U: Not here!
+
+U: Leave them. Taln. Leave them!
+T: Just these two.
+
+T: I'm all right.
+U: You're not. You go sideways.
+
+# bark.giant
+T: Go on, then. Go on!
+U: It doesn't hear you.
+T: It's going, look.
+
+U: It's too big.
+T: Well, I wanted it big.
+
+U: Does it know who we are?
+T: I should think so.
+
+# bark.crowd
+U: Again! Do it again!
+T: Hang on, I've got one stuck on my foot.
+
+T: Did I get them?
+U: I think so. Nobody stands up.
+
+U: You landed on all of them!
+T: Most of them.
+
+U: You could tell me first!
+T: I did. I said hang on.
+
+T: What did I land on?
+U: Big one. There were little ones under him.
 """
 
 

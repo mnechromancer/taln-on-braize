@@ -1774,3 +1774,12 @@ With all four kits (`--held=2`, one run for each first kit, before and after): 2
 | 3 | Every map is shown by its plan: its ground in the colour of the kit it suits, its stones, roads, Fortresses, the Well and the Thunderclast. It is drawn from the layout | `KitPlan` | Two roads and Three roads had the same icon. A changed map or a new one needs nothing here |
 | 4 | The maps' screen has Back, and Escape goes back from every screen that has one | `KitMenu.GO_BACK` | |
 | 5 | A row beside a higher one keeps its name over its line, and its icon in the middle | `MenuLook._settle` | On "Try any of the nine", The Long Watch's name lay on its line |
+
+### v1.85 — 2026-12-29 (P2-70: a word about what happens to him)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | At his stations they say something now and then about six more things: a pillar that comes down on 6 or more, one of a Fortress's nine on 2 or more, a landing on 12 or more, coming up on a stone with 4 or more near, a giant he has bound, less than 30% of his Health | `KitTalk.remark`, `kit_talk_tuning.tres` | What is new since v1.78 passed without a word |
+| 2 | A remark is less than a call: at least 30 s between two, at most 2 in a run about the same thing, none when they are set to "Only calls", and a call he needs cuts it short. None on Roshar, where Toa'uma never was | the same | He has to hear that somebody is at the Well |
+| 3 | 25 exchanges. Two blind rounds of 33 with 22 judges (Sonnet, three of ours among nine of people's): they said AI for 11 and for 10 of 33, and for 13 and 20 of people's 99. The eleven from the first round were written again; in the game are those with the lowest scores | `KitTalkText.BOOK` | The short, neat ones were found out ("You said it after."), the plain ones weren't |
+

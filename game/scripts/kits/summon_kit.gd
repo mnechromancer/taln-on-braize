@@ -8,6 +8,9 @@ extends Kit
 ## charge along it. Q: one more of whoever is scarcest. E: four or more bind
 ## into a giant. R: they all come back.
 
+## He has bound a giant himself.
+signal bound
+
 const RAISE := &"raise"
 const GIANT := &"giant"
 const CALL := &"call"
@@ -196,6 +199,7 @@ func press(button: StringName) -> void:
 		GIANT:
 			if is_ready(GIANT):
 				if bind():
+					bound.emit()
 					used.emit(GIANT, false)
 				else:
 					run.say(KitText.GIANT_NEEDS)

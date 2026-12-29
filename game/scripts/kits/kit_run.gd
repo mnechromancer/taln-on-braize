@@ -19,6 +19,8 @@ signal landed_hard(at: Vector3, speed: float, hits: int)
 signal struck_eye(eye: bool)
 signal wave_sent(index: int)
 signal outpost_fell(stone: KitFoeStone)
+## So many of them were under one of a Fortress's nine.
+signal crushed(hits: int)
 signal breaker_opened
 signal breaker_rose
 signal well_hit(amount: float)
@@ -1086,7 +1088,7 @@ func _rise() -> void:
 ## One of a Fortress's nine has come down there, on whoever stood under it.
 func _on_stone_broke(at: Vector3) -> void:
 	_swarm.set_striker(0)
-	_swarm.blast(at, KitFoeStone.FORT.crush_radius, KitFoeStone.FORT.crush, Damage.Type.KINETIC, 6.0, 4.0, 3.0)
+	crushed.emit(_swarm.blast(at, KitFoeStone.FORT.crush_radius, KitFoeStone.FORT.crush, Damage.Type.KINETIC, 6.0, 4.0, 3.0))
 	sounds.play(&"crack", at, 0.8, 1.3)
 	fx.puff(Vector3(at.x, 0.4, at.z), 14, KitLook.PALETTE.color(&"bone"), 5.0, 0.3, 0.8)
 

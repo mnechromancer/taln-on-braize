@@ -24,6 +24,15 @@ const DOWN := &"bark.down"
 const WELL_LOW := &"bark.well_low"
 const AT_WELL := &"bark.at_well"
 const SMALL := &"bark.quiet"
+## Things that happen to him while he fights. They say something about one of
+## them now and then, never in place of a call that he needs.
+const PILLAR := &"bark.pillar"
+const PERCH := &"bark.perch"
+const NINE := &"bark.nine"
+const HURT := &"bark.hurt"
+const GIANT := &"bark.giant"
+const CROWD := &"bark.crowd"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -45,6 +54,7 @@ var _due: Array[Dictionary] = []
 var _quiet: float = 0.0
 var _gap: float = 0.0
 var _since_call: float = INF
+var _since_remark: float = INF
 var _last_call: Dictionary[StringName, float] = {}
 ## How often in this run they said something about what only happens there.
 var _said_there: Dictionary[StringName, int] = {}
@@ -61,6 +71,13 @@ func _init(of: KitStory) -> void:
 	run.taln().came_back.connect(call_out.bind(DOWN))
 	run.watch.warned.connect(call_out.bind(AT_WELL))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
+	run.pillars.settled.connect(func(hits: int) -> void: remark(PILLAR, hits >= tuning.pillar_least))
+	run.crushed.connect(func(hits: int) -> void: remark(NINE, hits >= tuning.nine_least))
+	run.landed_hard.connect(func(_at: Vector3, _speed: float, hits: int) -> void: remark(CROWD, hits >= tuning.crowd_least))
+	run.taln().rose.connect(func(_hits: int) -> void: remark(PERCH, run.taln().global_position.y > KitRun.HIGH and _near() >= tuning.perch_least))
+	run.taln().health.damaged.connect(func(_amount: float, _type: Damage.Type) -> void:
+		remark(HURT, run.taln().is_up() and run.taln().health.current < run.taln().health.tuning.max_health * tuning.hurt_low))
+	run.summon().bound.connect(remark.bind(GIANT, true))
 
 
 func reset() -> void:
@@ -71,6 +88,7 @@ func reset() -> void:
 	_cuts = 0
 	_gap = tuning.gap
 	_since_call = INF
+	_since_remark = INF
 	_last_call.clear()
 	_said_there.clear()
 	_clock = 0.0
@@ -102,6 +120,22 @@ func call_out(name: StringName) -> bool:
 	return true
 
 
+## Something happened that he can do without a word about: they say so if it is
+## worth it, nobody has said anything of the kind for a while, and there is
+## nothing he needs to hear. In one run none of it twice, and none of it back on
+## Roshar, where Toa'uma never was.
+func remark(name: StringName, is_worth_it: bool) -> void:
+	if not is_worth_it or not story.is_on() or story.is_past() or run.over or _much() != Much.ALL:
+		return
+	if _since_remark < tuning.remark_gap or _since_call < tuning.call_gap or not _due.is_empty():
+		return
+	if _said_there.get(name, 0) >= mini(KitTalkText.pieces(name).size(), tuning.remarks_most):
+		return
+	_said_there[name] = _said_there.get(name, 0) + 1
+	_since_remark = 0.0
+	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})
+
+
 ## Something that happens over and over on one of the Roshar runs: they have so
 ## many things to say about it, and in one run they say none of them twice.
 func there(name: StringName) -> void:
@@ -112,6 +146,7 @@ func there(name: StringName) -> void:
 func tick(delta: float) -> void:
 	_clock += delta
 	_since_call += delta
+	_since_remark += delta
 	_gap -= delta
 	_quiet = _quiet + delta if is_quiet() else 0.0
 	if not _well_told and not story.has_rule(KitStation.Rule.COUNT) and run.well_health < run.tuning.well_health * tuning.well_low:
@@ -151,8 +186,8 @@ func _tick_due(delta: float) -> void:
 		one.left -= delta
 		if one.left > 0.0:
 			continue
-		# A call or a moment waits for another, and a talk for both.
-		if is_talking() and not _is_talk():
+		# A call or a moment waits for another, and a talk and a remark for both.
+		if is_talking() and not _is_talk() and (_name not in REMARKS or one.name in REMARKS):
 			one.waits -= delta
 			if one.waits <= 0.0:
 				_due.erase(one)

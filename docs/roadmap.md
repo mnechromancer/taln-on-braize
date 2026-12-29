@@ -96,6 +96,7 @@
 | P2-67: Up on a stone from under the map (spec v1.82) | Feature | 🔶 In Progress — checks, bot and pictures only; **your playtest next** |
 | P2-68: The four ways to begin, brought closer together (spec v1.83) | Balance | 🔶 In Progress — bot runs only; **your playtest next** |
 | P2-69: The start screen in three parts, and maps by their plans (spec v1.84) | Feature | 🔶 In Progress — checks and pictures only; **your playtest next** |
+| P2-70: What they say about what happens to him (spec v1.85) | Feature | 🔶 In Progress — blind tests, checks and bot only; **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

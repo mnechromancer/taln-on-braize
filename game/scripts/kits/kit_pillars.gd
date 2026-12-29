@@ -10,6 +10,8 @@ extends RefCounted
 signal broke(stone: KitStone, toward: Vector3)
 ## It lies there: from its foot to its top, and how many were under it.
 signal landed(from: Vector3, to: Vector3, hits: int)
+## Its pieces lie still, and so many were struck by it in all.
+signal settled(hits: int)
 signal grew(stone: KitStone)
 
 enum { FALLING, LYING, GROWING }
@@ -176,6 +178,7 @@ func _roll(one: Fallen) -> void:
 	one.rolled = far
 	if share >= 1.0:
 		one.rolled = tuning.rolls
+		settled.emit(one.met.size())
 		if one.met.size() > 1:
 			_run.pop(KitText.UNDER_IT % one.met.size(), to + Vector3.UP * 2.0)
 
