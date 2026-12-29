@@ -278,7 +278,7 @@ func _check_hints() -> void:
 
 
 func _check_card() -> void:
-	meta.kit_hints.assign([&"space", &"under", &"over", &"switch", &"auto"])
+	meta.kit_hints.assign([&"space", &"under", &"over", &"switch", &"auto", &"kit.plague"])
 	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.TWO, 0, &"plague")
 	run._next_wave = 1.0e9
 	var hud: KitHud = run.get_node(^"KitHud")

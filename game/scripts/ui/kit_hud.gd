@@ -13,6 +13,11 @@ const TRACK := Color("0b0b0e", 0.85)
 const CARD_SECONDS := 7.0
 ## The card of an ability he hasn't used yet stays this long, if none waits.
 const CARD_MOST := 25.0
+## A card about a kit's own two buttons goes this soon once he has used it,
+## not before he can have looked at it, and stays no longer than this.
+const TEACH_AFTER := 0.8
+const TEACH_LEAST := 2.0
+const TEACH_MOST := 14.0
 const LINE_SECONDS := 1.8
 const POP_SECONDS := 0.9
 const POPS := 16
@@ -47,6 +52,11 @@ var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
 var _pointer: KitPointer
+var _mark: KitGoalMark
+## The kit and the button the card that is up is about; empty: it is no such card.
+var _teaches: Array[StringName] = []
+## What he has used himself, by kit, since it came to him.
+var _used: Dictionary[StringName, Array] = {}
 ## What those near the Well would take off it, at the end of its bar.
 var _risk: ColorRect
 var _line: Label
@@ -102,6 +112,10 @@ func _ready() -> void:
 	_cross.run = run
 	_root.add_child(_cross)
 	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_mark = KitGoalMark.new()
+	_mark.run = run
+	_root.add_child(_mark)
+	_mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pointer = KitPointer.new()
 	_pointer.run = run
 	_root.add_child(_pointer)
@@ -145,7 +159,14 @@ func set_up() -> void:
 	run.progress.came_back.connect(func(kit: Kit) -> void:
 		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color(), &"", kit.id))
 	run.story.spoke.connect(_on_spoke)
-	run.began.connect(func(_first: StringName, _everything: bool) -> void:
+	for kit in run.kits:
+		kit.used.connect(func(ability: StringName, by_itself: bool) -> void:
+			if not by_itself:
+				(_used.get_or_add(kit.id, []) as Array).append(ability))
+	run.began.connect(func(first: StringName, _everything: bool) -> void:
+		# The one he begins with, the first time he ever has it.
+		if Meta.state().know_kit_hint(StringName("kit." + first)):
+			_introduce(run.kit(first))
 		if run.story.is_on():
 			var words: Dictionary = KitText.station(run.story.station.id)
 			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon)
@@ -163,11 +184,24 @@ func set_up() -> void:
 	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
 
 
-## The kit's own two buttons, as it comes to him.
+## The kit's own two buttons, as it comes to him. Each card stays until he has
+## used that one, and its button glows.
 func _introduce(kit: Kit) -> void:
+	_used.erase(kit.id)
 	for button: StringName in [&"left", &"right"]:
 		var words: Array = KitText.of(kit.id, button)
-		card("{%s}   %s" % [button, words[0]], words[1], kit.color(), &"", KitIcons.ability(kit.id, button))
+		_cards.append(["{%s}   %s" % [button, words[0]], words[1], kit.color(), &"", KitIcons.ability(kit.id, button), kit.id, button])
+
+
+## Whether the card that is up waits for him to use what it is about.
+func _card_waits() -> bool:
+	if _teaches.is_empty():
+		return run.progress.waits_for(_card_for)
+	return run.hand.id == _teaches[0] and not _has_used(_teaches[0], _teaches[1])
+
+
+func _has_used(kit: StringName, button: StringName) -> bool:
+	return (_used.get(kit, []) as Array).has(button)
 
 
 ## A new run on the same scene.
@@ -175,6 +209,8 @@ func reset() -> void:
 	_cards.clear()
 	_card_left = 0.0
 	_card_for = &""
+	_teaches.clear()
+	_used.clear()
 	_card.visible = false
 	_line_left = 0.0
 	_line.text = ""
@@ -575,8 +611,14 @@ func _process(delta: float) -> void:
 	_line.offset_top = maxf(_line_home, least)
 	_card_left -= dt
 	_card_up += dt
-	var waits: bool = _cards.is_empty() and _card_up < CARD_MOST and run.progress.waits_for(_card_for)
+	var waits: bool = _card.visible and _card_waits() and (_card_up < TEACH_MOST if not _teaches.is_empty() else _cards.is_empty() and _card_up < CARD_MOST)
+	# He has done it: long enough to see that he has, then the next.
+	if not _teaches.is_empty() and not waits and _card_up > TEACH_LEAST:
+		_card_left = minf(_card_left, TEACH_AFTER)
 	if _card_left <= 0.0 and not waits:
+		# What he has found himself meanwhile he isn't told any more.
+		while not _cards.is_empty() and (_cards[0] as Array).size() > 5 and _has_used(_cards[0][5], _cards[0][6]):
+			_cards.pop_front()
 		_card.visible = not _cards.is_empty()
 		if _card.visible:
 			var next: Array = _cards.pop_front()
@@ -590,6 +632,7 @@ func _process(delta: float) -> void:
 			_card_style.border_color = next[2]
 			_card_for = next[3]
 			_card_icon.shown = next[4]
+			_teaches.assign(next.slice(5))
 			_card_left = CARD_SECONDS
 			_card_up = 0.0
 	if _card.visible:
@@ -688,7 +731,7 @@ func _show_slots(dt: float) -> void:
 		(slot.name as Label).modulate.a = 1.0 if ready else 0.6
 		var lit: float = 0.35 if run.hands.held(button) else 0.5 * slot.lit / READY_SECONDS
 		# The one a card is about, until he has used it.
-		if _card.visible and ability == _card_for and run.progress.waits_for(_card_for):
+		if _card.visible and ability == (_card_for if _teaches.is_empty() else _teaches[1]) and _card_waits():
 			lit = maxf(lit, 0.28 + 0.22 * sin(_card_up * 6.0))
 		(slot.style as StyleBoxFlat).border_color = Color(kit.color(), 1.0 if ready else 0.4)
 		(slot.style as StyleBoxFlat).bg_color = DARK if lit <= 0.0 else DARK.lerp(Color(kit.color(), 0.8), lit)

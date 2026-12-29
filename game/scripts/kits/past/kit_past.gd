@@ -68,6 +68,11 @@ func toll_of(_type: SwarmType) -> float:
 	return 0.0
 
 
+## What he is told to break there, from what it would be.
+func goal(usual: KitFoeStone) -> KitFoeStone:
+	return usual
+
+
 ## One of them has got in. toll_of only says what that would cost: the warning
 ## for the Well asks it all the time.
 func got_in(_type: SwarmType) -> void:

@@ -20,7 +20,7 @@ var _clock: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	_icon = KitIcons.image(KitMenu.GOAL_ICONS[run.layout.goal], 2)
+	_icon = KitIcons.image(_picture(), 2)
 	add_child(_icon)
 	_far = Label.new()
 	_far.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,41 +33,73 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	visible = run.watch.warns and not run.over and run.hand != null and run.camera().view != KitCamera.View.OVER
+	var dt: float = KitClock.real_delta(delta)
+	visible = not run.over and run.hand != null and _wants(dt) and run.camera().view != KitCamera.View.OVER
 	if not visible:
 		return
-	_clock += KitClock.real_delta(delta)
+	_clock += dt
 	var at: Vector2 = place()
 	_icon.position = (at - _icon.custom_minimum_size * 0.5).round()
-	_far.text = "%d m" % roundi(run.well_at().distance_to(run.taln().global_position))
+	_far.text = _says()
 	_far.position = Vector2(at.x - 40.0, at.y + RADIUS + 4.0).round()
 	queue_redraw()
 
 
-## Whether the Well is in the picture.
+# --- what KitGoalMark does another way -------------------------------------------
+
+## The place itself, on the ground.
+func _where() -> Vector3:
+	return run.well_at()
+
+
+## How far over that place it stands.
+func _over() -> float:
+	return OVER
+
+
+func _wants(_dt: float) -> bool:
+	return run.watch.warns
+
+
+func _picture() -> StringName:
+	return KitMenu.GOAL_ICONS[run.layout.goal]
+
+
+func _says() -> String:
+	return "%d m" % roundi(_where().distance_to(run.taln().global_position))
+
+
+## The ring's color, and how loud it is: 0 to 1.
+func _color(beat: float) -> Color:
+	return Color(KitLook.foe_light(), 0.55 + 0.45 * beat)
+
+
+# --- where on the picture --------------------------------------------------------
+
+## Whether the place is in the picture.
 func is_in_view() -> bool:
 	var cam: Camera3D = run.camera().view_camera()
-	var over: Vector3 = run.well_at() + Vector3.UP * OVER
+	var over: Vector3 = _where() + Vector3.UP * _over()
 	return not cam.is_position_behind(over) and Rect2(size * 0.12, size * 0.76).has_point(cam.unproject_position(over))
 
 
 ## Which way it is from the middle of the picture: up is ahead of him.
 func way() -> Vector2:
-	var to: Vector3 = run.well_at() - run.taln().global_position
+	var to: Vector3 = _where() - run.taln().global_position
 	var ahead: Vector3 = KitTaln.way(run.camera().yaw)
 	return Vector2(to.dot(Vector3(-ahead.z, 0.0, ahead.x)), -to.dot(ahead)).normalized()
 
 
 func place() -> Vector2:
 	if is_in_view():
-		return run.camera().view_camera().unproject_position(run.well_at() + Vector3.UP * OVER)
+		return run.camera().view_camera().unproject_position(_where() + Vector3.UP * _over())
 	return size * 0.5 + way() * size * OUT
 
 
 func _draw() -> void:
 	var at: Vector2 = place()
 	var beat: float = 0.5 + 0.5 * sin(_clock * TAU * BEATS)
-	var red := Color(KitLook.foe_light(), 0.55 + 0.45 * beat)
+	var red: Color = _color(beat)
 	draw_circle(at, RADIUS, Color("0b0b0e", 0.72))
 	draw_arc(at, RADIUS, 0.0, TAU, 40, red, 3.0)
 	var to: Vector2 = Vector2.DOWN if is_in_view() else way()

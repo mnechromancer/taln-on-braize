@@ -58,6 +58,11 @@ extends Resource
 
 @export_group("The breaker")
 @export_range(0.0, 100000.0, 10.0) var breaker_health: float = 0.0
+## Where the Fortress is, or the Thunderclast (KitGoalMark): shown so long when
+## it is new, and again once he hasn't struck it for so long, unless he is as near.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var goal_told: float = 0.0
+@export_range(0.0, 600.0, 1.0, "suffix:s") var goal_idle: float = 0.0
+@export_range(0.0, 200.0, 1.0, "suffix:m") var goal_near: float = 0.0
 ## Outposts and breaker have this many times as much when he starts with all four kits.
 @export_range(1.0, 10.0, 0.1) var everything_health: float = 1.0
 ## It strikes the ground: every so often, sooner once it walks, after a warning.

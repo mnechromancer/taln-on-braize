@@ -1161,6 +1161,18 @@ func _on_went_down() -> void:
 
 
 ## What he should do now, for the HUD.
+## What he is told to break: the Fortress nearest him, then the Thunderclast.
+func goal_stone() -> KitFoeStone:
+	var best: KitFoeStone = null
+	if not breaker.is_shut:
+		best = null if breaker.is_down else breaker
+	else:
+		for stone in outposts:
+			if not stone.is_down and (best == null or stone.gap_to(taln().global_position) < best.gap_to(taln().global_position)):
+				best = stone
+	return story.past.goal(best) if story.past else best
+
+
 func aim_text() -> String:
 	if story.past and story.past.aim_text() != "":
 		return story.past.aim_text()

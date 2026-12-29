@@ -1866,3 +1866,14 @@ After so much had changed around them the bot played every station and every Ros
 | 2 | **Eleven Years**: `crowd` 1.35 (was 1.6), `tougher` 1.7 (2.0), `stones` 0.75 (1.0) | `stations/eleven.tres` | 1 of 3 in 7 to 10 minutes, now 4 of 4 in 5:00 to 8:30 |
 | 3 | **The Pass**: `tougher` 1.6 (was 2.0). **The Lake**: `tougher` 1.5 (was 1.8) | `stations/pass.tres`, `lake.tres` | The Pass was Held 1 of 3, now 3 of 3 with 55, 9 and 35 people there. The Lake 2 of 4 before; the seed it lost longest is Held now |
 | 4 | Fixed: the end of The Night Before said hundreds of copies had got into the town. The warning for the Well (v1.76) asks all the time what somebody would cost, and each question counted as one who got in | `KitPast.got_in`, `KitCopies` | |
+
+### v1.92 — 2026-12-29 (P2-78: the first ten minutes of a new player)
+
+Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tight tight". The first run of the story was filmed as somebody plays it who has slow hands and no save, from the start screen to the second station.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The two buttons of the kit he begins with** are on a card each, once ever. A card stays until he has used that button (2 to 14 s), the button glows meanwhile, and one he has found himself isn't told. A kit he takes on the way is told the same way. The station's own card comes after them | `KitHud._introduce`, `TEACH_*` | At The Shelf the first card said he falls through where he landed. Nothing said that he can throw himself |
+| 2 | **Where the Fortress is** that he is told to break, or the Thunderclast: its picture in a ring with the distance, over it or at the side it lies on. For 14 s when it is new, and again once he hasn't struck it for 30 s, only from 40 m off, never while the Well needs him or over the whole map. On The Pass it is the next one in their road. At Where He Kept the Count there is no distance | `KitGoalMark`, `KitRun.goal_stone`, `goal_told`, `goal_idle`, `goal_near` in `kit_run_tuning.tres` | "Break the Fortress." stood at the top, and the Fortress was somewhere behind the pillars |
+| 3 | At a fork each station says **which kit he gets there**, with its picture | `MenuLook.tag` | The rows had only what Taln says about it |
+| 4 | At the end of a run the HUD is gone from behind the menu | `KitMenu._on_ended` | A card and the bars stood half dimmed round it |

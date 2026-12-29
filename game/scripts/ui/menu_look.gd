@@ -93,6 +93,19 @@ static func button(text: String, width: float, icon: StringName = &"", line: Str
 	return made
 
 
+## What he gets there, at the end of a row's first line: a small picture and its name.
+static func tag(row: Button, text: String, picture: KitIcon, color: Color) -> void:
+	var name_label: Label = label(text, LINE_SIZE, color)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wide: float = name_label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LINE_SIZE).x
+	var right: float = row.custom_minimum_size.x - MARGIN
+	name_label.position = Vector2(roundf(right - wide), 9.0)
+	picture.position = Vector2(roundf(right - wide - picture.custom_minimum_size.x - 7.0), 11.0)
+	row.add_child(picture)
+	row.add_child(name_label)
+	row.set_meta(&"tag", name_label)
+
+
 ## A row beside a higher one is as high as that one: its text stays over its
 ## line, and its icon in the middle.
 static func _settle(row: Button, under: float) -> void:

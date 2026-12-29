@@ -239,6 +239,8 @@ func ask_story() -> void:
 	for station in open:
 		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
+		if station.kit != &"":
+			MenuLook.tag(_rows[-1], KitText.NAMES[station.kit], KitIcons.image(station.kit, 1), station_color(station))
 	if back and open.is_empty():
 		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.HONOR, ask_again, &"tally")
 	if back or open.is_empty() or story.tuning.try_on:
@@ -456,6 +458,8 @@ func ask_offer(from: Array[Dictionary]) -> void:
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
 	var title: String = run.story.past.title() if run.story.past else ""
+	# What the run had to say is said: the screen is this one's.
+	(run.get_node(^"KitHud") as KitHud).visible = false
 	_open(&"end", title if title != "" else KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
 	var held: bool = outcome == Cycle.Outcome.HELD
 	if run.story.is_on():

@@ -1106,6 +1106,23 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_78]
+script = "game/tools/checks/p2_78_checks.gd"
+about = "what somebody sees who has never played: the two buttons of his first kit on cards until he has used them, where the Fortress or the Thunderclast is"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_run_tuning.gd",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/data/map/kits/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_pointer.gd",
+    "game/scripts/ui/kit_goal_mark.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_61]
 script = "game/tools/checks/p2_61_checks.gd"
 about = "somebody is about to get into the Well and he is far away: what is counted, when he is told and when it is over, the end of the Well's bar, the pointer and where it stands, the call, the stations where nobody says anything"

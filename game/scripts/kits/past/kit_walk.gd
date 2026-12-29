@@ -228,6 +228,14 @@ func breaker_goes(from: Vector3) -> Variant:
 	return place(minf(_clast_along + 5.0, along))
 
 
+## The next Fortress in their road.
+func goal(_usual: KitFoeStone) -> KitFoeStone:
+	for stone in run.outposts:
+		if not stone.is_down:
+			return stone
+	return null
+
+
 ## It takes some of them and stands there for a while, and she runs.
 func breaker_came() -> bool:
 	if _clast_rests > 0.0 or _kneels_left > 0.0:
