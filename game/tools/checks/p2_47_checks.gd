@@ -196,7 +196,7 @@ func _check_menu() -> void:
 	for i in 10:
 		await process_frame
 	_check("Menu: he can pick a map, and comes back to the kits", start.size() == 8 and start[KitMenu.FIRST_KIT + 4].ends_with("Map: Long view") \
-			and maps.size() == 7 and menu.maps().size() == 7 and menu.asks == &"start", ", ".join(maps))
+			and maps.size() == 8 and maps[-1].ends_with(KitText.BACK) and menu.maps().size() == 7 and menu.asks == &"start", ", ".join(maps))
 	paused = false
 
 

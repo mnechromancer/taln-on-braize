@@ -114,5 +114,9 @@ static func scene_of(map: StringName) -> String:
 	return "res://scenes/kit_run%s.tscn" % ("" if map == FIRST else "_" + map)
 
 
+static func of(map: StringName) -> KitMapLayout:
+	return load("res://data/map/kits/%s.tres" % map) as KitMapLayout
+
+
 static func on_ground(at: Vector2) -> Vector3:
 	return Vector3(at.x, 0.0, at.y)

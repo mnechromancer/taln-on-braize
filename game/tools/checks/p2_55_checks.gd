@@ -52,7 +52,6 @@ func _check_names() -> void:
 	for id: StringName in KitText.NAMES:
 		wanted.append(id)
 	wanted.append_array(KitText.FOES.keys())
-	wanted.append_array(KitMenu.MAP_ICONS.values())
 	wanted.append_array(PauseMenu.ICONS.values())
 	wanted.append_array(PauseMenu.TALK_ICONS)
 	wanted.append_array(KitTalkText.memories())
@@ -60,7 +59,7 @@ func _check_names() -> void:
 		wanted.append(KitText.STATIONS[id].icon)
 	var without: Array = wanted.filter(func(name: StringName) -> bool: return not KitIcons.has(name))
 	_check("Names: kits, enemies, maps, stations, memories and rows all have one", without.is_empty(), str(without))
-	_check("Names: every map and every pause row", KitText.MAPS.keys().all(func(id: StringName) -> bool: return KitMenu.MAP_ICONS.has(id))
+	_check("Names: every map has its plan, and every pause row its icon", KitText.MAPS.keys().all(func(id: StringName) -> bool: return KitMapLayout.of(id) != null)
 			and UiText.PAUSE_ROWS.keys().all(func(id: StringName) -> bool: return PauseMenu.ICONS.has(id))
 			and PauseMenu.TALK_ICONS.size() == KitText.TALK_ROWS.size(), "")
 
@@ -195,13 +194,53 @@ func _fits(menu: KitMenu) -> String:
 	if panel.size.y > WINDOW_HIGH:
 		return "%.0f high" % panel.size.y
 	for row in menu._rows:
-		if not row.has_meta(&"icon"):
+		if not row.has_meta(&"icon") and not row.has_meta(&"picture"):
 			return "no icon: %s" % row.text
 		for label: Label in row.find_children("*", "Label", false, false):
 			var needs: float = label.get_line_count() * label.get_line_height()
 			if label.position.y + needs > row.size.y:
 				return "too long: %s" % label.text
+			# Its name is over its line, in a row beside a higher one too.
+			var box: StyleBox = row.get_theme_stylebox(&"normal")
+			if label.text != "%d" % (menu._rows.find(row) + 1) and absf((row.size.y - box.content_margin_bottom) * 0.5 - MenuLook.LINE_DOWN * 0.65) > 3.0:
+				return "its name lies on its line: %s" % row.text
 	return ""
+
+
+## The start screen: two ways in, then the kits, then the map; and the maps by their plans.
+func _check_start(menu: KitMenu) -> void:
+	meta.wipe()
+	meta.mark_station(&"shelf", true)
+	menu.ask_start()
+	for i in 6:
+		await process_frame
+	var line: Label = menu._rows[0].find_children("*", "Label", false, false)[0]
+	var tiles: Array[Button] = menu._rows.filter(func(row: Button) -> bool: return row.has_meta(&"picture"))
+	tiles[2].grab_focus()
+	_check("Start: his stations say how many he has Held, the kits stand beside each other, and the one he is on says what it does",
+			line.text == KitText.STORY_LINE_HELD % [1, 9] and tiles.size() == 5 and tiles[0].position.y == tiles[4].position.y
+			and menu._about.text == KitText.KIT_LINES[&"earth"], "%s / %s" % [line.text, menu._about.text])
+	menu._shut()
+	menu.ask_map()
+	for i in 3:
+		await process_frame
+	var plans: Array = menu._rows.filter(func(row: Button) -> bool: return row.has_meta(&"picture")).map(func(row: Button) -> KitPlan: return row.get_meta(&"picture"))
+	var other: Array = plans.filter(func(plan: KitPlan) -> bool:
+		var from: Vector2 = plan._at(plan.layout.well)
+		var to: Vector2 = plan._at(plan.layout.breaker)
+		var room := Rect2(Vector2.ZERO, plan.size)
+		return not room.has_point(from) or not room.has_point(to) or from.y <= to.y or plan.size.x > KitMenu.PLAN.x or plan.size.y > KitMenu.PLAN.y)
+	_check("Maps: each has its own plan, the Well at its foot and the Thunderclast at its head", plans.size() == menu.maps().size() and other.is_empty(), "%d plans, %d wrong" % [plans.size(), other.size()])
+	menu._held = 0.0
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	menu._unhandled_key_input(escape)
+	for i in 6:
+		await process_frame
+	_check("Maps: Escape goes back to the start screen", menu.asks == &"start", String(menu.asks))
+	menu._shut()
+	meta.wipe()
 
 
 func _check_menus() -> void:
@@ -248,6 +287,7 @@ func _check_menus() -> void:
 	menu._shut()
 	_check("Menus: every row has its icon and room for its line, and every screen fits 720 lines", wrong.all(func(one: String) -> bool: return one.is_empty()), str(wrong))
 	_check("Menus: what he picks from shows what it is", offered == [&"tower", &"hound", &"harder"], str(offered))
+	await _check_start(menu)
 	run.begin(&"meteor", true)
 	await _ticks(4)
 	run.pause_menu.open()

@@ -52,6 +52,8 @@ var stays_back: bool = false
 var banks: bool = false
 ## As Plaguebringer he comes up on top of a stone and shoots from there.
 var climbs: bool = false
+## How far from a Fortress he stands as Plaguebringer. It throws 25 m.
+var thorns_from: float = 32.0
 
 var _hands: KitHands
 var _taln: KitTaln
@@ -241,7 +243,7 @@ func _goal() -> Vector3:
 		return Vector3(0.0, 0.0, -20.0) if not run.story.past is KitWalk else run.well_at() + (run.story.past as KitWalk).heading((run.story.past as KitWalk).along) * 14.0
 	var off: float = stone.radius + 1.6
 	if run.hand == run.plague():
-		off = 24.0
+		off = thorns_from
 	elif run.hand == run.summon():
 		off = 15.0
 	elif run.hand == run.earth() and run.hand.knows(EarthKit.PUSH) and (run.earth().stone >= 5.0 or _has_a_wall()):

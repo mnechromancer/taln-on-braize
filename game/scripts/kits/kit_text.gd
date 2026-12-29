@@ -108,7 +108,9 @@ const STATE_TIPPED := "tipped over"
 const WON := "Better minions"
 const WON_LINE := "You get a shield, a sling and a bull on the %s road. Whoever falls is back with the next wave."
 
-const START_TITLE := "Pick a kit"
+const START_TITLE := "Taln"
+## Over the kits on it.
+const FREE_TITLE := "Or play one run"
 ## By how many kits the run has.
 const START_LINES: Dictionary[int, String] = {
 	1: "You play this map with one kit.",
@@ -170,7 +172,9 @@ const SHUT := "shut"
 ## Taln's story, by KitStation.id (P2-51). icon and name; kit: how he comes by
 ## it; rule: what he does without there. What they say there is KitTalkText's.
 const STORY := "Taln's stations"
-const STORY_LINE := "One station a run. There are nine."
+const STORY_LINE := "One station a run.\nThere are nine."
+## Once he has Held one.
+const STORY_LINE_HELD := "One station a run.\nYou have Held %d of %d."
 const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"shelf": {
 		"icon": &"footing",
@@ -231,7 +235,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 const TRY_ROW := "Try any of the nine"
 const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
 const PAST_ROW := "Roshar, before"
-const PAST_LINE := "Desolations he remembers. You have everything there."
+const PAST_LINE := "Desolations he remembers.\nYou have everything there."
 const PAST_NOTE := "They are apart from the nine stations and change nothing there."
 const PAST: Dictionary[StringName, Dictionary] = {
 	&"eleven": {

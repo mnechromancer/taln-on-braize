@@ -1752,3 +1752,25 @@ Bot, first map as Meteor, eight runs each: Held 6 with it and 6 without, so the 
 | 3 | The shelves of "Long view" are 4.5 m, not 3 | `view.tres` | From 4 m up nobody comes for him (v1.54): they walk on to the Well. That is what it costs |
 
 Bot, "Long view" as Plaguebringer, four runs each: from the road the Fortress falls after 82 s and he goes down three times a run; from up high after 61 s and never, but the Well is Held 3 of 4 times, not 4 of 4.
+
+### v1.83 — 2026-12-29 (P2-68: four ways to begin)
+
+The bot began the first map with each kit, eight runs as Summoner and four each as Earthshaper and Plaguebringer: Summoner took 171 s and never went down, Earthshaper 327 s, Plaguebringer 424 s and went down three to four times. A player who picks the wrong one first shouldn't have more than twice the work.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The army hurts stone less: 0.35 of its blow, not 0.5, and a bull's charge 20, not 38 | `kit_summon_tuning.tres` | Both Fortresses were down after 84 s and he had nothing to do with it. Now about 107 s, a run 209 s. Fewer motes or a smaller army changed almost nothing |
+| 2 | A thorn into an open eye does 40, one fully drawn 74 (24 and 44 before). Into its stones as before | `kit_plague_tuning.tres` | It pays to wait for the eye and hit it. A run is about 400 s, 488 before from the same place |
+| 3 | As Plaguebringer the bot stands 32 m from a Fortress, not 24 (`bot.thorns_from`) | `kit_bot.gd` | It stood where the Fortress throws, 25 m, and went down there every time. From 32 m it never does, so most of what looked like a weak kit was that |
+
+With all four kits (`--held=2`, one run for each first kit, before and after): 238, 599, 390, 551 s and 273, 609, 419, 518 s. His stations take as long as before.
+
+### v1.84 — 2026-12-29 (P2-69: the start screen)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The start screen has three parts: his stations and Roshar as two big rows, then one run with the kits beside each other as tiles, then the map and Quit. The line under the tiles is about the one he is on. The numbers on the keys stay the same | `KitMenu.ask_start`, `MenuLook.tile` | It was nine rows of one weight under "Pick a kit", and the first two weren't kits |
+| 2 | His stations' row says how many he has Held | `KitText.STORY_LINE_HELD` | |
+| 3 | Every map is shown by its plan: its ground in the colour of the kit it suits, its stones, roads, Fortresses, the Well and the Thunderclast. It is drawn from the layout | `KitPlan` | Two roads and Three roads had the same icon. A changed map or a new one needs nothing here |
+| 4 | The maps' screen has Back, and Escape goes back from every screen that has one | `KitMenu.GO_BACK` | |
+| 5 | A row beside a higher one keeps its name over its line, and its icon in the middle | `MenuLook._settle` | On "Try any of the nine", The Long Watch's name lay on its line |

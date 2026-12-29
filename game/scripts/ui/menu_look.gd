@@ -15,6 +15,9 @@ const ICON_MARGIN := 54.0
 ## The line under a row's text: its size, and how far down in the row it is.
 const LINE_SIZE := 15
 const LINE_DOWN := 31.0
+## The name under a tile's picture, and how much of the tile is for it.
+const TILE_TEXT := 17
+const TILE_FOOT := 30.0
 const ROW := Color("2a2825", 0.6)
 const ROW_UNDER_MOUSE := Color("5a564f", 0.6)
 
@@ -86,6 +89,39 @@ static func button(text: String, width: float, icon: StringName = &"", line: Str
 	made.add_theme_stylebox_override(&"focus", lit())
 	if icon != &"":
 		set_icon(made, icon)
+	made.resized.connect(_settle.bind(made, under))
+	return made
+
+
+## A row beside a higher one is as high as that one: its text stays over its
+## line, and its icon in the middle.
+static func _settle(row: Button, under: float) -> void:
+	if under > 0.0:
+		for state: StringName in [&"normal", &"pressed", &"disabled", &"hover"]:
+			(row.get_theme_stylebox(state) as StyleBoxFlat).content_margin_bottom = under + row.size.y - row.custom_minimum_size.y
+	if row.has_meta(&"icon"):
+		var icon: KitIcon = row.get_meta(&"icon")
+		icon.position.y = roundf((row.size.y - icon.custom_minimum_size.y) * 0.5)
+
+
+## A row that stands beside others like it: a big picture over its name.
+static func tile(text: String, number: int, size: Vector2, picture: Control) -> Button:
+	var made: Button = button(text, size.x)
+	made.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	made.add_theme_font_size_override(&"font_size", TILE_TEXT)
+	made.custom_minimum_size = size
+	for state: StringName in [&"normal", &"pressed", &"disabled", &"hover"]:
+		var style: StyleBoxFlat = _flat(ROW_UNDER_MOUSE if state == &"hover" else ROW, 0.0)
+		style.content_margin_right = 0.0
+		style.content_margin_top = size.y - TILE_FOOT
+		made.add_theme_stylebox_override(state, style)
+	picture.position = Vector2(size.x - picture.custom_minimum_size.x, size.y - TILE_FOOT - picture.custom_minimum_size.y + 6.0) * 0.5
+	picture.position = picture.position.round()
+	made.add_child(picture)
+	made.set_meta(&"picture", picture)
+	var which: Label = label(str(number), LINE_SIZE, DIM)
+	which.position = Vector2(8.0, 4.0)
+	made.add_child(which)
 	return made
 
 
