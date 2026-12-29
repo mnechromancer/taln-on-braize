@@ -40,6 +40,8 @@ func _set_up() -> void:
 	keys = {TOWER: &"q", PUSH: &"e", WALK: &"r"}
 	taln.rose.connect(_on_rose)
 	swarm.enemy_died.connect(_on_enemy_died)
+	for fortress in run.outposts:
+		fortress.loosened.connect(_on_loosened.bind(fortress))
 
 
 func _reset() -> void:
@@ -56,6 +58,13 @@ func _reset() -> void:
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 	if owned and rewarded and type_id != KitStory.NOT_THERE:
 		stone = minf(tuning.stone_most, stone + (tuning.stone_per_big if run.is_big(type_id) else tuning.stone_per_kill))
+
+
+## What breaks off a Fortress is stone for him, whichever kit he has in hand.
+func _on_loosened(fortress: KitFoeStone) -> void:
+	if owned and tuning.stone_per_ninth > 0.0:
+		stone = minf(tuning.stone_most, stone + tuning.stone_per_ninth)
+		run.pop(KitText.MORE_STONE % roundi(tuning.stone_per_ninth), fortress.middle())
 
 
 # --- his buttons -----------------------------------------------------------------

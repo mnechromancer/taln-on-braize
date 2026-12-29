@@ -206,7 +206,8 @@ func _goal() -> Vector3:
 		off = 24.0
 	elif run.hand == run.summon():
 		off = 15.0
-	elif run.hand == run.earth() and run.hand.knows(EarthKit.PUSH):
+	elif run.hand == run.earth() and run.hand.knows(EarthKit.PUSH) and (run.earth().stone >= 5.0 or _has_a_wall()):
+		# With nothing to push he goes up to it: his spikes cost no stone.
 		off = 12.0
 	var from: Vector3 = stone.global_position
 	if run.hand == run.plague():
@@ -214,6 +215,11 @@ func _goal() -> Vector3:
 		while off > stone.radius + 4.0 and _is_walled(from, stone.radius + 1.5, off):
 			off -= 2.0
 	return Vector3(from.x, 0.0, from.z + off)
+
+
+func _has_a_wall() -> bool:
+	return run.earth().walls.any(func(w: KitWall) -> bool:
+		return not w.is_going() and w.middle().distance_to(_taln.global_position) < 14.0)
 
 
 ## Whether something stands on the way out from a stone, toward the Well.

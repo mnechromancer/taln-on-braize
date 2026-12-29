@@ -1702,3 +1702,16 @@ Jamison wants "a well-balanced visual UI that's not all text". A Fortress was tw
 | 4 | It comes down in pieces. After `ruin` seconds they are gone into the ground and only the stumps are left, dark | `KitRubble`, shared with the Thunderclast | One can see later on which roads they stood |
 
 `on` = false in `kit_fort_tuning.tres` brings the old one back. Checks: `p2_63`.
+
+### v1.79 — 2026-12-29 (P2-64: what breaks off a Fortress)
+
+Begun as Earthshaper, the bot Held Three roads 3 of 8 times (v1.76). The first Fortress fell after a minute, the second only after three to five: with the push learned he needs five stone a wall, and gets 0.22 a second.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Each of the nine stones that breaks off a Fortress is `stone_per_ninth` (3) stone for the Earthshaper, whichever kit he has in hand. It says so over the Fortress ("+3 stone") | `EarthKit._on_loosened`, `KitFoeStone.loosened` | He builds out of what he breaks, and the longer he is at it the better it goes |
+| 2 | Where it comes down, `comes_down` seconds later, it does `crush` (40) to whoever of them stands within `crush_radius`. Never to him or his | `KitFoeStone.broke`, `kit_fort_tuning.tres` | Something to see becomes something to use: strike it on the side they come from |
+| 3 | Which of the nine goes is said by `KitFoeStone`, not by the picture, so it is the same with `--look=plain` | `KitFoeStone.nine` | |
+| 4 | The bot goes up to a Fortress when it has no wall and no stone for one | `kit_bot.gd` | Its spikes cost nothing |
+
+The bot, Three roads begun as Earthshaper with two runs Held before, seeds 1 to 8: Held 6 of 8 in 288 to 536 s. With 2 and 4 but without 1: 2 of 4.

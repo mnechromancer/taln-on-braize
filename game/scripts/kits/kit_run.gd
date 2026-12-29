@@ -1060,8 +1060,10 @@ func _rise() -> void:
 	shake(0.6)
 
 
-## One of a Fortress's nine lies on the ground.
+## One of a Fortress's nine has come down there, on whoever stood under it.
 func _on_stone_broke(at: Vector3) -> void:
+	_swarm.set_striker(0)
+	_swarm.blast(at, KitFoeStone.FORT.crush_radius, KitFoeStone.FORT.crush, Damage.Type.KINETIC, 6.0, 4.0, 3.0)
 	sounds.play(&"crack", at, 0.8, 1.3)
 	fx.puff(Vector3(at.x, 0.4, at.z), 14, KitLook.PALETTE.color(&"bone"), 5.0, 0.3, 0.8)
 

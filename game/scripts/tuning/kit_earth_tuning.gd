@@ -10,6 +10,8 @@ extends Resource
 @export_range(0.0, 10000.0, 0.01) var stone_per_second: float = 0.0
 @export_range(0.0, 10000.0, 0.01) var stone_per_kill: float = 0.0
 @export_range(0.0, 10000.0, 0.01) var stone_per_big: float = 0.0
+## For each of a Fortress's nine that breaks off (P2-63).
+@export_range(0.0, 10000.0, 0.01) var stone_per_ninth: float = 0.0
 
 @export_group("Spikes")
 ## A short row of stone in front of him.

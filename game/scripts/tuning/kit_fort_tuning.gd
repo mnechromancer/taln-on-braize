@@ -1,10 +1,18 @@
 class_name KitFortTuning
 extends Resource
-## How a Fortress looks on the four-kit run while it is worn down and when it
-## falls (P2-63). Looks only: its Health and what it does are the run's.
+## A Fortress on the four-kit run while it is worn down and when it falls
+## (P2-63): how it looks, and what one of its nine stones does when it comes
+## down. Its Health and what else it does are the run's.
 
 ## Off: the blocks and posts of before (KitDress.outpost).
 @export var on: bool = true
+@export_group("One of its nine comes down")
+## Seconds until it lies there, and how far from the Fortress's edge.
+@export var comes_down: float = 0.72
+@export var lies_out: float = 2.6
+## Whom it falls on: how near they stand, and what it does to them.
+@export var crush_radius: float = 2.6
+@export var crush: float = 40.0
 @export_group("Its nine stones")
 ## Radians a second, each second, that a loose one goes over by.
 @export var tips: float = 5.0

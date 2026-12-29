@@ -1,18 +1,14 @@
 class_name KitFort
 extends Node3D
 ## A Fortress's body on the four-kit run (P2-63): a column split by what burns
-## in it, with nine stones round it. The nine are its Health: one falls for
-## every ninth it loses, the one nearest to where it was struck, and leaves a
-## lit stump. Its halves lean apart as it goes, and come down with it. Only how
-## it looks: KitFoeStone is what stands there. The models are art/blender/kit_fort's.
-
-## One of its nine has hit the ground there.
-signal broke(at: Vector3)
+## in it, with nine stones round it. The nine are its Health: KitFoeStone says
+## which of them goes over, and it leaves a lit stump. Its halves lean apart as
+## it goes, and come down with it. Only how it looks: KitFoeStone is what stands
+## there. The models are art/blender/kit_fort's.
 
 const KINDS: Array[PackedScene] = [
 	preload("res://art/models/kit_fort_a.glb"), preload("res://art/models/kit_fort_b.glb"), preload("res://art/models/kit_fort_c.glb"),
 ]
-const STONES := 9
 const STONE := &"Fort_Stone"
 const LIGHT := &"Fort_Light"
 const HALVES: Array[StringName] = [&"Half1", &"Half2"]
@@ -33,7 +29,6 @@ var _worn: float = 0.0
 var _shake: float = 0.0
 var _clock: float = 0.0
 var _base: Color
-var _struck_at := Vector3.ZERO
 var _rubble := KitRubble.new()
 var _down_for: float = -1.0
 
@@ -76,15 +71,16 @@ func reset() -> void:
 	set_process(true)
 
 
-## How many of its nine still stand.
-func standing() -> int:
-	return STONES - _loose.size() if _down_for < 0.0 else 0
-
-
-func struck(left: float, at: Vector3) -> void:
+func struck(left: float) -> void:
 	share = left
-	_struck_at = at
 	_shake = 1.0
+
+
+## This one of its nine, counted from 0, goes over.
+func let_go(which: int) -> void:
+	var called := StringName("Stone%d" % (which + 1))
+	var out: Vector3 = KitFoeStone.way_of(which)
+	_loose[called] = {"over": 0.0, "speed": 0.5, "axis": Vector3.UP.cross(out).normalized(), "lies": 0.0}
 
 
 func flash(much: float) -> void:
@@ -112,8 +108,6 @@ func _process(delta: float) -> void:
 	if _down_for >= 0.0:
 		_lie(delta)
 		return
-	while STONES - _loose.size() > ceili(share * STONES - 0.001):
-		_let_one_go()
 	var lit: float = lerpf(tuning.lit, tuning.lit_worn, _worn)
 	crack_look.set_shader_parameter("lit", lit * (0.9 + 0.1 * sin(_clock * (1.6 + 4.0 * _worn))))
 	stone_look.set_shader_parameter("veins", tuning.veins * _worn)
@@ -129,20 +123,6 @@ func _process(delta: float) -> void:
 
 # --- its nine stones -----------------------------------------------------------------
 
-## The one nearest to where it was struck last.
-func _let_one_go() -> void:
-	var which := &""
-	var nearest: float = INF
-	for i in STONES:
-		var called := StringName("Stone%d" % (i + 1))
-		var gap: float = parts[called].global_position.distance_squared_to(_struck_at)
-		if not _loose.has(called) and gap < nearest:
-			nearest = gap
-			which = called
-	var out := Vector3(rest[which].origin.x, 0.0, rest[which].origin.z).normalized()
-	_loose[which] = {"over": 0.0, "speed": 0.5, "axis": Vector3.UP.cross(out).normalized(), "lies": 0.0}
-
-
 func _tip(delta: float) -> void:
 	for called: StringName in _loose:
 		var how: Dictionary = _loose[called]
@@ -150,8 +130,6 @@ func _tip(delta: float) -> void:
 		if how.over < tuning.over:
 			how.speed += tuning.tips * delta
 			how.over = minf(how.over + how.speed * delta, tuning.over)
-			if how.over >= tuning.over:
-				broke.emit(part.global_transform * part.mesh.get_aabb().get_center())
 		else:
 			how.lies += delta
 		var under: float = maxf(0.0, how.lies - tuning.lies) / maxf(tuning.sinks, 0.01)

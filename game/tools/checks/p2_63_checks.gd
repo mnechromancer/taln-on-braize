@@ -1,6 +1,7 @@
 extends "res://tools/checks/p2_41_base.gd"
 ## P2-63 checks: a Fortress's body on the four-kit run (spec v1.78). Its models,
-## the nine stones that are its Health, its halves, and what is left of it.
+## the nine stones that are its Health, its halves, what is left of it, whom one
+## of the nine falls on and the stone the Earthshaper gets from it (spec v1.79).
 ## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_63_checks.gd
 
 const TRIANGLES := 1800
@@ -13,6 +14,7 @@ func _run() -> void:
 	await _check_worn()
 	await _check_down()
 	await _check_again()
+	await _check_under()
 	_check_plain()
 	print("\nMANUAL  How it looks from every view, whole, worn and down.")
 
@@ -34,7 +36,7 @@ func _check_models() -> void:
 		scene.free()
 		most = maxi(most, triangles)
 		var wanted: Array[String] = ["Half1", "Half2", "Core", "Hood", "Stumps", "Crown"]
-		for i in KitFort.STONES:
+		for i in KitFoeStone.NINE:
 			wanted.append("Stone%d" % (i + 1))
 		for part in wanted:
 			if not names.has(part):
@@ -57,8 +59,8 @@ func _check_whole() -> void:
 	await _ticks(4)
 	var first: KitFort = run.outposts[0].fort
 	var second: KitFort = run.outposts[1].fort
-	_check("Fortress: whole, with all nine, and two on a map aren't the same kind", first.standing() == 9 and second.standing() == 9
-			and first.parts[&"Half1"].mesh != second.parts[&"Half1"].mesh and first.is_visible_in_tree(), "%d, %d" % [first.standing(), second.standing()])
+	_check("Fortress: whole, with all nine, and two on a map aren't the same kind", run.outposts[0].standing() == 9 and run.outposts[1].standing() == 9
+			and first.parts[&"Half1"].mesh != second.parts[&"Half1"].mesh and first.is_visible_in_tree(), "%d, %d" % [run.outposts[0].standing(), run.outposts[1].standing()])
 	var stone: KitFoeStone = run.outposts[0]
 	stone.open_an_eye(0, 1.0)
 	await _ticks(2)
@@ -76,10 +78,10 @@ func _check_worn() -> void:
 	var struck: Vector3 = stone.global_position + Vector3(2.4, 1.0, 0.0)
 	stone.hurt(stone.max_hp / 9.0 - 1.0, struck)
 	await _ticks(3)
-	var before: int = fort.standing()
+	var before: int = stone.standing()
 	stone.hurt(2.0, struck)
 	await _seconds(1.4)
-	_check("Fortress: a stone falls for each ninth of its Health", before == 9 and fort.standing() == 8, "%d, then %d" % [before, fort.standing()])
+	_check("Fortress: a stone falls for each ninth of its Health", before == 9 and stone.standing() == 8, "%d, then %d" % [before, stone.standing()])
 	_check("Fortress: the one on the side he struck, and it is said where it came down", fell.size() == 1
 			and fell[0].x > stone.global_position.x + 2.5 and fell[0].y < 1.2, "%s" % [fell])
 	await _seconds(fort.tuning.lies + fort.tuning.sinks + 0.4)
@@ -88,8 +90,8 @@ func _check_worn() -> void:
 	var stood: float = _over(fort, &"Half1")
 	stone.hurt(stone.max_hp * 0.8, struck)
 	await _seconds(2.0)
-	_check("Fortress: nearly down, one of nine stands and its halves have gone apart", fort.standing() == 1 and _over(fort, &"Half1") > stood + 0.06
-			and _over(fort, &"Half2") > 0.06, "%d, %.2f and %.2f rad" % [fort.standing(), _over(fort, &"Half1"), _over(fort, &"Half2")])
+	_check("Fortress: nearly down, one of nine stands and its halves have gone apart", stone.standing() == 1 and _over(fort, &"Half1") > stood + 0.06
+			and _over(fort, &"Half2") > 0.06, "%d, %.2f and %.2f rad" % [stone.standing(), _over(fort, &"Half1"), _over(fort, &"Half2")])
 
 
 func _check_down() -> void:
@@ -99,7 +101,7 @@ func _check_down() -> void:
 	stone.hurt(1.0e9, stone.global_position)
 	await _seconds(2.5)
 	var low: float = _middle(fort.parts[&"Half1"]).y
-	_check("Fortress: it comes down", stone.is_down and low < high * 0.6 and fort.standing() == 0, "its half from %.1f to %.1f m" % [high, low])
+	_check("Fortress: it comes down", stone.is_down and low < high * 0.6 and stone.standing() == 0, "its half from %.1f to %.1f m" % [high, low])
 	await _seconds(fort.tuning.ruin + fort.tuning.sinks)
 	var left: Array = fort.parts.keys().filter(func(n: StringName) -> bool: return fort.parts[n].visible)
 	_check("Fortress: only its stumps are left there", left == [&"Stumps"] and not fort.is_processing(), "%s" % [left])
@@ -112,7 +114,30 @@ func _check_again() -> void:
 	await _ticks(4)
 	var moved: Array = fort.parts.keys().filter(func(n: StringName) -> bool:
 		return not fort.parts[n].visible or fort.parts[n].top_level or fort.parts[n].position.distance_to(fort.rest[n].origin) > 0.3)
-	_check("Fortress: set up again, it is whole", fort.standing() == 9 and moved.is_empty(), "%d, moved %s" % [fort.standing(), moved])
+	_check("Fortress: set up again, it is whole", stone.standing() == 9 and moved.is_empty(), "%d, moved %s" % [stone.standing(), moved])
+
+
+## What one of the nine does where it comes down, and to his stone.
+func _check_under() -> void:
+	var stone: KitFoeStone = run.outposts[1]
+	var earth: EarthKit = run.earth()
+	_quiet()
+	earth.stone = 10.0
+	var pops: Array[String] = []
+	run.popped.connect(func(text: String, _at: Vector3) -> void: pops.append(text))
+	stone.set_up(stone.max_hp, false)
+	var there: Vector3 = stone.global_position + KitFoeStone.way_of(2) * (stone.radius + KitFoeStone.FORT.lies_out)
+	var under: int = _put(run.brute, there)
+	var beside: int = _put(run.brute, stone.global_position - KitFoeStone.way_of(2) * (stone.radius + KitFoeStone.FORT.lies_out))
+	await _ticks(2)
+	var before: float = swarm.get_enemy_hp(under)
+	stone.hurt(stone.max_hp / 9.0 + 1.0, stone.global_position + KitFoeStone.way_of(2) * stone.radius)
+	var gets: float = earth.stone
+	await _seconds(KitFoeStone.FORT.comes_down + 0.1)
+	_check("Fortress: what breaks off is stone for the Earthshaper, and he sees how much", gets > 10.0 + earth.tuning.stone_per_ninth - 0.01
+			and pops.has(KitText.MORE_STONE % roundi(earth.tuning.stone_per_ninth)), "%.1f, %s" % [gets, pops])
+	_check("Fortress: it falls on whoever stands there, and on nobody on the other side", swarm.get_enemy_hp(under) < before
+			and swarm.get_enemy_hp(beside) >= before, "%.0f of %.0f, %.0f" % [swarm.get_enemy_hp(under), before, swarm.get_enemy_hp(beside)])
 
 
 func _check_plain() -> void:

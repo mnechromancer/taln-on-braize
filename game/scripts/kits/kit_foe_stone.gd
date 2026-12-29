@@ -7,7 +7,9 @@ extends AnimatableBody3D
 
 signal chipped(amount: float, at: Vector3)
 signal fell(stone: KitFoeStone)
-## One of a Fortress's nine stones has come down there (KitFort).
+## A Fortress has lost another ninth of its Health: one of its nine stones goes
+## over (P2-63), and a moment later it has come down there.
+signal loosened
 signal broke(at: Vector3)
 
 ## How many eyes and where, from its foot; +Z is its front.
@@ -24,6 +26,7 @@ const NO_ROAD := -1
 const EYE_RADIUS := 0.62
 ## An open one as it is drawn, rays and all.
 const EYE_WIDE := 2.1
+const NINE := 9
 ## The size a Fortress is modelled in.
 const FORT_RADIUS := 2.4
 const FORT_HEIGHT := 7.0
@@ -39,6 +42,8 @@ var is_down: bool = false
 var open_left: Array[float] = []
 
 var _flash: float = 0.0
+## Those on their way down: {at, left}.
+var _coming: Array[Dictionary] = []
 var _materials: Array[ShaderMaterial] = []
 var _lids: Array[MeshInstance3D] = []
 var _body: Node3D
@@ -52,6 +57,9 @@ var _base: Color
 var clast: KitClast
 ## An outpost's body (P2-63); null on the breaker, and while its tuning is off.
 var fort: KitFort
+## Which of its nine stand, on an outpost. The first is a little to the left of
+## its front, the others go round from there.
+var nine: Array[bool] = []
 
 
 func _ready() -> void:
@@ -92,7 +100,6 @@ func _ready() -> void:
 			# The three kinds in turn, in the order the stones stand in the scene.
 			fort.set_up(looks, get_index())
 			fort.scale = Vector3(radius / FORT_RADIUS, height / FORT_HEIGHT, radius / FORT_RADIUS)
-			fort.broke.connect(func(at: Vector3) -> void: broke.emit(at))
 			_dressed = fort
 		else:
 			_dressed = KitDress.outpost(radius, height, eyes[0] if not eyes.is_empty() else Vector3(0.0, height * 0.65, radius), dark,
@@ -133,6 +140,11 @@ func set_up(full: float, shut: bool) -> void:
 	is_shut = shut
 	_shut_ring.visible = shut and not is_dressed()
 	_body.scale = Vector3.ONE
+	_coming.clear()
+	nine.clear()
+	if not is_breaker:
+		nine.resize(NINE)
+		nine.fill(true)
 	if clast:
 		clast.reset(shut)
 	if fort:
@@ -159,13 +171,43 @@ func hurt(amount: float, at: Vector3) -> bool:
 	if clast:
 		clast.struck(clampf(amount / 60.0, 0.0, 1.0))
 	if fort:
-		fort.struck(share(), at)
+		fort.struck(share())
 	chipped.emit(amount, at)
+	while hp > 0.0 and standing() > ceili(share() * NINE - 0.001):
+		_loosen(at)
 	if hp <= 0.0:
 		is_down = true
 		_shape.set_deferred("disabled", true)
 		fell.emit(self)
 	return true
+
+
+## How many of a Fortress's nine still stand.
+func standing() -> int:
+	return 0 if is_down else nine.count(true)
+
+
+## Where the foot of one of its nine is, seen from its middle.
+static func way_of(which: int) -> Vector3:
+	var turned: float = TAU * (which + 0.5) / NINE
+	return Vector3(sin(turned), 0.0, cos(turned))
+
+
+## The one nearest to where it was struck goes over.
+func _loosen(struck_at: Vector3) -> void:
+	var toward: Vector3 = global_basis.inverse() * (struck_at - global_position)
+	var which: int = -1
+	var most: float = -INF
+	for i in NINE:
+		var near: float = way_of(i).dot(Vector3(toward.x, 0.0, toward.z))
+		if nine[i] and near > most:
+			most = near
+			which = i
+	nine[which] = false
+	if fort:
+		fort.let_go(which)
+	_coming.append({"at": global_transform * (way_of(which) * (radius + FORT.lies_out)), "left": FORT.comes_down})
+	loosened.emit()
 
 
 func share() -> float:
@@ -217,6 +259,11 @@ func step(at: Vector3, _delta: float, stride: float = 0.0) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	for one: Dictionary in _coming.duplicate():
+		one.left -= delta
+		if one.left <= 0.0:
+			_coming.erase(one)
+			broke.emit(one.at)
 	for i in open_left.size():
 		open_left[i] = maxf(0.0, open_left[i] - delta)
 
