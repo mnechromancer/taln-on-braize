@@ -38,6 +38,12 @@ var shaded: Array[Vector3] = []
 var pushed: Dictionary[StringName, Variant] = {}
 
 var _dressed: Node3D
+## The pillars' columns, all drawn at once, and which of them are whose: the first, and how many.
+var _pillars: MultiMeshInstance3D
+var _pillar_columns: Array[KitDress.Column] = []
+var _columns_of: Dictionary[KitStone, Vector2i] = {}
+var _fallen: Dictionary[KitStone, KitFallen] = {}
+var _rng := RandomNumberGenerator.new()
 var _ice: MeshInstance3D
 var _ice_material: ShaderMaterial
 var _steps: MultiMesh
@@ -148,6 +154,9 @@ func _set_up() -> void:
 	_push(&"kit_marks_on", Vector4(marks.map.position.x, marks.map.position.y, marks.map.size.x, marks.map.size.y))
 	run.landed_hard.connect(_on_landed_hard)
 	run.shots.came_down.connect(_on_came_down)
+	run.pillars.broke.connect(_on_pillar_broke)
+	run.pillars.landed.connect(_on_pillar_landed)
+	run.pillars.grew.connect(_on_pillar_grew)
 	_build_columns()
 	show_as(light, stones, under)
 
@@ -257,6 +266,7 @@ func _process(delta: float) -> void:
 	if _dressed == null:
 		return
 	marks.close(delta, tuning.strike_seconds)
+	_show_fallen()
 	# F2 takes the pixels off, here as in every station.
 	_push(&"kit_texel", texel if light == KitPlaceTuning.Light.CRACKS and (_picture == null or _picture.pixel_on) else 0.0)
 	_push(&"kit_finer", _picture.finer() if _picture else 1.0)
@@ -315,10 +325,11 @@ func _build_columns() -> void:
 		if stone == null:
 			continue
 		if stone.radius > 0.0:
-			pillars.append_array(KitDress.pillar(stone.global_position, stone.radius, stone.height, rng))
+			_add_pillar(stone, KitDress.pillar(stone.global_position, stone.radius, stone.height, rng), pillars)
 		else:
 			_stand(KitDress.ledge(stone.global_position, stone.size, stone.height, rng), material, on_map)
-	_stand(pillars, material, on_map)
+	_pillar_columns = pillars
+	_pillars = _stand(pillars, material, on_map)
 	var map: Rect2 = run.map_rect
 	material = KitDress.stone_material()
 	material.set_shader_parameter("map_in", Vector4(map.position.x, map.position.y, map.end.x, map.end.y))
@@ -347,10 +358,11 @@ func _build_rock(rng: RandomNumberGenerator) -> void:
 	for node: Node in run.get_node("Map").get_children():
 		var stone := node as KitStone
 		if stone and stone.radius > 0.0:
-			piled.append_array(KitDress.stack(stone.global_position, stone.radius, stone.height, rng))
+			_add_pillar(stone, KitDress.stack(stone.global_position, stone.radius, stone.height, rng), piled)
 		elif stone:
 			flat.append_array(KitDress.terrace(stone.global_position, stone.size, stone.height, rng))
-	_stand(piled, material, on_map)
+	_pillar_columns = piled
+	_pillars = _stand(piled, material, on_map)
 	_dressed.add_child(KitDress.blocks(flat, material, rng))
 	var map: Rect2 = run.map_rect
 	material = KitDress.day_stone(tuning)
@@ -366,9 +378,65 @@ func _build_rock(rng: RandomNumberGenerator) -> void:
 		_dressed.add_child(KitDress.tufts(tuning.tufts, map, func(at: Vector3) -> bool: return not run.is_stone_at(at, 0.6), rng))
 
 
-func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> void:
+func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> MultiMeshInstance3D:
 	among.append_array(list)
-	_dressed.add_child(KitDress.columns(list, material))
+	var node: MultiMeshInstance3D = KitDress.columns(list, material)
+	_dressed.add_child(node)
+	return node
+
+
+func _add_pillar(stone: KitStone, columns: Array[KitDress.Column], to: Array[KitDress.Column]) -> void:
+	_columns_of[stone] = Vector2i(to.size(), columns.size())
+	to.append_array(columns)
+
+
+# --- a pillar that comes down (KitPillars) -------------------------------------------
+
+## Its columns up to this height and no higher.
+func _cut_pillar(stone: KitStone, to: float) -> void:
+	var which: Vector2i = _columns_of[stone]
+	for i in range(which.x, which.x + which.y):
+		var column: KitDress.Column = _pillar_columns[i]
+		var up: Vector3 = column.at.basis.y
+		# Broken off, so no two are as high as each other.
+		var most: float = maxf(0.02, to - column.at.origin.y - (0.1 * ((i * 4) % 5) if to < stone.height else 0.0))
+		_pillars.multimesh.set_instance_transform(i,
+				Transform3D(column.at.basis.scaled_local(Vector3(1.0, minf(1.0, most / up.length()), 1.0)), column.at.origin))
+
+
+func _on_pillar_broke(stone: KitStone, toward: Vector3) -> void:
+	var which: Vector2i = _columns_of[stone]
+	_cut_pillar(stone, KitPillars.TUNING.stump)
+	var pieces := KitFallen.new(_pillar_columns.slice(which.x, which.x + which.y), stone.global_position, toward,
+			KitPillars.TUNING.stump, _pillars.material_override, _rng)
+	_dressed.add_child(pieces)
+	_fallen[stone] = pieces
+
+
+func _on_pillar_landed(from: Vector3, to: Vector3, _hits: int) -> void:
+	for share: float in [0.2, 0.55, 0.9]:
+		marks.strike(from.lerp(to, share), KitPillars.TUNING.wide * 1.3, 0.8, 0.0)
+
+
+func _on_pillar_grew(stone: KitStone) -> void:
+	_cut_pillar(stone, stone.height)
+	if _fallen.has(stone):
+		_fallen[stone].queue_free()
+		_fallen.erase(stone)
+
+
+func _show_fallen() -> void:
+	for one in run.pillars.fallen:
+		var pieces: KitFallen = _fallen[one.stone]
+		match one.step:
+			KitPillars.FALLING:
+				pieces.show_falling(KitPillars.share_of(one))
+			KitPillars.LYING:
+				pieces.show_lying(one.clock)
+			KitPillars.GROWING:
+				var share: float = KitPillars.share_of(one)
+				pieces.show_sinking(minf(1.0, share * 1.6))
+				_cut_pillar(one.stone, lerpf(KitPillars.TUNING.stump, one.stone.height - 0.01, share))
 
 
 func _around_the_map(tall: float) -> AABB:

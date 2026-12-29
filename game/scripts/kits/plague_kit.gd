@@ -108,10 +108,10 @@ func _in_hand(delta: float) -> void:
 			drawn = 1.0
 		else:
 			run.clock.clear(&"falling")
-		var perched: bool = run.on_a_tower()
+		var perched: bool = run.is_up_high()
 		if _reload <= 0.0:
 			drawn = minf(1.0, drawn + delta / tuning.draw_seconds * (2.0 if perched else 1.0))
-		if perched and drawn >= 1.0:
+		if perched and drawn >= 1.0 and run.on_a_tower():
 			run.combo(&"perch", taln.global_position, 20.0)
 	if run.hands.held(LEFT):
 		shoot(run.aim(tuning.thorn_reach).point)

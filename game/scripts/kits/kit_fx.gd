@@ -12,6 +12,9 @@ const SPIKES := 24
 const PLACES := 40
 const SPIKE_TALL := 2.1
 const RING_INNER := 0.86
+## Pillars whose fall is shown at once, and how wide the edge of each strip is.
+const FALLS := 3
+const EDGE := 0.16
 
 ## {node, look, left, all} each.
 var _rings: Array[Dictionary] = []
@@ -32,6 +35,9 @@ var _spikes: Array[Dictionary] = []
 var _next_spike: int = 0
 var _places: Array[MeshInstance3D] = []
 var _places_material: ShaderMaterial
+## Three edges a strip: along each side, and across its far end.
+var _falls: Array[MeshInstance3D] = []
+var _falls_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -96,6 +102,13 @@ func _ready() -> void:
 		place.visible = false
 		add_child(place)
 		_places.append(place)
+	_falls_material = KitLook.glow(Color.WHITE)
+	for i in FALLS * 3:
+		var side := KitLook.part(KitLook.box(Vector3.ONE), _falls_material)
+		side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		side.visible = false
+		add_child(side)
+		_falls.append(side)
 
 
 func _process(delta: float) -> void:
@@ -228,6 +241,33 @@ func show_way(path: PackedVector3Array, to: Vector3, radius: float, color: Color
 		_mark.global_position = to + Vector3.UP * 0.07
 		_mark.scale = Vector3(radius, 1.0, radius)
 		_mark_material.set_shader_parameter("color", Color(color, 0.95 if bold else 0.4))
+
+
+## Where pillars would come to lie: [from its foot, to its top] each, and how
+## far to each side they reach, there and there. thick: how wide its edges are,
+## so they show from far off too.
+func show_falls(lines: Array[Array], wide: Vector2, color: Color, thick: float = 1.0) -> void:
+	if not lines.is_empty():
+		_falls_material.set_shader_parameter("color", color)
+		_falls_material.set_shader_parameter("core", KitLook.core_of(color))
+	for i in FALLS:
+		var shown: bool = i < lines.size()
+		for k in 3:
+			_falls[i * 3 + k].visible = shown
+		if not shown:
+			continue
+		var from: Vector3 = lines[i][0]
+		var to: Vector3 = lines[i][1]
+		var along: Vector3 = (to - from).normalized()
+		var side: Vector3 = Vector3.UP.cross(along)
+		_edge(_falls[i * 3], from + side * wide.x, to + side * wide.y, thick)
+		_edge(_falls[i * 3 + 1], from - side * wide.x, to - side * wide.y, thick)
+		_edge(_falls[i * 3 + 2], to - side * wide.y, to + side * wide.y, thick)
+
+
+func _edge(node: MeshInstance3D, from: Vector3, to: Vector3, thick: float) -> void:
+	node.global_transform = Transform3D(Basis.looking_at(to - from).scaled_local(Vector3(EDGE * thick, 0.05, from.distance_to(to) + EDGE * thick)),
+			(from + to) * 0.5 + Vector3.UP * 0.08)
 
 
 func hide_way() -> void:

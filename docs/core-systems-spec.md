@@ -1724,3 +1724,31 @@ Jamison: "we still want those basic loops and QoL/UI to be tight tight tight". A
 |---|---|---|---|
 | 1 | Cards are in the bottom right corner, under the small map and beside his Health. They come in from the side | `KitHud._build_card`, `CARD_WIDE` 288 | Nothing else is there, on any map |
 | 2 | The button of the ability a card is about glows until he has used it | `KitHud._show_slots` | The card is no longer right over it |
+
+### v1.81 — 2026-12-29 (P2-66: pillars come down)
+
+"Stones" was meant as Meteor's ground (v1.62), and it gave him nothing: a bot that threw itself at the pillars and picked the way out did worse there than one that ignored them (Held 0 of 4 against 4 of 4). All numbers are in `kit_pillar_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Taln comes into a pillar at 12.5 m/s or more over the ground (a throw from about 14 m), and it breaks over its foot and falls the way he was going. It lands 0.7 s later: 60 to everybody under it, 70 to a Fortress or the Thunderclast. He comes off it as before | `KitPillars`, `MeteorKit._meet` | A stone in front of them is a reason to throw himself at it |
+| 2 | Its pieces go on for 7 m more and spread, from 2.1 m to each side at its foot to 4.4 m at the end: 24 to whoever they meet. Nobody is struck twice by one pillar | the same | A wave goes round a pillar on both sides; a straight strip hit 6 of 30, this one 18 |
+| 3 | A stump of 0.9 m stays, and the swarm goes round it as before. After 40 s the pieces sink and the pillar grows again in 1.8 s, but not while he is within 4 m | the same, `KitStone.cut` | The map isn't bare after three minutes |
+| 4 | While he aims he sees where each pillar on his way would lie | `KitFx.show_falls` | He can choose |
+| 5 | A wall the Earthshaper pushes into a pillar brings it down too. Every pillar that comes down is 3 stone for him, whoever did it | `KitWall._stop`, `EarthKit`, `kit_earth_tuning.tres` | The same rule for the kit that moves stone |
+| 6 | On "Stones" nine pillars stand beside the road where it bends, so one falls across it | `stones.tres` | There they were off in the corners |
+| 7 | They don't fall on the plain (they are cover from the storm) and in the ring (they are his nine) | `KitMapLayout.pillars_fall` | |
+
+Bot, first map as Meteor, six runs each: Held 5 with it, 3 without. "Stones": about 235 s a run with either way of playing.
+
+### v1.82 — 2026-12-29 (P2-67: up on a stone)
+
+"Long view" has shelves to shoot from, and the Plaguebringer couldn't get up on them: they were 3 m high, he leaps 1.8 m and comes up out of the ground 1.3 m.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Coming up from under the map below a pillar or high ground, he stands on top of it, whatever kit he has. Before, he was moved to the nearest free place beside it | `KitTaln.rise`, `KitRun.stone_over`, `KitStone.stand_on` | One rule for every stone on every map, and a second use for a button he has from the start |
+| 2 | Up high the Plaguebringer draws twice as fast, as on a tower. "Perch" still needs a tower | `KitRun.is_up_high` | A reason to be there with one kit |
+| 3 | The shelves of "Long view" are 4.5 m, not 3 | `view.tres` | From 4 m up nobody comes for him (v1.54): they walk on to the Well. That is what it costs |
+
+Bot, "Long view" as Plaguebringer, four runs each: from the road the Fortress falls after 82 s and he goes down three times a run; from up high after 61 s and never, but the Well is Held 3 of 4 times, not 4 of 4.

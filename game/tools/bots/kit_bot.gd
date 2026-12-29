@@ -13,8 +13,14 @@ const TURN := 7.0
 const WATCH := 26.0
 ## So many of them there are worth turning back for.
 const ENOUGH := 5
+## As near the Well as this they are past him, if he is up on a stone.
+const PAST_HIM := 60.0
 ## How near behind them the Thunderclast has to be before he turns round for it.
 const CLAST_NEAR := 26.0
+## What it takes to bring a walker down.
+const A_WALKER := 9.0
+## So much off a Fortress or the Thunderclast is worth as much as one of them.
+const OF_A_STONE := 10.0
 
 ## Seconds between two things he decides to do.
 var beat: float = 0.45
@@ -33,9 +39,19 @@ var rng := RandomNumberGenerator.new()
 ## Buttons he has pressed, by name.
 var presses: Dictionary[StringName, int] = {}
 var throws: int = 0
+## Throws by way of a stone, and those he came off again.
+var banked: int = 0
+var came_off: int = 0
+## Seconds he was Plaguebringer, and how many of them up high.
+var as_plague: float = 0.0
+var up_high: float = 0.0
 
 ## He stays with the waves until the breaker comes to him, as Jamison did on 2026-12-27.
 var stays_back: bool = false
+## As Meteor he throws himself at stones to come off them faster, and picks the way out.
+var banks: bool = false
+## As Plaguebringer he comes up on top of a stone and shoots from there.
+var climbs: bool = false
 
 var _hands: KitHands
 var _taln: KitTaln
@@ -52,6 +68,11 @@ var _stone: KitFoeStone
 var _shy: float = 0.0
 var _under_left: float = 0.0
 var _off: Vector3 = Vector3.ZERO
+## Whom he wants to land on once he is off the stone; null: he hasn't thrown himself at one.
+var _past: Variant = null
+## Where he wants to come up and shoot from, and for how long that is settled.
+var _perch: Variant = null
+var _perch_left: float = 0.0
 
 
 func set_up(of: KitRun, run_seed: int) -> void:
@@ -81,6 +102,15 @@ func _physics_process(_delta: float) -> void:
 		return
 	_in_hand_for += dt
 	_next -= dt
+	if run.hand == run.plague():
+		as_plague += dt
+		up_high += dt if run.is_up_high() else 0.0
+		_perch_left -= dt
+		if climbs and _perch_left <= 0.0:
+			_perch_left = 4.0
+			_perch = _place_up_high()
+	else:
+		_perch = null
 	_shy = maxf(0.0, _shy - dt)
 	var goal: Vector3 = _goal()
 	_go(goal)
@@ -91,9 +121,15 @@ func _physics_process(_delta: float) -> void:
 	if not _holding.is_empty():
 		_hold(dt)
 		return
+	if _past != null and _taln.state == KitTaln.State.AIR:
+		# He can't wait a beat for this one.
+		_next = 0.0
 	_under_left -= dt
 	if _taln.state == KitTaln.State.UNDER and _under_left <= 0.0:
 		_hands.release(&"under")
+	if _past != null and _taln.state != KitTaln.State.AIR:
+		_past = null
+		_hands.release(&"right")
 	if _next <= 0.0 and _decide(goal):
 		_next = beat * rng.randf_range(0.7, 1.3)
 
@@ -192,6 +228,8 @@ func _goal() -> Vector3:
 	if seam:
 		return seam.global_position
 	var threat: int = _threat()
+	if _perch != null:
+		return _perch
 	if threat >= 0 and _swarm.query_count_in_radius(run.well_at(), WATCH) >= ENOUGH:
 		var at: Vector3 = _swarm.get_enemy_position(threat)
 		return at.move_toward(run.well_at(), 4.0 if run.hand != run.plague() else 12.0)
@@ -217,6 +255,47 @@ func _goal() -> Vector3:
 	return Vector3(from.x, 0.0, from.z + off)
 
 
+## On top of which stone he sees what he goes for, and is near enough: not far
+## to go, and about as far off as he likes it. null if there is none.
+func _place_up_high() -> Variant:
+	var target: KitFoeStone = _target()
+	var me: Vector3 = _taln.global_position
+	var aim: Vector3 = target.global_position if target else Vector3.INF
+	# Up there nobody comes for him: whoever is on the way to the Well goes first.
+	if _swarm.query_count_in_radius(run.well_at(), PAST_HIM) >= ENOUGH:
+		var least_off: float = INF
+		for slot: int in _swarm.indices_in_radius(run.well_at(), PAST_HIM):
+			var there: Vector3 = _swarm.get_enemy_position(slot)
+			if there.distance_to(run.well_at()) < least_off:
+				least_off = there.distance_to(run.well_at())
+				aim = there
+		target = null
+	if aim == Vector3.INF:
+		return null
+	var best: Variant = null
+	var least: float = 45.0
+	var space: PhysicsDirectSpaceState3D = _taln.get_world_3d().direct_space_state
+	for one: Node in run.get_node(^"Map").get_children():
+		var stone := one as KitStone
+		if stone == null or stone.height < KitRun.HIGH or not run.pillars.stands(stone):
+			continue
+		# On high ground, the place on it that is as far off as he likes.
+		var wanted: Vector3 = aim + (me - aim).slide(Vector3.UP).normalized() * 24.0
+		var at: Vector3 = stone.stand_on(wanted, 1.2)
+		var off: float = Vector2(at.x - aim.x, at.z - aim.z).length()
+		var costs: float = Vector2(at.x - me.x, at.z - me.z).length() * 0.6 + absf(off - 24.0)
+		if off < 9.0 or costs > least:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, target.middle() if target else aim + Vector3.UP, KitRun.WALL_LAYER)
+		query.exclude = [_taln.get_rid()]
+		var hit: Dictionary = space.intersect_ray(query)
+		if not hit.is_empty() and (target == null or hit.collider != target):
+			continue
+		least = costs
+		best = at
+	return best
+
+
 func _has_a_wall() -> bool:
 	return run.earth().walls.any(func(w: KitWall) -> bool:
 		return not w.is_going() and w.middle().distance_to(_taln.global_position) < 14.0)
@@ -232,6 +311,10 @@ func _is_walled(from: Vector3, near: float, far: float) -> bool:
 
 
 func _go(goal: Vector3) -> void:
+	if _past != null and _taln.state == KitTaln.State.AIR:
+		# On his way to a stone he lets himself fly.
+		_hands.walk(Vector2.ZERO)
+		return
 	var me: Vector3 = _taln.global_position
 	var by := Vector3(goal.x - me.x, 0.0, goal.z - me.z)
 	if _taln.state != KitTaln.State.UNDER:
@@ -249,6 +332,8 @@ func _turn(dt: float) -> void:
 	var to: Vector3 = _aim - _taln.global_position
 	to.y = 0.0
 	if to.length() > 0.5:
+		# He has the mouse: the view doesn't come round by itself.
+		_camera.come_round(NAN)
 		_camera.yaw = rotate_toward(_camera.yaw, KitTaln.bearing_of(to), TURN * dt)
 	_camera.aim_override = _aim + _off
 
@@ -343,6 +428,12 @@ func _decide(goal: Vector3) -> bool:
 		_in_hand_for = 0.0
 		_tap(&"next")
 		return true
+	if _perch != null and goal == _perch and Vector2(goal.x - me.x, goal.z - me.z).length() > 2.5 and _taln.under_left <= 0.0:
+		_hands.release(&"left")
+		_hands.release(&"right")
+		_press(&"under")
+		_under_left = Vector2(goal.x - me.x, goal.z - me.z).length() / _taln.body.under_speed + 0.2
+		return true
 	# Without a throw of his own, under the map is the quick way there.
 	if not run.meteor().owned and goal.distance_to(me) > 26.0 and close == 0:
 		_hands.release(&"left")
@@ -360,7 +451,95 @@ func _decide(goal: Vector3) -> bool:
 	return _summon()
 
 
+## What a landing there is worth: how many it hits, and how much of a walker's
+## Health it takes off each.
+func _worth(at: Vector3, speed: float) -> float:
+	var meteor: MeteorKit = run.meteor()
+	var worth: float = _swarm.query_count_in_radius(Vector3(at.x, 0.0, at.z), meteor.radius_at(speed)) * minf(1.0, meteor.damage_at(speed) / A_WALKER)
+	if not run.foe_stones_within(at, meteor.radius_at(speed)).is_empty():
+		worth += meteor.damage_at(speed) * meteor.tuning.stone_mult / OF_A_STONE
+	return worth
+
+
+## The stone to throw himself at, as the place just behind it, if that does more
+## in the time it takes than a throw straight at them: whoever it falls on, and
+## whoever he comes down on once he is off it. null if none does.
+func _stone_on_the_way(to: Vector3) -> Variant:
+	var meteor: MeteorKit = run.meteor()
+	var me: Vector3 = _taln.global_position
+	var g: float = _taln.body.gravity
+	var there: Vector3 = meteor.velocity_to(to)
+	var best: Variant = null
+	var most: float = _worth(to, there.length()) / (2.0 * there.y / g + beat)
+	for stone: Node in run.get_node(^"Map").get_children():
+		if not stone is KitStone:
+			continue
+		var middle: Vector3 = (stone as KitStone).global_position
+		middle.y = 0.0
+		var off: float = middle.distance_to(me)
+		if off < 7.0 or off > 45.0 or not run.pillars.stands(stone as KitStone):
+			continue
+		# Thrown at the stone itself he would land on top. Just behind it, and he comes into its face.
+		var toward: Vector3 = (middle - me).slide(Vector3.UP).normalized()
+		var at: Vector3 = middle + toward * (maxf((stone as KitStone).radius, (stone as KitStone).size.length() * 0.5) + 0.8)
+		if run.top_of(at) > 0.1:
+			continue
+		var start: Vector3 = meteor.velocity_to(at)
+		var came: Array = [Vector3.ZERO, Vector3.ZERO]
+		var way: Dictionary = _taln.foresee(start, func(going: Vector3, normal: Vector3, what: Object) -> Vector3:
+			if what == stone and (came[0] as Vector3).is_zero_approx():
+				came[0] = going
+				came[1] = normal
+			return Vector3.ZERO)
+		if (came[0] as Vector3).is_zero_approx():
+			continue
+		var from: Vector3 = (way.hits as PackedVector3Array)[0]
+		var takes: float = from.distance_to(me) / Vector2(start.x, start.z).length() + beat
+		var worth: float = 0.0
+		if run.pillars.would_fall(stone, came[0]):
+			var line: Array[Vector3] = KitPillars.line_of(stone as KitStone, toward)
+			for slot: int in _swarm.indices_in_radius((line[0] + line[1]) * 0.5, 17.0):
+				# They walk on while he flies and while it falls.
+				var who: Vector3 = _swarm.get_enemy_position(slot) + _swarm.get_enemy_velocity(slot) * (takes - beat + KitPillars.TUNING.seconds)
+				if KitPillars.is_under(stone as KitStone, toward, who):
+					worth += 1.0
+			for foe: KitFoeStone in run.foe_stones():
+				var at_foot := Vector3(foe.global_position.x, 0.0, foe.global_position.z)
+				if Geometry3D.get_closest_point_to_segment(at_foot, line[0], line[0] + toward * 5.7).distance_to(at_foot) < foe.radius + KitPillars.TUNING.wide * 0.5:
+					worth += KitPillars.TUNING.stone_damage / OF_A_STONE
+		var out: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z)
+		var fast: float = minf(Vector2(came[0].x, came[0].z).length() * meteor.tuning.bounce_keep * meteor.tuning.catch_keep, _taln.body.top_speed)
+		var up: float = maxf(6.0, 4.0 + fast * 0.24)
+		# He has to get that far; if he would go farther, he drops.
+		if out.normalized().dot(came[1]) > 0.12 and fast * (up + sqrt(up * up + 2.0 * g * from.y)) / g > out.length() - 2.0:
+			# By then they are somewhere else, half of the time.
+			worth += _worth(to, sqrt(fast * fast + up * up + 2.0 * g * from.y)) * 0.5
+			takes += out.length() / fast
+		if worth / takes > most:
+			most = worth / takes
+			best = at
+	return best
+
+
+## Off a stone: right held as he hits it, the view round to where he wants to go, and let go.
+func _bank() -> bool:
+	var meteor: MeteorKit = run.meteor()
+	if meteor.caught:
+		_look(_past)
+		var to: Vector3 = (_past as Vector3) - _taln.global_position
+		if absf(angle_difference(_camera.yaw, KitTaln.bearing_of(to))) < 0.12:
+			came_off += 1
+			_hands.release(&"right")
+			_past = null
+		return true
+	if not _hands.held(&"right"):
+		_press(&"right")
+	return true
+
+
 func _in_the_air() -> bool:
+	if _past != null and run.hand == run.meteor():
+		return _bank()
 	if run.meteor().thrown and _taln.velocity.y < 0.0 and not _taln.dropping \
 			and _swarm.query_count_in_radius(Vector3(_taln.global_position.x, 0.0, _taln.global_position.z), 3.0) > 3:
 		_tap(&"space")
@@ -389,6 +568,15 @@ func _meteor(goal: Vector3) -> bool:
 		to = stone.global_position + (me - stone.global_position).normalized() * (stone.radius + 0.8)
 	elif goal.distance_to(me) > 26.0:
 		to = me.move_toward(goal, 26.0)
+	var by: Variant = _stone_on_the_way(to) if banks and to != null else null
+	if by != null:
+		_hands.release(&"left")
+		_look(by)
+		throws += 1
+		banked += 1
+		_past = to
+		_start_holding(&"right", 1.5, by)
+		return true
 	if to != null and rng.randf() < 0.75:
 		_hands.release(&"left")
 		_look(to)

@@ -49,6 +49,8 @@ var _trampled: Dictionary[int, float] = {}
 var _cairn: KitCairn
 var _auto_left: float = 0.0
 var _auto_cairn_left: float = 0.0
+## The pillars the throw he is shown would bring down: where each would lie.
+var _falls: Array[Array] = []
 
 
 func _set_up() -> void:
@@ -245,24 +247,28 @@ func _in_hand(delta: float) -> void:
 
 
 ## What a throw would do now, for the line on the ground: the way, whether he
-## is aiming, and how fast he would land.
+## is aiming, how fast he would land, and which pillars come down.
 func foreseen() -> Dictionary:
 	if not owned or not taln.is_up() or taln.state == KitTaln.State.UNDER:
 		return {}
 	var bounce: Callable = _bounce_ahead
+	_falls = []
 	if caught:
 		var way: Dictionary = taln.foresee(_way_out(KitTaln.way(camera.yaw)), bounce)
 		way["bold"] = true
+		way["falls"] = _falls
 		return way
 	if aiming:
 		var to: Vector3 = taln.global_position + aim
 		to.y = run.top_of(to)
 		var way: Dictionary = taln.foresee(velocity_to(to), bounce)
 		way["bold"] = true
+		way["falls"] = _falls
 		return way
 	if taln.state == KitTaln.State.AIR and thrown:
 		var way: Dictionary = taln.foresee(taln.velocity, bounce)
 		way["bold"] = false
+		way["falls"] = _falls
 		return way
 	return {}
 
@@ -318,6 +324,8 @@ func _trample() -> void:
 # --- stones ----------------------------------------------------------------------
 
 func _bounce_ahead(going: Vector3, normal: Vector3, stone: Object) -> Vector3:
+	if run.pillars.would_fall(stone, going):
+		_falls.append(KitPillars.line_of(stone as KitStone, Vector3(going.x, 0.0, going.z).normalized()))
 	if Vector2(going.x, going.z).length() < taln.body.move_speed + tuning.bounce_over:
 		return going - normal * going.dot(normal)
 	return _off(going, normal, stone)
@@ -353,7 +361,9 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 	thrown = true
 	bounces += 1
 	_add_to_chain()
-	if stone is KitStone:
+	if run.pillars.would_fall(stone, going):
+		run.pillars.strike(stone as KitStone, going, self)
+	elif stone is KitStone:
 		(stone as KitStone).light_up(at)
 	if stone is KitBlockBody:
 		var wall: KitWall = (stone as KitBlockBody).block.wall

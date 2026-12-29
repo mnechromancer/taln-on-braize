@@ -33,6 +33,8 @@ signal ended(outcome: Cycle.Outcome)
 signal began(first: StringName, everything: bool)
 
 const WALL_LAYER := 1
+## From here on he is up high.
+const HIGH := 2.5
 
 ## His seconds on a kind of ground, whoever fell meanwhile, and what he lost.
 class OnGround:
@@ -67,6 +69,7 @@ var scent: KitScent
 var sense: KitSense
 ## Who is about to get into the Well.
 var watch: KitWatch
+var pillars: KitPillars
 var outposts: Array[KitFoeStone] = []
 var breaker: KitFoeStone
 var breaker_walks: bool = false
@@ -141,6 +144,7 @@ func _ready() -> void:
 	var body: KitTaln = taln()
 	body.swarm = _swarm
 	body.bounds = map_rect.grow(-0.7)
+	body.over_him = stone_over
 	camera().map_rect = map_rect
 	sounds.taln = _taln
 	sounds.rig = _camera_rig
@@ -164,6 +168,7 @@ func _ready() -> void:
 		stone.broke.connect(_on_stone_broke)
 	sense = KitSense.new(self)
 	watch = KitWatch.new(self)
+	pillars = KitPillars.new(self)
 	watch.warned.connect(func() -> void: sounds.tell(&"well", 1.5))
 	for kit: Kit in $Kits.get_children():
 		kits.append(kit)
@@ -236,6 +241,7 @@ func reset_for_cycle() -> void:
 	by_ground.clear()
 	_counted_kills = 0
 	watch.reset()
+	pillars.reset()
 	over = false
 	_next_wave = tuning.first_wave
 	_next_eye = 5.0
@@ -425,6 +431,11 @@ func on_a_tower() -> bool:
 	return taln().state == KitTaln.State.GROUND and at.y > 3.4 and not towers_near(at, 1.6).is_empty()
 
 
+## On top of a pillar, on high ground or on a tower.
+func is_up_high() -> bool:
+	return on_a_tower() or (taln().state == KitTaln.State.GROUND and _taln.global_position.y > HIGH and stone_over(_taln.global_position) != null)
+
+
 # --- the ground ------------------------------------------------------------------
 
 func on_map(at: Vector3, inside: float = 0.0) -> bool:
@@ -447,6 +458,14 @@ func top_of(at: Vector3, for_units: bool = false) -> float:
 	if for_units and not (hit.collider is KitStone or hit.collider is StationGround):
 		return 0.0
 	return maxf(hit.position.y, 0.0)
+
+
+## The pillar or the high ground over a place, or null.
+func stone_over(at: Vector3) -> KitStone:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, 40.0, at.z), Vector3(at.x, -1.0, at.z), WALL_LAYER)
+	query.exclude = [_taln.get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return null if hit.is_empty() else hit.collider as KitStone
 
 
 ## Whether anything stands within this far of a place on the ground.
@@ -583,6 +602,7 @@ func _physics_process(delta: float) -> void:
 		camera().set_view(KitCamera.View.UNDER)
 	for one in kits:
 		one.tick(delta)
+	pillars.tick(delta)
 	if over:
 		if _end_left > 0.0:
 			_end_left -= KitClock.real_delta(delta)
@@ -624,7 +644,10 @@ func _process(_delta: float) -> void:
 	var way: Dictionary = meteor().foreseen()
 	if way.is_empty():
 		fx.hide_way()
+		fx.show_falls([], Vector2.ZERO, Color.WHITE)
 	else:
+		fx.show_falls(way.falls, Vector2(KitPillars.TUNING.wide, KitPillars.TUNING.rolls_wide), KitLook.kit_color(&"meteor"),
+				lerpf(1.0, 3.4, camera().far_share))
 		fx.show_way(way.path, way.to, meteor().radius_at(way.speed), KitLook.kit_color(&"meteor"), way.bold,
 				lerpf(1.0, 3.4, camera().far_share))
 

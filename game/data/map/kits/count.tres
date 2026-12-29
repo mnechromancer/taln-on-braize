@@ -43,6 +43,7 @@ seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"be
 tally_at = Vector2(-17.5, -23)
 others_at = Vector2(17.5, -23)
 tally_wide = 11.5
+pillars_fall = false
 kits_most = 0
 crowd = 1
 roads_a_wave = 2

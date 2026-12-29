@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KitPillarTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_pillar_tuning.gd" id="1_pillar"]
+
+[resource]
+script = ExtResource("1_pillar")
+on = true
+speed = 12.5
+seconds = 0.7
+wide = 2.1
+damage = 60.0
+stone_damage = 70.0
+push = 9.0
+lift = 6.0
+rolls = 7.0
+rolls_for = 0.7
+rolls_wide = 4.4
+rolls_damage = 24.0
+stump = 0.9
+lies = 40.0
+grows = 1.8
+room = 4.0

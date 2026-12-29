@@ -137,8 +137,8 @@ const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "midd
 		&"first": "first", &"second": "second", &"third": "third"}
 ## The kinds of ground, by the kit each was made for: its name, and what it is.
 const GROUNDS: Dictionary[StringName, Array] = {
-	&"meteor": ["Stones", "Pillars to come off, and high rocks to throw yourself from."],
-	&"plague": ["Long view", "One straight road, and a shelf on each side to shoot from."],
+	&"meteor": ["Stones", "Pillars to bring down on them, and high rocks to throw yourself from."],
+	&"plague": ["Long view", "One straight road, and shelves beside it. Come up on one from below, and you draw twice as fast."],
 	&"earth": ["Gaps", "Walls across the road. Everyone has to come through the same gaps."],
 	&"summon": ["Open field", "Room for a long line, and a way round on both sides."],
 }
@@ -341,7 +341,7 @@ const IN_HAND := "in hand"
 const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
-const HINT_UNDER := "{under}, held: you go under the map. Nobody can touch you there."
+const HINT_UNDER := "{under}, held: you go under the map. Nobody can touch you there. Below a stone, you come up on top of it."
 const HINT_CLEAR := "Hold {under} along this road, and you go under it twice as fast now."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
 const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
@@ -361,6 +361,7 @@ const STONE := "%d stone"
 const MOTES := "%d motes   %d of %d"
 const EYE_OPENS := "An eye opens"
 const NO_STONE := "You need %d stone"
+const UNDER_IT := "%d under it"
 const MORE_STONE := "+%d stone"
 const NO_SEAM := "Look at a lit seam"
 const NO_WALL := "No wall in front of you"

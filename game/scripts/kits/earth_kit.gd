@@ -42,6 +42,7 @@ func _set_up() -> void:
 	swarm.enemy_died.connect(_on_enemy_died)
 	for fortress in run.outposts:
 		fortress.loosened.connect(_on_loosened.bind(fortress))
+	run.pillars.landed.connect(func(_from: Vector3, to: Vector3, _hits: int) -> void: _pick_up(tuning.stone_per_pillar, to + Vector3.UP))
 
 
 func _reset() -> void:
@@ -62,9 +63,14 @@ func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
 
 ## What breaks off a Fortress is stone for him, whichever kit he has in hand.
 func _on_loosened(fortress: KitFoeStone) -> void:
-	if owned and tuning.stone_per_ninth > 0.0:
-		stone = minf(tuning.stone_most, stone + tuning.stone_per_ninth)
-		run.pop(KitText.MORE_STONE % roundi(tuning.stone_per_ninth), fortress.middle())
+	_pick_up(tuning.stone_per_ninth, fortress.middle())
+
+
+## Stone that has come down somewhere: so much of it is his for walls.
+func _pick_up(much: float, at: Vector3) -> void:
+	if owned and much > 0.0:
+		stone = minf(tuning.stone_most, stone + much)
+		run.pop(KitText.MORE_STONE % roundi(much), at)
 
 
 # --- his buttons -----------------------------------------------------------------

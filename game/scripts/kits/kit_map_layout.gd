@@ -37,6 +37,9 @@ enum Goal { WELL, TOWN, OTHER, WALKERS }
 @export var stretches: Array[Rect2] = []
 @export var stretch_kinds: Array[StringName] = []
 
+## A pillar comes down when he throws himself into it (KitPillars).
+@export var pillars_fall: bool = true
+
 @export_group("Gates")
 ## Ways through a wall, one of which is always shut (KitGates, P2-51); how wide
 ## and deep each is; and which of the first road's points go through an open one.

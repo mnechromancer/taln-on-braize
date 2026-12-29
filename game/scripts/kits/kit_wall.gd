@@ -95,6 +95,8 @@ func step(delta: float) -> void:
 
 func _stop(stone: Object, hard: bool) -> void:
 	left = 0.0
+	if run.pillars.would_fall(stone, going * pace):
+		run.pillars.strike(stone as KitStone, going, run.earth())
 	var at: Vector3 = middle() + going
 	run.wall_stopped(self, at, hard)
 	if stone is KitFoeStone:

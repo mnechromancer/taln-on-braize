@@ -61,6 +61,8 @@ var swarm: SwarmServer
 var meets: Callable
 ## A kit's answer to a landing: (speed, fall), before he goes on; it may set velocity.
 var lands: Callable
+## Asked where he comes up from under the map: the KitStone over that place, or null.
+var over_him: Callable
 ## Times he went down this run.
 var downs: int = 0
 
@@ -333,14 +335,14 @@ func go_under() -> bool:
 	return true
 
 
-## He comes up where he is, or as near as there is room, and throws off
-## whoever stands there.
+## He comes up where he is, on top of the stone if there is one over him, or as
+## near as there is room, and throws off whoever stands there.
 func rise() -> bool:
 	if state != State.UNDER:
 		return false
 	collision_mask = 1
 	collision_layer = 1
-	global_position = room_near(global_position)
+	global_position = _top_of_it(global_position)
 	depth_share = 0.0
 	_sink(0.0)
 	state = State.GROUND
@@ -377,6 +379,17 @@ func _run_under(delta: float) -> void:
 ## that measures from him still does.
 func _sink(share: float) -> void:
 	_model.position.y = -body.under_depth * smoothstep(0.0, 1.0, share)
+
+
+## On top of the stone over this place (P2-67), or the nearest room on the ground.
+func _top_of_it(at: Vector3) -> Vector3:
+	var stone: KitStone = over_him.call(at) if over_him.is_valid() else null
+	if stone:
+		var spot: Vector3 = stone.stand_on(at, body.capsule_radius)
+		spot.y += LIFT * 2.0
+		if not test_move(Transform3D(global_basis, spot), Vector3.UP * 0.01, null, 0.001, true):
+			return spot
+	return room_near(at)
 
 
 ## The nearest place to at where he fits.

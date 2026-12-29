@@ -10,6 +10,7 @@ stone_per_second = 0.22
 stone_per_kill = 0.55
 stone_per_big = 5.0
 stone_per_ninth = 3.0
+stone_per_pillar = 3.0
 spikes_interval = 0.7
 spikes_damage = 9.0
 spikes_length = 6.5

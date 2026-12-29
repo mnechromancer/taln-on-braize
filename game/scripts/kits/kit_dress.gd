@@ -17,7 +17,7 @@ class Column:
 		shade = tone
 
 
-static func _shaft() -> ArrayMesh:
+static func shaft() -> ArrayMesh:
 	# Its foot at 0, one metre tall, one metre wide from the middle.
 	var tool := SurfaceTool.new()
 	var from := CylinderMesh.new()
@@ -65,7 +65,7 @@ static func columns(list: Array[Column], material: Material) -> MultiMeshInstanc
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_colors = true
-	many.mesh = _shaft()
+	many.mesh = shaft()
 	many.instance_count = list.size()
 	for i in list.size():
 		many.set_instance_transform(i, list[i].at)
