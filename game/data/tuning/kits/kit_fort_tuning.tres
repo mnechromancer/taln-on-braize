@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="KitFortTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_fort_tuning.gd" id="1_fort"]
+
+[resource]
+script = ExtResource("1_fort")

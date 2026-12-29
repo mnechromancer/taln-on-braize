@@ -7,6 +7,8 @@ extends AnimatableBody3D
 
 signal chipped(amount: float, at: Vector3)
 signal fell(stone: KitFoeStone)
+## One of a Fortress's nine stones has come down there (KitFort).
+signal broke(at: Vector3)
 
 ## How many eyes and where, from its foot; +Z is its front.
 @export var eyes: Array[Vector3] = []
@@ -22,7 +24,11 @@ const NO_ROAD := -1
 const EYE_RADIUS := 0.62
 ## An open one as it is drawn, rays and all.
 const EYE_WIDE := 2.1
+## The size a Fortress is modelled in.
+const FORT_RADIUS := 2.4
+const FORT_HEIGHT := 7.0
 const CLAST: KitClastTuning = preload("res://data/tuning/kits/kit_clast_tuning.tres")
+const FORT: KitFortTuning = preload("res://data/tuning/kits/kit_fort_tuning.tres")
 
 var max_hp: float = 1.0
 var hp: float = 1.0
@@ -44,6 +50,8 @@ var _shut_ring: MeshInstance3D
 var _base: Color
 ## The breaker's body with joints (P2-48); null on an outpost.
 var clast: KitClast
+## An outpost's body (P2-63); null on the breaker, and while its tuning is off.
+var fort: KitFort
 
 
 func _ready() -> void:
@@ -78,11 +86,22 @@ func _ready() -> void:
 		for i in eyes.size():
 			_lids.append(clast.add_eye(tuning.eyes[i], tuning.eyes_on[i], EYE_WIDE))
 	else:
-		_dressed = KitDress.outpost(radius, height, eyes[0] if not eyes.is_empty() else Vector3(0.0, height * 0.65, radius), dark,
-				KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45)), KitLook.glow(KitLook.foe_light(), KitLook.foe_light().lerp(Color.WHITE, 0.5)))
+		var looks: KitFortTuning = FORT
+		if looks.on:
+			fort = KitFort.new()
+			# The three kinds in turn, in the order the stones stand in the scene.
+			fort.set_up(looks, get_index())
+			fort.scale = Vector3(radius / FORT_RADIUS, height / FORT_HEIGHT, radius / FORT_RADIUS)
+			fort.broke.connect(func(at: Vector3) -> void: broke.emit(at))
+			_dressed = fort
+		else:
+			_dressed = KitDress.outpost(radius, height, eyes[0] if not eyes.is_empty() else Vector3(0.0, height * 0.65, radius), dark,
+					KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45)), KitLook.glow(KitLook.foe_light(), KitLook.foe_light().lerp(Color.WHITE, 0.5)))
 		for at: Vector3 in eyes:
 			var eye := KitLook.bit(KitLook.Bit.STAR, KitLook.foe_crack(), EYE_WIDE, Color.WHITE)
 			eye.position = at
+			if fort:
+				(eye.material_override as ShaderMaterial).set_shader_parameter("pull", looks.eye_pull)
 			_body.add_child(eye)
 			_lids.append(eye)
 	_dressed.visible = false
@@ -116,6 +135,8 @@ func set_up(full: float, shut: bool) -> void:
 	_body.scale = Vector3.ONE
 	if clast:
 		clast.reset(shut)
+	if fort:
+		fort.reset()
 	_shape.disabled = false
 	visible = true
 	for i in open_left.size():
@@ -137,6 +158,8 @@ func hurt(amount: float, at: Vector3) -> bool:
 	_flash = 1.0
 	if clast:
 		clast.struck(clampf(amount / 60.0, 0.0, 1.0))
+	if fort:
+		fort.struck(share(), at)
 	chipped.emit(amount, at)
 	if hp <= 0.0:
 		is_down = true
@@ -208,8 +231,12 @@ func _process(delta: float) -> void:
 		_materials[0].set_shader_parameter("base", _base.lerp(Color.WHITE, _flash * 0.6))
 		if clast:
 			clast.flash(_flash)
+		if fort:
+			fort.flash(_flash)
 	if is_down and is_dressed():
 		clast.come_apart(RandomNumberGenerator.new())
+	elif is_down and fort and fort.visible:
+		fort.come_apart(RandomNumberGenerator.new())
 	elif is_down and visible:
 		_body.scale.y = maxf(0.0, _body.scale.y - delta * 1.4)
 		visible = _body.scale.y > 0.02

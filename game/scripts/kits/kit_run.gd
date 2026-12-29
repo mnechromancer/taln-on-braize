@@ -161,6 +161,7 @@ func _ready() -> void:
 	for stone in all_stones():
 		stone.chipped.connect(_on_chipped.bind(stone))
 		stone.fell.connect(_on_stone_fell)
+		stone.broke.connect(_on_stone_broke)
 	sense = KitSense.new(self)
 	watch = KitWatch.new(self)
 	watch.warned.connect(func() -> void: sounds.tell(&"well", 1.5))
@@ -1057,6 +1058,12 @@ func _rise() -> void:
 	breaker_rose.emit()
 	sounds.tell(&"crack", 0.7)
 	shake(0.6)
+
+
+## One of a Fortress's nine lies on the ground.
+func _on_stone_broke(at: Vector3) -> void:
+	sounds.play(&"crack", at, 0.8, 1.3)
+	fx.puff(Vector3(at.x, 0.4, at.z), 14, KitLook.PALETTE.color(&"bone"), 5.0, 0.3, 0.8)
 
 
 func _on_stone_fell(stone: KitFoeStone) -> void:

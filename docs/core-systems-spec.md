@@ -1689,3 +1689,16 @@ A fourth run in "Roshar, before", and the first where what they go for moves. Ja
 | 9 | 28 exchanges for it. Sonnet judges said AI for 7 of 30 in the first round and of people's lines for 12 of 90. Those seven are new and got 1 of 15 in the second, people's 14 of 45 | `KitTalkText` (`pass`, `past.behind`, `past.runs`) | |
 
 The kit bot, four seeds: 33, 47 and 54 of 60 there after 283 to 330 s, once nobody, with the second Fortress standing when the Thunderclast came. The numbers are the bot's; a person who sees what stops her should do better.
+
+### v1.78 — 2026-12-29 (P2-63: a Fortress shows how much of it is left)
+
+Jamison wants "a well-balanced visual UI that's not all text". A Fortress was two posts, a box and some thin stones, the same on every road, and looked the same at a tenth of its Health as whole. Looks only: no number of the run changes.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Three models of our own instead of one shape made in code: a column split by what burns in it, a hood of rocks for its eye, nine stones leaning in round it. Two on a map next to each other are never the same kind | `art/blender/kit_fort`, `KitFort`, `KitFoeStone.fort` | |
+| 2 | **Its nine stones are its Health.** One falls for every ninth it loses, the one nearest to where it was struck, with a crack and dust, and leaves a red stump. He counts what stands and needs no bar for it, from above as from behind | `KitFort.standing`, `KitFoeStone.broke` | A bar at the top of the screen is far from where he looks |
+| 3 | Red cracks spread over it and its halves lean apart, up to `apart` | `kit_fort_tuning.tres` | |
+| 4 | It comes down in pieces. After `ruin` seconds they are gone into the ground and only the stumps are left, dark | `KitRubble`, shared with the Thunderclast | One can see later on which roads they stood |
+
+`on` = false in `kit_fort_tuning.tres` brings the old one back. Checks: `p2_63`.

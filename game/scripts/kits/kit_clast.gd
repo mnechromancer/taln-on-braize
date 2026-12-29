@@ -8,7 +8,6 @@ extends Node3D
 
 const BODY: PackedScene = preload("res://art/models/kit_clast.glb")
 const STONE := &"Clast_Stone"
-const GRAVITY := 18.0
 const SIDES: Array[StringName] = [&"R", &"L"]
 
 var tuning: KitClastTuning
@@ -46,8 +45,7 @@ var _placed: bool = false
 var _heart: OmniLight3D
 var _wisps: CPUParticles3D
 var _lit: float = 0.0
-## What falls: {node, going, spin, low}.
-var _pieces: Array[Dictionary] = []
+var _rubble := KitRubble.new()
 
 
 func set_up(of: KitClastTuning) -> void:
@@ -106,9 +104,7 @@ func add_eye(at: Vector3, on: StringName, wide: float) -> MeshInstance3D:
 
 ## As it was at the start: on its knees, or up.
 func reset(shut: bool) -> void:
-	for piece: Dictionary in _pieces:
-		(piece.node as MeshInstance3D).top_level = false
-	_pieces.clear()
+	_rubble.put_back()
 	for called: StringName in parts:
 		parts[called].transform = Transform3D(Basis.IDENTITY, rest[called])
 	is_up = not shut
@@ -152,27 +148,18 @@ func flash(much: float) -> void:
 
 ## Nothing holds it up any more.
 func come_apart(rng: RandomNumberGenerator) -> void:
-	if not _pieces.is_empty():
+	if not _rubble.pieces.is_empty():
 		return
 	_wisps.emitting = false
 	for called: StringName in parts:
-		var part: MeshInstance3D = parts[called]
-		var there: Transform3D = part.global_transform
-		part.top_level = true
-		part.global_transform = there
-		var out: Vector3 = there * part.mesh.get_aabb().get_center() - global_position
-		out.y = 0.0
-		var size: Vector3 = part.mesh.get_aabb().size
-		_pieces.append({"node": part, "going": out.normalized() * rng.randf_range(0.6, 2.6) + Vector3.UP * rng.randf_range(0.0, 2.2),
-				"spin": Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(-0.8, 0.8), rng.randf_range(-1.6, 1.6)),
-				"wait": there.origin.y * 0.02 + rng.randf() * 0.12, "low": minf(size.x, minf(size.y, size.z)) * 0.32})
+		_rubble.let_go(parts[called], global_position, rng)
 
 
 func _process(delta: float) -> void:
 	if tuning == null:
 		return
 	_clock += delta
-	if not _pieces.is_empty():
+	if not _rubble.pieces.is_empty():
 		_fall(delta)
 		return
 	kneels = move_toward(kneels, 0.0 if is_up else 1.0, delta / tuning.rise_seconds)
@@ -333,19 +320,4 @@ func _fall(of_the_world: float) -> void:
 	crack_look.set_shader_parameter("lit", _lit)
 	stone_look.set_shader_parameter("vein_lit", _lit)
 	_heart.light_energy = tuning.heart_energy * _lit
-	for piece: Dictionary in _pieces:
-		piece.wait -= delta
-		if piece.wait > 0.0:
-			continue
-		var node: MeshInstance3D = piece.node
-		var spin: Vector3 = piece.spin
-		var middle: Vector3 = node.global_transform * node.mesh.get_aabb().get_center()
-		piece.going.y -= GRAVITY * delta
-		var going: Vector3 = piece.going
-		if middle.y + going.y * delta < piece.low and going.y < 0.0:
-			# Once it bounces, and less each time.
-			going = Vector3(going.x * 0.5, -going.y * 0.18 if going.y < -2.5 else 0.0, going.z * 0.5)
-			piece.going = going
-			piece.spin = spin * 0.35
-		var by: Basis = Basis.from_euler(spin * delta)
-		node.global_transform = Transform3D(by * node.global_basis, middle + by * (node.global_position - middle) + going * delta)
+	_rubble.fall(delta)

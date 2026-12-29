@@ -89,6 +89,7 @@
 | P2-60: What they say on Roshar, tested again, and calls for a storm, a boat and a copy (spec v1.75) | Feature | 🔶 In Progress — judged by Sonnet; **your read next** |
 | P2-61: Three roads with one kit again (one road a wave until the third kit, lighter Fortresses), and a warning when somebody is about to get into the Well (spec v1.76) | Feature | 🔶 In Progress — bots only; **your playtest next** |
 | P2-62: The Pass, a fourth run on Roshar: what they go for walks the length of the map, and he clears the road before it (spec v1.77) | Feature | 🔶 In Progress — bots and pictures only; **your playtest next** |
+| P2-63: A Fortress shows how much of it is left: three models, nine stones that are its Health (spec v1.78) | Asset | 🔶 In Progress — checks and pictures only; **your playtest next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

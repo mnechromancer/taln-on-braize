@@ -856,6 +856,7 @@ about = "whose is it on the four-kit run: the enemy's colours against his army's
 watch = [
     "game/scripts/kits/kit_look.gd",
     "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_rubble.gd",
     "game/scripts/kits/kit_foe_stone.gd",
     "game/scripts/kits/kit_fx.gd",
     "game/scripts/kits/kit_shots.gd",
@@ -1062,4 +1063,20 @@ watch = [
     "game/scripts/ui/kit_hud.gd",
     "game/scripts/ui/kit_pointer.gd",
     "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_63]
+script = "game/tools/checks/p2_63_checks.gd"
+about = "a Fortress's body on the four-kit run: its three models, the nine stones that are its Health, its halves, what is left of it"
+watch = [
+    "game/scripts/kits/kit_fort.gd",
+    "game/scripts/kits/kit_rubble.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/tuning/kit_fort_tuning.gd",
+    "game/data/tuning/kits/kit_fort_tuning.tres",
+    "game/art/models/kit_fort_a.glb",
+    "game/art/models/kit_fort_b.glb",
+    "game/art/models/kit_fort_c.glb",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_63_checks.gd",
 ]
