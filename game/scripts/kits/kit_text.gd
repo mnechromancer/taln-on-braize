@@ -59,7 +59,7 @@ const PAD_BUTTONS: Dictionary[StringName, Dictionary] = {
 	},
 	&"playstation": {
 		&"left": "R2", &"right": "L2", &"q": "Triangle", &"e": "Square", &"r": "R1", &"f": "R3",
-		&"space": "Circle", &"under": "L1", &"over": "Create",
+		&"space": "Circle", &"under": "L1", &"over": "Touchpad",
 	},
 	&"nintendo": {
 		&"left": "ZR", &"right": "ZL", &"q": "X", &"e": "Y", &"r": "R", &"f": "Right stick",

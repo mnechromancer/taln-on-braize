@@ -1,8 +1,8 @@
 class_name PadMenu
 extends SettingsPage
 ## The Controller page (P2-53, spec v1.68): the gyro, how fast the sticks and
-## the gyro turn the view, which way is up, and whether it shakes. What he sets
-## is kept (PadSettings).
+## the gyro turn the view, which way is up, whether it shakes, and its light.
+## What he sets is kept (PadSettings).
 
 
 func _title() -> String:
@@ -20,7 +20,13 @@ func _rows_of() -> Array[Array]:
 		[&"stick_speed", UiText.PAD_STICK_SPEED, &"stick"],
 		[&"turned_round", UiText.PAD_UP, &"up_down"],
 		[&"shakes", UiText.PAD_SHAKES, &"rumble"],
+		[&"light", UiText.PAD_LIGHT, &"glow"],
 	]
+
+
+## Many have no light.
+func _is_there(id: StringName) -> bool:
+	return id != &"light" or KitPad.has_light()
 
 
 func open() -> void:
@@ -40,6 +46,8 @@ func _value(id: StringName) -> Array:
 			return [UiText.LOOK_DOWN if PadSettings.turned_round else UiText.LOOK_UP, 0, 0]
 		&"shakes":
 			return [UiText.ON if PadSettings.shakes else UiText.OFF, 0, 0]
+		&"light":
+			return [UiText.PAD_LIGHT_IS if PadSettings.light else UiText.OFF, 0, 0]
 	return []
 
 
@@ -55,4 +63,6 @@ func _turn(id: StringName, by: int) -> void:
 			PadSettings.turned_round = not PadSettings.turned_round
 		&"shakes":
 			PadSettings.shakes = not PadSettings.shakes
+		&"light":
+			PadSettings.light = not PadSettings.light
 	PadSettings.save()

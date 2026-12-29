@@ -21,3 +21,13 @@ in_use = 0.5
 mouse_in_use = 24.0
 shake_share = 0.8
 shake_seconds = 0.18
+light = 0.9
+light_low = 0.2
+light_strong = 1.5
+light_hues = Dictionary[StringName, float]({
+&"earth": 0.045,
+&"meteor": -0.01
+})
+light_hurt = 0.35
+light_beats = 1.2
+light_warns = 1.6

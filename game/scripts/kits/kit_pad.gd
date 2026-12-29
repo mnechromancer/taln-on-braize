@@ -4,7 +4,8 @@ extends Node
 ## actions that KitHands hears like any key. This does the rest: it knows
 ## whether the controller or the mouse was used last, turns the view and moves
 ## the ring and the cursor with the right stick and the gyro, takes a kit with
-## the D-pad (held: the kit's auto), and shakes. KitHands makes it.
+## the D-pad (held: the kit's auto), shakes, and shines in the color of the kit
+## in his hand. KitHands makes it.
 ##
 ## The gyro counts while he aims (down the sight, placing a landing, drawing a
 ## wall or a line, over the map) or always, as PadSettings says. Everything it
@@ -36,6 +37,9 @@ var _mouse_gone: float = 0.0
 var _gone: Vector2 = Vector2.ZERO
 var _has_gone: bool = false
 var _was_view: KitCamera.View = KitCamera.View.BEHIND
+## What its light has been told to be, and the time it goes up and down by.
+var _lit: Color = Color(-1.0, 0.0, 0.0)
+var _beat: float = 0.0
 
 
 func _ready() -> void:
@@ -55,6 +59,11 @@ static func is_there() -> bool:
 
 static func has_gyro() -> bool:
 	return is_there() and Input.has_joy_motion_sensors(device)
+
+
+## A DualSense and a DualShock 4 have one.
+static func has_light() -> bool:
+	return is_there() and Input.has_joy_light(device)
 
 
 ## &"xbox", &"playstation" or &"nintendo": how its buttons are called.
@@ -94,8 +103,9 @@ func _input(event: InputEvent) -> void:
 
 func use(pad: bool, its: int = 0) -> void:
 	_mouse_gone = 0.0
-	if pad:
+	if pad and device != its:
 		device = its
+		_lit.r = -1.0
 	if on == pad:
 		return
 	on = pad
@@ -113,6 +123,8 @@ func _set_mouse() -> void:
 
 ## Gone in the middle of a fight: the game waits.
 func _on_connection(which: int, there: bool) -> void:
+	# Plugged in again, its light is its own.
+	_lit.r = -1.0
 	if there or which != device or not on:
 		return
 	on = false
@@ -176,6 +188,7 @@ func _process(delta: float) -> void:
 	var dt: float = KitClock.real_delta(delta)
 	_mouse_gone = maxf(0.0, _mouse_gone - TUNING.mouse_in_use * 2.0 * dt)
 	_set_sensors()
+	_shine(dt)
 	if not hands.by_player or not hands.can_act():
 		_taken = -1
 		return
@@ -316,3 +329,41 @@ func shake(much: float) -> void:
 	if on and PadSettings.shakes and hands.by_player:
 		var hard: float = clampf(much * TUNING.shake_share, 0.0, 1.0)
 		Input.start_joy_vibration(device, hard, hard * hard, TUNING.shake_seconds * (0.5 + much))
+
+
+# --- its light -------------------------------------------------------------------
+
+func _shine(dt: float) -> void:
+	_beat += dt
+	if not has_light():
+		return
+	var now: Color = light_now() if PadSettings.light else Color.BLACK
+	# As often as the eye sees it: each change is a message to the controller.
+	if absf(now.r - _lit.r) + absf(now.g - _lit.g) + absf(now.b - _lit.b) < 0.03:
+		return
+	_lit = now
+	Input.set_joy_light(device, now)
+
+
+## His kit's color: low where nothing can touch him or he plays by the mouse, up
+## and down when he is badly hurt, and theirs in between while somebody is about
+## to get into the Well.
+func light_now() -> Color:
+	var run: KitRun = hands.run
+	if run.hand == null or run.story.is_quiet():
+		return _lamp(KitLook.PALETTE.color(&"honor"), TUNING.light_low)
+	var color: Color = KitLook.kit_color(run.hand.id)
+	color.h = fposmod(color.h + TUNING.light_hues.get(run.hand.id, 0.0), 1.0)
+	if not on or get_tree().paused or run.over or run.taln().state in [KitTaln.State.UNDER, KitTaln.State.DOWN]:
+		return _lamp(color, TUNING.light_low)
+	if run.watch.warns and fposmod(_beat * TUNING.light_warns, 1.0) < 0.5:
+		return _lamp(KitLook.foe_crack(), TUNING.light)
+	var health: Health = run.taln().health
+	var bright: float = TUNING.light
+	if health.current / health.tuning.max_health < TUNING.light_hurt:
+		bright = lerpf(TUNING.light_low, TUNING.light, 0.5 + 0.5 * cos(_beat * TUNING.light_beats * TAU))
+	return _lamp(color, bright)
+
+
+static func _lamp(color: Color, bright: float) -> Color:
+	return Color.from_hsv(color.h, minf(1.0, color.s * TUNING.light_strong), bright)

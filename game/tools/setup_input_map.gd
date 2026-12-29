@@ -55,7 +55,7 @@ func _init() -> void:
 		"kit_f": [_key(KEY_F), _pad(JOY_BUTTON_RIGHT_STICK)],
 		"kit_space": [_key(KEY_SPACE), _pad(JOY_BUTTON_B)],
 		"kit_under": [_key(KEY_SHIFT), _pad(JOY_BUTTON_LEFT_SHOULDER)],
-		"kit_over": [_key(KEY_TAB), _pad(JOY_BUTTON_BACK)],
+		"kit_over": [_key(KEY_TAB), _pad(JOY_BUTTON_BACK), _pad(JOY_BUTTON_TOUCHPAD)],
 		"kit_next": [_mouse(MOUSE_BUTTON_WHEEL_DOWN)],
 		"kit_prev": [_mouse(MOUSE_BUTTON_WHEEL_UP)],
 		# A controller has a way on the D-pad for each kit (P2-53, spec v1.68); KitPad hears these.

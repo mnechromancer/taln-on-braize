@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.04 — 2026-12-29 (P2-90: a DualSense's light and touchpad)
+
+He plays with a DualSense on the Mac. Two things it has weren't used. PROPOSAL.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Its light has the color of the kit in his hand: orange, green, yellow, pale blue. Meteor's and the Earthshaper's are pulled apart, since a lamp shows both of them as one orange | `KitPad.light_now`, `kit_pad_tuning.tres` (`light_hues`) | He sees which kit he has without looking at the bar |
+| 2 | It is low under the map, on his way back, in a pause and while he plays by the mouse. Below 35 % Health it goes down and up. While somebody is about to get into the Well it goes from his color to their red and back | `KitPad.light_now` | What he has to know, once more, off the screen |
+| 3 | The Controller page has a row for it, only with a controller that has a light | `PadMenu`, `PadSettings.light` | Some want it off for the battery |
+| 4 | A press on the touchpad is the map from above, as Create still is, and that is what hints call it | `setup_input_map.gd`, `KitText.BUTTONS` | It is the biggest button there is, and Create is hard to find by touch |
+
 ### v2.03 — 2026-12-29 (P2-89: a Picture page, and a game that helps itself on a slow computer)
 
 Nobody can see here how fast it runs on his Mac, and a player whose computer is too slow had one switch to find. PROPOSAL.

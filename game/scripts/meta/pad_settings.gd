@@ -17,6 +17,8 @@ static var stick_speed: float = 1.0
 ## Stick up looks down.
 static var turned_round: bool = false
 static var shakes: bool = true
+## Its light has the color of the kit in his hand, where it has one.
+static var light: bool = true
 
 static var _path: String = PATH
 static var _is_read: bool = false
@@ -38,6 +40,7 @@ static func read() -> void:
 	stick_speed = 1.0
 	turned_round = false
 	shakes = true
+	light = true
 	if not FileAccess.file_exists(_path):
 		return
 	var json := JSON.new()
@@ -49,6 +52,7 @@ static func read() -> void:
 	stick_speed = clampf(float(d.get("stick_speed", stick_speed)), SPEEDS[0], SPEEDS[-1])
 	turned_round = bool(d.get("turned_round", turned_round))
 	shakes = bool(d.get("shakes", shakes))
+	light = bool(d.get("light", light))
 
 
 static func save() -> void:
@@ -58,7 +62,7 @@ static func save() -> void:
 		return
 	file.store_string(JSON.stringify({
 		"gyro": gyro, "gyro_speed": gyro_speed, "stick_speed": stick_speed,
-		"turned_round": turned_round, "shakes": shakes,
+		"turned_round": turned_round, "shakes": shakes, "light": light,
 	}, "\t"))
 
 
