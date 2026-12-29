@@ -494,3 +494,19 @@ kit_marks_on={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 1)
 }
+kit_day={
+"type": "float",
+"value": 0.0
+}
+kit_air={
+"type": "color",
+"value": Color(0, 0, 0, 1)
+}
+kit_him={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+kit_storm={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

@@ -48,6 +48,14 @@ func mark(at: Vector3, radius: float) -> Node3D:
 	return node
 
 
+## Marked for so long, and gone by itself.
+func mark_for(at: Vector3, radius: float, seconds: float) -> void:
+	var node: Node3D = mark(at, radius)
+	get_tree().create_timer(seconds, false, true).timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			unmark(node))
+
+
 func unmark(node: Node3D) -> void:
 	node.visible = false
 	_spare.get_or_add(&"mark", []).append(node)

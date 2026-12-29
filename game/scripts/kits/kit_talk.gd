@@ -84,6 +84,9 @@ func moment(name: StringName, after: float) -> void:
 
 ## Something happened, and one of them says so, unless one of them just did.
 func call_out(name: StringName) -> void:
+	# Back on Roshar there is no Well to shout about.
+	if story.is_past() and not KitTalkText.pieces(StringName("past." + String(name).get_slice(".", 1))).is_empty():
+		name = StringName("past." + String(name).get_slice(".", 1))
 	if not story.is_on() or run.over or _much() == Much.NOTHING or KitTalkText.pieces(name).is_empty():
 		return
 	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
@@ -170,15 +173,18 @@ static func _has_fresh(pool: StringName) -> bool:
 
 
 ## The talk they are at, or the next one: the station's own first, then in order.
+## Back on Roshar only what is told there, and nowhere else.
 func topic() -> StringName:
 	var state: Meta = Meta.state()
-	if is_left(state.talk_topic):
+	if story.is_past():
+		return story.station.id if is_left(story.station.id) else &""
+	if is_left(state.talk_topic) and not _is_past(state.talk_topic):
 		return state.talk_topic
 	var held: int = state.stations_held.size()
 	var next: StringName = &""
 	for id: StringName in KitTalkText.TOPICS:
 		var about: Dictionary = KitTalkText.TOPICS[id]
-		if not is_left(id):
+		if not is_left(id) or _is_past(id):
 			continue
 		if story.is_on() and about.get("at", &"") == story.station.id:
 			next = id
@@ -186,6 +192,10 @@ func topic() -> StringName:
 		if next == &"" and about.from <= held:
 			next = id
 	return next
+
+
+static func _is_past(id: StringName) -> bool:
+	return KitTalkText.TOPICS.get(id, {}).get("past", false)
 
 
 ## Whether some of a talk is still to be told.
@@ -199,6 +209,8 @@ static func is_told(id: StringName) -> bool:
 
 ## Every so many pieces something else than the talk they are at.
 func _aside() -> StringName:
+	if story.is_past():
+		return &""
 	var state: Meta = Meta.state()
 	var given: Array[StringName] = state.memories_given
 	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and _has_fresh(&"after.far"):

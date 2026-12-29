@@ -23,8 +23,9 @@ var failures: int = 0
 
 func _init() -> void:
 	var source: Dictionary = BuildPalette.read_json()
-	_check("art/palette.json reads: 5 environment and 13 signal roles, and Taln's skin",
-			source.get("environment", {}).size() == 5 and source.get("signal", {}).size() == 13 and source.get("taln", {}).keys() == ["skin"],
+	_check("art/palette.json reads: 5 environment and 13 signal roles, Taln's skin, and 9 of Roshar's",
+			source.get("environment", {}).size() == 5 and source.get("signal", {}).size() == 13 and source.get("taln", {}).keys() == ["skin"]
+			and source.get("roshar", {}).size() == 9,
 			"%s" % [source.keys()])
 	_check_resource(source)
 	_check_art_direction(source)
@@ -48,7 +49,8 @@ func _check_resource(source: Dictionary) -> void:
 	var env: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("environment", {}))
 	var sig: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("signal", {}))
 	var own: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("taln", {}))
-	var ok: bool = palette != null and palette.environment.size() == env.size() and palette.signals.size() == sig.size() \
+	var past: Dictionary[StringName, Color] = BuildPalette.to_colors(source.get("roshar", {}))
+	var ok: bool = palette != null and palette.roshar.size() == past.size() and palette.environment.size() == env.size() and palette.signals.size() == sig.size() \
 			and palette.taln.size() == own.size()
 	var off: Array[String] = []
 	if palette:
@@ -57,6 +59,9 @@ func _check_resource(source: Dictionary) -> void:
 				off.append(role)
 		for role: StringName in sig:
 			if not palette.signals.has(role) or not palette.signals[role].is_equal_approx(sig[role]):
+				off.append(role)
+		for role: StringName in past:
+			if not palette.roshar.has(role) or not palette.roshar[role].is_equal_approx(past[role]):
 				off.append(role)
 		for role: StringName in own:
 			if not palette.taln.has(role) or not palette.taln[role].is_equal_approx(own[role]):
@@ -82,7 +87,7 @@ func _check_art_direction(source: Dictionary) -> void:
 	for m: RegExMatch in regex.search_all(section):
 		in_doc[m.get_string().to_upper()] = true
 	var in_json: Dictionary = {}
-	for group: String in ["environment", "signal", "taln"]:
+	for group: String in ["environment", "signal", "taln", "roshar"]:
 		for role: String in source.get(group, {}):
 			in_json[String(source[group][role]).to_upper()] = true
 	var missing: Array = in_doc.keys().filter(func(h: String) -> bool: return not in_json.has(h))

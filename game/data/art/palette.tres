@@ -29,3 +29,14 @@ signals = Dictionary[StringName, Color]({
 taln = Dictionary[StringName, Color]({
 &"skin": Color(0.38039216, 0.2627451, 0.2, 1)
 })
+roshar = Dictionary[StringName, Color]({
+&"cloth": Color(0.5254902, 0.2509804, 0.22745098, 1),
+&"crem": Color(0.30588236, 0.24705882, 0.21960784, 1),
+&"day_high": Color(0.32941177, 0.5019608, 0.56078434, 1),
+&"day_low": Color(0.7764706, 0.73333335, 0.61960787, 1),
+&"grass": Color(0.4, 0.45882353, 0.24705882, 1),
+&"rock": Color(0.41568628, 0.34117648, 0.29803923, 1),
+&"rock_light": Color(0.627451, 0.54901963, 0.47058824, 1),
+&"storm": Color(0.13725491, 0.14901961, 0.18039216, 1),
+&"water": Color(0.2627451, 0.49803922, 0.48235294, 1)
+})

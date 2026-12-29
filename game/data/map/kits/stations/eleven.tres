@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"eleven"
+map = &"eleven"
+kit = &""
+rule = 10
+crowd = 1.6
+tougher = 2.0
+stones = 1.0
+storm_first = 40.0
+storm_every = 52.0
+storm_warning = 10.0
+storm_pace = 20.0
+storm_his = 45.0
+storm_ours = 0.6
+storm_theirs = 400.0
+storm_push = 16.0
+storm_lift = 9.0
+storm_carry = 14.0
+lee = 2.2
+lee_side = 0.6
+lee_tower = 5.0
+lee_home = 13.0
+rain_seconds = 12.0
+rain_motes = 20.0
+rain_stone = 20.0

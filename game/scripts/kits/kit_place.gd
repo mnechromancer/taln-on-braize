@@ -52,12 +52,17 @@ var _lines: int
 var _was: Dictionary[StringName, Variant] = {}
 var _taln_light: OmniLight3D
 var _foe_lights: Dictionary[KitFoeStone, OmniLight3D] = {}
+## Roshar's: the sun, and how much nearer the edge of it is for what he has given up.
+var _sun: DirectionalLight3D
+var _forgotten: float = 1.0
 
 
 func _ready() -> void:
 	# After the camera has moved, before PixelView copies it.
 	process_priority = 500
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if run.layout.place:
+		tuning = run.layout.place
 	light = tuning.light
 	stones = tuning.stones
 	under = tuning.under
@@ -89,6 +94,8 @@ func _exit_tree() -> void:
 	_push(&"kit_below", 0.0)
 	_push(&"kit_texel", 0.0)
 	_push(&"kit_finer", 1.0)
+	_push(&"kit_day", 0.0)
+	_push(&"kit_storm", Vector4.ZERO)
 	for name_of: StringName in GLOBALS:
 		_push(name_of, Vector4(0.0, 0.0, 1.0, 0.0))
 	RenderingServer.global_shader_parameter_set(&"kit_marks", null)
@@ -104,7 +111,12 @@ func _set_up() -> void:
 		_env = world.environment
 		var sky := ShaderMaterial.new()
 		sky.shader = preload("res://shaders/kit_sky.gdshader")
-		sky.set_shader_parameter("night", KitLook.PALETTE.color(&"sky"))
+		sky.set_shader_parameter("night", _by_air(KitLook.PALETTE.color(tuning.sky_role)))
+		if tuning.day:
+			sky.set_shader_parameter("low", _by_air(KitLook.PALETTE.color(tuning.edge_role)))
+			sky.set_shader_parameter("clouds", true)
+			sky.set_shader_parameter("stars", tuning.stars)
+			sky.set_shader_parameter("storm", KitLook.PALETTE.color(&"storm"))
 		_env.sky = Sky.new()
 		_env.sky.sky_material = sky
 		_was = {&"ambient": _env.ambient_light_energy, &"fog": _env.fog_density, &"fog_color": _env.fog_light_color}
@@ -120,6 +132,16 @@ func _set_up() -> void:
 		lamp.position = Vector3(0.0, stone.height * 0.6, stone.radius + 1.6)
 		stone.add_child(lamp)
 		_foe_lights[stone] = lamp
+	if tuning.day:
+		_forgotten = 1.0 + tuning.fog_a_memory * Meta.state().memories_given.size()
+		_sun = DirectionalLight3D.new()
+		_sun.light_color = _by_air(KitLook.PALETTE.color(tuning.sun_role))
+		_sun.light_energy = tuning.sun
+		_sun.shadow_enabled = fine
+		_sun.directional_shadow_max_distance = 90.0
+		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		add_child(_sun)
+		_sun.look_at_from_position(tuning.sun_from, Vector3.ZERO)
 	marks = KitMarks.new(run.map_rect.grow(6.0))
 	# Once: a picture handed over in every frame makes the engine rebuild whatever looks at it.
 	RenderingServer.global_shader_parameter_set(&"kit_marks", marks.picture)
@@ -128,6 +150,17 @@ func _set_up() -> void:
 	run.shots.came_down.connect(_on_came_down)
 	_build_columns()
 	show_as(light, stones, under)
+
+
+## A color of the place in its own light: a night has less of it.
+func _by_air(color: Color) -> Color:
+	return Color(color.r * tuning.air, color.g * tuning.air, color.b * tuning.air)
+
+
+## The storm over a place by day, as the shaders want it: how far west it is,
+## how dark, how wet the ground, and how near it is to coming (0 to 1 each).
+func show_storm(front: float, dark: float, wet: float, coming: float) -> void:
+	_push(&"kit_storm", Vector4(front, dark, wet, coming))
 
 
 ## Changes the look, at once.
@@ -140,6 +173,8 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	_push(&"kit_below", 1.0 if lit else 0.0)
 	_push(&"kit_seep", palette.color(tuning.seep_role))
 	_push(&"kit_hot", KitLook.foe_light())
+	_push(&"kit_day", 1.0 if lit and tuning.day else 0.0)
+	_push(&"kit_air", _by_air(palette.color(tuning.edge_role)))
 	var ground: ShaderMaterial = (run.get_node("StationGround") as StationGround).material as ShaderMaterial
 	for material: ShaderMaterial in [ground, _ice_material]:
 		if material == null:
@@ -152,9 +187,16 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 		ground.set_shader_parameter("pool", tuning.pool)
 		ground.set_shader_parameter("ground_in", Vector4(run.map_rect.position.x, run.map_rect.position.y, run.map_rect.end.x, run.map_rect.end.y))
 		ground.set_shader_parameter("power", tuning.crack_power if fine else 1.0)
+		if tuning.day:
+			ground.set_shader_parameter("base", palette.color(tuning.ground_role))
+			ground.set_shader_parameter("albedo", palette.color(tuning.ground_lit_role))
+			ground.set_shader_parameter("grass", palette.color(&"grass"))
+			ground.set_shader_parameter("crem", palette.color(&"crem"))
+	if _sun:
+		_sun.visible = lit
 	if _env:
 		_env.ambient_light_energy = tuning.ambient if lit else float(_was[&"ambient"])
-		_env.fog_light_color = palette.color(&"sky") if lit else (_was[&"fog_color"] as Color)
+		_env.fog_light_color = _by_air(palette.color(tuning.edge_role)) if lit and tuning.day else palette.color(&"sky") if lit else (_was[&"fog_color"] as Color)
 		_env.fog_density = _was[&"fog"]
 		_env.fog_sky_affect = 0.0 if lit else 1.0
 		_env.background_mode = Environment.BG_COLOR
@@ -229,7 +271,10 @@ func _process(delta: float) -> void:
 		if _env:
 			var high: float = smoothstep(tuning.fog_low, tuning.fog_high, eye.y)
 			_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
-			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high)
+			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high) * _forgotten
+	if tuning.day:
+		var him: Vector3 = run.taln().get_global_transform_interpolated().origin
+		_push(&"kit_him", Vector4(him.x, him.y, him.z, 1.0))
 	for stone: KitFoeStone in _foe_lights:
 		_foe_lights[stone].visible = light == KitPlaceTuning.Light.CRACKS and not stone.is_down
 	_specks.global_position = Vector3(run.taln().global_position.x, 0.0, run.taln().global_position.z)
@@ -260,6 +305,9 @@ func _build_columns() -> void:
 	add_child(_dressed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
+	if tuning.day:
+		_build_rock(rng)
+		return
 	var material: ShaderMaterial = KitDress.stone_material()
 	var pillars: Array[KitDress.Column] = []
 	for node: Node in run.get_node("Map").get_children():
@@ -283,9 +331,39 @@ func _build_columns() -> void:
 			var x: float = map.end.x if side > 0.0 else map.position.x
 			_stand(KitDress.edge(Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
 	for side: float in [-1.0, 1.0]:
+		if side > 0.0 and run.layout.goal == KitMapLayout.Goal.OTHER:
+			# Open water there.
+			continue
 		var z: float = map.end.y if side > 0.0 else map.position.y
 		_stand(KitDress.edge(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
 	_stand(KitDress.far_off(map), material, round_it)
+
+
+## Roshar's: rock in layers, boulders round the map, flat hills far off, and what grows.
+func _build_rock(rng: RandomNumberGenerator) -> void:
+	var material: ShaderMaterial = KitDress.day_stone(tuning)
+	var flat: Array[Transform3D] = []
+	var piled: Array[KitDress.Column] = []
+	for node: Node in run.get_node("Map").get_children():
+		var stone := node as KitStone
+		if stone and stone.radius > 0.0:
+			piled.append_array(KitDress.stack(stone.global_position, stone.radius, stone.height, rng))
+		elif stone:
+			flat.append_array(KitDress.terrace(stone.global_position, stone.size, stone.height, rng))
+	_stand(piled, material, on_map)
+	_dressed.add_child(KitDress.blocks(flat, material, rng))
+	var map: Rect2 = run.map_rect
+	material = KitDress.day_stone(tuning)
+	material.set_shader_parameter("map_in", Vector4(map.position.x, map.position.y, map.end.x, map.end.y))
+	for side: float in [-1.0, 1.0]:
+		var x: float = map.end.x if side > 0.0 else map.position.x
+		_stand(KitDress.boulders(Vector3(x, 0.0, map.end.y), Vector3(x, 0.0, map.position.y), Vector3.RIGHT * side, rng), material, round_it)
+		var z: float = map.end.y if side > 0.0 else map.position.y
+		_stand(KitDress.boulders(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+	_stand(KitDress.hills(map, rng).filter(func(one: KitDress.Column) -> bool:
+		return run.layout.goal != KitMapLayout.Goal.OTHER or one.at.origin.z < map.end.y or absf(one.at.origin.x) > 62.0), material, round_it)
+	if tuning.tufts > 0:
+		_dressed.add_child(KitDress.tufts(tuning.tufts, map, func(at: Vector3) -> bool: return not run.is_stone_at(at, 0.6), rng))
 
 
 func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> void:

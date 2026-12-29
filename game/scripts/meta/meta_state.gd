@@ -48,6 +48,9 @@ var kit_hints: Array[StringName] = []
 ## at one, Held or not (P2-51).
 var stations_held: Array[StringName] = []
 var station_marks: int = 0
+## Desolations before Braize that he has played (KitStation.id), and the best of
+## each: seconds, or how many got over (P2-57).
+var past_best: Dictionary[StringName, float] = {}
 ## What Taln and Toa'uma have told each other (P2-54, KitTalkText): pieces told
 ## of each talk, the one they are at, how many lines of its next piece are out,
 ## and which pieces of a pool were used.
@@ -187,6 +190,14 @@ func mark_station(id: StringName, held: bool) -> void:
 	_changed()
 
 
+## How a run on Roshar went. more: a bigger number is better there.
+func mark_past(id: StringName, held: bool, number: float, more: bool = false) -> void:
+	if held:
+		var best: float = past_best.get(id, -INF if more else INF)
+		past_best[id] = maxf(best, number) if more else minf(best, number)
+	_changed()
+
+
 ## So many pieces of a talk are told.
 func tell(talk: StringName, pieces: int) -> void:
 	talk_told[talk] = pieces
@@ -233,6 +244,7 @@ func _forget_story() -> void:
 	talk_used.clear()
 	memories_given.clear()
 	memories_due = 0
+	past_best.clear()
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -306,6 +318,9 @@ func load_state() -> void:
 			for station: Variant in d.get("stations_held", []):
 				stations_held.append(StringName(station))
 			station_marks = int(d.get("station_marks", 0))
+			var best: Dictionary = d.get("past_best", {})
+			for id: String in best:
+				past_best[StringName(id)] = float(best[id])
 			var told: Dictionary = d.get("talk_told", {})
 			for talk: String in told:
 				talk_told[StringName(talk)] = int(told[talk])
@@ -346,6 +361,7 @@ func save() -> void:
 		"kit_hints": kit_hints.map(func(h: StringName) -> String: return String(h)),
 		"stations_held": stations_held.map(func(s: StringName) -> String: return String(s)),
 		"station_marks": station_marks,
+		"past_best": _named(past_best),
 		"talk_told": _named(talk_told),
 		"talk_topic": String(talk_topic),
 		"talk_line": talk_line,

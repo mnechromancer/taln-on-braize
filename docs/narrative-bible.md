@@ -211,6 +211,12 @@ The game's lines are in `game/scripts/kits/kit_talk_text.gd`; change them there.
 
 He never says he resents the nine, and nobody tells him that somebody will come.
 
+**Three older Desolations (2026-12-29, spec v1.72), all [INVENTED] unless marked.** He remembers them while Toa'uma listens, so Toa'uma walks along in places he never was. No names or dates out of canon, and nothing on the maps or models is taken from published art.
+
+- **Eleven Years**: the long one, about its sixth year, a farm town on a plain. **[CANON]** in outline: a Desolation could last for years, and storms come from the east. Barley that never came in, a hut on a hill, a man with a cart who brought crab, a barn with a dry end.
+- **The Night Before**: things with his face walk into a town the night before a Desolation begins. **[CANON]** in outline: such things came first and looked like people. Nale had everybody say their names. One sat down in the big house and nobody said anything, because they thought it was him. Kalak shouted at another.
+- **The Ferry**: a road between a river and rocks, wide enough for three. Jezrien asked could he manage, and said he'd send somebody up. A hundred and twenty people wait for a boat for ten. **[CANON]** in outline: he took the stands nobody expects to come back from. He doesn't come back from this one, and the game says only how many got over.
+
 ### 5.3 Why the Honorblade is the safer option, in fiction
 
 Sja-Anat's advice in the Design Doc — prefer the Blade, the spren is unpredictable — is well-founded and should be voiced in-world: **the Blade is Honor's, and Honor is dead but his Investiture is inert and obedient. The spren is Odium's now, partly, and Odium is very much awake.** Drawing Voidlight on Braize is drawing on the local god's own power inside the local god's own prison. Of course something notices. **[EXTRAPOLATED]**

@@ -7,7 +7,7 @@ extends RefCounted
 ## What a bit in the air is, as kit_bit.gdshader knows it.
 enum Bit { CHIP, SPARK, ORB, WISP, ROCK, STAR }
 ## Whose a model's materials are.
-enum Whose { TALN, HIS, THEIRS }
+enum Whose { TALN, HIS, THEIRS, COPY }
 
 const PALETTE: Palette = preload("res://data/art/palette.tres")
 ## A kit's color, by id. The army's is in the sides' tuning.
@@ -59,6 +59,9 @@ static func worn(color: Color, own_light: float, side: Whose) -> Color:
 			out = sides.stone_of_theirs() * (color.get_luminance() / 0.28)
 		else:
 			out = foe_crack() if own_light >= FigureModel.HALF_LIT_BELOW else foe_light()
+	elif side == Whose.COPY:
+		# His own shape with nothing of his in it.
+		out = foe_crack() if own_light > 0.0 else PALETTE.color(&"storm") * (0.35 + color.get_luminance() * 1.6)
 	elif side == Whose.HIS and color.s > 0.2 and absf(color.h - PALETTE.color(&"voidlight_rim").h) < 0.06:
 		out = sides.stone_of_the_army() * (color.v / 0.5) if own_light <= 0.0 else PALETTE.color(sides.army_light)
 	return Color(minf(out.r, 1.0), minf(out.g, 1.0), minf(out.b, 1.0))

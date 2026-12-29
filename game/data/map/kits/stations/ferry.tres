@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"ferry"
+map = &"ferry"
+kit = &""
+rule = 12
+crowd = 3.0
+tougher = 4.5
+stones = 1.0
+people = 120
+boat_takes = 10
+boat_waits = 11.0
+boat_away = 9.0
+people_a_point = 1.4
+wave_sooner = 0.25
+wave_least = 5.0
+wave_alone = 3.0
+alone_hurt = 0.06

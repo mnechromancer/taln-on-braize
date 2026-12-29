@@ -17,6 +17,15 @@ global uniform vec4 kit_foe_d;
 global uniform sampler2D kit_marks : filter_linear, repeat_disable;
 global uniform vec4 kit_marks_on;
 
+// By day (Roshar as he remembers it, spec v1.72): 1 there, 0 on Braize, where
+// all of the above is as it was. The colour of the air, where he is, and a
+// storm: how far west it has come (x), how dark it is there, how wet the ground
+// is, and how much of it can be seen coming.
+global uniform float kit_day;
+global uniform vec4 kit_air;
+global uniform vec4 kit_him;
+global uniform vec4 kit_storm;
+
 vec3 to_screen(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
 }
@@ -61,4 +70,30 @@ vec3 kit_rises(vec3 seep, float foot, vec3 facing, float much) {
 float kit_signal(vec3 c) {
 	float top = max(c.r, max(c.g, c.b));
 	return smoothstep(0.3, 0.6, top > 0.0 ? (top - min(c.r, min(c.g, c.b))) / top : 0.0);
+}
+
+// How much of the day is left here: the storm takes it.
+float kit_daylight(vec3 at) {
+	float in_it = smoothstep(kit_storm.x - 5.0, kit_storm.x + 3.0, at.x) * kit_storm.y;
+	return mix(1.0 - 0.35 * kit_storm.w, 0.42, in_it);
+}
+
+float kit_noise(vec2 at) {
+	vec2 n = floor(at);
+	vec2 f = at - n;
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 of = fract(sin(vec4(dot(n, vec2(12.9898, 78.233)), dot(n + vec2(1.0, 0.0), vec2(12.9898, 78.233)),
+			dot(n + vec2(0.0, 1.0), vec2(12.9898, 78.233)), dot(n + vec2(1.0), vec2(12.9898, 78.233)))) * 43758.5453);
+	return mix(mix(of.x, of.y, f.x), mix(of.z, of.w, f.x), f.y);
+}
+
+// How much grows here, 0 to 1: in the lee of things and in patches.
+float kit_grown(vec2 at) {
+	return smoothstep(0.5, 0.66, kit_noise(at * 0.13) * 0.7 + kit_noise(at * 0.41 + 9.0) * 0.3);
+}
+
+// What the air gives something of this colour that faces this way.
+vec3 kit_by_day(vec3 c, vec3 at, vec3 facing) {
+	float top = smoothstep(0.3, 0.9, facing.y);
+	return c * mix(vec3(1.0), to_screen(kit_air.rgb) * 1.25, 0.5) * (0.4 + 0.2 * top - 0.07 * facing.x) * kit_daylight(at);
 }

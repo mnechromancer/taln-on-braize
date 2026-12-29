@@ -10,7 +10,8 @@ extends RefCounted
 ## is one piece at a time, none twice before all are used: "<station>.begin",
 ## ".fortress", ".held" and ".closed"; "bark.<what happened>"; "after.<memory>",
 ## what they say once he has given that memory up; "other", when somebody
-## else has Toa'uma's voice (he is kind, and his grammar is right).
+## else has Toa'uma's voice (he is kind, and his grammar is right); "past.<call>",
+## a call as it is on Roshar, where there is no Well.
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
@@ -24,6 +25,7 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 ##   from: stations he has Held by then.   at: told there first.
 ##   tells, word: who asks where he was when they go on, and what the other says.
 ##   memory, kit: he can give it up once it is told, and that kit gets it.
+##   past: told back on Roshar (P2-57) and nowhere else.
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor"},
 	&"left": {"from": 0},
@@ -45,6 +47,9 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"body": {"from": 6},
 	&"nine": {"from": 6},
 	&"name": {"from": 7, "memory": "His name", "kit": &"all"},
+	&"eleven": {"at": &"eleven", "past": true, "tells": TALN, "word": "Crab."},
+	&"night": {"at": &"night", "past": true, "tells": TALN, "word": "Ones with your face."},
+	&"ferry": {"at": &"ferry", "past": true, "tells": TALN, "word": "Boat."},
 }
 ## Said by whoever tells it, before he goes on.
 const WHERE_WAS_I := "Where was I?"
@@ -886,6 +891,161 @@ T: No, but I was here, wasn't I?
 
 U: I thought it was still good.
 T: So did I.
+
+# eleven
+T: They had eleven years of it here. I'd forgotten about the hill.
+U: Which hill?
+T: That one. There used to be a hut on it.
+
+T: That field's where the barley was, only you couldn't get it in. You'd get it up so high, and then there'd be a lot of them through it, or us.
+U: Or storm.
+T: Yes, or that.
+
+U: What did you eat there?
+T: There was a man who had a cart, he used to come up, I think he was called Teshev.
+U: And?
+T: He brought the crab up. You were asking about the food.
+
+U: Where did you sleep?
+T: That barn. No, not that one. It's burnt, the one I mean.
+
+# eleven.begin
+U: Which one is this?
+T: The long one. This is somewhere in the middle of it. The sixth year, I think.
+
+T: Get in behind that rock when it starts.
+U: Which rock? There's nothing here, only rocks.
+
+# eleven.fortress
+T: There's a dog lives under that one.
+U: Under fortress?
+T: Well, he did.
+
+U: Did that one always have two floors?
+T: I don't know. Three. You broke one.
+
+U: They're coming out of back.
+T: How many?
+U: Some. Six, there's one carrying another one.
+
+# eleven.held
+T: Is it still raining?
+U: Yes.
+
+U: Somebody is shouting at you from that house.
+T: What's he want?
+U: He says you stood on his wall.
+
+# eleven.closed
+T: How many got in?
+U: I didn't count, I was with you. Many. Twenty.
+
+# night
+T: We had everybody in the one big house, and Nale had them all say their names.
+U: Why names?
+T: I don't know. It was his idea.
+
+U: They could say name also.
+T: No, they don't talk. Or I never heard one.
+U: I heard.
+
+T: One of them came in and sat down. Right there with everybody else, against the wall.
+U: And nobody said anything?
+T: They thought it was me. I was out the back.
+
+T: Kalak's one came up to the window.
+U: What did he do?
+T: Who, Kalak? He shouted at it.
+
+U: Where was I?
+T: You weren't there yet, this was all before you.
+U: I was somewhere.
+
+# night.begin
+U: Stand still! When you walk, they walk.
+T: I've got to walk sometime.
+
+T: That one's got my coat on.
+U: They all have your coat on.
+
+# night.fortress
+T: Where've they got to?
+U: One is stuck in corner by big stone. He's still walking.
+
+T: Are there any more of them?
+U: Two. No, three, other one is behind.
+
+# night.held
+T: Go round and tell them it's all right.
+U: How do I go round? You carry me.
+
+U: This one here is still moving.
+T: Where?
+U: Here, by wall. It's his hand.
+
+# night.closed
+T: Who let them in?
+U: Some old man. He thought it's you.
+
+T: What happened over there?
+U: They opened door. I said to you, left side, left side.
+
+# ferry
+T: It was only supposed to be for the morning.
+U: What was?
+T: Me, up there. Jezrien said he'd send somebody up after.
+
+T: There was a sort of a path, about as wide as this, and the river that side, and you couldn't get round.
+U: So they come one by one.
+T: Three. You could get three.
+
+U: Why didn't they build another boat?
+T: What out of? There weren't any trees.
+U: Out of houses.
+T: Well, I never thought of that.
+
+T: They'd brought all their things with them. There was a table.
+U: On boat?
+T: No, he wouldn't have it on. It was still there after, it was on its side in the mud.
+
+U: How long did you stand there?
+T: All that day, and then it got dark, and then I don't know.
+
+# ferry.begin
+T: Where does it go from?
+U: Down there by poles. He says ten people, and no animals.
+
+T: Is that all of them, or are there more coming down?
+U: There are more. There's whole road of them.
+
+# ferry.fortress
+T: Are they getting on?
+U: They're arguing who goes first.
+T: Tell them to get on.
+
+T: Has he gone yet?
+U: He's coming back. He has to come back first, and then he goes.
+
+# ferry.held
+U: You could have got on last one.
+T: There were ten on it.
+
+U: They're in middle now. One is waving, I think at you.
+T: Which one?
+
+T: Are they over?
+U: Most of them. I can't see it from here, you fell on me.
+
+# past.rises
+T: It's getting up again.
+
+U: It's up. It doesn't look at you.
+
+# past.well_low
+U: You let too many by!
+T: I can see that.
+
+T: Everyone back! Leave that, get back there!
 
 # bark.opens
 T: It's down. Quick, get over there.

@@ -11,7 +11,7 @@ const NAMES: Dictionary[StringName, String] = {
 }
 const KIT_LINES: Dictionary[StringName, String] = {
 	&"meteor": "You throw yourself. The faster you land, the harder you hit.",
-	&"plague": "You shoot from far off and make them ill. The sick make others sick.",
+	&"plague": "You shoot from far off. The sick make others sick.",
 	&"earth": "You build. Walls stop them, towers strike them.",
 	&"summon": "You raise an army and tell it where to stand.",
 }
@@ -153,6 +153,9 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"descent": ["The way down", "One kit. One road, and the walls get higher."],
 	&"stair": ["The stair", "Five steps up the middle, and a road on each side."],
 	&"count": ["The ring", "Nine stones in a ring, and room for one more."],
+	&"eleven": ["The plain", "Rock and grass, and a town at the end of it."],
+	&"night": ["The pens", "Stone pens to walk them into, and a town."],
+	&"ferry": ["The crossing", "A way between two cliffs, down to the water."],
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
@@ -222,6 +225,56 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"rule": "Nobody can tell you how the Well stands, or the Thunderclast.",
 	},
 }
+## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
+const PAST_ROW := "Roshar, before"
+const PAST_LINE := "Desolations he remembers. You have everything there."
+const PAST_NOTE := "They are apart from the nine stations and change nothing there."
+const PAST: Dictionary[StringName, Dictionary] = {
+	&"eleven": {
+		"icon": &"storm",
+		"name": "Eleven Years",
+		"kit": "\"The long one. About the sixth year, I think.\"",
+		"rule": "Storms come from the east. Get behind something, or jump.",
+	},
+	&"night": {
+		"icon": &"copies",
+		"name": "The Night Before",
+		"kit": "\"Stand still! When you walk, they walk.\"",
+		"rule": "You go up the road, they go down it to the town.",
+	},
+	&"ferry": {
+		"icon": &"ferry",
+		"name": "The Ferry",
+		"kit": "\"It was only supposed to be for the morning.\"",
+		"rule": "Ten people get on each boat. You go down once here.",
+	},
+}
+const PAST_WELL: Dictionary[StringName, String] = {
+	&"eleven": "Town",
+	&"night": "Town",
+	&"ferry": "Landing",
+}
+const STORM_COMES := "A storm is coming"
+const STORM_OVER := "It's over. Everything is ready again"
+const STORM_IN := "Storm in %d"
+const STORM_NOW := "Storm"
+const STORM_RAIN := "Rain"
+const STORM_NEXT := "Next storm"
+const STORM_RIDDEN := "It takes you along"
+const END_STORMS := "%d storms took %d of them"
+const COPIES_NONE := "No copies yet"
+const COPIES_NEAR := "%d of them, the nearest %d m from the town"
+const END_COPIES := "%d copies of you broken, %d got into the town"
+const FERRY_AIM := "Keep them off the landing."
+const FERRY_ALONE := "They're away. You're still here."
+const FERRY_LAST := "That was the last of them"
+const FERRY_LEAVES := "Boat leaves in %d"
+const FERRY_BACK := "Boat back in %d"
+const FERRY_COUNT := "%d waiting, %d over"
+const FERRY_DONE := "%d over"
+const FERRY_LOST := "%d of them gone"
+const FERRY_TITLE := "%d of them got over."
+const END_FERRY := "%d people over, %d not"
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
 const STORY_ALL := "You've been to all nine."
@@ -319,6 +372,16 @@ const HOLD_FOR: Dictionary[int, String] = {
 const END_GROUND := "%s: %d:%02d there, %d down and %d damage a minute"
 const AGAIN := "Go again"
 const QUIT := "Quit"
+
+
+## A station's words, on Braize or before.
+static func station(id: StringName) -> Dictionary:
+	return STATIONS[id] if STATIONS.has(id) else PAST[id]
+
+
+## What they go for on a map.
+static func well_of(layout: KitMapLayout) -> String:
+	return PAST_WELL.get(layout.id, WELL)
 
 
 ## A button by the name it has on whatever he plays with.

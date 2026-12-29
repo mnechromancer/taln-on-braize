@@ -125,7 +125,7 @@ void fragment() {
 		shown = mix(card_steps(shown), c * 1.05, own * (1.0 - 0.8 * rooted));
 		shown = mix(shown, vec3(1.0, 0.95, 0.88), clamp(custom.y, 0.0, 1.0));
 		EMISSION = to_light(shown);
-		ALBEDO = to_light(c) * (1.0 - own);
+		ALBEDO = to_light(c) * (1.0 - own) * mix(1.0, 0.8 * kit_daylight(at), kit_day);
 	}
 }
 

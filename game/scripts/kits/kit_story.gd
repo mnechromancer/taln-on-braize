@@ -45,6 +45,8 @@ var watchers: KitWatchers
 ## yet), and in how long.
 var next_kit: Kit
 var kit_left: float = 0.0
+## What is different on Roshar; null on Braize (P2-57).
+var past: KitPast
 
 var _fallen_left: float = -1.0
 ## Seconds until he gets what this station has for a kit he knows already.
@@ -110,6 +112,11 @@ func is_on() -> bool:
 	return station != null
 
 
+## Whether this run is one of the Desolations before Braize.
+func is_past() -> bool:
+	return station != null and tuning.past.has(station)
+
+
 func has_rule(rule: KitStation.Rule) -> bool:
 	return station != null and station.rule == rule
 
@@ -121,15 +128,18 @@ func begin(at: KitStation) -> void:
 	reset()
 	station = at
 	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
-	# What he has given up, his kits hit harder for.
+	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
-		kit.step = KitTalk.steps_of(kit.id)
+		kit.step = KitTalk.steps_of(kit.id) if not is_past() else 0
 	if not at.gives.is_empty() and kits_held().has(at.kit):
 		_gift_left = tuning.gift_after
 	kit_left = at.kit_seconds
 	if at.rule == KitStation.Rule.SIGHT:
 		dark = KitDark.new(run)
 		add_child(dark)
+	past = KitPast.of_rule(run, at)
+	if past:
+		add_child(past)
 	if not at.watchers.is_empty():
 		watchers = KitWatchers.new(run)
 		add_child(watchers)
@@ -149,6 +159,9 @@ func reset() -> void:
 	if watchers:
 		watchers.queue_free()
 		watchers = null
+	if past:
+		past.queue_free()
+		past = null
 	if talk:
 		talk.reset()
 	for hole in holes:
@@ -160,6 +173,8 @@ func tick(delta: float) -> void:
 	if station == null:
 		return
 	talk.tick(delta)
+	if past:
+		past.tick(delta)
 	_tick_holes(delta)
 	if _gift_left > 0.0:
 		_gift_left -= delta
@@ -182,7 +197,11 @@ func _on_outpost_fell(_stone: KitFoeStone) -> void:
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
-	if station:
+	if is_past():
+		talk.stop()
+		var number: float = past.number() if past else 0.0
+		Meta.state().mark_past(station.id, outcome == Cycle.Outcome.HELD, number if number > 0.0 else Cycle.director().play_time, number > 0.0)
+	elif station:
 		talk.stop()
 		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD)
 

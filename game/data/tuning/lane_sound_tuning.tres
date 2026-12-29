@@ -18,6 +18,8 @@ levels = Dictionary[StringName, float]({
 &"place": -10.1,
 &"raise": 1.0,
 &"shot": -4.1,
+&"storm": 5.0,
+&"storm_far": 2.0,
 &"strike": -0.6,
 &"swarm": -8.5,
 &"throw": 0.5,

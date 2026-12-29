@@ -5,6 +5,11 @@ extends Resource
 ## defaults here are deliberately zero.
 
 @export var stations: Array[KitStation] = []
+## The Desolations before Braize, as he remembers them (P2-57): runs beside his
+## story, all open from the start. They give him nothing and leave no mark.
+## Without past_on nothing of them can be seen.
+@export var past: Array[KitStation] = []
+@export var past_on: bool = false
 
 @export_group("What they say")
 ## After he begins, and after the Fortress falls.
@@ -25,7 +30,7 @@ extends Resource
 
 
 func station(id: StringName) -> KitStation:
-	for one in stations:
+	for one in stations + past:
 		if one.id == id:
 			return one
 	return null

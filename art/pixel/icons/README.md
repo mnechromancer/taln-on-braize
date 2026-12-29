@@ -6,7 +6,7 @@ The four-kit run's icons and faces: kits, abilities, enemies, memories, stations
 | --- | --- |
 | Sheet | `game/art/sprites/icons.png` (+ `icons.json`), built by `src/build.py` |
 | Size | icons 16 x 16, faces 24 x 24 |
-| Count | 88 icons, 5 faces |
+| Count | 94 icons, 5 faces |
 | Kind | screen only, drawn at 1, 2 or 3 times its size, never between |
 | Used by | `KitIcons` (by name), `KitIcon` (on a screen), `StoryPath` |
 
@@ -22,6 +22,7 @@ round it, so an icon can be made out on any ground.
 - `things.txt`: what the HUD counts, and the enemies. Theirs is violet and red, elites have gold.
 - `story.txt`: his memories, and what is different at each station.
 - `menus.txt`: rows of the menus.
+- `roshar.txt`: the Desolations before Braize, in the colors only they have.
 - `faces.txt`: Taln, Taln with 3 and with 6 memories gone, Toa'uma, and whoever else has Toa'uma's voice.
 
 ## A new one

@@ -18,7 +18,8 @@ KEY = {
     ".": None, "k": "sky", "G": "ground_base", "M": "ground_mid", "B": "bone", "W": "well_glow", "H": "honor",
     "e": "stoneward_dark", "E": "stoneward_light", "v": "void_dark", "V": "void_light", "C": "voidlight_rim",
     "A": "ashynite", "o": "agony_dark", "O": "agony_light", "T": "threat", "R": "void_crack", "Y": "rayse_gold",
-    "S": "skin",
+    "S": "skin", "d": "day_low", "D": "day_high", "r": "rock", "L": "rock_light", "c": "crem", "g": "grass", "s": "storm",
+    "w": "water", "h": "cloth",
 }
 
 
@@ -51,7 +52,7 @@ def frame(rows):
 
 
 icons = {}
-for name in ("kits", "things", "story", "menus"):
+for name in ("kits", "things", "story", "menus", "roshar"):
     icons.update(read(os.path.join(HERE, name + ".txt")))
 faces = read(os.path.join(HERE, "faces.txt"), FACE)
 rows = -(-len(icons) // COLUMNS)

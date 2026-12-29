@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|past] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -71,8 +71,12 @@ func _run() -> void:
 		elif arg.begins_with("--first="):
 			firsts.assign(KITS if value == "each" else [StringName(value)])
 		elif arg.begins_with("--station="):
-			for one in story.stations:
-				if value == "each" or value == String(one.id):
+			for one in story.stations + story.past:
+				if value == "past" and story.past.has(one):
+					stations.append(one)
+				elif value == "each" and story.past.has(one):
+					continue
+				elif value == "each" or value == String(one.id):
 					stations.append(one)
 		elif arg.begins_with("--map="):
 			map = StringName(value)
@@ -225,7 +229,11 @@ func _one(first: StringName, run_seed: int) -> void:
 	if menu.asks != &"start":
 		push_error("No start screen.")
 		failed += 1
-	if station:
+	if station and story.past.has(station):
+		menu.press(1)
+		menu._held = 0.0
+		menu.press(story.past.find(station))
+	elif station:
 		menu.press(0)
 		menu._held = 0.0
 		menu.press(run.story.open_stations().find(station))
@@ -273,6 +281,8 @@ func _one(first: StringName, run_seed: int) -> void:
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,
 			" ".join(kits_at), times.size(), "-" if closest == INF else str(int(closest)), run.combos.size(),
 			pressed / maxf(cycle.play_time / 60.0, 0.1), most, ticks[ticks.size() / 2], ticks[int(ticks.size() * 0.99)]])
+	if run.story.past:
+		print("      ", ", ".join(run.story.past.facts().map(func(fact: Array) -> String: return fact[1])))
 	if grounds:
 		for key in run.by_ground:
 			var one: KitRun.OnGround = run.by_ground[key]

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/tuning/kits/kit_place_dusk.tres" id="3_place"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("2_road")
+id = &"left"
+points = PackedVector2Array(-6, -12, -14, -26, -14, -54, -14, -84, -6, -106)
+outpost = Vector2(-14, -58)
+guards_stop = 2
+guards_from = Vector2(-5, -8)
+first_from = Vector2(-14, -46)
+wave_from = Vector2(-14, -72)
+wave_from_far = Vector2(-6, -110)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("2_road")
+id = &"right"
+points = PackedVector2Array(6, -12, 14, -26, 14, -54, 14, -84, 6, -106)
+outpost = Vector2(14, -74)
+guards_stop = 2
+guards_from = Vector2(5, -8)
+first_from = Vector2(14, -58)
+wave_from = Vector2(14, -88)
+wave_from_far = Vector2(6, -110)
+
+[resource]
+script = ExtResource("1_map")
+id = &"ferry"
+rect = Rect2(-26, -136, 52, 142.4)
+ground_size = 192
+ground_at = Vector2(0, -72)
+start = Vector2(0, -9)
+well = Vector2(0, 1)
+breaker = Vector2(0, -118)
+roads = Array[ExtResource("2_road")]([SubResource("left"), SubResource("right")])
+pillars = PackedVector2Array(0, -22, -22, -40, 22, -40, 0, -84, -22, -92, 22, -96, -20, -122, 20, -122)
+ledges = Array[Rect2]([Rect2(-6, -50, 12, 18), Rect2(-5, -76, 10, 16), Rect2(-26, -34, 5, 10), Rect2(21, -34, 5, 10), Rect2(-3, -104, 6, 12)])
+ledge_heights = PackedFloat32Array(5, 6, 4, 4, 5)
+seams = PackedVector2Array(-8, -18, 8, -18, -18.5, -26, 18.5, -26, -9, -40, 9, -44, -21, -66, 21, -62, -8, -66, 8, -80, -20, -82, 20, -84)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer"])
+place = ExtResource("3_place")
+goal = 2
+kits_most = 0
+crowd = 1
+roads_a_wave = 2
+walk_pace = 1
+under_pace = 1
+under_near = 0

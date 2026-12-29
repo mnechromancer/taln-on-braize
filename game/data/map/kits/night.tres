@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/tuning/kits/kit_place_night.tres" id="3_place"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("2_road")
+id = &"left"
+points = PackedVector2Array(-9, -16, -18, -30, -18, -60, -18, -100, -9, -124)
+outpost = Vector2(-18, -78)
+guards_stop = 2
+guards_from = Vector2(-6, -10)
+first_from = Vector2(-18, -62)
+wave_from = Vector2(-18, -92)
+wave_from_far = Vector2(-9, -128)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("2_road")
+id = &"right"
+points = PackedVector2Array(9, -16, 18, -30, 18, -60, 18, -100, 9, -124)
+outpost = Vector2(18, -92)
+guards_stop = 2
+guards_from = Vector2(6, -10)
+first_from = Vector2(18, -74)
+wave_from = Vector2(18, -106)
+wave_from_far = Vector2(9, -128)
+
+[resource]
+script = ExtResource("1_map")
+id = &"night"
+rect = Rect2(-36, -156, 72, 166)
+ground_size = 192
+ground_at = Vector2(0, -76)
+start = Vector2(0, -9)
+well = Vector2(0, 2)
+breaker = Vector2(0, -138)
+roads = Array[ExtResource("2_road")]([SubResource("left"), SubResource("right")])
+pillars = PackedVector2Array(-29, -26, 29, -26, -29, -88, 29, -80, -28, -116, 28, -116, -20, -140, 20, -140)
+ledges = Array[Rect2]([Rect2(-6, -36.5, 12, 2.5), Rect2(-6, -43, 2.5, 6.5), Rect2(3.5, -43, 2.5, 6.5), Rect2(-7, -72.5, 14, 2.5), Rect2(-7, -79, 2.5, 6.5), Rect2(4.5, -79, 2.5, 6.5), Rect2(-6, -108.5, 12, 2.5), Rect2(-6, -115, 2.5, 6.5), Rect2(3.5, -115, 2.5, 6.5), Rect2(-36, -58, 8, 2.5), Rect2(-36, -66, 2.5, 8), Rect2(-30.5, -66, 2.5, 8), Rect2(28, -58, 8, 2.5), Rect2(28, -66, 2.5, 8), Rect2(33.5, -66, 2.5, 8)])
+ledge_heights = PackedFloat32Array(3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3)
+seams = PackedVector2Array(-10, -20, 10, -20, -26, -40, 26, -40, -10, -48, 10, -52, -26, -72, 26, -72, -10, -86, 10, -90, -26, -102, 26, -102, 0, -118)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower"])
+place = ExtResource("3_place")
+goal = 1
+kits_most = 0
+crowd = 1
+roads_a_wave = 2
+walk_pace = 1
+under_pace = 1
+under_near = 0

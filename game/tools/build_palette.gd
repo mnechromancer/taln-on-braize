@@ -17,10 +17,11 @@ func _init() -> void:
 	palette.environment = to_colors(source.environment)
 	palette.signals = to_colors(source.signal)
 	palette.taln = to_colors(source.taln)
+	palette.roshar = to_colors(source.roshar)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
 	var err: Error = ResourceSaver.save(palette, OUT)
-	print("%s: %d environment and %d signal roles, %d of Taln's own (%s)" % [OUT, palette.environment.size(), palette.signals.size(),
-			palette.taln.size(), error_string(err)])
+	print("%s: %d environment and %d signal roles, %d of Taln's own, %d of Roshar's (%s)" % [OUT, palette.environment.size(), palette.signals.size(),
+			palette.taln.size(), palette.roshar.size(), error_string(err)])
 	quit(0 if err == OK else 1)
 
 

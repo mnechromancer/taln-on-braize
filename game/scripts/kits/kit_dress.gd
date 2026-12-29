@@ -164,3 +164,135 @@ static func outpost(radius: float, height: float, eye: Vector3, stone: Material,
 		hand.add_child(lean)
 		root.add_child(hand)
 	return root
+
+
+# --- Roshar, as he remembers it (P2-57) --------------------------------------------
+
+## Rock in the colors of a place by day, in layers.
+static func day_stone(tuning: KitPlaceTuning) -> ShaderMaterial:
+	var material: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(tuning.rock_role), KitLook.PALETTE.color(tuning.rock_lit_role), 0.75)
+	material.set_shader_parameter("shaded", true)
+	material.set_shader_parameter("layers", tuning.layers)
+	material.set_shader_parameter("mossy", tuning.mossy)
+	material.set_shader_parameter("grass", KitLook.PALETTE.color(&"grass"))
+	material.set_shader_parameter("crem", KitLook.PALETTE.color(&"crem"))
+	return material
+
+
+## A stack of flat stones, each a little farther from where the storms come
+## from (the east) than the one under it. None is wider than the pillar.
+static func stack(foot: Vector3, radius: float, height: float, rng: RandomNumberGenerator) -> Array[Column]:
+	var list: Array[Column] = []
+	var at: float = 0.0
+	var count: int = maxi(3, roundi(height / 1.5))
+	for i in count:
+		var share: float = float(i) / count
+		var tall: float = height / count
+		var wide: float = radius * (1.0 - 0.34 * share) * rng.randf_range(0.8, 1.0)
+		var off := Vector3(-(radius - wide) * rng.randf_range(0.5, 0.95), at, (radius - wide) * rng.randf_range(-0.6, 0.6))
+		list.append(Column.new(foot + off, wide, tall + 0.02, rng.randf() * TAU, Vector2.ZERO, rng.randf_range(0.86, 1.08)))
+		at += tall
+	return list
+
+
+## High ground: wide flat stones laid over each other, filling its block up to its top.
+static func terrace(middle: Vector3, size: Vector3, height: float, rng: RandomNumberGenerator) -> Array[Transform3D]:
+	var list: Array[Transform3D] = []
+	var count: int = maxi(2, roundi(height / 1.1))
+	for i in count:
+		var last: bool = i == count - 1
+		var in_by := Vector3(rng.randf_range(0.0, 0.5), 0.0, rng.randf_range(0.0, 0.5)) if not last else Vector3.ZERO
+		var tall: float = height / count
+		list.append(Transform3D(Basis().scaled(Vector3(size.x - in_by.x, tall + 0.01, size.z - in_by.z)),
+				middle + Vector3(-in_by.x * 0.4, tall * (i + 0.5), rng.randf_range(-0.5, 0.5) * in_by.z)))
+	return list
+
+
+## Many blocks drawn at once.
+static func blocks(list: Array[Transform3D], material: Material, rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = KitLook.box(Vector3.ONE)
+	many.instance_count = list.size()
+	for i in list.size():
+		var tone: float = rng.randf_range(0.88, 1.08)
+		many.set_instance_transform(i, list[i])
+		many.set_instance_color(i, Color(tone, tone, tone))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = material
+	return node
+
+
+## Round the map: low boulders, worn round, with gaps between them.
+static func boulders(from: Vector3, to: Vector3, out: Vector3, rng: RandomNumberGenerator) -> Array[Column]:
+	var list: Array[Column] = []
+	var count: int = maxi(1, roundi(from.distance_to(to) / 2.6))
+	for i in count + 1:
+		if rng.randf() < 0.18:
+			continue
+		var at: Vector3 = from.lerp(to, float(i) / count) + out * rng.randf_range(2.0, 3.2)
+		var wide: float = rng.randf_range(1.1, 2.1)
+		var tall: float = rng.randf_range(0.5, 1.3)
+		list.append(Column.new(at, wide, tall, rng.randf() * TAU, Vector2.ZERO, rng.randf_range(0.8, 1.0)))
+		list.append(Column.new(at + Vector3(-0.25, tall, 0.0), wide * 0.66, tall * 0.6, rng.randf() * TAU, Vector2.ZERO, rng.randf_range(0.9, 1.1)))
+	return list
+
+
+## Flat hills far off. The air takes them.
+static func hills(map: Rect2, rng: RandomNumberGenerator) -> Array[Column]:
+	var list: Array[Column] = []
+	var middle: Vector2 = map.get_center()
+	for k in 26:
+		var round_it: float = TAU * k / 26.0 + rng.randf() * 0.15
+		var off := Vector2(sin(round_it) * (map.size.x * 0.5 + rng.randf_range(34.0, 80.0)), -cos(round_it) * (map.size.y * 0.5 + rng.randf_range(30.0, 70.0)))
+		var at := Vector3(middle.x + off.x, 0.0, middle.y + off.y)
+		var wide: float = rng.randf_range(8.0, 17.0)
+		var up: float = 0.0
+		for i in rng.randi_range(2, 4):
+			var tall: float = rng.randf_range(2.0, 5.0)
+			list.append(Column.new(at + Vector3(-i * 0.8, up, 0.0), wide, tall, rng.randf() * TAU, Vector2.ZERO, rng.randf_range(0.8, 1.05)))
+			up += tall
+			wide *= rng.randf_range(0.6, 0.85)
+	return list
+
+
+## Tufts of blades on the ground, where nothing stands on it.
+static func tufts(count: int, map: Rect2, free: Callable, rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 5:
+		var angle: float = TAU * i / 5.0 + 0.3
+		var side := Vector3(cos(angle), 0.0, sin(angle))
+		var foot := Vector3(-side.z, 0.0, side.x) * 0.13 * (0.5 + 0.5 * float(i % 2))
+		for at: Vector3 in [foot - side * 0.05, foot + side * 0.05, foot * 1.7 + Vector3.UP * (0.7 + 0.3 * float(i % 3) * 0.5)]:
+			tool.set_color(Color.WHITE)
+			tool.add_vertex(at)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = tool.commit()
+	var places: Array[Transform3D] = []
+	for i in count * 3:
+		if places.size() >= count:
+			break
+		# In clumps: most of them stand near the one before.
+		var at := Vector2(rng.randf_range(map.position.x - 6.0, map.end.x + 6.0), rng.randf_range(map.position.y - 6.0, map.end.y + 6.0))
+		for k in 5:
+			var by: Vector2 = at + Vector2(rng.randfn(0.0, 0.7), rng.randfn(0.0, 0.7))
+			if free.call(Vector3(by.x, 0.0, by.y)):
+				places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.35, 0.8)), Vector3(by.x, 0.0, by.y)))
+	many.instance_count = places.size()
+	for i in places.size():
+		var tone: float = rng.randf()
+		many.set_instance_transform(i, places[i])
+		many.set_instance_color(i, Color(tone, tone, tone))
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/kit_grass.gdshader")
+	material.set_shader_parameter("color", KitLook.PALETTE.color(&"grass"))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node

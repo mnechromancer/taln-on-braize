@@ -655,6 +655,8 @@ func _send_waves(delta: float) -> void:
 		return
 	wave += 1
 	_next_wave = progress.wave_wait(wave)
+	if story.past:
+		_next_wave = story.past.wave_wait(_next_wave)
 	var size: float = progress.wave_size(wave) * layout.crowd * (story.station.crowd if story.is_on() else 1.0)
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
@@ -682,7 +684,7 @@ func _send_waves(delta: float) -> void:
 
 
 func _tougher() -> float:
-	return 1.0 + (wave - 1) * tuning.tougher_per_wave
+	return (1.0 + (wave - 1) * tuning.tougher_per_wave) * (story.station.tougher if story.is_on() else 1.0)
 
 
 func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
@@ -761,7 +763,7 @@ func _watch_well() -> void:
 			fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 5, KitLook.PALETTE.color(&"well_glow"), 3.0)
 			_swarm.set_enemy_lifetime(slot, 0.001)
 			continue
-		var toll: float = foes.toll_of(type)
+		var toll: float = maxf(foes.toll_of(type), story.past.toll_of(type) if story.past else 0.0)
 		cost += toll if toll > 0.0 else tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
 		_swarm.set_enemy_lifetime(slot, 0.001)
@@ -770,9 +772,14 @@ func _watch_well() -> void:
 
 
 func _hurt_well(amount: float) -> void:
-	well_health = maxf(0.0, well_health - amount)
+	if story.past == null or not story.past.takes_hit(amount):
+		well_health = maxf(0.0, well_health - amount)
+	elif well_health <= 0.0:
+		return
 	well_hit.emit(amount)
 	sounds.play(&"well", well_at(), 0.8)
+	if story.past and story.past.ends_when_down():
+		return
 	if well_health <= 0.0:
 		_end(Cycle.Outcome.CLOSED)
 
@@ -1070,10 +1077,14 @@ func _on_went_down() -> void:
 	camera().set_view(KitCamera.View.BEHIND)
 	clock.clear(&"over")
 	sounds.play(&"gone", _taln.global_position, 0.9)
+	if story.past and story.past.ends_when_down():
+		_end(Cycle.Outcome.HELD)
 
 
 ## What he should do now, for the HUD.
 func aim_text() -> String:
+	if story.past and story.past.aim_text() != "":
+		return story.past.aim_text()
 	if story.has_rule(KitStation.Rule.NAMES):
 		return KitText.NAMELESS[&"walks" if breaker_walks else (&"breaker" if not breaker.is_shut
 				else (&"other" if outposts.any(func(s: KitFoeStone) -> bool: return s.is_down) else &"both"))]

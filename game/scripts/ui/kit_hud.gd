@@ -75,6 +75,8 @@ var _told_clear: bool = false
 var _told_won: bool = false
 ## Elites he has met: a bar each, for the nearest ones.
 var _elites: Array[Dictionary] = []
+## What a run on Roshar has a line for (KitPast.shown).
+var _past: Dictionary = {}
 
 
 func _ready() -> void:
@@ -133,8 +135,8 @@ func set_up() -> void:
 	run.story.spoke.connect(_on_spoke)
 	run.began.connect(func(_first: StringName, _everything: bool) -> void:
 		if run.story.is_on():
-			var words: Dictionary = KitText.STATIONS[run.story.station.id]
-			card(words.name, words.rule, KitLook.foe_light(), &"", words.icon))
+			var words: Dictionary = KitText.station(run.story.station.id)
+			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon))
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void:
 		if run.layout.under_pace > 1.0 and not _told_clear:
 			_told_clear = true
@@ -221,7 +223,7 @@ func _build_top() -> void:
 	column.add_child(row)
 	var threat: Color = KitLook.foe_light()
 	# What, what it is called where there are several, its color and its icon.
-	var bars: Array[Array] = [[&"well", KitText.WELL, KitLook.PALETTE.color(&"honor"), &"well"]]
+	var bars: Array[Array] = [[&"well", KitText.well_of(run.layout), KitLook.PALETTE.color(&"honor"), KitMenu.GOAL_ICONS[run.layout.goal]]]
 	for road in run.layout.roads:
 		var side: String = KitText.SIDES[road.id]
 		bars.append([road.id, side.capitalize() if not side.is_empty() else KitText.OUTPOST, threat, &"fortress"])
@@ -231,6 +233,11 @@ func _build_top() -> void:
 		bar["caption"] = one[1]
 		row.add_child(_with_icon(bar, one[3], one[1], DIM, 14))
 		_bars[one[0]] = bar
+	_past = _bar(Vector2(200.0, 9.0), KitLook.PALETTE.color(&"day_low"))
+	var past: Control = _with_icon(_past, &"storm", "", TEXT, 15)
+	past.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	past.visible = false
+	column.add_child(past)
 	var those := HBoxContainer.new()
 	those.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	those.add_theme_constant_override(&"separation", 14)
@@ -521,6 +528,7 @@ func _process(delta: float) -> void:
 	_show_stone(_bars[&"breaker"], run.breaker)
 	_leave_out()
 	_show_elites()
+	_show_past()
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
 	if health.current < _last_health - 0.5:
@@ -579,6 +587,19 @@ func _leave_out() -> void:
 	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
 	for one: StringName in _bars:
 		(_bars[one].name as Label).visible = named
+
+
+func _show_past() -> void:
+	var told: Dictionary = run.story.past.shown() if run.story.past else {}
+	(_past.cell as Control).visible = not told.is_empty()
+	if told.is_empty():
+		return
+	(_past.icon as KitIcon).shown = told.icon
+	(_past.name as Label).text = told.text
+	(_past.back as Control).visible = told.share >= 0.0
+	(_past.fill as ColorRect).color = KitLook.foe_crack() if told.hot else KitLook.PALETTE.color(&"day_low")
+	(_past.name as Label).add_theme_color_override(&"font_color", KitLook.elite_gold() if told.hot else TEXT)
+	_fill(_past, told.share)
 
 
 func _show_elites() -> void:
@@ -750,6 +771,8 @@ class KitMap:
 			else:
 				var corner: Vector2 = at(one.global_position - one.size * 0.5)
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
+		if run.story.past:
+			run.story.past.draw_on(self, at)
 		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
 		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():

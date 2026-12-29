@@ -44,6 +44,12 @@ uniform vec4 ground_in = vec4(0.0);
 // it, what stands between is not drawn: only for the map's edge.
 uniform vec4 map_in = vec4(0.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
+// By day: what grows, and what the rain leaves on everything.
+uniform vec3 grass : source_color = vec3(0.13, 0.18, 0.05);
+uniform vec3 crem : source_color = vec3(0.08, 0.05, 0.04);
+// In layers, as rock on Roshar is, and how much grows on top of it.
+uniform float layers = 0.0;
+uniform float mossy = 0.0;
 
 varying vec3 world_pos;
 varying float shade;
@@ -107,6 +113,38 @@ vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
 	vec3 plain = c * (0.24 + 0.1 * facing.x + 0.22 * top) + kit_rises(seep, foot, facing, 0.62);
 	vec3 kept = c * (0.62 + 0.12 * facing.x + 0.22 * top) + seep * foot * 0.12;
 	return mix(plain, kept, ours) + seep * edge * rim;
+}
+
+// The colour of a stone by day, before any light.
+vec3 day_stone(vec3 own, vec3 at, vec3 facing) {
+	vec3 c = own * shade;
+	float ours = kit_signal(to_screen(base));
+	if (layers > 0.0) {
+		float band = floor((at.y + 0.35 * kit_noise(at.xz * 0.35)) / 0.42);
+		c *= mix(1.0, 0.8 + 0.4 * texel_number(vec2(band, 7.0)), layers);
+		// What the rain left runs down from the top and lies at the foot.
+		c = mix(c, to_screen(crem), layers * (1.0 - ours) * 0.55 * smoothstep(0.9, 0.0, at.y));
+	}
+	float top = smoothstep(0.6, 0.9, facing.y);
+	return mix(c, to_screen(grass), mossy * top * smoothstep(0.35, 0.6, kit_noise(at.xz * 0.5)));
+}
+
+vec3 day_ground(vec2 at, vec2 side) {
+	vec2 crack = crack_at(at);
+	vec3 struck = kit_struck(at);
+	vec3 rock = mix(to_screen(base), to_screen(albedo), 0.25 + 0.5 * kit_noise(at * 0.07 + 3.0) + 0.18 * crack.y);
+	rock = mix(rock, to_screen(crem), 0.5 * smoothstep(0.55, 0.8, kit_noise(at * 0.09 + 21.0)));
+	float grown = kit_grown(at) * (1.0 - struck.r);
+	vec3 c = mix(rock, to_screen(grass) * (0.85 + 0.3 * crack.y), grown * 0.85);
+	// The rain fills the cracks up, so they are only darker.
+	c *= 1.0 - 0.3 * crack_line(crack.x, 0.35, at, side) * (1.0 - grown);
+	c *= mix(1.0, 0.45, max(struck.g, struck.r * 0.5));
+	c *= mix(1.0, 0.68, kit_storm.z);
+	if (ground_in.z > ground_in.x) {
+		vec2 out_by = max(ground_in.xy - at, at - ground_in.zw);
+		c = mix(c, to_screen(kit_air.rgb) * 0.8, 0.8 * smoothstep(0.0, 26.0, max(out_by.x, out_by.y)));
+	}
+	return c;
 }
 
 vec3 ground_from_below(vec2 at, vec2 side) {
@@ -180,7 +218,21 @@ void fragment() {
 			}
 		}
 		vec2 of = chip(texel);
-		if (seams) {
+		if (kit_day > 0.5) {
+			vec3 up = vec3(0.0, 1.0, 0.0);
+			if (seams) {
+				vec3 c = day_ground(at.xz, side);
+				vec3 struck = kit_struck(at.xz);
+				ALBEDO = to_light(c) * kit_daylight(at);
+				EMISSION = to_light(in_shades(kit_by_day(c, at, up), texel, of)) + to_light(mix(to_screen(kit_seep_at(at.xz)), to_screen(ember), struck.b)) * struck.g * struck.r * 0.8;
+			} else {
+				NORMAL = flat_normal;
+				vec3 facing = normalize((INV_VIEW_MATRIX * vec4(flat_normal, 0.0)).xyz);
+				vec3 c = day_stone(to_screen(mix(albedo, base, kit_signal(to_screen(base)) * 0.7)), at, facing);
+				ALBEDO = to_light(c) * kit_daylight(at);
+				IRRADIANCE = vec4(to_light(in_shades(kit_by_day(c, at, facing), texel, of)) / max(ALBEDO, vec3(0.01)), 1.0);
+			}
+		} else if (seams) {
 			ALBEDO = albedo;
 			EMISSION = to_light(in_shades(ground_from_below(at.xz, side), texel, of));
 		} else {

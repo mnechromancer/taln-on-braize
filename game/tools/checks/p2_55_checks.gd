@@ -26,7 +26,7 @@ func _run() -> void:
 func _check_sheet() -> void:
 	var sheet: Image = (load("res://art/sprites/icons.png") as Texture2D).get_image()
 	var palette: Dictionary = {}
-	for group: Dictionary in [KitLook.PALETTE.environment, KitLook.PALETTE.signals, KitLook.PALETTE.taln]:
+	for group: Dictionary in [KitLook.PALETTE.environment, KitLook.PALETTE.signals, KitLook.PALETTE.taln, KitLook.PALETTE.roshar]:
 		for color: Color in group.values():
 			palette[color.to_html(false)] = true
 	var alpha: int = 0

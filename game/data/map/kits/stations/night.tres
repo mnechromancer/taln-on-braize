@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"night"
+map = &"night"
+kit = &""
+rule = 11
+crowd = 0.8
+tougher = 2.0
+stones = 0.8
+copy_first = 12.0
+copy_every = 17.0
+copies_most = 6
+copy_lead = 2.5
+copy_leap = 14.0
+copy_leap_seconds = 0.8
+copy_leap_height = 5.0
+copy_radius = 3.0
+copy_his = 14.0
+copy_ours = 30.0
+copy_answers = 3.5
+copy_range = 32.0
+copy_stone_radius = 1.4
+copy_calls = 2
+copy_cost = 15.0

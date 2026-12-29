@@ -9,6 +9,8 @@ extends Resource
 ## The map kit_run.tscn has.
 const FIRST := &"two"
 
+enum Goal { WELL, TOWN, OTHER }
+
 @export var id: StringName = &""
 ## The ground he may be on.
 @export var rect: Rect2 = Rect2()
@@ -49,6 +51,12 @@ const FIRST := &"two"
 @export var tally_at: Vector2 = Vector2.ZERO
 @export var others_at: Vector2 = Vector2.ZERO
 @export_range(0.0, 100.0, 0.5, "suffix:m") var tally_wide: float = 0.0
+
+@export_group("Where it is")
+## How the place looks; empty: as Braize does (KitPlace).
+@export var place: KitPlaceTuning
+## What they go for: the Well, a town (KitTown), or something the run brings itself.
+@export var goal: Goal = Goal.WELL
 
 @export_group("A run there")
 ## How many kits a run there has; 0: as KitRunTuning says.

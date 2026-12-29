@@ -11,6 +11,9 @@ extends Resource
 @export var signals: Dictionary[StringName, Color] = {}
 ## Taln's own, on nobody and nothing else: skin.
 @export var taln: Dictionary[StringName, Color] = {}
+## Roshar's, as he remembers it (P2-57): day_high/low, rock, rock_light, crem,
+## grass, storm, water, cloth. On the maps of the past Desolations and nowhere else.
+@export var roshar: Dictionary[StringName, Color] = {}
 
 
 ## A role's colour from any group (black, and an error, if it isn't one).
@@ -21,6 +24,8 @@ func color(role: StringName) -> Color:
 		return signals[role]
 	if taln.has(role):
 		return taln[role]
+	if roshar.has(role):
+		return roshar[role]
 	push_error("Palette: '%s' is not a palette role" % role)
 	return Color.BLACK
 

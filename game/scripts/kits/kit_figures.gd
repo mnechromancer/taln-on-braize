@@ -51,6 +51,8 @@ func set_up(of: KitRun) -> void:
 	# By the number of an ink the shader knows whose it is: theirs first, then his army's, then his.
 	_read_foes()
 	_read_trades()
+	if run.layout.goal == KitMapLayout.Goal.TOWN:
+		_read_copy()
 	material.set_shader_parameter("foe_inks", _last_ink)
 	_read_army()
 	material.set_shader_parameter("army_inks", _last_ink)
@@ -126,8 +128,8 @@ func _read_foes() -> void:
 
 
 func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array,
-		from: PackedScene = FOES, coarse: int = 0, tints: Dictionary[String, Color] = {}) -> void:
-	_add(called, from, [node], KitLook.Whose.THEIRS, coarse, tints)
+		from: PackedScene = FOES, coarse: int = 0, tints: Dictionary[String, Color] = {}, whose: KitLook.Whose = KitLook.Whose.THEIRS) -> void:
+	_add(called, from, [node], whose, coarse, tints)
 	var figure: int = pictures.find_figure(called)
 	var up: PackedFloat32Array = stand.duplicate()
 	up[FigurePoses.RAISED] += 0.015
@@ -171,6 +173,14 @@ func _read_trades() -> void:
 			FigurePoses.pose(Vector2(0.9, 0.9), Vector2(-1.6, -1.6), Vector2.ZERO, Vector2.ZERO, 0.15, 0.0, 0.0, -0.4),
 			held,
 			FigurePoses.pose(Vector2(1.5, 1.2), Vector2(-0.5, -0.9), Vector2.ZERO, Vector2.ZERO, -0.3, 0.0, -1.0, -0.3))
+
+
+## Taln, all black, with red where he glows (KitCopies).
+func _read_copy() -> void:
+	var stand: PackedFloat32Array = FigurePoses.pose(Vector2(0.06, -0.06), Vector2(-0.1, -0.06), Vector2(0.05, -0.05), Vector2(0.22, 0.28))
+	_foe(&"kit_copy", "Taln", FigurePoses.Gait.new(0.72, 0.62, 0.14), stand,
+			FigurePoses.pose(Vector2(0.55, -0.35), Vector2(-0.65, -0.25), Vector2(-0.45, 1.65), Vector2(0.95, 0.2), 0.1, -0.15, 0.32, -0.06),
+			FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75), TALN, 0, {}, KitLook.Whose.COPY)
 
 
 func _poses(called: StringName, crouch: PackedFloat32Array, leap: PackedFloat32Array, open: PackedFloat32Array) -> void:

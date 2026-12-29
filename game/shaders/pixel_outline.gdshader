@@ -29,6 +29,9 @@ uniform vec4 lights[MOST_LIGHTS];
 uniform int light_count = -1;
 uniform float dark = 0.05;
 const float DARK_STEPS = 4.0;
+// By day (Roshar, P2-57) the ground far off is seen to its end, and it may not
+// turn black there: ground that only goes on away from the eye is no edge.
+global uniform float kit_day;
 // The most pixels a square's side is taken for, right before the eye.
 const int MOST = 10;
 
@@ -122,9 +125,13 @@ void fragment() {
 	vec2 offsets[4] = vec2[](vec2(px.x, 0.0), vec2(-px.x, 0.0), vec2(0.0, px.y), vec2(0.0, -px.y));
 	float farther = 0.0;
 	float turn = 0.0;
+	float near[4];
 	for (int k = 0; k < 4; k++) {
-		float dn = linear_depth(uv + offsets[k], INV_PROJECTION_MATRIX);
-		farther = max(farther, dn - d);
+		near[k] = linear_depth(uv + offsets[k], INV_PROJECTION_MATRIX);
+	}
+	for (int k = 0; k < 4; k++) {
+		float dn = near[k];
+		farther = max(farther, dn - d - kit_day * 2.5 * max(d - near[k ^ 1], 0.0));
 		if (abs(dn - d) < depth_threshold) {
 			turn = max(turn, 1.0 - dot(n, view_normal(uv + offsets[k])));
 		}

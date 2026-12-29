@@ -1033,3 +1033,19 @@ watch = [
     "game/scripts/ui/kit_hud.gd",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_57]
+script = "game/tools/checks/p2_57_checks.gd"
+about = "the Desolations before Braize: three runs apart from the nine stations and the switch that takes them away, the place by day, the town, the storm and what is out of it, the copies that go the other way, the ferry and its one ending, what they say there"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/",
+    "game/data/swarm/kits/kit_copy.tres",
+    "game/scripts/meta/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/shaders/kit_*",
+    "game/tools/checks/p2_41_base.gd",
+]

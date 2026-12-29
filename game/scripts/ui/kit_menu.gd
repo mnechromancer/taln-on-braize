@@ -14,8 +14,10 @@ const SHADE := 0.55
 const HOLD := 0.35
 ## Frames of the map before the start screen stops the game.
 const SHOWN_FIRST := 3
-## On the start screen the kits come after the story's row.
-const FIRST_KIT := 1
+## On the start screen the kits come after the story's row and Roshar's.
+const FIRST_KIT := 2
+## What they go for on a map, by KitMapLayout.goal.
+const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry"]
 ## Pixels between two rows.
 const APART := 10
 ## By KitMapLayout.id: whose ground it is.
@@ -23,6 +25,7 @@ const MAP_ICONS: Dictionary[StringName, StringName] = {
 	&"two": &"map", &"three": &"map", &"stones": &"meteor", &"view": &"plague",
 	&"gaps": &"earth", &"field": &"summon", &"gates": &"way_out",
 	&"descent": &"dark", &"stair": &"nameless", &"count": &"tally",
+	&"eleven": &"storm", &"night": &"copies", &"ferry": &"ferry",
 }
 
 ## After which run a piece was told between runs, and that piece.
@@ -38,6 +41,8 @@ var _column: VBoxContainer
 var _cover: ColorRect
 ## Where the next row goes.
 var _into: Container
+## How wide a row there is.
+var _half: float = MAP_WIDTH
 var _rows: Array[Button] = []
 var _answers: Array[Callable] = []
 var _held: float = 0.0
@@ -83,13 +88,24 @@ func _open(what: StringName, title: String, line: String) -> void:
 
 
 func _row(text: String, line: String, color: Color, answer: Callable, icon: StringName) -> void:
-	var button: Button = MenuLook.button("%d   %s" % [_rows.size() + 1, text], WIDTH if _into == _column else MAP_WIDTH, icon, line)
+	var button: Button = MenuLook.button("%d   %s" % [_rows.size() + 1, text], WIDTH if _into == _column else _half, icon, line)
 	button.add_theme_color_override(&"font_color", color)
 	var index: int = _rows.size()
 	button.pressed.connect(func() -> void: press(index))
 	_into.add_child(button)
 	_rows.append(button)
 	_answers.append(answer)
+
+
+## Rows from here on stand two and two, each this wide.
+func _two_columns(wide: float) -> void:
+	var two := GridContainer.new()
+	two.columns = 2
+	two.add_theme_constant_override(&"h_separation", APART)
+	two.add_theme_constant_override(&"v_separation", APART)
+	_column.add_child(two)
+	_into = two
+	_half = wide
 
 
 ## Answers with a row, as a click on it does.
@@ -123,10 +139,13 @@ func ask_start() -> void:
 			return
 	_open(&"start", KitText.START_TITLE, KitText.START_LINES[run.progress.kits_in_a_run()])
 	_row(KitText.STORY, KitText.STORY_LINE, MenuLook.HONOR, ask_story, &"story")
+	if run.story.tuning.past_on:
+		_row(KitText.PAST_ROW, KitText.PAST_LINE, KitLook.PALETTE.color(&"day_low"), ask_past, &"roshar")
 	for kit in run.kits:
 		_row(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false), kit.id)
 	if run.layout.kits_most == 0:
 		_row(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true), &"all_four")
+	_two_columns((WIDTH - APART) * 0.5)
 	_row(KitText.MAP_ROW % KitText.MAPS[run.layout.id][0], "", MenuLook.TEXT, ask_map, &"map")
 	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()
@@ -153,8 +172,18 @@ func ask_story() -> void:
 			Meta.state().begin_story_again()
 			ask_story(), &"again")
 	for station in open:
-		var words: Dictionary = KitText.STATIONS[station.id]
+		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
+	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
+	_rows[0].grab_focus()
+
+
+## Which Desolation before Braize. All of them are open.
+func ask_past() -> void:
+	_open(&"past", KitText.PAST_ROW, KitText.PAST_NOTE)
+	for station in run.story.tuning.past:
+		var words: Dictionary = KitText.station(station.id)
+		_row(words.name, "%s\n%s" % [words.kit, words.rule], KitLook.PALETTE.color(&"day_low"), _go_to_station.bind(station), words.icon)
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
 
@@ -208,22 +237,20 @@ func _start_over() -> void:
 ## Another map to play on.
 func ask_map() -> void:
 	_open(&"map", KitText.MAP_TITLE, "")
-	var two := GridContainer.new()
-	two.columns = 2
-	two.add_theme_constant_override(&"h_separation", APART)
-	two.add_theme_constant_override(&"v_separation", APART)
-	_column.add_child(two)
-	_into = two
+	_two_columns(MAP_WIDTH)
 	for map in maps():
 		_row(KitText.MAPS[map][0], KitText.MAPS[map][1], MenuLook.HONOR if map == run.layout.id else MenuLook.TEXT, _go_to.bind(map), MAP_ICONS[map])
 	_rows[0].grab_focus()
 
 
-## His stations' own maps come with the stations he has Held.
+## His stations' own maps come with the stations he has Held. Those of the
+## Desolations before are played as they were, or not at all.
 func maps() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for map: StringName in KitText.MAPS:
 		var whose: Array[KitStation] = run.story.tuning.stations.filter(func(one: KitStation) -> bool: return one.map == map and one.id == map)
+		if run.story.tuning.past.any(func(one: KitStation) -> bool: return one.map == map):
+			continue
 		if whose.is_empty() or map == run.layout.id or run.story.is_held(map) or map == &"gates":
 			out.append(map)
 	return out
@@ -268,7 +295,8 @@ func ask_offer(from: Array[Dictionary]) -> void:
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
-	_open(&"end", KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
+	var title: String = run.story.past.title() if run.story.past else ""
+	_open(&"end", title if title != "" else KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
 	var held: bool = outcome == Cycle.Outcome.HELD
 	if run.story.is_on():
 		_talk(run.story.talk.last_words(held))
@@ -281,7 +309,11 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		facts.add_child(MenuLook.fact(one[0], one[1]))
 	for line in ground_lines() + next_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
-	if run.story.is_on() and held:
+	if run.story.is_past():
+		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
+		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
+		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
+	elif run.story.is_on() and held:
 		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on, &"go_on")
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_on():
@@ -346,12 +378,14 @@ func _talk(piece: Array) -> void:
 func end_facts() -> Array[Array]:
 	var seconds: int = int(Cycle.director().play_time)
 	var facts: Array[Array] = []
-	if run.story.is_on():
+	if run.story.past:
+		facts.append_array(run.story.past.facts())
+	elif run.story.is_on():
 		facts.append([&"tally", KitText.marks(Meta.state().station_marks)])
 	facts.append([&"time", KitText.END_TIME % [seconds / 60, seconds % 60]])
 	facts.append([&"fell", KitText.END_KILLS % run.kills])
 	if not run.story.has_rule(KitStation.Rule.COUNT):
-		facts.append([&"well", KitText.END_WELL % roundi(run.well_health / run.tuning.well_health * 100.0)])
+		facts.append([GOAL_ICONS[run.layout.goal], KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % roundi(run.well_health / run.tuning.well_health * 100.0)])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
 	if run.meteor().owned:
 		facts.append([&"fast", KitText.END_FASTEST % roundi(run.meteor().fastest)])
@@ -399,8 +433,8 @@ func option_texts() -> Array[String]:
 
 ## The controller's B goes back, where there is a way back.
 func _unhandled_input(event: InputEvent) -> void:
-	if asks in [&"story", &"map"] and KitPad.is_back(event):
-		if asks == &"story":
+	if asks in [&"story", &"map", &"past"] and KitPad.is_back(event):
+		if asks != &"map":
 			press(_rows.size() - 1)
 		elif _held <= 0.0:
 			_shut()
