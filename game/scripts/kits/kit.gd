@@ -35,6 +35,8 @@ var step: int = 0
 ## Abilities on the letter keys, in the order they come; key of each.
 var order: Array[StringName] = []
 var keys: Dictionary[StringName, StringName] = {}
+## Those of them it has from the start, beside its own two buttons.
+var from_the_start: Array[StringName] = []
 var known: Dictionary[StringName, bool] = {}
 var cooldowns: Dictionary[StringName, float] = {}
 var full_cooldowns: Dictionary[StringName, float] = {}
@@ -61,6 +63,8 @@ func reset() -> void:
 	auto_on = true
 	step = 0
 	known.clear()
+	for ability in from_the_start:
+		known[ability] = true
 	cooldowns.clear()
 	let_go()
 	_reset()

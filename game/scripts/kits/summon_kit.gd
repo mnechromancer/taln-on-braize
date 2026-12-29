@@ -47,6 +47,7 @@ func _set_up() -> void:
 	id = &"summon"
 	order = [&"hound", CALL, &"sling", GIANT, &"bull", &"lantern"]
 	keys = {RAISE: &"q", GIANT: &"e", CALL: &"r"}
+	from_the_start = [RAISE]
 	swarm.enemy_died.connect(_on_enemy_died)
 	run.threw_himself.connect(_on_threw)
 
@@ -59,7 +60,6 @@ func _reset() -> void:
 	_from = null
 	_fallen.clear()
 	# He can raise from the start: without that he has nobody to tell.
-	known[RAISE] = true
 	known[&"shield"] = true
 
 

@@ -107,5 +107,6 @@ func _draw() -> void:
 	var tip: Vector2 = at + to * (RADIUS + 13.0 + 3.0 * beat)
 	var foot: Vector2 = at + to * (RADIUS + 3.0)
 	draw_colored_polygon(PackedVector2Array([tip, foot + side * 9.0, foot - side * 9.0]), red)
-	if is_in_view():
+	# Over the ring too when it points down: under it are his buttons.
+	if to.y > 0.3:
 		_far.position.y = at.y - RADIUS - 26.0

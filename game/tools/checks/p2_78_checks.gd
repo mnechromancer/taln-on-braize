@@ -12,6 +12,7 @@ var mark: KitGoalMark
 func _run() -> void:
 	await _check_buttons()
 	await _check_mark()
+	await _check_behind()
 	await _check_open()
 	await _check_elsewhere()
 	await _check_screens()
@@ -62,6 +63,17 @@ func _check_buttons() -> void:
 	await _seconds(KitHud.TEACH_LEAST + KitHud.TEACH_AFTER + 0.5)
 	_check("Buttons: what he has found himself meanwhile he isn't told", not _title().contains(throws), _title())
 
+	for id: StringName in [&"meteor", &"plague", &"earth", &"summon"]:
+		await _fresh(id, false)
+		hud = run.get_node(^"KitHud")
+		var due: Array = hud._cards.map(func(one: Array) -> StringName: return one[6] if one.size() > 6 else &"")
+		var knows: Array[StringName] = []
+		for button: StringName in [&"q", &"e", &"r"]:
+			var ability: StringName = run.hand.ability_on(button)
+			if ability != &"" and run.hand.knows(ability):
+				knows.append(ability)
+		_check("Buttons: what else %s has from the start is told too" % id, due.slice(1) == knows if id != &"meteor" else knows.is_empty(), "%s of %s" % [due, knows])
+
 	meta.wipe()
 	await _begin()
 	run.story.begin(load("res://data/map/kits/stations/shelf.tres"))
@@ -111,6 +123,16 @@ func _check_mark() -> void:
 		_put(run.brute, run.well_at() + Vector3(i * 2.0, 0.0, -20.0))
 	await _seconds(0.8)
 	_check("Mark: never while the Well needs him", run.watch.warns and hud._pointer.visible and not mark.visible, "")
+
+
+func _check_behind() -> void:
+	await _begin()
+	taln.reset_body(OPEN)
+	camera.yaw = PI
+	await _seconds(0.8)
+	await process_frame
+	var slots: Rect2 = (hud._slots[&"left"].box as Control).get_global_rect()
+	_check("Mark: behind him, its distance stands clear of his buttons", mark.visible and mark.way().y > 0.5 and mark._far.get_global_rect().end.y < slots.position.y, "%.0f over %.0f" % [mark._far.get_global_rect().end.y, slots.position.y])
 
 
 func _check_open() -> void:

@@ -184,13 +184,14 @@ func set_up() -> void:
 	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
 
 
-## The kit's own two buttons, as it comes to him. Each card stays until he has
-## used that one, and its button glows.
+## What the kit can do as it comes to him: its own two buttons, and what it has
+## with them from the start. Each card stays until he has used that one, and its
+## button glows.
 func _introduce(kit: Kit) -> void:
 	_used.erase(kit.id)
-	for button: StringName in [&"left", &"right"]:
-		var words: Array = KitText.of(kit.id, button)
-		_cards.append(["{%s}   %s" % [button, words[0]], words[1], kit.color(), &"", KitIcons.ability(kit.id, button), kit.id, button])
+	for ability: StringName in ([&"left", &"right"] as Array[StringName]) + kit.from_the_start:
+		var words: Array = KitText.of(kit.id, ability)
+		_cards.append(["{%s}   %s" % [kit.keys.get(ability, ability), words[0]], words[1], kit.color(), &"", KitIcons.ability(kit.id, ability), kit.id, ability])
 
 
 ## Whether the card that is up waits for him to use what it is about.
