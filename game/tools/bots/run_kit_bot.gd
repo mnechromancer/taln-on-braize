@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|past] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|body|meteor|plague|earth|summon|pillar|foes|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.

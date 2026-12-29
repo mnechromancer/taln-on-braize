@@ -1803,3 +1803,23 @@ Only a controller had settings. A mouse had one speed, sound was on or off, and 
 | 4 | An icon keeps whole pixels at every size | `KitIcon._draw` | |
 | 5 | **Keys**: every key and mouse button of the run, but for the numbers, Esc, P, M and the function keys. A key that is taken changes places with the old one. Texts and the HUD name the new key, by what is written on his own keyboard | `KeysMenu`, `KeySettings` | Shift under the little finger isn't for everybody, and on a French keyboard the game said Q for the key with an A on it |
 | 6 | The Controller page has the same rows, with arrows and steps | `SettingsPage`, `SettingValue` | |
+
+### v1.88 — 2026-12-29 (P2-74: The Lake)
+
+A fifth run in "Roshar, before", and the first whose ground changes while he is on it. Jamison: "I'm thinking we could get a lot of map variety from Roshar." The map lies under warm water no deeper than a knee. Again and again the lake drains through its holes and comes back up out of them. While it is out, the people of the huts fetch the fish that lie about. What counts is how many baskets get home.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In the water they walk at `lake_slow` and a sickness spreads `lake_sick` times as fast. He walks as always | `KitLake`, rule `LAKE` | Plaguebringer has his time while the lake is in |
+| 2 | A hard landing in the water sends a ring out `wave_reach` far that shoves and stuns whoever it passes | `_run_rings`, `KitRun.landed_hard` | Meteor's is as well |
+| 3 | The lake goes for the first time after `lake_first`, then every `lake_every`. It takes `lake_goes` to drain, is out for `lake_out` and takes `lake_comes` to come back. The line under the bars counts all of it down | `KitLake`, `shown` | He can plan for it from the second time on |
+| 4 | While it drains, whoever is within `hole_reach` of a hole is drawn to it, and whoever gets there goes down. He is drawn too, more weakly, and is never taken. Giants aren't either | `_draw_in` | Drive them to a hole at the right moment and a whole wave is gone |
+| 5 | When it comes back, water shoots up out of the holes for `gush_seconds`. It throws whoever stands there, and him, at `gush_throws` | `_gush` | A free launch for Meteor, to the second |
+| 6 | There is a hole under each Fortress, shut until that falls | `open_holes`, `KitText.LAKE_SAY_HOLE` | Every Fortress changes the lake |
+| 7 | While it is out, up to `fishers` people go for fish, as long as no enemy is within `fisher_dares` of it and they can be back in time. One who sees an enemy runs, one who is caught is gone and so is whoever caught them | `_send_out`, `_watch_folk` | Where he clears the mud, they fetch more. The bot had 14 to 20 baskets each time it was out |
+| 8 | Some seconds after it went out, a small group comes for them from the sides. A wave comes just before the lake goes, so that the holes have something to draw | `_raid`, `wave_wait` | A whole wave from the sides was in the huts within 8 s |
+| 9 | The Thunderclast is stuck while the lake is out, and hits count `clast_stuck` times. In the water they count `clast_wet` times | `breaker_goes`, `KitFoeStone.takes` | The mud is the time to go for it |
+| 10 | Huts whose roofs are old boats, racks, poles, boats that float and lie on their side in the mud, fish, baskets | `art/blender/lake`, `kit_lake.gdshader` | |
+| 11 | 40 exchanges. Two blind rounds with 17 judges (Sonnet, three of ours among nine of people's): they said AI for 9 of 39 and then for 2 of the 12 rewritten ones, and for 21 of people's 153. All that were called AI are out | `KitTalkText` (`lake`, `past.goes`, `past.out`) | |
+
+The kit bot, four seeds before `people` went from 60 to 70: two Held after 399 and 447 s with 45 and 70 baskets, one Closed at 396 s with the Thunderclast at the huts, one still going at 461 s.

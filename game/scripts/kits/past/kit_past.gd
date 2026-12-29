@@ -28,6 +28,8 @@ static func of_rule(run: KitRun, station: KitStation) -> KitPast:
 			return KitFerry.new(run, station)
 		KitStation.Rule.WALK:
 			return KitWalk.new(run, station)
+		KitStation.Rule.LAKE:
+			return KitLake.new(run, station)
 	return null
 
 

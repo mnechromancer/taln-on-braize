@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/tuning/kits/kit_place_lake.tres" id="3_place"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("2_road")
+id = &"left"
+points = PackedVector2Array(-8, -16, -19, -32, -21, -48, -21, -78, -15, -100, -8, -118)
+outpost = Vector2(-21, -62)
+guards_stop = 2
+guards_from = Vector2(-6, -10)
+first_from = Vector2(-21, -50)
+wave_from = Vector2(-21, -78)
+wave_from_far = Vector2(-10, -122)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("2_road")
+id = &"right"
+points = PackedVector2Array(8, -16, 19, -32, 21, -52, 21, -92, 13, -108, 8, -120)
+outpost = Vector2(21, -78)
+guards_stop = 2
+guards_from = Vector2(6, -10)
+first_from = Vector2(21, -62)
+wave_from = Vector2(21, -94)
+wave_from_far = Vector2(10, -122)
+
+[resource]
+script = ExtResource("1_map")
+id = &"lake"
+rect = Rect2(-40, -128, 80, 140)
+ground_size = 192
+ground_at = Vector2(0, -56)
+start = Vector2(0, -9)
+well = Vector2(0, 2)
+breaker = Vector2(0, -112)
+roads = Array[ExtResource("2_road")]([SubResource("left"), SubResource("right")])
+pillars = PackedVector2Array(27, -42, -31, -50, 9, -92, -33, -72, 34, -88, -1, -101, 17, -120, -9, -60)
+ledges = Array[Rect2]([Rect2(-37, -31, 7, 9), Rect2(31, -36, 7, 8), Rect2(-4, -29, 6, 5), Rect2(6, -60, 7, 7), Rect2(-11, -86, 7, 6), Rect2(31, -64, 6, 10), Rect2(-38, -90, 8, 8), Rect2(31, -106, 7, 8), Rect2(-33, -114, 8, 8)])
+ledge_heights = PackedFloat32Array(4, 5, 3, 5, 4, 4, 5, 5, 4)
+seams = PackedVector2Array(-12, -20, 12, -20, -26, -38, 12, -48, -14, -50, 27, -48, -28, -58, 14, -70, -13, -72, 28, -84, -27, -84, 3, -84, 13, -98, -21, -102)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell"])
+place = ExtResource("3_place")
+goal = 4
+kits_most = 0
+crowd = 1
+roads_a_wave = 2
+walk_pace = 0.8
+under_pace = 1
+under_near = 0

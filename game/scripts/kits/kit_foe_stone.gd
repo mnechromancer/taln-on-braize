@@ -38,6 +38,8 @@ var hp: float = 1.0
 ## Nobody can hurt it yet (the breaker, until every outpost is down).
 var is_shut: bool = false
 var is_down: bool = false
+## A hit counts for this much of itself (the Thunderclast in the lake, KitLake).
+var takes: float = 1.0
 ## Seconds each eye stays open.
 var open_left: Array[float] = []
 
@@ -138,6 +140,7 @@ func set_up(full: float, shut: bool) -> void:
 	hp = full
 	is_down = false
 	is_shut = shut
+	takes = 1.0
 	_shut_ring.visible = shut and not is_dressed()
 	_body.scale = Vector3.ONE
 	_coming.clear()
@@ -166,6 +169,7 @@ func open_up() -> void:
 func hurt(amount: float, at: Vector3) -> bool:
 	if is_down or is_shut or amount <= 0.0:
 		return false
+	amount *= takes
 	hp = maxf(0.0, hp - amount)
 	_flash = 1.0
 	if clast:

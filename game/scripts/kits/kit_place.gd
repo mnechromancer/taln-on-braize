@@ -17,6 +17,8 @@ const HAZE_PAST := Vector2(60.0, 78.0)
 const ICE_PAST := Vector2(350.0, 220.0)
 ## The columns round the map, in lengths of about this many metres.
 const LENGTH := 39.0
+## Open water past the map's near edge.
+const WATER_BEHIND: Array[KitMapLayout.Goal] = [KitMapLayout.Goal.OTHER, KitMapLayout.Goal.LAKE]
 
 @export var tuning: KitPlaceTuning = preload("res://data/tuning/kits/kit_place_tuning.tres")
 @export var run: KitRun
@@ -353,7 +355,7 @@ func _build_columns() -> void:
 			var x: float = map.end.x if side > 0.0 else map.position.x
 			_stand(KitDress.edge(Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
 	for side: float in [-1.0, 1.0]:
-		if side > 0.0 and run.layout.goal == KitMapLayout.Goal.OTHER:
+		if side > 0.0 and run.layout.goal in WATER_BEHIND:
 			# Open water there.
 			continue
 		var z: float = map.end.y if side > 0.0 else map.position.y
@@ -382,9 +384,10 @@ func _build_rock(rng: RandomNumberGenerator) -> void:
 		var x: float = map.end.x if side > 0.0 else map.position.x
 		_stand(KitDress.boulders(Vector3(x, 0.0, map.end.y), Vector3(x, 0.0, map.position.y), Vector3.RIGHT * side, rng), material, round_it)
 		var z: float = map.end.y if side > 0.0 else map.position.y
-		_stand(KitDress.boulders(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+		if side < 0.0 or run.layout.goal != KitMapLayout.Goal.LAKE:
+			_stand(KitDress.boulders(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
 	_stand(KitDress.hills(map, rng).filter(func(one: KitDress.Column) -> bool:
-		return run.layout.goal != KitMapLayout.Goal.OTHER or one.at.origin.z < map.end.y or absf(one.at.origin.x) > 62.0), material, round_it)
+		return run.layout.goal not in WATER_BEHIND or one.at.origin.z < map.end.y or absf(one.at.origin.x) > 62.0), material, round_it)
 	if tuning.tufts > 0:
 		_dressed.add_child(KitDress.tufts(tuning.tufts, map, func(at: Vector3) -> bool: return not run.is_stone_at(at, 0.6), rng))
 

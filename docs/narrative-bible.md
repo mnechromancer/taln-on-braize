@@ -211,12 +211,13 @@ The game's lines are in `game/scripts/kits/kit_talk_text.gd`; change them there.
 
 He never says he resents the nine, and nobody tells him that somebody will come.
 
-**Four older Desolations (2026-12-29, spec v1.72 and v1.77), all [INVENTED] unless marked.** He remembers them while Toa'uma listens, so Toa'uma walks along in places he never was. No names or dates out of canon, and nothing on the maps or models is taken from published art.
+**Five older Desolations (2026-12-29, spec v1.72, v1.77 and v1.88), all [INVENTED] unless marked.** He remembers them while Toa'uma listens, so Toa'uma walks along in places he never was. No names or dates out of canon, and nothing on the maps or models is taken from published art.
 
 - **Eleven Years**: the long one, about its sixth year, a farm town on a plain. **[CANON]** in outline: a Desolation could last for years, and storms come from the east. Barley that never came in, a hut on a hill, a man with a cart who brought crab, a barn with a dry end.
 - **The Night Before**: things with his face walk into a town the night before a Desolation begins. **[CANON]** in outline: such things came first and looked like people. Nale had everybody say their names. One sat down in the big house and nobody said anything, because they thought it was him. Kalak shouted at another.
 - **The Ferry**: a road between a river and rocks, wide enough for three. Jezrien asked could he manage, and said he'd send somebody up. A hundred and twenty people wait for a boat for ten. **[CANON]** in outline: he took the stands nobody expects to come back from. He doesn't come back from this one, and the game says only how many got over.
 - **The Pass**: sixty people leave a valley and walk north over a pass, with one animal that carries the pots, the old ones and the small ones. They call her Auntie. Whose she was they never agreed on, nor which road was the right one. It takes them the best part of a week because they stop to eat. The animal is ours, not one out of the books.
+- **The Lake**: huts at a warm lake no deeper than a knee, with old boats for roofs. **[CANON]** in outline: there are lakes there that drain and come back. A man sits up on the roof, watches a stick in the water and shouts when it is going, and everybody runs out for the fish. Taln ate fish every day there, twice some days. Toa'uma, who is stone, doesn't trust ground with holes in it.
 
 ### 5.3 Why the Honorblade is the safer option, in fiction
 

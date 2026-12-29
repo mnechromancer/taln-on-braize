@@ -52,6 +52,7 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"night": {"at": &"night", "past": true, "tells": TALN, "word": "Ones with your face."},
 	&"ferry": {"at": &"ferry", "past": true, "tells": TALN, "word": "Boat."},
 	&"pass": {"at": &"pass", "past": true, "tells": TALN, "word": "Auntie."},
+	&"lake": {"at": &"lake", "past": true, "tells": TALN, "word": "Fish."},
 }
 ## Said by whoever tells it, before he goes on.
 const WHERE_WAS_I := "Where was I?"
@@ -1129,6 +1130,123 @@ T: No.
 T: Where's she gone?
 U: She's up by rocks. She's just standing there.
 
+# lake
+U: Where did it go?
+T: Down. There's holes in the bottom.
+U: And then?
+T: I don't know. It came back about dinner time.
+
+T: They had a man who sat up on the roof and shouted when it was going.
+U: How did he know?
+T: He had a stick in it.
+
+U: Did you eat fish?
+T: Every day. Twice, some days.
+
+U: Why do they live in middle of lake?
+T: That's where the fish are.
+U: They could live next to lake.
+T: They said that's what the other lot did.
+
+T: You want to keep your boots off.
+U: Why?
+T: They fill up. One of mine went down a hole.
+
+U: How deep was it?
+T: Up to your knee. Well, up to mine.
+
+U: What did they do with all that fish?
+T: Dried it. It was hanging up all over the place, you had to duck.
+
+T: They put the old boats on top of the houses.
+U: For what?
+T: For a roof.
+U: And if they want boat?
+T: They've got other boats.
+
+U: I don't like water.
+T: It's only up to there.
+U: There's hole in my pot.
+T: Where?
+U: At bottom. Every pot has it.
+
+U: Were there big ones?
+T: One. It took two of them to carry it, and then they had a row about whose it was.
+
+T: You couldn't sleep there. It slaps against the posts all night.
+U: What does?
+T: The water.
+
+U: Did you tell them to leave?
+T: Twice.
+U: And?
+T: They said not before it had been out again.
+
+U: Where did they get wood?
+T: What wood?
+U: For houses. I didn't see tree.
+T: I never asked. They'd have brought it, I suppose.
+
+U: Did they all go out, every time?
+T: Sixteen of them did. The rest cut it up and salted it.
+
+U: Has it got name?
+T: It must have. I never heard anybody say it.
+
+T: Can you swim?
+U: I'm stone.
+T: I was only asking.
+
+U: Who had to go up on roof?
+T: They took turns. The boy was the best at it, but he fell off.
+
+# lake.begin
+U: You're standing in lake.
+T: I know I am.
+
+T: Is it going yet?
+U: Not yet. That man on roof just sits there.
+
+U: It's warm.
+T: I said it was warm.
+
+T: See that lump, out there?
+U: That rock?
+T: It isn't a rock.
+
+U: Who are those, with baskets?
+T: They go out for the fish when it's gone down. Keep an eye on them for me.
+
+# lake.fortress
+U: There's hole under it!
+T: Well, stay away from it.
+
+T: That's another one for it to go down.
+U: So it goes faster now?
+T: I should think so.
+
+U: Now everybody is wet.
+T: They were wet before.
+
+# lake.held
+U: How many baskets is that?
+T: Ask her, she's been counting.
+
+U: They want you to stay and eat.
+T: What is it?
+U: What do you think?
+
+T: Is everybody in?
+U: Two are not. I see them, they're coming.
+
+# lake.closed
+U: There's nobody in that house.
+T: Have you looked in the other one?
+U: Yes.
+
+T: Are the boats there?
+U: Boats are there.
+
 # past.rises
 T: It's getting up again.
 
@@ -1227,6 +1345,40 @@ T: That's all right, let them.
 
 T: I didn't know she could do that.
 U: You fell next to her head.
+
+# past.goes
+U: It's going! Get away from hole!
+T: Which hole?
+
+U: Water goes! Walk other way!
+T: I'm trying.
+
+T: Hold on.
+U: To what?
+
+U: Man on roof is shouting.
+T: What's he say?
+U: That it's going.
+
+# past.out
+T: How long does it stay out?
+U: Not long. Look how they run.
+
+U: That one left basket and ran.
+T: Is she all right?
+U: She went back for it.
+
+U: It's all mud here.
+T: It's better on that side.
+
+T: There they go.
+U: Some have two baskets.
+
+U: They're out. Where do you want to be?
+T: Between them and that lot.
+
+T: Did you see where she went, the old one?
+U: Behind rock. She found some.
 
 # bark.opens
 T: It's down. Quick, get over there.

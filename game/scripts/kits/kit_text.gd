@@ -159,6 +159,7 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"night": ["The pens", "Stone pens to walk them into, and a town."],
 	&"ferry": ["The crossing", "A way between two cliffs, down to the water."],
 	&"pass": ["The valley", "One road north, with other valleys on both sides."],
+	&"lake": ["The lake", "Water up to the knee, and holes it goes down."],
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
@@ -261,12 +262,19 @@ const PAST: Dictionary[StringName, Dictionary] = {
 		"kit": "\"They had one animal, and she had all the pots.\"",
 		"rule": "They walk north with her. She stops when somebody is in the way.",
 	},
+	&"lake": {
+		"icon": &"lake",
+		"name": "The Lake",
+		"kit": "\"They've got other boats.\"",
+		"rule": "It goes out and comes back. While it's out they fetch the fish.",
+	},
 }
 const PAST_WELL: Dictionary[StringName, String] = {
 	&"eleven": "Town",
 	&"night": "Town",
 	&"ferry": "Landing",
 	&"pass": "People",
+	&"lake": "Huts",
 }
 const STORM_COMES := "A storm is coming"
 const STORM_OVER := "It's over. Everything is ready again"
@@ -302,6 +310,20 @@ const WALK_CLAST_KNEELS := "It's on its knees. It will get up again"
 const WALK_CLAST_DOWN := "Nobody is behind them any more"
 const WALK_TITLE := "%d of them got to the pass."
 const END_WALK := "%d people there, %d not"
+const LAKE_IN := "The lake is in. It goes in %d s"
+const LAKE_GOES := "The lake goes out. Away from the holes"
+const LAKE_OUT := "The lake is out for %d s"
+const LAKE_COMES := "The lake comes back"
+const LAKE_COUNT := "%d baskets"
+const LAKE_SAY_GOES := "The lake goes out. Keep away from the holes"
+const LAKE_SAY_OUT := "It's out. They go for the fish"
+const LAKE_SAY_COMES := "The lake comes back"
+const LAKE_SAY_HOLE := "There's a hole under it. More of the lake goes down there now"
+const LAKE_AIM_WET := "It stands in water. Hits count for less until the lake is out."
+const LAKE_AIM_OUT := "The Thunderclast is stuck in the mud. Hit it now."
+const LAKE_TITLE := "They have %d baskets of fish."
+const END_LAKE := "%d baskets of fish, %d people gone"
+const END_HOLES := "%d went down with the water"
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
 const STORY_ALL := "You've been to all nine."

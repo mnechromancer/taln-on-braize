@@ -34,6 +34,8 @@ enum Rule {
 	FERRY,
 	## People walk the length of the map with Auntie, and he clears it before them (KitWalk).
 	WALK,
+	## The map lies under a lake that goes away through holes and comes back (KitLake).
+	LAKE,
 }
 
 @export var id: StringName = &""
@@ -198,3 +200,57 @@ enum Rule {
 @export_range(0.0, 60.0, 0.5, "suffix:s") var clast_kneels: float = 0.0
 ## How many of them carry spears and go beside her.
 @export_range(0, 50, 1) var spears: int = 0
+
+@export_group("Lake")
+## Seconds until it goes for the first time, and from then on; how long it
+## takes to go, stays away and takes to come back.
+@export_range(0.0, 600.0, 1.0, "suffix:s") var lake_first: float = 0.0
+@export_range(0.0, 600.0, 1.0, "suffix:s") var lake_every: float = 0.0
+@export_range(0.1, 60.0, 0.5, "suffix:s") var lake_goes: float = 1.0
+@export_range(0.1, 600.0, 1.0, "suffix:s") var lake_out: float = 1.0
+@export_range(0.1, 60.0, 0.5, "suffix:s") var lake_comes: float = 1.0
+## In it they go this much of their pace, and a sickness spreads this many times as fast.
+@export_range(0.05, 1.0, 0.01) var lake_slow: float = 1.0
+@export_range(1.0, 10.0, 0.1) var lake_sick: float = 1.0
+## One wave comes no later than this before it goes.
+@export_range(0.0, 120.0, 1.0, "suffix:s") var lake_wave_before: float = 0.0
+## So long after it is out some come for the people from each of the
+## wave_places, and more of them every time.
+@export_range(0.0, 120.0, 1.0, "suffix:s") var raid_after: float = 0.0
+@export_range(0, 100, 1) var raid: int = 0
+@export_range(0, 100, 1) var raid_more: int = 0
+## Where it goes down (x, z). One under a Fortress is stopped up until that falls.
+@export var holes: PackedVector2Array = []
+## A hole draws whoever is this near, this fast at its edge, and hurts Taln so much a second there.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var hole_reach: float = 0.0
+@export_range(0.0, 40.0, 0.5, "suffix:m/s") var hole_pull: float = 0.0
+@export_range(0.0, 500.0, 1.0) var hole_his: float = 0.0
+## It comes back up out of them for so long: whoever is this near is thrown off,
+## and takes this much, and Taln goes up at this speed.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var gush_seconds: float = 0.0
+@export_range(0.0, 30.0, 0.5, "suffix:m") var gush_reach: float = 0.0
+@export_range(0.0, 500.0, 1.0) var gush_hurts: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:m/s") var gush_throws: float = 0.0
+## A hard landing in it makes a wave: how far it goes, how fast, how hard it
+## pushes them, and how long they lie there.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var wave_reach: float = 0.0
+@export_range(0.1, 100.0, 1.0, "suffix:m/s") var wave_pace: float = 1.0
+@export_range(0.0, 100.0, 0.5) var wave_push: float = 0.0
+@export_range(0.0, 10.0, 0.05, "suffix:s") var wave_stuns: float = 0.0
+## While it is out so many of the people fetch fish. There are so many places
+## with some, each takes this long, and none farther off than this.
+@export_range(0, 1000, 1) var fishers: int = 0
+@export_range(0, 1000, 1) var fish: int = 0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var fish_seconds: float = 0.0
+@export_range(0.0, 500.0, 1.0, "suffix:m") var fish_far: float = 0.0
+## How fast they walk and run, how near one of the enemies has to be before they
+## run, and how near before he goes after them.
+@export_range(0.1, 20.0, 0.1, "suffix:m/s") var fisher_pace: float = 1.0
+@export_range(0.1, 20.0, 0.1, "suffix:m/s") var fisher_runs: float = 1.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var fisher_sees: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var fisher_drawn: float = 0.0
+## With one of them this near a fish nobody goes for it.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var fisher_dares: float = 0.0
+## What a hit on the Thunderclast counts for while the lake is in, and while it is stuck in the mud.
+@export_range(0.0, 1.0, 0.05) var clast_wet: float = 1.0
+@export_range(1.0, 5.0, 0.05) var clast_stuck: float = 1.0

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="KitStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_station.gd" id="1_station"]
+
+[resource]
+script = ExtResource("1_station")
+id = &"lake"
+map = &"lake"
+kit = &""
+rule = 14
+crowd = 1.0
+tougher = 1.8
+stones = 0.6
+wave_places = PackedVector2Array(-36, -44, 36, -48)
+people = 70
+people_a_point = 0.6
+lake_first = 34.0
+lake_every = 44.0
+lake_goes = 9.0
+lake_out = 34.0
+lake_comes = 6.0
+lake_wave_before = 20.0
+raid_after = 6.0
+raid = 4
+raid_more = 1
+lake_slow = 0.68
+lake_sick = 2.0
+holes = PackedVector2Array(0, -33, -1, -62, -21, -62, 21, -78)
+hole_reach = 22.0
+hole_pull = 10.0
+hole_his = 22.0
+gush_seconds = 1.6
+gush_reach = 7.0
+gush_hurts = 60.0
+gush_throws = 21.0
+wave_reach = 15.0
+wave_pace = 22.0
+wave_push = 11.0
+wave_stuns = 0.7
+fishers = 16
+fish = 34
+fish_seconds = 2.5
+fish_far = 58.0
+fisher_pace = 3.4
+fisher_runs = 4.0
+fisher_sees = 6.0
+fisher_drawn = 24.0
+fisher_dares = 14.0
+clast_wet = 0.8
+clast_stuck = 1.6

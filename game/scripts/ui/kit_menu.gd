@@ -27,7 +27,7 @@ const SHOWN_FIRST := 3
 ## On the start screen the kits come after the story's row and Roshar's.
 const FIRST_KIT := 2
 ## What they go for on a map, by KitMapLayout.goal.
-const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie"]
+const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"lake"]
 ## Screens whose last row goes back.
 const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try"]
 ## Pixels between two rows.

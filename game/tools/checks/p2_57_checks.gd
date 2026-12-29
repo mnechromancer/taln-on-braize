@@ -72,7 +72,7 @@ func _check_apart() -> void:
 			faults.append("%s has no talk of its own" % one.id)
 		if one.kit != &"" or not one.after.is_empty() or not one.gives.is_empty():
 			faults.append("%s waits for something" % one.id)
-	_check("Four of them, apart from the nine, each with a map, words and lines", tuning.past.size() == 4 and tuning.stations.size() == 9 and faults.is_empty(), ", ".join(faults))
+	_check("Five of them, apart from the nine, each with a map, words and lines", tuning.past.size() == 5 and tuning.stations.size() == 9 and faults.is_empty(), ", ".join(faults))
 
 
 func _check_menu() -> void:
@@ -84,8 +84,8 @@ func _check_menu() -> void:
 	var start: PackedStringArray = menu.option_texts()
 	menu.press(1)
 	var shown: PackedStringArray = menu.option_texts()
-	_check("The start screen has a row for them, and all four are open from the first run", start.size() == 10 and start[1].contains(KitText.PAST_ROW)
-			and shown.size() == 5 and menu.asks == &"past", "%s / %s" % [start, shown])
+	_check("The start screen has a row for them, and all five are open from the first run", start.size() == 10 and start[1].contains(KitText.PAST_ROW)
+			and shown.size() == 6 and menu.asks == &"past", "%s / %s" % [start, shown])
 	tuning.past_on = false
 	menu.ask_start()
 	for i in 6:

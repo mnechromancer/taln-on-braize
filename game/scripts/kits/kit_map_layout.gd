@@ -9,7 +9,7 @@ extends Resource
 ## The map kit_run.tscn has.
 const FIRST := &"two"
 
-enum Goal { WELL, TOWN, OTHER, WALKERS }
+enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 
 @export var id: StringName = &""
 ## The ground he may be on.
@@ -58,7 +58,7 @@ enum Goal { WELL, TOWN, OTHER, WALKERS }
 @export_group("Where it is")
 ## How the place looks; empty: as Braize does (KitPlace).
 @export var place: KitPlaceTuning
-## What they go for: the Well, a town (KitTown), something the run brings itself, or people on their way (KitWalk).
+## What they go for: the Well, a town (KitTown), something the run brings itself, people on their way (KitWalk), or huts in a lake (KitLake).
 @export var goal: Goal = Goal.WELL
 
 @export_group("A run there")

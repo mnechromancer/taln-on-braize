@@ -17,6 +17,8 @@ const ENOUGH := 5
 const PAST_HIM := 60.0
 ## How near behind them the Thunderclast has to be before he turns round for it.
 const CLAST_NEAR := 26.0
+## In the lake he goes to whoever runs, if it is no farther than this.
+const GUARDS_WITHIN := 60.0
 ## What it takes to bring a walker down.
 const A_WALKER := 9.0
 ## So much off a Fortress or the Thunderclast is worth as much as one of them.
@@ -218,6 +220,12 @@ func _goal() -> Vector3:
 	var safe: Variant = run.story.past.safe_place(me) if run.story.past else null
 	if safe != null:
 		return safe
+	# In the lake: whoever runs from one of them.
+	var lake := run.story.past as KitLake
+	if lake and lake.in_need(me) != null and run.hand != run.plague():
+		var runs: Vector3 = lake.in_need(me)
+		if runs.distance_to(me) < GUARDS_WITHIN:
+			return runs
 	# Off the ground that won't hold him.
 	for hole in run.story.holes:
 		var out: Vector3 = me - hole.at
