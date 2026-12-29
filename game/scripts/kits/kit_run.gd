@@ -1123,7 +1123,7 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 		node.remove_from_group(StationGround.WALL_BLOCK_GROUP)
 	var here: Vector3 = stone.global_position - _ground.global_position
 	_ground.rebuild_region.call_deferred(Rect2(here.x - 4.0, here.z - 4.0, 8.0, 8.0))
-	say((KitText.OUTPOST_FELL % side_of(stone)).replace("  ", " "))
+	say(KitText.NAMELESS_FELL if story.has_rule(KitStation.Rule.NAMES) else (KitText.OUTPOST_FELL % side_of(stone)).replace("  ", " "))
 	outpost_fell.emit(stone)
 	if not foes.tuning.won.is_empty():
 		_send_won(stone.road)
@@ -1192,6 +1192,13 @@ func aim_text() -> String:
 	if left.size() > 1:
 		return KitText.AIM_OUTPOSTS_LEFT % [left.size(), side_of(left[0]), side_of(left[1])]
 	return KitText.AIM_BREAKER
+
+
+## What a kit is called, for a line about it: not its name where nothing has one.
+func called(kit: StringName) -> String:
+	if not story.has_rule(KitStation.Rule.NAMES):
+		return KitText.NAMES[kit]
+	return KitText.THIS_ONE if hand and hand.id == kit else KitText.ANOTHER_ONE
 
 
 ## The same where nothing has a name. He may do without names on any map.

@@ -6,6 +6,9 @@ extends CanvasLayer
 ## New things come one at a time on a card over the buttons. It asks and never
 ## tells: nothing here changes the run.
 
+## How dark it is behind the lines at the top, and how far down.
+const SHADE := 0.62
+const SHADE_HIGH := 104.0
 const TEXT := Color("d8d2c4")
 const DIM := Color("8c867a")
 const DARK := Color("0b0b0e", 0.72)
@@ -152,9 +155,9 @@ func set_up() -> void:
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
 		var words: Array = KitText.of(kit.id, ability)
 		var key: StringName = kit.keys.get(ability, &"")
-		card(words[0] if key.is_empty() else "{%s}   %s" % [key, words[0]], words[1], kit.color(), ability, ability))
+		card(_title(key, words[0]), words[1], kit.color(), ability, ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
-		card(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color(), &"", &"harder"))
+		card(KitText.STEP % KitText.big(run.called(kit.id)), KitText.STEP_LINE, kit.color(), &"", &"harder"))
 	run.progress.took.connect(_introduce)
 	run.progress.came_back.connect(func(kit: Kit) -> void:
 		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color(), &"", kit.id))
@@ -181,7 +184,7 @@ func set_up() -> void:
 			_told_won = true
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
-	run.breaker_opened.connect(func() -> void: say(KitText.BREAKER_OPENED))
+	run.breaker_opened.connect(func() -> void: say(KitText.NAMELESS_OPENED if run.story.has_rule(KitStation.Rule.NAMES) else KitText.BREAKER_OPENED))
 
 
 ## What the kit can do as it comes to him: its own two buttons, and what it has
@@ -191,7 +194,14 @@ func _introduce(kit: Kit) -> void:
 	_used.erase(kit.id)
 	for ability: StringName in ([&"left", &"right"] as Array[StringName]) + kit.from_the_start:
 		var words: Array = KitText.of(kit.id, ability)
-		_cards.append(["{%s}   %s" % [kit.keys.get(ability, ability), words[0]], words[1], kit.color(), &"", KitIcons.ability(kit.id, ability), kit.id, ability])
+		_cards.append([_title(kit.keys.get(ability, ability), words[0]), words[1], kit.color(), &"", KitIcons.ability(kit.id, ability), kit.id, ability])
+
+
+## The button and what it does by name, or the button alone where nothing has a name.
+func _title(key: StringName, called: String) -> String:
+	if run.story.has_rule(KitStation.Rule.NAMES):
+		called = ""
+	return called if key.is_empty() else ("{%s}   %s" % [key, called]).strip_edges()
 
 
 ## Whether the card that is up waits for him to use what it is about.
@@ -249,7 +259,28 @@ func _fill(bar: Dictionary, share: float) -> void:
 	(bar.fill as ColorRect).size.x = bar.wide * clampf(share, 0.0, 1.0)
 
 
+## Dark behind the top lines: a Fortress's crystals and a bright sky stand right there.
+func _build_shade() -> void:
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.0, 0.0, 0.0, SHADE))
+	fade.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
+	fade.add_point(0.55, Color(0.0, 0.0, 0.0, SHADE * 0.8))
+	var picture := GradientTexture2D.new()
+	picture.gradient = fade
+	picture.width = 4
+	picture.height = 64
+	picture.fill_to = Vector2(0.0, 1.0)
+	var shade := TextureRect.new()
+	shade.texture = picture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	shade.offset_bottom = SHADE_HIGH
+
+
 func _build_top() -> void:
+	_build_shade()
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override(&"separation", 6)
@@ -557,9 +588,10 @@ func _on_met(kind: StringName) -> void:
 
 func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
 	var words: Array = KitText.COMBOS[id]
+	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
 	if first:
-		card(words[0], words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
-	else:
+		card(words[0] if named else "", words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
+	elif named:
 		say(words[0])
 
 
@@ -599,7 +631,7 @@ func _process(delta: float) -> void:
 	_light_text.text = KitText.with_buttons(run.progress.share_text())
 	(_light.back as Control).visible = not run.progress.has_everything()
 	_fill(_light, run.progress.share())
-	_hint.text = run.hand.hint_text()
+	_hint.text = KitText.with_buttons(run.hand.hint_text())
 	_line_left -= dt
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
 	_spoken_left -= dt

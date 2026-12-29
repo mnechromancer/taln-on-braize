@@ -105,7 +105,7 @@ func is_talking() -> bool:
 ## Said at this moment of the run, this much later.
 func moment(name: StringName, after: float) -> void:
 	if story.is_on() and _much() == Much.ALL and not KitTalkText.pieces(name).is_empty():
-		_due.append({"name": name, "left": after, "waits": INF})
+		_due.append({"name": _or_more(name), "left": after, "waits": INF})
 
 
 ## Something happened, and one of them says so, unless one of them just did.
@@ -217,6 +217,20 @@ static func pick(pool: StringName) -> int:
 			state.keep_talk()
 			return i
 	return -1
+
+
+## That pool, or the one for any station once everything in it is used (P2-80):
+## he comes to some stations many times. Both used up, they begin again.
+func _or_more(pool: StringName) -> StringName:
+	var more := StringName("more." + String(pool).get_slice(".", 1))
+	if story.is_past() or KitTalkText.pieces(more).is_empty() or _has_fresh(pool):
+		return pool
+	if _has_fresh(more):
+		return more
+	for one: StringName in [pool, more]:
+		var used: Array = Meta.state().talk_used.get(one, [])
+		Meta.state().talk_used[one] = used.slice(-1) if used.size() > 1 else []
+	return pool
 
 
 static func _has_fresh(pool: StringName) -> bool:
@@ -406,7 +420,10 @@ func tell_a_piece() -> Array:
 ## What they say once it is over.
 func last_words(held: bool) -> Array:
 	var pool := StringName("%s.%s" % [story.station.id, "held" if held else "closed"])
-	return [] if KitTalkText.pieces(pool).is_empty() else KitTalkText.pieces(pool)[pick(pool)]
+	if KitTalkText.pieces(pool).is_empty():
+		return []
+	pool = _or_more(pool)
+	return KitTalkText.pieces(pool)[pick(pool)]
 
 
 # --- memories --------------------------------------------------------------------

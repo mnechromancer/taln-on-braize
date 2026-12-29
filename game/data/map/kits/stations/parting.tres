@@ -12,6 +12,7 @@ after = Array[StringName]([&"quiet_field"])
 gives = Array[StringName]([&"giant", &"bull"])
 crowd = 2.1
 stones = 0.8
+again_stones = 0.75
 ghosts = 0.5
 watchers = PackedVector2Array(0, -130, -4, -132, 4, -132, -8, -133, 8, -133, -12, -133, 12, -133, -16, -132, 16, -132)
 watchers_go = 17.0

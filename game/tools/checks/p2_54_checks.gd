@@ -27,6 +27,7 @@ func _run() -> void:
 	await _check_asides()
 	await _check_much()
 	await _check_menu()
+	await _check_more()
 	await _check_memories()
 	print("")
 	print("MANUAL  Whether the lines can be read in a fight, and whether it is too much or too little.")
@@ -413,6 +414,28 @@ func _check_menu() -> void:
 	_check("Screens: a piece of the horse before the next run, and the same if he looks again", menu.asks == &"story" and meta.talk_told.get(&"horse") == told + 1
 			and first.contains(KitTalkText.pieces(&"horse")[told][0][1]) and _screen(menu) == first, first)
 	paused = false
+
+
+## He comes to some stations many times (P2-80): once their own is used up they
+## say something that is right anywhere, and nothing twice before all of it.
+func _check_more() -> void:
+	meta.wipe()
+	await _at(&"gates")
+	var own: Array = KitTalkText.pieces(&"gates.held")
+	var more: Array = KitTalkText.pieces(&"more.held")
+	var heard: Array = []
+	for i in own.size() + more.size():
+		heard.append(run.story.talk.last_words(true))
+	var twice: Array = heard.filter(func(piece: Array) -> bool: return heard.count(piece) > 1)
+	_check("More: the station's own first, then what is right anywhere, and nothing twice", heard.slice(0, own.size()) == own and heard.all(func(piece: Array) -> bool: return own.has(piece) or more.has(piece))
+			and twice.is_empty() and more.size() > 5, "%d of its own, %d more" % [own.size(), more.size()])
+	var last: Array = heard[-1]
+	_check("More: all of it used, they begin again with its own", own.has(run.story.talk.last_words(true)) and run.story.talk.last_words(true) != last, "")
+	await _at(&"eleven")
+	for i in KitTalkText.pieces(&"eleven.held").size() + 2:
+		if more.has(run.story.talk.last_words(true)):
+			more = []
+	_check("More: none of it on Roshar", not more.is_empty(), "")
 
 
 func _check_memories() -> void:

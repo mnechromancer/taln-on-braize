@@ -186,6 +186,12 @@ func _check_stair() -> void:
 	var slot: Dictionary = hud._slots[&"left"]
 	_check("Stair: nothing has its name, but it has its icon", (slot.name as Label).text.is_empty() and (slot.icon as KitIcon).shown != &""
 			and not (hud._bars[&"well"].name as Label).visible and not (hud._kits[0].name as Label).text.contains("Meteor") and hud._aim.text == KitText.NAMELESS[&"both"], hud._aim.text)
+	hud.reset()
+	hud._introduce(run.earth())
+	hud._on_combo(&"pack", Vector3.ZERO, true)
+	var titles: Array = hud._cards.map(func(one: Array) -> String: return one[0])
+	_check("Stair: nor do the cards name it, or what is said of a kit", titles == ["{left}", "{right}", "{q}", ""] and run.called(run.hand.id) == KitText.THIS_ONE and run.called(&"earth") != KitText.NAMES[&"earth"], str(titles))
+	hud.reset()
 	story.kit_left = story.station.kit_warning - 0.05
 	await _ticks(3)
 	var next: Kit = story.next_kit

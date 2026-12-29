@@ -163,7 +163,7 @@ func toggle_auto(index: int) -> void:
 	done[&"auto"] = true
 	var kit: Kit = run.kits[index]
 	kit.auto_on = not kit.auto_on
-	run.say((KitText.AUTO_ON if kit.auto_on else KitText.AUTO_OFF) % KitText.NAMES[kit.id])
+	run.say((KitText.AUTO_ON if kit.auto_on else KitText.AUTO_OFF) % KitText.big(run.called(kit.id)))
 	auto_changed.emit(kit)
 
 

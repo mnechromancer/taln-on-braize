@@ -443,4 +443,5 @@ func hint_text() -> String:
 	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find)
 	if seam == null:
 		return ""
-	return "Q   %s   %s" % [KitText.TOWER_NAMES[seam.kind], KitText.STONE % TOWERS[seam.kind].cost]
+	var cost: String = KitText.STONE % TOWERS[seam.kind].cost
+	return "{q}   %s" % cost if run.story.has_rule(KitStation.Rule.NAMES) else "{q}   %s   %s" % [KitText.TOWER_NAMES[seam.kind], cost]

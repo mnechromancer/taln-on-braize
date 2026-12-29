@@ -1891,3 +1891,18 @@ They tell their talks in pieces over many runs, in the middle of a fight, and a 
 | 3 | The talks that are no memory have a name and a picture too: Whose left, His grandmother's pot, Toa'uma's cousin, The marks on the wall, Guessing, Who brought Toa'uma, The tooth, When Toa'uma was big, The nine | `KitText.TALKS`, `art/pixel/icons/src/story.txt` | The page shows them all |
 
 The names in row 3 are proposals.
+
+### v1.94 — 2026-12-29 (P2-80: a place he comes to again)
+
+He comes to a station again after it is Closed, and since v1.90 after it is Held, and several stations had one piece for the end and one for a Fortress.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Once a station's own pieces for its beginning, a Fortress down, Held and Closed are used, they say one of 33 that are right anywhere, and nothing twice before all of them. Not on Roshar | `KitTalk._or_more`, the pools `more.*` | Three runs at The Gates ended with the same four lines |
+| 2 | 22 new calls: the Thunderclast going down on its knees and getting up, the Well low, a quiet moment | `bark.opens`, `.rises`, `.well_low`, `.quiet` | He hears these in every run, and there were three to six of each |
+| 3 | Where nothing has a name, neither do the cards for his buttons and for two kits together, the lines about a kit, a Fortress or the Thunderclast, or the Earthshaper's hint | `KitRun.called`, `KitHud._title` | The Unlettered Stair said "Left button   Strike" |
+| 4 | The Earthshaper's hint names the button he has set for a tower. It always said Q | `EarthKit.hint_text` | Keys can be changed since v1.87, and a controller has no Q |
+| 5 | It is darker behind the lines at the top of the screen | `KitHud._build_shade` | A Fortress's eye and crystals stand right behind them when he is near, and a bright sky on Roshar |
+| 6 | Back at the last four and The Parting: less Health for the Fortresses and the Thunderclast (`again_stones` The Parting 0.75, The Muster and The Unlettered Stair 0.6, Where He Kept the Count 0.65), and fewer of them where he doesn't sleep (`also_crowd` 0.6) | the stations' `.tres` | The bot's runs there took 6 to 9 minutes |
+
+The 55 pieces were written as 71, judged blind by Sonnet (3 of ours among 12, the others by people): 15 of 66 called an AI's, people's 25 of 198. The 16 most suspected went. The other 50 with fresh judges: 10 of 51 called an AI's, people's 31 of 153.

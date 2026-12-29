@@ -13,4 +13,4 @@ gives = Array[StringName]([])
 crowd = 1.25
 stones = 0.8
 again_crowd = 0.7
-again_stones = 0.8
+again_stones = 0.65

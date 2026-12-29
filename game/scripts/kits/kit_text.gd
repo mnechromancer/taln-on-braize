@@ -397,6 +397,11 @@ const NAMELESS: Dictionary[StringName, String] = {
 	&"breaker": "Bring that one down.",
 	&"walks": "It walks. Stop it.",
 }
+## And what they are called there.
+const THIS_ONE := "this one"
+const ANOTHER_ONE := "another one"
+const NAMELESS_FELL := "It's down"
+const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back. It goes on by itself until you take it."
 const FELL_THROUGH := "You fell through"
@@ -528,6 +533,11 @@ static func of(kit: StringName, ability: StringName) -> Array:
 		&"right":
 			return RIGHT[kit]
 	return ABILITIES[ability]
+
+
+## With a capital, where it begins a line.
+static func big(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## A talk's name: the memory's it is, the place's on Roshar it is about.

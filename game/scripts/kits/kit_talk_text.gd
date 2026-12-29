@@ -9,7 +9,8 @@ extends RefCounted
 ## A talk (TOPICS) is told piece by piece, in this order, over many runs. A pool
 ## is one piece at a time, none twice before all are used: "<station>.begin",
 ## ".fortress", ".held" and ".closed"; "bark.<what happened>"; "after.<memory>",
-## what they say once he has given that memory up; "other", when somebody
+## what they say once he has given that memory up; "more.begin", ".fortress",
+## ".held" and ".closed", for any station once its own are used; "other", when somebody
 ## else has Toa'uma's voice (he is kind, and his grammar is right); "past.<call>",
 ## a call as it is on Roshar, where there is no Well, and what only happens there
 ## (a storm, a copy of him leaping, a boat: KitTalk.there).
@@ -632,6 +633,130 @@ T: Yes, I'd seen that.
 
 T: It's all on the left here, if I remember.
 U: Some is on right.
+
+# more.begin
+U: Did you sleep?
+T: I don't think I did, no.
+
+T: Which way was it?
+U: Straight. You see road? That way.
+
+U: Do you have everything?
+T: What would I have?
+
+T: I'll go up the left first and have a look.
+U: And if nobody is on left?
+T: Then I'll come back.
+
+U: I hear them.
+T: Already?
+U: They were here before you.
+
+U: I want to be in front this time.
+T: You can't be in front, I've got to see where I'm going.
+
+U: Go slow this time.
+T: I did go slow.
+U: You ran!
+
+U: Who is that, by stone?
+T: Where?
+U: No, he's gone now.
+
+T: Have we got time to eat something?
+U: No.
+
+# more.fortress
+T: Mind, there's bits still coming down.
+U: On you. I'm in pot.
+
+U: There's one climbing out.
+T: Where?
+U: At back. He has no arms, let him go.
+
+T: Is my ear bleeding?
+U: Which one?
+T: This one.
+U: Little bit.
+
+U: That took long time.
+T: Well, it was a big one.
+
+T: Hang on, I've got dust in my eyes.
+U: They're coming from front. Turn round.
+
+U: They have blankets in there.
+T: How many?
+U: Why, do you want one?
+
+U: You can stop hitting it now.
+T: Is it down?
+U: It's down long time.
+
+T: Which one was that?
+U: What do you mean, which one? This one!
+
+T: I thought it'd be harder than that.
+U: You were in there since morning!
+
+U: What did it say?
+T: Who?
+U: Fortress. It said something, when it went.
+
+# more.held
+T: I need to sit down.
+U: There's stone behind you.
+T: Is it clean?
+U: Is it clean!
+
+U: They go home.
+T: They haven't got a home.
+U: They go somewhere.
+
+U: Your hand is open again.
+T: It's only the top of it.
+U: Put something on.
+
+T: Somebody ought to have a look at that wall before the next lot.
+U: Who?
+T: Well, me.
+
+U: Stop walking. You can stop now.
+T: I'm just having a look round.
+
+T: Where's everybody gone?
+U: Behind hill. They'll come back.
+
+U: Eat something.
+T: What is there?
+U: There's that thing from before.
+T: I'm not eating that.
+
+T: I've got something in my shoe.
+U: Stone?
+T: I hope so.
+
+# more.closed
+U: Are you hurt?
+T: No. Well, a bit.
+
+U: We had them, at big stone.
+T: Yes.
+U: And then you went to look at other thing.
+
+U: Don't lie down here.
+T: I'm not, I'm sitting.
+
+T: They came in from the side.
+U: Which side?
+T: I didn't see. Yours, I think.
+U: It wasn't mine!
+
+U: Get up, they come to look at you.
+T: Let them look.
+
+T: I had one hanging on my leg. I couldn't get back.
+U: You could go back with him on leg.
 
 # back.horse
 T: She was gray.
@@ -1518,6 +1643,22 @@ U: Go for knee! No, other knee.
 
 T: Come on, come on, while it's down.
 
+U: Now, now, now!
+T: I'm going!
+
+T: Is it down?
+U: It's down! Go!
+
+T: Get round the side of it while it can't turn.
+
+U: Hit it where it's red!
+
+T: How long have we got?
+U: Don't talk! Hit it!
+
+U: It fell over. Did you see how it fell over?
+T: I see it, I see it.
+
 # bark.rises
 T: It's getting up again.
 
@@ -1526,6 +1667,21 @@ U: It's up. It goes to Well, it doesn't look at you.
 T: Get back to the Well. Quick as you can.
 
 U: You had all that time, and now look.
+
+U: It has one foot up.
+T: Yes, all right.
+
+T: That's all we're getting. Mind out, it's coming up.
+
+U: It stands! Come back!
+T: One more.
+U: No!
+
+T: It's up. Where's it off to?
+U: Where do you think? To Well!
+
+U: Taln, it looks at me.
+T: It's not looking at you.
 
 # bark.down
 U: You were gone long time.
@@ -1550,6 +1706,16 @@ T: I can see that.
 T: Everyone back! Leave that, get back to the Well!
 
 U: Look at Well! Taln! Look at it!
+
+U: There's only little bit left in it!
+
+U: It's nearly out!
+T: I'm coming, I'm coming.
+
+T: How bad is it?
+U: Bad!
+
+T: Who's on the Well? Get them off it!
 
 # bark.at_well
 U: They're going to Well.
@@ -1589,6 +1755,29 @@ T: Drink something, if there's anything left.
 
 U: How many was that?
 T: Don't start.
+
+U: What are you looking for?
+T: I had a bit of string.
+
+U: One is lying there and he looks at you.
+T: He's all right. He can't get up.
+
+T: My back's gone.
+U: Gone where?
+
+U: It smells here.
+T: That's them.
+U: No, it's you.
+
+T: Move over, you're digging into me.
+U: I'm in pot! How do I move over?
+
+U: Do you know this song?
+T: You're not singing anything.
+U: In my head. Do you know it?
+
+T: I can't get this open.
+U: Use teeth.
 
 # bark.kit_bearer
 T: You won't get through that slab. Go round him.
