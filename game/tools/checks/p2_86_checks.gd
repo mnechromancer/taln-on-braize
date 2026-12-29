@@ -139,6 +139,9 @@ func _check_words() -> void:
 	for when: StringName in [&"marks", &"stuck"]:
 		_check("Words: he is told once: %s" % words[when], told.count(words[when]) >= 1, "%d times" % told.count(words[when]))
 	_check("Words: no key by its name", not (words.again as String).contains("Ctrl") and KitText.with_buttons(words.again) != words.again, KitText.with_buttons(words.again))
+	run.say(words.again)
+	var hud: KitHud = run.get_node(^"KitHud")
+	_check("Words: the screen names the button there", hud._line.text == KitText.with_buttons(words.again) and not hud._line.text.contains("{"), hud._line.text)
 
 
 func _check_body() -> void:

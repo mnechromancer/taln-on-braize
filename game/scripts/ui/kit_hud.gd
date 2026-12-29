@@ -645,7 +645,7 @@ func _build_kit() -> Control:
 
 ## A line over the middle, for a moment.
 func say(text: String) -> void:
-	_line.text = text
+	_line.text = KitText.with_buttons(text)
 	_line_left = LINE_SECONDS
 
 

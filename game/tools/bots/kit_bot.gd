@@ -74,6 +74,8 @@ var _aim: Vector3 = Vector3.ZERO
 var _holding: Dictionary = {}
 var _way: KitWay
 var _stone: KitFoeStone
+## Beats in a row in which there was nothing for Meteor to do.
+var _idle: int = 0
 var _shy: float = 0.0
 var _marked_for: float = 0.0
 var _under_left: float = 0.0
@@ -635,6 +637,13 @@ func _meteor(goal: Vector3) -> bool:
 		to = stone.global_position + (me - stone.global_position).normalized() * (stone.radius + 0.8)
 	elif goal.distance_to(me) > 26.0:
 		to = me.move_toward(goal, 26.0)
+	if to == null and _idle >= 3 and stone:
+		# Too near to throw himself, too far to strike, with a wall of his in between: over it.
+		_idle = 0
+		_look(stone.global_position)
+		throws += 1
+		_start_holding(&"right", 1.5, stone.global_position + (me - stone.global_position).normalized() * (stone.radius + 0.8))
+		return true
 	var by: Variant = _stone_on_the_way(to) if banks and to != null else null
 	if by != null:
 		_hands.release(&"left")
@@ -662,6 +671,9 @@ func _meteor(goal: Vector3) -> bool:
 	else:
 		_basic(null)
 		_look(goal)
+		_idle += 1
+		return true
+	_idle = 0
 	return true
 
 

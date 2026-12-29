@@ -296,6 +296,8 @@ func _look(run: KitRun) -> void:
 	_wrong("no kit and nothing asked", not paused and run.hand == null and not run.over)
 	# The end itself takes a few seconds before anything is asked.
 	_wrong("over and nothing asked", run.over and menu.asks == &"" and not pages, "", 15.0)
+	var raw: String = _raw_text(run)
+	_wrong("a text with a hole in it", raw != "", raw, 1.0)
 	if paused or run.hand == null or run.over:
 		return
 	var at: Vector3 = taln.global_position
@@ -317,6 +319,15 @@ func _look(run: KitRun) -> void:
 	# What piles up: nodes on the same map a good while later.
 	if int(clock) % 30 == 0:
 		_wrong("nodes pile up", Performance.get_monitor(Performance.OBJECT_NODE_COUNT) > 9000.0, "%d" % Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+
+
+## What can be read that still has the name of a button or a place for a number in it.
+func _raw_text(run: KitRun) -> String:
+	for one: Node in run.find_children("*", "Control", true, false):
+		var text: String = (one as Label).text if one is Label else (one as Button).text if one is Button else ""
+		if text != "" and (one as Control).is_visible_in_tree() and (text.contains("{") or text.contains("%s") or text.contains("%d")):
+			return text
+	return ""
 
 
 # --- its ears --------------------------------------------------------------------
