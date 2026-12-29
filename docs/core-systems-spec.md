@@ -1657,3 +1657,17 @@ The lines of the three runs on Roshar were called AI 31% of the time by the last
 |---|---|---|---|
 | 1 | 21 exchanges are new or changed: most of the talks of Eleven Years, The Night Before and The Ferry, and one each about the horse, the soldiers and the rain, and at five stations | `KitTalkText` | The ones judges caught had a small image or a reversal at the end. What passes is logistics, numbers and bickering |
 | 2 | On Roshar they say something about what only happens there: a storm on the way, a storm that has gone over, a full boat that leaves, a copy that leaps within `copy_range` of him. In one run nobody says any of it twice: a call comes at most as often as it has pieces. The usual gaps between calls apply | `KitTalk.there`, `KitPast.happened`, `KitTalkText` (`past.storm`, `past.storm_over`, `past.boat`, `past.copy`) | They talked through a storm as if there was none. The grass going in is also how a player who doesn't look at the bar learns that one is coming |
+
+### v1.76 — 2026-12-29 (P2-61: Three roads again, and a warning for the Well)
+
+After v1.73 the bot Held Three roads in 2 of 8 runs begun as Earthshaper or Plaguebringer. Nearly every point off the Well was a big one that walked in while he was about 100 m away, and nothing told him. That map has three Fortresses where the first one has two.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever is within `watch_range` of the Well is counted by what they would take off it. The end of the Well's bar shows that part in red | `KitWatch`, `KitHud._show_well` | He sees what is about to happen, not what has |
+| 2 | At `watch_cost` points or more, with him farther off than `watch_far`, he is told: a sound, Toa'uma or Taln says so (`bark.at_well`, six of them, `past.at_well` on Roshar), the Well's icon beats, a ring goes out from it on his map, and an arrow at the edge of the picture shows which way it is and how far. It stops once he is near or they are gone, and he is told again after `watch_again` at the earliest | `KitWatch.warned`, `KitPointer`, `KitTalk` | A run of eight minutes shouldn't end over something nobody mentioned |
+| 3 | Nothing of it at Where He Kept the Count, at The Quiet Field, or on the Ferry once they are away | `KitStory.tells_of_well` | Nobody counts, nothing warns him, nobody is left |
+| 4 | On Three roads a wave takes one road until his third kit, before it was his second | `KitMapLayout.alone_until` | |
+| 5 | Its three Fortresses have 0.7 of a Fortress's Health. A station there keeps its own (`stones`) | `KitMapLayout.fortress_times` | Together about what the two on the first map have |
+
+Fewer enemies didn't help: at 0.8 of a wave Earthshaper Held 0 of 4. With 4 and 5 the bot Held 11 of 16: Plaguebringer 8 of 8, Earthshaper 3 of 8. The first map with the same starts: 6 of 8. Earthshaper is still the hard way to begin there: three of its losses came after the third Fortress was down or nearly down, with the Thunderclast on its way.

@@ -43,6 +43,9 @@ var _slots: Dictionary[StringName, Dictionary] = {}
 var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
+var _pointer: KitPointer
+## What those near the Well would take off it, at the end of its bar.
+var _risk: ColorRect
 var _line: Label
 var _line_home: float = 0.0
 var _line_left: float = 0.0
@@ -96,6 +99,10 @@ func _ready() -> void:
 	_cross.run = run
 	_root.add_child(_cross)
 	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pointer = KitPointer.new()
+	_pointer.run = run
+	_root.add_child(_pointer)
+	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top()
 	_build_bottom()
 	_build_kits()
@@ -234,6 +241,10 @@ func _build_top() -> void:
 		bar["caption"] = one[1]
 		row.add_child(_with_icon(bar, one[3], one[1], DIM, 14))
 		_bars[one[0]] = bar
+	_risk = ColorRect.new()
+	_risk.color = KitLook.foe_crack()
+	_risk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(_bars[&"well"].back as Control).add_child(_risk)
 	_past = _bar(Vector2(200.0, 9.0), KitLook.PALETTE.color(&"day_low"))
 	var past: Control = _with_icon(_past, &"storm", "", TEXT, 15)
 	past.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -524,7 +535,7 @@ func _process(delta: float) -> void:
 	var dt: float = KitClock.real_delta(delta)
 	_aim.text = run.aim_text()
 	_aim_icon.shown = &"fortress" if run.breaker.is_shut else &"thunderclast"
-	_fill(_bars[&"well"], run.well_health / run.tuning.well_health)
+	_show_well()
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
 	_show_stone(_bars[&"breaker"], run.breaker)
@@ -573,6 +584,20 @@ func _process(delta: float) -> void:
 			_card_left = CARD_SECONDS
 			_card_up = 0.0
 	_show_pops(dt)
+
+
+## How the Well stands, and the end of it that those near it are about to take.
+func _show_well() -> void:
+	var bar: Dictionary = _bars[&"well"]
+	var share: float = run.well_health / run.tuning.well_health
+	_fill(bar, share)
+	var gone: float = minf(run.watch.cost / run.tuning.well_health, share) if run.story.tells_of_well() else 0.0
+	_risk.visible = gone > 0.0
+	_risk.position = Vector2(2.0 + bar.wide * (share - gone), 2.0)
+	_risk.size = Vector2(bar.wide * gone, (bar.fill as ColorRect).size.y)
+	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01)
+	_risk.color.a = 0.45 + 0.55 * beat if run.watch.warns else 0.75
+	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), beat * 0.8) if run.watch.warns else Color.WHITE
 
 
 func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
@@ -781,6 +806,9 @@ class KitMap:
 		if run.story.past:
 			run.story.past.draw_on(self, at)
 		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
+		if run.watch.warns:
+			var beat: float = fposmod(Time.get_ticks_msec() * 0.0012, 1.0)
+			draw_arc(at(run.well_at()), 6.0 + 12.0 * beat, 0.0, TAU, 24, Color(KitLook.foe_light(), 1.0 - beat), 2.0)
 		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():
 			if not foe.is_down:

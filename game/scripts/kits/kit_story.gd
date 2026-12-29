@@ -226,6 +226,12 @@ func pick_wave_place() -> void:
 	wave_place = next + 1 if wave_place >= 0 and next >= wave_place else next
 
 
+## Whether anybody can say that the Well is in danger: not where nobody counts,
+## not where nothing warns him, and not once they are all away.
+func tells_of_well() -> bool:
+	return not has_rule(KitStation.Rule.COUNT) and not has_rule(KitStation.Rule.WARNING) and (past == null or past.can_be_saved())
+
+
 ## Whether his map shows somebody who stands here.
 func shows(at: Vector3) -> bool:
 	if dark:

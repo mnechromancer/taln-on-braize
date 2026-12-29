@@ -65,10 +65,13 @@ enum Goal { WELL, TOWN, OTHER }
 @export_range(0.0, 10.0, 0.05) var crowd: float = 1.0
 ## A wave comes down this many of the roads; which one it leaves out goes round.
 @export_range(1, 9, 1) var roads_a_wave: int = 1
-## The same while he has only one kit; 0: no difference. A station keeps to the other one.
+## The same until he has `alone_until` kits; 0: no difference. A station keeps to the other one.
 @export_range(0, 9, 1) var roads_alone: int = 0
+@export_range(1, 4, 1) var alone_until: int = 2
 ## The Well's own guards, this many times as many on each road.
 @export_range(1.0, 5.0, 0.25) var guards_times: float = 1.0
+## Its Fortresses have this many times the Health they have elsewhere. A station has `stones` instead.
+@export_range(0.1, 5.0, 0.05) var fortress_times: float = 1.0
 ## The breaker walks this many times as fast as KitRunTuning says.
 @export_range(0.1, 10.0, 0.05) var walk_pace: float = 1.0
 ## Under a road whose outpost is down he goes this many times as fast, so near

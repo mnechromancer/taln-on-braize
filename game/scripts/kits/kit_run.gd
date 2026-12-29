@@ -65,6 +65,8 @@ var hand: Kit
 var scent: KitScent
 ## What the kits he has put away know of him.
 var sense: KitSense
+## Who is about to get into the Well.
+var watch: KitWatch
 var outposts: Array[KitFoeStone] = []
 var breaker: KitFoeStone
 var breaker_walks: bool = false
@@ -160,6 +162,8 @@ func _ready() -> void:
 		stone.chipped.connect(_on_chipped.bind(stone))
 		stone.fell.connect(_on_stone_fell)
 	sense = KitSense.new(self)
+	watch = KitWatch.new(self)
+	watch.warned.connect(func() -> void: sounds.tell(&"well", 1.5))
 	for kit: Kit in $Kits.get_children():
 		kits.append(kit)
 		kit.set_up(self)
@@ -201,7 +205,7 @@ func begin(first: StringName, everything: bool = false) -> void:
 	if story.is_on():
 		tougher *= story.station.stones
 	for stone in all_stones():
-		stone.set_up(stone.max_hp * tougher, stone.is_shut)
+		stone.set_up(stone.max_hp * tougher * (1.0 if stone.is_breaker or story.is_on() else layout.fortress_times), stone.is_shut)
 	take_kit(kit(first))
 	# Down from the whole map to behind his shoulder.
 	camera().show_all()
@@ -230,6 +234,7 @@ func reset_for_cycle() -> void:
 	combos.clear()
 	by_ground.clear()
 	_counted_kills = 0
+	watch.reset()
 	over = false
 	_next_wave = tuning.first_wave
 	_next_eye = 5.0
@@ -593,6 +598,7 @@ func _physics_process(delta: float) -> void:
 	if gates:
 		gates.tick(delta)
 	_watch_well()
+	watch.tick(delta)
 	_clear_the_way()
 	_count_ground(delta)
 	_open_eyes(delta)
@@ -660,7 +666,7 @@ func _send_waves(delta: float) -> void:
 	var size: float = progress.wave_size(wave) * layout.crowd * (story.station.crowd if story.is_on() else 1.0)
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
-	wave_roads = layout.roads_of(wave, owned_kits().size() < 2 and not story.is_on())
+	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
 		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 and story.wave_place < 0 else _wave_from(road)
@@ -763,12 +769,19 @@ func _watch_well() -> void:
 			fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 5, KitLook.PALETTE.color(&"well_glow"), 3.0)
 			_swarm.set_enemy_lifetime(slot, 0.001)
 			continue
-		var toll: float = maxf(foes.toll_of(type), story.past.toll_of(type) if story.past else 0.0)
-		cost += toll if toll > 0.0 else tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
+		cost += toll_of(type)
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
 		_swarm.set_enemy_lifetime(slot, 0.001)
 	if cost > 0.0:
 		_hurt_well(cost)
+
+
+## What one of them takes off the Well.
+func toll_of(type: SwarmType) -> float:
+	if type and type.id == KitStory.NOT_THERE:
+		return 0.0
+	var toll: float = maxf(foes.toll_of(type), story.past.toll_of(type) if story.past else 0.0)
+	return toll if toll > 0.0 else tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
 
 
 func _hurt_well(amount: float) -> void:

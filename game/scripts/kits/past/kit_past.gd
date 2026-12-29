@@ -87,3 +87,8 @@ func title() -> String:
 ## Where somebody with sense goes now, or null (the bot asks).
 func safe_place(_from: Vector3) -> Variant:
 	return null
+
+
+## Whether there is still somebody to go back for.
+func can_be_saved() -> bool:
+	return true

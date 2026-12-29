@@ -85,6 +85,9 @@ func _check_waves() -> void:
 	var one: Array = range(1, 4).map(func(wave: int) -> Array[int]: return three.roads_of(wave, true))
 	_check("Three roads: with one kit a wave takes one road, and all three take turns", one.all(func(roads: Array[int]) -> bool: return roads.size() == 1)
 			and one.reduce(func(seen: Array, roads: Array[int]) -> Array: return seen + roads, []).size() == 3 and one[0] != one[1] and one[1] != one[2] and one[0] != one[2], str(one))
+	_check("Three roads: that lasts until the third kit, and its Fortresses have less Health than two of them have elsewhere",
+			three.alone_until == 3 and three.fortress_times < 1.0 and _layout(&"two").fortress_times == 1.0 and _layout(&"two").alone_until == 2,
+			"until %d kits, %.2f" % [three.alone_until, three.fortress_times])
 
 
 func _check_map(map: StringName) -> void:

@@ -186,6 +186,9 @@ func _goal() -> Vector3:
 	if threat >= 0 and _swarm.query_count_in_radius(run.well_at(), WATCH) >= ENOUGH:
 		var at: Vector3 = _swarm.get_enemy_position(threat)
 		return at.move_toward(run.well_at(), 4.0 if run.hand != run.plague() else 12.0)
+	# He is told of them from farther away, and goes back.
+	if run.watch.warns:
+		return run.watch.nearest.move_toward(run.well_at(), 4.0)
 	var stone: KitFoeStone = _target()
 	if stone == null:
 		return Vector3(0.0, 0.0, -20.0)

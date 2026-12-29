@@ -1049,3 +1049,16 @@ watch = [
     "game/shaders/kit_*",
     "game/tools/checks/p2_41_base.gd",
 ]
+
+[suites.p2_61]
+script = "game/tools/checks/p2_61_checks.gd"
+about = "somebody is about to get into the Well and he is far away: what is counted, when he is told and when it is over, the end of the Well's bar, the pointer and where it stands, the call, the stations where nobody says anything"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_pointer.gd",
+    "game/tools/checks/p2_41_base.gd",
+]

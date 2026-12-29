@@ -116,6 +116,10 @@ func ends_when_down() -> bool:
 	return true
 
 
+func can_be_saved() -> bool:
+	return not alone
+
+
 func number() -> float:
 	return over_there
 

@@ -22,6 +22,7 @@ const OPENS := &"bark.opens"
 const RISES := &"bark.rises"
 const DOWN := &"bark.down"
 const WELL_LOW := &"bark.well_low"
+const AT_WELL := &"bark.at_well"
 const SMALL := &"bark.quiet"
 
 var tuning: KitTalkTuning = TUNING
@@ -58,6 +59,7 @@ func _init(of: KitStory) -> void:
 	run.breaker_opened.connect(call_out.bind(OPENS))
 	run.breaker_rose.connect(call_out.bind(RISES))
 	run.taln().came_back.connect(call_out.bind(DOWN))
+	run.watch.warned.connect(call_out.bind(AT_WELL))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
 
 

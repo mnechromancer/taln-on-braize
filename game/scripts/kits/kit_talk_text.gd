@@ -1057,6 +1057,16 @@ T: I can see that.
 
 T: Everyone back! Leave that, get back there!
 
+# past.at_well
+T: Something's got past us.
+U: I said this already. Go back.
+
+T: How far back is it?
+U: Far. Go under, it's quicker.
+
+U: Back! Back! They're nearly in it!
+T: Which side?
+
 # past.storm
 U: What is that noise?
 T: That's only the grass. It goes in when there's one on the way.
@@ -1155,6 +1165,27 @@ T: I can see that.
 T: Everyone back! Leave that, get back to the Well!
 
 U: Look at Well! Taln! Look at it!
+
+# bark.at_well
+U: They're going to Well.
+T: How many?
+U: Enough! Go back!
+
+U: Who is at Well?
+T: Nobody.
+U: Yes, nobody! Go back!
+
+T: Something's got past us.
+U: I said this already. Go back.
+
+U: You're too far from Well.
+T: I know I am.
+
+T: How far back is it?
+U: Far. Go under, it's quicker.
+
+U: Back! Back! They're nearly in it!
+T: Which side?
 
 # bark.quiet
 T: Sit down a minute, if you want.

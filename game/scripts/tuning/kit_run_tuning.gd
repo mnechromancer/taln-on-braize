@@ -34,6 +34,13 @@ extends Resource
 @export_range(0.0, 50.0, 0.5, "suffix:m") var well_radius: float = 0.0
 @export_range(0.0, 100.0, 0.5) var well_cost: float = 0.0
 @export_range(0.0, 100.0, 0.5) var well_cost_big: float = 0.0
+## Who is near the Well (P2-61): counted this far out. He is told once they would
+## take so much off it, all together, and he is farther away than this, not
+## sooner than so long after the last time.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var watch_range: float = 0.0
+@export_range(0.0, 100.0, 0.5) var watch_cost: float = 0.0
+@export_range(0.0, 200.0, 1.0, "suffix:m") var watch_far: float = 0.0
+@export_range(0.0, 120.0, 1.0, "suffix:s") var watch_again: float = 0.0
 ## Mass from which one counts as big, there and for the kits.
 @export_range(0.0, 100.0, 0.5) var big_mass: float = 0.0
 
