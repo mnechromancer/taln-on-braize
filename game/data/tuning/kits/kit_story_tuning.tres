@@ -20,6 +20,7 @@ script = ExtResource("1_story")
 stations = Array[ExtResource("2_station")]([ExtResource("3_shelf"), ExtResource("4_watch"), ExtResource("5_gates"), ExtResource("6_quiet_field"), ExtResource("7_parting"), ExtResource("8_descent"), ExtResource("9_muster"), ExtResource("10_stair"), ExtResource("11_count")])
 past = Array[ExtResource("2_station")]([ExtResource("12_eleven"), ExtResource("13_night"), ExtResource("14_ferry")])
 past_on = true
+try_on = true
 begin_after = 2.0
 fortress_after = 2.5
 gift_after = 9.0

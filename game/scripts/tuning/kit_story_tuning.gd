@@ -10,6 +10,9 @@ extends Resource
 ## Without past_on nothing of them can be seen.
 @export var past: Array[KitStation] = []
 @export var past_on: bool = false
+## Whether his path has a row to try any station without the ones before it.
+## For whoever tests the game; nothing done there is kept.
+@export var try_on: bool = false
 
 @export_group("What they say")
 ## After he begins, and after the Fortress falls.

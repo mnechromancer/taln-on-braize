@@ -16,6 +16,7 @@ func _run() -> void:
 	await _check_muster()
 	await _check_stair()
 	await _check_count()
+	await _check_try()
 	print("")
 	print("MANUAL  Whether the dark can be played on a bright screen, and whether losing the kit he likes is fun or only annoying.")
 
@@ -218,3 +219,34 @@ func _check_count() -> void:
 	run._hurt_well(run.well_health - 5.0)
 	await _ticks(20)
 	_check("Count: nobody calls out that the Well is low", not run.story.talk._last_call.has(KitTalk.WELL_LOW), "")
+
+
+# --- trying one ----------------------------------------------------------------------
+
+func _check_try() -> void:
+	await _at(&"shelf")
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	run.story.reset()
+	run.hand = null
+	menu.ask_try()
+	var rows: int = menu.option_texts().size()
+	_check("Try: a tester can pick any of the nine from the first start", tuning.try_on and rows == tuning.stations.size() + 1 and meta.stations_held.is_empty(), "%d rows" % rows)
+	menu._shut()
+	run.story.begin(tuning.station(&"muster"), true)
+	await _ticks(3)
+	_check("Try: he has what the stations before it give", run.story.kits_from_before().size() == 3 and run.summon().owned
+			and run.summon().knows(&"giant") and run.summon().knows(&"lantern"),
+			"%s, %s" % [run.story.kits_from_before(), run.summon().known.keys()])
+	run._end(Cycle.Outcome.HELD)
+	for i in 600:
+		await physics_frame
+		if menu.asks == &"end":
+			break
+	_check("Try: nothing of it is kept, and the end screen leads back to the nine", meta.stations_held.is_empty() and meta.station_marks == 0 and meta.memories_due == 0
+			and menu.option_texts().size() == 4 and menu.option_texts()[1].ends_with(KitText.TRY_ROW), "%s" % [menu.option_texts()])
+	tuning.try_on = false
+	menu._held = 0.0
+	menu.ask_story()
+	_check("Try: one switch takes the row away", not " ".join(menu.option_texts()).contains(KitText.TRY_ROW), "%s" % [menu.option_texts()])
+	tuning.try_on = true
+	menu._shut()

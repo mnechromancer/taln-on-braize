@@ -208,6 +208,9 @@ func _check_menus() -> void:
 	menu._shut()
 	menu.ask_story()
 	wrong.append(await _fits(menu))
+	menu._shut()
+	menu.ask_try()
+	wrong.append(await _fits(menu))
 	meta.memories_given = []
 	meta.memories_due = 1
 	for id in KitTalkText.memories():

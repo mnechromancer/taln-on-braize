@@ -1623,7 +1623,7 @@ Jamison, 2026-12-29: "I'm considering adding previous desolations to taln [...] 
 
 Kit bot: with four full kits nobody got to the landing until enemies had four times the Health, so a station may set it (`tougher`: 2 on the first two, 4.5 on the Ferry). With that, Eleven Years was Held in 409 s with the town at 81, and storms took 87. The Night Before was Held in 519 s with the town at 60, 18 copies broken and none in the town. On the Ferry 116, 90 and 120 of 120 got over (three seeds), and he went down 20 to 22 s after the last boat. The bot uses its abilities faster than a person does, so it says little about how hard they are.
 
-### v1.73 — 2026-12-29 (P2-58: Three roads with one kit)
+### v1.73 — 2026-12-29 (P2-58: Three roads with one kit, a row to try any station)
 
 The bot had Held Three roads in 10 of 24 runs, never when it began as Earthshaper or Plaguebringer (0 of 12). One kit without Meteor's reach can't be on two roads of that length.
 
@@ -1633,5 +1633,6 @@ The bot had Held Three roads in 10 of 24 runs, never when it began as Earthshape
 | 2 | Twice as many of the Well's own guards on each road, 12 at most | `guards_times` | Somebody has to stand where he isn't |
 | 3 | 0.9 times as many walkers and runners. The Muster, on the same map, has 1.35 of its own to make up for both | `crowd` | |
 | 4 | No dark line along the lower edge of the picture | `pixel_outline.gdshader`, `repeat_disable` | Near the edge the pass looked round to the top of the picture, where the sky is, and drew an outline of 1 to 8 pixels |
+| 5 | On his path a row "Try any of the nine": he has what the stations before it give, and nothing of the run is kept. `try_on` in `kit_story_tuning.tres` takes it away, which a build for players needs | `KitStory.is_trying`, `KitMenu.ask_try` | The last five stations are eight runs away, and Jamison wants to review them today |
 
 Kit bot, four kits: Meteor 1 of 1, Summoner 1 of 1, Plaguebringer 1 of 2, Earthshaper 1 of 3, the lost ones after 328 to 531 s. The Muster was Held in 249 s with the Well at 100, so it could be harder still.

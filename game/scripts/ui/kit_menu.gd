@@ -133,9 +133,11 @@ func ask_start() -> void:
 		return
 	if KitStory.chosen != &"":
 		var station: KitStation = run.story.tuning.station(KitStory.chosen)
+		var only_try: bool = KitStory.chosen_to_try
 		KitStory.chosen = &""
+		KitStory.chosen_to_try = false
 		if station and station.map == run.layout.id:
-			_begin_station(station)
+			_begin_station(station, only_try)
 			return
 	_open(&"start", KitText.START_TITLE, KitText.START_LINES[run.progress.kits_in_a_run()])
 	_row(KitText.STORY, KitText.STORY_LINE, MenuLook.HONOR, ask_story, &"story")
@@ -174,7 +176,21 @@ func ask_story() -> void:
 	for station in open:
 		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
+	if story.tuning.try_on:
+		_two_columns((WIDTH - APART) * 0.5)
+		_row(KitText.TRY_ROW, "", MenuLook.DIM, ask_try, &"story")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
+	_rows[0].grab_focus()
+
+
+## Any of the nine, for whoever tests the game.
+func ask_try() -> void:
+	_open(&"try", KitText.TRY_ROW, KitText.TRY_NOTE)
+	_two_columns(MAP_WIDTH)
+	for station in run.story.tuning.stations:
+		var words: Dictionary = KitText.station(station.id)
+		_row(words.name, words.rule, station_color(station), _go_to_station.bind(station, true), words.icon)
+	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
 	_rows[0].grab_focus()
 
 
@@ -212,17 +228,18 @@ func _go_back() -> void:
 		ask_start()
 
 
-func _go_to_station(station: KitStation) -> void:
+func _go_to_station(station: KitStation, only_try: bool = false) -> void:
 	if station.map == run.layout.id and not run.over:
-		_begin_station(station)
+		_begin_station(station, only_try)
 		return
 	KitStory.chosen = station.id
+	KitStory.chosen_to_try = only_try
 	Cycle.director().scene_override = KitMapLayout.scene_of(station.map)
 	_start_over()
 
 
-func _begin_station(station: KitStation) -> void:
-	run.story.begin(station)
+func _begin_station(station: KitStation, only_try: bool = false) -> void:
+	run.story.begin(station, only_try)
 	if station.kit != &"" and not run.story.kits_held().has(station.kit):
 		run.progress.took.emit(run.kit(station.kit))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -312,6 +329,10 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	if run.story.is_past():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
+		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
+	elif run.story.is_trying:
+		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, true), &"again")
+		_row(KitText.TRY_ROW, "", MenuLook.TEXT, ask_try, &"story")
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_on() and held:
 		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on, &"go_on")

@@ -161,7 +161,7 @@ func _check_menu() -> void:
 	var rows: String = _rows_of(menu)
 	_check("Menu: his story is the first row, and shows what is open", row.contains(KitText.STORY) and menu.asks == &"story" and rows.contains("The Long Watch")
 			and rows.contains("The Gates") and not rows.contains("The Shelf") and not rows.contains("Quiet"), rows)
-	_press(menu, 2)
+	_press(menu, menu.option_texts().size() - 1)
 	for i in 10:
 		await process_frame
 	var back: bool = menu.asks == &"start"

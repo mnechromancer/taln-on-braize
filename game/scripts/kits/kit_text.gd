@@ -226,6 +226,8 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 	},
 }
 ## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
+const TRY_ROW := "Try any of the nine"
+const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
 const PAST_ROW := "Roshar, before"
 const PAST_LINE := "Desolations he remembers. You have everything there."
 const PAST_NOTE := "They are apart from the nine stations and change nothing there."

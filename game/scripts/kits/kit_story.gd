@@ -28,11 +28,14 @@ class Hole:
 
 ## The station the next scene begins with; the menu there takes it.
 static var chosen: StringName = &""
+## Whether he only tries it: as if he had Held all before it, and nothing is kept.
+static var chosen_to_try: bool = false
 
 var tuning: KitStoryTuning = preload("res://data/tuning/kits/kit_story_tuning.tres")
 var run: KitRun
 ## This run's station, or null in free play.
 var station: KitStation
+var is_trying: bool = false
 var holes: Array[Hole] = []
 ## Where the last wave came from, on a station with places of its own.
 var wave_place: int = -1
@@ -66,6 +69,8 @@ func set_up(of: KitRun) -> void:
 # --- what is open, and what he has ------------------------------------------------
 
 func is_held(id: StringName) -> bool:
+	if is_trying and station:
+		return tuning.stations.find(tuning.station(id)) < tuning.stations.find(station)
 	return Meta.state().stations_held.has(id)
 
 
@@ -123,10 +128,11 @@ func has_rule(rule: KitStation.Rule) -> bool:
 
 # --- a run -----------------------------------------------------------------------
 
-## Begins a run at this station.
-func begin(at: KitStation) -> void:
+## Begins a run at this station, or only tries it.
+func begin(at: KitStation, only_try: bool = false) -> void:
 	reset()
 	station = at
+	is_trying = only_try and not tuning.past.has(at)
 	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
@@ -148,6 +154,7 @@ func begin(at: KitStation) -> void:
 
 func reset() -> void:
 	station = null
+	is_trying = false
 	wave_place = -1
 	_fallen_left = -1.0
 	_gift_left = -1.0
@@ -201,6 +208,8 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		talk.stop()
 		var number: float = past.number() if past else 0.0
 		Meta.state().mark_past(station.id, outcome == Cycle.Outcome.HELD, number if number > 0.0 else Cycle.director().play_time, number > 0.0)
+	elif is_trying:
+		talk.stop()
 	elif station:
 		talk.stop()
 		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD)
