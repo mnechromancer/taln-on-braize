@@ -104,6 +104,8 @@ var foes: KitFoes
 var story: KitStory
 ## What is played under it all (P2-87).
 var music: KitMusic
+## Whether the picture comes fast enough (P2-89).
+var speed: KitSpeed
 ## The ways through a wall, on a map that has them.
 var gates: KitGates
 ## His marks on a wall, on a map that has it.
@@ -161,10 +163,10 @@ func _ready() -> void:
 	PlaySettings.read()
 	_fit_window()
 	get_window().size_changed.connect(_fit_window)
-	pause_menu.settings.tuned_view = camera().kit_tuning.fov_deg
-	pause_menu.settings.turned.connect(func(id: StringName) -> void:
-		if id == &"fine":
-			($KitPlace as KitPlace).set_fine(PlaySettings.fine))
+	pause_menu.settings.picture.tuned_view = camera().kit_tuning.fov_deg
+	pause_menu.settings.picture.turned.connect(func(id: StringName) -> void:
+		if id in [&"fine", &"pixels"]:
+			_draw_as_set())
 	scent = KitScent.new()
 	scent.run = self
 	scent.range_m = tuning.taln_pull
@@ -215,9 +217,20 @@ func _ready() -> void:
 	music.name = "KitMusic"
 	add_child(music)
 	music.set_up(self)
+	speed = KitSpeed.new(self)
+	speed.name = "KitSpeed"
+	add_child(speed)
+	speed.stepped.connect(_draw_as_set)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override
+
+
+## The picture as he set it, or as fast as the game has to make it.
+func _draw_as_set() -> void:
+	var place: KitPlace = $KitPlace
+	place.set_lines(PlaySettings.share_of_lines())
+	place.set_fine(PlaySettings.is_fine())
 
 
 ## The player's own settings, on the window as big as it is now.
@@ -1305,6 +1318,12 @@ func _nameless_aim() -> StringName:
 	return &"other" if left == 1 else &"others"
 
 
+func _lines_drawn() -> int:
+	for node: Node in find_children("*", "PixelView", true, false):
+		return (node as PixelView).internal_size.y
+	return 0
+
+
 func report_facts() -> Dictionary[String, Variant]:
 	var facts: Dictionary[String, Variant] = super.report_facts()
 	facts["kit"] = String(hand.id) if hand else ""
@@ -1313,6 +1332,7 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts.erase("skills")
 	facts["station"] = (String(story.station.id) + "".join(story.without.map(func(one: KitStation) -> String: return " without " + one.id)) + (" (way %d)" % (story.march.state.at + 1) if story.march else "")) if story.is_on() else ""
 	facts["controller"] = "%s, gyro %d" % [KitPad.maker(), PadSettings.gyro if KitPad.has_gyro() else -1] if KitPad.on else ""
+	facts["pixels"] = "%s, %d lines" % ["set %d" % PlaySettings.pixels if PlaySettings.pixels > 0 else "by itself, %d slower" % PlaySettings.slower, _lines_drawn()]
 	facts["kits in a run"] = progress.kits_most
 	facts["came"] = progress.book_text()
 	facts["wave"] = wave

@@ -16,6 +16,8 @@ const SHAKES: Array[float] = [0.0, 0.5, 1.0]
 const LOUDEST := 10
 ## The music as the game comes: there is room above it.
 const MUSIC := 7
+## How many of its lines the picture is drawn with, by how big its pixels are.
+const PIXELS: Array[float] = [1.0, 0.66, 0.5]
 ## The screens are made for this many lines; every one of them still fits a window this big.
 const MADE_FOR := 900.0
 const LEAST_WINDOW := Vector2(1280.0, 720.0)
@@ -26,6 +28,11 @@ static var full: int = -1
 static var size: int = 1
 ## Everything the picture has, or what a slow computer draws faster.
 static var fine: bool = true
+## How big the picture's pixels are: 0 the game sees to it, or one more than a place in PIXELS.
+static var pixels: int = 0
+## Where the game sees to it: so many steps it has gone because the computer was
+## too slow (KitSpeed). The last one takes the glow. Not kept.
+static var slower: int = 0
 static var sound: int = LOUDEST
 ## How loud the music is under everything else.
 static var music: int = MUSIC
@@ -57,6 +64,7 @@ static func read() -> void:
 	full = -1
 	size = 1
 	fine = true
+	pixels = 0
 	sound = LOUDEST
 	music = MUSIC
 	voices = true
@@ -74,6 +82,7 @@ static func read() -> void:
 	full = clampi(int(d.get("full", full)), -1, 1)
 	size = clampi(int(d.get("size", size)), 0, SIZES.size() - 1)
 	fine = bool(d.get("fine", fine))
+	pixels = clampi(int(d.get("pixels", pixels)), 0, PIXELS.size())
 	sound = clampi(int(d.get("sound", sound)), 0, LOUDEST)
 	music = clampi(int(d.get("music", music)), 0, LOUDEST)
 	voices = bool(d.get("voices", voices))
@@ -94,7 +103,7 @@ static func save() -> void:
 		push_error("Can't write %s: %s" % [_path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify({
-		"full": full, "size": size, "fine": fine, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
+		"full": full, "size": size, "fine": fine, "pixels": pixels, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
 		"turned_round": turned_round, "view": view, "shake": shake, "keys": keys,
 	}, "\t"))
 
@@ -151,6 +160,16 @@ static func show_full(window: Window, on: bool) -> void:
 	if screen.y > 0 and window.size.y > screen.y * 0.9:
 		window.size = Vector2i(screen.y * 0.8 * 16.0 / 9.0, screen.y * 0.8)
 		window.move_to_center()
+
+
+## The share of its lines the picture is drawn with now.
+static func share_of_lines() -> float:
+	return PIXELS[pixels - 1 if pixels > 0 else mini(slower, PIXELS.size() - 1)]
+
+
+## Glow, haze and dust: as he set it, and not where the game had to take them.
+static func is_fine() -> bool:
+	return fine and (pixels > 0 or slower < PIXELS.size())
 
 
 ## Up and down (degrees), from what the camera's tuning has.

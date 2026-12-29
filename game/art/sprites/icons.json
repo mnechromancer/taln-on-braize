@@ -417,88 +417,96 @@
    112,
    96
   ],
-  "eye": [
+  "pixels": [
    128,
+   96
+  ],
+  "glow": [
+   144,
+   96
+  ],
+  "eye": [
+   160,
    96
   ],
   "sound": [
-   144,
+   176,
    96
   ],
   "mouse": [
-   160,
+   192,
    96
   ],
   "up_down": [
-   176,
-   96
-  ],
-  "rumble": [
-   192,
-   96
-  ],
-  "gyro": [
    208,
    96
   ],
-  "gyro_speed": [
+  "rumble": [
    224,
    96
   ],
-  "stick": [
+  "gyro": [
    240,
    96
   ],
-  "keys": [
+  "gyro_speed": [
    0,
    112
   ],
-  "said": [
+  "stick": [
    16,
    112
   ],
-  "march": [
+  "keys": [
    32,
    112
   ],
-  "music": [
+  "said": [
    48,
    112
   ],
-  "roshar": [
+  "march": [
    64,
    112
   ],
-  "storm": [
+  "music": [
    80,
    112
   ],
-  "town": [
+  "roshar": [
    96,
    112
   ],
-  "copies": [
+  "storm": [
    112,
    112
   ],
-  "ferry": [
+  "town": [
    128,
    112
   ],
-  "water": [
+  "copies": [
    144,
    112
   ],
-  "auntie": [
+  "ferry": [
    160,
    112
   ],
-  "lake": [
+  "water": [
    176,
    112
   ],
-  "fish": [
+  "auntie": [
    192,
+   112
+  ],
+  "lake": [
+   208,
+   112
+  ],
+  "fish": [
+   224,
    112
   ]
  },

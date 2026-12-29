@@ -105,6 +105,9 @@ const STATE_SHUT := "shut to %s"
 const STATE_STUCK := "stuck"
 const STATE_TIPPED := "tipped over"
 const WON := "Better minions"
+## The game has made the picture easier to draw.
+const PLAINER := ["Bigger pixels", "It was slow before. Settings, Picture puts them back."]
+const NO_GLOW := ["The glow is off", "It was slow before. Settings, Picture puts it back."]
 const WON_LINE := "You get a shield, a sling and a bull on the %s road. Whoever falls is back with the next wave."
 
 const START_TITLE := "Taln"

@@ -227,7 +227,7 @@ func _answer(run: KitRun, menu: KitMenu, pause: PauseMenu) -> void:
 	for row: Button in menu._rows:
 		if row.text.ends_with(KitText.QUIT):
 			row.disabled = true
-	for page: SettingsPage in [pause.settings, pause.settings.keys, pause.settings.sound, pause.controller, pause.said]:
+	for page: SettingsPage in [pause.settings, pause.settings.picture, pause.settings.keys, pause.settings.sound, pause.controller, pause.said]:
 		if page and page.is_open:
 			_tap(&"ui_cancel" if rng.randf() < 0.12 else PAGES[rng.randi() % PAGES.size()])
 			return
@@ -291,7 +291,7 @@ func _look(run: KitRun) -> void:
 	var pause: PauseMenu = run.pause_menu
 	var taln: KitTaln = run.taln()
 	var camera: KitCamera = run.camera()
-	var pages: bool = [pause.settings, pause.settings.keys, pause.settings.sound, pause.controller, pause.said].any(func(page: SettingsPage) -> bool: return page and page.is_open)
+	var pages: bool = [pause.settings, pause.settings.picture, pause.settings.keys, pause.settings.sound, pause.controller, pause.said].any(func(page: SettingsPage) -> bool: return page and page.is_open)
 	_wrong("paused with nothing on the screen", paused and menu.asks == &"" and not pause.is_open and not pages and not pause.report.is_open)
 	_wrong("no kit and nothing asked", not paused and run.hand == null and not run.over)
 	# The end itself takes a few seconds before anything is asked.

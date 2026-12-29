@@ -71,6 +71,10 @@ func _ready() -> void:
 	settings = SettingsMenu.new()
 	settings.name = "Settings"
 	settings.controller = controller
+	settings.picture = PictureMenu.new()
+	settings.picture.name = "Picture"
+	settings.picture.closed.connect(settings.come_back.bind(&"picture"))
+	add_child(settings.picture)
 	settings.keys = KeysMenu.new()
 	settings.keys.name = "Keys"
 	settings.keys.closed.connect(settings.come_back.bind(&"keys"))

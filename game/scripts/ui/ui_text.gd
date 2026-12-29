@@ -272,7 +272,12 @@ const OFF := "off"
 # The Settings page (spec v1.87)
 const SETTINGS_TITLE := "Settings"
 const SETTINGS_BACK := "Back"
+const PICTURE_TITLE := "Picture"
 const SETTINGS_FULL := "Full screen"
+const SETTINGS_PIXELS := "Pixels"
+## The first one: the game makes them bigger if the computer is slow.
+const SETTINGS_PIXEL_SIZES: Array[String] = ["by itself", "small", "bigger", "big"]
+const SETTINGS_BY_ITSELF := "by itself, %s now"
 const SETTINGS_SIZE := "Text and icons"
 ## By PlaySettings.SIZES.
 const SETTINGS_SIZES: Array[String] = ["small", "normal", "big", "bigger"]

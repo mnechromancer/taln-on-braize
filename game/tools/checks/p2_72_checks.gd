@@ -20,6 +20,7 @@ func _run() -> void:
 	await _check_view()
 	_check_size()
 	await _check_picture()
+	await _check_slow()
 	_check_sound()
 	_check_kept()
 	await _check_keys()
@@ -70,7 +71,12 @@ func _check_pages() -> void:
 	pause.press(&"settings")
 	var rows: Array[String] = page.row_texts()
 	_check("Page: every row says what it is set to", page.is_open and rows.size() == SettingsMenu.LIST.size()
-			and rows.has("Mouse forward: you look up") and rows.has("How much you see: 94°"), str(rows))
+			and rows.has("Mouse forward: you look up") and rows.has(UiText.PICTURE_TITLE), str(rows))
+	page.change(&"picture", 1)
+	rows = page.picture.row_texts()
+	_check("Page: the picture has one of its own", page.picture.is_open and page.is_behind() and rows.size() == PictureMenu.LIST.size() + 1
+			and rows.has("How much you see: 94°") and rows.has("Pixels: by itself"), str(rows))
+	page.picture.close()
 	page.change(&"keys", 1)
 	var on_keys: bool = keys.is_open
 	await _tap_key(KEY_ESCAPE)
@@ -78,8 +84,8 @@ func _check_pages() -> void:
 	await _tap_key(KEY_ESCAPE)
 	var back_again: bool = not page.is_open and pause.is_open and pause._rows[&"settings"].has_focus()
 	await _tap_key(KEY_ESCAPE)
-	_check("Page: Escape goes back one page at a time, to the row it came from", on_keys and back and back_again and not pause.is_open and not paused, "")
-	var without: Array = SettingsMenu.LIST.map(func(one: Array) -> StringName: return one[2])
+	_check("Page: Escape goes back one page at a time, to the row it came from", on_keys and back and back_again and not pause.is_open and not paused, "%s" % [[on_keys, back, back_again, pause.is_open, paused]])
+	var without: Array = (SettingsMenu.LIST + PictureMenu.LIST).map(func(one: Array) -> StringName: return one[2])
 	_check("Page: each row has an icon", without.all(func(icon: StringName) -> bool: return KitIcons.has(icon)), "")
 
 
@@ -112,23 +118,23 @@ func _check_view() -> void:
 	camera.pitch = deg_to_rad(-9.0)
 	await _seconds(1.0)
 	var wide: float = camera.view_camera().fov
-	page.change(&"view", 1)
-	page.change(&"view", 1)
+	page.picture.change(&"view", 1)
+	page.picture.change(&"view", 1)
 	await _seconds(1.5)
 	_check("View: he sees 10 degrees more", absf(camera.view_camera().fov - wide - 10.0) < 0.5, "%.1f, %.1f before" % [camera.view_camera().fov, wide])
-	page.change(&"view", -1)
-	page.change(&"view", -1)
+	page.picture.change(&"view", -1)
+	page.picture.change(&"view", -1)
 
 	var still: Basis = camera.view_camera().global_basis
-	page.change(&"shake", -1)
-	page.change(&"shake", -1)
+	page.picture.change(&"shake", -1)
+	page.picture.change(&"shake", -1)
 	await _seconds(1.0)
 	still = camera.view_camera().global_basis
 	run.shake(1.0)
 	await _ticks(4)
 	var never: float = still.z.angle_to(camera.view_camera().global_basis.z)
-	page.change(&"shake", 1)
-	page.change(&"shake", 1)
+	page.picture.change(&"shake", 1)
+	page.picture.change(&"shake", 1)
 	run.shake(1.0)
 	await _ticks(4)
 	var shaken: float = still.z.angle_to(camera.view_camera().global_basis.z)
@@ -149,7 +155,7 @@ func _check_size() -> void:
 			fits = fits and left.x > 1279.0 and left.y > 719.0
 	_check("Size: every screen still fits, however big he wants it", fits, "")
 	PlaySettings.size = 3
-	var row: String = "" if page == null else page._value(&"size")[0]
+	var row: String = "" if page == null else page.picture._value(&"size")[0]
 	PlaySettings.size = 1
 	_check("Size: the row says when there is no room for more", PlaySettings.is_held_back(Vector2i(1280, 720)) == false and row == UiText.SETTINGS_AS_FITS, row)
 
@@ -166,12 +172,80 @@ func _check_size() -> void:
 func _check_picture() -> void:
 	var place: KitPlace = run.get_node(^"KitPlace")
 	var before: bool = place.fine and place._specks.visible
-	page.change(&"fine", 1)
+	page.picture.change(&"fine", 1)
 	await _ticks(2)
 	var fast: bool = not place.fine and not place._specks.visible
-	page.change(&"fine", 1)
+	page.picture.change(&"fine", 1)
 	await _ticks(2)
 	_check("Picture: without glow and dust at once, and with them again", before and fast and place.fine and place._specks.visible, "")
+
+
+## P2-89: bigger pixels when he asks for them, and by themselves on a slow computer.
+func _check_slow() -> void:
+	var view: PixelView = run.find_children("*", "PixelView", true, false)[0]
+	var place: KitPlace = run.get_node(^"KitPlace")
+	var all: int = view.internal_size.y
+	page.picture.change(&"pixels", 1)
+	var small: int = view.internal_size.y
+	page.picture.change(&"pixels", 1)
+	var bigger: int = view.internal_size.y
+	page.picture.change(&"pixels", 1)
+	var big: int = view.internal_size.y
+	page.picture.change(&"pixels", 1)
+	_check("Pixels: as they were, twice and three times as big in a window of 1080", [all, small, bigger, big] == [1080, 1080, 540, 360] and PlaySettings.pixels == 3,
+			"%s" % [[all, small, bigger, big]])
+	KitSpeed.forget()
+	_play(0.05, 60.0)
+	_check("Slow: what he has set himself stays", PlaySettings.slower == 0 and view.internal_size.y == 360, "")
+	for i in 3:
+		page.picture.change(&"pixels", -1)
+
+	var speed: KitSpeed = run.speed
+	var told: Array[int] = [0]
+	speed.helped.connect(func() -> void: told[0] += 1)
+	_play(0.0167, 60.0)
+	_check("Slow: at 60 a second it does nothing", PlaySettings.slower == 0 and view.internal_size.y == 1080, "")
+	# Pictures that hang, and one slow look between two that aren't.
+	for i in 20:
+		speed.see(1.5)
+	_play(0.04, 3.1)
+	_play(0.0167, 3.1)
+	_play(0.04, 3.1)
+	_play(0.0167, 3.1)
+	_check("Slow: a hitch and a slow moment aren't enough", PlaySettings.slower == 0, "%d" % PlaySettings.slower)
+	_play(0.04, 6.3)
+	var one: bool = PlaySettings.slower == 1 and view.internal_size.y == 540 and told[0] == 0
+	_play(0.03, 3.1)
+	_check("Slow: after two slow looks the pixels are bigger, and he hears of it once it helped", one and told[0] == 1
+			and page.picture._value(&"pixels")[0] == "by itself, bigger now", "%s, %d, %s" % [one, told[0], page.picture._value(&"pixels")[0]])
+	_play(0.03, 3.1)
+	var two: bool = PlaySettings.slower == 2 and view.internal_size.y == 360
+	_play(0.026, 6.3)
+	await _ticks(2)
+	_check("Slow: then they are bigger again, and then the glow is off", two and PlaySettings.slower == 3 and not place.fine and not place._specks.visible, "%s, %d" % [two, PlaySettings.slower])
+	_play(0.0167, 3.1)
+	page.picture.change(&"fine", 1)
+	await _ticks(2)
+	_check("Slow: he can have the glow back", PlaySettings.fine and place.fine and PlaySettings.slower == 2, "")
+
+	KitSpeed.forget()
+	run._draw_as_set()
+	_play(0.04, 6.3)
+	var tried: bool = PlaySettings.slower == 1 and view.internal_size.y == 540
+	told[0] = 0
+	_play(0.04, 3.1)
+	_check("Slow: where that doesn't help it goes back, says nothing and leaves it alone", tried and PlaySettings.slower == 0 and view.internal_size.y == 1080 and told[0] == 0, "%s, %d" % [tried, PlaySettings.slower])
+	_play(0.04, 30.0)
+	_check("Slow: for good", PlaySettings.slower == 0, "")
+	KitSpeed.forget()
+
+
+## So many seconds of pictures that each take this long.
+func _play(each: float, seconds: float) -> void:
+	run.speed._took.clear()
+	run.speed._looked = 0.0
+	for i in ceili(seconds / each):
+		run.speed.see(each)
 
 
 func _check_sound() -> void:
@@ -197,10 +271,10 @@ func _check_kept() -> void:
 	PlaySettings.redirect(SETTINGS)
 	_check("Kept: what he set is there the next time", PlaySettings.mouse_speed == 1.5 and PlaySettings.size == 2 and PlaySettings.shake == 0.5
 			and PlaySettings.keys == ({&"kit_q": KEY_C} as Dictionary[StringName, int]), str(PlaySettings.keys))
-	FileAccess.open(SETTINGS, FileAccess.WRITE).store_string('{ "sound": 99, "view": -700, "full": 4, "keys": { "kit_q": %d, "kit_w": 65, "kit_e": 0 } }' % KEY_ESCAPE)
+	FileAccess.open(SETTINGS, FileAccess.WRITE).store_string('{ "sound": 99, "pixels": 12, "view": -700, "full": 4, "keys": { "kit_q": %d, "kit_w": 65, "kit_e": 0 } }' % KEY_ESCAPE)
 	PlaySettings.redirect(SETTINGS)
 	_check("Kept: a file with nonsense in it does no harm", PlaySettings.sound == PlaySettings.LOUDEST and PlaySettings.view == PlaySettings.VIEWS[0]
-			and PlaySettings.full == 1 and PlaySettings.keys.is_empty(), "")
+			and PlaySettings.full == 1 and PlaySettings.pixels == PlaySettings.PIXELS.size() and PlaySettings.keys.is_empty(), "")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
 	PlaySettings.redirect(SETTINGS)
 

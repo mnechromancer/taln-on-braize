@@ -115,6 +115,7 @@ var _past: Dictionary = {}
 var _top_row: Control
 var _bottom: Control
 var _health_row: Control
+static var _told_plainer: Array[String] = []
 var _corner: Control
 var _without: HBoxContainer
 ## What stays where it is on the screen in this frame, so what comes up in the
@@ -183,6 +184,7 @@ func set_up() -> void:
 		card(_title(key, words[0]), words[1], kit.color(), ability, ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.big(run.called(kit.id)), KitText.STEP_LINE, kit.color(), &"", &"harder"))
+	run.speed.helped.connect(_say_what_is_plainer)
 	run.progress.took.connect(_introduce)
 	run.progress.came_back.connect(func(kit: Kit) -> void:
 		card(KitText.NAMES[kit.id], KitText.KIT_BACK, kit.color(), &"", kit.id))
@@ -670,6 +672,16 @@ static func face_of(who: StringName) -> StringName:
 ## Something new, one after the other.
 func card(title: String, line: String, color: Color, ability: StringName = &"", icon: StringName = &"light") -> void:
 	_cards.append([title, line, color, ability, icon])
+
+
+## Once for the pixels and once for the glow, as long as the game is open.
+func _say_what_is_plainer() -> void:
+	var glow: bool = not PlaySettings.is_fine()
+	var words: Array = KitText.NO_GLOW if glow else KitText.PLAINER
+	if words[0] in _told_plainer:
+		return
+	_told_plainer.append(words[0])
+	card(words[0], words[1], TEXT, &"", &"glow" if glow else &"pixels")
 
 
 ## Told of one kind once, on a card; later its name is enough.

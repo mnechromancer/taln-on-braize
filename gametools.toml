@@ -1341,11 +1341,13 @@ watch = [
 
 [suites.p2_72]
 script = "game/tools/checks/p2_72_checks.gd"
-about = "what the player sets for himself on the four-kit run: the Settings and Keys pages from the pause and the start screen, what each row does at once, that it is kept, how big text and icons are in a window, that a key given away changes places"
+about = "what the player sets for himself on the four-kit run: the Settings, Picture and Keys pages from the pause and the start screen, bigger pixels on a slow computer, what each row does at once, that it is kept, how big text and icons are in a window, that a key given away changes places"
 watch = [
     "game/scripts/meta/play_settings.gd",
     "game/scripts/meta/key_settings.gd",
     "game/scripts/meta/pad_settings.gd",
+    "game/scripts/ui/picture_menu.gd",
+    "game/scripts/kits/kit_speed.gd",
     "game/scripts/ui/settings_*.gd",
     "game/scripts/ui/setting_value.gd",
     "game/scripts/ui/keys_menu.gd",

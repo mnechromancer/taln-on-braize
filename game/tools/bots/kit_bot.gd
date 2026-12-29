@@ -395,6 +395,13 @@ func _turn(dt: float) -> void:
 		_camera.come_round(NAN)
 		_camera.yaw = rotate_toward(_camera.yaw, KitTaln.bearing_of(to), TURN * dt)
 	_camera.aim_override = _aim + _off
+	if _camera.sighted:
+		# Through the sight it is all he sees, so up and down as well.
+		var eye: Vector3 = _camera.view_camera().global_position
+		var up: float = atan2(_aim.y - eye.y, Vector2(_aim.x - eye.x, _aim.z - eye.z).length())
+		_camera.turn(0.0, clampf(up - _camera.pitch, -TURN * dt, TURN * dt))
+	else:
+		_camera.level()
 
 
 ## He means to hit this; how near he comes is his skill.

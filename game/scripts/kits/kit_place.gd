@@ -57,6 +57,8 @@ var _env: Environment
 var _picture: PixelView
 var _specks: GPUParticles3D
 var _lines: int
+## The share of them the picture has now: bigger pixels, fewer lines.
+var _share: float = 1.0
 var _was: Dictionary[StringName, Variant] = {}
 var _taln_light: OmniLight3D
 var _foe_lights: Dictionary[KitFoeStone, OmniLight3D] = {}
@@ -75,7 +77,8 @@ func _ready() -> void:
 	light = tuning.light
 	stones = tuning.stones
 	under = tuning.under
-	fine = tuning.fine and PlaySettings.fine
+	fine = tuning.fine and PlaySettings.is_fine()
+	_share = PlaySettings.share_of_lines()
 	texel = tuning.texel
 	_lines = tuning.lines
 	for word: String in OS.get_cmdline_user_args():
@@ -176,6 +179,13 @@ func show_storm(front: float, dark: float, wet: float, coming: float) -> void:
 	_push(&"kit_storm", Vector4(front, dark, wet, coming))
 
 
+## With so much of its lines from here on, 0 to 1.
+func set_lines(share: float) -> void:
+	_share = share
+	if _picture and light == KitPlaceTuning.Light.CRACKS:
+		_picture.set_lines(roundi(_lines * _share))
+
+
 ## With what a slow computer does without, or not, at once.
 func set_fine(on: bool) -> void:
 	fine = on and tuning.fine and not OS.get_cmdline_user_args().has("--look=fast")
@@ -229,7 +239,7 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	var built: bool = stones == KitPlaceTuning.Stones.COLUMNS
 	_dressed.visible = built
 	if _picture:
-		_picture.set_lines(_lines if lit else 0)
+		_picture.set_lines(roundi(_lines * _share) if lit else 0)
 		_picture.set_square(texel if lit and built else 0.0)
 	_push(&"kit_shades", tuning.shades)
 	_push(&"kit_pattern", tuning.pattern)

@@ -1944,6 +1944,19 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.03 — 2026-12-29 (P2-89: a Picture page, and a game that helps itself on a slow computer)
+
+Nobody can see here how fast it runs on his Mac, and a player whose computer is too slow had one switch to find. PROPOSAL.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Settings has a Picture page: the window, text and icons, pixels, glow, how much he sees, whether it shakes. Settings itself has the four pages and the mouse, six rows for ten | `PictureMenu`, `SettingsMenu` | Ten rows were too many, and there was no room for pixels |
+| 2 | Pixels: small (as before), bigger (0.66 of the lines), big (0.5), or by itself, as it comes. In a window of 1080 lines that is 1080, 540 and 360, whole pixels each time | `PlaySettings.PIXELS`, `KitPlace.set_lines` | It costs a quarter and a ninth to draw, and some will like it better |
+| 3 | By itself: while he plays the game looks at how long a picture usually takes, 3 s at a time, not in the first 8 s of a run. Two looks in a row under 42 a second and it goes one step: bigger pixels, big ones, then no glow, haze and dust | `KitSpeed` | One at a time, the one that shows least first |
+| 4 | After each step it looks whether a picture takes 7 % less now. If it does, a card says what is different and where to put it back. If it doesn't, the picture isn't what is slow: it goes back, says nothing and leaves it alone | `KitSpeed.helped`, `KitText.PLAINER`, `NO_GLOW` | Nobody should lose the glow for nothing |
+| 5 | Pictures that hang for more than 0.2 s don't count. What it did is forgotten when the game closes. What he sets himself always stays | `KitSpeed.HITCH`, `PlaySettings.slower` | A window he moves isn't a slow computer |
+| 6 | A bug report says how many lines the picture had and whether the game had gone a step | `KitRun.report_facts` | So it can be told from the outside |
+
 ### v2.02 — 2026-12-29 (P2-88: small words he can read)
 
 Pictures out of real fights, one every few seconds, with each kit and at six places. What was hard to read in them:
