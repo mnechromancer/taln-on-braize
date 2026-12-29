@@ -106,10 +106,14 @@ func release(button: StringName) -> void:
 
 func let_go() -> void:
 	_down = false
-	wound = -1.0
-	aiming = false
+	_stop_winding()
 	if caught:
 		_leave(KitTaln.way(camera.yaw))
+
+
+func _stop_winding() -> void:
+	wound = -1.0
+	aiming = false
 	if camera and camera.view == KitCamera.View.MAP:
 		camera.set_view(KitCamera.View.BEHIND)
 
@@ -380,6 +384,8 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 	if _down and in_hand:
 		# The button is down as he hits: he hangs there and picks the way out.
 		caught = true
+		# Something may have thrown him up as he was winding for the next one.
+		_stop_winding()
 		out_normal = normal
 		_caught_speed = minf(taln.body.top_speed, taln.speed())
 		_caught_left = tuning.catch_seconds

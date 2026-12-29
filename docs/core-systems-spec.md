@@ -1943,3 +1943,14 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 | 6 | The left button held goes on when he takes another kit | `KitHands.take` | Every kit strikes with it |
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
+
+### v1.97 — 2026-12-29 (P2-83: whatever he holds down lets go)
+
+A new bot, `run_kit_monkey.gd`, plays with every button at random, the menus, the pause and its pages too, with keys or with a controller, on every map, station and run on Roshar and along the whole way. Once a second it asks whether something is stuck: a view, a slow world, a button, Taln himself.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Meteor winds up while he is still fast from a landing and runs into a stone: he hangs there as ever, the wind-up ends and he is seen from behind | `MeteorKit._stop_winding` | The view stayed on the map, and his aim with it, until he threw himself again |
+| 2 | Six short exchanges are new (`more.held`, `way.watch`, `way.deep`, `again.begin`, `parting.begin`, `past.storm`) | `KitTalkText.BOOK` | Judges had called the old ones a machine's |
+
+The book as it stands, 90 pieces by lot before 30 new judges (Sonnet): 17 % of ours called a machine's, and 6 % of what people wrote. The 72 most doubtful or not yet judged once more: 26 % and 18 %. Of 12 exchanges written new for the worst of them the judges called two in three a machine's, so three of those went in and the old ones stay.

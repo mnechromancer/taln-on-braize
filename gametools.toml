@@ -1106,6 +1106,22 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_83]
+script = "game/tools/checks/p2_83_checks.gd"
+about = "whatever he holds down lets go of everything it changed, also when a stone, another kit, a leap, the way under the map, a fall or a pause comes between"
+watch = [
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_clock.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_82]
 script = "game/tools/checks/p2_82_checks.gd"
 about = "a clear picture and buttons that answer: what pops up in the world keeps out of the HUD, he stays over his buttons when he falls, a button pressed a moment too early counts and one pressed much too early says no, his two ways out on the HUD, the left button held from kit to kit"

@@ -617,8 +617,9 @@ U: We were finished with it.
 T: Does it look the same to you?
 U: That stone was bigger, I think.
 
-U: Why do we come back here?
-T: I left it in a bit of a state.
+U: We did this one.
+T: Yes. Not very well, though.
+U: I thought it was fine.
 
 U: You said we go on.
 T: We will. After this.
@@ -723,8 +724,9 @@ T: Somebody ought to have a look at that wall before the next lot.
 U: Who?
 T: Well, me.
 
-U: Stop walking. You can stop now.
-T: I'm just having a look round.
+U: You can stop now.
+T: I'm only getting my breath.
+U: Then sit.
 
 T: Where's everybody gone?
 U: Behind hill. They'll come back.
@@ -798,10 +800,9 @@ U: For what?
 T: To keep watch.
 U: It's always your turn. I'm in pot.
 
-U: You fell asleep.
-T: When?
-U: Now, by that wall. I shouted.
-T: I thought that was one of them.
+U: You slept just now. You were standing up.
+T: Did I?
+U: Yes! I talked and you said nothing.
 
 # way.shelf
 U: Don't stand there.
@@ -949,9 +950,10 @@ T: Uma.
 U: What?
 T: No, nothing. I thought you'd gone.
 
-U: Are you there still?
-T: Yes. Sorry. What was it?
-U: I asked about your arm.
+U: I said something to you.
+T: When?
+U: Just now. I asked how is your arm.
+T: Oh. It's all right.
 
 T: Is he still behind us?
 U: Who?
@@ -1302,9 +1304,9 @@ T: Didn't anyone see them coming?
 U: I saw them. I said behind you, and you looked, and then you went on with what you were doing.
 
 # parting.begin
-T: Some of those aren't there. You can walk straight through them.
-U: Which ones?
-T: I don't know. You have to try it and see.
+T: Careful, half of them aren't there.
+U: What do you mean, not there? I see them.
+T: So do I. You go up to one and there's nobody.
 
 U: That's Kalak!
 T: It isn't. Don't look at him.
@@ -1825,8 +1827,8 @@ U: Back! Back! They're nearly in it!
 T: Which side?
 
 # past.storm
-U: What is that noise?
-T: That's only the grass. It goes in when there's one on the way.
+U: Why does it go flat, this grass?
+T: It goes in, before one of them. Get behind that stone.
 
 U: Sky is black over there.
 T: Over where?
