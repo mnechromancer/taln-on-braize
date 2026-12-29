@@ -29,6 +29,12 @@ extends Resource
 ## One of his army this near the eye is only an outline, so he never fills the
 ## picture: metres in the ordinary view, more the closer the sight brings him.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var see_through: float = 0.0
+## The same in heights of his, for a giant (P2-93).
+@export_range(0.0, 10.0, 0.1) var see_through_high: float = 0.0
+## This many heights of his from the eye not even his line is left.
+@export_range(0.0, 10.0, 0.1) var line_gone: float = 0.0
+## Taln himself this near the eye, where stone is at the camera's back, isn't there.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var him_gone: float = 0.0
 
 @export_group("Taln")
 ## On Roshar he looks as he did then: no scars, whole plate, a cloak. Off: the same everywhere.

@@ -53,6 +53,9 @@ func set_up(of: KitRun) -> void:
 	material.set_shader_parameter("inks", pictures.get_inks())
 	material.set_shader_parameter("grain", tuning.grain)
 	material.set_shader_parameter("see_through", tuning.see_through)
+	material.set_shader_parameter("see_through_high", tuning.see_through_high)
+	material.set_shader_parameter("line_gone", tuning.line_gone)
+	material.set_shader_parameter("him_gone", tuning.him_gone)
 	pictures.set_card(QuadMesh.new(), material)
 	# By the number of an ink the shader knows whose it is: theirs first, then his army's, then his.
 	_read_foes()

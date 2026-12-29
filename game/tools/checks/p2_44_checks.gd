@@ -395,6 +395,11 @@ func _check_army() -> void:
 	var look: ShaderMaterial = run.find_children("*", "KitFigures", true, false)[0].material
 	_check("One of them right before the eye is only his line, so he is in nobody's aim", look.get_shader_parameter("see_through") == 3.2
 			and look.get_shader_parameter("army_near") != look.get_shader_parameter("army_line"), str(look.get_shader_parameter("see_through")))
+	var line_gone: float = look.get_shader_parameter("line_gone")
+	_check("A giant is one from farther off, and nearer than that his line is gone too", 3.4 * float(look.get_shader_parameter("see_through_high")) > 3.2
+			and line_gone > 0.0 and line_gone < float(look.get_shader_parameter("see_through_high")), str(line_gone))
+	_check("Taln goes too where the camera is pushed into his back, and never at the nearest it comes by itself",
+			float(look.get_shader_parameter("him_gone")) > 0.5 and float(look.get_shader_parameter("him_gone")) < 2.0, str(look.get_shader_parameter("him_gone")))
 	var hurt: KitUnit = units[0]
 	hurt.hp = hurt.max_hp * 0.5
 	await process_frame

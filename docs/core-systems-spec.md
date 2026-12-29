@@ -1955,6 +1955,7 @@ The bot played every station and every run on Roshar, and 36 pictures of each we
 | 3 | A Windows build is made on Linux: MinGW compiles the swarm, the same script packs the game. Started in Wine: start screen, Settings, a run, the pause | `tools/windows/cross_windows.sh`, `tools/mac/export_mac.sh <folder> windows` | His PC had to compile and export for every build, which took it away from him |
 | 4 | **Summoner:** a giant takes up as many places as those in it did: three hounds are one, not three. A fallen hound can be woken in the place its pack still has. The row counts a place as taken once a pack has no room in it | `SummonKit.taken`, `place_of`, `fallen_near` | "10 of 8", and with a giant made of hounds he could raise nobody |
 | 5 | The Muster says "They cost half the motes" for "You can call twice as many" | `KitText.STATIONS`, `ALSO` | He has as many places there as anywhere |
+| 6 | One of his own right before the eye thins out to his line by his own height (`see_through_high` 1.2), so a giant does from 4 m and a hound as before from 3.2 m. Nearer still his line goes too (`line_gone` 1.1). Taln himself goes within 1.5 m of the eye (`him_gone`), which only happens with stone at the camera's back | `kit_card.gdshader`, `KitFigureTuning`, check in `p2_44` | A giant before the camera left gray steps right across the picture. In a tight spot the front of Taln's head was cut off by the camera |
 
 ### v2.06 — 2026-12-29 (P2-92: far ground is ground)
 

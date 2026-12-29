@@ -24,6 +24,12 @@ uniform float behind = 3.0;
 // One of his army, or of the people on Roshar, this near the eye (as at 60 degrees: farther off through the
 // sight) is only his line, so he stands in nobody's aim. 0: never.
 uniform float see_through = 0.0;
+// The same in heights of his, for a giant: he fills the picture from farther off.
+uniform float see_through_high = 0.0;
+// So many heights of his from the eye not even his line is left: it would be steps right across the picture.
+uniform float line_gone = 0.0;
+// Taln this near the eye, with stone at the camera's back, isn't drawn at all: the near side of his head would be cut off.
+uniform float him_gone = 0.0;
 uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
 
 const int PLAIN = 0;
@@ -44,6 +50,8 @@ varying flat float big;
 varying flat float deep;
 varying flat vec4 custom;
 varying flat float clear;
+varying flat float gone;
+varying flat float him;
 
 void vertex() {
 	// Which picture: its corner and layer, how big it is, where that corner is from the feet, in texels.
@@ -59,7 +67,11 @@ void vertex() {
 	toward = INV_VIEW_MATRIX[2].xyz;
 	corner = MODEL_MATRIX[3].xyz + (right * from.x + upward * from.y) * big;
 	float off = distance(corner + (right * size.x + upward * size.y) * big * 0.5, CAMERA_POSITION_WORLD) * 1.732 / abs(PROJECTION_MATRIX[1][1]);
-	clear = CAMERA_POSITION_WORLD.y < 0.0 ? 0.0 : clamp((see_through - off) / 0.4, 0.0, 1.0);
+	float high = size.y * big;
+	float from_here = see_through > 0.0 ? max(see_through, see_through_high * high) : 0.0;
+	clear = CAMERA_POSITION_WORLD.y < 0.0 ? 0.0 : clamp((from_here - off) / 0.4, 0.0, 1.0);
+	gone = clear * clamp((line_gone * high - off) / 0.4, 0.0, 1.0);
+	him = clamp((him_gone - off) / 0.4, 0.0, 1.0);
 	// A texel more on every side, for the line.
 	on = (VERTEX.xy + 0.5) * (size + 2.0) - 1.0;
 	VERTEX = (VIEW_MATRIX * vec4(corner + (right * on.x + upward * on.y) * big, 1.0)).xyz;
@@ -96,7 +108,10 @@ void fragment() {
 	}
 	// The people of Roshar (KitPeople) say so in custom.z: their inks may be anybody's.
 	bool is_folk = custom.z > 1.5;
-	if (!is_line && (is_folk || (here.r > float(foe_inks) + 0.5 && here.r < float(army_inks) + 0.5)) && texel_number(vec2(t)) < clear) {
+	float ink = is_line ? whose : here.r;
+	bool is_army = ink > float(foe_inks) + 0.5 && ink < float(army_inks) + 0.5;
+	float away = is_folk || is_army ? (is_line ? gone : clear) : (ink > float(army_inks) + 0.5 ? him : 0.0);
+	if (texel_number(vec2(t)) < away) {
 		discard;
 	}
 	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
@@ -113,9 +128,9 @@ void fragment() {
 	if (is_line) {
 		EMISSION = is_folk ? mix(card_line, army_near, clear) : mix(card_line_of(whose), army_near, clear * step(float(foe_inks) + 0.5, whose) * step(whose, float(army_inks) + 0.5));
 	} else {
-		vec4 ink = texelFetch(inks, ivec2(int(here.r), 0), 0);
-		vec3 c = ink.rgb;
-		int kind = int(ink.a * 5.0 + 0.5);
+		vec4 made = texelFetch(inks, ivec2(int(here.r), 0), 0);
+		vec3 c = made.rgb;
+		int kind = int(made.a * 5.0 + 0.5);
 		float flags = floor(custom.w / 10.0 + 0.001);
 		float rooted = clamp(custom.w - flags * 10.0, 0.0, 1.0);
 		float sick = step(1.5, flags);
