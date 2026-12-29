@@ -9,9 +9,9 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
-uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-uniform sampler2D normal_tex : hint_normal_roughness_texture, filter_nearest;
-uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
+uniform sampler2D normal_tex : hint_normal_roughness_texture, filter_nearest, repeat_disable;
+uniform sampler2D screen_tex : hint_screen_texture, filter_nearest, repeat_disable;
 uniform float depth_threshold = 1.0;
 uniform float normal_threshold = 0.6;
 uniform vec3 outline_color : source_color = vec3(0.043, 0.043, 0.055);

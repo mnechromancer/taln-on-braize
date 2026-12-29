@@ -1619,6 +1619,19 @@ Jamison, 2026-12-29: "I'm considering adding previous desolations to taln [...] 
 | 7 | **The Ferry**: 120 people, a boat for ten that waits 11 s and is away 9 s. Whoever gets to the landing takes 1.4 people for each point of the Well. Every boat brings the next wave 25% sooner, down to 5 s. With the last of them away the Thunderclast gets up, waves come every 3 s, every hit hurts him 6% more for each second, and he goes down once. That is the end of the run, and the end screen says how many got over | `KitFerry`, `people`, `boat_*`, `wave_*` | He picked the stands nobody walks away from (Bible §5.2a). It is the one run that always ends with him on the ground |
 | 8 | A map's `goal` says what stands where the Well does: the Well, a town, or something the run makes itself. A map may have its own look (`place`) | `KitMapLayout.goal`, `KitTown` | |
 | 9 | Day on the four-kit run: a sun, shadows, colored ground, no light from below, and no outline on ground that only goes away from the camera | `KitPlace`, `kit_place_{day,night,dusk}.tres`, `kit_day` | Art Direction v1.5 |
-| 10 | They talk about each place there and nowhere else (33 pieces, in the book), and calls about the Well have their own words there | `KitTalkText.TOPICS` with `past`, `past.*` | |
+| 10 | They talk about each place there and nowhere else (37 pieces, in the book), and calls about the Well have their own words there | `KitTalkText.TOPICS` with `past`, `past.*` | |
 
 Kit bot: with four full kits nobody got to the landing until enemies had four times the Health, so a station may set it (`tougher`: 2 on the first two, 4.5 on the Ferry). With that, Eleven Years was Held in 409 s with the town at 81, and storms took 87. The Night Before was Held in 519 s with the town at 60, 18 copies broken and none in the town. On the Ferry 116, 90 and 120 of 120 got over (three seeds), and he went down 20 to 22 s after the last boat. The bot uses its abilities faster than a person does, so it says little about how hard they are.
+
+### v1.73 — 2026-12-29 (P2-58: Three roads with one kit)
+
+The bot had Held Three roads in 10 of 24 runs, never when it began as Earthshaper or Plaguebringer (0 of 12). One kit without Meteor's reach can't be on two roads of that length.
+
+| # | Change | Where | Why |
+|---|--------|-------|-----|
+| 1 | Until he has a second kit a wave there takes one road, each in its turn. From the second kit on it takes two again. A station keeps to two | `KitMapLayout.roads_alone` (0: no difference) | He learns the roads one after the other, and Jamison wants the kits "even more slowly" |
+| 2 | Twice as many of the Well's own guards on each road, 12 at most | `guards_times` | Somebody has to stand where he isn't |
+| 3 | 0.9 times as many walkers and runners. The Muster, on the same map, has 1.35 of its own to make up for both | `crowd` | |
+| 4 | No dark line along the lower edge of the picture | `pixel_outline.gdshader`, `repeat_disable` | Near the edge the pass looked round to the top of the picture, where the sky is, and drew an outline of 1 to 8 pixels |
+
+Kit bot, four kits: Meteor 1 of 1, Summoner 1 of 1, Plaguebringer 1 of 2, Earthshaper 1 of 3, the lost ones after 328 to 531 s. The Muster was Held in 249 s with the Well at 100, so it could be harder still.

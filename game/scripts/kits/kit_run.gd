@@ -660,7 +660,7 @@ func _send_waves(delta: float) -> void:
 	var size: float = progress.wave_size(wave) * layout.crowd * (story.station.crowd if story.is_on() else 1.0)
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
-	wave_roads = layout.roads_of(wave)
+	wave_roads = layout.roads_of(wave, owned_kits().size() < 2 and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
 		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if wave == 1 and story.wave_place < 0 else _wave_from(road)
@@ -699,8 +699,8 @@ func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
 func _send_guards() -> void:
 	for road in layout.roads.size():
 		var way: KitRoad = layout.roads[road]
-		for i in tuning.guards:
-			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most:
+		for i in roundi(tuning.guards * layout.guards_times):
+			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most * layout.guards_times:
 				break
 			var stone: KitFoeStone = _outpost_on(road)
 			var at: Vector3 = KitMapLayout.on_ground(way.outpost if stone.is_down else way.guards_from)

@@ -82,6 +82,9 @@ func _check_waves() -> void:
 	_check("Waves: two of the three roads, and each is left out in its turn", left_out == [0, 1, 2], str(left_out))
 	_check("Waves: both roads of the first map, the one road of a kit's map",
 			_layout(&"two").roads_of(5) == [0, 1] and _layout(&"gaps").roads_of(2) == [0], "")
+	var one: Array = range(1, 4).map(func(wave: int) -> Array[int]: return three.roads_of(wave, true))
+	_check("Three roads: with one kit a wave takes one road, and all three take turns", one.all(func(roads: Array[int]) -> bool: return roads.size() == 1)
+			and one.reduce(func(seen: Array, roads: Array[int]) -> Array: return seen + roads, []).size() == 3 and one[0] != one[1] and one[1] != one[2] and one[0] != one[2], str(one))
 
 
 func _check_map(map: StringName) -> void:
@@ -135,6 +138,11 @@ func _pace_under(at: Vector3) -> float:
 func _check_under() -> void:
 	scene = KitMapLayout.scene_of(&"three")
 	await _fresh(&"meteor", true)
+	for i in 9:
+		run._send_guards()
+	var guards: int = run.structures().of_kind(&"kit_guard").filter(func(unit: KitUnit) -> bool: return unit.road == 0).size()
+	_check("Guards: twice as many of the Well's own on each of the three roads", guards == run.tuning.guards_most * 2, "%d" % guards)
+	_quiet()
 	var at: Vector3 = KitMapLayout.on_ground(run.layout.roads[0].points[3]) + Vector3(0, 0, 20)
 	var before: float = await _pace_under(at)
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
