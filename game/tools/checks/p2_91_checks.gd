@@ -352,8 +352,11 @@ func _check_words() -> void:
 
 func _check_falls() -> void:
 	await _marks_for(Vector3(0.0, 0.0, 9.0))
+	var settled: Array[String] = []
+	run.settled.connect(func(text: String) -> void: settled.append(text))
 	fortress.hurt(1.0e9, middle)
 	await _ticks(3)
+	_check("It falls: what it warned of goes from the screen", settled.has(KitText.WHEEL[&"in"]) and settled.has(KitText.WHEEL[&"out"]), str(settled))
 	_check("It falls: no mark, nobody is struck, and all of it comes down", fortress.is_down and not _is_marked() and run.clear_of_marks(middle + Vector3(0.0, 0.0, 9.0), 0.0) == null
 			and run.ring_hit(middle + Vector3(0.0, 1.5, 14.0), Vector3.FORWARD, 14.0).is_empty(), "")
 	var had: float = taln.health.current

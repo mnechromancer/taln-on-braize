@@ -32,6 +32,7 @@ watch_far = 40.0
 watch_again = 20.0
 watch_crowd = 25.0
 watch_since_in = 4.0
+speed_told = 3
 watch_stone = 30.0
 big_mass = 5.0
 guards = 2

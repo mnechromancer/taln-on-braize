@@ -149,6 +149,14 @@ func of_type(type: SwarmType) -> Array[Foe]:
 	return _foes.filter(func(foe: Foe) -> bool: return foe.type == type and _is_there(foe))
 
 
+## Those of a kind, the one nearest to him first.
+func nearest_of(kind: StringName) -> Array[Foe]:
+	var me: Vector3 = run.taln().global_position
+	var out: Array[Foe] = _foes.filter(func(foe: Foe) -> bool: return foe.type.id == kind and _is_there(foe))
+	out.sort_custom(func(a: Foe, b: Foe) -> bool: return a.at.distance_squared_to(me) < b.at.distance_squared_to(me))
+	return out
+
+
 func foe_in(slot: int) -> Foe:
 	for foe in _foes:
 		if foe.slot == slot and _is_there(foe):

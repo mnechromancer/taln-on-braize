@@ -3,7 +3,8 @@ extends Control
 ## Which of them a bar at the top belongs to (P2-98): the same picture over the
 ## elite itself, in a gold ring, as long as it has a bar there. Beside it the kit it
 ## is shut to, crossed out. And Taln's own face over him while the camera is so far
-## off that he is a few squares (P2-109).
+## off that he is a few squares (P2-109). An elite has its name there too for the
+## first seconds he sees it, and so has one of a kind he is just being told of (P2-124).
 
 const RADIUS := 12.0
 ## How far over its head, in metres.
@@ -12,12 +13,17 @@ const EDGE := 2.0
 ## From so far off (metres) he can't be found without it.
 const HIM_FAR := 24.0
 const HIM_RADIUS := 17.0
+## Seconds an elite's name stays while he can see it, and how high that is.
+const NAMED := 8.0
+const NAME_HIGH := 20.0
 
 var run: KitRun
 var hud: KitHud
 
-## Where each stands on the screen now, and its picture.
+## Where each stands on the screen now, its picture, the kit it is shut to, its name, and all it takes up.
 var _there: Array[Array] = []
+## For how long each has had its name there, by its serial.
+var _named: Dictionary[int, float] = {}
 ## Where his own is, or nothing.
 var _him := Rect2()
 
@@ -26,7 +32,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_there.clear()
 	_him = Rect2()
 	if run.hand != null and not run.over:
@@ -35,16 +41,46 @@ func _process(_delta: float) -> void:
 		var full: Array[Rect2] = hud.taken.duplicate()
 		_see_him(cam, whole, full)
 		for foe in run.foes.elites():
-			var over: Vector3 = foe.at + Vector3.UP * (foe.type.body_height + OVER)
-			if cam.is_position_behind(over) or not run.story.shows(foe.at):
-				continue
-			var box := Rect2(cam.unproject_position(over) - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0)
-			if not whole.encloses(box):
-				continue
-			box.position = HudRoom.clear(box, full, whole)
-			full.append(box)
-			_there.append([box.get_center().round(), foe.type.id, foe.shut])
+			if _see(foe, cam, whole, full, _named.get(foe.serial, 0.0) < NAMED):
+				_named[foe.serial] = _named.get(foe.serial, 0.0) + KitClock.real_delta(delta)
+		# He is being told of a kind: this is one of them.
+		var told: StringName = hud.card_about()
+		if KitText.FOES.has(told) and not KitFoes.ELITES.has(told):
+			for foe in run.foes.nearest_of(told):
+				if _see(foe, cam, whole, full, true):
+					break
 	queue_redraw()
+
+
+## Its picture over it, with its name over that: false if he can't see it.
+func _see(foe: KitFoes.Foe, cam: Camera3D, whole: Rect2, full: Array[Rect2], by_name: bool) -> bool:
+	var over: Vector3 = foe.at + Vector3.UP * (foe.type.body_height + OVER)
+	if cam.is_position_behind(over) or not run.story.shows(foe.at):
+		return false
+	var box := Rect2(cam.unproject_position(over) - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0)
+	if not whole.encloses(box):
+		return false
+	var words: String = KitText.FOES[foe.type.id][0] if by_name else ""
+	if by_name:
+		var wide: float = maxf(_wide(words), RADIUS * 2.0)
+		box = Rect2(box.get_center().x - wide * 0.5, box.position.y - NAME_HIGH, wide, box.size.y + NAME_HIGH)
+	box.position = HudRoom.clear(box, full, whole)
+	full.append(box)
+	_there.append([Vector2(box.get_center().x, box.end.y - RADIUS).round(), foe.type.id, foe.shut, words, box])
+	return true
+
+
+func _wide(words: String) -> float:
+	return MenuLook.SLAB.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2).x
+
+
+## The names that stand there now.
+func names() -> Array[String]:
+	var out: Array[String] = []
+	for one in _there:
+		if one[3] != "":
+			out.append(one[3])
+	return out
 
 
 func _see_him(cam: Camera3D, whole: Rect2, full: Array[Rect2]) -> void:
@@ -66,7 +102,7 @@ func is_him_shown() -> bool:
 func boxes() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for one in _there:
-		out.append(Rect2(one[0] - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0))
+		out.append(one[4])
 	if is_him_shown():
 		out.append(_him)
 	return out
@@ -85,8 +121,13 @@ func _draw() -> void:
 	for one in _there:
 		var picture: Texture2D = KitIcons.texture(one[1])
 		draw_circle(one[0], RADIUS, Color("0b0b0e", 0.72))
-		draw_arc(one[0], RADIUS, 0.0, TAU, 28, KitLook.elite_gold(), EDGE)
+		var whose: Color = KitLook.elite_gold() if KitFoes.ELITES.has(one[1]) else KitLook.foe_light()
+		draw_arc(one[0], RADIUS, 0.0, TAU, 28, whose, EDGE)
 		draw_texture(picture, (one[0] - picture.get_size() * 0.5).round())
+		if one[3] != "":
+			var where: Vector2 = (one[0] - Vector2(_wide(one[3]) * 0.5, RADIUS + 5.0)).round()
+			draw_string_outline(MenuLook.SLAB, where, one[3], HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, 5, Color(0.0, 0.0, 0.0, 0.8))
+			draw_string(MenuLook.SLAB, where, one[3], HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, whose)
 		if one[2] != &"":
 			_shut_to(one[0] + Vector2.RIGHT * RADIUS * 2.2, one[2])
 

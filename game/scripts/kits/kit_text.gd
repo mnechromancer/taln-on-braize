@@ -103,12 +103,12 @@ const FOES: Dictionary[StringName, Array] = {
 const STUDENT_WAIT := "Hit it long enough with one kit, and it shuts to that kit. Leave it until you have another one."
 const SHUT_TO := "It has learned %s"
 const TIPPED := "You tipped it over"
-## Beside the picture of the kit it is shut to, while that one is in his hand.
-const STATE_SHUT := "knows this kit. Take another"
+## What to do about it, beside the picture of the kit it is shut to, while that one is in his hand.
+const STATE_SHUT := "take another kit"
 ## The same where he can't.
-const STATE_SHUT_WAIT := "knows this one. Leave it for now"
+const STATE_SHUT_WAIT := "leave it for now"
 const STATE_STUCK := "is stuck. Hit it now"
-const STATE_TIPPED := "tipped over"
+const STATE_TIPPED := "is on its side. Hit it now"
 const WON := "Better minions"
 ## The game has made the picture easier to draw.
 const PLAINER := ["Bigger pixels", "It was slow before. Settings, Picture puts them back."]
@@ -188,7 +188,7 @@ const HEALTH := "Health"
 ## The first thing he is told, ever: what it is all about.
 const WELL_CARD := ["The Well", "It's behind you. They all want to get in. If it goes dark, the run is over."]
 ## The first time the Thunderclast goes for the Well.
-const WALKS_CARD := ["It goes for the Well", "If it gets there the run is over, however full the Well is. You can still hurt it."]
+const WALKS_CARD := ["Don't let it in", "If it gets to the Well the run is over, however full that is. You can still hurt it."]
 ## The first time one of their marks is under him.
 const RINGS_CARD := ["Get out of that ring", "Rings with teeth are theirs, and something comes down in them. Rings without teeth are yours."]
 ## The first time he keeps his speed as Meteor.
@@ -553,6 +553,8 @@ const ANY_BUTTON := "Any button to begin"
 const STRUCK := "%d struck"
 ## At the gauge round his mark: how fast he is, and how many he has done in one go.
 const SPEED := "%d"
+## The same in his first runs, when he doesn't know what that number is.
+const SPEED_TOLD := "%d m/s"
 const CHAIN := "×%d"
 const CRUSHED := "%d crushed"
 const BURST := "%d burst in one go"

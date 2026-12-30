@@ -45,6 +45,8 @@ extends Resource
 ## for half of watch_cost if somebody has got in within so many seconds.
 @export_range(0.0, 100.0, 0.5) var watch_crowd: float = 0.0
 @export_range(0.0, 20.0, 0.5, "suffix:s") var watch_since_in: float = 0.0
+## In so many of his first runs the number for how fast he is has its unit.
+@export_range(0, 50, 1) var speed_told: int = 0
 ## The Thunderclast walks and has less than this left to the Well: all of it is at stake.
 @export_range(0.0, 200.0, 1.0, "suffix:m") var watch_stone: float = 0.0
 ## Mass from which one counts as big, there and for the kits.

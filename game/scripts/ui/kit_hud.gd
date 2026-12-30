@@ -961,6 +961,11 @@ static func face_of(who: StringName) -> StringName:
 	return &"taln_far" if given >= tuning.far_given else (&"taln_less" if given >= tuning.other_given else &"taln")
 
 
+## What the card that is up has a picture of, or nothing.
+func card_about() -> StringName:
+	return _card_icon.shown if _card.visible else &""
+
+
 ## Something new, one after the other.
 func card(title: String, line: String, color: Color, ability: StringName = &"", icon: StringName = &"light") -> void:
 	_cards.append([title, line, color, ability, icon])
@@ -1547,7 +1552,7 @@ class KitCross:
 			var there: float = clampf(_kept_left * 3.0, 0.0, 1.0) * _shown
 			_write(KitText.CHAIN % run.meteor().chain, at + Vector2(GAUGE + 14.0, MenuLook.SLAB_EM * 0.75), there)
 		# How fast, in the gap below, and nowhere else.
-		var words := KitText.SPEED % roundi(speed)
+		var words := (KitText.SPEED_TOLD if Meta.state().usual_runs < run.tuning.speed_told else KitText.SPEED) % roundi(speed)
 		var wide: float = MenuLook.SLAB.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2).x
 		_write(words, at + Vector2(-wide * 0.5, GAUGE + MenuLook.SLAB_EM), _shown)
 

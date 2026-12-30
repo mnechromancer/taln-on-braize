@@ -1359,6 +1359,9 @@ func _on_stone_broke(at: Vector3) -> void:
 
 
 func _on_stone_fell(stone: KitFoeStone) -> void:
+	if stone.wheel:
+		settle(KitText.WHEEL[&"in"])
+		settle(KitText.WHEEL[&"out"])
 	sounds.tell(&"clast_fell" if stone == breaker else &"fort_fell")
 	shake(0.7)
 	clock.stop(0.12)

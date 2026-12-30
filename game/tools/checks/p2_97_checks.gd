@@ -525,9 +525,35 @@ func _check_elite_marks() -> void:
 		return
 	var box: Rect2 = marks.boxes()[0]
 	var over: Vector2 = camera.view_camera().unproject_position(foe.at + Vector3.UP * (type.body_height + KitEliteMarks.OVER))
-	_check("Elites: it stands over it, or beside whatever is in its way", (box.get_center().distance_to(over) < 3.0 or hud.taken.any(func(other: Rect2) -> bool: return other.has_point(over)))
-			and not hud.taken.any(func(other: Rect2) -> bool: return other.intersects(box)), "%s, %s" % [box.get_center(), over])
+	_check("Elites: it stands over it, or beside whatever is in its way", ((marks._there[0][0] as Vector2).distance_to(over) < 3.0 or hud.taken.any(func(other: Rect2) -> bool: return other.has_point(over)))
+			and not hud.taken.any(func(other: Rect2) -> bool: return other.intersects(box)), "%s, %s" % [marks._there[0][0], over])
+	_check("Elites: its name stands over that at first", marks.names() == ["Duelist"] and box.size.x > KitEliteMarks.RADIUS * 2.0, "%s" % [marks.names()])
 	camera.yaw += PI
 	await _ticks(20)
 	await process_frame
 	_check("Elites: behind him there is none", marks._there.is_empty(), "")
+	camera.yaw -= PI
+	await _ticks(roundi(KitEliteMarks.NAMED * 60.0) + 20)
+	_check("Elites: and goes, the picture stays", marks.names().is_empty() and marks._there.size() == 1, "%s, %d" % [marks.names(), marks._there.size()])
+	swarm.strike(foe.slot, 1.0e6, Damage.Type.KINETIC, Vector3.ZERO)
+	await _ticks(10)
+	# One with a trade has its name as long as the card about its kind is up.
+	for i in 2:
+		var bearer: KitFoes.Foe = run.foes.send(KitFoes.BEARER, taln.global_position + ahead * (12.0 + i * 5.0))
+		swarm.slow_enemy(bearer.slot, 0.0, 999.0)
+	_push_card_away()
+	hud.card_now(KitText.FOES[KitFoes.BEARER.id][0], "", Color.WHITE, KitFoes.BEARER.id)
+	await _ticks(24)
+	_check("A new kind: while he reads about it the nearest of them has its name", marks.names() == ["Shieldbearer"] and marks._there.size() == 1, "%s, card %s" % [marks.names(), hud.card_about()])
+	_push_card_away()
+	await _ticks(12)
+	_check("A new kind: not after that", marks.names().is_empty(), "%s" % [marks.names()])
+	# The number round the mark says what it is, in his first runs.
+	meta.usual_runs = 0
+	_check("Speed: its number has a unit in his first runs", KitText.SPEED_TOLD % 12 == "12 m/s" and run.tuning.speed_told > 0, "")
+
+
+func _push_card_away() -> void:
+	hud._cards.clear()
+	hud._card_left = 0.0
+	hud._card.visible = false

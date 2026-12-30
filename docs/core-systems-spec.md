@@ -1944,6 +1944,19 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.38 — 2026-12-30 (P2-124: what they are called, where they stand)
+
+What was left of the two strangers' notes from v2.36, and one thing out of a run on "All round" in pictures.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | An elite has its name over it for the first 8 s he can see it. While the card about a Shieldbearer or a Lamplighter is up, the nearest one of them has its picture and name | `KitEliteMarks` | "Which one is the Porter?" The card named it, and five kinds of them stood there |
+| 2 | The speed under his mark has its unit in his first three runs: "15 m/s" (`speed_told`) | `KitHud.KitCross` | A bare number, and nobody could say of what |
+| 3 | A kit that goes by itself has a play sign, one that waits the pause sign it had | `icons.png`, `auto` | Two arrows in a circle looked like "press to change" |
+| 4 | Beside the bar of an elite stands what to do, not what the line in the middle has just said: "take another kit", "is on its side. Hit it now" | `KitText.STATE_*` | "It has learned Meteor" and "knows this kit" at the same time |
+| 5 | The first card about the Thunderclast on its way is called "Don't let it in" | `KitText.WALKS_CARD` | The warning in the middle says "It goes for the Well" already |
+| 6 | When the Fortress whose stones go round it falls, its warning goes | `KitRun._on_stone_fell` | "The stones fly out. Get in close" stood over its rubble |
+
 ### v2.37 — 2026-12-30 (P2-123: the Well in the middle)
 
 Every map so far was a road, or two or three, up to the Thunderclast with the Well at his back. "All round" is a map for one run with another shape. His words of 2026-12-29: "Ambitious and out-of-the-box is the goal". Proposed, not ruled.
