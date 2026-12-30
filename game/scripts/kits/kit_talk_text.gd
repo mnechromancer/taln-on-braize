@@ -52,7 +52,7 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 ##     long as it is quiet, and whatever happens cuts it wherever it is: so nothing
 ##     in it is a last line, and it isn't in the pieces between two runs.
 const TOPICS: Dictionary[StringName, Dictionary] = {
-	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
+	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 3},
 	&"shout": {"from": 0, "at": &"shelf"},
 	&"thanks": {"from": 0, "runs": true},
 	&"behind": {"from": 0, "runs": true},

@@ -547,6 +547,16 @@ static func is_told(id: StringName) -> bool:
 	return Meta.state().talk_told.get(id, 0) >= KitTalkText.pieces(id).size()
 
 
+## Of what he can give up and they have begun, the one that needs least until he can.
+func _nearest(but: StringName) -> StringName:
+	var told: Dictionary = Meta.state().talk_told
+	var nearest: StringName = &""
+	for id: StringName in KitTalkText.TOPICS:
+		if id != but and told.get(id, 0) > 0 and _is_memory(id) and is_left(id) and (nearest == &"" or _enough(id) - told[id] < _enough(nearest) - told[nearest]):
+			nearest = id
+	return nearest
+
+
 ## Told far enough that he can give it up.
 static func is_known(id: StringName) -> bool:
 	return Meta.state().talk_told.get(id, 0) >= _enough(id)
@@ -796,8 +806,8 @@ func stop() -> void:
 ## The next piece of the talk they are at, whole, for a screen where he can
 ## take his time. Empty: nothing left. It counts as told. Was one cut short, it's a
 ## piece of the other: he has just heard how that one began, and they go on with it
-## in the next run. What he can give up comes first here (P2-164): in a run there is
-## little time for it beside a whole conversation.
+## in the next run. What he can give up comes first here (P2-164), and of that what
+## they have begun: in a run there is little time for it beside a whole conversation.
 func tell_a_piece() -> Array:
 	if _much() != Much.ALL:
 		return []
@@ -807,7 +817,10 @@ func tell_a_piece() -> Array:
 	var state: Meta = Meta.state()
 	var was_cut: bool = state.talk_line > 0 and state.talk_topic == id
 	var others: Array = open_talks().filter(func(other: StringName) -> bool: return not (was_cut and other == id) and not runs_on(other))
-	if not others.is_empty() and (was_cut or runs_on(id) or _is_memory(others[0])):
+	var nearest: StringName = _nearest(id if was_cut else &"")
+	if nearest != &"":
+		id = nearest
+	elif not others.is_empty() and (was_cut or runs_on(id) or _is_memory(others[0])):
 		id = others[0]
 	# A whole conversation is too long for a screen.
 	if runs_on(id):

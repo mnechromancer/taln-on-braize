@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.76 — 2026-12-30 (P2-165: his blows move)
+
+Looked at in eight pictures in a row, each blow of his was the same: one stiff arm for a third of a second, his legs still while he ran on, and Plaguebringer's shot had no movement at all. "Basic loops and QoL/UI to be tight tight tight" (Jamison, 2026-12-29). My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Each kit's left button is a move of its own**, three or four poses in 0.38 s: Meteor cuts from one side to the other, Plaguebringer lets go of a string, the Earthshaper lifts with both hands, the Summoner points. What is raised or called has him down for it and up with it | `KitMoves`, `KitTalnCard.GESTURES`, `gesture_seconds`, `move_blend` | One look at him says which kit he has |
+| 2 | None of them draws back first: the blow is there the moment he presses, and he is in what comes after | `KitMoves` | A press isn't slowed down for a picture |
+| 3 | **He turns with it**, up to 49 degrees, and Meteor's next blow comes from the other side with the other hand. The arc before him goes round in 0.08 s from the same side, broad in the middle | `KitTalnCard.face`, `turn_speed`, `KitFx.swing`, `from_right` | It was all there at once and always the same |
+| 4 | Whoever strikes as he runs goes on running: his legs are the run's, the rest is the move's | `KitTalnCard._step` | He slid |
+| 5 | Drawing back for a throw goes lower the longer it takes (1.1 s to the lowest). A landing is a fist on the ground, a look up and getting up, 0.38 s; where he runs on it is over after 0.23 s | `KitMoves` `wind`, `land`, `wind_full`, `land_seconds`, `RUNS_ON` | One pose each before |
+| 6 | It costs 0.4 ms for each picture drawn for the first time, one a frame at most, about seventy in the first two seconds of blows | measured in a debug build | |
+| 7 | The gray horse can be given up after three pieces instead of four, and on the screen between two runs they go on with the memory that needs least until he can | `KitTalkText.TOPICS`, `KitTalk._nearest` | With whole conversations in between (v2.75) the first memory came after the fifth station. It was the third before |
+
 ### v2.75 — 2026-12-30 (P2-164: talks that run on until something cuts them)
 
 "Especially on dialogue. I want you to run tests until the smaller models can't tell if it's AI or not" (Jamison, 2026-12-29). A harder test was made: ten of our pieces and ten by people on a sheet, numbered, and the judge says which ones a model wrote. Beside Hemingway and Remarque, Sonnet took 27 of 30 of ours and none of theirs. Written flatter, 20 of 30. Written as whole conversations and cut anywhere, 4 to 10 of 30. The same conversations cut into closed little pieces: 23 of 30. So the closed piece is what gives it away. My idea, not ruled.

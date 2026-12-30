@@ -15,6 +15,12 @@ const RING_INNER := 0.86
 ## Pillars whose fall is shown at once, and how wide the edge of each strip is.
 const FALLS := 3
 const EDGE := 0.16
+## An arc's pieces, and how long it takes to go round.
+const ARC := 8
+const ARC_SECONDS := 0.08
+
+## The side the last blow came from.
+var from_right: bool = false
 
 ## {node, look, left, all} each.
 var _rings: Array[Dictionary] = []
@@ -126,7 +132,7 @@ func _process(delta: float) -> void:
 			if one.left > 0.0:
 				one.left -= delta
 				(one.look as ShaderMaterial).set_shader_parameter("left", clampf(one.left / one.all, 0.0, 1.0))
-				(one.node as MeshInstance3D).visible = one.left > 0.0
+				(one.node as MeshInstance3D).visible = one.left > 0.0 and one.left <= one.all
 	for one: Dictionary in _spikes:
 		if one.left > 0.0:
 			one.left -= delta
@@ -138,7 +144,7 @@ func _process(delta: float) -> void:
 
 
 ## A line that fades: a thorn's way, a bolt.
-func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: float) -> void:
+func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: float, later: float = 0.0) -> void:
 	var length: float = from.distance_to(to)
 	if length < 0.05:
 		return
@@ -152,8 +158,8 @@ func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: flo
 	look.set_shader_parameter("color", color)
 	look.set_shader_parameter("core", KitLook.core_of(color))
 	look.set_shader_parameter("left", 1.0)
-	node.visible = true
-	one.left = seconds
+	node.visible = later <= 0.0
+	one.left = seconds + later
 	one.all = seconds
 
 
@@ -166,14 +172,18 @@ func spike(at: Vector3, color: Color, later: float = 0.0) -> void:
 	((one.node as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("base", color * 0.8)
 
 
-## A blow in front of him: an arc of bits.
+## A blow in front of him: an arc that goes with his arm, broad in the middle, once
+## from one side and once from the other.
 func swing(at: Vector3, look: Vector3, reach: float, color: Color) -> void:
+	from_right = not from_right
+	var side: float = 1.0 if from_right else -1.0
 	var right := Vector3(-look.z, 0.0, look.x)
-	var last: Vector3 = at + Vector3.UP * 1.1 - right * reach * 0.8 + look * reach * 0.5
-	for i in range(1, 6):
-		var turned: float = lerpf(-0.95, 0.95, i / 5.0)
-		var next: Vector3 = at + Vector3.UP * (1.1 - 0.1 * i) + right * sin(turned) * reach + look * cos(turned) * reach
-		streak(last, next, color, 0.12, 0.16)
+	var last := Vector3.INF
+	for i in ARC + 1:
+		var turned: float = lerpf(1.15, -1.15, float(i) / ARC) * side
+		var next: Vector3 = at + Vector3.UP * (1.45 - 0.7 * i / ARC) + right * sin(turned) * reach + look * cos(turned) * reach
+		if last != Vector3.INF:
+			streak(last, next, color, lerpf(0.08, 0.3, sin(PI * (i - 0.5) / ARC)), 0.14, ARC_SECONDS * (i - 1) / ARC)
 		last = next
 
 

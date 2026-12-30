@@ -260,7 +260,7 @@ func _check_talk() -> void:
 	var after: StringName = talk.topic()
 	meta.talk_topic = after
 	_check("Talk: the next piece is out of another one, and the one after that about the horse again", after == &"shout" and talk.topic() == &"horse", "%s, %s" % [after, talk.topic()])
-	meta.talk_told = {&"horse": 3, &"shout": 1}
+	meta.talk_told = {&"horse": 2, &"shout": 1}
 	meta.talk_topic = &"horse"
 	_check("Talk: two at once and no more", talk.topic() == &"shout" and talk.open_talks() == ([&"horse", &"shout"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 3
@@ -680,10 +680,16 @@ func _check_runs(after_begin: float) -> void:
 	talk.tell_a_piece()
 	_check("Whole talk: cut at the end of a run, on the screen is a piece of what he can give up, and they go on in the next", meta.talk_told.get(&"horse", 0) == 1 and talk.topic() == &"thanks" and meta.talk_line == 3,
 			"%s, %s at %d" % [meta.talk_told, talk.topic(), meta.talk_line])
+	meta.talk_told = {&"horse": 1, &"sword": 1}
+	meta.talk_topic = &""
+	meta.talk_line = 0
+	talk.tell_a_piece()
+	_check("Whole talk: on the screen it is what he can give up soonest", meta.talk_told == {&"horse": 2, &"sword": 1}, str(meta.talk_told))
 	for one: StringName in KitTalkText.TOPICS:
 		if KitTalk.runs_on(one):
 			meta.tell(one, 1)
 	talk.reset()
+	meta.talk_topic = &""
 	_check("Whole talk: with none left what he can give up comes first again", talk.topic() == &"horse", String(talk.topic()))
 	tuning.wholes = 0
 	meta.wipe()

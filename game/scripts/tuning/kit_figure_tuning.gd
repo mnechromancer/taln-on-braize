@@ -66,6 +66,12 @@ extends Resource
 ## How long he stays down after a landing, and how long a gesture shows.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var land_seconds: float = 0.0
 @export_range(0.0, 1.0, 0.01, "suffix:s") var gesture_seconds: float = 0.0
+## After how long of drawing back he is as low as he gets.
+@export_range(0.1, 4.0, 0.05, "suffix:s") var wind_full: float = 1.0
+## How quickly he goes from one pose of a blow to the next, as a share of blend.
+@export_range(0.0, 2.0, 0.05) var move_blend: float = 0.0
+## How fast he turns with a blow (radians a second).
+@export_range(0.0, 60.0, 0.5) var turn_speed: float = 0.0
 ## Metres he covers in a stride, for legs that keep up with him: this many times what his legs reach.
 @export_range(0.5, 4.0, 0.05) var stride_mult: float = 1.0
 ## Whoever of theirs stands behind his own wall or tower: how much of the line round them shows

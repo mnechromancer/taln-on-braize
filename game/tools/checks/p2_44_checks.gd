@@ -33,6 +33,7 @@ func _run() -> void:
 	_check_room()
 	await _check_swarm()
 	await _check_taln()
+	await _check_moves()
 	await _check_army()
 	await _check_behind()
 	_check_turned_off()
@@ -470,6 +471,96 @@ func _is_doing(what: StringName, told: Array[String], or_this: Array[StringName]
 	var now: StringName = figures.card.what()
 	told.append("%s: %s" % [what, now])
 	return now == what or now in or_this
+
+
+## P2-165: his blows are moves of a few poses, and he goes with them.
+func _check_moves() -> void:
+	var card: KitTalnCard = figures.card
+	var faults: Array[String] = []
+	for move: StringName in KitMoves.ALL:
+		var last: float = 0.0
+		for key: KitMoves.Part in KitMoves.ALL[move]:
+			if key.pose.size() != FigurePoses.pose(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0, 0.0).size() or key.until <= last:
+				faults.append(key.called)
+			last = key.until
+		if last != 1.0 or KitMoves.ALL[move].size() < 3:
+			faults.append(move)
+	for kit: Kit in run.kits:
+		var own: Dictionary = KitTalnCard.GESTURES[kit.id]
+		if not own.has(&"left") or not own.values().all(func(move: StringName) -> bool: return KitMoves.ALL.has(move)):
+			faults.append(kit.id)
+	_check("Blows: each a few poses in a row, and each kit has one for its left button", faults.is_empty(), str(faults))
+	var pose: PackedFloat32Array = KitMoves.at(&"cut", 0.4).pose
+	_check("Blows: the other hand is the same the other way round", KitMoves.mirrored(pose)[4] == pose[5] and KitMoves.mirrored(pose)[7] == pose[6]
+			and KitMoves.mirrored(KitMoves.mirrored(pose)) == pose, "")
+	_quiet()
+	taln.reset_body(run.open_near(run.well_at() + Vector3(0, 0, -30)))
+	hands.take(run.meteor())
+	await _ticks(40)
+	var first: Dictionary = await _blow()
+	var second: Dictionary = await _blow()
+	_check("Blows: Meteor's goes through all its poses, from one side and then from the other", first.parts.size() == KitMoves.ALL[&"cut"].size()
+			and first.right != second.right and first.turned.x < -0.5 and first.turned.y > 0.5 and second.turned.x < -0.5 and second.turned.y > 0.5
+			and signf(first.begins) == -signf(second.begins) and first.begins != 0.0, "%s from %.2f, %s from %.2f" % [first.parts.keys(), first.begins, second.parts.keys(), second.begins])
+	_check("Blows: the arc before him goes round with it, not all at once", first.arc.x > 0 and first.arc.x < KitFx.ARC and first.arc.y == KitFx.ARC, str(first.arc))
+	await _ticks(30)
+	_check("Blows: afterwards he stands as before", card.what() == &"stand" and card.face == 0.0, "%s %.2f" % [card.what(), card.face])
+	hands.walk(Vector2(1, 0))
+	await _ticks(20)
+	var on_the_way: Dictionary = await _blow()
+	hands.walk(Vector2.ZERO)
+	_check("Blows: whoever strikes as he runs goes on running", on_the_way.legs.size() >= 4 and on_the_way.speed > 3.0, "%d poses of his legs, %.1f m/s" % [on_the_way.legs.size(), on_the_way.speed])
+	await _ticks(30)
+	var low: Array[float] = []
+	var parts: Dictionary[StringName, bool] = {}
+	hands.press(&"right")
+	for i in 80:
+		await _ticks(1)
+		if card.what() == &"wind":
+			low.append(card.shown_pose()[FigurePoses.RAISED])
+	hands.release(&"right")
+	_check("Blows: the longer he draws back, the lower he gets", low.size() > 60 and low[12] < -0.05 and low[40] < low[12] - 0.05 and low[-1] < low[40] - 0.05, "%.2f, %.2f, %.2f" % [low[12], low[40], low[-1]])
+	await _until_down()
+	taln.reset_body(run.open_near(run.well_at() + Vector3(0, 0, -30)))
+	await _ticks(20)
+	taln.launch(Vector3.UP * 16.0)
+	await _until_down()
+	for i in 40:
+		await process_frame
+		if card.what() == &"land":
+			parts[card.doing_now()] = true
+	_check("Blows: a landing is a fist, a look up and getting up", parts.size() == 3 and card.what() == &"stand", "%s, then %s" % [parts.keys(), card.what()])
+
+
+## His left button once, looked at until it is over.
+func _blow() -> Dictionary:
+	var card: KitTalnCard = figures.card
+	var at: Vector3 = taln.global_position + hands.look_flat() * 2.0
+	run.send(run.walker, at, 50.0)
+	await _ticks(2)
+	var out: Dictionary = {parts = {}, legs = {}, turned = Vector2.ZERO, begins = 0.0, arc = Vector2i.ZERO, speed = 0.0, right = false}
+	hands.press(&"left")
+	for i in 40:
+		await process_frame
+		if not KitMoves.ALL.has(card.what()) or not "." in card.doing_now():
+			if out.parts.is_empty():
+				continue
+			break
+		if out.parts.is_empty():
+			out.begins = card.face
+			out.right = run.fx.from_right
+		var arc: int = run.fx._streaks.filter(func(one: Dictionary) -> bool: return (one.node as Node3D).visible).size()
+		if out.arc.x == 0:
+			out.arc.x = arc
+		out.arc.y = maxi(out.arc.y, arc)
+		out.parts[card.doing_now()] = true
+		out.legs[card.shown_pose().slice(0, 4)] = true
+		out.turned = Vector2(minf(out.turned.x, card.face), maxf(out.turned.y, card.face))
+		out.speed = taln.speed()
+	hands.release(&"left")
+	run.swarm().clear_all()
+	await _ticks(20)
+	return out
 
 
 # --- the army --------------------------------------------------------------------
