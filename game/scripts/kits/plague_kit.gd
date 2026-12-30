@@ -8,6 +8,9 @@ extends Kit
 ## through all of them. Q: spores. E: everyone who is ill bursts. His leap
 ## leaves a husk behind.
 
+## One after another so many have burst, this one with them.
+signal went_off(chain: int)
+
 const SPORES := &"spores"
 const BURST := &"burst"
 const THORN_SPEED := 150.0
@@ -318,6 +321,7 @@ func burst(slot: int) -> void:
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
 	run.sounds.play(&"pop", at, 1.0, KitSounds.up(_chain - 1))
+	went_off.emit(_chain)
 	if knack == KitKnack.CLOUDS:
 		_leave_cloud(at)
 	if _chain > 2:

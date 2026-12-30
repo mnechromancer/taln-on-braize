@@ -21,7 +21,12 @@ extends RefCounted
 ## he doesn't know it is his; "knack.<way>", one of a kit's two ways the first times
 ## it does something (KitKnack); "land.<map>", what stands behind that map, and
 ## "light.out", ".back" and ".last", a light there that went out or came back since
-## he was last here (KitLandmark).
+## he was last here (KitLandmark);
+## "bet.<what>", what Toa'uma bets he can't do, "bet.first", ".done", ".shout",
+## ".not" and ".pot", with so many stones in there (KitBets): {n} is how many he asks for,
+## {best} the most Taln ever did, {last} his last one in this run, {hits} the same
+## where it is how many he struck, {pot} the stones. Without that number yet, a
+## piece that says it waits.
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
@@ -2903,6 +2908,210 @@ U: They always look like that.
 T: Has he been touching me?
 U: Who?
 T: The one with the sling. Look what he's throwing.
+
+# bet.first
+U: Give me stone.
+T: What for?
+U: For in here. If you can't do what I say, I get stone.
+T: And if I can do it?
+U: I don't know. I shout at them for you. Loud.
+T: All right.
+
+# bet.crowd
+U: You won't get {n} in one go.
+T: {n} what?
+U: Of them. Under you, when you land.
+T: I've had {best}.
+U: {best} isn't {n}.
+
+U: {n}. One landing.
+T: Where am I supposed to find {n} standing together?
+U: Not my problem. Bet's on.
+
+T: How many was that, {last}?
+U: Some rolled. I don't count ones that roll.
+T: They all roll.
+U: Then get {n} that don't. Stone says you can't.
+
+# bet.fast
+U: Could you come down harder?
+T: Harder than that?
+U: That was nothing, that was getting out of bed. I'll bet you stone you can't.
+
+T: What are you humming for?
+U: I hum when it's slow.
+T: It wasn't slow.
+U: I got through whole song. Go faster.
+
+T: That one hurt my knees.
+U: And it wasn't even fast. I bet you stone you don't get any faster.
+T: All right.
+
+# bet.air
+T: What are you counting?
+U: How long you're up. That was {last}.
+T: Is that good?
+U: No. Do {n}.
+
+U: Birds, how long do they stay up?
+T: All day, some of them.
+U: I'll give you {n} seconds.
+
+U: Stay up there longer, it's better air.
+T: How long?
+U: {n} seconds. You won't, you always come down.
+
+# bet.sick
+U: {n} of them in one go. With that sick stuff.
+T: You hate the sick stuff.
+U: It gets in pot. So do it once, properly, and put it away.
+
+U: Was that {last}?
+T: I didn't count.
+U: I think {last}. I bet you can't do {n}, though. With sick ones, when they go off.
+
+U: How many went off, all together?
+T: {last}, I think.
+U: Then I say {n}. {n} you can't.
+
+# bet.crush
+U: How many fit under that wall?
+T: I don't know. I never counted.
+U: I say less than {n}.
+
+U: Shouldn't you push it from other side?
+T: From what other side?
+U: So it goes where they are. {n} of them, I mean, in one go. You never get {n}.
+
+# bet.giant
+U: Your stone boys. They never stand still long enough.
+T: For what?
+U: For big one. I say you don't get big one up.
+
+U: Can they still do big one? All of them in one?
+T: If they're close enough together, yes.
+U: I haven't seen it in long time. I don't think they can.
+
+# bet.elite
+U: There's another big one coming, there's always another.
+T: Probably.
+U: You get {n} seconds for it. Then I want stone.
+
+T: What was wrong with how I did the last one?
+U: Took whole afternoon.
+T: It was {last} seconds.
+U: {n}, next time.
+
+U: How long did that one take you, that big one?
+T: {last} seconds.
+U: Next one, {n} seconds. I'm sitting here with nothing to do, you know.
+
+# bet.clean
+U: Something hit pot again.
+T: Sorry.
+U: {n} seconds in there without me getting knocked. Bet you can't.
+
+U: Go in there, in middle of them, and come out without anything hitting you.
+T: For how long?
+U: {n} seconds. I'd be surprised.
+
+# bet.done
+T: Well?
+U: I saw, I saw.
+
+U: Luck.
+
+T: That was {hits}.
+U: One was down already.
+T: Toa'uma.
+U: All right, all right.
+
+T: There.
+U: I saw.
+
+U: I wasn't looking. Did you do it?
+T: You were looking.
+U: I was.
+
+T: Go on, then.
+U: Not yet, they're too far.
+
+U: You did it. All right. I'll shout.
+
+U: You were lucky there.
+T: You said you'd shout.
+U: When they're closer.
+
+U: Fine. Fine. Wait till there's more of them.
+
+# bet.shout
+U: HEY.
+
+U: GO HOME.
+
+U: BACK. GET BACK, UGLY.
+
+U: Hold pot still. YOU LOT. OUT.
+
+U: OFF HIM. ALL OF YOU. OFF.
+
+U: Duck. HEY.
+
+U: HEY. HEY. GO AWAY.
+
+U: Ears. MOVE.
+
+U: NOBODY ASKED YOU. OUT.
+
+# bet.not
+U: That's stone.
+T: I know.
+U: Nice one. Not flat one.
+
+U: Time. Stone.
+T: Already?
+
+U: I get stone. That one, by your foot. No, other foot.
+
+T: Does it have to be one from here?
+U: Where else would you get one?
+T: I don't know. I just asked.
+
+U: Time's gone. That one there, that's stone I want.
+T: That's half a wall.
+U: Small piece of it, then.
+
+T: How many have you got in there now?
+U: {pot}.
+T: It feels like more.
+
+U: You forgot about bet.
+T: I was busy.
+U: I wasn't. Stone.
+
+U: Put it on top. Last one's poking me.
+
+T: Do I have to bend down for it now?
+U: Do it later. I'll remember.
+
+# bet.pot
+T: What do you do with them all?
+U: Sit on them.
+T: You don't sit.
+U: Lie on them, then.
+
+T: The strap's cutting into me.
+U: It's seven stones.
+T: Can some of them go?
+U: Which ones? That's from gates. That's from dark place. No.
+
+U: When I shout now, does it go further?
+T: Bit further.
+U: It's stones. Tell me when it reaches wall.
+
+U: There was slope, on this side. Sheep went up it.
+T: Did you mind?
+U: One I minded. Every morning, same one, same place.
 
 # roots.fort
 U: It goes all way down, that.

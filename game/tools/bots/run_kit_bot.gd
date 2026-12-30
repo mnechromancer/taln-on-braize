@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -19,6 +19,7 @@ extends SceneTree
 ##   and how loud each part of the music was on average; =all: each sound as it is played.
 ## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
+## --bets: prints what Toa'uma bet, how it went, and the best of each thing he bets about (P2-116).
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
 ## --way: the whole way (P2-81) with all nine Held, from the first place or a later one; what he gives up is up to the seed.
 ## --also: goes back to that station with all nine Held, and does without this one's thing as well (P2-76).
@@ -41,7 +42,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
-		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres",
+		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres",
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
@@ -65,6 +66,7 @@ var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
 var away: bool = false
 var told: bool = false
+var bets: bool = false
 var talk: bool = false
 var whole_story: bool = false
 var keeps: bool = false
@@ -160,6 +162,8 @@ func _run() -> void:
 			(AudioServer.get_bus_effect(0, 0) as AudioEffectRecord).set_recording_active(true)
 		elif arg == "--told":
 			told = true
+		elif arg == "--bets":
+			bets = true
 		elif arg == "--talk":
 			talk = true
 		elif arg == "--story":
@@ -346,6 +350,15 @@ func _one(first: StringName, run_seed: int) -> void:
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
 	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))
 	run.progress.hinted.connect(func(text: String) -> void: new_thing.call("told: " + text))
+	var wagers: Array[String] = []
+	var wager := func(how: String, bet: KitBet) -> void:
+		wagers.append("%d s %s %s %d (best %.1f)" % [cycle.play_time, how, bet.id, run.bets.many, run.bets.best.get(bet.id, 0.0)])
+	run.bets.asked.connect(func(bet: KitBet, _many: int) -> void: wager.call("bets", bet))
+	run.bets.was_done.connect(func(bet: KitBet) -> void: wager.call("done", bet))
+	run.bets.ran_out.connect(func(bet: KitBet) -> void: wager.call("not", bet))
+	run.bets.came_to_nothing.connect(func(bet: KitBet) -> void: wager.call("nobody came", bet))
+	run.bets.bellowed.connect(func(_at: Vector3, radius: float, hits: int) -> void:
+		wagers.append("%d s shouts %.1f m, %d of them" % [cycle.play_time, radius, hits]))
 	if hears:
 		run.sounds.played.connect(func(cue: StringName, gain: float, pitch: float) -> void:
 			heard[cue] = heard.get(cue, 0) + 1
@@ -474,6 +487,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	# With what they say on the screen before the next run.
 	if talk:
 		print("      talk: ", ", ".join(spoken))
+	if bets:
+		print("      bets: ", "; ".join(wagers))
+		print("      best: ", ", ".join(run.bets.best.keys().map(func(id: StringName) -> String: return "%s %.1f" % [id, run.bets.best[id]])))
 	if manners:
 		print(watch.line())
 	if screen:

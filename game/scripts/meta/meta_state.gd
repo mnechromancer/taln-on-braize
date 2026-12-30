@@ -99,6 +99,12 @@ var lights_out: Dictionary[StringName, int] = {}
 var looked_at: Array[StringName] = []
 ## Where a light went out (1) or came back (-1) since they last said something about it.
 var light_news: Dictionary[StringName, int] = {}
+## What Toa'uma bet him (P2-116, KitBets): the stones in the pot for what he didn't
+## do, how often he did it, how many he asks for the next time and what the last bet was.
+var pot_stones: int = 0
+var bets_done: int = 0
+var bet_next: Dictionary[StringName, int] = {}
+var bet_last: StringName = &""
 
 
 ## The MetaState autoload.
@@ -360,6 +366,18 @@ func turn_light(map: StringName, goes_out: bool, most: int) -> bool:
 	return true
 
 
+## He did what Toa'uma bet he couldn't, or put a stone into the pot; and how many he
+## is asked for the next time.
+func end_bet(id: StringName, did_it: bool, next: int) -> void:
+	bet_last = id
+	bet_next[id] = next
+	if did_it:
+		bets_done += 1
+	else:
+		pot_stones += 1
+	_changed()
+
+
 ## They have said something about it.
 func light_said(map: StringName) -> void:
 	light_news.erase(map)
@@ -408,6 +426,10 @@ func _forget_story() -> void:
 	lights_out.clear()
 	looked_at.clear()
 	light_news.clear()
+	pot_stones = 0
+	bets_done = 0
+	bet_next.clear()
+	bet_last = &""
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -530,6 +552,12 @@ func load_state() -> void:
 				light_news[StringName(map)] = int(news[map])
 			for map: Variant in d.get("looked_at", []):
 				looked_at.append(StringName(map))
+			pot_stones = int(d.get("pot_stones", 0))
+			bets_done = int(d.get("bets_done", 0))
+			var bets: Dictionary = d.get("bet_next", {})
+			for bet: String in bets:
+				bet_next[StringName(bet)] = int(bets[bet])
+			bet_last = StringName(d.get("bet_last", ""))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -583,6 +611,10 @@ func save() -> void:
 		"lights_out": _named(lights_out),
 		"light_news": _named(light_news),
 		"looked_at": looked_at.map(func(map: StringName) -> String: return String(map)),
+		"pot_stones": pot_stones,
+		"bets_done": bets_done,
+		"bet_next": _named(bet_next),
+		"bet_last": String(bet_last),
 	}, "\t"))
 
 

@@ -27,6 +27,8 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
 	PlaySettings.redirect(SETTINGS)
 	KitLandView.on = false
+	# Nobody bets anything but in p2_116: it would come in between.
+	KitBets.tuning.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 

@@ -1944,6 +1944,25 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.30 — 2026-12-30 (P2-116: Toa'uma bets that Taln can't)
+
+At his stations, from the second one on. Nothing of it is needed to Hold a station.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Up to twice a run, when it is quiet, Toa'uma bets Taln a stone that he can't do something. Eight things: so many under one landing, landing at such a speed, off the ground for so long, so many of the sick bursting in one go, so many under one wall, a giant, the next elite down in so many seconds, so long among them without a blow. The first comes after 55 s, the next 90 s after the one before is over | `KitBets`, `kit_bets_tuning.tres` | Something to try in every run beside Holding the Well, out of what he can do already, and a reason for them to talk about right now |
+| 2 | Taln does it: Toa'uma shouts as soon as eight of them are near (after 30 s at the latest). Whoever is within 14 m staggers for 2.5 s and is pushed off, every button is ready, and so are his leap and the way under the map | `KitBets._shout` | It helps at once, and one can see and hear it |
+| 3 | The time is up (90 to 120 s): a stone goes into the pot. Each stone, up to 25, and Toa'uma is heard 0.4 m farther | `pot_stones`, `reach_each` | Nobody is punished. Whoever pays more often gets more when Toa'uma pays |
+| 4 | Done, and he asks for a fifth more of that the next time; not done, for 15 % less. At least one more or fewer, within bounds | `KitBets.many_after`, `bet_next` | It goes to where somebody does every second one, a beginner as well as an old hand |
+| 5 | Never on the first station, back on Roshar, in free play, where nobody counts, at the end of the whole way, or with their talk turned down. Where the kits have no names only the two that need none. An elite that doesn't come costs nobody anything | `KitBets.is_on`, `open_bets` | |
+| 6 | What he bets stands at the left with how far he is and a bar for the time. What they say about it stands under it | `KitBetChip`, `KitHud._put_talk` | The words can be missed in a fight |
+| 7 | 41 pieces about it, with the numbers of this run in them ("I've had thirteen", "Thirteen isn't twenty"), nine shouts, and four pieces about the stones once there are 3, 7, 12 and 20 | `KitTalkText`, `KitTalk.fills` | Judged one by one among people's: 17 of 40 found, those written again 7 of 18, then 1 of 9. Only what wasn't found is in |
+| 8 | The end screen says what came of it, the stations screen how many stones are in the pot | `KitMenu.end_facts`, `ask_story` | |
+| 9 | The Ferry: "They're away. Stay up as long as you can." once the last boat is gone | `KitText.FERRY_ALONE` | Two strangers didn't know what to do then |
+| 10 | Roshar, when what he guards is gone: the end screen has what happened there and how long it took, no Health of it at 0 % and no count of who fell | `KitMenu.end_facts` | "Score-screen trivia right under them kills it" |
+| 11 | "24 burst in one go", was "24 of the sick burst". An elite that has learned a kit is told of once over the middle, without what to do about it: its bar says that | `KitText.BURST`, `SHUT_TO` | A stranger at The Lake read the first as broken English, one at The Night Before saw the second three times at once |
+| 12 | The Lake: nobody says "You can hurt the Thunderclast now" while it stands in water | `KitHud.set_up` | The line at the top says that hits count for less there |
+
 ### v2.29 — 2026-12-30 (P2-115: what two more strangers found at The Muster and Where He Kept the Count)
 
 | # | Change | Where | Why |

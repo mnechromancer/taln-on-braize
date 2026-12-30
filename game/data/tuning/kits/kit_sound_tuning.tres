@@ -10,6 +10,8 @@ levels = Dictionary[StringName, float]({
 &"auto_on": -12.0,
 &"back": -3.0,
 &"bank": -2.0,
+&"bellow": 0.0,
+&"pot_stone": -6.0,
 &"below": -3.0,
 &"below_all": -9.0,
 &"bolt": -9.0,

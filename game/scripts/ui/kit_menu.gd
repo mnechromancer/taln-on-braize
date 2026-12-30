@@ -280,6 +280,8 @@ func ask_story() -> void:
 		_stones(true)
 	if Meta.state().station_marks > 0:
 		_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
+		if Meta.state().pot_stones > 0:
+			_column.add_child(MenuLook.fact(&"bet", KitText.stones(Meta.state().pot_stones)))
 	else:
 		_column.add_child(MenuLook.label(KitText.STORY_FIRST, 16, MenuLook.TEXT))
 	var path := StoryPath.new(story, WIDTH)
@@ -968,12 +970,19 @@ func end_facts() -> Array[Array]:
 			facts.append([&"they", KitText.END_FEWER])
 	var time: String = KitText.END_TIME % [seconds / 60, seconds % 60]
 	facts.append([&"time", time] if run.story.past else [&"time", time, time, KitText.BIG_TIME])
+	# How many of them there are is all that counts then, not how fast he was.
+	if run.story.past and dark:
+		return facts
 	facts.append([&"fell", KitText.END_KILLS % run.kills] if run.story.past else [&"fell", KitText.END_KILLS % run.kills, str(run.kills), KitText.BIG_KILLS])
-	if not run.story.has_rule(KitStation.Rule.COUNT) and (not dark or run.story.past):
+	if not run.story.has_rule(KitStation.Rule.COUNT) and not dark:
 		var left: int = roundi(run.well_health / run.tuning.well_health * 100.0)
 		var line: String = KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % left
 		facts.append([GOAL_ICONS[run.layout.goal], line] if run.story.past else [GOAL_ICONS[run.layout.goal], line, "%d%%" % left, KitText.BIG_WELL])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
+	if run.bets.done > 0:
+		facts.append([&"bet", KitText.END_BET_DONE])
+	if run.bets.stones > 0:
+		facts.append([&"bet", KitText.more_stones(run.bets.stones, run.bets.pot())])
 	if run.light_turned != 0:
 		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
 	if run.meteor().owned:

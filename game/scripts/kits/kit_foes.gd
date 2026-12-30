@@ -399,7 +399,7 @@ func _run_student(foe: Foe, delta: float) -> void:
 		shut.emit(kit)
 		# Its own line says it too, so one more voice is enough.
 		if not run.story.talk.will_say(StringName("bark." + STUDENT.id)):
-			run.say((KitText.SHUT_TO_HAND if run.hand.id == kit and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.SHUT_TO) % run.called(kit))
+			run.say(KitText.SHUT_TO % run.called(kit))
 		return
 
 

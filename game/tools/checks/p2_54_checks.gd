@@ -105,8 +105,10 @@ func _check_book() -> void:
 		if KitTalkText.pieces(StringName("back." + memory)).is_empty():
 			faults.append("%s comes back without a word" % memory)
 	_check("Book: every talk, station, call and memory has its words", faults.is_empty(), ", ".join(faults))
-	var known: Array[StringName] = []
-	known.assign(KitTalkText.TOPICS.keys())
+	var known: Array[StringName] = [KitBets.FIRST, KitBets.DONE, KitBets.SHOUT, KitBets.NOT, KitBets.POT]
+	for bet in KitBets.tuning.bets:
+		known.append(StringName("bet." + bet.id))
+	known.append_array(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
 		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone"] or MOMENTS.has(parts[-1])))

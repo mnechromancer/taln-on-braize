@@ -48,6 +48,8 @@ const ROUND_STUCK := &"bark.round_stuck"
 const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE]
 ## These are remarks too, by how their pools begin.
 const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots"]
+## What they say about a bet (KitBets): the screen shows it too, so a call cuts it short.
+const BET := "bet"
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -55,6 +57,10 @@ var run: KitRun
 
 ## Lines still to come of what is being said, each [who, text].
 var _lines: Array = []
+## What stands for {n} and the like in what they say about a bet.
+var fills: Dictionary = {}
+## A bet is due: no story now, the next quiet moment is for that.
+var makes_room: bool = false
 var _left: float = 0.0
 ## What is being said: its name, its piece and how many lines are out. Empty: nobody talks.
 var _name: StringName = &""
@@ -155,6 +161,7 @@ func reset() -> void:
 	_name = &""
 	_quiet = 0.0
 	_cuts = 0
+	makes_room = false
 	_gap = tuning.gap
 	_since_call = INF
 	_since_remark = INF
@@ -177,9 +184,9 @@ func is_busy() -> bool:
 
 
 ## Said at this moment of the run, this much later.
-func moment(name: StringName, after: float) -> void:
+func moment(name: StringName, after: float, index: int = -1) -> void:
 	if story.is_on() and _much() == Much.ALL and not KitTalkText.pieces(name).is_empty():
-		_due.append({"name": _or_more(name), "left": after, "waits": INF})
+		_due.append({"name": _or_more(name) if index < 0 else name, "left": after, "waits": INF, "index": index})
 
 
 ## Something happened, and one of them says so, unless one of them just did.
@@ -267,7 +274,7 @@ func tick(delta: float) -> void:
 			stop()
 		elif _left <= 0.0:
 			_next_line()
-	elif not is_urgent() and _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL and not story.is_quiet():
+	elif not is_urgent() and _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL and not story.is_quiet() and not makes_room:
 		_say_next()
 
 
@@ -312,7 +319,7 @@ func is_call() -> bool:
 
 ## Something he doesn't have to hear: a call cuts it short.
 static func is_remark(name: StringName) -> bool:
-	return name in REMARKS or String(name).get_slice(".", 0) in REMARK_POOLS
+	return name in REMARKS or String(name).get_slice(".", 0) in REMARK_POOLS + [BET]
 
 
 func _near() -> int:
@@ -340,20 +347,25 @@ func _tick_due(delta: float) -> void:
 			continue
 		stop()
 		_due.erase(one)
-		_say(one.name, pick(one.name), 0)
+		var index: int = one.get("index", -1)
+		_say(one.name, pick(one.name) if index < 0 else index, 0)
 
 
 # --- what comes next -------------------------------------------------------------
 
 ## A piece of a pool he hasn't heard yet; all heard, they begin again.
-static func pick(pool: StringName) -> int:
+## fits: which of them he can hear now, by their place; without it all of them.
+static func pick(pool: StringName, fits: Callable = Callable()) -> int:
 	var state: Meta = Meta.state()
-	var most: int = KitTalkText.pieces(pool).size()
+	var able: Array = range(KitTalkText.pieces(pool).size())
+	if fits.is_valid():
+		able = able.filter(fits)
 	var used: Array = state.talk_used.get(pool, [])
-	if used.size() >= most:
+	if able.all(used.has):
 		# Not the last one again at once.
-		used = [used[-1]] if most > 1 else []
-	for i in most:
+		var newest: Array = [used[-1]] if able.size() > 1 and used[-1] in able else []
+		used = used.filter(func(i: int) -> bool: return not able.has(i)) + newest
+	for i: int in able:
 		if not used.has(i):
 			used.append(i)
 			state.talk_used[pool] = used
@@ -522,7 +534,7 @@ func _say_next() -> void:
 # --- saying it -------------------------------------------------------------------
 
 func _say(name: StringName, index: int, from: int) -> void:
-	var piece: Array = KitTalkText.pieces(name)[index]
+	var piece: Array = _filled(KitTalkText.pieces(name)[index]) if String(name).begins_with(BET + ".") else KitTalkText.pieces(name)[index]
 	_name = name
 	_index = index
 	_lead = 0
@@ -598,11 +610,54 @@ func hush() -> void:
 	_due.clear()
 
 
+## What they say out of these pools, and were about to say, is out of date.
+func leave_off(pools: String) -> void:
+	_due = _due.filter(func(one: Dictionary) -> bool: return not String(one.name).begins_with(pools + "."))
+	if String(_name).begins_with(pools + "."):
+		stop()
+
+
 ## They have looked at something and it is gone: the line on the screen is the
 ## last one of this pool.
 func leave_it(pool: String) -> void:
 	if String(_name).begins_with(pool + "."):
 		_lines.clear()
+
+
+## Whether they talk about this bet or are about to, or about bets at all.
+func is_about(bet: StringName) -> bool:
+	return [KitBets.FIRST, StringName(BET + "." + bet)].any(func(name: StringName) -> bool: return _name == name or will_say(name))
+
+
+func is_or_will_be(pool: StringName) -> bool:
+	return _name == pool or will_say(pool)
+
+
+## This moment, over everything but a call.
+func shout(pool: StringName) -> void:
+	if _much() != Much.ALL or KitTalkText.pieces(pool).is_empty() or (is_talking() and is_call()):
+		return
+	stop()
+	_say(pool, pick(pool), 0)
+
+
+## The last line of a piece of that pool is out.
+func is_at_the_end_of(pool: StringName) -> bool:
+	return _name == pool and _lines.is_empty()
+
+
+## With the numbers it is about.
+func _filled(piece: Array) -> Array:
+	return piece.map(func(line: Array) -> Array: return [line[0], capital((line[1] as String).format(fills))])
+
+
+## A number may begin a line, or a sentence in it.
+static func capital(text: String) -> String:
+	var out: String = text.left(1).to_upper() + text.substr(1)
+	for i in range(2, out.length()):
+		if out[i - 1] == " " and out[i - 2] in [".", "?", "!"]:
+			out = out.left(i) + out[i].to_upper() + out.substr(i + 1)
+	return out
 
 
 ## Whatever is being said stops there. A talk goes on at that place another time.

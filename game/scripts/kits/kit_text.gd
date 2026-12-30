@@ -102,8 +102,6 @@ const FOES: Dictionary[StringName, Array] = {
 ## Where he can't change them himself.
 const STUDENT_WAIT := "Hit it long enough with one kit, and it shuts to that kit. Leave it until you have another one."
 const SHUT_TO := "It has learned %s"
-## The same about the kit in his hand.
-const SHUT_TO_HAND := "It has learned %s. Take another kit"
 const TIPPED := "You tipped it over"
 ## Beside the picture of the kit it is shut to, while that one is in his hand.
 const STATE_SHUT := "knows this kit. Take another"
@@ -370,7 +368,7 @@ const COPIES_NONE := "No copies yet"
 const COPIES_NEAR := "%d of them, the nearest %d m from the town"
 const END_COPIES := "%d copies of you broken, %d got into the town"
 const FERRY_AIM := "Keep them off the landing."
-const FERRY_ALONE := "They're away. You're still here."
+const FERRY_ALONE := "They're away. Stay up as long as you can."
 const FERRY_LAST := "That was the last of them"
 const FERRY_LEAVES := "Boat leaves in %d"
 const FERRY_BACK := "Boat back in %d"
@@ -541,7 +539,7 @@ const STRUCK := "%d struck"
 const SPEED := "%d"
 const CHAIN := "×%d"
 const CRUSHED := "%d crushed"
-const BURST := "%d of the sick burst"
+const BURST := "%d burst in one go"
 const FELL_ILL := "%d fell ill"
 ## Struck at The Parting, and nobody was there.
 const NOT_THERE := "%d not there"
@@ -635,6 +633,24 @@ const END_DOWNS := ["You never went down", "You went down once", "You went down 
 const END_COMBOS := "%d of 12 things two kits do together"
 const END_FASTEST := "Your fastest landing: %d m/s"
 const END_FASTEST_YET := "%d m/s, your fastest landing yet"
+## What Toa'uma bets he can't do (P2-116, KitBets): on the screen, with how many or
+## how long. The words have to be right for each number he may ask for.
+const BETS: Dictionary[StringName, String] = {
+	&"crowd": "Land on %d at once",
+	&"fast": "Land at %d m/s",
+	&"air": "Stay off the ground %d s",
+	&"sick": "Burst %d of the sick in one go",
+	&"crush": "Crush %d with one wall",
+	&"giant": "Bind a giant",
+	&"elite": "The next elite down in %d s",
+	&"clean": "%d s among them, and no blow",
+}
+const BET_CARD := ["Toa'uma bets you can't", "Do it before the bar runs out: he shouts, they all stagger, and every button is ready. Or a stone goes into his pot, and he shouts farther the next time."]
+const BET_DONE := "Done. He shouts once they are near"
+const BET_NOT := "A stone for his pot"
+const END_BET_DONE := "You did what he bet you couldn't"
+const END_BET_STONES := ["One more stone in his pot. %d in there now", "%d more stones in his pot. %d in there now"]
+const POT_STONES := ["", "One stone in his pot", "%d stones in his pot"]
 ## Under the three big numbers of the end screen.
 const BIG_TIME := "in all"
 const BIG_KILLS := "of them down"
@@ -742,6 +758,33 @@ static func counted(text: String) -> String:
 		for before: String in [" ", "\n"]:
 			text = (before + text).replace(before + "1 " + many, before + "1 " + ONE[many]).substr(1)
 	return text
+
+
+const NUMBERS: Array[String] = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+	"thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+const TENS: Array[String] = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+
+
+## How somebody says a number.
+static func in_words(number: int) -> String:
+	if number < NUMBERS.size():
+		return NUMBERS[maxi(0, number)]
+	if number >= 100:
+		return str(number)
+	return TENS[number / 10] + ("-" + NUMBERS[number % 10] if number % 10 > 0 else "")
+
+
+## What he bets, with its number where it has one.
+static func bet(id: StringName, many: int) -> String:
+	return BETS[id] % many if BETS[id].contains("%d") else BETS[id]
+
+
+static func more_stones(more: int, all: int) -> String:
+	return END_BET_STONES[0] % all if more == 1 else END_BET_STONES[1] % [more, all]
+
+
+static func stones(many: int) -> String:
+	return POT_STONES[2] % many if many > 1 else POT_STONES[many]
 
 
 static func marks(times: int) -> String:

@@ -21,6 +21,8 @@ signal wave_sent(index: int)
 signal outpost_fell(stone: KitFoeStone)
 ## So many of them were under one of a Fortress's nine.
 signal crushed(hits: int)
+## One of his walls crushed so many as it stopped.
+signal wall_crushed(hits: int)
 signal breaker_opened
 signal breaker_rose
 ## A Thunderclast that doesn't throw has marked where it will be (for him?), and
@@ -115,6 +117,8 @@ var habit: KitHabit
 var foes: KitFoes
 ## The station this run is, if it is one of his story's (P2-51).
 var story: KitStory
+## What Toa'uma bets he can't do (P2-116).
+var bets: KitBets
 ## What is played under it all (P2-87).
 var music: KitMusic
 ## Whether the picture comes fast enough (P2-89).
@@ -242,6 +246,7 @@ func _ready() -> void:
 	story.name = "KitStory"
 	add_child(story)
 	story.set_up(self)
+	bets = KitBets.new(self)
 	if not layout.gates.is_empty():
 		# Which way is open changes the road, and the map's file is everybody's.
 		layout = layout.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -715,6 +720,7 @@ func wall_stopped(wall: KitWall, at: Vector3, hard: bool) -> void:
 		shake(0.35)
 	if wall.crushed > 0:
 		pop(KitText.CRUSHED % wall.crushed, at + Vector3.UP * 2.4)
+		wall_crushed.emit(wall.crushed)
 
 
 # --- every frame -----------------------------------------------------------------
@@ -753,6 +759,7 @@ func _physics_process(delta: float) -> void:
 	_walk_guards()
 	foes.tick(delta)
 	story.tick(delta)
+	bets.tick(delta)
 	remains.tick(delta)
 	if gates:
 		gates.tick(delta)

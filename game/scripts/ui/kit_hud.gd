@@ -172,6 +172,7 @@ var _next_up: Control
 var _next_bar: Dictionary = {}
 var _elite_marks: KitEliteMarks
 var _blows: KitBlows
+var _bet: KitBetChip
 ## What a run on Roshar has a line for (KitPast.shown).
 var _past: Dictionary = {}
 ## The bars at the top, and under them, on the whole way, which place he is at
@@ -267,6 +268,10 @@ func set_up() -> void:
 	run.settled.connect(_settle)
 	run.popped.connect(_pop)
 	_blows.set_up()
+	_bet.set_up(run)
+	run.bets.asked.connect(func(_which: KitBet, _many: int) -> void:
+		if Meta.state().know_kit_hint(&"bet"):
+			card(KitText.BET_CARD[0], KitText.BET_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"bet"))
 	run.combo_done.connect(_on_combo)
 	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT, &"", &"hand"))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
@@ -329,7 +334,10 @@ func set_up() -> void:
 	run.story.talk.began.connect(func(_name: StringName, _index: int) -> void:
 		# What was said before belongs to something else.
 		_spoken.text = "")
-	run.breaker_opened.connect(func() -> void: say(KitText.NAMELESS_OPENED if run.story.has_rule(KitStation.Rule.NAMES) else KitText.BREAKER_OPENED))
+	run.breaker_opened.connect(func() -> void:
+		# In water it can hardly be hurt yet, and the line at the top says so.
+		if run.breaker.takes >= 1.0:
+			say(KitText.NAMELESS_OPENED if run.story.has_rule(KitStation.Rule.NAMES) else KitText.BREAKER_OPENED))
 
 
 ## What he has just given up on the whole way, and what he does without anyway.
@@ -545,6 +553,9 @@ func _build_top() -> void:
 			one.visible = false
 		_elites.append(bar)
 	_root.add_child(_build_talk())
+	_bet = KitBetChip.new()
+	_bet.position = STORY_AT
+	_root.add_child(_bet)
 	_line = MenuLook.in_slab(_text("", 24, TEXT))
 	_line.add_theme_stylebox_override(&"normal", _dark(DARK_LINE, 12.0, 1.0))
 	_line.add_theme_constant_override(&"outline_size", 9)
@@ -913,7 +924,8 @@ func _fit_talk() -> void:
 ## A call under the bars, where he looks. What they tell each other at the left: it
 ## can wait, and the fight is in the middle (P2-115).
 func _put_talk() -> void:
-	_talk.position = Vector2(roundf((_root.size.x - _talk.size.x) * 0.5), _top_column.position.y + _top_column.size.y + 6.0) if _talk_calls else STORY_AT
+	_talk.position = Vector2(roundf((_root.size.x - _talk.size.x) * 0.5), _top_column.position.y + _top_column.size.y + 6.0) if _talk_calls \
+			else STORY_AT + Vector2.DOWN * (_bet.size.y + 6.0 if _bet.visible else 0.0)
 
 
 ## Taln looks like what he has given up.
@@ -1022,6 +1034,7 @@ func _process(delta: float) -> void:
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
 	_spoken_left -= dt
 	_talk.visible = _spoken_left > 0.0
+	_bet.show_it(dt)
 	_put_talk()
 	_talk.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
 	# Under what they say, however many lines that has.
@@ -1112,7 +1125,7 @@ func _on_marked(at: Vector3, radius: float) -> void:
 
 func _see_what_is_taken() -> void:
 	taken.clear()
-	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _corner, _card, _map, _legend, _health_row, _next_up]
+	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _bet, _corner, _card, _map, _legend, _health_row, _next_up]
 	for bar in _elites:
 		there.append(bar.cell)
 	for button in _slots:
