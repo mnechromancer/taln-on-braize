@@ -201,8 +201,13 @@ func _show_soldier(one: Thing) -> void:
 	card.global_position = one.at
 	card.face = one.facing
 	card.rooted = 0.75
-	var how: Dictionary = LIES if one.sort in [&"hound", &"bull"] else KNEEL
-	card.take(&"kneel", FigurePoses.pose(how.thigh, how.shin, how.arm, how.fore, how.head, 0.0, how.lean, how.raised), 0.0)
+	card.take(&"kneel", down_on_one_knee(one.sort), 0.0)
+
+
+## How one of his is when it rests: on one knee, the four-legged ones lying.
+static func down_on_one_knee(sort: StringName) -> PackedFloat32Array:
+	var how: Dictionary = LIES if sort in [&"hound", &"bull"] else KNEEL
+	return FigurePoses.pose(how.thigh, how.shin, how.arm, how.fore, how.head, 0.0, how.lean, how.raised)
 
 
 func _process(delta: float) -> void:

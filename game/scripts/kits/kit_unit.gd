@@ -10,6 +10,8 @@ const LOOK_EVERY := 0.2
 ## A follower this far behind, or stuck this long, goes under and comes up beside him.
 const TOO_FAR := 40.0
 const TOO_STUCK := 2.5
+## With a lantern it only strikes whoever comes this near.
+const RESTS := 3.2
 ## His light flickers for the last seconds before he falls.
 const FLICKERS := 3.0
 
@@ -31,6 +33,11 @@ var is_free: bool = false
 var guards_well: bool = false
 ## He told it to stand there himself: nothing else sends it off.
 var is_placed: bool = false
+## Badly hurt: the lantern it is with until it is mended (KitRanks).
+var rests_at: KitUnit = null
+## Where it stands now instead of its place, and which way; INF: at its place.
+var instead: Vector3 = Vector3.INF
+var instead_face: float = 0.0
 ## It walks a road by itself, one place after the other: the Well's guards, and
 ## who joins them once the outpost there is down.
 var on_road: bool = false
@@ -100,13 +107,22 @@ func mend(amount: float) -> void:
 
 
 func home() -> Vector3:
+	if instead != Vector3.INF:
+		return instead
 	if has_post:
 		return post
 	return slot_at if army and not is_free else global_position
 
 
+## Whom it goes for, or -1.
+func after() -> int:
+	return _prey
+
+
 func order(at: Vector3, facing_to: float) -> void:
 	has_post = true
+	rests_at = null
+	instead = Vector3.INF
 	post = at
 	post_face = facing_to
 	charging = false
@@ -139,7 +155,7 @@ func _act(delta: float) -> void:
 	_up = minf(1.0, _up + delta * 4.0)
 	var to: Vector3 = home()
 	var pace: float = def.speed
-	var turn_to: float = post_face if has_post else slot_face
+	var turn_to: float = instead_face if instead != Vector3.INF else post_face if has_post else slot_face
 	if charging:
 		if _charge(delta):
 			return
@@ -204,15 +220,18 @@ func _move(by: Vector3) -> void:
 ## Whoever it goes after: where to stand for that, or INF for nobody.
 func _fight(_delta: float) -> Vector3:
 	var place: Vector3 = home()
-	if _prey >= 0 and (not swarm.is_enemy_alive(_prey) or swarm.get_enemy_position(_prey).distance_to(place) > def.roam * 1.6 + 4.0):
+	if _prey >= 0 and (not swarm.is_enemy_alive(_prey) or swarm.get_enemy_position(_prey).distance_to(place) > (def.roam * 1.6 + 4.0 if rests_at == null else RESTS)):
 		_prey = -1
-	if army and not is_free and army.marked >= 0 and swarm.is_enemy_alive(army.marked) \
+	if army and not is_free and rests_at == null and army.marked >= 0 and swarm.is_enemy_alive(army.marked) \
 			and swarm.get_enemy_position(army.marked).distance_to(global_position) < 30.0:
 		_prey = army.marked
 	if _look_left <= 0.0:
 		_look_left = LOOK_EVERY
 		if _prey < 0 or swarm.get_enemy_position(_prey).distance_to(global_position) > def.radius + 3.0:
+			var was: int = _prey
 			_prey = _find(place)
+			if army and not is_free and _prey != was:
+				army.ranks.goes_for(was, _prey)
 	if _prey >= 0:
 		var type: SwarmType = swarm.get_enemy_type(_prey)
 		if type == null:
@@ -255,14 +274,14 @@ func radius_now() -> float:
 func _find(place: Vector3) -> int:
 	var best: int = -1
 	var near: float = INF
-	for slot: int in swarm.indices_in_radius(place, def.roam):
+	for slot: int in swarm.indices_in_radius(place, def.roam if rests_at == null else minf(def.roam, RESTS)):
 		var off: float = swarm.get_enemy_position(slot).distance_to(global_position)
 		if sort == &"hound":
 			var type: SwarmType = swarm.get_enemy_type(slot)
 			if type and type.throw_range > 0.0:
 				off -= 30.0
 		if army and not is_free:
-			off -= army.fancy(self, swarm.get_enemy_position(slot))
+			off -= army.fancy(self, swarm.get_enemy_position(slot)) + army.ranks.worth(self, slot)
 		if off < near:
 			near = off
 			best = slot
@@ -311,6 +330,8 @@ func _throw() -> void:
 			if off < 3.5:
 				continue
 			var worth: float = 30.0 - off * 0.5 + swarm.query_count_in_radius(spot, def.throw_radius) * 6.0
+			if army and not is_free:
+				worth += army.ranks.worth_a_stone(slots[k], spot)
 			if worth > most:
 				most = worth
 				best = slots[k]
@@ -515,6 +536,7 @@ func _show(delta: float) -> void:
 	_card.flash = _flash * 0.6
 	_card.rooted = 0.8 * (1.0 - hp / maxf(max_hp, 0.01)) + (20.0 if carry_left > 0.0 else 0.0)
 	_card.ember = light_left()
-	var doing: StringName = &"act" if _act_left > 0.0 else &"walk" if Vector2(velocity.x, velocity.z).length() > 0.4 else &"stand"
+	var doing: StringName = &"act" if _act_left > 0.0 else &"walk" if Vector2(velocity.x, velocity.z).length() > 0.4 \
+			else &"kneel" if rests_at != null else &"brace" if army and not is_free and army.ranks.is_covering(self) else &"stand"
 	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend)
 	_card.show_now(delta)

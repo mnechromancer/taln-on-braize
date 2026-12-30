@@ -1889,6 +1889,25 @@ watch = [
     "game/tools/checks/p2_161_checks.gd",
 ]
 
+[suites.p2_162]
+script = "game/tools/checks/p2_162_checks.gd"
+about = "how the army of the four-kit run thinks: they share out whom they go for, a shield stands between him and a big one or before the Well, the badly hurt go to a lantern and come back, slings throw where no stone is on its way, one steps out from under a stone, and whom he has placed stays"
+watch = [
+    "game/scripts/kits/kit_ranks.gd",
+    "game/scripts/tuning/kit_ranks_tuning.gd",
+    "game/data/tuning/kits/kit_ranks_tuning.tres",
+    "game/scripts/kits/summon_kit.gd",
+    "game/data/tuning/kits/kit_summon_tuning.tres",
+    "game/scripts/kits/kit_unit.gd",
+    "game/data/tuning/kits/units/**",
+    "game/scripts/kits/kit_shots.gd",
+    "game/scripts/kits/kit_minds.gd",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_162_checks.gd",
+]
+
 [suites.p2_159]
 script = "game/tools/checks/p2_159_checks.gd"
 about = "after a run on the four-kit map that went well more of them come on the next, after one that didn't fewer again: how many, how far, what the end screen says, the switch in the settings, and where there is none of it"

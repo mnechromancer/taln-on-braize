@@ -3110,6 +3110,32 @@ T: I'd sooner they came at me than went past, if I'm honest.
 
 U: They know which one is you now. Before, they ran past you to Well, hundred of them, nobody looked.
 
+# before_him
+U: That one with big shield has gone round to your right and you didn't tell him.
+T: I never tell them. They just go.
+
+T: What's he looking at? There's nothing... oh.
+
+T: He's got his back to me and he's breathing like a horse, and I know for a fact they don't breathe.
+
+U: Shield one stands in front of you now. He did not ask.
+
+T: There was a man at home who'd walk on the outside of the road when there were carts. My mother thought he was after something.
+
+# mended
+U: One with lamp has somebody. That one that had no side.
+T: He's had that a while. Since the stones, I think.
+
+T: There's one of mine gone and sat down.
+U: He goes to lamp. He is broken.
+T: I know he's broken, I'm only saying he's sat down.
+
+U: He is up again. Same one.
+
+T: I don't know what it is they get off that lamp. I stood by it a whole evening once and all I got was a headache.
+
+U: Two by lamp now. Dog is one.
+
 # grew
 U: Lot of them.
 T: There's more than last time, isn't there? I thought it was me.

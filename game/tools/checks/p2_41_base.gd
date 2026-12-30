@@ -37,6 +37,8 @@ func _initialize() -> void:
 	KitAnswer.tuning.on = false
 	# Whoever is near goes straight at him, but in p2_161.
 	KitMinds.tuning.on = false
+	# Nor does his army think of itself (P2-162): that is p2_162's.
+	KitRanks.tuning.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 

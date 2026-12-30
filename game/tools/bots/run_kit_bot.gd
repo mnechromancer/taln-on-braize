@@ -50,7 +50,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
-		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres", "noticed": "res://data/tuning/kits/kit_noticed_tuning.tres", "minds": "res://data/tuning/kits/kit_minds_tuning.tres",
+		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "ranks": "res://data/tuning/kits/kit_ranks_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres", "noticed": "res://data/tuning/kits/kit_noticed_tuning.tres", "minds": "res://data/tuning/kits/kit_minds_tuning.tres",
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
@@ -611,6 +611,10 @@ func _one(first: StringName, run_seed: int) -> void:
 				hurt.by.values().reduce(func(sum: float, one: float) -> float: return sum + one, 0.0) * 60.0 / maxf(cycle.play_time, 1.0),
 				", ".join(by.slice(0, 6).map(func(id: StringName) -> String: return "%s %d" % [id, hurt.by[id]]))])
 		print("      minds: %d jumped, %d hit him, %d times some came for him" % [run.minds.jumps, run.minds.hits, run.minds.packs])
+		var his: SummonKit = run.summon()
+		if his.raised > 0:
+			print("      army: %d called, %d fell, %d stood before him or the Well, %d mended by a lantern, %d stepped aside" % [
+					his.raised, his.lost, his.ranks.many_covered, his.ranks.many_mended, his.ranks.many_ducked])
 	if paces:
 		print(pace.line())
 	if manners:

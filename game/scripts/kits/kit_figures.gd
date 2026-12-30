@@ -19,6 +19,8 @@ const SHADER: Shader = preload("res://shaders/kit_card.gdshader")
 const BEHIND: Shader = preload("res://shaders/kit_card_behind.gdshader")
 ## What the two of them have to be told alike: where a card stands.
 const WHERE: Array[StringName] = [&"pictures", &"grain", &"see_through", &"see_through_high", &"line_gone", &"thins_over", &"him_gone", &"lift_step", &"foe_inks"]
+## One of his with its shield up before somebody (KitRanks).
+static var brace_pose: PackedFloat32Array = FigurePoses.pose(Vector2(0.55, -0.45), Vector2(-0.6, -0.2), Vector2(1.2, 1.2), Vector2(0.45, 0.45), 0.05, 0.0, 0.2, -0.07)
 const BREATHS := 8
 const BLOWS := 8
 
@@ -367,4 +369,5 @@ func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFl
 	for i in others.size():
 		_add(other_body(called, i + 1), from, [others[i]], KitLook.Whose.HIS, coarse)
 	_bodies[sort] = others.size() + 1
-	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act}
+	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act,
+			"kneel": KitRemains.down_on_one_knee(sort), "brace": brace_pose}

@@ -39,6 +39,9 @@ var _from: Variant = null
 var _from_yaw: float = 0.0
 ## Whoever fell lately: {sort, at, left}.
 var _fallen: Array[Dictionary] = []
+## How they think (P2-162).
+var ranks: KitRanks
+
 var _auto_left: float = 0.0
 var _auto_boss_left: float = 0.0
 
@@ -50,6 +53,7 @@ func _set_up() -> void:
 	from_the_start = [RAISE]
 	swarm.enemy_died.connect(_on_enemy_died)
 	run.threw_himself.connect(_on_threw)
+	ranks = KitRanks.new(self)
 
 
 func _reset() -> void:
@@ -59,6 +63,7 @@ func _reset() -> void:
 	lost = 0
 	_from = null
 	_fallen.clear()
+	ranks.reset()
 	# He can raise from the start: without that he has nobody to tell.
 	known[&"shield"] = true
 
@@ -525,6 +530,7 @@ func _tick(delta: float) -> void:
 		one.left -= delta
 	_fallen = _fallen.filter(func(one: Dictionary) -> bool: return one.left > 0.0)
 	_give_slots()
+	ranks.tick(delta)
 	_keep_apart()
 	for unit in army():
 		if unit.sort == &"sling":
@@ -640,6 +646,9 @@ func detour(unit: KitUnit, to: Vector3) -> Vector3:
 		var out: Variant = run.clear_of_marks(me, more)
 		if out != null:
 			return out
+		var aside: Vector3 = ranks.out_from_under(unit)
+		if aside != Vector3.INF:
+			return aside
 	if unit.has_post or not _gives_way() or not sense.is_shooting():
 		return Vector3.INF
 	var here: Vector2 = sense.ahead_and_aside(me)

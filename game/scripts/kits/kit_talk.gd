@@ -55,7 +55,10 @@ const GREW := &"grew"
 const ROUND := &"round"
 const JUMPED := &"jumped"
 const TURNED := &"turned"
-const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE, ON_IT, GREW, ROUND, JUMPED, TURNED]
+## A shield of his stands before him, and one of his gets up again at a lantern (KitRanks).
+const BEFORE_HIM := &"before_him"
+const MENDED := &"mended"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE, ON_IT, GREW, ROUND, JUMPED, TURNED, BEFORE_HIM, MENDED]
 ## These are remarks too, by how their pools begin.
 const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots", "wear"]
 ## What they say about a bet (KitBets): the screen shows it too, so a call cuts it short.

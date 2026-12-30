@@ -39,7 +39,7 @@ const ABILITIES: Dictionary[StringName, Array] = {
 	&"hound": ["Hounds", "Your army has hounds now. They run down whoever throws."],
 	&"sling": ["Sling", "Your army has slings now. They throw over the line."],
 	&"bull": ["Bull", "Your army has bulls now. Send in a line and they charge along it."],
-	&"lantern": ["Lantern", "Your army has lanterns now. They mend the others and get the fallen up."],
+	&"lantern": ["Lantern", "Your army has lanterns now. They get the fallen up, and whoever is badly hurt goes to one."],
 	&"giant": ["Giant", "Four or more of yours bind into one."],
 	&"call": ["Call", "They all come back to you."],
 }

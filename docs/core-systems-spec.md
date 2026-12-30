@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.73 — 2026-12-30 (P2-162: his army looks after itself)
+
+The other half of "smarten the bots further" (Jamison, 2026-12-26). His soldiers went for whoever was nearest, six at the same one, and stayed there until they fell. None of what is new goes against him: whom he has placed stays where he placed them, whoever he hit is still the one they all go for, and with another kit in his hand nobody steps into what he looks at (v1.65).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **They share out.** One of theirs counts as 5 m farther off for each soldier who goes for it already. A big one is the shields' and no hound's | `KitRanks.worth`, `kit_ranks_tuning.tres` | Six hounds bit the same walker |
+| 2 | **A shield steps before him.** A big one, or a pack that comes for him (v2.72), within 26 m: the nearest shield stands between them, 3.2 m from him, its shield up, and goes with him. One shield for each. Those that came up at the Well do the same before the Well, 7 m out, and go back | `KitRanks._share_out` | A shield stood in a row whatever came |
+| 3 | **The badly hurt go to a lantern.** Under 35 % of its Health, with a lantern within 26 m: it kneels beside it until 85 % and strikes only whoever comes up to it there. A sling throws from there | `KitUnit.rests_at` | A lantern mended whoever happened to stand near |
+| 4 | **They step out from under a stone**, 1.1 s before it comes down, and not from under one into another. A shield stays and takes it | `KitShots.clear_of` | |
+| 5 | A sling throws where no other sling's stone is on its way, and sooner at a big one, at one who throws and near the Well | `KitRanks.worth_a_stone` | Three slings threw at one walker |
+| 6 | They say something about it: ten pieces in `before_him`, `mended` | `KitTalkText` | Blind test v169: 18, 18 and 18, a sheet by people 28 |
+| 7 | Measured with the bot, the Summoner first on Two roads, Plaguebringer first on Three roads and Ninefold Descent, 14 runs with it and 13 without: 20 of his soldiers fall a run instead of 29, the crowd takes 21 of his Health instead of 27, every run Held both ways | | They are to look after each other, not to win it for him |
+
 ### v2.72 — 2026-12-30 (P2-161: what the crowd does about him)
 
 He can be hurt, and hardly anybody does it. In Jamison's first run of the four kits 92 of his Health went in 7:45, and he was never down in the first or the second. The bot says the same: with quick hands he has less than half for no more than 3 seconds a run, and the whole crowd takes 5 to 30 of it. Three times as many of them change nothing about that (the bot on The Shelf: Well 100, 38 taken by the crowd), since they are after the Well and whoever comes past him walks at him one behind the other. On 12-26 Jamison asked for the bots to be smartened further. That was done for his kits and not for them.
@@ -1957,7 +1971,7 @@ He can be hurt, and hardly anybody does it. In Jamison's first run of the four k
 | 5 | His stations come to it in turn: The Shelf has only the first of these, the second one jumps too, from the third on there is all of it. Free play, Roshar and the whole way have all of it. After good runs (v2.70) one jumps a tenth sooner for each step | `jumps_from`, `pack_from`, `leads_from`, `jump_quicker` | Somebody new learns one thing at a time |
 | 6 | Who has a soldier, a wall or a tower nearer than him does as ever, and so do brutes, slingers and everybody with a trade. One of those who aren't there does all of it and hurts nobody | | |
 | 7 | They say something about it: fourteen pieces in `round`, `jumped`, `turned` | `KitTalkText` | Blind test v168: 22, 17 and 62, a sheet by people 15. The piece behind the 62 is written again |
-| 8 | Measured with the bot, The Gates and Two roads, 3 kits, quick and slow hands: the crowd takes 64 of his Health a run on average (5 to 151) instead of 37 (10 to 131), he goes down about as rarely (twice in 14 runs, twice in 9), the Well ends as before (91 %, 88 %) | | 14 runs with it and 9 without, and they differ a lot |
+| 8 | Measured with the bot, The Gates (quick and slow hands) and Two roads (each of the four kits first), 18 runs with it and 18 without: the crowd takes 67 of his Health a run instead of 52, he goes down 3 times instead of 6, 18 runs Held instead of 17, the Well ends with 87 % instead of 84 % | | It is to feel different, not to be harder; they differ a lot from run to run |
 | 9 | The test keys Ctrl+1, Ctrl+0 and F4 do nothing in the program a player is given | `KitRun._unhandled_input` | Ctrl+0 ended a run as Held |
 
 ### v2.71 — 2026-12-30 (P2-160: a Fortress of the rock its map is of)
