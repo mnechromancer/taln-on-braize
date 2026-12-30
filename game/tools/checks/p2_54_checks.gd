@@ -214,15 +214,14 @@ func _check_talk() -> void:
 	_quiet(taln.home)
 	lines = said.size()
 	await _until(func() -> bool: return said.size() > lines, 30.0)
-	_check("Talk: soon after they say again only what there was no time to read", said.slice(lines) == [_line(&"horse", 1, 0)] and talk._lines.size() == 2, str(said.slice(lines)))
-	await _until(func() -> bool: return said.size() >= lines + 2, 20.0)
+	_check("Talk: soon after they go on at the next line, also where there was no time to read the last", said.slice(lines) == [_line(&"horse", 1, 1)] and talk._lines.size() == 1, str(said.slice(lines)))
 	await _seconds(talk._left - 0.2)
 	talk.stop()
 	var hud: KitHud = run.get_node(^"KitHud")
 	hud._spoken_left = -99.0
 	lines = said.size()
 	await _until(func() -> bool: return said.size() > lines, 30.0)
-	_check("Talk: or go on at the next line, with the one before over it", said.slice(lines) == [_line(&"horse", 1, 2)]
+	_check("Talk: with the one before over it", said.slice(lines) == [_line(&"horse", 1, 2)]
 			and hud._before.visible and hud._before.text.contains(KitTalkText.pieces(&"horse")[1][1][1]), "%s, %s" % [said.slice(lines), hud._before.text])
 	meta.talk_line = 1
 	meta.talk_told[&"horse"] = 1
@@ -252,7 +251,7 @@ func _check_next_run() -> void:
 		meta.tell(&"horse", KitTalkText.pieces(&"horse").size())
 	meta.stations_held.assign([&"shelf"])
 	await _at(&"watch")
-	_check("Next run: at the Long Watch they talk about the pot", run.story.talk.topic() == &"pot", run.story.talk.topic())
+	_check("Next run: at the Long Watch they talk about who is in the pot", run.story.talk.topic() == &"body", run.story.talk.topic())
 	for id: StringName in KitTalkText.TOPICS:
 		meta.tell(id, KitTalkText.pieces(id).size())
 	_check("Next run: with everything told there is no talk", run.story.talk.topic() == &"", "")
@@ -368,6 +367,17 @@ func _check_remarks() -> void:
 	var up: bool = taln.rise()
 	await _seconds(wait)
 	_check("Remarks: up on a stone with them below", up and talks[-1].begins_with("bark.perch"), str(talks.slice(-3)))
+	# All of them said, they keep quiet about it for some runs (P2-107).
+	meta.talk_used[KitTalk.GIANT] = range(KitTalkText.pieces(KitTalk.GIANT).size())
+	var again: Array[bool] = []
+	for i in tuning.remarks_rest + 1:
+		for turn in 2:
+			talk._due.clear()
+			talk._since_remark = INF
+			talk._since_call = INF
+			again.append(talk.remark(KitTalk.GIANT, true))
+		talk._quiet_about.clear()
+	_check("Remarks: one that is used up isn't said word for word again before so many runs", again.find(true) == tuning.remarks_rest * 2 and again.count(true) >= 1, str(again))
 	run.story.talk.reset()
 
 
@@ -384,6 +394,9 @@ func _check_asides() -> void:
 		meta.give_memory(id)
 	var far: Array[StringName] = _asides(talk)
 	_check("Asides: first only small things", early == [KitTalk.SMALL], str(early))
+	meta.talk_used.clear()
+	talk._turn = 1
+	_check("Asides: and before anything else in his very next run", talk._aside() == &"after.rain", talk._aside())
 	_check("Asides: with a memory given up Toa'uma tells him about it", one.has(&"after.horse") and not one.has(&"other"), str(one))
 	_check("Asides: with more of them gone, somebody else speaks too, and he loses his way", far.has(&"other") and far.has(&"after.far") and far.has(&"after.rain"), str(far))
 
@@ -395,6 +408,9 @@ func _asides(talk: KitTalk) -> Array[StringName]:
 		var pool: StringName = talk._aside()
 		if pool != &"" and not out.has(pool):
 			out.append(pool)
+		# The first about something he has just given up comes before all else, once.
+		if String(pool).begins_with("after.") and (meta.talk_used.get(pool, []) as Array).is_empty() and KitTalkText.pieces(pool).size() > 1:
+			meta.talk_used[pool] = [0]
 	return out
 
 
@@ -428,7 +444,7 @@ func _press(menu: KitMenu, row: int) -> void:
 
 func _screen(menu: KitMenu) -> String:
 	var texts: Array[String] = []
-	for label: Label in menu._column.find_children("*", "Label", true, false):
+	for label: Label in menu.find_children("*", "Label", true, false):
 		texts.append(label.text)
 	return " | ".join(texts)
 

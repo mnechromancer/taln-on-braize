@@ -204,7 +204,7 @@ The game's lines are in `game/scripts/kits/kit_talk_text.gd`; change them there.
 - **Ash** cooked while the cook was ill: black outside, raw inside. **Vedel** wanted a house by the sea. **Pailiah** had a cough. **Jezrien** ran from the rain with him past the camp.
 - **The recruits**: thirty-six, nine days, the names written down wrong. Dob couldn't march and came home. Harran was the quick one and didn't.
 - **The boots**: he owes a man five for a pair.
-- **Toa'uma** had a hill of his own past a cousin, who is a cliff by the sea and stopped talking to him over a wedding. She asked him, and he said yes, for one season he thought.
+- **Toa'uma** had a hill of his own past a cousin, who is a cliff by the sea and stopped talking to him over a wedding. She asked him, and he said yes, for one season he thought. He was a hill, with a road and goats, one of which always stood on the same place. Now he is in a stone, and the stone is in the pot (spec v2.21).
 - **The nine at the back** of the Parting: figures far off, one of them with a hand up. They are gone when he gets near. Nobody says who they are, and he doesn't ask them for anything.
 - **His marks**: one for every time he has got up again, on a wall at the ninth station. There is a second wall with somebody else's, older and fewer. He never says whose.
 - **Somebody else** speaks with Toa'uma's voice late on. The sign is that he is kind and his articles are right. Nobody in the game says who it is.

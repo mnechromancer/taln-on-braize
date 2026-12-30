@@ -207,6 +207,38 @@ func _fits(menu: KitMenu) -> String:
 	return ""
 
 
+## What they say between two runs stands at the right, whatever it is, beside
+## the rows and in the window; and his way has a name under each picture (P2-107).
+func _check_beside(menu: KitMenu) -> void:
+	var out: Array[String] = []
+	var most: float = 0.0
+	var before: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	for topic: StringName in KitTalkText.TOPICS:
+		for piece: Array in KitTalkText.pieces(topic):
+			menu._talk_beside(piece)
+			await process_frame
+			await process_frame
+			var plate: Rect2 = menu._beside_it.get_global_rect()
+			most = maxf(most, plate.end.y)
+			if plate.intersects((menu._column.get_parent() as Control).get_global_rect()) or plate.end.x > menu._cover.size.x or plate.end.y > WINDOW_HIGH:
+				out.append("%s: %s" % [topic, plate])
+	_check("Stations: every piece they can tell there fits beside the rows", out.is_empty() and most > 100.0, "down to %.0f at most, %d don't: %s" % [most, out.size(), out.slice(0, 2)])
+	root.size = before
+	var path: StoryPath = menu.find_children("*", "StoryPath", true, false)[0]
+	var wide: Array = KitText.STATIONS_SHORT.values().filter(func(called: String) -> bool:
+		return path.get_theme_default_font().get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1.0, StoryPath.NAME_SIZE).x > StoryPath.APART - 2.0)
+	_check("Stations: each has a name under its picture, none as wide as the way to the next", wide.is_empty() and story_tuning.stations.all(func(one: KitStation) -> bool: return KitText.STATIONS_SHORT.has(one.id)), str(wide))
+	meta.stations_held.assign([&"shelf"])
+	menu._shut()
+	menu.ask_story()
+	await process_frame
+	path = menu.find_children("*", "StoryPath", true, false)[0]
+	var first: StringName = path.looked_at
+	menu._rows[1].grab_focus()
+	_check("Stations: the row he is on shows on his way", first == &"watch" and path.looked_at == &"gates", "%s, %s" % [first, path.looked_at])
+
+
 ## The start screen: two ways in, then the kits, then the map; and the maps by their plans.
 func _check_start(menu: KitMenu) -> void:
 	meta.wipe()
@@ -264,14 +296,16 @@ func _check_menus() -> void:
 	wrong.append(await _fits(menu))
 	# The most his screen can have: two stations to pick from, memories gone, and a piece to read.
 	meta.wipe()
-	for one in story_tuning.stations.slice(0, story_tuning.stations.size() - 1):
-		meta.mark_station(one.id, true)
 	meta.memories_given = KitTalkText.memories().slice(0, 6)
 	for kit in run.kits:
 		meta.knacks[kit.id] = KitKnack.OF[kit.id][0]
-	menu._shut()
-	menu.ask_story()
-	wrong.append(await _fits(menu))
+	for one in story_tuning.stations:
+		meta.mark_station(one.id, true)
+		menu._shut()
+		menu.ask_story()
+		var there: String = await _fits(menu)
+		wrong.append("" if there.is_empty() else "%s Held: %s" % [one.id, there])
+	await _check_beside(menu)
 	menu._shut()
 	menu.ask_try()
 	wrong.append(await _fits(menu))

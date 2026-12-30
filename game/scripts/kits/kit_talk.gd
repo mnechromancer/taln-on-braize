@@ -15,6 +15,8 @@ enum Much { ALL, CALLS, NOTHING }
 ## A line of his story's: what, and which piece of it.
 signal began(name: StringName, index: int)
 signal stopped(name: StringName, index: int, line: int)
+## All of a piece at once, on a screen between two runs.
+signal shown(name: StringName, index: int)
 
 const TUNING: KitTalkTuning = preload("res://data/tuning/kits/kit_talk_tuning.tres")
 ## The elites' and the trades' own calls are "bark." and their id.
@@ -62,9 +64,10 @@ var _said: int = 0
 var _lead: int = 0
 ## How often this piece was cut short in this run.
 var _cuts: int = 0
-## When a talk was cut short last, and whether there was no time to read its last line.
+## When a talk was cut short last.
 var _stopped_at: float = -INF
-var _missed: bool = false
+## Remarks that are used up and would have been said in this run.
+var _quiet_about: Dictionary[StringName, bool] = {}
 ## The line before, [who, text], while they go on with a talk after a moment's fight.
 var picks_up: Array = []
 ## {name, left, waits} of what is to be said soon.
@@ -152,6 +155,7 @@ func reset() -> void:
 	_since_remark = INF
 	_last_call.clear()
 	_said_there.clear()
+	_quiet_about.clear()
 	_clock = 0.0
 	_well_told = false
 	_place_said = false
@@ -198,14 +202,32 @@ func call_out(name: StringName) -> bool:
 func remark(name: StringName, is_worth_it: bool) -> bool:
 	if not is_worth_it or not story.is_on() or story.is_past() or run.over or _much() != Much.ALL:
 		return false
-	if _since_remark < tuning.remark_gap or _since_call < tuning.call_gap or not _due.is_empty():
+	# Nor does it break into a story.
+	if _since_remark < tuning.remark_gap or _since_call < tuning.call_gap or not _due.is_empty() or (is_talking() and _is_talk()):
 		return false
 	if _said_there.get(name, 0) >= mini(KitTalkText.pieces(name).size(), tuning.remarks_most):
+		return false
+	# Word for word again is worse than nothing, and he doesn't need this.
+	if not _has_fresh(name) and not _rested(name):
 		return false
 	_said_there[name] = _said_there.get(name, 0) + 1
 	_since_remark = 0.0
 	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})
 	return true
+
+
+## A remark that is all used up: whether it has been long enough. Each run counts once.
+func _rested(name: StringName) -> bool:
+	if _quiet_about.has(name):
+		return false
+	_quiet_about[name] = true
+	var state: Meta = Meta.state()
+	state.talk_rests[name] = state.talk_rests.get(name, 0) + 1
+	if state.talk_rests[name] > tuning.remarks_rest:
+		state.talk_rests.erase(name)
+		return true
+	state.keep_talk()
+	return false
 
 
 ## Something that happens over and over on one of the Roshar runs: they have so
@@ -428,6 +450,11 @@ func _aside() -> StringName:
 		if not KitTalkText.pieces(pool).is_empty() and _has_fresh(pool):
 			return pool
 	var given: Array[StringName] = state.forgotten()
+	# So is what he has just given up: he has to miss it in the very next run.
+	for i in range(given.size() - 1, -1, -1):
+		var gone := StringName("after." + given[i])
+		if not KitTalkText.pieces(gone).is_empty() and (state.talk_used.get(gone, []) as Array).is_empty():
+			return gone
 	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and _has_fresh(&"after.far"):
 		return &"after.far"
 	if (state.stations_held.size() >= tuning.other_held or given.size() >= tuning.other_given) \
@@ -472,11 +499,10 @@ func _say(name: StringName, index: int, from: int) -> void:
 	_lines = piece.duplicate()
 	picks_up = []
 	if from > 0 and _clock - _stopped_at <= tuning.goes_on:
-		# They know where they were: the next line, or the last again if there was no
-		# time to read it.
-		var next: int = from - 1 if _missed else from
-		_lines = piece.slice(next)
-		picks_up = piece[next - 1] if next > 0 else []
+		# They know where they were. He has the line before over the next one, so
+		# nobody says anything twice.
+		_lines = piece.slice(from)
+		picks_up = piece[from - 1]
 	elif from > 0:
 		# Asked once where he was, he remembers it the next time.
 		_lines = (_lead_in(KitTalkText.TOPICS[name]) if _cuts <= 1 else []) + piece.slice(_back_to(name, piece, from))
@@ -543,7 +569,6 @@ func stop() -> void:
 		Meta.state().stop_telling(_said)
 		_cuts += 1
 		_stopped_at = _clock
-		_missed = _left > tuning.seconds(heard[-1][-1][1]) * 0.5
 		stopped.emit(_name, _index, _said)
 	_name = &""
 	_lines.clear()
@@ -564,6 +589,7 @@ func tell_a_piece() -> Array:
 	var index: int = state.talk_told.get(id, 0)
 	state.talk_topic = id
 	state.tell(id, index + 1)
+	shown.emit(id, index)
 	return KitTalkText.pieces(id)[index]
 
 
@@ -574,11 +600,16 @@ func last_words(held: bool) -> Array:
 	if not held and run.stone_got_in and not story.is_past():
 		for of_it: StringName in [STONE_TROD, STONE_IN] if _has_legs() else [STONE_IN]:
 			if _has_fresh(of_it):
-				return KitTalkText.pieces(of_it)[pick(of_it)]
+				return _show(of_it)
 	if KitTalkText.pieces(pool).is_empty():
 		return []
-	pool = _or_more(pool)
-	return KitTalkText.pieces(pool)[pick(pool)]
+	return _show(_or_more(pool))
+
+
+func _show(pool: StringName) -> Array:
+	var index: int = pick(pool)
+	shown.emit(pool, index)
+	return KitTalkText.pieces(pool)[index]
 
 
 # --- memories --------------------------------------------------------------------

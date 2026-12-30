@@ -61,6 +61,8 @@ var talk_told: Dictionary[StringName, int] = {}
 var talk_topic: StringName = &""
 var talk_line: int = 0
 var talk_used: Dictionary[StringName, Array] = {}
+## Of a pool of remarks that is used up: in how many runs since they kept quiet about it.
+var talk_rests: Dictionary[StringName, int] = {}
 ## How much they talk (KitTalk.Much): the player's own choice, his story begun
 ## again or not.
 var talk_much: int = 0
@@ -357,6 +359,7 @@ func _forget_story() -> void:
 	talk_topic = &""
 	talk_line = 0
 	talk_used.clear()
+	talk_rests.clear()
 	memories_given.clear()
 	memories_due = 0
 	stations_again.clear()
@@ -458,6 +461,9 @@ func load_state() -> void:
 			var used: Dictionary = d.get("talk_used", {})
 			for pool: String in used:
 				talk_used[StringName(pool)] = (used[pool] as Array).map(func(i: Variant) -> int: return int(i))
+			var rests: Dictionary = d.get("talk_rests", {})
+			for pool: String in rests:
+				talk_rests[StringName(pool)] = int(rests[pool])
 			talk_much = int(d.get("talk_much", 0))
 			for memory: Variant in d.get("memories_given", []):
 				memories_given.append(StringName(memory))
@@ -522,6 +528,7 @@ func save() -> void:
 		"talk_topic": String(talk_topic),
 		"talk_line": talk_line,
 		"talk_used": _named(talk_used),
+		"talk_rests": _named(talk_rests),
 		"talk_much": talk_much,
 		"memories_given": memories_given.map(func(m: StringName) -> String: return String(m)),
 		"memories_due": memories_due,

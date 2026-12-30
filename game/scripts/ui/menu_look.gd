@@ -5,7 +5,7 @@ extends RefCounted
 
 const PANEL := Color("0b0b0e", 0.92)
 const TEXT := Color("a69e8f")
-const DIM := Color("7d776c")
+const DIM := Color("918a7d")
 const HONOR := Color("cfe8ff")
 ## What Taln says, on a screen.
 const SAID := Color("d8d2c4")

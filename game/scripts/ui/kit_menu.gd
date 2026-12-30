@@ -37,6 +37,8 @@ const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try", &"again",
 ## Pixels between two rows.
 const APART := 10
 const TALK_APART := 2
+## What they say beside a screen that has no room for it, at the right edge.
+const BESIDE_WIDE := 480.0
 
 ## After which run a piece was told between runs, and that piece.
 static var _told_at: int = 0
@@ -52,6 +54,8 @@ var knacks: Array[StringName] = []
 
 var _column: VBoxContainer
 var _cover: ColorRect
+## What they say beside the column, or null.
+var _beside_it: MarginContainer
 ## Where the next row goes.
 var _into: Container
 ## How wide a row there is.
@@ -94,6 +98,7 @@ func _open(what: StringName, title: String, line: String) -> void:
 	for old: Node in _column.get_children():
 		_column.remove_child(old)
 		old.queue_free()
+	_clear_beside()
 	_column.add_theme_constant_override(&"separation", APART)
 	_rows.clear()
 	_answers.clear()
@@ -277,10 +282,11 @@ func ask_story() -> void:
 		_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
 	else:
 		_column.add_child(MenuLook.label(KitText.STORY_FIRST, 16, MenuLook.TEXT))
-	_column.add_child(StoryPath.new(story, WIDTH))
+	var path := StoryPath.new(story, WIDTH)
+	_column.add_child(path)
 	_memories()
 	_ways()
-	_talk(_piece_between())
+	_talk_beside(_piece_between())
 	var back: bool = can_go_back()
 	if open.is_empty() and not back:
 		_column.add_child(MenuLook.label(KitText.STORY_ALL, 16, MenuLook.TEXT))
@@ -291,6 +297,7 @@ func ask_story() -> void:
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], station_color(station), _go_to_station.bind(station), words.icon)
 		if station.kit != &"":
 			MenuLook.tag(_rows[-1], KitText.NAMES[station.kit], KitIcons.image(station.kit, 1), station_color(station))
+		path.follow(_rows[-1], station.id)
 	if back and open.is_empty() and not KitMarch.TUNING.on:
 		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.TEXT, ask_again, &"tally")
 	if back or open.is_empty() or story.tuning.try_on or run.pause_menu.said.has_any():
@@ -369,12 +376,14 @@ func can_go_back() -> bool:
 ## Which of the stations he has Held he goes back to (P2-76).
 func ask_again() -> void:
 	_open(&"again", KitText.AGAIN_TITLE, KitText.AGAIN_NOTE_PLAIN if Meta.state().forgotten().is_empty() else KitText.AGAIN_NOTE)
-	_column.add_child(StoryPath.new(run.story, MAP_WIDTH * 2.0 + APART))
+	var path := StoryPath.new(run.story, MAP_WIDTH * 2.0 + APART)
+	_column.add_child(path)
 	_two_columns(MAP_WIDTH)
 	for station in run.story.stations_again():
 		var words: Dictionary = KitText.station(station.id)
 		var done: Array = Meta.state().stations_again.get(station.id, [])
 		_row(words.name, KitText.AGAIN_NOT_YET if done.is_empty() else KitText.AGAIN_DONE % [done.size(), run.story.things_for(station).size()], station_color(station), ask_also.bind(station), words.icon)
+		path.follow(_rows[-1], station.id)
 	_into = _column
 	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
 	_rows[0].grab_focus()
@@ -878,10 +887,39 @@ func _give(id: StringName) -> void:
 
 ## What they say on a screen, one line under the other.
 func _talk(piece: Array) -> void:
+	_column.add_child(_said_lines(piece, WIDTH))
+
+
+## The same on a plate of its own at the right, over what stands behind the map.
+## The column goes to the left edge for it.
+func _talk_beside(piece: Array) -> void:
+	_clear_beside()
+	if piece.is_empty():
+		return
+	(_column.get_parent() as Control).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_beside_it = MarginContainer.new()
+	_beside_it.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_beside_it.add_theme_constant_override(&"margin_top", MenuLook.SIDE)
+	_beside_it.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_beside_it.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override(&"panel", _column.get_parent().get_theme_stylebox(&"panel"))
+	plate.add_child(_said_lines(piece, BESIDE_WIDE))
+	_beside_it.add_child(plate)
+	_column.get_parent().get_parent().add_child(_beside_it)
+
+
+func _clear_beside() -> void:
+	if _beside_it:
+		_beside_it.get_parent().remove_child(_beside_it)
+		_beside_it.queue_free()
+		_beside_it = null
+
+
+func _said_lines(piece: Array, wide: float) -> VBoxContainer:
 	var before: StringName = &""
 	var all := VBoxContainer.new()
 	all.add_theme_constant_override(&"separation", TALK_APART)
-	_column.add_child(all)
 	for line: Array in piece:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 14)
@@ -899,8 +937,9 @@ func _talk(piece: Array) -> void:
 		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		said.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(said)
-		row.custom_minimum_size.x = WIDTH
+		row.custom_minimum_size.x = wide
 		all.add_child(row)
+	return all
 
 
 ## How the run went: [icon, words].

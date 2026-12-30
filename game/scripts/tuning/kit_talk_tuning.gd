@@ -46,6 +46,9 @@ extends Resource
 ## Between two remarks about it, and how often in a run about the same thing.
 @export_range(0.0, 600.0, 1.0, "suffix:s") var remark_gap: float = 0.0
 @export_range(0, 20, 1) var remarks_most: int = 0
+## All of them said about one thing, they keep quiet about it for so many runs in
+## which there would have been one.
+@export_range(0, 50, 1) var remarks_rest: int = 0
 ## So many under a pillar, under one of a Fortress's nine, struck by one landing,
 ## and near him when he comes up on a stone.
 @export_range(1, 200, 1) var pillar_least: int = 1

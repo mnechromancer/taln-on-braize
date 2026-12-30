@@ -32,6 +32,7 @@ hurt_low = 0.3
 place_after = 30.0
 place_seen = 0.86
 at_once = 2
+remarks_rest = 4
 small_every = 6
 after_every = 4
 other_every = 7

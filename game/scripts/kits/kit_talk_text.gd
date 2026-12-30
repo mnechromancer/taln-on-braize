@@ -43,22 +43,22 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"day": {"from": 0, "tells": TALN, "word": "Going up."},
 	&"left": {"from": 0},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
-	&"pot": {"from": 1, "at": &"watch", "tells": TALN, "word": "Your grandmother."},
+	&"body": {"from": 1, "at": &"watch"},
 	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 5},
 	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 4},
-	&"count": {"from": 2, "tells": TALN, "word": "Wall."},
+	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
 	&"guess": {"from": 2},
 	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 5},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
 	&"boots": {"from": 3, "tells": TALN, "word": "Boots.", "memory": "The boots", "kit": &"summon"},
 	&"song": {"from": 4, "memory": "His grandmother's song", "kit": &"plague"},
 	&"rain": {"from": 4, "tells": TALN, "word": "Rain.", "memory": "Jezrien in the rain", "kit": &"summon"},
-	&"woman": {"from": 4},
+	&"woman": {"from": 4, "at": &"parting"},
+	&"pot": {"from": 4, "at": &"descent", "tells": TALN, "word": "Your grandmother."},
 	&"tooth": {"from": 5},
-	&"oath": {"from": 5, "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
-	&"body": {"from": 6},
-	&"nine": {"from": 6},
+	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
+	&"nine": {"from": 6, "at": &"stair"},
 	&"name": {"from": 7, "memory": "His name", "kit": &"all"},
 	&"eleven": {"at": &"eleven", "past": true, "tells": TALN, "word": "Crab."},
 	&"night": {"at": &"night", "past": true, "tells": TALN, "word": "Ones with your face."},
@@ -452,17 +452,31 @@ T: Is it a rock?
 U: No.
 
 # body
+T: Is it the pot you're in, or the stone?
+U: Stone. Stone is in pot.
+T: So if I took it out and put it in my pocket.
+U: Don't put me in pocket.
+
+T: So what were you, a hill?
+U: I am hill!
+T: You're in a pot.
+
 U: I was big. I could sit down in valley and see over both sides.
 T: Which valley?
 U: You don't know it.
+
+U: In here I can't put my leg out.
+T: You haven't got a leg.
+
+U: There was goat who always stood on same place.
+T: On you?
+U: On me! Right here!
+T: I can't see where you're pointing.
 
 T: How tall were you?
 U: Who measures this?
 T: Well, next to that wall, say.
 U: Which wall?
-
-U: In here I can't put my leg out.
-T: You haven't got a leg.
 
 T: Does it hurt, being in there?
 U: It's small.
@@ -543,6 +557,10 @@ U: Every time you fed pot.
 U: That one walks like Dob.
 T: Who's Dob?
 U: He was at back. He couldn't march.
+
+U: You had thirty-six.
+T: Thirty-six what?
+U: Soldiers! With wrong names!
 
 # after.bread
 U: Ash made bread for all of you, and it was black.
@@ -1188,7 +1206,6 @@ T: I've only just come down.
 U: Yes, and it is cracking, move!
 
 # shelf.fortress
-U: Fortress is down.
 T: Is there anyone still in it?
 U: Two. They're coming out on other side.
 
@@ -1213,9 +1230,9 @@ U: You jumped on nobody. They were not there yet.
 T: That's what I said.
 
 # watch.begin
-T: There won't be a break tonight, so if you've got anything loose, do it up now.
+T: There won't be a break tonight.
 U: Your strap is loose.
-T: Which one?
+T: It's always like that.
 
 T: Where did I put the pot?
 U: You have it on.
@@ -1225,8 +1242,9 @@ T: I did. A bit.
 U: When?
 
 # watch.fortress
-U: Fortress is down. Are you awake?
+U: Are you awake?
 T: Yes.
+U: You stopped moving.
 
 T: Was that the last of them?
 U: No, there's more on road.
@@ -1245,7 +1263,7 @@ T: I didn't.
 # gates.begin
 U: One of them is shut.
 T: Which one?
-U: I can't see it from here. Go closer.
+U: Go closer, then I tell you.
 
 T: Kalak would've put the wall further back.
 U: So put it further back.
@@ -1495,8 +1513,8 @@ U: You broke it.
 T: Did I? When?
 
 U: They're coming out of back.
-T: How many?
-U: Some. Six, there's one carrying another one.
+T: Have they got anything with them?
+U: One is carrying other one.
 
 # eleven.held
 T: Is it still raining?

@@ -200,6 +200,11 @@ const STORY := "Taln's stations"
 const STORY_LINE := "One station a run.\nThere are nine."
 ## Once he has Held one.
 const STORY_LINE_HELD := "One station a run.\nYou have Held %d of %d."
+## Under their pictures on his way.
+const STATIONS_SHORT: Dictionary[StringName, String] = {
+	&"shelf": "The Shelf", &"watch": "The Watch", &"gates": "The Gates", &"quiet_field": "Quiet Field", &"parting": "The Parting",
+	&"descent": "Descent", &"muster": "The Muster", &"stair": "The Stair", &"count": "The Count",
+}
 const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"shelf": {
 		"icon": &"footing",

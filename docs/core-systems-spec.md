@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.21 — 2026-12-30 (P2-107: a talk for each station, nothing said twice, the stations screen)
+
+The whole story as a bot played it after v2.20 went to two new readers. Both now know why he stays, both noticed by themselves what he had given up and named "Did I use to have a dog?" among the best of it. Neither knew what Toa'uma is. What they liked least were lines that came word for word twice ("Again! Do it again!") and "Fortress is down", four times.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Each station has a talk of its own: the horse, Toa'uma when he was big (Long Watch), the sword, the recruits, whoever brought Toa'uma (Parting), the pot (Descent), the oath (Muster), the nine (Stair), the marks on the wall (Count) | `KitTalkText.TOPICS`, `at` | The last ones stood behind so many others that nobody heard them the first time through |
+| 2 | Toa'uma's talk comes at the second station instead of the seventh, with three new pieces: is it the pot he is in or the stone, "I am hill!", and the goat who stood on him | `body` | Who is he? |
+| 3 | A remark whose pool is used up isn't said in the next four runs in which it would have come. Calls, which he needs, begin again as before | `KitTalk._rested`, `remarks_rest`, `MetaState.talk_rests` | Word for word again is worse than nothing |
+| 4 | What he has just given up is missed first thing in the next run | `KitTalk._aside` | One of them gave up the recruits, and in that run nobody mentioned them |
+| 5 | A remark no longer breaks into a story | `KitTalk.remark` | "Look, steps" isn't worth a cut |
+| 6 | Going on after a cut, they never say a line again, also where there was no time to read it: it stands over the next one | `KitTalk._say` | It sounded like a stutter (v2.20 said it again) |
+| 7 | "Fortress is down" is said at one station, not at three. Nine new pieces, each before two judges among 120 by people: ours called a machine's 9 times in 24 with the three that stay out, people's 4 in 120 | `*.fortress`, `body`, `after.recruits`, `gates.begin`, `watch.begin` | |
+| 8 | The stations screen: what they say stands on a plate of its own at the right, so all rows are in the window. Every station has its short name under its picture, and the one whose row he is on has a second frame. Gray text on every menu is lighter | `KitMenu._talk_beside`, `StoryPath`, `MenuLook.DIM` | With four stations Held and a long piece the last two rows were under the window's edge. The check looked at one that has fewer |
+
 ### v2.20 — 2026-12-30 (P2-106: what two listeners and two strangers at The Muster didn't understand)
 
 Two readers got everything that is said on the way through all nine stations, as a bot played it, twice. They wanted to know more about the horse and the recruits. Neither knew at the end what the Well is or why Taln doesn't just leave. They read "Where was I?" and the same line three times over after three interruptions, neither noticed that the sword was gone (its first line said "it"), and the same shouts about the same enemy were the worst thing in it. Two others got pictures of a run at The Muster: they took a warning for praise, and didn't know why their soldiers fell.
