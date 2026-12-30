@@ -60,9 +60,9 @@ func _reset() -> void:
 	_thorns.clear()
 	_fuses.clear()
 	_lit.clear()
-	for cloud in _small:
-		if is_instance_valid(cloud):
-			cloud.queue_free()
+	for old: Node in run.get_children():
+		if old is KitCloud:
+			old.queue_free()
 	_small.clear()
 	_husk_left = 0.0
 	_auto_left = 0.0

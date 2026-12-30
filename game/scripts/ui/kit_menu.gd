@@ -192,7 +192,9 @@ func _tiles(beside: int) -> void:
 
 
 func _tile(text: String, line: String, color: Color, answer: Callable, picture: Control, high: float) -> void:
-	var button: Button = MenuLook.tile(text, _rows.size() + 1, Vector2(_half, high), picture)
+	# No key picks one after the ninth.
+	var number: int = _rows.size() + 1 if _rows.size() < 9 else 0
+	var button: Button = MenuLook.tile(text, number, Vector2(_half, high), picture)
 	button.add_theme_color_override(&"font_color", color)
 	var index: int = _rows.size()
 	var about: Label = _about

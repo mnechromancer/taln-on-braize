@@ -143,6 +143,8 @@ var onward: KitOnward
 var ride: KitRide
 ## Practice: one of theirs again and again, and no run (P2-147).
 var practice: KitPractice
+## While everything that stands is taken away for the next beginning: nobody falls then (P2-150).
+var clears_away: bool = false
 ## What blows take off him (P2-134).
 var wear: KitWear
 ## The best blow of this run, filmed (P2-139).
@@ -398,7 +400,9 @@ func full_health(stone: KitFoeStone) -> float:
 
 
 func reset_for_cycle() -> void:
+	clears_away = true
 	super.reset_for_cycle()
+	clears_away = false
 	_units.clear()
 	rng.seed = Cycle.director().seed_for("kits")
 	_spawner.paused = true

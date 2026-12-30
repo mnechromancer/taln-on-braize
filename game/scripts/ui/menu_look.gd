@@ -157,9 +157,10 @@ static func tile(text: String, number: int, size: Vector2, picture: Control) -> 
 	picture.position = picture.position.round()
 	made.add_child(picture)
 	made.set_meta(&"picture", picture)
-	var which: Label = label(str(number), LINE_SIZE, DIM)
-	which.position = Vector2(8.0, 4.0)
-	made.add_child(which)
+	if number > 0:
+		var which: Label = label(str(number), LINE_SIZE, DIM)
+		which.position = Vector2(8.0, 4.0)
+		made.add_child(which)
 	return made
 
 

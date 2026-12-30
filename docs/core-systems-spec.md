@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.64 — 2026-12-30 (P2-150: practice, one fight at a time)
+
+Faults, found by pictures of the new screens and by pressing every button of his and then picking somebody else.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Nothing of his stands there for the next one.** A cloud of spores was still there, and a giant came apart into its four soldiers as he was taken away with the rest | `PlagueKit._reset`, `KitRun.clears_away`, `SummonKit._on_unit_gone` | Whoever comes next was ill before he had done anything, and his time was no time of his |
+| 2 | **At the top there is only the bar of the one he practises on**, none for a crowd or for those with a trade, and nobody tells him that he can hurt the Thunderclast now | `KitHud._leave_out` | The Well takes no harm there, and the others do nothing |
+| 3 | A picture has a number only where a key picks it, so the tenth and the eleventh have none | `KitMenu._tile` | |
+| 4 | **He comes back before the stone he practises on**, not at the Well | `KitPractice._on_came_back` | It can be ninety metres off, and he wants to try again |
+
 ### v2.63 — 2026-12-30 (P2-149: what he has is safe)
 
 A fault, found by reading. His file was emptied and then written, so a game or a computer that died in that moment took everything he had Held with it. A file that couldn't be read was dropped without a word, and the next save wrote over it.

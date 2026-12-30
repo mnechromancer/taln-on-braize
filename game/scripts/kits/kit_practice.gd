@@ -54,6 +54,7 @@ func _init(of: KitRun) -> void:
 	run = of
 	run.foes.met.connect(func(kind: StringName) -> void: _meet(kind))
 	run.breaker_opened.connect(func() -> void: _meet(kind_of(run.breaker)))
+	run.taln().came_back.connect(_on_came_back)
 	for one in run.all_stones():
 		one.fell.connect(func(which: KitFoeStone) -> void: _count(kind_of(which)))
 	run.ended.connect(func(_how: Cycle.Outcome) -> void: _count_run())
@@ -268,6 +269,12 @@ func _stand_before(which: KitFoeStone) -> void:
 	run.taln().reset_body(_place(which.global_position, tuning.stone_far, 0.2))
 	run.camera().recenter()
 	_look_at(which.global_position)
+
+
+## He went down before one that stands far from where he comes back.
+func _on_came_back() -> void:
+	if on and stone and not stone.is_down:
+		_stand_before(stone)
 
 
 func _look_at(at: Vector3) -> void:

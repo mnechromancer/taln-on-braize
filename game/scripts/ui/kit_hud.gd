@@ -371,7 +371,7 @@ func set_up() -> void:
 		_spoken.text = "")
 	run.breaker_opened.connect(func() -> void:
 		# In water it can hardly be hurt yet, and the line at the top says so.
-		if run.breaker.takes >= 1.0:
+		if run.breaker.takes >= 1.0 and not run.practice.on:
 			say(KitText.NAMELESS_OPENED if run.story.has_rule(KitStation.Rule.NAMES) else KitText.BREAKER_OPENED))
 
 
@@ -1362,6 +1362,11 @@ func _leave_out() -> void:
 	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
 	for one: StringName in _bars:
 		(_bars[one].name as Label).visible = named
+	# Practising, the one he has before him is all there is to see to (P2-150).
+	for stone in run.all_stones():
+		var id: StringName = &"breaker" if stone.is_breaker else run.layout.roads[stone.road].id
+		(_bars[id].cell as CanvasItem).visible = not run.practice.on or stone == run.practice.stone
+	(_bars[&"well"].cell as CanvasItem).visible = not run.practice.on
 	_without.visible = run.story.march != null and not run.story.is_quiet()
 	# At the very end there is nothing to see to any more.
 	var quiet: bool = run.story.is_quiet()

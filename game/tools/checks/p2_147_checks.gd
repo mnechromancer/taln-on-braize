@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_clasts()
 	await _check_round()
 	await _check_pause()
+	await _check_begun_again()
 	await _check_nothing_kept()
 	await _check_runs_count()
 	print("\nMANUAL  Practice in a window with each kit: whether what stands there comes fast enough, and whether the time is about him.")
@@ -94,6 +95,8 @@ func _check_screen() -> void:
 	run.story.tuning.try_on = true
 	menu.ask_practice()
 	await process_frame
+	var picks: Array = range(_tiles().size()).map(func(i: int) -> bool: return _tiles()[i].get_children().any(func(one: Node) -> bool: return one is Label and (one as Label).text == str(i + 1)))
+	_check("Screen: a number only where a key picks it (P2-150)", picks.slice(0, 9).all(func(one: bool) -> bool: return one) and not picks.slice(9).any(func(one: bool) -> bool: return one), str(picks))
 	_check("Screen: testers can pick all of them", _tiles().all(func(one: Button) -> bool: return not one.disabled), "")
 	run.story.tuning.try_on = tests
 	var lines: Array[String] = []
@@ -208,8 +211,20 @@ func _check_fortress() -> void:
 	taln.health.set_invulnerable(&"check", true)
 	var other: KitFoeStone = run.outposts.filter(func(one: KitFoeStone) -> bool: return one != practice.stone)[0]
 	_check("A Fortress: the arrow is on this one, and only it throws", run.goal_stone() == practice.stone and practice.keeps_still(other) and not practice.keeps_still(practice.stone), "")
+	taln.health.set_invulnerable(&"check", false)
+	taln.take_blow(1.0e6, practice.stone.global_position)
+	await _ticks(3)
+	var down: bool = not taln.is_up()
+	for i in 1200:
+		if taln.is_up():
+			break
+		await physics_frame
+	await _ticks(3)
+	_check("A Fortress: he comes back before it, not at the Well (P2-150)", down and absf(taln.global_position.distance_to(practice.stone.global_position) - tuning.stone_far) < 7.0, "%.0f m" % taln.global_position.distance_to(practice.stone.global_position))
+	taln.health.set_invulnerable(&"check", true)
 	run.take_kit(run.summon())
 	await _seconds(1.0)
+	_check("A Fortress: up there is only its bar (P2-150)", _bars_there() == [run.layout.roads[practice.stone.road].id], str(_bars_there()))
 	var stone: KitFoeStone = practice.stone
 	var at: Vector3 = stone.global_position
 	stone.hurt(1.0e9, at)
@@ -219,6 +234,12 @@ func _check_fortress() -> void:
 	await _seconds(tuning.again_stone + 0.3)
 	_check("A Fortress: then it stands again, whole, and he before it with the same kit", not practice.stone.is_down and practice.stone.share() > 0.99 and practice.stone.global_position.distance_to(at) < 0.1
 			and absf(taln.global_position.distance_to(at) - tuning.stone_far) < 7.0 and run.hand == run.summon() and practice.many == 1, "%.0f m, %s" % [taln.global_position.distance_to(at), run.hand.id])
+
+
+## Whose bars there are at the top of the picture.
+func _bars_there() -> Array[StringName]:
+	var hud: KitHud = run.find_children("*", "KitHud", true, false)[0]
+	return hud._bars.keys().filter(func(one: StringName) -> bool: return (hud._bars[one].cell as Control).is_visible_in_tree())
 
 
 func _check_clasts() -> void:
@@ -292,6 +313,61 @@ func _check_pause() -> void:
 	run.pause_menu.open()
 	_check("Pause: in a run there is no such row", not run.pause_menu.row_texts().has(UiText.PAUSE_ROWS[&"practice"]), "")
 	run.pause_menu.close()
+
+
+## What he raised, threw or called for the last one doesn't stand there for the next (P2-150).
+func _check_begun_again() -> void:
+	await _practise(&"kit_bearer")
+	taln.health.set_invulnerable(&"check", true)
+	await _ticks(20)
+	var before: Dictionary[String, int] = _what_stands()
+	var at: Vector3 = taln.global_position + Vector3(0.0, 0.0, -6.0)
+	run.plague().throw_spores(at)
+	run.meteor().set_cairn(at + Vector3(3.0, 0.0, 0.0))
+	var places: Array[Vector3] = [at + Vector3(-2.0, 0.0, 3.0), at + Vector3(0.0, 0.0, 3.0), at + Vector3(2.0, 0.0, 3.0)]
+	run.earth().raise_wall(places)
+	run.summon().motes = run.summon().tuning.motes_most
+	run.take_kit(run.summon())
+	hands.press(&"q")
+	await _ticks(3)
+	hands.release(&"q")
+	await _seconds(1.5)
+	swarm.infect_in_radius(taln.global_position, 500.0)
+	var ill: int = swarm.get_infected_count()
+	var meanwhile: Dictionary[String, int] = _what_stands()
+	# Each of his buttons once, with every kit.
+	for kit in run.kits:
+		run.take_kit(kit)
+		for key: StringName in [&"left", &"right", &"q", &"e", &"r"]:
+			hands.press(key)
+			await _ticks(10)
+			hands.release(key)
+			await _ticks(4)
+	# One is still in the air as he picks the next.
+	run.plague().throw_spores(at)
+	practice.begin(&"kit_bearer")
+	await _seconds(1.5)
+	var after: Dictionary[String, int] = _what_stands()
+	var more: Array[String] = []
+	for what in after:
+		if after[what] > before.get(what, 0):
+			more.append("%s %d, was %d" % [what, after[what], before.get(what, 0)])
+	var had: Array[String] = ["KitCloud", "KitCairn", "KitBlock", "KitUnit"]
+	_check("Begun again: he had a cloud, a Cairn, a wall and somebody of his there, and they were ill", had.all(func(what: String) -> bool: return meanwhile.get(what, 0) > before.get(what, 0)) and ill > 0,
+			str(had.map(func(what: String) -> int: return meanwhile.get(what, 0))) + ", %d ill" % ill)
+	_check("Begun again: none of it is there for the next one", more.is_empty(), str(more))
+	_check("Begun again: and none of them is ill", swarm.get_infected_count() == 0 and run.foes.nearest_of(&"kit_bearer").size() == 2 and run.earth().walls.is_empty(), "%d ill" % swarm.get_infected_count())
+
+
+## How many there are of every kind of thing of ours on the map.
+func _what_stands() -> Dictionary[String, int]:
+	var all: Dictionary[String, int] = {}
+	for node in run.find_children("*", "Node3D", true, false):
+		var script: Script = node.get_script()
+		if script and not node.is_queued_for_deletion():
+			var kind: String = script.get_global_name()
+			all[kind] = all.get(kind, 0) + 1
+	return all
 
 
 ## What he did there is no run, and he is told as if he had never been there.
