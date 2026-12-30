@@ -47,7 +47,9 @@ const HAND_OPEN := &"bark.hand_open"
 const ROUND_MEETS := &"bark.round_meets"
 const ROUND_INSIDE := &"bark.round_inside"
 const ROUND_STUCK := &"bark.round_stuck"
-const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE]
+## He is up on a Thunderclast that walks (KitRide).
+const ON_IT := &"bark.up_on_it"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE, ON_IT]
 ## These are remarks too, by how their pools begin.
 const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots", "wear"]
 ## What they say about a bet (KitBets): the screen shows it too, so a call cuts it short.
@@ -135,6 +137,7 @@ func _init(of: KitStory) -> void:
 		if not run.watch.stone_is_near:
 			call_out(AT_WELL))
 	run.watch.stone_came_near.connect(func() -> void: call_out(STONE_NEAR if _has_legs() else HAND_NEAR))
+	run.ride.got_on.connect(remark.bind(ON_IT, true))
 	run.breaker_there.connect(func() -> void:
 		if story.tells_of_stone():
 			call_out(STONE_THERE))

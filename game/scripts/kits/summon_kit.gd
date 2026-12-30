@@ -297,7 +297,7 @@ func bolt() -> bool:
 	if _bolt_left > 0.0 or not taln.in_reach():
 		return false
 	_bolt_left = tuning.bolt_interval / (1.0 + 0.1 * step)
-	var aimed: Dictionary = run.aim(tuning.bolt_range, tuning.bolt_pad)
+	var aimed: Dictionary = run.ride.at_neck(run.aim(tuning.bolt_range, tuning.bolt_pad))
 	var look: Vector3 = KitTaln.way(camera.yaw)
 	var from: Vector3 = taln.global_position + Vector3.UP * 1.3 + look * 0.5
 	run.fx.streak(from, aimed.point, color(), 0.06, 0.18)

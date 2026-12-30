@@ -2527,6 +2527,24 @@ U: How much can Well take?
 T: I don't know. It took three that time with the, when we had the ladders.
 U: So hurry!
 
+# bark.up_on_it
+T: Right, I'm on it. Now where's the, hold still.
+U: It will not hold still! Hit it!
+
+U: It's warm. Its back is warm.
+T: I can't feel anything through these boots.
+
+U: Hold on to something!
+T: To what?
+
+T: You can see the Well from up here.
+U: Hit it!
+
+T: There's a bit behind the neck that moves when it walks. I'm going to, hang on, I'm going to hit that bit.
+
+U: You're leaning! I hang over edge!
+T: You're tied on.
+
 # stone.trod
 T: It trod right in the middle of it.
 U: I saw. I was on your back.
@@ -3447,6 +3465,24 @@ T: I've got something in my ear from down there. It's moving about. If I put my 
 T: I hit my head on one of those roots. You'd think I'd see them, they're as thick as my leg.
 
 T: You forget how cold it is down there, and then you come up and you've got to hit something, and you can't feel your hands.
+
+# was.on_it
+T: My legs are still going. I'm sat here and it feels like I'm up on that thing.
+U: You're not. You're on ground.
+
+U: When you stand on big one I'm on wrong side of you. I see sky, and then I see ground, and I don't see what's coming.
+T: I need that hand.
+
+T: The first couple of times I just stood there. I didn't know what to do once I was up.
+
+U: It went right into small ones. Did you do that?
+T: I was looking over there. I think it goes where I look.
+
+U: It threw you higher fourth time.
+T: Did it?
+U: Maybe third.
+
+T: I've got one boot that grips and one that doesn't.
 
 # was.long
 T: I need to sit down for a bit. It's all this going up. The coming down's all right.

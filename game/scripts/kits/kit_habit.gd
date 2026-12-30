@@ -27,6 +27,8 @@ var step: int = WAITS
 var left: float = 0.0
 ## How often it has done it, what came of it, and how often it got him.
 var runs: int = 0
+## How often he has been told what its marks mean.
+var told: int = 0
 var ends: Dictionary[StringName, int] = {}
 var over_him: int = 0
 
@@ -55,6 +57,7 @@ func _init(of_it: KitRun) -> void:
 func reset() -> void:
 	step = WAITS
 	runs = 0
+	told = 0
 	ends.clear()
 	over_him = 0
 	_run.breaker.global_position = _home

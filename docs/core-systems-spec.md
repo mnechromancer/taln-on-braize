@@ -1944,6 +1944,27 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.60 — 2026-12-30 (P2-146: up on a Thunderclast that walks)
+
+My idea, after his "ambitious and out-of-the-box". Not ruled. `on = false` in `kit_ride_tuning.tres` takes all of it away. Until now a Thunderclast that walks was something to run beside and hit. Now it is somewhere to be.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **He gets up on it.** By coming down on it, or by coming up through it from under the map, which costs it 40 more. Every kit can. It carries him, he can go about on its back, and he doesn't run off its edge by accident: a leap or the way under the map takes him off | `KitRide` (`run.ride`), `kit_ride_tuning.tres` | The three layers are what this game has and others don't. Here all three are used on one enemy |
+| 2 | Whatever hurts it hurts it half again as much while he is up there, his kits on auto and his army too | `KitFoeStone.ridden`, `takes` | Being up there is worth the way |
+| 3 | **What it does goes where he looks.** The first one's stones come down there and strike its own people (40, and they fly). Such a mark, and the lane it runs down with him, has the colour of the kit in his hand: only violet ones are to get out of. The one that runs goes that way, 22 m at once and at most 75° off its road, with him on it | `KitRide.throws_to`, `runs_to`, `KitCharge` | Their strongest one works for him for five seconds |
+| 4 | If the one that runs meets stone it is stuck as ever (v1.99), and he flies on over its front | `flings_on`, `flings_up` | |
+| 5 | **After five seconds it throws him off**, for the last one it shakes. He goes about 12 m up, unhurt, and as Meteor he can come down on it from there with all of it | `holds`, `shakes`, `throws_up`, `MeteorKit.came_off` | A rhythm: up, hit, thrown, down on it again. A beginner's first good landing with no aiming |
+| 6 | With nobody of theirs under the cursor what he throws from up there goes into its neck, since he can't look at what he stands on | `KitRide.at_neck` | |
+| 7 | He is told once, on a card the first time one walks, right after the one about the Well and before all that wait: "Get up on it". Up there the line at the top says "You're on its back. Its stones go where you look." (or "It runs where you look."). The first two times it shakes: "It's throwing you off". How to get out of the way of the one that runs he is told only while he stands before it | `KitText.RIDE_CARD`, `RIDE_AIM`, `RIDE_SHAKES`, `KitHabit.told` | |
+| 8 | How many its stone struck pops up where it came down, and the most in a run can be the film beside the end screen ("12 under a stone", each worth 1.3 like a wall's 1.2) | `KitMoment.THEIRS` | |
+| 9 | Six remarks as he gets up there and six short talks after a run in which he was up there again and again (blind round v166: the remarks 10 and 30 of 100 for a model's by Haiku and Sonnet, the talks 45 and 30. Two talks out, two changed) | `bark.up_on_it`, `was.on_it`, `KitNoticed.ON_IT` | |
+| 10 | A tower the Earthshaper raises by himself comes up nowhere near him, measured along the ground: he may stand high above it | `EarthKit.help` | It threw him off the Thunderclast |
+
+Not on the one that comes up from below (v2.00): it is under the ground half of the time and has a way of its own to be broken open.
+
+Bot, somebody's very first free run (Two roads, two kits), the same seeds as v2.59: hands of 0.45 s Held 6 of 6 where 4 of these 6 were before, up on it five to eight times for 15 to 28 seconds, and it never got to the Well. Slow hands (1.2 s) 2 of 4, 1 of 4 before. A first run with three kits 3 of 3. All nine of his stations and all five on Roshar, one seed each, Held. Two strangers (Sonnet, Haiku) looked at seven pictures of it: both knew how he got up there and what he can do there. "It throws where you look" was changed after one of them asked what it throws. `--set=bot.rides=false` is the bot that doesn't know it.
+
 ### v2.59 — 2026-12-30 (P2-145: a Thunderclast at the Well has to strike it three times)
 
 My idea, not ruled: it changes how a run ends. `stone_blows = 0` in `kit_run_tuning.tres` takes it back.

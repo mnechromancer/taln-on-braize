@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KitRideTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_ride_tuning.gd" id="1_ride"]
+
+[resource]
+script = ExtResource("1_ride")
+on = true
+holds = 5.0
+shakes = 1.0
+takes = 1.5
+edge = 0.9
+through = 40.0
+through_up = 6.0
+throws_up = 23.0
+throws_out = 3.0
+flings_on = 13.0
+flings_up = 14.0
+hurries = 1.0
+throw_damage = 40.0
+throw_push = 12.0
+dash = 22.0
+turns_deg = 75.0

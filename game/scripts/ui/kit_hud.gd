@@ -354,8 +354,12 @@ func set_up() -> void:
 		if Meta.state().know_kit_hint(&"speed"):
 			card(KitText.SPEED_CARD[0], KitText.SPEED_CARD[1], run.meteor().color(), &"", &"fast"))
 	run.breaker_rose.connect(func() -> void:
-		if run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"walks"):
-			card_now.callv(KitText.walks_card(run.tuning.stone_blows) + [KitLook.foe_crack(), run.breaker.icon()]))
+		var why: bool = run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"walks")
+		if why:
+			card_now.callv(KitText.walks_card(run.tuning.stone_blows) + [KitLook.foe_crack(), run.breaker.icon()])
+		if run.ride.is_there() and Meta.state().know_kit_hint(&"ride"):
+			# Right after that one: it is about now, and the others can wait.
+			_cards.insert(1 if why else 0, [KitText.RIDE_CARD[0], KitText.RIDE_CARD[1], KitLook.PALETTE.color(&"honor"), &"", run.breaker.icon()]))
 	run.story.talk.began.connect(func(_name: StringName, _index: int) -> void:
 		# What was said before belongs to something else.
 		_spoken.text = "")
@@ -1202,7 +1206,8 @@ func _process(delta: float) -> void:
 ## "It fights by itself until you take it", and he has taken it (P2-130). Or
 ## "Don't let it in", and it is down (P2-144).
 func _is_taken(one: Array) -> bool:
-	return not one.is_empty() and (one[1] == KitText.KIT_BACK and run.hand.id == one[4] or one[0] == KitText.WALKS_CARD[0] and run.breaker.is_down)
+	return not one.is_empty() and (one[1] == KitText.KIT_BACK and run.hand.id == one[4] or one[0] == KitText.WALKS_CARD[0] and run.breaker.is_down
+			or one[0] == KitText.RIDE_CARD[0] and (run.breaker.is_down or run.ride.rides > 0))
 
 
 ## The card that comes next. One about a button of a kit he hasn't in his hand
@@ -1232,7 +1237,7 @@ func _put_card_aside() -> void:
 ## The first time he stands in one of their marks he is told whose it is.
 func _on_marked(at: Vector3, radius: float) -> void:
 	var me: Vector3 = run.taln().global_position
-	if run.over or not run.taln().in_reach() or Vector2(me.x - at.x, me.z - at.z).length() > radius + RING_NEAR:
+	if run.over or run.ride.is_on or not run.taln().in_reach() or Vector2(me.x - at.x, me.z - at.z).length() > radius + RING_NEAR:
 		return
 	if Meta.state().know_kit_hint(&"rings"):
 		card_now(KitText.RINGS_CARD[0], KitText.RINGS_CARD[1], KitLook.foe_light(), &"warning")

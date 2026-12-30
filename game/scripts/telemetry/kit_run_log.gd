@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Events: kit_begin, came (a kit, an ability or a step), first_use, pick_due,
 ## hand, auto, wave, spell, combo (the first of each), outpost_fell,
-## road_won, met (a new kind of enemy), elite_fell, student_shut, breaker_opened, breaker_rose, breaker_there (at the Well), went_down,
+## road_won, met (a new kind of enemy), elite_fell, student_shut, breaker_opened, breaker_rose, breaker_there (at the Well), rode (he was up on it), went_down,
 ## came_back, left_used (something he had left there before, P2-94), and at a station fell_through and gate (P2-51). Every snapshot also says
 ## where he is, the kit in his hand, the Well, Braize's stones, what he and his
 ## kits did since the last one (uses) and the frames; the summary has the sums.
@@ -58,6 +58,7 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.breaker_opened, func() -> void: _write.call({"ev": "breaker_opened"}))
 	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose", "by_itself": run.kneels_left() <= 0.0}))
 	listen.call(run.breaker_there, func() -> void: _write.call({"ev": "breaker_there"}))
+	listen.call(run.ride.got_off, func(thrown: bool) -> void: _write.call({"ev": "rode", "thrown": thrown}))
 	listen.call(run.well_hit, func(amount: float) -> void: _well_lost += amount)
 	listen.call(run.road_won, func(road: int) -> void:
 		_write.call({"ev": "road_won", "id": String(run.layout.roads[road].id)}))

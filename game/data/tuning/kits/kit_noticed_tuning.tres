@@ -23,6 +23,7 @@ unusual = 1.4
 more = Dictionary[StringName, int]({
 &"crowd": 15,
 &"elites": 4,
+&"on_it": 5,
 &"stones": 6,
 &"under": 8
 })

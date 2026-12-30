@@ -363,6 +363,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void: falls.append(str(int(cycle.play_time))))
 	run.breaker_opened.connect(func() -> void: at.opens = str(int(cycle.play_time)))
 	run.breaker_there.connect(func() -> void: print("      it is at the Well after %d s, with %.0f of its Health, the Well at %.0f" % [int(cycle.play_time), run.breaker.hp, run.well_health]))
+	run.ended.connect(func(_how: Cycle.Outcome) -> void:
+		if run.ride.rides > 0:
+			print("      up on the Thunderclast %d times, %.0f s of it" % [run.ride.rides, run.ride.seconds]))
 	run.breaker_rose.connect(func() -> void: at.rises = str(int(cycle.play_time)))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
 	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))

@@ -132,7 +132,7 @@ func _in_hand(delta: float) -> void:
 		if perched and drawn >= 1.0 and run.on_a_tower():
 			run.combo(&"perch", taln.global_position, 20.0)
 	if run.hands.held(LEFT):
-		shoot(run.aim(tuning.thorn_reach).point)
+		shoot(run.ride.at_neck(run.aim(tuning.thorn_reach)).point)
 
 
 # --- a thorn ---------------------------------------------------------------------

@@ -19,9 +19,10 @@ var _spare: Dictionary[StringName, Array] = {}
 
 ## Throws a thing of this look from one place to another. rise: how high over
 ## the higher end (by itself, more the farther). foe: one of theirs, so it
-## shows where it will land. then: called with where it landed.
+## shows where it will land. then: called with where it landed. kit: it is one of
+## theirs, but goes where he wants it, so its mark has that kit's colour.
 func toss(look: StringName, from: Vector3, to: Vector3, radius: float, then: Callable, foe: bool = false,
-		rise: float = -1.0) -> float:
+		rise: float = -1.0, kit: StringName = &"") -> float:
 	if _flying.size() >= MOST:
 		then.call(to)
 		return 0.0
@@ -34,20 +35,21 @@ func toss(look: StringName, from: Vector3, to: Vector3, radius: float, then: Cal
 	var shot := {"node": node, "at": from, "going": arc[0], "to": to, "left": arc[1], "all": arc[1], "radius": radius,
 			"look": look, "then": then, "mark": null}
 	if foe and radius > 0.0:
-		shot.mark = mark(to, radius)
+		shot.mark = mark(to, radius, kit)
 	_flying.append(shot)
 	return arc[1]
 
 
 ## A ring where something of theirs is about to come down, until it is taken
-## away again (unmark).
-func mark(at: Vector3, radius: float) -> Node3D:
-	var node: Node3D = _take(&"mark")
+## away again (unmark). With a kit it is his, and nobody has to get out of it.
+func mark(at: Vector3, radius: float, kit: StringName = &"") -> Node3D:
+	var node: Node3D = _take(&"mark" if kit == &"" else StringName("mark_%s" % kit))
 	node.position = at + Vector3.UP * 0.06
 	node.scale = Vector3(radius, 1.0, radius)
 	node.visible = true
 	node.reset_physics_interpolation()
-	marked.emit(at, radius)
+	if kit == &"":
+		marked.emit(at, radius)
 	return node
 
 
@@ -61,7 +63,7 @@ func mark_for(at: Vector3, radius: float, seconds: float) -> void:
 
 func unmark(node: Node3D) -> void:
 	node.visible = false
-	_spare.get_or_add(&"mark", []).append(node)
+	_spare.get_or_add(node.get_meta(&"look"), []).append(node)
 
 
 func flying() -> int:
@@ -124,7 +126,12 @@ func _take(look: StringName) -> Node3D:
 		return spare.pop_back()
 	var node: MeshInstance3D
 	var color: Color = KitLook.foe_light()
+	var is_mark: bool = look.begins_with("mark")
+	if is_mark and look != &"mark":
+		color = KitLook.kit_color(StringName(look.trim_prefix("mark_")))
 	match look:
+		_ when is_mark and look != &"mark":
+			node = KitLook.ring(0.9, color)
 		&"mark":
 			node = KitLook.ring(0.9, color)
 			var warns: ShaderMaterial = node.material_override
@@ -144,7 +151,7 @@ func _take(look: StringName) -> Node3D:
 			# Black stone that burns inside, in their light.
 			node = KitLook.bit(KitLook.Bit.ROCK, KitLook.sides.stone_of_theirs(), 0.95, color)
 	node.set_meta(&"look", look)
-	if look != &"mark":
+	if not is_mark:
 		# Its scale is the card's: the ribbon's width is in metres.
 		var tail: Trail3D = KitLook.trail(color, 0.26 if look == &"shot" else 0.34, 0.3)
 		tail.name = "Tail"

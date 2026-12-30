@@ -108,7 +108,7 @@ func _pose(delta: float) -> void:
 	var up: float = 1.0 - down
 	var breath: float = sin(_clock * (1.1 if is_up else 0.5))
 	var wind: float = smoothstep(0.0, 1.0, _wind) * (1.0 - runs)
-	var tug: float = sin(_clock * 19.0) * own.stuck_pulls * _in_it * (1.0 if pulls else 0.25)
+	var tug: float = sin(_clock * 19.0) * own.stuck_pulls * _in_it * (1.0 if pulls else 0.25) + sin(_clock * 27.0) * own.bucks_far * bucks
 	var jolt: float = exp(-_hit * 7.0) * sin(_hit * 34.0) * 0.16
 	var rock: float = sin(_along * TAU) * own.run_rocks * runs
 	var hips: MeshInstance3D = parts[&"Hips"]

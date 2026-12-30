@@ -235,6 +235,13 @@ const WELL_CARD := ["The Well", "It's behind you. They all want to get in. If it
 const WELL_STONE_CARD := ["The Well", "They got a ninth of it, so one of its nine stones is dark. It's on the side they came in on."]
 ## The first time the Thunderclast goes for the Well.
 const WALKS_CARD := ["Don't let it in", "If it gets to the Well the run is over, however full that is. You can still hurt it."]
+## Up on one that walks (KitRide).
+const RIDE_CARD := ["Get up on it", "Go under with {under} and come up below it, or come down on it. Up there you hurt it half again as much, until it throws you off."]
+const RIDE_AIM: Dictionary[StringName, String] = {
+	&"throws": "You're on its back. Its stones go where you look.",
+	&"runs": "You're on its back. It runs where you look.",
+}
+const RIDE_SHAKES := "It's throwing you off"
 ## The same where it has to strike the Well: so many blows, and what each takes.
 const WALKS_CARD_BLOWS := "At the Well it breaks %s of it with each blow. You can hurt it on the way there, and while it stands there."
 const BLOW_TAKES: Array[String] = ["", "all", "half", "a third", "a quarter", "a fifth"]
@@ -777,6 +784,7 @@ const END_BEST := "Your best yet"
 const END_MOST: Dictionary[StringName, String] = {
 	&"crowd": "%d in one landing",
 	&"crush": "%d under a wall",
+	&"theirs": "%d under a stone",
 	&"sick": "%d burst at once",
 }
 ## Under the film of his best moment (P2-139), and where nobody counts.
@@ -788,6 +796,7 @@ const MOMENT_NONE := "nothing yet"
 const MOMENT_UNCOUNTED: Dictionary[StringName, String] = {
 	&"crowd": "In one landing",
 	&"crush": "Under a wall",
+	&"theirs": "Under a stone",
 	&"sick": "All of them at once",
 }
 const END_BET_DONE := "You did what Toa'uma bet you can't"

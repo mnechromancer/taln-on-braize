@@ -25,6 +25,8 @@ extends Resource
 @export var bob: float = 0.22
 ## Seconds before a throw that its arm goes back.
 @export var wind_seconds: float = 0.8
+## How far it tosses itself about to get him off its back (radians).
+@export var bucks_far: float = 0.16
 ## Falling: how much of the end's slow world it leaves out, so it lies still before the end screen.
 @export_range(0.0, 1.0) var fall_own_time: float = 0.6
 ## The light in its chest.

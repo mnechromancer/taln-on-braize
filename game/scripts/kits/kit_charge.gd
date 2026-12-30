@@ -113,7 +113,11 @@ func _pick() -> bool:
 	if _run.breaker_walks:
 		_after = null
 		way = _run.breaker_way
-		long = _room(at, way, minf(tuning.dash * _run.layout.walk_pace, _run.to_next_turn()))
+		if _run.ride.is_on:
+			way = _run.ride.runs_to(_run.breaker_way)
+			long = _room(at, way, KitRide.tuning.dash)
+		else:
+			long = _room(at, way, minf(tuning.dash * _run.layout.walk_pace, _run.to_next_turn()))
 	else:
 		_after = _pick_one(tuning.sees, tuning.for_him)
 		if _after == null:
@@ -126,7 +130,7 @@ func _pick() -> bool:
 	_next(MARKS, tuning.warns)
 	marked.emit(_after == _run.taln())
 	_run.sounds.play_until(&"marks", from.lerp(end(), 0.5), tuning.warns, KitSounds.MARK_LASTS)
-	_run.fx.show_lane(from, end(), tuning.wide * 0.5, 0.0)
+	_run.fx.show_lane(from, end(), tuning.wide * 0.5, 0.0, _whose())
 	return true
 
 
@@ -168,7 +172,10 @@ func _stands_at(at: Vector3) -> Node3D:
 
 
 func _mark() -> void:
-	if _after != null and left > tuning.warns - tuning.follows and is_instance_valid(_after) and _after.is_inside_tree() \
+	if _run.ride.is_on and left > tuning.warns - tuning.follows:
+		way = _run.ride.runs_to(_run.breaker_way)
+		long = _room(from, way, KitRide.tuning.dash)
+	elif _after != null and left > tuning.warns - tuning.follows and is_instance_valid(_after) and _after.is_inside_tree() \
 			and (_after != _run.taln() or _run.taln().in_reach()):
 		_aim()
 	body().face = way
@@ -176,7 +183,7 @@ func _mark() -> void:
 	if body().scraped():
 		_run.sounds.play(&"scrapes", _run.breaker.global_position)
 	body().wind_up(share)
-	_run.fx.show_lane(from, end(), tuning.wide * 0.5, share)
+	_run.fx.show_lane(from, end(), tuning.wide * 0.5, share, _whose())
 	if left > 0.0:
 		return
 	runs += 1
@@ -212,7 +219,7 @@ func _go(delta: float) -> void:
 	_thumps += by
 	breaker.step(from + way * _went, delta, -1.0)
 	body().face = way
-	_run.fx.show_lane(from + way * _went, end(), tuning.wide * 0.5, 1.0)
+	_run.fx.show_lane(from + way * _went, end(), tuning.wide * 0.5, 1.0, _whose())
 	var at: Vector3 = breaker.global_position
 	if _thumps > 3.0:
 		_thumps = 0.0
@@ -329,3 +336,8 @@ func _strike(at: Vector3) -> void:
 		_met[key] = true
 		swarm.lift_enemy(slot, tuning.throws_up * 0.6)
 		swarm.strike(slot, tuning.own_damage, Damage.Type.KINETIC, _aside(there, at) * tuning.throws_aside + way * 5.0)
+
+
+## The lane's colour: with him up on it, it runs for him.
+func _whose() -> Color:
+	return _run.hand.color() if _run.ride.is_on and _run.hand else KitLook.foe_light()

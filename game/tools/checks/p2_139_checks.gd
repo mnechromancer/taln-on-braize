@@ -90,6 +90,9 @@ func _check_best() -> void:
 	run.outpost_fell.emit(run.outposts[0])
 	await _seconds(1.0)
 	_check("Best: a Fortress is worth less than that", moment.film == two, "")
+	run.threw_for_him.emit(taln.global_position, 14)
+	await _seconds(1.0)
+	_check("Best: as many under the Thunderclast's own stone are worth more", moment.film.kind == KitMoment.THEIRS and moment.film.many == 14, "%s" % moment.film.kind)
 	# One after the other, each a bit more: the last one counts, and it is one film.
 	for chain in range(1, 31):
 		run.plague().went_off.emit(chain)
@@ -172,7 +175,7 @@ func _check_screen() -> void:
 	await _ends()
 	_check("Screen: no plate where there was nothing", menu._beside_it == null, "")
 	var said: bool = true
-	for kind: StringName in [KitMoment.CROWD, KitMoment.CRUSH, KitMoment.SICK, KitMoment.FORT]:
+	for kind: StringName in [KitMoment.CROWD, KitMoment.CRUSH, KitMoment.SICK, KitMoment.THEIRS, KitMoment.FORT]:
 		said = said and not KitMenu.words_for(kind, 7, false).is_empty() and not KitMenu.words_for(kind, 7, true).contains("7") and KitIcons.has(KitMoment.ICONS[kind])
 	_check("Screen: words and a picture for each kind", said, "")
 
@@ -254,7 +257,7 @@ func _check_wall() -> void:
 	# Whatever it shows, its words fit under it.
 	var had: Dictionary = meta.moments.duplicate(true)
 	for of: Array in [[tuning.stations, KitMenu.WALL_WIDE], [tuning.past, KitMenu.PAST_WIDE]]:
-		for kind: StringName in [KitMoment.CROWD, KitMoment.CRUSH, KitMoment.SICK, KitMoment.FORT]:
+		for kind: StringName in [KitMoment.CROWD, KitMoment.CRUSH, KitMoment.SICK, KitMoment.THEIRS, KitMoment.FORT]:
 			for uncounted: bool in [false, true]:
 				for station: KitStation in of[0]:
 					meta.moments[station.id] = {"kind": String(kind), "many": 188, "worth": 1.0, "uncounted": uncounted}

@@ -276,13 +276,11 @@ func show_falls(lines: Array[Array], wide: Vector2, color: Color, thick: float =
 
 ## The lane their Thunderclast is about to run down (KitCharge), half as wide as
 ## this. share: how much of the warning is over.
-func show_lane(from: Vector3, to: Vector3, half: float, share: float) -> void:
+func show_lane(from: Vector3, to: Vector3, half: float, share: float, color: Color = KitLook.foe_light()) -> void:
 	if _lane == null:
 		_lane_material = ShaderMaterial.new()
 		_lane_material.shader = preload("res://shaders/kit_lane.gdshader")
 		_lane_material.render_priority = 1
-		_lane_material.set_shader_parameter("color", KitLook.foe_light())
-		_lane_material.set_shader_parameter("dark", Color(KitLook.core_of(KitLook.foe_light()), 0.6))
 		var card := PlaneMesh.new()
 		card.size = Vector2.ONE
 		_lane = KitLook.part(card, _lane_material)
@@ -301,6 +299,8 @@ func show_lane(from: Vector3, to: Vector3, half: float, share: float) -> void:
 	_lane_material.set_shader_parameter("along", long)
 	_lane_material.set_shader_parameter("half_wide", half)
 	_lane_material.set_shader_parameter("share", share)
+	_lane_material.set_shader_parameter("color", color)
+	_lane_material.set_shader_parameter("dark", Color(KitLook.core_of(color), 0.6))
 
 
 func hide_lane() -> void:

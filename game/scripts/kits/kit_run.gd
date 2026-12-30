@@ -32,6 +32,8 @@ signal habit_ended(by: StringName)
 signal well_hit(amount: float)
 ## The Thunderclast has got to the Well, and strikes it from now on.
 signal breaker_there
+## Its stone came down where he looked, on so many of theirs (KitRide).
+signal threw_for_him(at: Vector3, hits: int)
 ## Who joins the Well's guards on this road from now on, its outpost being down.
 signal road_won(road: int)
 ## Two kits did something together: the first time, and every time.
@@ -137,6 +139,8 @@ var speed: KitSpeed
 var remains: KitRemains
 ## Whether this run goes on after a Thunderclast, and what comes then (P2-144).
 var onward: KitOnward
+## He is up on a Thunderclast that walks (P2-146).
+var ride: KitRide
 ## What blows take off him (P2-134).
 var wear: KitWear
 ## The best blow of this run, filmed (P2-139).
@@ -266,6 +270,11 @@ func _ready() -> void:
 	foes.name = "KitFoes"
 	add_child(foes)
 	foes.set_up(self)
+	ride = KitRide.new(self)
+	ride.shakes.connect(func() -> void:
+		if ride.rides <= 2:
+			warn(KitText.RIDE_SHAKES))
+	ride.got_off.connect(func(_thrown: bool) -> void: settle(KitText.RIDE_SHAKES))
 	story = KitStory.new()
 	story.name = "KitStory"
 	add_child(story)
@@ -411,6 +420,7 @@ func reset_for_cycle() -> void:
 	stone_got_in = false
 	strikes_well = false
 	well_blows = 0
+	ride.reset()
 	got_in = 0
 	light_turned = 0
 	if last_look:
@@ -848,6 +858,7 @@ func _physics_process(delta: float) -> void:
 			# It tears itself loose, no stronger than if he had made it get up.
 			breaker.hp = minf(breaker.hp, breaker.max_hp * tuning.rises_at)
 			_rise()
+	ride.tick(delta)
 
 
 func _process(_delta: float) -> void:
@@ -1262,8 +1273,16 @@ func _run_slams(delta: float) -> void:
 			still.append(slam)
 			continue
 		var at: Vector3 = slam.at
-		hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage, breaker.global_position, breaker.icon())
-		fx.ring(at, tuning.slam_radius * 1.15, KitLook.foe_light(), 0.35)
+		if slam.get("his", false):
+			# He was up on it, and it went where he looked.
+			_swarm.set_striker(Kit.STRIKERS.get(hand.id, 0) if hand else 0)
+			var under_it: int = _swarm.blast(at, tuning.slam_radius, KitRide.tuning.throw_damage, Damage.Type.KINETIC, KitRide.tuning.throw_push, KitRide.tuning.throw_push * 0.6, 2.5)
+			if under_it > 0:
+				pop(KitText.END_MOST[&"theirs"] % under_it, at + Vector3.UP * 2.4)
+			threw_for_him.emit(at, under_it)
+		else:
+			hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage, breaker.global_position, breaker.icon())
+		fx.ring(at, tuning.slam_radius * 1.15, hand.color() if slam.get("his", false) and hand else KitLook.foe_light(), 0.35)
 		fx.puff(at + Vector3.UP * 0.3, 34, KitLook.foe_light(), 11.0, 0.3)
 		sounds.play(&"slams", at)
 		shake(clampf(1.2 - at.distance_to(_taln.global_position) / 40.0, 0.0, 0.7))
@@ -1281,29 +1300,43 @@ func _run_slams(delta: float) -> void:
 			breaker.clast.wind_up(1.0 - _next_slam / breaker.clast.tuning.wind_seconds)
 	if _next_slam > 0.0:
 		return
-	var list: Array[Node3D] = _targets(breaker.global_position, tuning.slam_range + breaker.radius)
-	if list.is_empty():
-		_next_slam = 0.6
-		return
+	var to: Vector3
+	if ride.is_on:
+		to = ride.throws_to(tuning.slam_range + breaker.radius)
+	else:
+		var list: Array[Node3D] = _targets(breaker.global_position, tuning.slam_range + breaker.radius)
+		if list.is_empty():
+			_next_slam = 0.6
+			return
+		var target: Node3D = _taln if _taln in list and rng.randf() < 0.5 else list[rng.randi() % list.size()]
+		to = target.global_position
 	_next_slam = tuning.slam_interval_walking if breaker_walks else tuning.slam_interval
-	var target: Node3D = _taln if _taln in list and rng.randf() < 0.5 else list[rng.randi() % list.size()]
-	var to: Vector3 = target.global_position
 	to.y = 0.0
-	_slams.append({"at": to, "left": tuning.slam_warning})
+	_slams.append({"at": to, "left": tuning.slam_warning, "his": ride.is_on})
 	# A stone it has flung up comes down there: its mark is the warning.
 	var from: Vector3 = breaker.global_position
 	if breaker.is_dressed():
 		breaker.clast.throw_now()
 		from = breaker.clast.hand()
 	shots.toss(&"stone", Vector3(from.x, breaker.height, from.z), to, tuning.slam_radius, Callable(), true,
-			KitShots.GRAVITY * tuning.slam_warning * tuning.slam_warning / 8.0)
+			KitShots.GRAVITY * tuning.slam_warning * tuning.slam_warning / 8.0, hand.id if ride.is_on else &"")
 	sounds.play_until(&"marks", to, tuning.slam_warning, KitSounds.MARK_LASTS)
+
+
+## It does the next thing it does after so long, at the latest.
+func hurry_breaker(seconds: float) -> void:
+	if habit == null:
+		_next_slam = minf(_next_slam, seconds)
+	elif habit.is_free():
+		habit.left = minf(habit.left, seconds)
 
 
 ## Where to go from here to be out of what a Fortress or the Thunderclast has marked, give or
 ## take, or null for a place that isn't in it.
 func clear_of_marks(at: Vector3, more: float) -> Variant:
 	for slam: Dictionary in _slams:
+		if slam.get("his", false):
+			continue
 		var out := Vector3(at.x - slam.at.x, 0.0, at.z - slam.at.z)
 		if out.length() < tuning.slam_radius + more:
 			return slam.at + (out.normalized() if out.length() > 0.1 else Vector3.RIGHT) * (tuning.slam_radius + more + 0.6)
@@ -1359,10 +1392,11 @@ func _on_ring_caught(ring: KitTurns.Ring, many: int) -> void:
 		return
 
 
-## What he is told the first time.
+## What he is told the first time. Up on its back none of it is true.
 func _on_habit_marked(for_him: bool) -> void:
-	if habit.runs < 2:
-		warn(habit.words(&"marks" if habit.runs == 0 else &"again"))
+	if habit.told < 2 and not ride.is_on:
+		habit.told += 1
+		warn(habit.words(&"marks" if habit.told == 1 else &"again"))
 	habit_marked.emit(for_him)
 
 
@@ -1680,6 +1714,8 @@ func aim_text() -> String:
 		return KitText.NAMELESS[_nameless_aim()]
 	if onward.rests():
 		return KitText.AIM_RESTS
+	if ride.is_on and not strikes_well:
+		return KitText.RIDE_AIM[&"runs" if habit else &"throws"]
 	if breaker_walks:
 		var aim: String = KitText.AIM_WALKS_NEAR if watch.stone_is_near else KitText.AIM_WALKS
 		if strikes_well and story.tells_of_stone():

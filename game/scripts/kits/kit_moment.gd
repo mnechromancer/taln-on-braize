@@ -16,9 +16,11 @@ extends Node
 const CROWD := &"crowd"
 const CRUSH := &"crush"
 const SICK := &"sick"
+## Under a stone the Thunderclast threw where he looked (KitRide).
+const THEIRS := &"theirs"
 const FORT := &"fort"
 ## The picture that goes with each.
-const ICONS: Dictionary[StringName, StringName] = {CROWD: &"meteor", CRUSH: &"earth.right", SICK: &"burst", FORT: &"fortress"}
+const ICONS: Dictionary[StringName, StringName] = {CROWD: &"meteor", CRUSH: &"earth.right", SICK: &"burst", THEIRS: &"thunderclast", FORT: &"fortress"}
 
 
 ## What was filmed: a sheet of pictures, which of them is the first, and how many there are.
@@ -115,6 +117,7 @@ func set_up() -> void:
 	run.landed_hard.connect(func(_at: Vector3, _speed: float, hits: int) -> void: struck(CROWD, hits))
 	run.wall_crushed.connect(func(hits: int) -> void: struck(CRUSH, hits))
 	run.plague().went_off.connect(func(chain: int) -> void: struck(SICK, chain))
+	run.threw_for_him.connect(func(_at: Vector3, hits: int) -> void: struck(THEIRS, hits))
 	run.outpost_fell.connect(_see_fall)
 	run.began.connect(func(_first: StringName, _everything: bool) -> void: begin())
 

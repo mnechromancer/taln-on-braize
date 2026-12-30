@@ -43,6 +43,8 @@ var _wind: float = 0.0
 var wide: float = 0.0
 var _threw: float = 9.0
 var _recoil: float = 0.0
+## How hard it shakes to get him off, 0 to 1.
+var bucks: float = 0.0
 var _walks: float = 0.0
 var _swings: int = 0
 var _last_stride: float = -1.0
@@ -157,6 +159,7 @@ func reset(shut: bool) -> void:
 	_threw = 9.0
 	_wind = 0.0
 	_recoil = 0.0
+	bucks = 0.0
 	_placed = false
 	_lit = 0.0 if shut else 1.0
 	rotation = Vector3.ZERO
@@ -224,6 +227,7 @@ func _process(delta: float) -> void:
 	stone_look.set_shader_parameter("vein_lit", _lit)
 	_heart.light_energy = tuning.heart_energy * _lit * (0.85 + 0.15 * sin(_clock * 2.4))
 	_recoil = maxf(0.0, _recoil - delta * 2.5)
+	bucks = maxf(0.0, bucks - delta * 2.0)
 	_threw += delta
 	_pose(delta)
 	_wind = maxf(0.0, _wind - delta * 1.5)
@@ -262,7 +266,8 @@ func _pose(delta: float) -> void:
 	var hips: MeshInstance3D = parts[&"Hips"]
 	hips.position = rest[&"Hips"] + Vector3(over * tuning.sway, -tuning.kneel_down * down + breath * 0.05
 			- _walks * tuning.stoop + absf(over) * tuning.bob - _recoil * 0.12, -0.35 * down - _recoil * 0.25)
-	hips.basis = Basis.from_euler(Vector3(0.34 * down + 0.06 * _walks, 0.0, -over * 0.05))
+	var tosses: float = sin(_clock * 27.0) * tuning.bucks_far * bucks
+	hips.basis = Basis.from_euler(Vector3(0.34 * down + 0.06 * _walks + tosses * 0.5, tosses, -over * 0.05 + tosses * 0.7))
 	var cast: float = _cast()
 	var chest: MeshInstance3D = parts[&"Chest"]
 	chest.basis = Basis.from_euler(Vector3(0.52 * down + breath * 0.025 + 0.1 * _walks - _recoil * 0.18 + cast * 0.3,

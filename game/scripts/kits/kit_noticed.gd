@@ -31,7 +31,9 @@ const TOTAL := &"total"
 const AGAIN := &"again"
 const ELITES := &"elites"
 const BOTH := &"both"
-const ALL: Array[StringName] = [DOWN, DUELIST, BRUTE, SLINGER, THEY, FORT, CLEAN, CLOSE, WHOLE, ONE_SIDE, CROWD, NEAR, RAMS, UNDER, LONG, QUICK, TOTAL, AGAIN, ELITES, BOTH]
+## Up on a Thunderclast, again and again (KitRide).
+const ON_IT := &"on_it"
+const ALL: Array[StringName] = [DOWN, DUELIST, BRUTE, SLINGER, THEY, FORT, CLEAN, CLOSE, WHOLE, ONE_SIDE, CROWD, NEAR, RAMS, UNDER, LONG, QUICK, TOTAL, AGAIN, ELITES, BOTH, ON_IT]
 ## Who struck him, by the picture that goes with the blow (KitTaln.struck_by).
 const WHO: Dictionary[StringName, StringName] = {
 	&"kit_duelist": DUELIST, &"kit_brute": BRUTE, &"kit_slinger": SLINGER, &"they": THEY, &"fortress": FORT,
@@ -58,6 +60,8 @@ var downs_by: Dictionary[StringName, int] = {}
 var unders: int = 0
 var rams: int = 0
 var elites: int = 0
+## How often he got up on a Thunderclast.
+var rides: int = 0
 ## A Duelist and a Porter at once.
 var both: bool = false
 ## The most in one go.
@@ -79,6 +83,7 @@ func _init(of: KitRun) -> void:
 	him.went_under.connect(func() -> void: unders += 1)
 	# Not the edge of the map, and not one he threw himself off.
 	him.met_stone.connect(func(speed: float, _normal: Vector3, stone: Object, bounced: bool) -> void: rams += int(speed >= tuning.ram_speed and stone != null and not bounced))
+	run.ride.got_on.connect(func() -> void: rides += 1)
 	run.landed_hard.connect(func(_at: Vector3, _speed: float, hits: int) -> void: _count(CROWD, hits))
 	run.wall_crushed.connect(func(hits: int) -> void: _count(CRUSH, hits))
 	run.plague().went_off.connect(func(chain: int) -> void: _count(SICK, chain))
@@ -100,6 +105,7 @@ func begin() -> void:
 	unders = 0
 	rams = 0
 	elites = 0
+	rides = 0
 	both = false
 	near = INF
 	_dice.seed = Cycle.director().seed_for("noticed")
@@ -174,7 +180,7 @@ func _them(held: bool) -> void:
 
 func _other_runs(held: bool, state: Meta) -> void:
 	var seconds: float = Cycle.director().play_time
-	var this: Dictionary[StringName, float] = {SECONDS: seconds, TOOK: _took(), RAMS: float(rams), UNDER: float(unders), CROWD: float(most.get(CROWD, 0)), ELITES: float(elites)}
+	var this: Dictionary[StringName, float] = {SECONDS: seconds, TOOK: _took(), RAMS: float(rams), UNDER: float(unders), CROWD: float(most.get(CROWD, 0)), ELITES: float(elites), ON_IT: float(rides)}
 	if _knows_usual():
 		for what in tuning.more:
 			if this[what] >= tuning.more[what]:

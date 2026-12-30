@@ -437,7 +437,7 @@ func raise_tower(seam: KitSeam) -> KitTower:
 	run.shake(0.25)
 	# One that comes up under his feet takes him along.
 	var off: Vector3 = taln.global_position - at
-	if taln.in_reach() and Vector2(off.x, off.z).length() < def.radius + 1.0:
+	if taln.in_reach() and not run.ride.is_on and Vector2(off.x, off.z).length() < def.radius + 1.0:
 		taln.global_position = at + Vector3.UP * (def.height + 0.3)
 		taln.reset_physics_interpolation()
 		taln.launch(Vector3.UP * 5.0)
@@ -537,7 +537,8 @@ func help(delta: float) -> void:
 	var sense: KitSense = run.sense
 	if knows(TOWER) and taln.state == KitTaln.State.GROUND:
 		for seam: KitSeam in run.seams_near(me, tuning.auto_seam):
-			var off: float = seam.global_position.distance_to(me)
+			# Along the ground: he may stand on a Thunderclast's back.
+			var off: float = Vector2(seam.global_position.x - me.x, seam.global_position.z - me.z).length()
 			if not seam.is_open() or off <= 3.6 or (sense.shoots() and off < 9.0 and sense.in_lane(seam.global_position)):
 				continue
 			if raise_tower(seam):

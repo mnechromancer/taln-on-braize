@@ -73,7 +73,7 @@ func _check_words() -> void:
 	var wrong: Array[String] = []
 	var every: Array[StringName] = [KitNoticed.DOWN, KitNoticed.DUELIST, KitNoticed.BRUTE, KitNoticed.SLINGER, KitNoticed.THEY, KitNoticed.FORT,
 			KitNoticed.CLEAN, KitNoticed.CLOSE, KitNoticed.WHOLE, KitNoticed.ONE_SIDE, KitNoticed.CROWD, KitNoticed.NEAR, KitNoticed.RAMS, KitNoticed.UNDER,
-			KitNoticed.LONG, KitNoticed.QUICK, KitNoticed.TOTAL, KitNoticed.AGAIN, KitNoticed.ELITES, KitNoticed.BOTH, &"meteor", &"plague", &"earth", &"summon"]
+			KitNoticed.LONG, KitNoticed.QUICK, KitNoticed.TOTAL, KitNoticed.AGAIN, KitNoticed.ELITES, KitNoticed.BOTH, KitNoticed.ON_IT, &"meteor", &"plague", &"earth", &"summon"]
 	for what in every:
 		var pieces: Array = KitTalkText.pieces(KitNoticed.pool_of(what))
 		if pieces.is_empty():
@@ -137,6 +137,7 @@ func _check_each() -> void:
 		[KitNoticed.NEAR, func() -> void: noticed.near = tuning.near * 0.5],
 		[KitNoticed.ELITES, func() -> void: noticed.elites = 5],
 		[KitNoticed.BOTH, func() -> void: noticed.both = true],
+		[KitNoticed.ON_IT, func() -> void: noticed.rides = 7],
 		[KitNoticed.CLOSE, func() -> void: run.well_health = run.tuning.well_health * tuning.close * 0.5],
 		[KitNoticed.WHOLE, func() -> void: run.well_health = run.tuning.well_health],
 		[KitNoticed.LONG, func() -> void: Cycle.director().play_time = 300.0 * tuning.longer + 5.0],

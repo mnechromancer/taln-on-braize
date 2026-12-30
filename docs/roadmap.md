@@ -172,6 +172,7 @@
 | P2-143: What two strangers didn't get on Turning walls: when a ring goes, what it does to whoever stands in a gap, whose it is (spec v2.57) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | P2-144: A run in free play that goes on until the Well closes: the Fortresses and another Thunderclast come up again after each, harder each time, and his longest stays on the map (spec v2.58) | Feature | 🔶 In Progress — built and checked; **your play next** |
 | P2-145: A Thunderclast at the Well has to strike it three times before the run is over, so what he kept of the Well gives him up to nine seconds to bring it down there (spec v2.59) | Feature | 🔶 In Progress — built and checked; **your play next** |
+| P2-146: Up on a Thunderclast that walks: he comes down on it or up through it from under the map, it carries him, takes half again as much, and what it throws or where it runs goes where he looks, until it throws him off (spec v2.60) | Feature | 🔶 In Progress — built and checked; **your play next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

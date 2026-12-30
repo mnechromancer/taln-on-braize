@@ -20,11 +20,13 @@ follows = 8.0
 worth = Dictionary[StringName, float]({
 &"crowd": 1.0,
 &"crush": 1.2,
+&"theirs": 1.3,
 &"sick": 0.8
 })
 many = Dictionary[StringName, int]({
 &"crowd": 6,
 &"crush": 5,
+&"theirs": 5,
 &"sick": 8
 })
 fort = 9.0

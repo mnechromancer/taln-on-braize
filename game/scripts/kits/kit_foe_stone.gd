@@ -47,6 +47,8 @@ var is_under: bool = false
 var kind: StringName = &""
 ## A hit counts for this much of itself (the Thunderclast in the lake, KitLake).
 var takes: float = 1.0
+## The same while he is up on it (KitRide).
+var ridden: float = 1.0
 ## Seconds each eye stays open.
 var open_left: Array[float] = []
 
@@ -299,7 +301,7 @@ func tall() -> float:
 func hurt(amount: float, at: Vector3, from_below: bool = false) -> bool:
 	if is_down or is_shut or amount <= 0.0 or (is_under and not from_below):
 		return false
-	amount *= takes
+	amount *= takes * ridden
 	hp = maxf(0.0, hp - amount)
 	_flash = 1.0
 	if clast:

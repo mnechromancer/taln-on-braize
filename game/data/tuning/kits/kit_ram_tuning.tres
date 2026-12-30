@@ -29,3 +29,4 @@ scrapes = 1.7
 stuck_tips = 0.42
 stuck_down = 0.8
 stuck_pulls = 0.07
+bucks_far = 0.14

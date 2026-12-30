@@ -58,6 +58,9 @@ var banks: bool = false
 var climbs: bool = false
 ## Seconds before he does something about standing in what the Thunderclast has marked.
 var late: float = 0.0
+## He gets up on a Thunderclast that walks, from below, and as Meteor again from the
+## air it threw him into (P2-146).
+var rides: bool = true
 ## In the ring of the one that comes up out of the ground he goes under the map, and
 ## comes up in the middle of it (P2-86).
 var bursts: bool = false
@@ -82,6 +85,8 @@ var _shy: float = 0.0
 var _marked_for: float = 0.0
 var _under_left: float = 0.0
 var _bind_after: float = 0.0
+## He is under the map to come up below the Thunderclast.
+var _to_ride: bool = false
 var _off: Vector3 = Vector3.ZERO
 ## Whom he wants to land on once he is off the stone; null: he hasn't thrown himself at one.
 var _past: Variant = null
@@ -132,6 +137,8 @@ func _physics_process(_delta: float) -> void:
 	_shy = maxf(0.0, _shy - dt)
 	if bursts and _bursts():
 		return
+	if rides and _rides(dt):
+		return
 	var goal: Vector3 = _goal()
 	_go(goal)
 	_turn(dt)
@@ -173,6 +180,49 @@ func _bursts() -> bool:
 		_under_left = 3.0
 	_go(run.breaker.global_position)
 	return true
+
+
+## Up on it, or on his way there. Not while they are getting into the Well.
+func _rides(dt: float) -> bool:
+	var ride: KitRide = run.ride
+	var it: KitFoeStone = run.breaker
+	var me: Vector3 = _taln.global_position
+	var off: float = Vector2(it.global_position.x - me.x, it.global_position.z - me.z).length()
+	if ride.is_on:
+		_holding = {}
+		_hands.walk(Vector2.ZERO)
+		_hands.release(&"right")
+		var crowd: Dictionary = run.meteor().thickest(6.0, 24.0, 5.0, 4)
+		_look(crowd.at if not crowd.is_empty() else me + run.breaker_way * 18.0)
+		_turn(dt)
+		_next -= dt
+		if _next <= 0.0 and not _hands.held(&"left"):
+			_next = beat
+			_press(&"left")
+		return true
+	if not ride.is_there():
+		return false
+	if _taln.state == KitTaln.State.AIR and off < it.radius + 0.5 and me.y > it.tall() + 3.0 and _taln.velocity.y < 0.0 and run.meteor().thrown and not _taln.dropping:
+		_tap(&"space")
+		return true
+	if _taln.state == KitTaln.State.UNDER and _to_ride:
+		_go(it.global_position)
+		if off < it.radius * 0.6 or _under_left <= 0.0:
+			_to_ride = false
+			_hands.release(&"under")
+		_under_left -= dt
+		return true
+	_to_ride = false
+	if _taln.state != KitTaln.State.GROUND or _taln.under_left > 0.0 or off > 18.0 or _next > 0.0 or run.watch.presses and not run.watch.stone_is_near:
+		return false
+	_holding = {}
+	_hands.release(&"left")
+	_hands.release(&"right")
+	_press(&"under")
+	_to_ride = _taln.state == KitTaln.State.UNDER
+	_under_left = 3.0
+	_next = beat
+	return _to_ride
 
 
 ## The end of the whole way: he goes to his wall and makes his mark.
