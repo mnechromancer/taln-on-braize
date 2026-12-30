@@ -100,7 +100,8 @@ func show_it(dt: float) -> void:
 	if not visible:
 		return
 	_so_far.visible = goes_on and bets.now >= 1.0 and bets.many > 1
-	_so_far.text = str(floori(bets.now))
+	# "2" alone beside "Crush 4 with one wall" says nothing (P2-125).
+	_so_far.text = (KitText.BET_SO_FAR if bets.bet and bets.bet.id in [KitBets.AIR, KitBets.CLEAN] else KitText.BET_BEST) % floori(bets.now)
 	_back.visible = goes_on
 	_fill.size = Vector2(_back.size.x * clampf(bets.left / _whole, 0.0, 1.0), BAR)
 	reset_size()

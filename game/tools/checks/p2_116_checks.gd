@@ -355,7 +355,7 @@ func _check_screen() -> void:
 	run.landed_hard.emit(taln.global_position, 20.0, 13)
 	await process_frame
 	await process_frame
-	_check("Screen: how far he is", chip._so_far.visible and chip._so_far.text == "13", chip._so_far.text)
+	_check("Screen: how far he is", chip._so_far.visible and chip._so_far.text == "best 13", chip._so_far.text)
 	bets._said = true
 	bets.left = bets.bet.seconds * 0.5
 	await process_frame

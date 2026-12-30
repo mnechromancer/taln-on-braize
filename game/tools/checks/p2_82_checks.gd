@@ -407,9 +407,14 @@ func _check_nothing_to_use() -> void:
 	_look_at(OPEN + Vector3(0.0, 0.0, -9.0))
 	await _ticks(3)
 	_check("No use: Push without a wall", _faint(&"e") and not _faint(&"left"), earth.lacks(EarthKit.PUSH))
+	run.hands.press(&"e")
+	run.hands.release(&"e")
+	await _ticks(3)
+	var said_so: bool = hud._line.text == KitText.NO_WALL and hud._line_left > 1.0
 	earth.stone = 20.0
 	var wall: KitWall = earth.raise_wall(earth.across(OPEN + Vector3(0.0, 0.0, -4.0), 0.0, 3))
 	await _ticks(3)
+	_check("No use: the words that there is none go once there is one", said_so and hud._line_left <= KitHud.WARN_GOES, "%.2f s" % hud._line_left)
 	_check("No use: with one before him it is as bright as the rest", not _faint(&"e") and earth.lacks(EarthKit.PUSH).is_empty(), "%d" % wall.blocks.size())
 	earth.stone = 0.0
 	await _ticks(2)

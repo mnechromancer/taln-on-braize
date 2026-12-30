@@ -16,6 +16,9 @@ const TALN: PackedScene = preload("res://art/models/taln.glb")
 ## As he was on Roshar (P2-59): no scars, whole plate, a cloak.
 const TALN_BEFORE: PackedScene = preload("res://art/models/taln_before.glb")
 const SHADER: Shader = preload("res://shaders/kit_card.gdshader")
+const BEHIND: Shader = preload("res://shaders/kit_card_behind.gdshader")
+## What the two of them have to be told alike: where a card stands.
+const WHERE: Array[StringName] = [&"pictures", &"grain", &"see_through", &"see_through_high", &"line_gone", &"thins_over", &"him_gone", &"lift_step", &"foe_inks"]
 const BREATHS := 8
 const BLOWS := 8
 
@@ -25,6 +28,8 @@ var run: KitRun
 ## Null while everybody is drawn as before.
 var pictures: FigurePictures
 var material: ShaderMaterial
+## What shows of theirs through his own walls (P2-125). Null: nothing does.
+var behind: ShaderMaterial
 var card: KitTalnCard
 
 ## The poses of the people on Roshar, by who they are (KitPeople).
@@ -80,11 +85,29 @@ func set_up(of: KitRun) -> void:
 	material.set_shader_parameter("army_near", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line_near))
 	for node: Node in run.find_children("*", "PixelView", true, false):
 		_view = node as PixelView
+	_show_behind()
 	run.swarm().set_pictures(pictures)
 	card = KitTalnCard.new()
 	card.name = "Card"
 	card.show_him(self)
 	RenderingServer.frame_pre_draw.connect(pictures.flush)
+
+
+## Whoever of theirs is behind stone he raised shows through it: from behind his own
+## wall he couldn't see whom a push would take along.
+func _show_behind() -> void:
+	if tuning.behind_line <= 0.0:
+		return
+	behind = ShaderMaterial.new()
+	behind.shader = BEHIND
+	for what in WHERE:
+		behind.set_shader_parameter(what, material.get_shader_parameter(what))
+	behind.set_shader_parameter("color", KitLook.foe_light())
+	behind.set_shader_parameter("line_shows", tuning.behind_line)
+	behind.set_shader_parameter("fill_shows", tuning.behind_fill)
+	# After the line round everything (PixelView's quad).
+	behind.render_priority = 10
+	material.next_pass = behind
 
 
 func _exit_tree() -> void:
@@ -101,6 +124,10 @@ func _process(_delta: float) -> void:
 	# A pixel of theirs doubles where the ground's does.
 	pictures.look(eye.global_position, seen.y / (_view.finer() if _view else 1.0) / (2.0 * half))
 	material.set_shader_parameter("him_ahead", ahead_of(eye.global_position))
+	# Not where he can't see his hands: it would give away who is there.
+	var through: ShaderMaterial = null if run.story.dark else behind
+	if material.next_pass != through:
+		material.next_pass = through
 	# As far to the side as the picture's corners.
 	pictures.set_sight(-eye.global_basis.z, cos(atan(half * Vector2(seen.x / seen.y, 1.0).length())))
 

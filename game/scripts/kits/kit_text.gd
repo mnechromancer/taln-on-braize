@@ -96,11 +96,11 @@ const FOES: Dictionary[StringName, Array] = {
 	&"kit_bearer": ["Shieldbearer", "You can't get through the slab from the front. Land on it hard, go round it, or aim for the eye."],
 	&"kit_lamp": ["Lamplighter", "It goes off where you kill it. Do that among the others, and away from your own."],
 	&"kit_duelist": ["Duelist", "It wants only you. Get out of the purple ring as it leaps. While it is stuck, you hurt it three times as much."],
-	&"kit_student": ["Student", "Hit it long enough with one kit, and it shuts to that kit. Then change kits."],
+	&"kit_student": ["Student", "Hit it long enough with one kit, and it learns that kit: you can't hurt it with that one for a while. Then take another."],
 	&"kit_porter": ["Porter", "You do little to it from above. Hold {under}, go beneath it, and come up."],
 }
 ## Where he can't change them himself.
-const STUDENT_WAIT := "Hit it long enough with one kit, and it shuts to that kit. Leave it until you have another one."
+const STUDENT_WAIT := "Hit it long enough with one kit, and it learns that kit: you can't hurt it with that one for a while. Leave it until you have another."
 const SHUT_TO := "It has learned %s"
 const TIPPED := "You tipped it over"
 ## What to do about it, beside the picture of the kit it is shut to, while that one is in his hand.
@@ -370,7 +370,7 @@ const PAST_WELL: Dictionary[StringName, String] = {
 	&"lake": "Huts",
 }
 const STORM_COMES := "A storm is coming. Stand on the stripes"
-const STORM_OVER := "It's over. Everything is ready again"
+const STORM_OVER := "The storm is past. Everything is ready again"
 const STORM_IN := "Storm in %d"
 const STORM_NOW := "Storm"
 const STORM_RAIN := "Rain"
@@ -495,7 +495,7 @@ const LEGEND: Dictionary[StringName, String] = {
 	&"theirs": "One of them", &"elite": "An elite", &"yours": "One of yours", &"tower": "A tower of yours",
 }
 const NOT_BY_HIM := "You can't pick your kit here"
-const KIT_BACK := "A Fortress is down, so you have this kit again. It fights by itself. {switch}."
+const KIT_BACK := "A Fortress is down, so you have this kit from an earlier station as well. It fights by itself. {switch}."
 const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
 const GO_ON := "Go on"
 const TO_START := "To the start screen"
@@ -682,6 +682,9 @@ const BETS: Dictionary[StringName, String] = {
 const BET_CARD := ["Toa'uma bets you can't", "Do it before the bar runs out: he shouts, they all stagger, and every button is ready. Or a stone goes into his pot, and he shouts farther the next time."]
 const BET_DONE := "Done. He shouts once they are near"
 const BET_NOT := "A stone for his pot"
+## How far he is with it: how long so far, or the most in one go.
+const BET_SO_FAR := "%d so far"
+const BET_BEST := "best %d"
 ## More than ever before (KitNoticed), and his fastest landing, all in one line.
 const END_BEST := "Your best yet"
 const END_MOST: Dictionary[StringName, String] = {

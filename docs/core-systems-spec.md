@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.39 — 2026-12-30 (P2-125: through his own walls)
+
+The Gates and Eleven Years, one run each in pictures, shown to two strangers. In most pictures with Earthshaper a wall stood before whoever it was for.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever of theirs stands behind a wall or a tower he raised shows through it: the line round them in their light, and a little of what is inside it. Stone that was there before hides them, and so does the dark on Ninefold Descent (`behind_line`, `behind_fill`) | `kit_card_behind.gdshader`, `KitFigures`, `kit_figure_tuning.tres` | He pushes a wall into them and couldn't see whom it would take along |
+| 2 | What he is told he lacks goes from the screen as soon as he has it, or takes another kit | `KitHud._see_what_he_lacks` | "No wall close in front of you" stood over the wall he had just raised |
+| 3 | A kit that is his again after a Fortress is said to come from an earlier station | `KitText.KIT_BACK` | "You have this kit again", and nobody knew since when |
+| 4 | How far he is with a bet has a word: "best 2", or "6 so far" where it is time | `KitBetChip` | "Crush 4 with one wall  2" |
+| 5 | A storm that is over: "The storm is past" | `KitText.STORM_OVER` | "It's over", with the bar still on "Rain" |
+| 6 | The Student learns the kit that hits it, and he can't hurt it with that one for a while | `KitText.FOES` | "It shuts to that kit" said nothing to them |
+| 7 | 29 more small pieces of two or three lines without a story in them: 17 for the quiet, 12 for his stations | `KitTalkText.BOOK` | Of the ones tried in the last round, no judge took these for a model's |
+
 ### v2.38 — 2026-12-30 (P2-124: what they are called, where they stand)
 
 What was left of the two strangers' notes from v2.36, and one thing out of a run on "All round" in pictures.

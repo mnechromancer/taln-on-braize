@@ -30,3 +30,5 @@ blend = 0.1
 land_seconds = 0.26
 gesture_seconds = 0.35
 stride_mult = 1.5
+behind_line = 0.9
+behind_fill = 0.25

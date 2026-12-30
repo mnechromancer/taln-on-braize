@@ -138,6 +138,7 @@ func _check_descent() -> void:
 	var me: Vector3 = taln.global_position
 	_check("Descent: he sees near himself and near the Well, and no farther", dark.sees(me + Vector3(station.sight * 0.7, 0, 0))
 			and dark.sees(run.well_at() + Vector3(0, 0, -10)) and not dark.sees(me + Vector3(station.sight * 1.4, 0, 0)), "")
+	_check("Descent: nobody shows through a wall of his, where he can't see his hands", run.figures.material.next_pass == null, "")
 	var view: PixelView = run.find_children("*", "PixelView", true, false)[0]
 	run.camera().lifted_share = 1.0
 	dark._process(0.0)

@@ -50,6 +50,7 @@ func _ready() -> void:
 	_base = color * 0.55
 	_material = KitLook.stone(color, KitLook.PALETTE.color(&"bone"), 0.55)
 	_material.set_shader_parameter("raised_by_him", def.height)
+	_material.set_shader_parameter("shows_through", true)
 	_look = Node3D.new()
 	add_child(_look)
 	_look.add_child(KitLook.part(KitLook.post(def.radius * 0.8, def.radius, def.height * 0.75, 6), _material, Vector3.UP * def.height * 0.375))

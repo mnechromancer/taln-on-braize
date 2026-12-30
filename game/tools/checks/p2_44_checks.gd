@@ -31,6 +31,7 @@ func _run() -> void:
 	await _check_swarm()
 	await _check_taln()
 	await _check_army()
+	await _check_behind()
 	_check_turned_off()
 	print("")
 	print("MANUAL  a film of him running, throwing himself and landing among a wave, on a graphics card.")
@@ -263,7 +264,8 @@ func _check_swarm() -> void:
 	var refused: int = pictures.counts().refused
 	_check("With no time left nobody new is drawn", refused > 0 and pictures.counts().pictures <= 2, "%s" % [pictures.counts()])
 	pictures.set_room(figures.tuning.layers, figures.tuning.ms_a_frame)
-	figures.material.set_shader_parameter("pictures", pictures.get_texture())
+	for one: ShaderMaterial in [figures.material, figures.behind]:
+		one.set_shader_parameter("pictures", pictures.get_texture())
 	swarm.clear_all()
 
 
@@ -409,6 +411,27 @@ func _check_army() -> void:
 
 
 # --- off -------------------------------------------------------------------------
+
+## P2-125: whoever of theirs is behind stone he raised shows through it.
+func _check_behind() -> void:
+	var behind: ShaderMaterial = figures.behind
+	var apart: Array[StringName] = KitFigures.WHERE.filter(func(what: StringName) -> bool:
+		return behind.get_shader_parameter(what) != figures.material.get_shader_parameter(what))
+	_check("Behind his wall: drawn again after everything else, where the card stands", figures.material.next_pass == behind and behind.render_priority > figures.material.render_priority
+			and apart.is_empty(), "apart: %s" % [apart])
+	_check("Behind his wall: only theirs, in their light", behind.get_shader_parameter("foe_inks") > 0 and behind.get_shader_parameter("foe_inks") < figures.material.get_shader_parameter("army_inks")
+			and behind.get_shader_parameter("color") == KitLook.foe_light() and behind.get_shader_parameter("line_shows") > behind.get_shader_parameter("fill_shows"), "")
+	run.earth().stone = 20.0
+	var wall: KitWall = run.earth().raise_wall([Vector3(4.0, 0.0, 4.0), Vector3(6.0, 0.0, 4.0)])
+	await _ticks(2)
+	var others: Array[String] = []
+	for node: MeshInstance3D in run.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count() if node.mesh else 0:
+			var stone: ShaderMaterial = node.get_active_material(i) as ShaderMaterial
+			if stone and stone.get_shader_parameter("shows_through") == true and not run.structures().is_ancestor_of(node):
+				others.append(node.name)
+	_check("Behind his wall: through what he raised, through no other stone", wall.blocks[0]._material.get_shader_parameter("shows_through") == true and others.is_empty(), "others: %s" % [others])
+
 
 func _check_turned_off() -> void:
 	var off: KitFigureTuning = figures.tuning.duplicate()

@@ -33,6 +33,7 @@ func _ready() -> void:
 	_base = KitLook.kit_color(&"earth") * 0.5
 	_material = KitLook.stone(KitLook.kit_color(&"earth"), KitLook.PALETTE.color(&"bone"), 0.5)
 	_material.set_shader_parameter("raised_by_him", height)
+	_material.set_shader_parameter("shows_through", true)
 	_look = KitLook.part(KitLook.box(Vector3(body_radius * 1.72, height, body_radius * 1.4)), _material, Vector3.UP * height * 0.5)
 	add_child(_look)
 	_look.scale.y = 0.02

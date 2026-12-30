@@ -52,6 +52,8 @@ uniform vec4 map_in = vec4(0.0);
 // only its foot is drawn, unless the camera looks over it.
 uniform float raised_by_him = 0.0;
 uniform float foot_high = 0.3;
+// Whoever of theirs stands behind it shows through (P2-125): what he raised as Earthshaper.
+uniform bool shows_through = false;
 // Higher than 0: it hangs under the map, and nothing of it is drawn so near before him (KitRoots).
 uniform float clear = 0.0;
 // So near the eye (metres) nothing of it is drawn: the big ones of theirs (P2-115).
@@ -210,7 +212,8 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 }
 
 void fragment() {
-	ROUGHNESS = 1.0;
+	// kit_card_behind knows it by this.
+	ROUGHNESS = shows_through ? 0.5 : 1.0;
 	if (raised_by_him > 0.0 && kit_him.w > 0.0 && kit_hides_him(CAMERA_POSITION_WORLD, stands, world_pos, raised_by_him, foot_high)) {
 		discard;
 	}

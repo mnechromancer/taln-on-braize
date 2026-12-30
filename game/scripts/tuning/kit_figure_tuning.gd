@@ -60,3 +60,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.01, "suffix:s") var gesture_seconds: float = 0.0
 ## Metres he covers in a stride, for legs that keep up with him: this many times what his legs reach.
 @export_range(0.5, 4.0, 0.05) var stride_mult: float = 1.0
+## Whoever of theirs stands behind his own wall or tower: how much of the line round them shows
+## through it, and of what is inside. 0 for the line: nothing does (P2-125).
+@export_range(0.0, 1.0, 0.05) var behind_line: float = 0.0
+@export_range(0.0, 1.0, 0.05) var behind_fill: float = 0.0

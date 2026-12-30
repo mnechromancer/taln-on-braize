@@ -1052,6 +1052,19 @@ U: No, he's gone now.
 T: Have we got time to eat something?
 U: No.
 
+U: How many did you say?
+T: I didn't say.
+
+U: You go first?
+T: I always go first. You're on my belt.
+
+T: We should get going, I think.
+U: Do we have to?
+T: Well, I don't want them coming here.
+
+U: Now where?
+T: Left, I think. No, hang on, we've been left.
+
 # more.fortress
 T: Mind, there's bits still coming down.
 
@@ -1086,6 +1099,15 @@ U: What did it say?
 T: Who?
 U: Fortress. It said something, when it went.
 
+T: Was there anybody in it?
+U: Not now.
+
+U: Again?
+T: No, I think that's it, it's only settling.
+
+T: Where's the rest of it?
+U: Some is on road.
+
 # more.held
 T: I need to sit down.
 U: There's stone behind you.
@@ -1116,6 +1138,12 @@ U: There's that thing from before.
 T: I've got something in my shoe.
 U: Stone?
 
+T: Did we get them all?
+U: No. But they go.
+
+U: What is that on your foot?
+T: Where? Oh. That's only ash.
+
 # more.closed
 U: Are you hurt?
 T: No. Well, a bit.
@@ -1136,6 +1164,15 @@ U: Get up, they come to look at you.
 T: Let them look.
 
 T: I had one hanging on my leg. I couldn't get back.
+
+T: How many got in?
+U: I stopped counting.
+
+T: Which way did they come?
+U: Over you.
+
+U: Were you asleep?
+T: No. I was on the ground.
 
 # way.begin
 T: We're doing all of them this time.
@@ -2731,6 +2768,63 @@ U: In my head. Do you know it?
 
 T: I can't get this open.
 U: Use teeth.
+
+U: Is that yours?
+T: I don't think so. What is it?
+
+U: Is it broken?
+T: It was broken before.
+
+U: Who said this?
+T: You did.
+U: When?
+
+T: From here?
+U: From there. Here you can't see anything.
+
+T: Which arm?
+U: Other one. It hangs.
+
+T: What do they want with that?
+U: I don't know. They carry it.
+
+T: How far?
+U: To big stone and back.
+
+U: Why do you stop?
+T: I thought you said something.
+
+T: Still?
+U: Still. He only walks round and round.
+
+U: You want me to count?
+T: No.
+U: I counted already.
+
+U: Did he look?
+T: No.
+U: I think he looked.
+
+U: Which one was first?
+T: The small one. No, that was yesterday.
+
+T: Like this?
+U: More up.
+T: That's as far as it goes.
+
+T: Is it wet?
+U: No.
+T: It feels wet.
+
+U: What did you put in there?
+T: In where?
+U: In my pot!
+
+T: Since when?
+U: Since you jumped. It's been loose since you jumped.
+
+T: Me?
+U: Who else? You sing it every time you go up. It's always same bit.
 
 # bark.kit_bearer
 U: You won't get through slab. Go round him.

@@ -134,6 +134,8 @@ var _risk: ColorRect
 var _line: Label
 var _line_home: float = 0.0
 var _line_left: float = 0.0
+## What it says he lacks: the kit, the ability, the words (Kit.lacks). Empty while it says something else.
+var _lacks: Array = []
 ## What is about to hurt him, with its picture, over whatever else is said.
 var _warning: PanelContainer
 var _warning_text: Label
@@ -884,6 +886,25 @@ func _build_kit() -> Control:
 func say(text: String) -> void:
 	_line.text = KitText.with_buttons(text)
 	_line_left = LINE_SECONDS
+	_lacks.clear()
+	var kit: Kit = run.hand
+	if kit == null or text.is_empty():
+		return
+	for ability: StringName in [&"left", &"right"] + kit.keys.keys():
+		if kit.lacks(ability) == text:
+			_lacks = [kit, ability, text]
+			return
+
+
+## He has it now, or another kit in his hand: "No wall close in front of you" stood
+## there before the wall he had just raised (P2-125).
+func _see_what_he_lacks() -> void:
+	if _lacks.is_empty() or _line_left <= 0.0:
+		return
+	var kit: Kit = _lacks[0]
+	if run.hand != kit or kit.lacks(_lacks[1]) != _lacks[2]:
+		_line_left = minf(_line_left, WARN_GOES)
+		_lacks.clear()
 
 
 ## The same for what he has to get out of.
@@ -1071,6 +1092,7 @@ func _process(delta: float) -> void:
 	_fill(_light, run.progress.share())
 	_hint.text = KitText.with_buttons(run.hand.hint_text())
 	_line_left -= dt
+	_see_what_he_lacks()
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
 	_spoken_left -= dt
 	_talk.visible = _spoken_left > 0.0
