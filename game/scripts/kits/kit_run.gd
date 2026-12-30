@@ -1344,7 +1344,7 @@ func _rise() -> void:
 	# Down the road farthest from him.
 	_walk_road = layout.farthest_road(_taln.global_position)
 	_walk_leg = layout.roads[_walk_road].points.size() - 1
-	warn(habit.words(&"rose") if habit else KitText.BREAKER_ROSE)
+	warn(KitText.of_well(habit.words(&"rose") if habit else KitText.BREAKER_ROSE, layout))
 	breaker_rose.emit()
 	sounds.tell(&"roars", 0.86)
 	shake(0.6)

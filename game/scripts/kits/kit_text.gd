@@ -578,7 +578,7 @@ const GIANT_NEEDS := "Four or more, close together"
 const NOT_NOW := "Not down here"
 const OUTPOST_FELL := "The %s Fortress is down"
 const BREAKER_OPENED := "You can hurt the Thunderclast now"
-const BREAKER_ROSE := "It gets up"
+const BREAKER_ROSE := "It goes for the Well"
 ## What he is told about a Thunderclast that doesn't throw: when it gets up, the
 ## first and the second time it marks the ground, and when it is stuck.
 const HABITS: Dictionary[StringName, Dictionary] = {

@@ -146,6 +146,8 @@ func _check_descent() -> void:
 	dark._process(0.0)
 	_check("Descent: what stands behind it can be seen while the camera is up there, and it is dark again down here", up > 0.5 and is_equal_approx(float(view._outline.material_override.get_shader_parameter("dark")), station.dark),
 			"%.2f, then %.2f" % [up, float(view._outline.material_override.get_shader_parameter("dark"))])
+	var line: Color = view._outline.material_override.get_shader_parameter("edge_color")
+	_check("Descent: where no light is, stone has a line round it, darker than what is lit", line == station.dark_edges and line.get_luminance() > 0.1 and line.get_luminance() < 0.4, str(line))
 	_check("Descent: his map shows no more than that", not run.story.shows(me + Vector3(station.sight * 1.4, 0, 0)), "")
 	var there: Vector3 = me + Vector3(-14, 0, 0)
 	var before: bool = dark.sees(there)

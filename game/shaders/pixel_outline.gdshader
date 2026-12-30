@@ -28,6 +28,11 @@ const int MOST_LIGHTS = 16;
 uniform vec4 lights[MOST_LIGHTS];
 uniform int light_count = -1;
 uniform float dark = 0.05;
+// Where no light is, stone still has an edge against what is behind it (P2-120):
+// a thin line, fainter the farther it is from him, whose light is the first.
+uniform vec3 edge_color : source_color = vec3(0.0);
+uniform vec2 edge_from_to = vec2(15.0, 90.0);
+uniform float edge_least = 0.45;
 const float DARK_STEPS = 4.0;
 // The most pixels a square's side is taken for, right before the eye.
 const int MOST = 10;
@@ -63,7 +68,7 @@ float block(float d, float per) {
 	return clamp(floor(square * per / d + 0.5), 1.0, float(MOST));
 }
 
-vec3 in_the_dark(vec3 colour, vec2 uv, mat4 inv_projection, mat4 inv_view) {
+vec3 in_the_dark(vec3 colour, float edge, vec2 uv, mat4 inv_projection, mat4 inv_view) {
 	vec4 view = inv_projection * vec4(uv * 2.0 - 1.0, texture(depth_tex, uv).r, 1.0);
 	vec3 at = (inv_view * vec4(view.xyz / view.w, 1.0)).xyz;
 	if (square > 0.0) {
@@ -78,7 +83,9 @@ vec3 in_the_dark(vec3 colour, vec2 uv, mat4 inv_projection, mat4 inv_view) {
 	float top = max(colour.r, max(colour.g, colour.b));
 	float strong = top > 0.0 ? (top - min(colour.r, min(colour.g, colour.b))) / top : 0.0;
 	seen = max(seen, smoothstep(0.5, 0.65, strong) * smoothstep(0.25, 0.4, top));
-	return colour * mix(dark, 1.0, seen);
+	float far_off = smoothstep(edge_from_to.x, edge_from_to.y, distance(at, lights[0].xyz));
+	edge *= mix(1.0, edge_least, floor(far_off * DARK_STEPS + 0.5) / DARK_STEPS) * (1.0 - seen) * (1.0 - dark);
+	return max(colour * mix(dark, 1.0, seen), edge_color * edge);
 }
 
 // Drawn as a card, which has its own line (kit_card.gdshader).
@@ -146,21 +153,25 @@ void fragment() {
 		}
 	}
 	vec3 colour = base;
+	float edge = 0.0;
 	if (farther > depth_threshold) {
 		colour = outline_color;
+		edge = 1.0;
 	} else if (turn > normal_threshold) {
 		float lit = smoothstep(0.02, 0.25, dot(base, vec3(0.299, 0.587, 0.114)));
 		float top = max(base.r, max(base.g, base.b));
 		float saturation = top > 0.0 ? (top - min(base.r, min(base.g, base.b))) / top : 0.0;
+		edge = 0.4;
 		colour = mix(base, crease_color, crease_strength * lit * (1.0 - smoothstep(0.3, 0.6, saturation)));
 	}
 	if (card) {
 		// Somebody on a card has his own line: only the dark is over him.
 		uv = SCREEN_UV;
 		colour = texture(screen_tex, uv).rgb;
+		edge = 0.0;
 	}
 	if (light_count >= 0) {
-		colour = in_the_dark(colour, uv, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+		colour = in_the_dark(colour, edge, uv, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	}
 	ALBEDO = colour;
 	ALPHA = 1.0;

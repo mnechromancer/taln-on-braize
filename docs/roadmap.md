@@ -146,6 +146,7 @@
 | P2-117: What two strangers found at The Gates and on Three roads: the Well comes first while they are at it, stories off the elites' bars, a hole in whatever hides him (spec v2.31) | Fix | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | P2-118: They talk about what stood out in the run: who threw him down, a landing on thirty, a Well with hardly any light left, unlike his other runs; his best is kept (spec v2.32) | Feature | 🔶 In Progress — built, blind-tested, checked on Linux; **your Mac next** |
 | P2-119: The end screen says first what a run gave him: a station that is open now, a memory that comes back, one of a kit's two ways; clearer screens before he goes back to one (spec v2.33) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
+| P2-120: Without daylight, stone has a thin line round it where no light is (spec v2.34) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

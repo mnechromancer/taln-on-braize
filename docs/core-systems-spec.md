@@ -1944,6 +1944,13 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.34 — 2026-12-30 (P2-120: a line round what stands in the dark)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Without daylight, stone has a thin gray line round it where no light is: brightest near him, less than half as bright from 90 m on. None round anybody. The line goes as the dark goes, while the camera is up at what stands behind the map and at the end of the whole way | `pixel_outline.gdshader`, `dark_edges` in the station | Strangers who saw pictures of it took it for a broken screen. He still doesn't see who is there, only where he can walk |
+| 2 | "It goes for the Well" when the first Thunderclast is on its feet, as with the other two, was "It gets up". Where they go for something else, it says so | `BREAKER_ROSE`, `KitRun._rise` | Toa'uma says "It's getting up again." at the same moment |
+
 ### v2.33 — 2026-12-30 (P2-119: what a run gives him, first on the end screen)
 
 Two judges who know nothing of the game saw pictures of a run back at a station he had Held and of the end of the whole way. The fight was clear to both. Why one goes back, and what one gets for it, was to neither.

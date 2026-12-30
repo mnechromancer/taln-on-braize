@@ -118,7 +118,7 @@ func set_square(metres: float) -> void:
 
 ## Dark from here on but for what is near one of these (its place and how far it
 ## lights), and what shines by itself. left: how much of the rest there is.
-func set_dark(lights: PackedVector4Array, left: float) -> void:
+func set_dark(lights: PackedVector4Array, left: float, edges: Color = Color.BLACK) -> void:
 	if not _outline:
 		return
 	var material: ShaderMaterial = _outline.material_override
@@ -128,6 +128,7 @@ func set_dark(lights: PackedVector4Array, left: float) -> void:
 	material.set_shader_parameter("lights", lights)
 	material.set_shader_parameter("light_count", count)
 	material.set_shader_parameter("dark", left)
+	material.set_shader_parameter("edge_color", edges)
 
 
 ## Light again.
