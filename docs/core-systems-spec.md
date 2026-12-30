@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.61 — 2026-12-30 (P2-147: practice)
+
+My idea, after "we still want those basic loops and QoL/UI to be tight tight tight". Not ruled. `on = false` in `kit_practice_tuning.tres` takes it off the start screen. Until now somebody who wanted to try one thing on a Duelist had to play for some minutes until one came.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A row "Practice" on the start screen** leads to eleven tiles with their pictures: a crowd, the five with a trade or an elite's name, both Fortresses, the three Thunderclasts. Under them: what to do about the one he is on, and his fastest | `KitMenu.ask_practice`, `KitText.PRACTICE`, `FOES` | Pictures, not a list |
+| 2 | **It stands before him within a second**, 19 m off on a road and in his view, or he stands 24 m before it. He begins 34 m from the Well, so nobody is in it before he has struck once. The crowd is fifty without slingers, who would keep their distance and never let it end. He has all four kits with everything. The kits he has put away do nothing by themselves until he says so | `KitPractice` (`run.practice`), `kit_practice_tuning.tres` | It is about him. An elite there has as much Health as the first one of a run, since he is alone with one kit: in 1,026 runs of the bot half of the Duelists were down within 29 to 35 s, whatever kit he had in his hand |
+| 3 | Once it is down he reads how long it took ("6.4 s, your fastest"), and after 2.2 s there is another. After a Fortress or a Thunderclast (5 s) he begins again where he stood, with the same kit in his hand. The line at the top counts them: "Duelist: 3 down.  Your fastest: 6.4 s" | `KitPractice.tick`, `KitText.practice_aim` | Again at once, and a number to beat |
+| 4 | No wave comes, the other Fortresses don't throw, and nothing takes anything off the Well: whoever gets in is gone and has no time. A Thunderclast gets up by itself after 25 s, walks to the Well and strikes it for nothing | `KitRun._send_waves`, `_hurt_well` | He can try things as long as he likes |
+| 5 | "Someone else" in the pause leads back to the tiles, and whom he picks there stands before him without a new map. The round Fortress isn't on every map: then the first map that has one is loaded for it | `PauseMenu`, `KitPractice.map_for` | |
+| 6 | **It is no run.** No log, nothing for his next kit, no light, nothing left on the map, no hint used up: whatever he is told for the first time he is still told in his first run | `MetaState.hints_rest`, `KitRun.begin(…, for_practice)` | |
+| 7 | How many of each he has brought down, in runs too, is on its tile ("31 down"). Those he hasn't met in a run have a dark picture and no name, and can't be picked. While `try_on` is set (v1.90) testers can pick all of them | `MetaState.downed`, `practice_best`, `KitPractice.is_met` | A little to collect |
+| 8 | On the start screen the map and how long a run goes on are one line, and Practice, Settings and Quit the next | `KitMenu.ask_start` | The first two are about the run he picks above |
+
 ### v2.60 — 2026-12-30 (P2-146: up on a Thunderclast that walks)
 
 My idea, after his "ambitious and out-of-the-box". Not ruled. `on = false` in `kit_ride_tuning.tres` takes all of it away. Until now a Thunderclast that walks was something to run beside and hit. Now it is somewhere to be.

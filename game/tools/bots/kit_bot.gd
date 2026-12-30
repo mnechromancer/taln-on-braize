@@ -282,6 +282,8 @@ func _threat() -> int:
 
 
 func _target() -> KitFoeStone:
+	if run.practice.on:
+		return run.goal_stone()
 	var walk := run.story.past as KitWalk
 	if walk:
 		# What stands in their road, unless the Thunderclast is right behind them.
@@ -324,6 +326,8 @@ func _goal() -> Vector3:
 	_marked_for = _marked_for + 1.0 / Engine.physics_ticks_per_second if aside != null else 0.0
 	if aside != null and _marked_for > late:
 		return me + (aside - me).normalized() * 6.0
+	if _shy <= 0.0 and _practised(2.0) != null:
+		return _practised(2.0)
 	# On Roshar: out of the storm, or where his copies go away from the town.
 	var safe: Variant = run.story.past.safe_place(me) if run.story.past else null
 	if safe != null:
@@ -682,13 +686,25 @@ func _basic(at: Variant) -> void:
 		_press(&"left")
 
 
+## Whoever he practises on (P2-147) has nobody round him worth a landing, and he throws
+## himself at him all the same: from this far off.
+func _practised(least: float) -> Variant:
+	if not run.practice.on or run.practice.stone or run.practice.what == KitPractice.CROWD:
+		return null
+	var there: Array[KitFoes.Foe] = run.foes.nearest_of(run.practice.what)
+	return there[0].at if not there.is_empty() and there[0].at.distance_to(_taln.global_position) > least else null
+
+
 func _meteor(goal: Vector3) -> bool:
 	var me: Vector3 = _taln.global_position
 	var stone: KitFoeStone = _target()
 	var crowd: Dictionary = run.meteor().thickest(6.0, 45.0, 3.5, 4)
 	var to: Variant = null
+	var one: Variant = _practised(6.0)
 	if not crowd.is_empty():
 		to = crowd.at
+	elif one != null:
+		to = one
 	elif stone and stone.gap_to(me) < 55.0 and stone.gap_to(me) > 5.0:
 		to = stone.global_position + (me - stone.global_position).normalized() * (stone.radius + 0.8)
 	elif goal.distance_to(me) > 26.0:

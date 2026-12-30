@@ -59,7 +59,7 @@ func _check_start() -> void:
 	await _tap_key(KEY_3)
 	var still: bool = settings.is_open and menu.asks == &"start"
 	await _tap_key(KEY_ESCAPE)
-	_check("Start: Settings opens from there, and Escape goes back to it", at == 9 and opened and still and not settings.is_open and menu.asks == &"start",
+	_check("Start: Settings opens from there, and Escape goes back to it", at == 10 and opened and still and not settings.is_open and menu.asks == &"start",
 			"row %d, opened %s, still %s, asks %s, open %s" % [at, opened, still, menu.asks, settings.is_open])
 	_check("Start: Quit has no number", texts[-1] == KitText.QUIT, texts[-1])
 	run.queue_free()

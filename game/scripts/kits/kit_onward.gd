@@ -57,7 +57,7 @@ func _init(of: KitRun) -> void:
 ## A run begins, and the Thunderclast it has first is this one.
 func begin(with: StringName) -> void:
 	reset()
-	on = tuning.on and Meta.state().goes_on and not run.story.is_on()
+	on = tuning.on and Meta.state().goes_on and not run.story.is_on() and not run.practice.on
 	kind = with
 	before = Meta.state().longest.get(run.layout.id, {})
 

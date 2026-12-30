@@ -347,6 +347,11 @@ func set_up() -> void:
 			_told_won = true
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
+	run.practice.came.connect(func(id: StringName) -> void:
+		if run.practice.many == 0:
+			_cards.clear()
+			_shown = []
+			card_now(KitText.practice_name(id), KitText.practice_line(id, 0.0), KitLook.elite_gold() if KitFoes.ELITES.has(id) else KitLook.foe_light(), KitPractice.icon(id)))
 	run.shots.marked.connect(_on_marked)
 	run.landed_hard.connect(func(_at: Vector3, speed: float, _hits: int) -> void: _cross.landed(speed))
 	run.meteor().kept_speed.connect(func() -> void:
@@ -1062,6 +1067,8 @@ func _on_met(kind: StringName) -> void:
 	var words: Array = KitText.FOES[kind]
 	if not names_things():
 		words = ["", KitText.STUDENT_WAIT if kind == KitFoes.STUDENT.id else words[1]]
+	if run.practice.on:
+		return
 	if Meta.state().know_kit_hint(kind):
 		card(words[0], words[1], KitLook.elite_gold() if KitFoes.ELITES.has(kind) else KitLook.foe_light(), &"", kind)
 	elif names_things():

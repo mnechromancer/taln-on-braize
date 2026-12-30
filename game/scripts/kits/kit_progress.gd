@@ -161,6 +161,8 @@ func cost() -> float:
 
 ## For the HUD's bar: how near the next new thing is.
 func share() -> float:
+	if run.practice.on:
+		return 0.0
 	if tuning.comes == KitRunTuning.Comes.BETWEEN_WAVES:
 		return 1.0 if in_spell() else float(_wave_of_set()) / tuning.set_waves
 	return clampf(light / maxf(cost(), 1.0), 0.0, 1.0)
@@ -168,6 +170,8 @@ func share() -> float:
 
 ## And what the bar says.
 func share_text() -> String:
+	if run.practice.on:
+		return KitText.PRACTICE_BAR
 	if has_everything():
 		return KitText.ALL_KNOWN
 	match tuning.comes:

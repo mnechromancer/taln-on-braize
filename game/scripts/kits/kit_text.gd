@@ -392,6 +392,28 @@ const MARCH_LEFT := "You got as far as %s."
 const MARCH_DONE := "The whole way"
 const MARCH_MORE := "There are more of them the next time."
 ## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
+## Practice (P2-147): its row, its screen, and who has no words of his own in FOES.
+const PRACTICE_ROW := "Practice"
+const PRACTICE_LINE := "One of them, again and again, and you have all four kits. The Well takes no harm."
+const PRACTICE: Dictionary[StringName, Array] = {
+	&"crowd": ["A crowd", "Fifty of them, and they all want into the Well. Go where they are thickest."],
+	&"fort": ["Fortress", "It throws stones at whoever is near. Break it, and its own nine stones fall on them."],
+	&"wheel": ["Round Fortress", "Its stones close in, then they fly out. Get out from between them first, then go in close."],
+	&"clast": ["Thunderclast", "Its stones come down in the purple rings. After a while it gets up. Then get on its back."],
+	&"ram": ["The one that runs", "It runs down the purple lane. Stand before a pillar and step aside, and it gets stuck in it."],
+	&"hand": ["The one below", "It comes up under you. Get out of the purple ring, or hold {under} until the hand has closed."],
+}
+## Where the HUD counts the waves in a run.
+const PRACTICE_BAR := "Practice, no waves"
+const PRACTICE_NOT_MET := "You haven't met this one yet."
+## On its tile, and under them once he has done it in practice.
+const PRACTICE_DOWN := "%d down"
+const PRACTICE_BEST := "Your fastest: %s"
+## In play, where he reads what to do; what is said as they are down, and as some got away.
+const PRACTICE_AIM := "%s: %d down"
+const PRACTICE_BEST_YET := "%s, your fastest"
+const PRACTICE_IN := "Some got into the Well. That one doesn't count."
+
 const TRY_ROW := "Try any of the nine"
 const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
 const PAST_ROW := "Roshar, before"
@@ -1001,6 +1023,29 @@ static func longest(there: Dictionary) -> String:
 		return ""
 	var fell: int = int(there.fell)
 	return _so_far(LONGEST, fell, int(there.seconds))
+
+
+static func seconds(much: float) -> String:
+	return "%.1f s" % much if much < 60.0 else "%d:%02d" % [int(much) / 60, int(much) % 60]
+
+
+static func practice_name(id: StringName) -> String:
+	return (PRACTICE.get(id, FOES.get(id, [""])) as Array)[0]
+
+
+## What it is about, for the screen he picks from.
+static func practice_line(id: StringName, best: float) -> String:
+	var line: String = with_buttons((PRACTICE.get(id, FOES.get(id, ["", ""])) as Array)[1])
+	return line if best <= 0.0 else line + "\n" + PRACTICE_BEST % seconds(best)
+
+
+static func practice_aim(id: StringName, many: int, best: float) -> String:
+	var line: String = practice_name(id) if many == 0 else PRACTICE_AIM % [practice_name(id), many]
+	return line if best <= 0.0 else line + ".  " + PRACTICE_BEST % seconds(best)
+
+
+static func practice_done(took: float, best: bool) -> String:
+	return PRACTICE_BEST_YET % seconds(took) if best else seconds(took)
 
 
 ## The same without saying whose it is.

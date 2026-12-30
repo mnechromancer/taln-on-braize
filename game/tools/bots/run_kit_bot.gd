@@ -33,6 +33,9 @@ extends SceneTree
 ##   every run begins on an empty map.
 ## --knack: he has these of the kits' ways to do something (P2-95, KitKnack) from the start,
 ##   and picks the rest by the seed; =off: there are none.
+## --practice[=<id,id>|each] (P2-147): he practises on these (KitPractice.ALL) with one kit
+## after the other, --limit seconds each (60 if none is given), the others put away or, with
+## --autos, going on by themselves; prints how many came down and how long one took.
 ## --onward: the run goes on until the Well closes (P2-144); prints when each Thunderclast
 ##   came down. Give it a --limit of an hour.
 ## --grounds: prints how each kit did on each kind of ground.
@@ -82,6 +85,9 @@ var in_a_row: int = 1
 const MOST_RUNS := 5
 ## A run in free play goes on until the Well closes (KitOnward).
 var onward: bool = false
+## Whom he practises on, and whether the kits he has put away help (KitPractice).
+var practises: Array[StringName] = []
+var autos: bool = false
 var grounds: bool = false
 var manners: bool = false
 var paces: bool = false
@@ -155,6 +161,10 @@ func _run() -> void:
 			held_before = int(value)
 		elif arg == "--onward":
 			onward = true
+		elif arg == "--practice" or arg.begins_with("--practice="):
+			practises.assign(KitPractice.ALL if value in ["each", "--practice"] else Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
+		elif arg == "--autos":
+			autos = true
 		elif arg == "--grounds":
 			grounds = true
 		elif arg == "--manners":
@@ -197,6 +207,12 @@ func _run() -> void:
 	KitLandView.on = false
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
+	if not practises.is_empty():
+		for id in practises:
+			for run_seed in seeds:
+				await _practise(id, run_seed)
+		quit()
+		return
 	if way_from > 0:
 		firsts.clear()
 		for run_seed in seeds:
@@ -261,6 +277,47 @@ func _print_heard() -> void:
 	print("not played: ", ", ".join(never))
 	print("music, how loud each part was on average: ", ", ".join(KitMusic.parts().map(func(part: StringName) -> String:
 		return "%s %.2f" % [part, music.get(part, 0.0) / maxi(music_looks, 1)])))
+
+
+## So long on one of them with each kit.
+func _practise(id: StringName, run_seed: int) -> void:
+	var out: Array[String] = []
+	for kit in KITS:
+		Meta.state().wipe()
+		var on: StringName = KitPractice.map_for(id, KitMapLayout.of(map), [KitMapLayout.FIRST, &"three", &"round"] as Array[StringName])
+		Cycle.director().next_seed = run_seed
+		var run: KitRun = (load(KitMapLayout.scene_of(on)) as PackedScene).instantiate()
+		root.add_child(run)
+		await process_frame
+		(run.get_node(^"KitMenu") as KitMenu)._shut()
+		var bot := KitBot.new()
+		for habit in habits:
+			bot.set(habit, habits[habit])
+		bot.set_up(run, run_seed)
+		bot.picks.assign([kit])
+		run.practice.begin(id)
+		run.take_kit(run.kit(kit))
+		for one in run.kits:
+			one.auto_on = autos
+		run.add_child(bot)
+		var took: Array[float] = []
+		var others: Array[int] = [0, 0]
+		run.practice.down.connect(func(_what: StringName, seconds: float, _best: bool) -> void:
+			if is_finite(seconds):
+				took.append(seconds)
+			else:
+				others[0] += 1)
+		run.taln().went_down.connect(func() -> void: others[1] += 1)
+		for i in roundi((limit if limit < 900.0 else 60.0) * 60.0):
+			await physics_frame
+			# He stays with this one.
+			if run.hand and run.hand.id != kit:
+				run.take_kit(run.kit(kit))
+		took.sort()
+		out.append("%s %d down, %s, %d got in, he fell %d times" % [kit, took.size(), "%.1f s (%.1f to %.1f)" % [took[took.size() / 2], took[0], took[-1]] if not took.is_empty() else "-", others[0], others[1]])
+		run.queue_free()
+		await process_frame
+	print("%-12s %4d  %s" % [id, run_seed, "\n                   ".join(out)])
 
 
 ## Every station there is, one run after the other, as a player would go through them.

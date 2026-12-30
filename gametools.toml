@@ -1851,3 +1851,28 @@ watch = [
     "game/scripts/kits/kit_well.gd",
     "game/scripts/tuning/kit_roots_tuning.gd",
 ]
+
+[suites.p2_147]
+script = "game/tools/checks/p2_147_checks.gd"
+about = "practice: the screen he picks from and whom he hasn't met, each of the eleven, what counts and his fastest, the Well that takes no harm, a Fortress and the Thunderclasts that come again, the pause, nothing kept, the runs after it"
+watch = [
+    "game/scripts/kits/kit_practice.gd",
+    "game/scripts/tuning/kit_practice_tuning.gd",
+    "game/data/tuning/kits/kit_practice_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/data/map/kits/",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/telemetry/telemetry_recorder.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_147_checks.gd",
+]

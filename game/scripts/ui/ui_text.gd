@@ -244,6 +244,7 @@ const PAUSE_TITLE := "Paused"
 ## By row, in order.
 const PAUSE_ROWS: Dictionary[StringName, String] = {
 	&"go_on": "Go on",
+	&"practice": "Someone else",
 	&"report": "Report a bug",
 	&"settings": "Settings",
 	&"controller": "Controller",

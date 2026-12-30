@@ -141,6 +141,8 @@ var remains: KitRemains
 var onward: KitOnward
 ## He is up on a Thunderclast that walks (P2-146).
 var ride: KitRide
+## Practice: one of theirs again and again, and no run (P2-147).
+var practice: KitPractice
 ## What blows take off him (P2-134).
 var wear: KitWear
 ## The best blow of this run, filmed (P2-139).
@@ -281,6 +283,8 @@ func _ready() -> void:
 	story.set_up(self)
 	onward = KitOnward.new(self)
 	onward.all_stand.connect(func() -> void: say(KitText.ONWARD_STANDS[mini(outposts.size(), 2) - 1]))
+	practice = KitPractice.new(self)
+	practice.stop()
 	bets = KitBets.new(self)
 	noticed = KitNoticed.new(self)
 	if not layout.gates.is_empty() or not layout.rings.is_empty():
@@ -347,8 +351,10 @@ func clast_kind() -> StringName:
 	return story.station.clast if story.is_on() and story.station.clast != &"" else layout.clast
 
 
-## Begins with one kit, or with everything.
-func begin(first: StringName, everything: bool = false) -> void:
+## Begins with one kit, or with everything. for_practice: KitPractice does, and says who comes.
+func begin(first: StringName, everything: bool = false, for_practice: bool = false) -> void:
+	if not for_practice:
+		practice.stop()
 	onward.reset()
 	make_clast(clast_kind())
 	Cycle.director().begin_cycle(self)
@@ -825,8 +831,10 @@ func _physics_process(delta: float) -> void:
 		story.tick(delta)
 		return
 	onward.tick(delta)
+	practice.tick(delta)
 	sense.step(delta)
-	progress.tick(delta)
+	if not practice.on:
+		progress.tick(delta)
 	_send_waves(delta)
 	_walk_guards()
 	foes.tick(delta)
@@ -937,7 +945,7 @@ func is_looking() -> bool:
 
 
 func _send_waves(delta: float) -> void:
-	if is_looking():
+	if is_looking() or practice.on:
 		return
 	_next_wave -= delta
 	if _next_wave > 0.0:
@@ -1098,6 +1106,8 @@ func toll_of(type: SwarmType) -> float:
 
 
 func _hurt_well(amount: float) -> void:
+	if practice.on:
+		return
 	if story.past == null or not story.past.takes_hit(amount):
 		well_health = maxf(0.0, well_health - amount)
 	elif well_health <= 0.0:
@@ -1187,14 +1197,14 @@ func _targets(at: Vector3, radius: float, blocks_too: bool = false) -> Array[Nod
 
 func _outposts_throw(delta: float) -> void:
 	for wheel in wheels:
-		if not wheel.stone.is_under:
+		if not wheel.stone.is_under and not practice.keeps_still(wheel.stone):
 			wheel.tick(delta)
 	_next_throw -= delta
 	if _next_throw > 0.0:
 		return
 	_next_throw = tuning.outpost_throw_interval
 	for stone in outposts:
-		if stone.is_down or stone.is_under or stone.wheel:
+		if stone.is_down or stone.is_under or stone.wheel or practice.keeps_still(stone):
 			continue
 		var list: Array[Node3D] = _targets(stone.global_position, tuning.outpost_range)
 		if list.is_empty():
@@ -1523,7 +1533,8 @@ func breaker_kneels() -> bool:
 
 ## Seconds until it gets up by itself.
 func kneels_left() -> float:
-	return maxf(tuning.kneels_most - _open_for, 0.0) if tuning.kneels_most > 0.0 else INF
+	var most: float = practice.tuning.kneels if practice.on else tuning.kneels_most
+	return maxf(most - _open_for, 0.0) if most > 0.0 else INF
 
 
 func _rise() -> void:
@@ -1557,6 +1568,8 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 	fx.ring(stone.global_position, 14.0, KitLook.PALETTE.color(&"honor"), 0.8)
 	_swarm.set_striker(0)
 	_swarm.blast(stone.global_position, 14.0, 40.0, Damage.Type.KINETIC, 16.0, 9.0, 4.0)
+	if practice.takes(stone):
+		return
 	if story.march and story.march.is_through(stone):
 		if story.march.is_last():
 			story.march.begin_quiet()
@@ -1676,6 +1689,8 @@ func _on_went_down() -> void:
 
 ## What he is told to break: the Fortress nearest him, then the Thunderclast.
 func goal_stone() -> KitFoeStone:
+	if practice.on:
+		return practice.stone if practice.stone and not practice.stone.is_down else null
 	var best: KitFoeStone = null
 	if not breaker.is_shut:
 		best = null if breaker.is_down else breaker
@@ -1694,6 +1709,8 @@ func says_well() -> bool:
 
 ## The picture beside it.
 func aim_icon() -> StringName:
+	if practice.on:
+		return KitPractice.icon(practice.what)
 	if says_well():
 		return KitMenu.GOAL_ICONS[layout.goal]
 	var own: StringName = story.past.aim_icon() if story.past else &""
@@ -1716,6 +1733,8 @@ func aim_text() -> String:
 		return KitText.AIM_RESTS
 	if ride.is_on and not strikes_well:
 		return KitText.RIDE_AIM[&"runs" if habit else &"throws"]
+	if practice.on:
+		return practice.aim_text()
 	if breaker_walks:
 		var aim: String = KitText.AIM_WALKS_NEAR if watch.stone_is_near else KitText.AIM_WALKS
 		if strikes_well and story.tells_of_stone():
@@ -1788,6 +1807,8 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts["well"] = roundi(well_health)
 	facts["outposts"] = ", ".join(outposts.map(func(s: KitFoeStone) -> String: return str(roundi(s.hp))))
 	facts["breaker"] = roundi(breaker.hp)
+	if practice.on:
+		facts["practice"] = "%s, %d down" % [practice.what, practice.many]
 	if onward.on:
 		facts["goes on"] = "%d down" % onward.fell
 	return facts

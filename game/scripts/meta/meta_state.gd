@@ -121,6 +121,11 @@ var broken_ever: int = 0
 var usual: Dictionary[StringName, float] = {}
 var usual_runs: int = 0
 var noticed_last: StringName = &""
+## How many of each kind he has brought down (KitPractice.ALL), and his fastest in practice.
+var downed: Dictionary[StringName, int] = {}
+var practice_best: Dictionary[StringName, float] = {}
+## While he practises: he is told nothing for the first time, and none of it counts as told.
+var hints_rest: bool = false
 
 
 ## The MetaState autoload.
@@ -236,6 +241,23 @@ func open_gate(id: StringName, cost: int) -> bool:
 func hold_kit_run() -> void:
 	kit_runs_held += 1
 	_changed()
+
+
+## So many of each kind more.
+func bring_down(more: Dictionary) -> void:
+	for id: StringName in more:
+		downed[id] = downed.get(id, 0) + int(more[id])
+	_changed()
+
+
+## So long one took him in practice. True if he had been slower before.
+func was_as_fast(id: StringName, seconds: float) -> bool:
+	var before: float = practice_best.get(id, 0.0)
+	if before > 0.0 and seconds >= before:
+		return false
+	practice_best[id] = seconds
+	_changed()
+	return before > 0.0
 
 
 func set_goes_on(on: bool) -> void:
@@ -491,7 +513,7 @@ func _forget_story() -> void:
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
 func know_kit_hint(id: StringName) -> bool:
-	if kit_hints.has(id):
+	if hints_rest or kit_hints.has(id):
 		return false
 	kit_hints.append(id)
 	_changed()
@@ -517,6 +539,8 @@ func wipe() -> void:
 	known_skills.clear()
 	kit_runs_held = 0
 	kit_hints.clear()
+	downed.clear()
+	practice_best.clear()
 	_forget_story()
 	moments.clear()
 	talk_much = 0
@@ -535,6 +559,8 @@ func load_state() -> void:
 	known_skills.clear()
 	kit_runs_held = 0
 	kit_hints.clear()
+	downed.clear()
+	practice_best.clear()
 	_forget_story()
 	moments.clear()
 	talk_much = 0
@@ -633,6 +659,12 @@ func load_state() -> void:
 				usual[StringName(what)] = float(like[what])
 			usual_runs = int(d.get("usual_runs", 0))
 			noticed_last = StringName(d.get("noticed_last", ""))
+			var fell: Dictionary = d.get("downed", {})
+			for what: String in fell:
+				downed[StringName(what)] = int(fell[what])
+			var fast: Dictionary = d.get("practice_best", {})
+			for what: String in fast:
+				practice_best[StringName(what)] = float(fast[what])
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -698,6 +730,8 @@ func save() -> void:
 		"usual": _named(usual),
 		"usual_runs": usual_runs,
 		"noticed_last": String(noticed_last),
+		"downed": _named(downed),
+		"practice_best": _named(practice_best),
 	}, "\t"))
 
 

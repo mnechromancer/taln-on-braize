@@ -21,6 +21,7 @@ const LAMP: SwarmType = preload("res://data/swarm/kits/kit_lamp.tres")
 const DUELIST: SwarmType = preload("res://data/swarm/kits/kit_duelist.tres")
 const STUDENT: SwarmType = preload("res://data/swarm/kits/kit_student.tres")
 const PORTER: SwarmType = preload("res://data/swarm/kits/kit_porter.tres")
+const KINDS: Dictionary[StringName, SwarmType] = {&"kit_bearer": BEARER, &"kit_lamp": LAMP, &"kit_duelist": DUELIST, &"kit_student": STUDENT, &"kit_porter": PORTER}
 const ELITES: Dictionary[StringName, SwarmType] = {&"kit_duelist": DUELIST, &"kit_student": STUDENT, &"kit_porter": PORTER}
 
 enum Act { WALK, CROUCH, LEAP, STUCK, KNEEL, TIPPED, REEL }

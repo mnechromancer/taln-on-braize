@@ -23,7 +23,7 @@ const HERE_LINES := 4
 const HERE_TWO := 5
 const HERE_APART := 28
 const ICONS: Dictionary[StringName, StringName] = {
-	&"go_on": &"go_on", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
+	&"go_on": &"go_on", &"practice": &"they", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
 	&"start_over": &"again", &"quit": &"quit",
 }
 ## By MetaState.talk_much.
@@ -172,6 +172,7 @@ func open() -> void:
 	is_open = true
 	_disarm()
 	_rows[&"settings"].visible = station is KitRun
+	_rows[&"practice"].visible = station is KitRun and (station as KitRun).practice.on
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
 	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
@@ -200,11 +201,14 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, report, settings, controller, talk, said, start_over or quit.
+## Presses a row: go_on, practice, report, settings, controller, talk, said, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
 			close()
+		&"practice":
+			close()
+			(station.get_node(^"KitMenu") as KitMenu).ask_practice()
 		&"report":
 			_disarm()
 			report.open()
@@ -332,6 +336,7 @@ func _build() -> void:
 		rows.add_child(row)
 		_rows[id] = row
 	_rows[&"settings"].visible = false
+	_rows[&"practice"].visible = false
 	_rows[&"controller"].visible = false
 	_rows[&"talk"].visible = false
 	_rows[&"said"].visible = false

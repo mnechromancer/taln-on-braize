@@ -390,7 +390,7 @@ func pick_wave_place() -> void:
 ## Whether anybody can say that the Well is in danger: not where nobody counts,
 ## not where nothing warns him, and not once they are all away.
 func tells_of_well() -> bool:
-	return not has_rule(KitStation.Rule.COUNT) and not has_rule(KitStation.Rule.WARNING) and (past == null or past.can_be_saved())
+	return not run.practice.on and not has_rule(KitStation.Rule.COUNT) and not has_rule(KitStation.Rule.WARNING) and (past == null or past.can_be_saved())
 
 
 ## Whether he is told that the Thunderclast has got close to the Well. He is also

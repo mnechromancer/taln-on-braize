@@ -77,7 +77,7 @@ func _init(of: KitRun) -> void:
 
 ## Whether anything stays on this map, in this run.
 func is_here() -> bool:
-	return tuning.on and run.layout.goal == KitMapLayout.Goal.WELL and not run.story.is_past()
+	return tuning.on and run.layout.goal == KitMapLayout.Goal.WELL and not run.story.is_past() and not run.practice.on
 
 
 func of_kind(what: StringName) -> Array[Thing]:

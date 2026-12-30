@@ -26,6 +26,11 @@ const TOLD_MOST := 8
 ## A card with something he can give up.
 const CARD_HIGH := 154.0
 const MAPS_BESIDE := 5
+## Those he can practise on, and how much room the two lines about one have.
+const PRACTICE_BESIDE := 4
+## How much lower a picture stands where a few letters are in the corner over it.
+const UNDER_NOTE: float = 6.0
+const PRACTICE_LINES := 66.0
 ## The most room a plan has in its tile.
 const PLAN := Vector2(84.0, 108.0)
 ## Frames of the map before the start screen stops the game.
@@ -44,7 +49,7 @@ const WAY_WIDE := 208.0
 ## Between the film of his best moment and the edge of its plate.
 const FILM_EDGE := 12.0
 ## Screens whose last row goes back.
-const GO_BACK: Array[StringName] = [&"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try"]
+const GO_BACK: Array[StringName] = [&"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try", &"practice"]
 ## Pixels between two rows.
 const APART := 10
 const TALK_APART := 2
@@ -57,7 +62,7 @@ static var _told: Array = []
 
 @export var run: KitRun
 
-## &"start", &"story", &"again", &"also", &"over", &"try", &"past", &"map", &"next", &"offer",
+## &"start", &"practice", &"story", &"again", &"also", &"over", &"try", &"past", &"map", &"next", &"offer",
 ## &"knack", &"end", &"memory", &"return", &"march", &"march_over", &"march_try", &"without", or empty while it is shut.
 var asks: StringName = &""
 ## The two ways he picks from, row by row, while it asks for that.
@@ -134,11 +139,14 @@ func _stand(at_side: bool) -> void:
 
 
 func _row(text: String, line: String, color: Color, answer: Callable, icon: StringName) -> void:
-	# Only the first nine have a key.
-	var number: int = _rows.size() + 1
-	var button: Button = MenuLook.button("%d   %s" % [number, text] if number <= 9 else text, WIDTH if _into == _column else _half, icon, line)
+	var button: Button = MenuLook.button(_numbered(_rows.size() + 1, text), WIDTH if _into == _column else _half, icon, line)
 	button.add_theme_color_override(&"font_color", color)
 	_add_row(button, answer)
+
+
+## Only the first nine have a key.
+static func _numbered(number: int, text: String) -> String:
+	return "%d   %s" % [number, text] if number <= 9 else text
 
 
 func _add_row(button: Button, answer: Callable) -> void:
@@ -227,6 +235,11 @@ func ask_start() -> void:
 		await get_tree().process_frame
 	if run.hand or Cycle.director().station == run:
 		return
+	if KitPractice.chosen != &"":
+		var id: StringName = KitPractice.chosen
+		KitPractice.chosen = &""
+		_practise(id)
+		return
 	if KitMarch.chosen:
 		var way: KitMarch.State = KitMarch.chosen
 		KitMarch.chosen = null
@@ -259,14 +272,73 @@ func ask_start() -> void:
 		_tile(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false), KitIcons.image(kit.id, 3), KIT_HIGH)
 	if all:
 		_tile(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true), KitIcons.image(&"all_four", 3), KIT_HIGH)
+	# Those two are about the run he picks above, the ones under them aren't.
 	_two_columns((TILES_WIDTH - APART) * 0.5)
 	_row(KitText.MAP_ROW % KitText.MAPS[run.layout.id][0], "", MenuLook.TEXT, ask_map, &"map")
 	if KitOnward.tuning.on:
 		_row("", "", MenuLook.TEXT, _how_long, &"thunderclast")
 		_say_how_long()
+	var last: int = 2 + int(KitPractice.tuning.on)
+	_half = floorf((TILES_WIDTH - APART * (last - 1)) / last)
+	_beside()
+	if KitPractice.tuning.on:
+		_row(KitText.PRACTICE_ROW, "", MenuLook.TEXT, ask_practice, &"they")
 	_row(UiText.SETTINGS_TITLE, "", MenuLook.TEXT, _settings, &"settings")
 	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()
+
+
+## Whom he practises on: from the start screen, or in the middle of it from the pause.
+func ask_practice() -> void:
+	var all: bool = run.story.tuning.try_on
+	_open(&"practice", KitText.PRACTICE_ROW, KitText.PRACTICE_LINE)
+	_tiles(PRACTICE_BESIDE)
+	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_about.custom_minimum_size = Vector2(TILES_WIDTH, PRACTICE_LINES)
+	var here: int = 0
+	for id in KitPractice.ALL:
+		if id == run.practice.what:
+			here = _rows.size()
+		var met: bool = KitPractice.is_met(id, all)
+		var best: float = Meta.state().practice_best.get(id, 0.0)
+		_tile(KitText.practice_name(id) if met else "?", KitText.practice_line(id, best) if met else KitText.PRACTICE_NOT_MET,
+				MenuLook.TEXT, _practise.bind(id), KitIcons.image(KitPractice.icon(id), 3), KIT_HIGH)
+		var many: int = Meta.state().downed.get(id, 0)
+		if many > 0 and met:
+			_note(_rows[-1], KitText.PRACTICE_DOWN % many)
+		_rows[-1].disabled = not met
+		var picture: Control = _rows[-1].get_meta(&"picture")
+		picture.modulate = Color.WHITE if met else Color(0.0, 0.0, 0.0, 0.6)
+		picture.position.y += UNDER_NOTE
+	_into = _column
+	_row(KitText.BACK, "", MenuLook.DIM, _back_from_practice, &"back")
+	_rows[here].grab_focus()
+
+
+## A few letters in a tile's upper right corner.
+func _note(tile: Button, text: String) -> void:
+	var note: Label = MenuLook.label(text, MenuLook.LINE_SIZE, MenuLook.DIM)
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wide: float = note.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.LINE_SIZE).x
+	note.position = Vector2(roundf(tile.custom_minimum_size.x - wide - 8.0), 4.0)
+	tile.add_child(note)
+
+
+## In the middle of it, back is to whom he had there.
+func _back_from_practice() -> void:
+	if not run.practice.on:
+		ask_start()
+
+
+func _practise(id: StringName) -> void:
+	var map: StringName = KitPractice.map_for(id, run.layout, maps())
+	if map == run.layout.id:
+		run.practice.begin(id)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	KitPractice.chosen = id
+	Cycle.director().scene_override = KitMapLayout.scene_of(map)
+	_start_over()
 
 
 ## One Thunderclast, or on until the Well closes (P2-144). It stays as he sets it.
@@ -279,7 +351,7 @@ func _how_long() -> void:
 func _say_how_long() -> void:
 	var on: bool = Meta.state().goes_on
 	var index: int = _answers.find(_how_long)
-	_rows[index].text = "%d   %s" % [index + 1, KitText.LONG_ROW[int(on)]]
+	_rows[index].text = _numbered(index + 1, KitText.LONG_ROW[int(on)])
 	MenuLook.set_icon(_rows[index], &"well" if on else &"thunderclast")
 	var best: String = KitText.longest(Meta.state().longest.get(run.layout.id, {}))
 	_long.text = KitText.START_LINES[run.progress.kits_in_a_run()] if not on else KitText.LONG_LINE + ("" if best.is_empty() else "\n" + best)

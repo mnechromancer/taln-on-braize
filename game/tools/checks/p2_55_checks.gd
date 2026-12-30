@@ -309,6 +309,9 @@ func _check_menus() -> void:
 	menu._shut()
 	menu.ask_map()
 	wrong.append(await _fits(menu))
+	menu._shut()
+	menu.ask_practice()
+	wrong.append(await _fits(menu))
 	# The most his screen can have: two stations to pick from, memories gone, and a piece to read.
 	meta.wipe()
 	meta.memories_given = KitTalkText.memories().slice(0, 6)
