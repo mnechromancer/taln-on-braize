@@ -81,6 +81,7 @@ var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
 var _pointer: KitPointer
+var _eye: KitEyeMark
 var _mark: KitGoalMark
 ## The kit and the button the card that is up is about; empty: it is no such card.
 var _teaches: Array[StringName] = []
@@ -176,6 +177,11 @@ func _ready() -> void:
 	_pointer.hud = self
 	_root.add_child(_pointer)
 	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_eye = KitEyeMark.new()
+	_eye.run = run
+	_eye.hud = self
+	_root.add_child(_eye)
+	_eye.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top()
 	_build_bottom()
 	_build_card()
@@ -1095,8 +1101,7 @@ func _show_kits() -> void:
 		(cell.style as StyleBoxFlat).border_color = kit.color()
 		(cell.style as StyleBoxFlat).bg_color = DARK.lerp(Color(kit.color(), 1.0), 0.34) if kit.in_hand else DARK
 		(cell.icon as KitIcon).shown = kit.id
-		# Its name only while it is in his hand: the picture says the rest.
-		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]] if kit.in_hand and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.kit_key(i)
+		(cell.name as Label).text = KitText.kit_key(i) if run.story.has_rule(KitStation.Rule.NAMES) else "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]]
 		(cell.count as Label).text = kit.count_text()
 		(cell.count as Label).visible = not kit.count_text().is_empty()
 		(cell.knack as Control).visible = kit.knack != &""
@@ -1113,7 +1118,7 @@ func _show_pops(dt: float) -> void:
 	var cam: Camera3D = run.camera().view_camera()
 	# Each keeps out of the ones before it as well.
 	var full: Array[Rect2] = taken + _elite_marks.boxes()
-	for mark: KitPointer in [_mark, _pointer]:
+	for mark: KitPointer in [_mark, _pointer, _eye]:
 		if mark.is_visible_in_tree():
 			full.append(mark.box())
 	for one: Dictionary in _pops:

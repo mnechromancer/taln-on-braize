@@ -647,4 +647,5 @@ func on_left(at: Vector3) -> void:
 
 
 func count_text() -> String:
-	return KitText.SPEED % taln.whole_speed()
+	# How fast he is matters while he throws himself.
+	return KitText.SPEED % taln.whole_speed() if in_hand else ""

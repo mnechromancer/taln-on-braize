@@ -279,7 +279,7 @@ func _knows(id: StringName) -> bool:
 		return _what_if[id]
 	if run.story.is_trying:
 		return KitTalkText.TOPICS[id].from <= run.story.tuning.stations.find(run.story.station)
-	return KitTalk.is_told(id) and not Meta.state().forgotten().has(id)
+	return KitTalk.is_known(id) and not Meta.state().forgotten().has(id)
 
 
 func _look_back(delta: float) -> void:

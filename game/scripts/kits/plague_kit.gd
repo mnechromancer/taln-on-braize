@@ -542,4 +542,5 @@ func _thorn_for() -> int:
 
 
 func count_text() -> String:
-	return KitText.ILL % swarm.get_infected_count()
+	var ill: int = swarm.get_infected_count()
+	return KitText.ILL % ill if ill > 0 else ""

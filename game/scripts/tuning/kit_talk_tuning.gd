@@ -55,6 +55,9 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var place_seen: float = 0.0
 
 @export_group("Between the talks")
+## So many talks they are at at once, and go from one to another. 1: they stay with one
+## until it is told.
+@export_range(1, 9, 1) var at_once: int = 1
 ## Every so many pieces is something small instead.
 @export_range(1, 50, 1) var small_every: int = 1
 ## With a memory given up, every so many pieces is about it.

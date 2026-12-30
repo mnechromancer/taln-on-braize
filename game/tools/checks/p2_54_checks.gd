@@ -186,6 +186,17 @@ func _check_talk() -> void:
 		_put(run.walker, taln.global_position + Vector3(cos(i) * 9.0, 0, sin(i) * 9.0), false)
 	await _ticks(3)
 	_check("Talk: at the last line they have told it, whoever comes", not talk.is_talking() and meta.talk_told.get(&"horse") == 1 and meta.talk_line == 0, str(meta.talk_told))
+	var after: StringName = talk.topic()
+	meta.talk_topic = after
+	_check("Talk: the next piece is out of another one, and the one after that about the horse again", after == &"left" and talk.topic() == &"horse", "%s, %s" % [after, talk.topic()])
+	meta.talk_told = {&"horse": 3, &"left": 1}
+	meta.talk_topic = &"horse"
+	_check("Talk: two at once and no more", talk.topic() == &"left" and talk.open_talks() == ([&"horse", &"left"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	talk.tuning.at_once = 3
+	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"roof" and talk.open_talks() == ([&"horse", &"left", &"roof"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	talk.tuning.at_once = 2
+	meta.talk_told = {&"horse": 1}
+	meta.talk_topic = after
 	var lines: int = said.size()
 	taln.since_hurt = 99.0
 	taln.process_mode = Node.PROCESS_MODE_DISABLED
@@ -463,6 +474,20 @@ func _check_memories() -> void:
 	_check("Memories: kept, he isn't asked twice", meta.memories_due == 0 and meta.memories_given.size() == 1, "")
 	meta.give_memory(&"name")
 	_check("Memories: his name is for all four", KitTalk.steps_of(&"meteor") == 2 and KitTalk.steps_of(&"earth") == 1, "")
+	meta.wipe()
+	await _at(&"shelf")
+	var enough: int = KitTalkText.TOPICS[&"horse"].enough
+	meta.tell(&"horse", enough - 1)
+	var short: bool = KitTalk.is_known(&"horse")
+	meta.tell(&"horse", enough)
+	menu = await _end(true)
+	_press(menu, 0)
+	_check("Memories: he can give one up before all of it is told, and the row says so", not short and enough < KitTalkText.pieces(&"horse").size() and menu.asks == &"memory"
+			and menu.option_texts().size() == 3 and _screen(menu).contains(KitText.GIVE_NOT_ALL), _screen(menu))
+	_press(menu, 0)
+	_check("Memories: he doesn't go on with it then", not KitTalk.is_left(&"horse") and not run.story.talk.open_talks().has(&"horse"), str(run.story.talk.open_talks()))
+	meta.take_memory_back(&"horse")
+	_check("Memories: he does once he knows it again", KitTalk.is_left(&"horse") and run.story.talk.open_talks().has(&"horse"), str(run.story.talk.open_talks()))
 	run.story.talk.tuning.memories_on = false
 	meta.memories_due = 1
 	_check("Memories: switched off, he keeps them all", run.story.talk.memories_to_give().is_empty(), "")

@@ -6,7 +6,8 @@ extends RefCounted
 ## with Toa'uma's voice when it isn't him. Change a line here and it is changed
 ## in the game.
 ##
-## A talk (TOPICS) is told piece by piece, in this order, over many runs. A pool
+## A talk (TOPICS) is told piece by piece over many runs, a few of them side by side
+## (KitTalk.topic). A piece stops before its neat last line, not after it. A pool
 ## is one piece at a time, none twice before all are used: "<station>.begin",
 ## ".fortress", ".held" and ".closed"; "bark.<what happened>"; "after.<memory>",
 ## what they say once he has given that memory up; "more.begin", ".fortress",
@@ -34,19 +35,21 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 ##   from: stations he has Held by then.   at: told there first.
 ##   tells, word: who asks where he was when they go on, and what the other says.
 ##   memory, kit: he can give it up once it is told, and that kit gets it.
+##   enough: so many pieces are enough for that. The rest stays untold until he
+##     knows it again, and "after.<memory>" may say nothing of it.
 ##   past: told back on Roshar (P2-57) and nowhere else.
 const TOPICS: Dictionary[StringName, Dictionary] = {
-	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor"},
+	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
 	&"left": {"from": 0},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
 	&"pot": {"from": 1, "at": &"watch", "tells": TALN, "word": "Your grandmother."},
-	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth"},
+	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 5},
 	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
-	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague"},
+	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 4},
 	&"count": {"from": 2, "tells": TALN, "word": "Wall."},
 	&"guess": {"from": 2},
-	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon"},
-	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth"},
+	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 5},
+	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
 	&"boots": {"from": 3, "tells": TALN, "word": "Boots.", "memory": "The boots", "kit": &"summon"},
 	&"song": {"from": 4, "memory": "His grandmother's song", "kit": &"plague"},
 	&"rain": {"from": 4, "tells": TALN, "word": "Rain.", "memory": "Jezrien in the rain", "kit": &"summon"},
@@ -70,174 +73,177 @@ const BOOK := """
 # horse
 T: I had to give my spear in, and they put me on the horses.
 U: On them?
-T: To look after them. Me and two boys, and the boys were no use.
+T: To look after them. Me and two boys.
 
-T: She'd come back without her man, this gray mare, and they were short of somebody to do the horses.
-U: So she was yours.
-T: No, no, she was the company's.
+T: There was this gray mare that'd come back without her man, and nobody wanted to do her.
+U: Why?
+T: She bit.
 
 U: What was her name?
-T: I never knew. He was the only one who knew it. I called her all sorts of things.
+T: Nobody could tell me. It was on a list somewhere.
 
 U: This is one who bites.
-T: Yes. She had the end off Orrin's finger. He cried, and then he went round and showed everybody.
+T: Yes. She had the end off Orrin's finger. He went round and showed everybody.
 
 T: I did her feet myself because nobody else would go in with her. You had to keep your shoulder up against her the whole time, so she couldn't get her head round.
-U: And you she did not bite.
-T: Oh, she bit me. I'm only telling you how it was done.
 
 T: They wanted all the horses, up by the river, and I told them she was lame.
 U: Did they believe you?
-T: No. The man had her out and walked her up and down.
+T: No.
 
 U: So where is she now, horse?
-T: Somebody had her. There was a new man in the yard and he didn't know one from another.
+T: Somebody had her. There was a new man in the yard by then.
 
 # nale
 U: Who was it who picked you?
 T: Nale.
 U: Is that one with horses?
-T: No, that was me. He did the law.
+T: No, that was me.
 
 T: He told me I'd got the hay in the wrong place.
 U: Did you have it in wrong place?
-T: No! The roof leaked on the other side, that's why it was there.
+T: No! The roof leaked on the other side.
 
 T: The next morning he was back about the hay again. He wanted to know had I thought of putting it up on something.
 U: And had you?
-T: There wasn't any wood.
+T: Yes, I'd thought of it!
 
-T: So about a month after that he says, there's to be ten of us, and we've got nine, and I've told them you. I said, told them me for what?
+T: So about a month after that he says, there's to be ten of us, and we've got nine, and I've told them you.
+U: Told them you for what?
+T: That's what I said.
 
 T: So I went round there that night and got him up.
 U: Was he angry?
-T: No, he made me sit down and have something to eat. I was the angry one.
+T: No. He gave me something to eat.
 
 T: Two days we were at it. Somebody kept bringing food in and taking it away again.
 U: Over this?
-T: Over that, and then it was about whether you can hang a man for a cow. I forget how we got on to that.
+T: Over that, and then it was about whether you can hang a man for a cow.
 
 T: I said to him, what if I don't? And he said, then we'll have to ask somebody else.
 U: Who?
-T: He didn't know. Some fellow. That's what I couldn't get past.
+T: He didn't know.
 
 # pot
 U: What is in there, that you feed?
 T: It's a sort of starter. Like you'd have for bread, only you don't bake it. My grandmother brought it over with her.
 
-T: They could only take what they'd got on. So she had two dresses on and this tied round her here, and she told the man at the gate she was expecting.
+T: They could only take what they'd got on. So she had two dresses on and this tied round her here.
 U: How old was she?
-T: Sixty. Sixty-odd. I suppose he didn't like to say anything.
+T: Sixty. Sixty-odd.
 
 T: My mother couldn't stand it. She said it was like living with a goat.
 U: It smells like goat.
-T: It doesn't. It smells a bit when it's hungry.
+T: It doesn't.
 
-T: It got in the well once, when I was six or so. Our whole side of the village was sick for a week. She made me swear not to tell anyone.
-U: You are telling me.
-T: Yes, well. That's a long time ago now.
+T: It got in the well once, when I was six or so. Our whole side of the village was sick for a week.
+U: From this?
+T: She made me swear not to tell anyone.
 
 T: You never give it meat, that was the main thing. She was very strict about that.
-U: What do you give it here?
-T: Well, there's only the one thing here, isn't there?
+U: And what do you give it here?
+T: Whatever there is.
 
 # woman
 U: She had you by arm. Do you remember this?
 T: Who did?
-U: She who brought me! She was holding you up by arm, and I was in other hand, in some cloth.
+U: She who brought me!
 
 T: She told me you'd talk and I wasn't to be frightened. Then you shouted something and I dropped you.
-U: I was asleep! Somebody opens your door in middle of night, you would shout also.
+U: I was asleep!
 
 T: You didn't talk at all for the first few days.
-U: I talked! You were on floor with your hands on your ears.
+U: I talked!
+T: I didn't hear you.
 
 U: What did she look like to you?
 T: I couldn't see her face. The light was behind her.
-U: No, that was her.
 
-U: She did ask me. I want you to know this. She asked and I said yes.
-T: Yes to what, though?
-U: I thought it was for one season. My cousin did one season for some people in hills and they gave him valley.
+U: She did ask me. I want you to know this.
+T: Asked you what?
+U: If I come here. I said yes. I thought it was for one season.
 
 T: Did she ever say why she'd come to me?
-U: You were one who was here.
-T: Yes, but there must've been others she could have asked.
-U: Where?
+U: No.
+T: You could have asked.
+U: You also!
 
 # recruits
-T: The first lot I ever had was thirty-six. Somebody'd given me a list, but he'd written it down how it sounded, so they were all wrong.
+T: The first lot I ever had was thirty-six. Somebody'd given me a list, but he'd written it down how it sounded.
 
-T: I'd say, feet, and they'd all look down at their feet. Every time. Don't look at them, I'd say, just move them!
+T: I'd say, feet, and they'd all look down at their feet.
+U: Why?
+T: I don't know why!
 
 T: I had one who couldn't march, Dob. He'd go off on the wrong foot and then the whole row was wrong.
 U: Put him in front.
-T: In front! Then they'd all have been wrong.
+T: I'm not putting him in front.
 
-T: There were two brothers I couldn't tell apart, so I had one of them shave his head.
-U: This is good idea.
-T: The other one did his that night. They thought it was very funny. I had to have them in different rows.
+T: There were two brothers I couldn't tell apart, so I used to shout both names.
+U: What names?
+T: Edrin and Mott.
 
 T: Harran was the quick one. He'd take the others through it again after I'd gone off.
 U: You let him?
-T: I told him to stop, and then they got worse, so I had to tell him to go on with it.
+T: I told him to stop, and then they got worse.
 
 U: You had them whole summer?
-T: No, no. Nine days, I think it was. Nine or ten.
+T: No, no. Nine days, I think it was.
 
 U: And how many came home?
 T: Eleven. Dob did.
 U: And quick one?
-T: Harran? No. I went to see his father. I kept calling him Dannel, and it was his brother who was Dannel, and he didn't say.
+T: Harran? No.
 
 # cousin
 U: My cousin is cliff. I told you this already.
 T: That's the one who got married?
-U: No, no. That is other cousin. This one is by sea.
+U: No, that is other cousin. This one is by sea.
 
-U: People come all day to look at him. They bring lunch and sit on him. He complains, he complains, and then it rains one day and nobody comes, and you should hear him then.
+U: People come all day to look at him. They bring lunch and sit on him.
+T: Doesn't he mind?
+U: He complains. He complains all day.
 
 T: So where were you, from there?
 U: You go past him and it is two days more. There is river, and then some goats.
 T: And then you?
-U: Then other goats, and then me.
+U: No, then road.
 
 U: At wedding he would not speak to me. All because I said to her family he is crumbling.
 T: Was he?
-U: On one side, yes! Everybody could see it!
+U: On one side, yes!
 
 T: Did you two ever make it up?
 U: I sent somebody to him with message.
-T: And?
-U: And then I came here. It's long way for him to come and tell me.
+T: Saying what?
+U: That he should look at his left side.
 
 U: He is probably in sea by now.
 T: You don't know that.
-U: He was leaning when I left! It is just sand under him.
+U: He was leaning when I left!
 
 U: When you get out you can go and look at him.
 T: At who?
 U: At my cousin!
-T: Where was it again?
 
 # bread
-T: Ash did the cooking for a bit, when the cook was ill. We'd all said we'd take turns, and then somehow it was just her.
+T: Ash did the cooking for a bit, when the cook was ill. We'd all said we'd take turns.
 
-T: She did a loaf. She'd put it right down in the coals and it was black.
-U: Inside it's also black?
-T: No, inside it wasn't done.
+T: She did a loaf. She'd put it right down in the coals.
+U: In coals?
+T: Right down in them. It was black.
 
 T: Nale had some more. Jezrien said he'd eaten earlier on.
 U: And did he?
-T: No, he'd been with us since the morning.
+T: No.
 
 T: Chana wouldn't touch it. She said she'd rather go without, and Ash heard her.
 U: And then?
-T: And then we didn't have any bread for a week.
+T: Well, there was a row.
 
-T: She was good at drawing, though. She did all of us one night, round the fire. She gave me an enormous head.
-U: It is big.
-T: Is it?
+T: She was good at drawing, though. She did all of us one night, round the fire.
+U: Do you have it still?
+T: No. Kalak had it, I think.
 
 # sword
 U: Didn't you have good sword before?
@@ -248,7 +254,7 @@ T: Oh, that one.
 U: And where is it now?
 T: It's in a river.
 U: What river?
-T: I don't know what they call it now. It's by where the old ferry was.
+T: By where the old ferry was.
 
 T: He kept asking to see it. He wanted to look at the edge.
 U: And what did you say?
@@ -256,53 +262,55 @@ T: I said I'd left it with the horses.
 
 T: I told him in the end it'd been stolen.
 U: Who stole it?
-T: I said I didn't know who. Then he wanted to go round all the tents and look for it.
+T: I said I didn't know who.
 
-T: He put a lock on my door after that. He came round himself with his tools and did it, and I had to stand there and hold things.
+T: He put a lock on my door after that.
+U: Who did?
+T: Kalak. He came round with his tools.
 
 U: You should have told him.
-T: He knew. Chana was with me at the river, she'd told him that same week. I only found out years after.
+T: He knew. Chana told him. She was with me at the river.
 
 # count
 T: I used to scratch one in every time they stood me up again. On the wall, about here.
 U: What with?
-T: A stone. I had a nail for a while.
+T: A stone.
 
 U: And then you lost your place.
-T: I couldn't find the wall. I knew it was on the left as you came up from the water, and there wasn't anything on the left.
-U: So you stopped?
-T: No, I started another one.
+T: I couldn't find the wall. I knew it was on the left as you came up from the water.
 
 U: I know how many it is.
 T: Don't tell me.
-U: I don't tell you. I only say that I know it.
 
 T: Is it more than a thousand?
 U: You said don't tell you.
-T: I know I did. Is it, though?
+T: I know I did.
 
 T: Start from the Shelf. Call that one.
 U: Why there? There were many before.
-T: I wasn't doing anything before, I was only getting hit. Start from there.
+T: I wasn't doing anything before.
 
 # nine
 U: You talk like they went to get water.
+T: Who?
+U: Your nine.
 T: Well, how do you want me to talk?
 
 T: Vedel wanted to build a house. She'd picked the place and everything.
 U: Where?
-T: Somewhere by the sea, I think. She showed me on a map.
+T: Somewhere by the sea, I think.
 
 U: Me, I would be angry.
 T: I know you would. You're still going on about that wedding.
-U: Because he was wrong about wedding!
 
-T: Pailiah had a cough. I never heard if that cleared up.
+T: Pailiah had this cough, all that last week. Vedel gave her something for it.
+U: What?
+T: I don't know, some leaf.
 
 T: Do you think they're all right?
 U: Who?
 T: The others.
-U: They are better than you.
+U: I don't know. How can I know?
 
 # oath
 U: What did you say to him?
@@ -310,73 +318,69 @@ T: Who?
 U: To him! When you took it.
 T: I said all right.
 
-T: My grandmother wouldn't have his name in the house. There was nothing left where she came from, she said there wasn't a tree. And he was meant to be looking after it.
+T: My grandmother wouldn't have his name in the house. There was nothing left where she came from.
+U: He did this?
+T: She said he did.
 
 U: And you said yes.
-T: Not straight off. I said I had to see to the horses. I did all forty of them, I did their feet and everything, and he was still there when I came out.
+T: Not straight off. I said I had to see to the horses.
 
 # roof
 U: Where did you learn this, to jump at people?
-T: I used to go up on the roofs. I was nine or ten. My mother hated it.
+T: I used to go up on the roofs. I was nine or ten.
+
+T: You could get right across, if you knew where. From the tanner's to the mill, and you never touched the ground.
+U: Why did you go to mill?
 
 T: I came down on my feet, that was the funny thing. There was an old man going past and he clapped.
 U: So you did it again.
-T: I was up there all afternoon. Then I broke this wrist, and my mother came out.
+T: Yes. I broke this wrist.
 
 U: Whose hat was it?
 T: What hat?
 U: On roof! You went up for hat.
-T: Oh. My uncle's. I don't think he ever got it back, now you say it.
-
-U: What do you do when you jump and there's nobody there?
-T: I land.
-U: I mean do you feel stupid.
-T: A bit, yes.
+T: Oh. My uncle's.
 
 # left
 U: When I say left, which left do you think I say?
 T: Yours. You're on my back, so you're looking the other way.
 U: I turn it round for you! Before I say it I turn it round!
-T: Well, so do I.
 
 T: Is that what you've been doing all this time?
 U: From first day.
-T: I thought you were just wrong.
 
 T: You say left and I'll take it as my left.
 U: That is what you do now!
-T: Is it?
 
 # song
 U: No, it goes down there.
 T: What does?
 U: Your song, in middle. You went up.
-T: It's always gone up.
 
 T: How did it go, then, when it went down?
 U: I don't sing.
-T: Just hum it. Just that bit.
-U: No. You will laugh.
+T: Just that bit.
+U: No.
 
-T: There's another verse but I don't think it's for children.
-U: I'm not child.
-T: No, I know. I've only got half of it anyway.
+T: There's another verse. I've only got half of it.
+U: Which half?
+T: The beginning.
 
 # rain
 T: It ought to be raining at home.
-U: In what month?
-T: What month is it?
+U: Why now?
+T: It always does, after the harvest.
 
-T: Jezrien and I got caught in it once, out on the flat, no cover anywhere. We just ran. He'd got long legs, but he had all that gear on.
+T: Jezrien and I got caught in it once, out on the flat, no cover anywhere. We just ran.
 U: Who was first?
-T: Chana had to come out and find us. We'd gone right past the camp.
+T: He was. He's got long legs.
 
 U: It was good for me, rain. After, I was clean, and all little plants came out on me.
 T: Did it tickle?
-U: You get used to it. I would not mind it now.
+U: No.
 
 T: Do you think it's rained up there at all?
-U: On me? It rains every day in summer. Two hours, and then it stops.
+U: On me? It rains every day in summer.
 
 # tooth
 T: Feel that.
@@ -385,12 +389,11 @@ T: That tooth, it's back. It's the same one.
 
 U: Leave it alone.
 T: I'm not doing anything.
-U: You push it with tongue. I can hear it.
+U: You push it with tongue.
 
 T: I might have it out again.
 U: With what?
-T: I don't know, string. A door.
-U: Find me door here.
+T: I don't know, string.
 
 # boots
 T: I owed a man for a pair of boots. I'd told him I'd be back at the end of the week.
@@ -398,53 +401,45 @@ U: How much?
 T: Four. No, it was five, he'd done the heels.
 
 U: He is not waiting for it.
-T: I know he isn't. It's just I said the end of the week.
+T: I know he isn't.
 
 T: They were good boots, too.
 U: What happened to them?
-T: Jezrien borrowed them and he never brought them back. Well, he may have. I wasn't there.
+T: Jezrien borrowed them.
 
 # guess
 U: I am thinking of something. Ask me.
 T: Is it a rock?
 U: Ask properly! You have to ask is it big, is it small.
 T: Is it big?
-U: It's very big.
-T: It's a rock.
 
 T: All right, I've got one.
 U: Is it person?
 T: Yes.
 U: Is it Nale?
 T: No.
-U: It's always Nale with you.
 
 U: Ask me again.
 T: Is it a rock?
 U: No.
-T: Is it your cousin?
-U: You looked!
 
 # body
 U: I was big. I could sit down in valley and see over both sides.
 T: Which valley?
-U: You don't know it. It was mine.
+U: You don't know it.
 
 T: How tall were you?
 U: Who measures this?
 T: Well, next to that wall, say.
 U: Which wall?
-T: That one.
-U: Oh, much more.
 
 U: In here I can't put my leg out.
 T: You haven't got a leg.
-U: That's what I say! I can't put it out!
 
 T: Does it hurt, being in there?
-U: It's small. It is like, I don't know. You were ever in barrel?
-T: Once, yes.
-U: Why were you in barrel?
+U: It's small.
+T: Can I do anything?
+U: You can walk slower.
 
 # name
 U: What does it mean, Taln?
@@ -554,7 +549,7 @@ U: On roof. When you were small.
 T: What did I want with a hat?
 
 # after.rain
-U: You ran in rain with Jezrien, and Chana had to come for you.
+U: You ran in rain with Jezrien. He was first.
 T: Jezrien ran?
 
 T: Is that rain?
@@ -654,18 +649,15 @@ T: What would I have?
 
 T: I'll go up the left first and have a look.
 U: And if nobody is on left?
-T: Then I'll come back.
 
 U: I hear them.
 T: Already?
-U: They were here before you.
 
 U: I want to be in front this time.
 T: You can't be in front, I've got to see where I'm going.
 
 U: Go slow this time.
 T: I did go slow.
-U: You ran!
 
 U: Who is that, by stone?
 T: Where?
@@ -676,7 +668,6 @@ U: No.
 
 # more.fortress
 T: Mind, there's bits still coming down.
-U: On you. I'm in pot.
 
 U: There's one climbing out.
 T: Where?
@@ -695,17 +686,15 @@ U: They're coming from front. Turn round.
 
 U: They have blankets in there.
 T: How many?
-U: Why, do you want one?
 
 U: You can stop hitting it now.
 T: Is it down?
 U: It's down long time.
 
 T: Which one was that?
-U: What do you mean, which one? This one!
+U: What do you mean, which one?
 
 T: I thought it'd be harder than that.
-U: You were in there since morning!
 
 U: What did it say?
 T: Who?
@@ -715,11 +704,9 @@ U: Fortress. It said something, when it went.
 T: I need to sit down.
 U: There's stone behind you.
 T: Is it clean?
-U: Is it clean!
 
 U: They go home.
-T: They haven't got a home.
-U: They go somewhere.
+T: Let them.
 
 U: Your hand is open again.
 T: It's only the top of it.
@@ -739,11 +726,9 @@ U: Behind hill. They'll come back.
 U: Eat something.
 T: What is there?
 U: There's that thing from before.
-T: I'm not eating that.
 
 T: I've got something in my shoe.
 U: Stone?
-T: I hope so.
 
 # more.closed
 U: Are you hurt?
@@ -765,7 +750,6 @@ U: Get up, they come to look at you.
 T: Let them look.
 
 T: I had one hanging on my leg. I couldn't get back.
-U: You could go back with him on leg.
 
 # way.begin
 T: We're doing all of them this time.
@@ -803,7 +787,7 @@ U: You wanted to do your strap.
 T: Is it my turn?
 U: For what?
 T: To keep watch.
-U: It's always your turn. I'm in pot.
+U: You had it already.
 
 U: You slept just now. You were standing up.
 T: Did I?
@@ -907,7 +891,6 @@ U: Is it one more or two more?
 T: What?
 U: Places.
 T: I've not been counting.
-U: You?
 
 T: How much longer, do you think?
 U: With that one? You did half. Maybe more than half.
@@ -940,7 +923,6 @@ T: It'll take a minute.
 U: You have something in your back.
 T: Can you see what it is?
 U: Long. Black.
-T: Leave it in, then.
 
 T: Did you say something?
 U: I said they come from left.
@@ -1076,7 +1058,6 @@ U: You never said about foot.
 U: So now you remember horse.
 T: Yes.
 U: And I don't have to tell it any more.
-T: You can if you want.
 
 # back.roof
 T: It was my uncle's hat.
@@ -1100,7 +1081,6 @@ T: For the lock.
 T: Ash was the short one.
 U: I know this.
 T: You told me she was the tall one.
-U: I said that was Nale!
 
 T: I could eat some of that bread now.
 U: It was black!
@@ -1108,8 +1088,8 @@ T: I know it was.
 
 # back.recruits
 T: I've got nearly all of them now, the names. There's one I can't get.
-U: Dannel?
-T: No, that's the brother.
+U: Edrin?
+T: No, he's one of the brothers.
 
 T: Dob! Dob couldn't march.
 U: Yes.
@@ -1145,7 +1125,6 @@ U: When they are gone.
 
 # back.rain
 T: It was coming down so hard you couldn't see your hand. We thought it was very funny, I don't know why.
-U: Because you were wet.
 
 T: I was trying to think what was so funny, that time in the rain.
 U: With Jezrien?
@@ -1167,7 +1146,6 @@ T: I was only saying it.
 
 T: You can call me by it, if you like.
 U: I did call you by it! All this time!
-T: Did you?
 
 # shelf.begin
 T: Don't stand about where you land. It goes out from under you.
@@ -1212,20 +1190,18 @@ U: Your strap is loose.
 T: Which one?
 
 T: Where did I put the pot?
-U: You have it on. It's on your back, I am sitting on it.
+U: You have it on.
 
 U: You didn't sleep again.
 T: I did. A bit.
 U: When?
-T: While you were going on about your cousin.
 
 # watch.fortress
 U: Fortress is down. Are you awake?
 T: Yes.
-U: Then why do you go that way?
 
 T: Was that the last of them?
-U: No, there's more on road. There is always more, it's that kind of night.
+U: No, there's more on road.
 
 # watch.held
 T: Is that the lot?
@@ -1234,10 +1210,9 @@ U: For now. Sit, before you fall on me.
 # watch.closed
 U: You stopped. I saw it, you stood there and you did nothing.
 T: I was getting my breath.
-U: You were asleep!
 
 U: You went to sleep standing up.
-T: I didn't, I was leaning.
+T: I didn't.
 
 # gates.begin
 U: One of them is shut.
@@ -1250,7 +1225,6 @@ T: I haven't got the stone for it.
 
 T: Shout when they move the gate.
 U: I always shout.
-T: Well, shout a bit sooner.
 
 T: Which of them's shut?
 U: Wait. I can't see past you.
@@ -1275,7 +1249,6 @@ U: It isn't leaning!
 # gates.closed
 U: They changed it when you had your back turned.
 T: They always do.
-U: So don't turn your back.
 
 T: Which one did they come through?
 U: Middle, and then all of them.
@@ -1293,7 +1266,7 @@ U: Other side of path!
 
 # quiet_field.fortress
 T: How many have we got left?
-U: Enough. One lost his head, but he's still walking.
+U: Five. No, four.
 
 T: Get them back in a line.
 U: You tell them. They don't listen to me.
@@ -1302,11 +1275,10 @@ U: You tell them. They don't listen to me.
 T: You can tell them to stand down.
 U: They don't understand me.
 T: I thought you spoke the same.
-U: Same! They are from other end of country!
 
 # quiet_field.closed
 T: Didn't anyone see them coming?
-U: I saw them. I said behind you, and you looked, and then you went on with what you were doing.
+U: I saw them. I said behind you!
 
 # parting.begin
 T: Careful, half of them aren't there.
@@ -1324,7 +1296,7 @@ T: Where did the others go?
 U: What others?
 
 T: I went right through that one. He's not there.
-U: That big one is there. He hit you.
+U: That big one is there.
 
 # parting.held
 T: Did you see some people, at the back there?
@@ -1335,7 +1307,6 @@ U: No. I didn't see anybody.
 # parting.closed
 T: I let one walk right up to me. I thought it was Jezrien.
 U: It didn't look like Jezrien.
-T: Well, it was dark.
 
 T: He waved, so I waved.
 U: And then?
@@ -1395,7 +1366,6 @@ U: You always send them too far. You did it with last ones also.
 T: What do you call it, the one with the spikes?
 U: What spikes?
 T: They come up. Out of the ground.
-U: You call it spikes.
 
 T: Which one's this?
 U: Which what?
@@ -2112,7 +2082,7 @@ U: Don't stand where it looks!
 U: It's running one again. Stay at side of it.
 
 # bark.ram_rises
-T: It's off down the road. Come on.
+T: It's off down the road again.
 
 U: It goes to Well! Get in front!
 T: I'm not getting in front of that.
@@ -2333,7 +2303,7 @@ T: Let me see to this strap.
 
 U: You have something in your hair.
 T: What is it?
-U: Part of somebody.
+U: I don't know. Black.
 
 U: How many was that?
 T: Don't start.
@@ -2345,14 +2315,13 @@ U: One is lying there and he looks at you.
 T: He's all right. He can't get up.
 
 T: My back's gone.
-U: Gone where?
+U: Again?
 
 U: It smells here.
 T: That's them.
-U: No, it's you.
 
 T: Move over, you're digging into me.
-U: I'm in pot! How do I move over?
+U: I'm in pot!
 
 U: Do you know this song?
 T: You're not singing anything.
@@ -2545,11 +2514,10 @@ T: How long?
 U: I don't know. Count ten.
 
 T: They walk right into it.
-U: They walk into everything.
 
 # knack.gaze
 U: In eye!
-T: I know it was the eye. I was aiming at the eye.
+T: I know it was the eye.
 
 T: What's wrong with the others?
 U: They stood next to him.
@@ -2564,7 +2532,6 @@ U: Wall!
 
 T: Where did I put that wall?
 U: It's behind you.
-T: I didn't put it behind me.
 
 # knack.rubble
 T: There goes the left end.
@@ -2588,7 +2555,6 @@ T: With what?
 
 T: That lot look green.
 U: They always look like that.
-T: No they don't.
 
 T: Has he been touching me?
 U: Who?
@@ -2632,7 +2598,6 @@ U: Something sat on it.
 
 U: One has come off top.
 T: I'll see to it later.
-U: You won't.
 
 T: I could use that.
 U: For what?
@@ -2654,14 +2619,13 @@ T: How long have they been like that?
 U: Since you went.
 
 T: Were they facing that way before?
-U: I don't know. I was facing this way.
+U: I don't know.
 
 T: I thought there were more of them.
 U: There were more.
 
 U: I think one of them is asleep.
 T: They don't sleep.
-U: Well, look at him.
 
 T: Up you get, come on.
 U: You have to go nearer.
@@ -2670,7 +2634,6 @@ U: You have to go nearer.
 T: There's some people over there on their knees.
 U: They're your soldiers.
 T: What are they doing down there?
-U: You said wait.
 
 T: There's men sitting over there.
 U: Then go and get them.
@@ -2794,8 +2757,6 @@ T: For anybody. You'd never get it shut.
 
 T: Can they get at us through there?
 U: No, there's drop behind.
-T: You can see that from here?
-U: No.
 
 U: Last one is so small!
 T: It's only further off.
@@ -2812,7 +2773,6 @@ U: Little bit.
 
 T: There's three spokes out of that.
 U: Two. That one is only bent.
-T: Bent's no good either.
 
 # land.two
 T: Do you think that was one mountain?
@@ -2820,7 +2780,6 @@ U: It's still one. It has gap.
 
 U: What are those for, in middle?
 T: To keep it together, I suppose.
-U: It doesn't work.
 
 U: There is mountain like that at home.
 T: In two halves?
@@ -2846,7 +2805,6 @@ U: Left side. Third. No. Now I don't find him.
 
 U: Do I say hello?
 T: To stones?
-U: I am stone.
 
 T: Who stood them up?
 U: Maybe they stood up alone.
@@ -2855,23 +2813,20 @@ U: I used to.
 
 # land.stair
 T: That top one's coming off.
-U: Then good that we are down here.
+U: Let it.
 
 U: First step is broken.
 T: Everybody treads on the first one.
 
 T: If you were up on top of that, could you see the Well?
 U: I can see it from here.
-T: Can you?
-U: No.
 
 # land.count
 T: Who'd want them that big?
-U: Somebody with bad eyes.
+U: I don't know. Somebody big.
 
 T: You couldn't reach that with a ladder.
 U: You could stand on something.
-T: On what?
 
 U: Did you make those when I slept?
 T: You don't sleep.
@@ -2879,11 +2834,10 @@ U: I do, little bit.
 
 T: They've got the last one crooked.
 U: So is yours.
-T: Mine's straight. You're looking at it from down there.
 
 # light.out
 T: Did you see that one go out?
-U: I was in pot.
+U: Which?
 
 U: It's darker up there.
 T: On the left, yes.
@@ -2899,11 +2853,9 @@ T: Don't shout, I can see it.
 
 U: I told you it would go out.
 T: You said no such thing.
-U: I thought it.
 
 T: It's got darker over there, or it's my eyes.
 U: No, one is out.
-T: Good. I thought it was my eyes.
 
 U: They should bring new one.
 T: It's a long way up with a light.
@@ -2936,12 +2888,10 @@ T: I can't see a thing up there now.
 T: That was the last one.
 U: Are you sure? There's small one on right.
 T: That's not a light.
-U: What is it, then?
 
 T: Nine, I make it.
 U: Nine.
 T: You counted as well?
-U: There isn't much to do in pot.
 """
 
 

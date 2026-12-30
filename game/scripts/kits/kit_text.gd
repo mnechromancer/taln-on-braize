@@ -405,6 +405,7 @@ const GIVE_TITLE := "You can give one of these up"
 const GIVE_LINE := "You won't know it afterwards. Toa'uma will."
 const GIVE_ROW := "%s hits a third harder from now on."
 const GIVE_ALL := "All four hit a third harder from now on."
+const GIVE_NOT_ALL := " He hasn't told all of it."
 const GIVE_NONE := "Keep them"
 const GIVE_NONE_LINE := "Nothing changes."
 const GIVEN := "Given up: %s"
@@ -447,7 +448,7 @@ const ANOTHER_ONE := "another one"
 const NAMELESS_FELL := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
-const KIT_BACK := "You have it back. It goes on by itself until you take it."
+const KIT_BACK := "You have it back. It goes on by itself. {switch}."
 const FELL_THROUGH := "You fell through. You come up by yourself"
 const GO_ON := "Go on"
 const TO_START := "Back to the start screen"
@@ -490,8 +491,8 @@ const HINT_UNDER := "{under}, held: you go under the map. Nobody can touch you t
 const HINT_CLEAR := "Hold {under} along this road, and you go under it twice as fast now."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
 const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
-const HINT_SWITCH := "{switch}. The other one goes on by itself."
-const HINT_AUTO := "{auto}: you tell a kit to go on by itself, or to wait."
+const HINT_SWITCH := "{switch}. The one you put away goes on by itself."
+const HINT_AUTO := "{auto}: that kit stops and waits for you. Again, and it goes on by itself."
 
 const IN_TIME := "You keep your speed   %d m/s"
 const IN_A_ROW := "%d in one go   %d m/s"
@@ -502,8 +503,10 @@ const ANY_BUTTON := "Any button to begin"
 const STRUCK := "%d struck"
 const SPEED := "%d m/s"
 const CRUSHED := "%d crushed"
-const BURST := "%d burst"
+const BURST := "%d of the ill burst"
 const FELL_ILL := "%d fell ill"
+## Struck at The Parting, and nobody was there.
+const NOT_THERE := "%d not there"
 const FAR := "%d m"
 const ILL := "%d ill"
 const STONE := "%d stone"
@@ -532,13 +535,13 @@ const BREAKER_ROSE := "It gets up"
 const HABITS: Dictionary[StringName, Dictionary] = {
 	&"ram": {
 		&"rose": "It goes for the Well",
-		&"marks": "It runs where the ground is marked. Get out of there",
-		&"again": "Stand behind a pillar and it runs into it",
+		&"marks": "It runs down the purple lane. Get out of it",
+		&"again": "Stand behind a pillar and it gets stuck in it",
 		&"stuck": "It's stuck. Hit it now",
 	},
 	&"hand": {
 		&"rose": "It goes for the Well",
-		&"marks": "It comes after you under the ground. Get out of its ring",
+		&"marks": "It comes after you under the ground. Get out of the purple ring",
 		&"again": "Hold {under} in its ring. Let go once it has closed, and you break it open",
 		&"stuck": "It's stuck. Hit it now",
 	},

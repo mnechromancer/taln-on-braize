@@ -12,6 +12,7 @@ var mark: KitGoalMark
 func _run() -> void:
 	await _check_buttons()
 	await _check_mark()
+	await _check_eye()
 	await _check_behind()
 	await _check_open()
 	await _check_elsewhere()
@@ -83,6 +84,42 @@ func _check_buttons() -> void:
 	_quiet()
 	await _seconds(KitHud.CARD_SECONDS + 0.3)
 	_check("Buttons: at his first station they come before what the station takes", _title().contains(throws), _title())
+
+
+## An eye opens on the other side of the stone, or over his head.
+func _check_eye() -> void:
+	meta.wipe()
+	await _fresh(&"plague", true)
+	hud = run.get_node(^"KitHud")
+	var arrow: KitEyeMark = hud._eye
+	var stone: KitFoeStone = run.outposts[0]
+	var front: Vector3 = (stone.eye_at(0) - stone.global_position) * Vector3(1, 0, 1)
+	front = front.normalized()
+	run._next_eye = 1.0e9
+	stone.open_left[0] = 0.0
+	taln.reset_body(stone.global_position + front * (stone.radius + 14.0))
+	_look_at(stone.eye_at(0))
+	await _seconds(0.4)
+	_check("Eye: nothing is shown while none is open", not arrow.visible, "")
+	stone.open_an_eye(0, 60.0)
+	await _seconds(0.5)
+	_check("Eye: nor while he sees it", arrow.is_seen() and not arrow.visible, "")
+	_look_at(taln.global_position + front * 20.0)
+	await _seconds(0.5)
+	_check("Eye: he looks away, and an arrow goes to it", arrow.visible and arrow._to().y > 0.5, "%s %s" % [arrow.visible, arrow._to()])
+	taln.reset_body(stone.global_position - front * (stone.radius + 14.0))
+	_look_at(stone.eye_at(0))
+	await _seconds(0.5)
+	_check("Eye: on the other side of the stone it is shown too", arrow.visible, "")
+	taln.reset_body(stone.global_position + front * (stone.radius + KitRun.EYE_NEAR + 5.0))
+	_look_at(taln.global_position + front * 20.0)
+	await _seconds(0.5)
+	_check("Eye: not from so far off", not arrow.visible, "")
+	taln.reset_body(stone.global_position + front * (stone.radius + 14.0))
+	_look_at(taln.global_position + front * 20.0)
+	run.hands.take(run.meteor())
+	await _seconds(0.5)
+	_check("Eye: nor with a kit that doesn't shoot at eyes", not arrow.visible, "")
 
 
 func _check_mark() -> void:

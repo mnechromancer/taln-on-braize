@@ -847,7 +847,7 @@ func ask_memory() -> void:
 	for id in run.story.talk.memories_to_give():
 		var about: Dictionary = KitTalkText.TOPICS[id]
 		var all: bool = about.kit == &"all"
-		_row(about.memory, KitText.GIVE_ALL if all else KitText.GIVE_ROW % KitText.NAMES[about.kit],
+		_row(about.memory, (KitText.GIVE_ALL if all else KitText.GIVE_ROW % KitText.NAMES[about.kit]) + ("" if KitTalk.is_told(id) else KitText.GIVE_NOT_ALL),
 				MenuLook.HONOR if all else run.kit(about.kit).color(), _give.bind(id), id)
 		_hear_with(id, false)
 	# To look at them once more first.

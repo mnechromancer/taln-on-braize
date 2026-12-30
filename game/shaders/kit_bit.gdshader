@@ -25,6 +25,8 @@ uniform float number = 0.0;
 uniform float gone = 0.0;
 // Metres it is drawn nearer the eye than it is: an eye before the brow over it.
 uniform float pull = 0.0;
+// As wide as this for each metre it is off (at 60 degrees), and it isn't drawn. Never an eye.
+uniform float in_the_eye = 0.6;
 
 varying vec2 on;
 varying flat float wide;
@@ -40,6 +42,11 @@ void vertex() {
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz + vec3(on, 0.0);
 	// Along the line of sight, so it stays as big and where it was.
 	VERTEX *= 1.0 - min(pull / max(length(VERTEX), 0.1), 0.5);
+	// One that would fill half of the picture flies into the eye: it is left out.
+	float off = length((VIEW_MATRIX * vec4(at, 1.0)).xyz) * 1.732 / abs(PROJECTION_MATRIX[1][1]);
+	if (pull <= 0.0 && wide > off * in_the_eye) {
+		VERTEX = vec3(0.0, 0.0, 1.0);
+	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
 }
 

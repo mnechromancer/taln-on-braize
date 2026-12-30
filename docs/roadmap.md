@@ -128,6 +128,8 @@
 | P2-99: Taln orders nobody about who isn't there; everything said in a run judged as one text (spec v2.13) | Feature | 🔶 In Progress — built, checks pass, blind-tested; **his word on the lines next** |
 | P2-100: A red arc round him on the side a blow came from; cards only about the kit in his hand (my idea, spec v2.14) | Feature | 🔶 In Progress — built, checks pass, stills looked at; **your Mac or PC next** |
 | P2-101: No word of a Well on the runs on Roshar (my idea, spec v2.15) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
+| P2-102: Two talks side by side, none to its neat end, a memory given up half told (spec v2.16) | Feature | 🔶 In Progress — built, checks pass; Sonnet finds ours 26 times in 44, guessing is 22; **your ear next** |
+| P2-103: What strangers didn't understand in his fifth run (spec v2.17) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

@@ -1944,6 +1944,31 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.17 — 2026-12-30 (P2-103: what strangers didn't understand in his fifth run)
+
+Three strangers (Sonnet) got 17 pictures of a run at The Parting, with all four kits by its end. They were asked what goes on, what they would do and what they don't understand.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A bit of light or stone in the air isn't drawn where it would fill more than half of the picture (`in_the_eye`, 0.6 m wide a metre off). An eye always is | `kit_bit.gdshader` | A ball of theirs right before the camera covered the upper left third with flat squares. All three took it for a fault |
+| 2 | Every kit in the corner has its name, not only the one in his hand. Meteor's speed is there only while he is Meteor, how many are ill only when somebody is | `KitHud._show_kits`, `count_text` | "1  6 m/s" and "2  0 ill" said nothing |
+| 3 | "1 to 4: that kit stops and waits for you. Again, and it goes on by itself." Whoever gets a kit back is told that he scrolls to it | `KitText.HINT_AUTO`, `HINT_SWITCH`, `KIT_BACK` | They thought 1 to 4 takes a kit |
+| 4 | An arrow goes to an eye that has opened within 60 m and that he doesn't see: beside him, over him or on the other side of the stone. Only with the kit that shoots at eyes | `KitEyeMark` | "An eye opens", and no eye in the picture |
+| 5 | "3 not there" over the ones he went right through at The Parting, a wider puff and a pale ring | `KitRun._say_gone`, `KitText.NOT_THERE` | Nobody had noticed one go: "it felt like flavour text" |
+| 6 | "It runs down the purple lane. Get out of it", "the purple ring", "Stand behind a pillar and it gets stuck in it", "19 of the ill burst" | `KitText` | Orange is his, purple theirs, and "marked" said neither |
+
+### v2.16 — 2026-12-30 (P2-102: two talks side by side, and none to its neat end)
+
+Jamison's order for the night was to test the talk until smaller models can't tell. Sheets of single lines were near that already. Whole runs weren't: beside a person's story Sonnet found ours 14 times in 14.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Two talks go on side by side, a piece out of each in turn; the station's own comes first, then what they have begun. Cut short, they stay with that one | `KitTalk.topic`, `open_talks`, `at_once` in `kit_talk_tuning.tres` | One story in pieces through a run was found 11 times in 14 |
+| 2 | All twenty talks are shorter or plainer, and about sixty pieces of the other pools lost their last line | `KitTalkText.BOOK` | What gave ours away was the neat last line |
+| 3 | A memory can be given up once enough of it is told (`enough` in `TOPICS`: the horse 4 of 7, the sword 5 of 6, the bread 4 of 5, the soldiers 5 of 7, Nale 4 of 7). The row says "He hasn't told all of it." He doesn't go on with it until he knows it again | `KitTalk.is_known`, `is_left`, `KitMenu.ask_memory`, `KitMusic` | With several talks at once the first memory came at the seventh station. Now it comes at the fourth or fifth, three or four in all nine |
+
+How it was measured: the same shouts about the fight in both versions, and between them ours or a person's talk (names changed), one Sonnet judge a pair, who thinks first. Mixed talks: found 19 times in 32 as drafts, then 7 in 12 taken straight from two played stories; guessing would be 22 in 44. Beside other games' dialogue it was 2 in 7, beside Hemingway and Hammett 5 in 5. Whole runs beside one long story by a person are still found.
+
 ### v2.15 — 2026-12-30 (P2-101: no Well on Roshar)
 
 On the five runs on Roshar the HUD and their calls still spoke of the Well now and then. There is none: they go for a town, a landing, people or huts.

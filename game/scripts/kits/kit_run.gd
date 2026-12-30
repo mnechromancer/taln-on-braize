@@ -57,6 +57,11 @@ const GUARDS_APART := 1.8
 const TOLD_EVERY: Dictionary[StringName, float] = {&"mason": 9.0, &"rampart": 9.0, &"lit": 9.0, &"carry": 9.0, &"foul": 9.0}
 const EYE_OPEN := 4.5
 const EYE_EVERY := 8.0
+## Told of one that opens no farther off than this.
+const EYE_NEAR := 60.0
+## Those who weren't there are counted together for so long, and said no oftener than that.
+const GONE_TOGETHER := 0.3
+const GONE_AGAIN := 1.5
 
 @export var tuning: KitRunTuning = preload("res://data/tuning/kits/kit_run_tuning.tres")
 @export var walker: SwarmType = preload("res://data/swarm/kits/kit_walker.tres")
@@ -141,6 +146,10 @@ var _units: Array[KitUnit] = []
 ## Who has reached the Well, and on which tick: the swarm takes them away a
 ## step later, and nobody costs it twice.
 var _arrived: Dictionary[int, int] = {}
+## Of those who aren't there: how many went since he was last told, and where.
+var _gone: int = 0
+var _gone_at: Vector3 = Vector3.ZERO
+var _gone_left: float = 0.0
 var _end_left: float = -1.0
 ## How it ended, once the Well is dark: the Thunderclast walked into it, or else
 ## so many of them got in one by one.
@@ -703,6 +712,7 @@ func _physics_process(delta: float) -> void:
 	for one in kits:
 		one.tick(delta)
 	pillars.tick(delta)
+	_say_gone(delta)
 	if over:
 		if story.is_quiet():
 			story.march.tick(delta)
@@ -764,7 +774,20 @@ func _on_enemy_died(type_id: StringName, at: Vector3, rewarded: bool) -> void:
 	if type_id != KitStory.NOT_THERE:
 		super._on_enemy_died(type_id, at, rewarded)
 	elif rewarded:
-		fx.puff(at + Vector3.UP * 0.8, 6, KitLook.PALETTE.color(&"well_glow"), 3.0, 0.3)
+		fx.puff(at + Vector3.UP * 0.8, 12, KitLook.PALETTE.color(&"well_glow"), 3.0, 0.34)
+		fx.ring(at, 1.1, KitLook.PALETTE.color(&"well_glow"), 0.5)
+		_gone += 1
+		_gone_at = at
+		_gone_left = maxf(_gone_left, GONE_TOGETHER)
+
+
+## He is told how many he went right through.
+func _say_gone(delta: float) -> void:
+	_gone_left -= delta
+	if _gone > 0 and _gone_left <= 0.0:
+		pop(KitText.NOT_THERE % _gone, _gone_at + Vector3.UP * 1.8)
+		_gone = 0
+		_gone_left = GONE_AGAIN
 
 
 # --- waves and the Well ----------------------------------------------------------
@@ -1020,7 +1043,7 @@ func _open_eyes(delta: float) -> void:
 	_next_eye = EYE_EVERY
 	for stone in foe_stones():
 		stone.open_an_eye(rng.randi() % stone.eyes.size(), EYE_OPEN)
-		if plague().in_hand and stone.gap_to(_taln.global_position) < 60.0:
+		if plague().in_hand and stone.gap_to(_taln.global_position) < EYE_NEAR:
 			say(KitText.EYE_OPENS)
 			sounds.play(&"eye_opens", stone.global_position)
 

@@ -330,39 +330,65 @@ static func _has_fresh(pool: StringName) -> bool:
 	return (Meta.state().talk_used.get(pool, []) as Array).size() < KitTalkText.pieces(pool).size()
 
 
-## The talk they are at, or the next one: the station's own first, then in order.
+## What they talk about next. They are at a few talks at once and go from one to
+## another (P2-102, spec v2.16): every second piece is out of the first of them, the
+## others out of whichever they told least of. Cut short, they stay with that one.
 ## Back on Roshar only what is told there, and nowhere else.
 func topic() -> StringName:
 	var state: Meta = Meta.state()
 	if story.is_past():
 		return story.station.id if is_left(story.station.id) else &""
-	if is_left(state.talk_topic) and not _is_past(state.talk_topic):
+	if state.talk_line > 0 and is_left(state.talk_topic) and not _is_past(state.talk_topic):
 		return state.talk_topic
-	var held: int = state.stations_held.size()
-	var next: StringName = &""
+	var open: Array[StringName] = open_talks()
+	if open.is_empty():
+		return &""
+	if open.size() == 1 or state.talk_topic != open[0]:
+		return open[0]
+	var next: StringName = open[1]
+	for id in open.slice(2):
+		if state.talk_told.get(id, 0) < state.talk_told.get(next, 0):
+			next = id
+	return next
+
+
+## The talks they are at: the station's own first, then those they have begun, then
+## the next ones in order.
+func open_talks() -> Array[StringName]:
+	var state: Meta = Meta.state()
+	var own: Array[StringName] = []
+	var begun: Array[StringName] = []
+	var more: Array[StringName] = []
 	for id: StringName in KitTalkText.TOPICS:
 		var about: Dictionary = KitTalkText.TOPICS[id]
 		if not is_left(id) or _is_past(id):
 			continue
 		if story.is_on() and about.get("at", &"") == story.station.id:
-			next = id
-			break
-		if next == &"" and about.from <= held:
-			next = id
-	return next
+			own.append(id)
+		elif state.talk_told.get(id, 0) > 0:
+			begun.append(id)
+		elif about.from <= state.stations_held.size():
+			more.append(id)
+	return (own + begun + more).slice(0, tuning.at_once)
 
 
 static func _is_past(id: StringName) -> bool:
 	return KitTalkText.TOPICS.get(id, {}).get("past", false)
 
 
-## Whether some of a talk is still to be told.
+## Whether some of a talk is still to be told. What he has given up he can't go on
+## with: he does once he knows it again.
 static func is_left(id: StringName) -> bool:
-	return id != &"" and Meta.state().talk_told.get(id, 0) < KitTalkText.pieces(id).size()
+	return id != &"" and Meta.state().talk_told.get(id, 0) < KitTalkText.pieces(id).size() and not Meta.state().forgotten().has(id)
 
 
 static func is_told(id: StringName) -> bool:
 	return Meta.state().talk_told.get(id, 0) >= KitTalkText.pieces(id).size()
+
+
+## Told far enough that he can give it up.
+static func is_known(id: StringName) -> bool:
+	return Meta.state().talk_told.get(id, 0) >= KitTalkText.TOPICS[id].get("enough", KitTalkText.pieces(id).size())
 
 
 ## What is told of a talk so far, piece by piece; the last may be cut short.
@@ -532,13 +558,13 @@ func last_words(held: bool) -> Array:
 
 # --- memories --------------------------------------------------------------------
 
-## Memories he can give up now: told to the end, his name after the others.
+## Memories he can give up now: told far enough, his name after the others.
 func memories_to_give() -> Array[StringName]:
 	var state: Meta = Meta.state()
 	if not tuning.memories_on or state.memories_due <= 0:
 		return []
 	var out: Array[StringName] = KitTalkText.memories().filter(func(id: StringName) -> bool:
-		return is_told(id) and not state.memories_given.has(id) and (id != &"name" or state.memories_given.size() >= tuning.name_after))
+		return is_known(id) and not state.memories_given.has(id) and (id != &"name" or state.memories_given.size() >= tuning.name_after))
 	return out.slice(0, tuning.memories_shown)
 
 

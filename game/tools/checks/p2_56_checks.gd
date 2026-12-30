@@ -76,6 +76,9 @@ func _check_parting() -> void:
 			and run.story._ghost_types[run.walker.id].figure == run.walker.figure, "%d of 20" % ghosts)
 	var kills: int = run.kills
 	var motes: float = summon.motes
+	var popped: Array[String] = []
+	var hears := func(text: String, _at: Vector3) -> void: popped.append(text)
+	run.popped.connect(hears)
 	for slot: int in run.everyone():
 		if swarm.get_enemy_type(slot).id == KitStory.NOT_THERE:
 			swarm.strike(slot, 1.0, Damage.Type.KINETIC, Vector3.ZERO)
@@ -83,6 +86,9 @@ func _check_parting() -> void:
 	await _ticks(3)
 	_check("Parting: one touch, and it is gone; no kill, no motes", _count_of(KitStory.NOT_THERE) == ghosts - 1 and run.kills == kills
 			and summon.motes - motes < 0.5, "%d kills, %.2f motes" % [run.kills - kills, summon.motes - motes])
+	await _seconds(KitRun.GONE_TOGETHER + 0.1)
+	run.popped.disconnect(hears)
+	_check("Parting: and a word over the place says so", popped == [KitText.NOT_THERE % 1], str(popped))
 	swarm.clear_all()
 	var full: float = run.well_health
 	for i in 6:

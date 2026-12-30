@@ -1317,7 +1317,7 @@ watch = [
 
 [suites.p2_78]
 script = "game/tools/checks/p2_78_checks.gd"
-about = "what somebody sees who has never played: the two buttons of his first kit on cards until he has used them, where the Fortress or the Thunderclast is"
+about = "what somebody sees who has never played: the two buttons of his first kit on cards until he has used them, where the Fortress or the Thunderclast is, where an eye has opened that he doesn't see"
 watch = [
     "game/scripts/kits/",
     "game/scripts/tuning/kit_run_tuning.gd",
@@ -1325,6 +1325,7 @@ watch = [
     "game/data/map/kits/",
     "game/scripts/ui/kit_hud.gd",
     "game/scripts/ui/kit_pointer.gd",
+    "game/scripts/ui/kit_eye_mark.gd",
     "game/scripts/ui/kit_goal_mark.gd",
     "game/scripts/ui/kit_menu.gd",
     "game/scripts/ui/menu_look.gd",
