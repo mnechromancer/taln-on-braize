@@ -85,6 +85,17 @@ func _check_pops() -> void:
 	var one: Label = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
 	_check("Pops: where nothing is they stand at their place", one.visible and absf(one.get_global_rect().get_center().x - 640.0) < 6.0
 			and absf(one.get_global_rect().get_center().y - 400.0) < 20.0, "%s" % one.get_global_rect().get_center())
+	# "41" before "21 m/s" is 4121 m/s (P2-127).
+	hud._cross.landed(21.0)
+	await _seconds(0.3)
+	var gauge: Array[Rect2] = hud._cross.boxes()
+	run.popped.emit("41", _under(gauge[0].get_center() + Vector2(-20.0, 26.0)) if not gauge.is_empty() else Vector3.ZERO)
+	await _ticks(1)
+	await process_frame
+	one = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
+	var beside: bool = one.visible and gauge.size() == 2 and not gauge.any(func(box: Rect2) -> bool: return one.get_global_rect().intersects(box))
+	await _seconds(KitHud.KitCross.LANDED + 0.3)
+	_check("Pops: beside the gauge with his speed, while it is there", beside and hud._cross.boxes().is_empty(), "%s, the gauge %s" % [one.get_global_rect(), gauge])
 	var map: Rect2 = hud._map.get_global_rect()
 	run.popped.emit("12", _under(map.position + Vector2(20.0, 70.0)))
 	await _ticks(1)

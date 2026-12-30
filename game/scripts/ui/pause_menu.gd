@@ -106,6 +106,19 @@ func _process(delta: float) -> void:
 		open()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		looks_away()
+
+
+## He has gone to another window in the middle of a run: it stops, as if he had
+## pressed Esc, and nobody strikes him in the meantime (P2-127).
+func looks_away() -> void:
+	var run: KitRun = station as KitRun
+	if run and is_inside_tree() and run.hands.by_player and run.hand and not run.over and not is_open and not get_tree().paused:
+		pending = true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if report.is_open or settings.is_open or settings.is_behind() or (said and said.is_open):
 		return

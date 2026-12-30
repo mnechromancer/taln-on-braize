@@ -1445,7 +1445,7 @@ func _show_how_long() -> void:
 func _show_pops(dt: float) -> void:
 	var cam: Camera3D = run.camera().view_camera()
 	# Each keeps out of the ones before it as well.
-	var full: Array[Rect2] = taken + _elite_marks.boxes()
+	var full: Array[Rect2] = taken + _elite_marks.boxes() + _cross.boxes()
 	for mark: KitPointer in [_mark, _pointer, _eye]:
 		if mark.is_visible_in_tree():
 			full.append(mark.box())
@@ -1469,6 +1469,11 @@ func _show_pops(dt: float) -> void:
 				label.visible = false
 			label.position = on
 			label.modulate.a = clampf(one.left * 3.0, 0.0, 1.0)
+
+
+## His speed and what is written beside it, in the middle of the view.
+func speed_boxes() -> Array[Rect2]:
+	return _cross.words()
 
 
 func _bars_at_top() -> Array[Rect2]:
@@ -1513,6 +1518,33 @@ class KitCross:
 	func landed(speed: float) -> void:
 		_landed = speed
 		_landed_left = LANDED
+
+	## What a number has to keep out of: the gauge and what is written at it.
+	func boxes() -> Array[Rect2]:
+		var list: Array[Rect2] = words()
+		if not list.is_empty():
+			list.append(Rect2(get_global_rect().get_center() - Vector2.ONE * GAUGE, Vector2.ONE * GAUGE * 2.0))
+		return list
+
+	## His speed under the gauge, and how many he has done in one go beside it.
+	## "41" before "21 m/s" is 4121 m/s.
+	func words() -> Array[Rect2]:
+		var list: Array[Rect2] = []
+		if _shown <= 0.0 or run.hand != run.meteor() or run.camera().view == KitCamera.View.OVER or run.taln().state == KitTaln.State.UNDER:
+			return list
+		var at: Vector2 = get_global_rect().get_center()
+		var high: float = MenuLook.SLAB_EM * 2.0
+		var wide: float = _wide_of(_speed_words())
+		list.append(Rect2(at.x - wide * 0.5, at.y + GAUGE + MenuLook.SLAB_EM - high * 0.85, wide, high))
+		if _kept_left > 0.0 and run.meteor().chain > 1:
+			list.append(Rect2(at.x + GAUGE + 14.0, at.y - high * 0.5, _wide_of(KitText.CHAIN % run.meteor().chain), high))
+		return list
+
+	func _speed_words() -> String:
+		return (KitText.SPEED_TOLD if Meta.state().usual_runs < run.tuning.speed_told else KitText.SPEED) % roundi(run.taln().whole_speed())
+
+	func _wide_of(words: String) -> float:
+		return MenuLook.SLAB.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2).x
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1574,9 +1606,7 @@ class KitCross:
 			var there: float = clampf(_kept_left * 3.0, 0.0, 1.0) * _shown
 			_write(KitText.CHAIN % run.meteor().chain, at + Vector2(GAUGE + 14.0, MenuLook.SLAB_EM * 0.75), there)
 		# How fast, in the gap below, and nowhere else.
-		var words := (KitText.SPEED_TOLD if Meta.state().usual_runs < run.tuning.speed_told else KitText.SPEED) % roundi(speed)
-		var wide: float = MenuLook.SLAB.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2).x
-		_write(words, at + Vector2(-wide * 0.5, GAUGE + MenuLook.SLAB_EM), _shown)
+		_write(_speed_words(), at + Vector2(-_wide_of(_speed_words()) * 0.5, GAUGE + MenuLook.SLAB_EM), _shown)
 
 	func _write(words: String, where: Vector2, there: float) -> void:
 		where = where.round()

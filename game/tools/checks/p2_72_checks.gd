@@ -17,6 +17,7 @@ func _run() -> void:
 	page = run.pause_menu.settings
 	keys = page.keys
 	await _check_pages()
+	await _check_away()
 	await _check_view()
 	_check_size()
 	await _check_picture()
@@ -87,6 +88,28 @@ func _check_pages() -> void:
 	_check("Page: Escape goes back one page at a time, to the row it came from", on_keys and back and back_again and not pause.is_open and not paused, "%s" % [[on_keys, back, back_again, pause.is_open, paused]])
 	var without: Array = (SettingsMenu.LIST + PictureMenu.LIST).map(func(one: Array) -> StringName: return one[2])
 	_check("Page: each row has an icon", without.all(func(icon: StringName) -> bool: return KitIcons.has(icon)), "")
+
+
+## P2-127: he goes to another window in the middle of a run.
+func _check_away() -> void:
+	var pause: PauseMenu = run.pause_menu
+	# A bot looks at nothing.
+	pause.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await process_frame
+	await process_frame
+	var bot: bool = pause.is_open
+	run.hands.by_player = true
+	pause.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await process_frame
+	await process_frame
+	var stops: bool = pause.is_open and paused
+	# Out and in again while it stands still: it stays as it is.
+	pause.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	pause.close()
+	await process_frame
+	await process_frame
+	_check("Away: the run stops when he goes to another window, once", not bot and stops and not pause.is_open and not paused, "%s" % [[bot, stops, pause.is_open]])
+	run.hands.by_player = false
 
 
 func _check_view() -> void:

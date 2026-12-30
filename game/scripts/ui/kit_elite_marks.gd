@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 	if run.hand != null and not run.over:
 		var cam: Camera3D = run.camera().view_camera()
 		var whole := Rect2(Vector2.ZERO, size)
-		var full: Array[Rect2] = hud.taken.duplicate()
+		var full: Array[Rect2] = hud.taken + hud.speed_boxes()
 		_see_him(cam, whole, full)
 		for foe in run.foes.elites():
 			if _see(foe, cam, whole, full, _named.get(foe.serial, 0.0) < NAMED):

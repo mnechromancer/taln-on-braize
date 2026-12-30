@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.41 — 2026-12-30 (P2-127: what a first run looks like every two seconds)
+
+A first run on The Shelf in pictures, one every two seconds, by a bot with slow hands to whom everything is new. And what happens when he goes to another window.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The run stops as soon as its window isn't in front any more, as if he had pressed Esc. Nothing stops on the start screen, under a menu, after the end or for a bot | `PauseMenu.looks_away` | Without that the run goes on while he answers a message |
+| 2 | Numbers in the world step aside for the gauge round the mark, its speed and its "×2"; names over elites for the words there | `KitHud.KitCross.boxes`, `words`, `KitEliteMarks` | "41" stood right before "21 m/s": 4121 m/s |
+
+Looked at and left as it is: a battle as color-blind eyes see it (three kinds). Theirs and his army stay further apart than Meteor and Earthshaper are for everybody else. His kits' four colors come close to each other, and each has its picture beside it.
+
 ### v2.40 — 2026-12-30 (P2-126: longer breath)
 
 The judges of the talk were asked the way a player would ask: 14 pieces out of one game, who wrote them. For ours 3 of 15 said a model, for its stories none of 5, for games and novels by people none of 6. What stood against ours most was "uniformly clipped".
