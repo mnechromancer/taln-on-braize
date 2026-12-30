@@ -99,6 +99,7 @@ func _check_ninths() -> void:
 	_to(0.85, Vector3(0, 0, -6))
 	await _ticks(2)
 	_check("Ninths: one goes where a ninth is gone", well.lit() == 8, "%d" % well.lit())
+	_check("Ninths: the first time somebody says what that means", _says_so() == 1, "%d" % _says_so())
 	var first: KitWell.Stone = all.filter(func(one: KitWell.Stone) -> bool: return one.dark >= 0.0)[0]
 	var nearest: bool = all.all(func(one: KitWell.Stone) -> bool:
 		return one == first or first.rest.origin.distance_to(Vector3(0, 0, -6)) <= one.rest.origin.distance_to(Vector3(0, 0, -6)) + 0.01)
@@ -115,12 +116,20 @@ func _check_ninths() -> void:
 	await _seconds(1.0)
 	var second: Array[KitWell.Stone] = all.filter(func(one: KitWell.Stone) -> bool: return one.dark >= 0.0 and one != first)
 	_check("Ninths: the next one on the other side they come from", second.size() == 1 and second[0].rest.origin.x > 3.0, "%d" % second.size())
+	_check("Ninths: only the first time", _says_so() == 1 and not Meta.state().know_kit_hint(&"well_stone"), "%d" % _says_so())
 	# As it comes in a run: somebody walks in.
 	var before: float = run.well_health
 	var at: Vector3 = run.well_at() + Vector3(-run.tuning.well_radius * 0.6, 0.2, 0.0)
 	run.send(load("res://data/swarm/kits/kit_walker.tres"), at)
 	await _seconds(0.5)
 	_check("Ninths: whoever walks in says from where", run.well_health < before and run.got_in_at.x < run.well_at().x - 0.5, "%s" % run.got_in_at)
+
+
+## How often that card is there or waits.
+func _says_so() -> int:
+	var hud: KitHud = run.get_node(^"KitHud")
+	var line: String = KitText.WELL_STONE_CARD[1]
+	return int(hud._card.visible and hud._card_line.text == line) + hud._cards.filter(func(one: Array) -> bool: return one[1] == line).size()
 
 
 func _check_at_once() -> void:

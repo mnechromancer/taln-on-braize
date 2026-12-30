@@ -38,6 +38,8 @@ const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"
 const BEST_ICONS: Dictionary[StringName, StringName] = {&"crowd": &"meteor", &"crush": &"earth.right", &"sick": &"burst"}
 ## How wide each film on the wall is: half of what it was taken at.
 const WALL_WIDE := 240.0
+## Those of Roshar have longer names, and there are only five.
+const PAST_WIDE := 288.0
 const WAY_WIDE := 208.0
 ## Between the film of his best moment and the edge of its plate.
 const FILM_EDGE := 12.0
@@ -323,15 +325,15 @@ func ask_story() -> void:
 	if run.pause_menu.said.has_any():
 		_row(KitText.SAID_TITLE, "", MenuLook.TEXT, _said, &"said")
 	if films:
-		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(story.tuning.stations, 3, ask_story), &"moments")
+		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(story.tuning.stations, WALL_WIDE, ask_story), &"moments")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
 
 
 ## The best moment of each of these, on one wall. from: the screen it goes back to.
-func ask_moments(of: Array[KitStation], in_a_row: int, from: Callable) -> void:
+func ask_moments(of: Array[KitStation], wide: float, from: Callable) -> void:
 	_open(&"moments", KitText.MOMENTS, "")
-	_column.add_child(KitMomentWall.new(_places_of(of), in_a_row, WALL_WIDE))
+	_column.add_child(KitMomentWall.new(_places_of(of), 3, wide, true))
 	_row(KitText.BACK, "", MenuLook.DIM, from, &"back")
 	_rows[0].grab_focus()
 
@@ -340,7 +342,7 @@ func _places_of(of: Array[KitStation], on_the_way: bool = false) -> Array[Dictio
 	var all: Array[Dictionary] = []
 	for i in of.size():
 		var words: Dictionary = KitText.station(of[i].id)
-		all.append({"id": KitMoment.way_name(i) if on_the_way else of[i].id, "name": words.name, "icon": words.icon})
+		all.append({"id": KitMoment.way_name(i) if on_the_way else of[i].id, "name": KitText.STATIONS_SHORT.get(of[i].id, words.name), "icon": words.icon})
 	return all
 
 
@@ -633,7 +635,7 @@ func ask_past() -> void:
 		if best > 0.0:
 			MenuLook.tag(_rows[-1], KitText.PAST_SO_FAR % KitText.past_best(station.id, best), KitIcons.image(&"tally", 1), MenuLook.TEXT)
 	if has_moments(run.story.tuning.past):
-		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(run.story.tuning.past, 3, ask_past), &"moments")
+		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(run.story.tuning.past, PAST_WIDE, ask_past), &"moments")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
 

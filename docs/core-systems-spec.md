@@ -1944,6 +1944,19 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.55 — 2026-12-30 (P2-141: what two strangers didn't get on the newest screens)
+
+Two judges who know nothing about the game looked at eight pictures: a run with all four kits, the Well from both sides, the pause, two end screens, the stations and the wall of best moments.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The first time one of the Well's nine stones goes dark a card says what that means**: they got a ninth of it, and it is on the side they came in on. Once ever, and not where nobody counts for him | `KitWell.went_dark`, `KitText.WELL_STONE_CARD` | "They could just be decoration", 30 % sure at best |
+| 2 | On the end screen he put out one of the nine lights up there. Before, one "went out" | `KitText.LIGHT_OUT`, `LIGHT_LAST`, `LIGHT_BACK` | "This sounds bad, but it is listed under winning". Since v2.54 a stone of the Well that goes dark is bad, so the two may not sound the same |
+| 3 | "New station: The Gates, with Earthshaper", "New: The whole way, all nine in a row", "111 m/s at a landing" | `KitText.GAIN_*`, `END_FASTEST_YET` | "The Gates is open" isn't English, nobody knew which way, and 111 of what |
+| 4 | Under each film of the wall it says what it shows in words, "nothing yet" where there is none. At the end of the whole way, where they are smaller, it is still the picture and the number | `KitMomentWall` | "11 of what?" |
+| 5 | Under the stations' pictures: Parting and Muster without their article | `KitText.STATIONS_SHORT` | The two names touched |
+| 6 | The pictures of the two mouse buttons are dark but for the one he presses | `things.txt` | At their smallest nobody could tell left from right |
+
 ### v2.54 — 2026-12-30 (P2-140: the Well has a body)
 
 What the whole run is about was a flat pool with nine gray blocks round it. How much of it is left stood in a bar at the top and nowhere else.

@@ -194,6 +194,8 @@ const WELL := "Well"
 const HEALTH := "Health"
 ## The first thing he is told, ever: what it is all about.
 const WELL_CARD := ["The Well", "It's behind you. They all want to get in. If it goes dark, the run is over."]
+## The first time one of its nine stones goes dark (P2-141).
+const WELL_STONE_CARD := ["The Well", "They got a ninth of it, so one of its nine stones is dark. It's on the side they came in on."]
 ## The first time the Thunderclast goes for the Well.
 const WALKS_CARD := ["Don't let it in", "If it gets to the Well the run is over, however full that is. You can still hurt it."]
 ## The first time one of their marks is under him.
@@ -211,8 +213,8 @@ const STORY_LINE := "One station a run.\nThere are nine."
 const STORY_LINE_HELD := "One station a run.\nYou have Held %d of %d."
 ## Under their pictures on his way.
 const STATIONS_SHORT: Dictionary[StringName, String] = {
-	&"shelf": "The Shelf", &"watch": "The Watch", &"gates": "The Gates", &"quiet_field": "Quiet Field", &"parting": "The Parting",
-	&"descent": "Descent", &"muster": "The Muster", &"stair": "The Stair", &"count": "The Count",
+	&"shelf": "The Shelf", &"watch": "The Watch", &"gates": "The Gates", &"quiet_field": "Quiet Field", &"parting": "Parting",
+	&"descent": "Descent", &"muster": "Muster", &"stair": "The Stair", &"count": "The Count",
 }
 const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"shelf": {
@@ -678,9 +680,9 @@ const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
-const LIGHT_OUT := "The Well stands, so one of the nine lights behind it went out. %d to go"
-const LIGHT_LAST := "The last of the nine lights behind the Well went out"
-const LIGHT_BACK := "The Well is dark, so one of the nine lights behind it came back. %d to go"
+const LIGHT_OUT := "You put out one of the nine lights up there. %d to go"
+const LIGHT_LAST := "You put out the last of the nine lights up there"
+const LIGHT_BACK := "The Well went dark, so one of the nine lights up there burns again. %d to go"
 ## The Well closed at a station: the next time there.
 ## What the run gave him, first on the end screen (P2-119): what he is asked once he
 ## goes on, and where he can go now.
@@ -688,17 +690,17 @@ const GAIN_TITLE := "What it gives you"
 const GAIN_BACK := "A memory comes back"
 const GAIN_GIVE := "You can give up a memory for a harder kit"
 const GAIN_KNACK := "Pick one of a kit's two ways"
-const GAIN_OPEN := "%s is open"
+const GAIN_OPEN := "New station: %s"
 ## The kit he gets there is what draws him on.
-const GAIN_OPEN_KIT := "%s is open. %s is there"
-const GAIN_WAY := "The whole way is open"
+const GAIN_OPEN_KIT := "New station: %s, with %s"
+const GAIN_WAY := "New: The whole way, all nine in a row"
 ## Back at a station he had Held.
 const END_WITHOUT := "Held without: %s"
 const END_FEWER := "Fewer of them come the next time"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
 const END_COMBOS := "%d of 12 combos"
 const END_FASTEST := "Your fastest landing: %d m/s"
-const END_FASTEST_YET := "%d m/s"
+const END_FASTEST_YET := "%d m/s at a landing"
 ## His best of a run on Roshar (P2-129): how many of what, or how fast.
 const PAST_BEST: Dictionary[StringName, String] = {
 	&"eleven": "The town stood, in %d:%02d",
@@ -736,7 +738,10 @@ const END_MOST: Dictionary[StringName, String] = {
 }
 ## Under the film of his best moment (P2-139), and where nobody counts.
 const MOMENT_FORT := "A Fortress comes down"
+const MOMENT_FORT_SHORT := "a Fortress"
 const MOMENTS := "Your best moments"
+## Where there is no film of a station yet.
+const MOMENT_NONE := "nothing yet"
 const MOMENT_UNCOUNTED: Dictionary[StringName, String] = {
 	&"crowd": "In one landing",
 	&"crush": "Under a wall",

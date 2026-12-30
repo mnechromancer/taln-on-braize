@@ -290,6 +290,9 @@ func set_up() -> void:
 		if Meta.state().know_kit_hint(&"bet"):
 			# Its bar runs already.
 			card_now(KitText.BET_CARD[0], KitText.BET_CARD[1], KitLook.PALETTE.color(&"honor"), &"bet"))
+	(run.get_node(^"KitWell") as KitWell).went_dark.connect(func(left: int) -> void:
+		if left > 0 and run.story.tells_of_well() and Meta.state().know_kit_hint(&"well_stone"):
+			card_now(KitText.WELL_STONE_CARD[0], KitText.WELL_STONE_CARD[1], KitLook.PALETTE.color(&"honor"), &"well"))
 	run.combo_done.connect(_on_combo)
 	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT, &"", &"hand"))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:

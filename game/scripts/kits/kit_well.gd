@@ -14,6 +14,9 @@ const STONE := &"Well_Stone"
 const UNLIT := 1 << 1
 
 
+## One of the nine has gone dark, and so many still have their light.
+signal went_dark(left: int)
+
 ## One of the nine.
 class Stone:
 	var node: MeshInstance3D
@@ -140,6 +143,7 @@ func _go_dark(one: Stone) -> void:
 	run.fx.puff(one.node.global_position + Vector3.UP * 0.4, tuning.dust, KitLook.PALETTE.color(&"rock"), 5.0)
 	run.sounds.play_later(tuning.heard_after, &"light_out", null)
 	run.shake(tuning.shake)
+	went_dark.emit(lit())
 
 
 func _follow(one: Stone, delta: float) -> void:

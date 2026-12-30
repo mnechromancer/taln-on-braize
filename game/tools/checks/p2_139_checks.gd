@@ -247,10 +247,25 @@ func _check_wall() -> void:
 		await process_frame
 	_check("Wall: a place for each of the nine", menu.asks == &"moments" and wall.get_child_count() == tuning.stations.size(), "%d" % wall.get_child_count())
 	_check("Wall: the one he has goes on there, the others are dark", wall.films[0] != null and wall.films.filter(func(one: KitMoment.Film) -> bool: return one != null).size() == 1 and wall.find_children("*", "KitMomentView", true, false).size() == 1, "")
-	_check("Wall: its place's name and what it shows", _texts(wall).contains(KitText.STATIONS[&"shelf"].name) and _texts(wall).contains("| 12"), "")
+	_check("Wall: its place's name and what it shows", _texts(wall).contains(KitText.STATIONS_SHORT[&"shelf"]) and _texts(wall).contains(KitText.END_MOST[&"crowd"] % 12) and _texts(wall).count(KitText.MOMENT_NONE) == 8, _texts(wall))
 	_check("Wall: every place as wide as its film", range(9).all(func(i: int) -> bool: return is_equal_approx((wall.get_child(i) as Control).size.x, KitMenu.WALL_WIDE)), "")
 	var panel: Rect2 = (menu._column.get_parent() as Control).get_global_rect()
 	_check("Wall: all of it in the window", Rect2(0, 0, 1280, 720).encloses(panel), "%s" % panel)
+	# Whatever it shows, its words fit under it.
+	var had: Dictionary = meta.moments.duplicate(true)
+	for of: Array in [[tuning.stations, KitMenu.WALL_WIDE], [tuning.past, KitMenu.PAST_WIDE]]:
+		for kind: StringName in [KitMoment.CROWD, KitMoment.CRUSH, KitMoment.SICK, KitMoment.FORT]:
+			for uncounted: bool in [false, true]:
+				for station: KitStation in of[0]:
+					meta.moments[station.id] = {"kind": String(kind), "many": 188, "worth": 1.0, "uncounted": uncounted}
+				var one := KitMomentWall.new(menu._places_of(of[0]), 3, of[1], true)
+				root.add_child(one)
+				await process_frame
+				var wide: float = one.get_children().reduce(func(most: float, column: Control) -> float: return maxf(most, column.get_combined_minimum_size().x), 0.0)
+				if wide > of[1]:
+					_check("Wall: words that fit under it", false, "%s %s %.0f of %.0f" % [kind, uncounted, wide, of[1]])
+				one.free()
+	meta.moments.assign(had)
 	for i in 30:
 		await process_frame
 	menu.press(0)

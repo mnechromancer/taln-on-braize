@@ -15,8 +15,8 @@ var _places: Array[Control] = []
 var _next: int = 0
 
 
-## of: {id, name, icon} for each.
-func _init(of: Array[Dictionary], in_a_row: int, wide: float) -> void:
+## of: {id, name, icon} for each. in_words: what it shows in words, where there is room.
+func _init(of: Array[Dictionary], in_a_row: int, wide: float, in_words: bool = false) -> void:
 	columns = in_a_row
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -46,13 +46,17 @@ func _init(of: Array[Dictionary], in_a_row: int, wide: float) -> void:
 		called.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(called)
 		if not there:
+			if in_words:
+				line.add_child(MenuLook.label(KitText.MOMENT_NONE, NAME_SIZE, MenuLook.DIM))
 			continue
-		# What it shows, by the blow's picture: a line of words is wider than the film.
 		var kept: Dictionary = Meta.state().moments[one.id]
 		var kind := StringName(kept.get("kind", ""))
 		if KitMoment.ICONS.has(kind):
 			line.add_child(KitIcons.image(KitMoment.ICONS[kind], 1))
-		if kind != KitMoment.FORT and not kept.get("uncounted", false):
+		if in_words and KitMoment.ICONS.has(kind):
+			line.add_child(MenuLook.label(KitText.MOMENT_FORT_SHORT if kind == KitMoment.FORT
+					else KitMenu.words_for(kind, int(kept.get("many", 0)), kept.get("uncounted", false)), NAME_SIZE, MenuLook.DIM))
+		elif kind != KitMoment.FORT and not kept.get("uncounted", false):
 			line.add_child(MenuLook.label(str(int(kept.get("many", 0))), NAME_SIZE, MenuLook.TEXT))
 
 
