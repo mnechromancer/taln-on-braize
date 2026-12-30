@@ -214,6 +214,35 @@ func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: Packe
 	pictures.set_frames(figure, FigurePictures.DOING_STAND, FigurePoses.flat(FigurePoses.breath(stand, up, BREATHS)))
 	pictures.set_frames(figure, FigurePictures.DOING_STRIKE, FigurePoses.flat(FigurePoses.there_and_back(stand, blow, BLOWS)))
 	pictures.set_frames(figure, FigurePictures.DOING_THROWN, limp)
+	# Another body of the same kind moves alike.
+	var others: PackedStringArray = tuning.others.get(called, PackedStringArray())
+	for i in others.size():
+		_foe(other_body(called, i + 1), others[i], gait, stand, blow, limp, from, coarse, tints, whose)
+
+
+## What another body of a kind is called, from 1 on.
+static func other_body(called: StringName, which: int) -> StringName:
+	return StringName("%s_%d" % [called, which])
+
+
+## Somebody of theirs who has just come gets one of its kind's bodies (P2-137).
+func dress(slot: int) -> void:
+	if pictures == null or slot < 0:
+		return
+	var swarm: SwarmServer = run.swarm()
+	var called: StringName = swarm.get_enemy_type(slot).figure
+	var body: StringName = body_of(swarm.get_enemy_serial(slot), called)
+	if body != called:
+		swarm.set_enemy_figure(slot, body)
+
+
+## The body of the so-manieth who came. By no dice, so that a run with the same seed goes
+## the same; not by turns either: every second of them isn't there at one of his stations,
+## and he could tell by the body.
+func body_of(serial: int, called: StringName) -> StringName:
+	var many: int = tuning.others.get(called, PackedStringArray()).size()
+	var which: int = posmod(hash(serial), many + 1)
+	return other_body(called, which) if which > 0 else called
 
 
 ## Who walks behind a slab keeps its arms on it; an elite also crouches, leaps

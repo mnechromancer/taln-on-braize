@@ -163,6 +163,7 @@
 | P2-134: What blows take off him: plates that come off Taln as what he takes adds up, and are back on when he returns, as the Art Direction has it (his words of 2026-12-29: "then further model/map work"; spec v2.48) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | P2-135: Their talk without the comeback at the end: 193 pieces shorter (his words of 2026-12-29: "Go hard on these tonight, especially on dialogue"; spec v2.49) | Feature | 🔶 In Progress — built and checked, judged blind; **your ear next** |
 | P2-136: What each of his buttons does, by picture, in the pause; a page of settings has the screen to itself (his words of 2026-12-29: "a well-balanced visual UI that's not all text", "tight tight tight"; spec v2.50) | Feature | 🔶 In Progress — built and checked; **your eye next** |
+| P2-137: More bodies for the crowd: three walkers, two runners, two brutes; the ground is whole at the end of the whole way (his words of 2026-12-29: "further model/map work"; spec v2.51) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

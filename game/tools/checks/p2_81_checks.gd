@@ -338,6 +338,19 @@ func _check_kept() -> void:
 	_check("Kept: his story begun over, there is no way either", meta.march_third.is_empty() and meta.march_far == 0, "")
 
 
+## Without his footing he went through the ground just before the last Thunderclast fell (P2-137).
+func _falls_through() -> void:
+	var taln: KitTaln = run.taln()
+	run.story.without = run.story.without.duplicate()
+	if not run.story.has_rule(KitStation.Rule.FOOTING):
+		run.story.without.append(run.story.tuning.station(&"shelf"))
+	run.story._on_landed_hard(taln.global_position, 30.0, 0)
+	run.story._on_landed_hard(taln.global_position + Vector3(9.0, 0.0, 0.0), 30.0, 0)
+	run.story._fall(taln)
+	await _ticks(2)
+	_check("Wall: he is under the ground, and another place is about to break", taln.state == KitTaln.State.UNDER and run.story.holes.size() == 2, "%d" % run.story.holes.size())
+
+
 func _check_wall() -> void:
 	meta.wipe()
 	_all_held()
@@ -349,7 +362,9 @@ func _check_wall() -> void:
 	run._ring(run.walker, 30, Vector3(0, 0, -40), 6.0)
 	run.foes.send(KitFoes.PORTER, Vector3(0, 0, -30))
 	await _ticks(3)
+	await _falls_through()
 	run.breaker.hurt(1.0e7, run.breaker.global_position)
+	_check("Wall: the ground is whole again, and he comes up out of what broke", run.story.holes.is_empty() and run.taln().state != KitTaln.State.UNDER, "")
 	await _ticks(20)
 	run._next_wave = 0.0
 	run._next_throw = 0.0

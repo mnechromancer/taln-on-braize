@@ -124,7 +124,7 @@ func _send_elite(at: Vector3, tougher: float) -> void:
 
 
 func send(type: SwarmType, at: Vector3, tougher: float = 1.0) -> Foe:
-	var slot: int = swarm.spawn(type, run.within_map(at, type.radius + 0.5), tougher, 1.0)
+	var slot: int = run.send(type, run.within_map(at, type.radius + 0.5), tougher)
 	if slot < 0:
 		return null
 	var foe := Foe.new()
@@ -511,7 +511,7 @@ func _let_out(at: Vector3, toward: Vector3, n: int, stunned: float) -> void:
 	for i in n:
 		var angle: float = face + (i - (n - 1) * 0.5) * 0.5
 		var way := Vector3(sin(angle), 0.0, cos(angle))
-		var slot: int = swarm.spawn(run.walker, run.open_near(at + way * 2.6), 1.0, 1.0)
+		var slot: int = run.send(run.walker, run.open_near(at + way * 2.6))
 		if slot >= 0:
 			swarm.stagger(slot, stunned)
 

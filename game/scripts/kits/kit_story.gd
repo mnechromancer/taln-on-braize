@@ -412,7 +412,7 @@ func shows(at: Vector3) -> bool:
 # --- his footing -----------------------------------------------------------------
 
 func _on_landed_hard(at: Vector3, _speed: float, _hits: int) -> void:
-	if not has_rule(KitStation.Rule.FOOTING) or at.y > 1.0:
+	if not has_rule(KitStation.Rule.FOOTING) or at.y > 1.0 or is_quiet():
 		return
 	if holes.size() >= MOST_HOLES:
 		_close(holes[0])
@@ -428,6 +428,16 @@ func _on_landed_hard(at: Vector3, _speed: float, _hits: int) -> void:
 	hole.ring.global_position = hole.at + Vector3.UP * 0.05
 	hole.ring.scale = Vector3(1.0, 0.0, 1.0) * by(KitStation.Rule.FOOTING).hole_radius + Vector3.UP
 	holes.append(hole)
+
+
+## Nothing breaks under him any more, and he comes up out of what did (P2-137): on the
+## whole way he lay under the map at its end until he pressed for it.
+func mend_ground() -> void:
+	for hole: Hole in holes.duplicate():
+		_close(hole)
+	if _fallen_left > 0.0 and not run.hands.held(&"under"):
+		run.hands.come_up()
+	_fallen_left = -1.0
 
 
 func _close(hole: Hole) -> void:

@@ -920,7 +920,14 @@ func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
 		var out: float = radius * sqrt((i + 0.5) / maxf(n, 1.0))
 		var angle: float = i * 2.399963 + rng.randf() * 0.4
 		var spot: Vector3 = within_map(at + Vector3(cos(angle), 0.0, sin(angle)) * out, 1.0)
-		_swarm.spawn(story.one_of(type), spot, tougher, 1.0)
+		send(story.one_of(type), spot, tougher)
+
+
+## One of theirs, in one of its kind's bodies. Its slot, or -1 where there is no room.
+func send(type: SwarmType, at: Vector3, tougher: float = 1.0) -> int:
+	var slot: int = _swarm.spawn(type, at, tougher, 1.0)
+	figures.dress(slot)
+	return slot
 
 
 ## So many of them there, as strong as a wave is now.

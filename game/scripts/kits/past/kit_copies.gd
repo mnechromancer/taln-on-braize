@@ -166,7 +166,7 @@ func _on_used(_ability: StringName, by_itself: bool, kit: Kit) -> void:
 		match kit.id:
 			&"summon":
 				for i in station.copy_calls:
-					run.swarm().spawn(run.walker, run.open_near(copy.at + Vector3(i * 1.8 - station.copy_calls * 0.9, 0.0, 1.4)), 1.0, 1.0)
+					run.send(run.walker, run.open_near(copy.at + Vector3(i * 1.8 - station.copy_calls * 0.9, 0.0, 1.4)))
 				run.fx.ring(copy.at, 2.2, KitLook.foe_light(), 0.4)
 			&"earth":
 				# A row of them on the ground, up to where he stands.

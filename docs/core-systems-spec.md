@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.51 — 2026-12-30 (P2-137: a crowd of different ones, and up out of the ground at the end)
+
+Every walker was the same walker. A wave of thirty looked like one of them thirty times.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Three walkers, two runners, two brutes.** Each has kept another part of what it was: one tall horn and a spined back; a long face, a belt and nothing for a chest; a ridge and a tail; one horn and one great arm. Same joints, height, light, Health and pace, so a kind still reads as that kind | `art/blender/kit_foes`, `others` in `kit_figure_tuning.tres` | "Further model/map work" (2026-12-29). The outline is what differs, since a plate more on a chest is nothing at 40 pixels |
+| 2 | Which body somebody has goes by its number, through a hash and by no dice. Whoever isn't there at The Parting comes in the same bodies in the same parts | `KitFigures.dress`, `body_of`, `KitRun.send` | The same seed goes the same, and he can't tell by the body who is there |
+| 3 | Room for 512 layers of pictures, 256 before (128 MB) | `KitFigureTuning.layers` | Three bodies are three times the pictures. 136 of them round a camera that never stops turning for 30 s: 15,900 drawn; in the old room 29,500, since it threw away what it needed again |
+| 4 | **At the end of the whole way the ground is whole.** Nothing breaks under him any more, and if he has just fallen through he comes up | `KitStory.mend_ground`, `KitMarch.begin_quiet` | A run of random presses lay under the map there until it happened to press for it |
+
 ### v2.50 — 2026-12-30 (P2-136: what each of his buttons does, in the pause)
 
 With four kits he has up to 25 things he can do. The HUD shows those of the kit in his hand, and what one of them does stood on a card once, the first time.

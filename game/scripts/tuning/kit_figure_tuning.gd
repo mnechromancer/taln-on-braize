@@ -25,6 +25,11 @@ extends Resource
 ## And no more once that took this long.
 @export_range(0.1, 10.0, 0.1, "suffix:ms") var people_ms: float = 10.0
 
+@export_group("Theirs")
+## The other bodies of a kind, as nodes of kit_foes.glb, by its figure (P2-137): whoever comes
+## has one of them, all in equal parts. Empty: every one of a kind looks the same.
+@export var others: Dictionary[StringName, PackedStringArray] = {}
+
 @export_group("Army")
 ## One of his army this near the eye is only an outline, so he never fills the
 ## picture: metres in the ordinary view, more the closer the sight brings him.

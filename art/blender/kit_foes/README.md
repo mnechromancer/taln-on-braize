@@ -37,10 +37,10 @@ swarm's come out in all of a kind's bodies, by `KitFigures.dress` and `others` i
 
 | Node | Figure | Triangles | What it has kept |
 | --- | --- | --- | --- |
-| `KitWalkerB` | `kit_walker_1` | 0B | one tall horn, its back with three spines, its right side |
-| `KitWalkerC` | `kit_walker_2` | 0C | a long face, both shoulders, a belt, its shins; nothing where its chest was |
-| `KitRunnerB` | `kit_runner_1` | 0D | a ridge down its back, a tail with a plate at the end |
-| `KitBruteB` | `kit_brute_1` | 0E | one horn and one arm, twice what it needs of both |
+| `KitWalkerB` | `kit_walker_1` | 620 | one tall horn, its back with three spines, its right side |
+| `KitWalkerC` | `kit_walker_2` | 556 | a long face, both shoulders, a belt, its shins; nothing where its chest was |
+| `KitRunnerB` | `kit_runner_1` | 418 | a ridge down its back, a tail with a plate at the end |
+| `KitBruteB` | `kit_brute_1` | 636 | one horn and one arm, twice what it needs of both |
 
 ## What you learned
 

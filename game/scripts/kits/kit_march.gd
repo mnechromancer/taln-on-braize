@@ -299,6 +299,7 @@ func begin_quiet() -> void:
 	_slow_left = FALLS_SLOW
 	run.swarm().kill_in_radius(run.taln().global_position, 500.0, 999.0)
 	run.foes.leave()
+	story.mend_ground()
 	# What still stands is stone and nothing more.
 	for stone in run.outposts:
 		stone.is_shut = stone.is_shut or not stone.is_down

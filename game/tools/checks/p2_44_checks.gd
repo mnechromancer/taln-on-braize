@@ -25,6 +25,7 @@ func _run() -> void:
 	figures = run.figures
 	pictures = figures.pictures
 	_check_read()
+	_check_others()
 	_check_picture()
 	_check_view()
 	_check_room()
@@ -67,7 +68,7 @@ func _is(color: Color, role: StringName) -> bool:
 
 func _check_read() -> void:
 	var heights: Array[String] = []
-	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + TRADES + ARMY.size() + 1
+	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + _others() + TRADES + ARMY.size() + 1
 	for type: SwarmType in [run.walker, run.runner, run.slinger, run.brute]:
 		var high: float = pictures.get_height(pictures.find_figure(type.figure))
 		heights.append("%s %.2f of %.2f" % [type.id, high, type.body_height])
@@ -75,6 +76,55 @@ func _check_read() -> void:
 	for sort in ARMY:
 		ok = ok and pictures.find_figure("kit_%s" % sort) >= 0
 	_check("Taln, the enemies and eight of the army are read; an enemy is about as tall as what a shot can hit", ok, ", ".join(heights))
+
+
+func _others() -> int:
+	var many: int = 0
+	for nodes: PackedStringArray in figures.tuning.others.values():
+		many += nodes.size()
+	return many
+
+
+## The other bodies of a kind (P2-137): as tall, on the same joints, and all of them seen in a crowd.
+func _check_others() -> void:
+	var scene: Node = KitFigures.FOES.instantiate()
+	var kinds: Dictionary[StringName, String] = {&"kit_walker": "KitWalker", &"kit_runner": "KitRunner", &"kit_brute": "KitBrute"}
+	var faults: Array[String] = []
+	for called: StringName in figures.tuning.others:
+		var nodes: PackedStringArray = figures.tuning.others[called]
+		var joints: Array = (scene.get_node(kinds[called]).get_meta("extras") as Dictionary)["joints"]
+		var high: float = pictures.get_height(pictures.find_figure(called))
+		for i in nodes.size():
+			var figure: int = pictures.find_figure(KitFigures.other_body(called, i + 1))
+			if figure < 0 or (scene.get_node(nodes[i]).get_meta("extras") as Dictionary)["joints"] != joints or absf(pictures.get_height(figure) / high - 1.0) > 0.35:
+				faults.append(nodes[i])
+	scene.free()
+	_check("Another body of a kind stands on the same joints and is about as tall", faults.is_empty() and _others() >= 4, "%d of them, faults %s" % [_others(), faults])
+	var swarm: SwarmServer = run.swarm()
+	swarm.clear_all()
+	var bodies: Dictionary[StringName, int] = {}
+	var slots: Array[int] = []
+	for i in 300:
+		slots.append(run.send(run.walker, run.open_near(Vector3(0.0, 0.0, -60.0))))
+	for slot in slots:
+		var body: StringName = _body_of(slot, run.walker)
+		bodies[body] = bodies.get(body, 0) + 1
+	_check("A crowd of walkers comes in all its bodies, about as many of each", bodies.size() == 3 and bodies.values().min() > 70, str(bodies))
+	# At one of his stations every second of them isn't there: he mustn't tell it by the body.
+	var second: Dictionary[StringName, Vector2i] = {}
+	for i in slots.size():
+		var body: StringName = _body_of(slots[i], run.walker)
+		second[body] = second.get(body, Vector2i.ZERO) + (Vector2i.DOWN if i % 2 == 1 else Vector2i.RIGHT)
+	_check("Every second of them has no body of its own", second.values().all(func(of: Vector2i) -> bool: return absi(of.x - of.y) < 24), str(second))
+	swarm.clear_all()
+	var slinger: int = run.send(run.slinger, Vector3(0.0, 0.0, -60.0))
+	_check("A slinger has only the one", _body_of(slinger, run.slinger) == &"kit_slinger", "")
+	swarm.clear_all()
+
+
+## Which body one of them was given, by the number it has.
+func _body_of(slot: int, type: SwarmType) -> StringName:
+	return figures.body_of(run.swarm().get_enemy_serial(slot), type.figure)
 
 
 # --- a picture -------------------------------------------------------------------
