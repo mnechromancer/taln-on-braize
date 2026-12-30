@@ -18,7 +18,15 @@ var _which: int = 0
 func _ready() -> void:
 	name = "LastLook"
 	_which = clampi(_land.out - (1 if _run.light_turned < 0 else 0), 0, KitLandmark.LIGHTS - 1)
-	_build(KitText.light_line(_run.light_turned > 0, Meta.state().lights_out.get(_run.layout.id, 0)) if _run.light_turned != 0 else "", LINE_BIG)
+	var out: int = Meta.state().lights_out.get(_run.layout.id, 0)
+	var line: String = ""
+	if _run.light_turned != 0:
+		line = KitText.light_line(_run.light_turned > 0, out)
+	elif _run.onward.lights > 0:
+		# Those went out while it went on, the last of them is what he sees.
+		_which = maxi(_land.out - 1, 0)
+		line = KitText.lights_line(_run.onward.lights, out)
+	_build(line, LINE_BIG)
 	_dim(0.0, 0.0)
 
 

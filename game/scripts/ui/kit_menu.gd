@@ -73,6 +73,8 @@ var _into: Container
 var _half: float = MAP_WIDTH
 ## What the tile he is on is about, under all of them. null where there are none.
 var _about: Label
+## What a run he begins now is like, over the kits.
+var _long: Label
 var _rows: Array[Button] = []
 var _answers: Array[Callable] = []
 var _held: float = 0.0
@@ -201,7 +203,7 @@ func press(index: int) -> void:
 	var answer: Callable = _answers[index]
 	UiSounds.press(_rows[index])
 	# These lie over this screen, and it is there again after them.
-	if answer != _settings and answer != _said:
+	if answer != _settings and answer != _said and answer != _how_long:
 		_shut()
 	answer.call()
 
@@ -249,20 +251,38 @@ func ask_start() -> void:
 	if run.story.tuning.past_on:
 		_row(KitText.PAST_ROW, KitText.PAST_LINE, KitLook.PALETTE.color(&"day_low"), ask_past, &"roshar")
 	_column.add_child(MenuLook.label(KitText.FREE_TITLE, 20, MenuLook.HONOR))
-	_column.add_child(MenuLook.label(KitText.START_LINES[run.progress.kits_in_a_run()], 16, MenuLook.TEXT))
+	_long = MenuLook.label(KitText.START_LINES[run.progress.kits_in_a_run()], 16, MenuLook.TEXT)
+	_column.add_child(_long)
 	var all: bool = run.layout.kits_most == 0
 	_tiles(run.kits.size() + int(all))
 	for kit in run.kits:
 		_tile(KitText.NAMES[kit.id], KitText.KIT_LINES[kit.id], kit.color(), _begin.bind(kit.id, false), KitIcons.image(kit.id, 3), KIT_HIGH)
 	if all:
 		_tile(KitText.ALL_NAME, KitText.ALL_LINE, MenuLook.HONOR, _begin.bind(&"meteor", true), KitIcons.image(&"all_four", 3), KIT_HIGH)
-	_beside()
-	_half = TILES_WIDTH - (LAST_WIDE + APART) * 2.0
+	_two_columns((TILES_WIDTH - APART) * 0.5)
 	_row(KitText.MAP_ROW % KitText.MAPS[run.layout.id][0], "", MenuLook.TEXT, ask_map, &"map")
-	_half = LAST_WIDE
+	if KitOnward.tuning.on:
+		_row("", "", MenuLook.TEXT, _how_long, &"thunderclast")
+		_say_how_long()
 	_row(UiText.SETTINGS_TITLE, "", MenuLook.TEXT, _settings, &"settings")
 	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()
+
+
+## One Thunderclast, or on until the Well closes (P2-144). It stays as he sets it.
+func _how_long() -> void:
+	Meta.state().set_goes_on(not Meta.state().goes_on)
+	_say_how_long()
+
+
+## The row says how it is now, the line over the kits what that means.
+func _say_how_long() -> void:
+	var on: bool = Meta.state().goes_on
+	var index: int = _answers.find(_how_long)
+	_rows[index].text = "%d   %s" % [index + 1, KitText.LONG_ROW[int(on)]]
+	MenuLook.set_icon(_rows[index], &"well" if on else &"thunderclast")
+	var best: String = KitText.longest(Meta.state().longest.get(run.layout.id, {}))
+	_long.text = KitText.START_LINES[run.progress.kits_in_a_run()] if not on else KitText.LONG_LINE + ("" if best.is_empty() else "\n" + best)
 
 
 func _settings() -> void:
@@ -918,7 +938,7 @@ func _stays() -> void:
 ## Under the maps, a row for the one he looks at: what of his is there. No row
 ## where he has left nothing anywhere.
 func _yours_there(on: Array[StringName]) -> void:
-	if on.all(func(map: StringName) -> bool: return left_on(map).is_empty()):
+	if on.all(func(map: StringName) -> bool: return there_on(map).is_empty()):
 		return
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -931,13 +951,22 @@ func _yours_there(on: Array[StringName]) -> void:
 			for old in row.get_children():
 				row.remove_child(old)
 				old.queue_free()
-			var what: Array[Array] = left_on(on[i])
+			var what: Array[Array] = there_on(on[i])
 			if not what.is_empty():
 				row.add_child(MenuLook.label(KitText.YOURS, 15, MenuLook.DIM))
 			for one in what:
 				row.add_child(MenuLook.fact(one[0], one[2]))
 		_rows[i].focus_entered.connect(show_it)
 		_rows[i].mouse_entered.connect(show_it)
+
+
+## And how far he has come there, where a run goes on.
+static func there_on(map: StringName) -> Array[Array]:
+	var out: Array[Array] = left_on(map)
+	if KitOnward.tuning.on and Meta.state().longest.has(map):
+		var far: Dictionary = Meta.state().longest[map]
+		out.append([&"time", "", KitText.longest_short(far)])
+	return out
 
 
 ## The same in a line. Empty where there is nothing.
@@ -1130,6 +1159,10 @@ func end_facts() -> Array[Array]:
 		facts.append([&"tally", KitText.END_MARKS[2] % marks if marks > 1 else KitText.END_MARKS[marks]])
 		if dark and not run.story.march and not run.story.is_trying and run.story.eases(run.story.station.id) < run.story.eased:
 			facts.append([&"they", KitText.END_FEWER])
+	if run.onward.on:
+		var fell: int = run.onward.fell
+		var one: int = int(fell != 1)
+		facts.append([&"thunderclast", KitText.END_FELL[one] % fell, str(fell), KitText.BIG_FELL[one]])
 	var time: String = KitText.END_TIME % [seconds / 60, seconds % 60]
 	facts.append([&"time", time] if run.story.past else [&"time", time, time, KitText.BIG_TIME])
 	# How many of them there are is all that counts then, not how fast he was.
@@ -1147,6 +1180,8 @@ func end_facts() -> Array[Array]:
 		facts.append([&"bet", KitText.END_BET_DONE])
 	if run.bets.stones > 0:
 		facts.append([&"bet", KitText.more_stones(run.bets.stones, run.bets.pot())])
+	if run.onward.lights > 0:
+		facts.append([&"land_light", KitText.lights_line(run.onward.lights, Meta.state().lights_out.get(run.layout.id, 0))])
 	if run.light_turned != 0:
 		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
 	# At his stations only one that beats the others: there is enough to read.
@@ -1166,6 +1201,8 @@ func end_best() -> Array[Array]:
 		if run.story.past_before > 0.0 and best != run.story.past_before:
 			out.append([KitText.PAST[id].icon, KitText.past_best(id, best)])
 		return out
+	if run.onward.beaten:
+		out.append([&"time", KitText.longest_beaten(run.onward.before, run.onward.fell)])
 	if run.meteor().owned and run.beat_fastest:
 		out.append([&"fast", KitText.END_FASTEST_YET % roundi(run.meteor().fastest)])
 	for what in run.noticed.beaten:
@@ -1177,8 +1214,8 @@ func end_best() -> Array[Array]:
 func next_lines(outcome: Cycle.Outcome) -> Array[String]:
 	if not run.progress.counts:
 		return []
-	var next: int = run.progress.kits_most + 1
-	return [KitText.NEXT_RUN[next] if outcome == Cycle.Outcome.HELD else KitText.HOLD_FOR[next]]
+	var next: int = run.progress.kits_first + 1
+	return [KitText.NEXT_RUN[next] if run.is_as_held(outcome) else KitText.HOLD_FOR[next]]
 
 
 ## All of the end screen's words, a line for each.

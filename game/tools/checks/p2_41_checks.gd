@@ -45,7 +45,7 @@ func _check_start() -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	for i in 10:
 		await process_frame
-	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 10,
+	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 11,
 			", ".join(menu.option_texts()))
 	await create_timer(0.5).timeout
 	menu.press(KitMenu.FIRST_KIT + 1)

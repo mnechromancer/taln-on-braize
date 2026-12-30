@@ -358,6 +358,21 @@ func what_stays() -> Dictionary:
 	return out
 
 
+## The Thunderclast is down and another one comes (KitOnward): what is left of this
+## one lies there from now on, if there is room.
+func leave_heap() -> void:
+	if not is_here() or of_kind(HEAP).size() >= tuning.heaps_most:
+		return
+	var others: Array[Dictionary] = []
+	for one in of_kind(HEAP):
+		others.append({"at": _flat(one.at)})
+	var at: Variant = room_for_a_heap(run.breaker.global_position, others)
+	if at == null:
+		return
+	_lay(HEAP, _flat(at), 1.0, run.clast_kind(), fposmod((at as Vector3).x * 1.7 + others.size(), TAU))
+	run.fx.puff((at as Vector3) + Vector3.UP * 0.4, 24, KitLook.PALETTE.color(&"rock"), 5.0, 0.4, 0.9)
+
+
 ## Those he raised himself and that still stand, the longest first.
 func _his_walls() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

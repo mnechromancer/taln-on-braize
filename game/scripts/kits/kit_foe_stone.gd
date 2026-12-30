@@ -60,6 +60,8 @@ var _body: Node3D
 ## The plain shapes, and the dressed ones (KitDress).
 var _plain: Node3D
 var _dressed: Node3D
+## What the swarm goes round, on a Fortress.
+var _trunk: MeshInstance3D
 var _shape: CollisionShape3D
 var _solid: bool = true
 var _shut_ring: MeshInstance3D
@@ -98,8 +100,8 @@ func _ready() -> void:
 	var trunk := KitLook.part(KitLook.post(radius * 0.55, radius, height * 0.72, 6), dark, Vector3.UP * height * 0.36)
 	_plain.add_child(trunk)
 	# The swarm goes round one that stands; the breaker walks, so they walk with it.
-	if not is_breaker:
-		trunk.add_to_group(StationGround.WALL_BLOCK_GROUP)
+	_trunk = trunk
+	stand_in_the_way(not is_breaker)
 	_plain.add_child(KitLook.part(KitLook.post(radius * 0.8, radius * 0.5, height * 0.3, 6), dark, Vector3.UP * height * 0.85))
 	_plain.add_child(KitLook.part(KitLook.post(radius * 0.5, radius * 0.62, height * 0.12, 6), core, Vector3.UP * height * 0.69))
 	if is_breaker:
@@ -201,6 +203,14 @@ func show_dressed(on: bool) -> void:
 	_shut_ring.visible = is_shut and not is_dressed()
 
 
+## Whether the swarm goes round it. The ground has to be looked at again after it.
+func stand_in_the_way(on: bool) -> void:
+	if on:
+		_trunk.add_to_group(StationGround.WALL_BLOCK_GROUP)
+	else:
+		_trunk.remove_from_group(StationGround.WALL_BLOCK_GROUP)
+
+
 ## Its picture beside its bar and over its place.
 func icon() -> StringName:
 	return ICONS[kind] if is_breaker else (&"fortress_round" if wheel else &"fortress")
@@ -221,6 +231,7 @@ func set_up(full: float, shut: bool) -> void:
 	cut_to(1.0)
 	_shut_ring.visible = shut and not is_dressed()
 	_body.scale = Vector3.ONE
+	_body.position.y = 0.0
 	_coming.clear()
 	nine.clear()
 	if not is_breaker:
@@ -247,6 +258,20 @@ func open_up() -> void:
 func go_under(on: bool) -> void:
 	is_under = on
 	make_solid(not on and not is_down)
+
+
+## So much of it has come up out of the ground (KitOnward), and all of it is so many times
+## its height under at first. Until it stands nobody can hurt it.
+func come_up(share_of_it: float, deep: float) -> void:
+	is_under = share_of_it < 1.0
+	_body.position.y = -height * deep * (1.0 - share_of_it)
+	cut_to(share_of_it)
+
+
+## What is left of a Thunderclast goes into the ground.
+func sink(seconds: float) -> void:
+	if clast:
+		clast.sink(seconds)
 
 
 ## Whether anything runs into it. Whoever is inside is let out first.

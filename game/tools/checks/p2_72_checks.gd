@@ -50,7 +50,7 @@ func _check_start() -> void:
 		await process_frame
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	var texts: Array[String] = menu.option_texts()
-	var at: int = texts.find("9   " + UiText.SETTINGS_TITLE)
+	var at: int = texts.find(UiText.SETTINGS_TITLE)
 	menu._held = 0.0
 	menu.press(at)
 	var settings: SettingsMenu = run.pause_menu.settings
@@ -59,7 +59,7 @@ func _check_start() -> void:
 	await _tap_key(KEY_3)
 	var still: bool = settings.is_open and menu.asks == &"start"
 	await _tap_key(KEY_ESCAPE)
-	_check("Start: Settings opens from there, and Escape goes back to it", at == 8 and opened and still and not settings.is_open and menu.asks == &"start",
+	_check("Start: Settings opens from there, and Escape goes back to it", at == 9 and opened and still and not settings.is_open and menu.asks == &"start",
 			"row %d, opened %s, still %s, asks %s, open %s" % [at, opened, still, menu.asks, settings.is_open])
 	_check("Start: Quit has no number", texts[-1] == KitText.QUIT, texts[-1])
 	run.queue_free()

@@ -178,13 +178,7 @@ func reset() -> void:
 		ring.comes.clear()
 		ring.told = false
 		_hide_marks(ring)
-		for number in ring.def.places:
-			var stands: bool = not number in ring.def.open
-			if stands and ring.stones[number] == null:
-				var stone := KitRingStone.new(ring.def, number, ring.look)
-				stone.transform = _there(ring.def, number)
-				ring.node.add_child(stone)
-				ring.stones[number] = stone
+		_fill(ring)
 		_turn_to(ring, 0.0)
 		_look_again(ring)
 
@@ -368,6 +362,33 @@ func _on_fortress_fell(stone: KitFoeStone) -> void:
 				_hide_marks(ring)
 				_turn_to(ring, 0.0)
 			taken.emit(ring)
+
+
+## Its Fortress stands again (KitOnward): the ring is theirs, and whole.
+func give_back(stone: KitFoeStone) -> void:
+	for ring in rings:
+		if ring.def.road != stone.road:
+			continue
+		ring.his = false
+		ring.told = false
+		ring.waits = -1.0
+		ring.look.set_shader_parameter("vein", KitLook.foe_light())
+		if _fill(ring):
+			_look_again(ring)
+
+
+## Every stone that was broken stands again. True if there was one.
+func _fill(ring: Ring) -> bool:
+	var some: bool = false
+	for number in ring.def.places:
+		if number in ring.def.open or ring.stones[number] != null:
+			continue
+		var stone := KitRingStone.new(ring.def, number, ring.look)
+		stone.transform = _there(ring.def, number)
+		ring.node.add_child(stone)
+		ring.stones[number] = stone
+		some = true
+	return some
 
 
 # --- whoever is in the way -------------------------------------------------------------

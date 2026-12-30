@@ -25,6 +25,10 @@ class Stone:
 	var stone: ShaderMaterial
 	## How long ago it went dark; below 0 it hasn't.
 	var dark: float = -1.0
+	## Seconds since it went dark, however far it has gone over.
+	var since: float = 0.0
+	## It stands up again: dark goes back down.
+	var comes_back: bool = false
 
 
 static var tuning: KitWellTuning = preload("res://data/tuning/kits/kit_well_tuning.tres")
@@ -120,9 +124,9 @@ func _set_stones() -> void:
 	model.free()
 
 
-## How many of the nine still have their light.
+## How many of the nine still have their light, or are getting it back.
 func lit() -> int:
-	return stones.reduce(func(sum: int, one: Stone) -> int: return sum + int(one.dark < 0.0), 0)
+	return stones.reduce(func(sum: int, one: Stone) -> int: return sum + int(one.dark < 0.0 or one.comes_back), 0)
 
 
 ## The one nearest to where they came in goes dark next.
@@ -131,14 +135,15 @@ func _next_dark() -> Stone:
 	var near: float = INF
 	for one in stones:
 		var off: float = one.node.global_position.distance_to(run.got_in_at)
-		if one.dark < 0.0 and off < near:
+		if (one.dark < 0.0 or one.comes_back) and off < near:
 			near = off
 			out = one
 	return out
 
 
 func _go_dark(one: Stone) -> void:
-	one.dark = 0.0
+	one.dark = maxf(one.dark, 0.0)
+	one.comes_back = false
 	_gap = tuning.gap
 	run.fx.puff(one.node.global_position + Vector3.UP * 0.4, tuning.dust, KitLook.PALETTE.color(&"rock"), 5.0)
 	run.sounds.play_later(tuning.heard_after, &"light_out", null)
@@ -146,15 +151,34 @@ func _go_dark(one: Stone) -> void:
 	went_dark.emit(lit())
 
 
+## Some of the Well has come back (KitOnward): the one that has been dark for the longest
+## stands up and has its light again.
+func _come_back() -> void:
+	var first: Stone = null
+	for one in stones:
+		if one.dark >= 0.0 and not one.comes_back and (first == null or one.since > first.since):
+			first = one
+	if first == null:
+		return
+	first.comes_back = true
+	first.dark = minf(first.dark, tuning.burns + tuning.fades + tuning.gives)
+	_gap = tuning.gap
+	run.sounds.play_later(tuning.heard_after, &"light_back", null)
+
+
 func _follow(one: Stone, delta: float) -> void:
 	if one.dark < 0.0:
 		return
+	one.since += delta
 	var done: float = tuning.burns + tuning.fades + tuning.gives
-	if one.dark > done:
+	if one.dark > done and not one.comes_back:
 		return
-	one.dark += delta
+	one.dark += -delta if one.comes_back else delta
+	if one.dark <= 0.0 and one.comes_back:
+		_stand_whole(one)
+		return
 	var honor: Color = KitLook.PALETTE.color(&"honor")
-	one.light.set_shader_parameter("color", honor.lerp(KitLook.foe_light(), clampf(one.dark / maxf(tuning.burns, 0.01) * 2.0, 0.0, 1.0)))
+	one.light.set_shader_parameter("color", honor if one.comes_back else honor.lerp(KitLook.foe_light(), clampf(one.dark / maxf(tuning.burns, 0.01) * 2.0, 0.0, 1.0)))
 	one.light.set_shader_parameter("lit", tuning.lit)
 	var left: float = clampf(1.0 - (one.dark - tuning.burns) / maxf(tuning.fades, 0.01), 0.0, 1.0)
 	one.light.set_shader_parameter("left", left)
@@ -178,16 +202,22 @@ func _shade(one: Stone, left: float) -> void:
 ## All of it as it is by now, without a show: a new run, or the next place of the whole way.
 func set_as_is() -> void:
 	for one in stones:
-		one.dark = -1.0
-		one.node.transform = one.rest
-		one.light.set_shader_parameter("color", KitLook.PALETTE.color(&"honor"))
-		one.light.set_shader_parameter("left", 1.0)
-		_shade(one, 1.0)
-		one.node.layers = 1
+		_stand_whole(one)
 	while lit() > stays():
 		var one: Stone = _next_dark()
 		one.dark = 0.0
 		_follow(one, tuning.burns + tuning.fades + tuning.gives)
+
+
+func _stand_whole(one: Stone) -> void:
+	one.dark = -1.0
+	one.comes_back = false
+	one.since = 0.0
+	one.node.transform = one.rest
+	one.light.set_shader_parameter("color", KitLook.PALETTE.color(&"honor"))
+	one.light.set_shader_parameter("left", 1.0)
+	_shade(one, 1.0)
+	one.node.layers = 1
 
 
 ## So many of the nine should have their light by what is left of the Well.
@@ -214,3 +244,5 @@ func _process(delta: float) -> void:
 	# Where all of it goes at once they go one after the other.
 	if (run.hand or run.over) and _gap <= 0.0 and lit() > stays():
 		_go_dark(_next_dark())
+	elif run.hand and not run.over and _gap <= 0.0 and lit() < stays():
+		_come_back()

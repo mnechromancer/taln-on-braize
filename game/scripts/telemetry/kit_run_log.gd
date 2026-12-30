@@ -53,6 +53,8 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 		_write.call({"ev": "wave", "wave": index, "station": 0}))
 	listen.call(run.outpost_fell, func(stone: KitFoeStone) -> void:
 		_write.call({"ev": "outpost_fell", "id": _side(stone), "hand": _hand}))
+	listen.call(run.onward.one_down, func(many: int) -> void: _write.call({"ev": "clast_down", "many": many, "well": snappedf(run.well_health, 0.1), "wave": run.wave}))
+	listen.call(run.onward.all_stand, func() -> void: _write.call({"ev": "stand_again", "clast": run.onward.kind}))
 	listen.call(run.breaker_opened, func() -> void: _write.call({"ev": "breaker_opened"}))
 	listen.call(run.breaker_rose, func() -> void: _write.call({"ev": "breaker_rose", "by_itself": run.kneels_left() <= 0.0}))
 	listen.call(run.well_hit, func(amount: float) -> void: _well_lost += amount)
@@ -152,6 +154,8 @@ func add_to_summary(event: Dictionary) -> void:
 	event["hand_seconds"] = _rounded(_hand_seconds)
 	event["view_seconds"] = _rounded(_view_seconds)
 	event["map"] = _run.layout.id
+	if _run.onward.on:
+		event["clasts_down"] = _run.onward.fell
 	event["at_station"] = _station()
 	event["grounds"] = _grounds()
 	if _all_frames > 0:
@@ -160,7 +164,7 @@ func add_to_summary(event: Dictionary) -> void:
 
 
 func _on_began(first: StringName, everything: bool) -> void:
-	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "map": _run.layout.id, "at_station": _station(), "without": " ".join(_run.story.without.map(func(one: KitStation) -> String: return String(one.id))),
+	_write.call({"ev": "kit_begin", "first": first, "everything": everything, "goes_on": _run.onward.on, "map": _run.layout.id, "at_station": _station(), "without": " ".join(_run.story.without.map(func(one: KitStation) -> String: return String(one.id))),
 			"way": _run.story.march.state.at + 1 if _run.story.march else 0, "marks": Meta.state().station_marks, "kits_most": _run.progress.kits_most,
 			"held_before": Meta.state().kit_runs_held, "comes": _run.tuning.comes, "many": _run.tuning.many})
 	for one in _run.progress.book:

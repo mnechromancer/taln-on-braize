@@ -98,6 +98,10 @@ var breaker: KitFoeStone
 var breaker_walks: bool = false
 ## How long it has knelt there and could be hurt.
 var _open_for: float = 0.0
+## What he was told as it got up.
+var _rose: String = ""
+## He began with all four kits.
+var _everything: bool = false
 ## Which way it walks now; towards the Well until it has taken a step.
 var breaker_way: Vector3 = Vector3.BACK
 var well_health: float = 0.0
@@ -129,6 +133,8 @@ var music: KitMusic
 var speed: KitSpeed
 ## What he left on this map before (P2-94).
 var remains: KitRemains
+## Whether this run goes on after a Thunderclast, and what comes then (P2-144).
+var onward: KitOnward
 ## What blows take off him (P2-134).
 var wear: KitWear
 ## The best blow of this run, filmed (P2-139).
@@ -258,6 +264,8 @@ func _ready() -> void:
 	story.name = "KitStory"
 	add_child(story)
 	story.set_up(self)
+	onward = KitOnward.new(self)
+	onward.all_stand.connect(func() -> void: say(KitText.ONWARD_STANDS[mini(outposts.size(), 2) - 1]))
 	bets = KitBets.new(self)
 	noticed = KitNoticed.new(self)
 	if not layout.gates.is_empty() or not layout.rings.is_empty():
@@ -316,24 +324,24 @@ func _holds_for_start() -> bool:
 	return true
 
 
-## Which Thunderclast there is here: the station's, or else the map's.
+## Which Thunderclast there is here: the station's, or else the map's. In a run that
+## goes on they take turns.
 func clast_kind() -> StringName:
+	if onward.on:
+		return onward.kind
 	return story.station.clast if story.is_on() and story.station.clast != &"" else layout.clast
 
 
 ## Begins with one kit, or with everything.
 func begin(first: StringName, everything: bool = false) -> void:
-	breaker.be(clast_kind())
-	habit = KitHabit.of(clast_kind(), self)
-	if habit:
-		habit.marked.connect(_on_habit_marked)
-		habit.stopped.connect(_on_habit_ended)
+	onward.reset()
+	make_clast(clast_kind())
 	Cycle.director().begin_cycle(self)
+	onward.begin(clast_kind())
+	_everything = everything
 	progress.begin(first, everything)
-	var tougher: float = tuning.everything_health if everything else progress.stone_size()
-	tougher *= story.stones()
 	for stone in all_stones():
-		stone.set_up(stone.max_hp * tougher * (1.0 if story.is_on() else (layout.clast_times if stone.is_breaker else layout.fortress_times)), stone.is_shut)
+		stone.set_up(full_health(stone), stone.is_shut)
 	take_kit(kit(first))
 	remains.lay_out()
 	if camera().lifted_share > 0.0:
@@ -345,6 +353,24 @@ func begin(first: StringName, everything: bool = false) -> void:
 		camera().show_all()
 		camera().set_view(KitCamera.View.BEHIND)
 	began.emit(first, everything)
+
+
+## This one's body, and what it does.
+func make_clast(kind: StringName) -> void:
+	breaker.be(kind)
+	breaker.global_position = KitMapLayout.on_ground(layout.breaker)
+	habit = KitHabit.of(kind, self)
+	if habit:
+		habit.marked.connect(_on_habit_marked)
+		habit.stopped.connect(_on_habit_ended)
+
+
+## What a Fortress or the Thunderclast begins with, by the run, the station, the map and
+## how often they have stood up again.
+func full_health(stone: KitFoeStone) -> float:
+	var much: float = tuning.breaker_health if stone.is_breaker else tuning.outpost_health
+	much *= (tuning.everything_health if _everything else progress.stone_size()) * story.stones() * onward.tougher()
+	return much if story.is_on() else much * (layout.clast_times if stone.is_breaker else layout.fortress_times)
 
 
 func reset_for_cycle() -> void:
@@ -780,6 +806,7 @@ func _physics_process(delta: float) -> void:
 	if story.is_quiet():
 		story.tick(delta)
 		return
+	onward.tick(delta)
 	sense.step(delta)
 	progress.tick(delta)
 	_send_waves(delta)
@@ -902,9 +929,11 @@ func _send_waves(delta: float) -> void:
 		_next_wave = story.past.wave_wait(_next_wave)
 	if story.march:
 		_next_wave *= KitMarch.TUNING.wave_wait
-	var size: float = progress.wave_size(wave) * layout.crowd * story.crowd()
+	# As big and as strong as one of this number: a run that goes on begins lower again.
+	var as_wave: int = onward.counts_as(wave)
+	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd()
 	story.pick_wave_place()
-	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (wave - 1) * tuning.walkers_per_wave) * size)
+	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (as_wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
@@ -914,15 +943,15 @@ func _send_waves(delta: float) -> void:
 	# One road is busier; which one takes turns.
 	var there: Vector3 = _wave_from(wave_roads[-1] if wave % 2 == 1 else wave_roads[0])
 	var other: Vector3 = _wave_from(wave_roads[0] if wave % 2 == 1 else wave_roads[-1])
-	if wave >= tuning.runners_from and wave % 2 == 0:
-		_ring(runner, roundi((tuning.runners + wave * tuning.runners_per_wave) * size), there + Vector3.FORWARD * 2.0, 2.2)
-	if wave >= tuning.slingers_from and wave % 3 != 1:
-		_ring(slinger, 2 if wave >= tuning.slingers_pair_from else 1, other + Vector3.FORWARD * 3.0, 1.6)
-	if wave >= tuning.brutes_from and wave % 3 == 1:
+	if as_wave >= tuning.runners_from and wave % 2 == 0:
+		_ring(runner, roundi((tuning.runners + as_wave * tuning.runners_per_wave) * size), there + Vector3.FORWARD * 2.0, 2.2)
+	if as_wave >= tuning.slingers_from and wave % 3 != 1:
+		_ring(slinger, 2 if as_wave >= tuning.slingers_pair_from else 1, other + Vector3.FORWARD * 3.0, 1.6)
+	if as_wave >= tuning.brutes_from and wave % 3 == 1:
 		_ring(brute, 1, there + Vector3.FORWARD * 2.0, 0.0)
-		if wave >= tuning.brutes_both_from:
+		if as_wave >= tuning.brutes_both_from:
 			_ring(brute, 1, other + Vector3.FORWARD * 2.0, 0.0)
-	foes.send_wave(wave, there, other, _tougher())
+	foes.send_wave(as_wave, there, other, _tougher())
 	_send_guards()
 	wave_sent.emit(wave)
 	if story.shows(there):
@@ -930,7 +959,7 @@ func _send_waves(delta: float) -> void:
 
 
 func _tougher() -> float:
-	return (1.0 + (wave - 1) * tuning.tougher_per_wave) * story.tougher()
+	return (1.0 + (onward.counts_as(wave) - 1) * tuning.tougher_per_wave) * story.tougher()
 
 
 func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
@@ -1136,13 +1165,14 @@ func _targets(at: Vector3, radius: float, blocks_too: bool = false) -> Array[Nod
 
 func _outposts_throw(delta: float) -> void:
 	for wheel in wheels:
-		wheel.tick(delta)
+		if not wheel.stone.is_under:
+			wheel.tick(delta)
 	_next_throw -= delta
 	if _next_throw > 0.0:
 		return
 	_next_throw = tuning.outpost_throw_interval
 	for stone in outposts:
-		if stone.is_down or stone.wheel:
+		if stone.is_down or stone.is_under or stone.wheel:
 			continue
 		var list: Array[Node3D] = _targets(stone.global_position, tuning.outpost_range)
 		if list.is_empty():
@@ -1381,12 +1411,12 @@ func breaker_at_well() -> void:
 		_hurt_well(well_health)
 
 
-## He doesn't stand in it when it has taken a step.
-func push_him_out() -> void:
-	var at: Vector3 = breaker.global_position
+## He doesn't stand in it when it has taken a step, or when one comes up.
+func push_him_out(of: KitFoeStone = breaker) -> void:
+	var at: Vector3 = of.global_position
 	var out := Vector3(_taln.global_position.x - at.x, 0.0, _taln.global_position.z - at.z)
-	if taln().in_reach() and _taln.global_position.y < 6.0 and out.length() < breaker.radius + 0.5:
-		_taln.global_position += (out.normalized() if out.length() > 0.01 else Vector3.BACK) * (breaker.radius + 0.55 - out.length())
+	if taln().in_reach() and _taln.global_position.y < minf(6.0, of.tall()) and out.length() < of.radius + 0.5:
+		_taln.global_position += (out.normalized() if out.length() > 0.01 else Vector3.BACK) * (of.radius + 0.55 - out.length())
 
 
 func _on_chipped(amount: float, at: Vector3, stone: KitFoeStone) -> void:
@@ -1411,7 +1441,8 @@ func _rise() -> void:
 	# Down the road farthest from him.
 	_walk_road = layout.farthest_road(_taln.global_position)
 	_walk_leg = _walk_way().size() - 1
-	warn(KitText.of_well(habit.words(&"rose") if habit else KitText.BREAKER_ROSE, layout))
+	_rose = KitText.of_well(habit.words(&"rose") if habit else KitText.BREAKER_ROSE, layout)
+	warn(_rose)
 	breaker_rose.emit()
 	sounds.tell(&"roars", 0.86)
 	shake(0.6)
@@ -1443,14 +1474,14 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 			_end(Cycle.Outcome.HELD)
 		return
 	if stone == breaker:
-		if not (story.past and story.past.goes_on()):
+		if onward.takes():
+			_goes_on()
+		elif not (story.past and story.past.goes_on()):
 			_end(Cycle.Outcome.HELD)
 		return
 	# They can walk where it stood.
-	for node: Node in stone.find_children("*", "MeshInstance3D", true, false):
-		node.remove_from_group(StationGround.WALL_BLOCK_GROUP)
-	var here: Vector3 = stone.global_position - _ground.global_position
-	_ground.rebuild_region.call_deferred(Rect2(here.x - 4.0, here.z - 4.0, 8.0, 8.0))
+	stone.stand_in_the_way(false)
+	look_at_ground(stone)
 	say(KitText.fell(side_of(stone), not story.has_rule(KitStation.Rule.NAMES)))
 	outpost_fell.emit(stone)
 	if not foes.tuning.won.is_empty():
@@ -1461,7 +1492,36 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 		breaker_opened.emit()
 
 
+## The swarm finds its way anew where a Fortress is gone, or is back.
+func look_at_ground(stone: KitFoeStone) -> void:
+	var here: Vector3 = stone.global_position - _ground.global_position
+	_ground.rebuild_region.call_deferred(Rect2(here.x - 4.0, here.z - 4.0, 8.0, 8.0))
+
+
+## A Thunderclast is down, and it isn't over (KitOnward): nobody is left, and for a while
+## nobody comes.
+func _goes_on() -> void:
+	breaker_walks = false
+	_open_for = 0.0
+	breaker_way = Vector3.BACK
+	_walk_leg = 0
+	_stride = 0.0
+	_slams.clear()
+	_next_slam = tuning.slam_interval
+	settle(_rose)
+	_swarm.kill_in_radius(_taln.global_position, 500.0, 999.0)
+	_next_wave = onward.tuning.rests
+	progress.goes_on()
+	onward.count_from(wave + 1)
+	say(KitText.onward_fell(onward.fell, onward.is_farthest() and not onward.before.is_empty(), onward.stones_back(), onward.stones_dark()))
+
+
 # --- the end ---------------------------------------------------------------------
+
+## Whether it counts as a run he has Held, for what the next one gives him.
+func is_as_held(how: Cycle.Outcome) -> bool:
+	return how == Cycle.Outcome.HELD or onward.fell > 0
+
 
 ## The end of the whole way, which nobody has to fall for.
 func finish(how: Cycle.Outcome) -> void:
@@ -1473,6 +1533,7 @@ func _end(how: Cycle.Outcome) -> void:
 		return
 	over = true
 	remains.keep()
+	onward.finish(Cycle.director().play_time)
 	_turn_a_light(how == Cycle.Outcome.HELD)
 	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
 	noticed.finish(how == Cycle.Outcome.HELD)
@@ -1494,7 +1555,8 @@ func _turn_a_light(held: bool) -> void:
 	light_turned = 0
 	if landmark() == null or story.is_past():
 		return
-	if not story.is_trying and Meta.state().turn_light(layout.id, held, KitLandmark.LIGHTS):
+	# The Well closes on a run that goes on sooner or later: no light comes back for that.
+	if not story.is_trying and onward.lights == 0 and onward.fell == 0 and Meta.state().turn_light(layout.id, held, KitLandmark.LIGHTS):
 		light_turned = 1 if held else -1
 	if KitLandView.on and not story.is_quiet():
 		last_look = KitLastLook.new(self, landmark())
@@ -1559,6 +1621,8 @@ func aim_text() -> String:
 		return story.past.aim_text()
 	if story.has_rule(KitStation.Rule.NAMES):
 		return KitText.NAMELESS[_nameless_aim()]
+	if onward.rests():
+		return KitText.AIM_RESTS
 	if breaker_walks:
 		var aim: String = KitText.AIM_WALKS_NEAR if watch.stone_is_near else KitText.AIM_WALKS
 		if story.tells_of_well() and not is_inf(watch.stone_left):
@@ -1629,6 +1693,8 @@ func report_facts() -> Dictionary[String, Variant]:
 	facts["well"] = roundi(well_health)
 	facts["outposts"] = ", ".join(outposts.map(func(s: KitFoeStone) -> String: return str(roundi(s.hp))))
 	facts["breaker"] = roundi(breaker.hp)
+	if onward.on:
+		facts["goes on"] = "%d down" % onward.fell
 	return facts
 
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="KitOnwardTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_onward_tuning.gd" id="1_onward"]
+
+[resource]
+script = ExtResource("1_onward")
+on = true
+rests = 14.0
+sinks_after = 4.0
+sinks_in = 1.6
+stands_after = 5.0
+stands_apart = 1.2
+clast_after = 8.0
+rises_in = 2.2
+throws_up = 22.0
+throws_out = 6.0
+well_back = 3
+well_back_less = 1
+well_back_in = 6.0
+wave_again = 10
+wave_more = 6
+stones_grow = 0.25
+crowd_grows = 0.25
+steps_more = 1
+kinds = Array[StringName]([&"", &"ram", &"hand"])

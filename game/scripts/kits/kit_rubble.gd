@@ -8,6 +8,8 @@ const GRAVITY := 18.0
 
 ## What falls: {node, going, spin, wait, low}.
 var pieces: Array[Dictionary] = []
+## How far they have gone into the ground (m).
+var sunk: float = 0.0
 
 
 ## It goes its own way from now on, out from this middle.
@@ -25,6 +27,7 @@ func let_go(part: MeshInstance3D, from: Vector3, rng: RandomNumberGenerator) -> 
 
 ## Where they hang is the caller's to say again.
 func put_back() -> void:
+	sunk = 0.0
 	for piece: Dictionary in pieces:
 		(piece.node as MeshInstance3D).top_level = false
 	pieces.clear()
@@ -47,3 +50,15 @@ func fall(delta: float) -> void:
 			piece.spin = spin * 0.35
 		var by: Basis = Basis.from_euler(spin * delta)
 		node.global_transform = Transform3D(by * node.global_basis, middle + by * (node.global_position - middle) + going * delta)
+
+
+## All of them so much farther into the ground.
+func sink(by: float) -> void:
+	sunk += by
+	for piece: Dictionary in pieces:
+		(piece.node as MeshInstance3D).global_position.y -= by
+
+
+func show_all(on: bool) -> void:
+	for piece: Dictionary in pieces:
+		(piece.node as MeshInstance3D).visible = on

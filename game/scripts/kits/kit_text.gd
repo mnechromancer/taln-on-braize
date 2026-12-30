@@ -141,6 +141,8 @@ const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Bre
 const AIM_OUTPOSTS_LEFT := "%d Fortresses to go: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
+## Between two of them, where a run goes on (P2-144).
+const AIM_RESTS := "The next Thunderclast is on its way."
 ## While they are at it.
 ## Over its bar once little of it is left.
 const WELL_LOW := "Well  %d%%"
@@ -196,11 +198,31 @@ const TURNS_CARD := ["The ring turns", "A stone comes into each gap. It strikes 
 const RING_COMES := "A stone comes in here. Get out of the gap"
 const RING_CAUGHT := "The ring caught %d"
 const MAP_ROW := "Map: %s"
+## How long a run in free play goes on (P2-144): the row's two answers, and what he is
+## told over the kits once he has picked the second.
+const LONG_ROW: Array[String] = ["Ends: a Thunderclast falls", "Ends: the Well closes"]
+const LONG_LINE := "Bring one Thunderclast down and the next gets up. They take more each time."
+## His longest on a map: none down, one, more.
+const LONGEST: Array[String] = ["Your longest here: %d:%02d", "Your longest here: one Thunderclast, %d:%02d", "Your longest here: %d Thunderclasts, %d:%02d"]
+## Under the maps: how many Thunderclasts, and how long.
+const LONGEST_SHORT: Array[String] = ["%d:%02d", "One Thunderclast, %d:%02d", "%d Thunderclasts, %d:%02d"]
+## Among what he did best, with the one he has beaten: the new one is in the big numbers.
+const LONGEST_BEATEN := "Longest here. Before that it was %d:%02d"
+const LONGEST_MOST := "More Thunderclasts than ever here. Before that it was %d"
+## Said as one falls, and what the Well gets for it: some of its stones, or none any more.
+const ONWARD_FELL: Array[String] = ["", "That's one down", "That's %d down"]
+const ONWARD_FARTHEST := "%d down, your most here"
+const ONWARD_BACK := ". The Well gets %d stones back"
+const ONWARD_NOTHING := ". The Well gets nothing back now"
+## As they all stand: one Fortress, or more.
+const ONWARD_STANDS: Array[String] = ["The Fortress stands again, with another Thunderclast", "The Fortresses stand again, with another Thunderclast"]
 const MAP_TITLE := "Pick a map"
 ## What the small squares on a map's plan are (KitPlanKey).
 const PLAN_KEY: Array[Array] = [[&"fortress", "Fortress"], [&"clast", "Thunderclast"], [&"well", "The Well"], [&"lights", "Lights that still burn"]]
 const OUTPOST := "Fortress"
 const BREAKER := "Thunderclast"
+## Which one it is, where a run goes on.
+const BREAKER_NO := "Thunderclast %d"
 const WELL := "Well"
 const HEALTH := "Health"
 ## The first thing he is told, ever: what it is all about.
@@ -692,6 +714,8 @@ const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
 const LIGHT_OUT := "You put out one of the nine lights up there. %d to go"
+const LIGHTS_OUT := "You put out %d of the nine lights up there. %d to go"
+const LIGHTS_LAST := "You put out the last of the nine lights up there"
 const LIGHT_LAST := "You put out the last of the nine lights up there"
 const LIGHT_BACK := "The Well went dark, so one of the nine lights up there burns again. %d to go"
 ## The Well closed at a station: the next time there.
@@ -764,6 +788,8 @@ const END_BET_STONES := ["You missed Toa'uma's bet. %d stones in his pot now", "
 const POT_STONES := ["", "One stone in his pot", "%d stones in his pot"]
 ## Under the three big numbers of the end screen.
 const BIG_TIME := "in all"
+const BIG_FELL: Array[String] = ["Thunderclast down", "Thunderclasts down"]
+const END_FELL: Array[String] = ["%d Thunderclast down", "%d Thunderclasts down"]
 const BIG_KILLS := "of them down"
 const BIG_WELL := "of the Well left"
 ## By how many kits the next run has.
@@ -861,7 +887,7 @@ static func talk_icon(id: StringName) -> StringName:
 ## What there may be only one of.
 const ONE: Dictionary[String, String] = {
 	"waves": "wave", "motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
-	"more waves": "more wave"}
+	"more waves": "more wave", "stones": "stone"}
 
 
 ## Which Fortress is down.
@@ -933,6 +959,40 @@ static func marks(times: int) -> String:
 static func past_best(id: StringName, number: float) -> String:
 	var line: String = PAST_BEST[id]
 	return line % [int(number) / 60, int(number) % 60] if line.count("%") > 1 else counted(line % roundi(number))
+
+
+## The same after a run that went on (P2-144), where several can go out.
+static func lights_line(many: int, out: int) -> String:
+	return light_line(true, out) if many == 1 else LIGHTS_LAST if out >= KitLandmark.LIGHTS else LIGHTS_OUT % [many, KitLandmark.LIGHTS - out]
+
+
+## A Thunderclast is down, and another one comes. farthest: he never got so far here.
+## back: so many of the Well's stones, of so many that are dark.
+static func onward_fell(many: int, farthest: bool, back: int, dark: int) -> String:
+	var out: String = ONWARD_FELL[1] if many < 2 else (ONWARD_FARTHEST if farthest else ONWARD_FELL[2]) % many
+	return out + (counted(ONWARD_BACK % back) if back > 0 else (ONWARD_NOTHING if dark > 0 else ""))
+
+
+## His longest on a map: {fell, seconds}. Empty for none.
+static func longest(there: Dictionary) -> String:
+	if there.is_empty():
+		return ""
+	var fell: int = int(there.fell)
+	return _so_far(LONGEST, fell, int(there.seconds))
+
+
+## The same without saying whose it is.
+static func longest_short(there: Dictionary) -> String:
+	return _so_far(LONGEST_SHORT, int(there.fell), int(there.seconds))
+
+
+static func _so_far(lines: Array[String], fell: int, seconds: int) -> String:
+	return lines[mini(fell, 2)] % ([fell, seconds / 60, seconds % 60] if fell > 1 else [seconds / 60, seconds % 60])
+
+
+## What he has beaten just now: more of them down, or as many and longer.
+static func longest_beaten(before: Dictionary, fell: int) -> String:
+	return LONGEST_MOST % int(before.fell) if fell > int(before.fell) else LONGEST_BEATEN % [int(before.seconds) / 60, int(before.seconds) % 60]
 
 
 static func light_line(went_out: bool, out: int) -> String:

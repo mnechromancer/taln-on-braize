@@ -6,11 +6,12 @@ extends SceneTree
 ## nobody asked for, Taln off the map or gone, a camera that stays somewhere, things
 ## that pile up. Script errors show in its output by themselves.
 ##
-## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_monkey.gd -- --seeds=1,2 [--minutes=<m>] [--from=<map>] [--station=<id>] [--way=<1..9>] [--calm] [--sturdy] [--pad]
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_monkey.gd -- --seeds=1,2 [--minutes=<m>] [--from=<map>] [--station=<id>] [--way=<1..9>] [--calm] [--sturdy] [--onward] [--pad]
 ## --minutes: of the player's time, for each seed (10).
 ## --from: the map it begins on; without it one that goes with the seed.
 ## --calm: it leaves the menus and the pause alone and only plays.
 ## --station: it begins at that station, or on that run on Roshar. --way: on the whole way, from that place on.
+## --onward: runs in free play go on until the Well closes (P2-144), unless it finds the row itself.
 ## --sturdy: the Well stands and the stones come down by themselves, so it sees the ends too, and what comes after them.
 ## --pad: with a controller's buttons and sticks instead of keys.
 ## Nothing of the player's is touched, and no report is ever sent.
@@ -26,6 +27,7 @@ const PATIENCE := 4.0
 var rng := RandomNumberGenerator.new()
 var calm: bool = false
 var sturdy: bool = false
+var onward: bool = false
 var pad: bool = false
 var station: StringName = &""
 var way: int = 0
@@ -68,6 +70,8 @@ func _run() -> void:
 			pad = true
 		elif arg == "--sturdy":
 			sturdy = true
+		elif arg == "--onward":
+			onward = true
 		elif arg == "--calm":
 			calm = true
 	Meta.state().redirect("user://monkey_meta.json")
@@ -100,6 +104,7 @@ func _one(run_seed: int, from: StringName) -> void:
 	done.clear()
 	var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 	Meta.state().wipe()
+	Meta.state().goes_on = onward
 	# From somebody new to somebody who has Held everything.
 	for i in rng.randi_range(0, story.stations.size()):
 		Meta.state().mark_station(story.stations[i].id, true)

@@ -1105,6 +1105,9 @@ func _process(delta: float) -> void:
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
 	_show_stone(_bars[&"breaker"], run.breaker)
+	var number: String = KitText.BREAKER if not run.onward.on else KitText.BREAKER_NO % (run.onward.fell + int(not run.breaker.is_down))
+	if (_bars[&"breaker"].name as Label).text != number:
+		(_bars[&"breaker"].name as Label).text = number
 	_leave_out()
 	_show_elites()
 	_show_next_up()
@@ -1196,9 +1199,10 @@ func _process(delta: float) -> void:
 	_show_pops(dt)
 
 
-## "It fights by itself until you take it", and he has taken it (P2-130).
+## "It fights by itself until you take it", and he has taken it (P2-130). Or
+## "Don't let it in", and it is down (P2-144).
 func _is_taken(one: Array) -> bool:
-	return not one.is_empty() and one[1] == KitText.KIT_BACK and run.hand.id == one[4]
+	return not one.is_empty() and (one[1] == KitText.KIT_BACK and run.hand.id == one[4] or one[1] == KitText.WALKS_CARD[1] and run.breaker.is_down)
 
 
 ## The card that comes next. One about a button of a kit he hasn't in his hand

@@ -96,6 +96,10 @@ var left_there: Dictionary[StringName, Dictionary] = {}
 ## KitLandmark): one more for a run he Holds there, one fewer when the Well closes.
 ## And the maps he has had his first look at.
 var lights_out: Dictionary[StringName, int] = {}
+## A run in free play goes on until the Well closes (P2-144, KitOnward): his choice on the
+## start screen, and his longest on each map: {fell: Thunderclasts, seconds}.
+var goes_on: bool = false
+var longest: Dictionary[StringName, Dictionary] = {}
 var looked_at: Array[StringName] = []
 ## The best moment of each station and each place on the whole way (P2-139, KitMoment):
 ## numbers and names only. The pictures are files of their own beside this one.
@@ -232,6 +236,22 @@ func open_gate(id: StringName, cost: int) -> bool:
 func hold_kit_run() -> void:
 	kit_runs_held += 1
 	_changed()
+
+
+func set_goes_on(on: bool) -> void:
+	goes_on = on
+	_changed()
+
+
+## So many Thunderclasts down on this map in one run, and so long. True if he had been
+## there like that before, and has come farther now.
+func came_far(map: StringName, fell: int, seconds: float) -> bool:
+	var had: Dictionary = longest.get(map, {})
+	if not had.is_empty() and (fell < int(had.fell) or (fell == int(had.fell) and seconds <= float(had.seconds))):
+		return false
+	longest[map] = {"fell": fell, "seconds": seconds}
+	_changed()
+	return not had.is_empty()
 
 
 ## A run's fastest landing. True if he had one before and this one is faster, by
@@ -454,6 +474,8 @@ func _forget_story() -> void:
 	march_best = 0.0
 	left_there.clear()
 	lights_out.clear()
+	goes_on = false
+	longest.clear()
 	looked_at.clear()
 	light_news.clear()
 	pot_stones = 0
@@ -581,6 +603,10 @@ func load_state() -> void:
 			var left: Dictionary = d.get("left_there", {})
 			for map: String in left:
 				left_there[StringName(map)] = left[map]
+			goes_on = bool(d.get("goes_on", false))
+			var far: Dictionary = d.get("longest", {})
+			for map: String in far:
+				longest[StringName(map)] = {"fell": int(far[map].get("fell", 0)), "seconds": float(far[map].get("seconds", 0.0))}
 			var lights: Dictionary = d.get("lights_out", {})
 			for map: String in lights:
 				lights_out[StringName(map)] = int(lights[map])
@@ -658,6 +684,8 @@ func save() -> void:
 		"march_best": march_best,
 		"left_there": _named(left_there),
 		"lights_out": _named(lights_out),
+		"goes_on": goes_on,
+		"longest": _named(longest),
 		"moments": _named(moments),
 		"light_news": _named(light_news),
 		"looked_at": looked_at.map(func(map: StringName) -> String: return String(map)),

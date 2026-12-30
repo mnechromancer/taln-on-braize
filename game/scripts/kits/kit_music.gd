@@ -168,7 +168,9 @@ func _process(delta: float) -> void:
 	var all: float = tuning.paused_share if held else (tuning.talk_share if run.story.talk.is_talking() else 1.0)
 	_share = move_toward(_share, all, real / tuning.share_fade)
 	_shut(move_toward(_paused, float(held), real / tuning.share_fade))
-	deck.volume_db = tuning.master_db + linear_to_db(maxf(_share * PlaySettings.music_loudness(), 0.0001))
+	var loud: float = tuning.master_db + linear_to_db(maxf(_share * PlaySettings.music_loudness(), 0.0001))
+	if not is_equal_approx(loud, deck.volume_db):
+		deck.volume_db = loud
 
 
 # --- what is there ---------------------------------------------------------------

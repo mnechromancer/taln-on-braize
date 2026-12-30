@@ -170,6 +170,7 @@
 | P2-141: What two strangers didn't get on the newest screens: the Well's stones, lights that go out, what is new after a run, the wall of best moments, the mouse buttons (spec v2.55) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | P2-142: A map whose walls go round: two rings of stone round the Well turn with the waves, each Fortress turns one until it is down and the ring is his, whoever stands in a gap is caught, and the Thunderclast goes straight through (my idea; spec v2.56) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | P2-143: What two strangers didn't get on Turning walls: when a ring goes, what it does to whoever stands in a gap, whose it is (spec v2.57) | Feature | 🔶 In Progress — built and checked; **your eye next** |
+| P2-144: A run in free play that goes on until the Well closes: the Fortresses and another Thunderclast come up again after each, harder each time, and his longest stays on the map (spec v2.58) | Feature | 🔶 In Progress — built and checked; **your play next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

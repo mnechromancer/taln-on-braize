@@ -11,6 +11,8 @@ const BODY: PackedScene = preload("res://art/models/kit_clast.glb")
 const TUNING: KitClastTuning = preload("res://data/tuning/kits/kit_clast_tuning.tres")
 ## The one that runs (P2-85), and the one that comes up out of the ground (P2-86).
 ## &"" is this one, which throws.
+## So far under nothing of what is left of one shows (m).
+const SUNK := 5.0
 const RAM := &"ram"
 const HAND := &"hand"
 const STONE := &"Clast_Stone"
@@ -54,6 +56,8 @@ var _heart: OmniLight3D
 var _wisps: CPUParticles3D
 var _lit: float = 0.0
 var _rubble := KitRubble.new()
+## What is left of it goes into the ground: metres a second, 0 while it lies there.
+var _sinks: float = 0.0
 
 
 ## The body of this kind of Thunderclast.
@@ -138,6 +142,9 @@ func add_eye(at: Vector3, on: StringName, wide: float) -> MeshInstance3D:
 
 ## As it was at the start: on its knees, or up.
 func reset(shut: bool) -> void:
+	if _sinks > 0.0:
+		_sinks = 0.0
+		_rubble.show_all(true)
 	_rubble.put_back()
 	for called: StringName in parts:
 		parts[called].transform = Transform3D(Basis.IDENTITY, rest[called])
@@ -187,6 +194,11 @@ func come_apart(rng: RandomNumberGenerator) -> void:
 	_wisps.emitting = false
 	for called: StringName in parts:
 		_rubble.let_go(parts[called], global_position, rng)
+
+
+## All of it is under the ground after so long.
+func sink(seconds: float) -> void:
+	_sinks = SUNK / seconds
 
 
 func _process(delta: float) -> void:
@@ -357,4 +369,8 @@ func _fall(of_the_world: float) -> void:
 	crack_look.set_shader_parameter("lit", _lit)
 	stone_look.set_shader_parameter("vein_lit", _lit)
 	_heart.light_energy = tuning.heart_energy * _lit
-	_rubble.fall(delta)
+	if _sinks <= 0.0:
+		_rubble.fall(delta)
+	elif _rubble.sunk < SUNK:
+		_rubble.sink(_sinks * delta)
+		_rubble.show_all(_rubble.sunk < SUNK)

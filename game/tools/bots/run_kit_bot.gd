@@ -33,6 +33,8 @@ extends SceneTree
 ##   every run begins on an empty map.
 ## --knack: he has these of the kits' ways to do something (P2-95, KitKnack) from the start,
 ##   and picks the rest by the seed; =off: there are none.
+## --onward: the run goes on until the Well closes (P2-144); prints when each Thunderclast
+##   came down. Give it a --limit of an hour.
 ## --grounds: prints how each kit did on each kind of ground.
 ## --set: a what-if for this run only; map: the layout, after --map. Nothing is saved.
 
@@ -49,6 +51,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
 		"march": "res://data/tuning/kits/kit_march_tuning.tres",
+		"onward": "res://data/tuning/kits/kit_onward_tuning.tres",
 		"sound": "res://data/tuning/kits/kit_sound_tuning.tres", "music": "res://data/tuning/kits/kit_music_tuning.tres",
 		"foes": "res://data/tuning/kits/kit_foes_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
@@ -77,6 +80,8 @@ var keeps: bool = false
 var in_a_row: int = 1
 ## Runs at one station before the bot gives up on it.
 const MOST_RUNS := 5
+## A run in free play goes on until the Well closes (KitOnward).
+var onward: bool = false
 var grounds: bool = false
 var manners: bool = false
 var paces: bool = false
@@ -148,6 +153,8 @@ func _run() -> void:
 			knacks.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
 		elif arg.begins_with("--held="):
 			held_before = int(value)
+		elif arg == "--onward":
+			onward = true
 		elif arg == "--grounds":
 			grounds = true
 		elif arg == "--manners":
@@ -226,6 +233,7 @@ func _run() -> void:
 		for run_seed in seeds:
 			meta.wipe()
 			meta.kit_runs_held = held_before
+			meta.goes_on = onward
 			for i in in_a_row:
 				await _one(first, run_seed * 100 + i if in_a_row > 1 else run_seed)
 	meta.wipe()
@@ -358,6 +366,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
 	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))
 	run.progress.hinted.connect(func(text: String) -> void: new_thing.call("told: " + text))
+	# Where it goes on: when each Thunderclast came down, which one it was, and the Well then.
+	var clasts: Array[String] = []
+	run.onward.one_down.connect(func(_many: int) -> void: clasts.append("%s %d s, wave %d, Well %d" % [run.breaker.icon().trim_prefix("thunderclast").trim_prefix("_") if run.breaker.icon() != &"thunderclast" else "throws", cycle.play_time, run.wave, run.well_health]))
 	var said_after: Array[StringName] = []
 	run.story.talk.shown.connect(func(pool: StringName, _index: int) -> void:
 		if run.over:
@@ -479,6 +490,8 @@ func _one(first: StringName, run_seed: int) -> void:
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,
 			" ".join(kits_at), times.size(), "-" if closest == INF else str(int(closest)), run.combos.size(),
 			pressed / maxf(cycle.play_time / 60.0, 0.1), most, ticks[ticks.size() / 2], ticks[int(ticks.size() * 0.99)]])
+	if run.onward.on:
+		print("      %d down: %s; steps %s" % [run.onward.fell, "; ".join(clasts), " ".join(run.kits.map(func(kit: Kit) -> String: return str(kit.steps())))])
 	if bot.banks:
 		print("      throws %d, by way of a stone %d, came off it %d; %d pillars down on %d" % [bot.throws, bot.banked, bot.came_off, run.pillars.count, run.pillars.under])
 	if bot.climbs:

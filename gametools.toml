@@ -1509,6 +1509,32 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_144]
+script = "game/tools/checks/p2_144_checks.gd"
+about = "a run in free play that goes on until the Well closes: the choice on the start screen, the quiet after a Thunderclast, the Fortresses and the next one that come up again, him where they do, what grows, the end screen, his longest on each map, rings and turning Fortresses, none of it at his stations"
+watch = [
+    "game/data/tuning/kits/kit_onward_tuning.tres",
+    "game/scripts/tuning/kit_onward_tuning.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_rubble.gd",
+    "game/scripts/kits/kit_fort.gd",
+    "game/scripts/kits/kit_turns.gd",
+    "game/scripts/kits/kit_wheel.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/kits/kit_well.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_last_look.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/data/map/kits/",
+]
+
 [suites.p2_142]
 script = "game/tools/checks/p2_142_checks.gd"
 about = "the rings of stone that turn round the Well on Turning walls: the ways through for the swarm and the roads, who is caught, him on top and before one, the Fortress that turns each until the ring is his, the Thunderclast straight through"

@@ -1944,6 +1944,32 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.58 — 2026-12-30 (P2-144: a run in free play that goes on until the Well closes)
+
+My idea, after his "progression is the second priority" and "ambitious and out-of-the-box". Not ruled. Every other run ends with its Thunderclast. This one asks how many.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The start screen has a row "Ends: a Thunderclast falls". One press, and it says "Ends: the Well closes".** The line over the kits says what that means, and his longest on this map stands under it. It stays as he set it. Never at his stations nor on Roshar | `KitMenu._how_long`, `MetaState.goes_on`, `KitOnward` | A run of free play was over just as he had everything. The choice is one row, not a mode with a menu of its own |
+| 2 | A Thunderclast that comes down ends nothing then. Whoever is left of theirs is gone, and nobody comes for 14 seconds. What is left of it goes into the ground, a heap of its stones stays on the map for the Earthshaper (v2.08) | `KitOnward.takes`, `KitRun._goes_on`, `KitRemains.leave_heap` | He sees it lie there, then he has a moment |
+| 3 | **After five seconds the Fortresses come up out of the ground again, one after the other, and behind them the next Thunderclast**, on its knees. Until one stands nobody can hurt it. The swarm goes round it from then on. Where a ring turns (v2.56) it is theirs again and whole | `KitOnward._raise`, `KitFoeStone.come_up`, `KitTurns.give_back` | Their side of the map grows back in front of him: its light comes back into the cracks and its columns |
+| 4 | **If Taln stands where one comes up, it throws him 11 m into the air**, unhurt. His soldiers go to the side, a wall or a tower there breaks | `throws_up` | The places are known, so as Meteor it is a start for a landing |
+| 5 | The next Thunderclast is of another kind: the one that throws, the one that runs, the one from below, in turn, beginning with the map's own | `KitOnward.next_kind`, `KitRun.make_clast` | Three to learn, and one run shows all of them |
+| 6 | Each time Fortresses and Thunderclast have 25 % more than the time before, and 25 % more of theirs come | `kit_onward_tuning.tres` | It has to end |
+| 7 | **The waves begin lower again after each**: the first one is as big and as strong as about the tenth of any run, six later for each one more that fell, and they grow from there | `KitOnward.counts_as`, `KitRun._send_waves` | Waves get bigger and stronger by their number (v1.54). That number went on: in the second round 60 to 160 of them were there at once, against 50 in the first, and a bot took eight minutes for one Fortress |
+| 8 | Some of the Well comes back over six seconds, in whole stones of its nine: three after the first Thunderclast, then two, one, none. They stand up again and have their light | `KitOnward.well_back`, `KitWell._come_back` | With the same amount each time a bot with all four kits went on for 40 minutes and seven Thunderclasts |
+| 9 | Each time he gets another kit, up to four, where the map takes more than one, and every kit can go one step farther up than in another run | `KitProgress.goes_on` | Without steps nothing new came after ten minutes |
+| 10 | One of the nine lights behind the map goes out for each, while he plays. None comes back at the end, unless none fell | `KitOnward._turn_a_light` | A run like this always ends with the Well dark |
+| 11 | The bar at the top says "Thunderclast 2". As one falls: "That's one down. The Well gets 3 stones back" (or "nothing back now"), and from the second on that it is his most here. As they stand: "The Fortresses stand again, with another Thunderclast" | `KitHud`, `KitText.ONWARD_FELL` | |
+| 12 | The end screen has the Thunderclasts as the first of its three big numbers. His longest on each map (how many, then how long) is under the maps and among what he did best. It is written down as each one falls, so quitting in the middle takes nothing from him. With one down it counts as a run he has Held for the kits of the next | `KitMenu.end_facts`, `MetaState.longest` | |
+| 13 | A sound for what comes up: stone that drags for two seconds and stands | `comes_up` in `art/sound/kits` | |
+
+Bot on Two roads, as somebody who has Held two runs (four kits by the end), one or two runs a line, so only a rough idea:
+
+- Waves whose number goes on, 25 % harder each time: none or one down, closed after 8 to 13 minutes, the second round eight minutes for one Fortress.
+- Waves that begin lower again (#7), 20 % harder each time, four stones back at first: one, two, and more than four down, after 19, 25 and more than 30 minutes. With all four kits from the start seven down after 34 minutes and still at it. Too long.
+- So 25 % and three stones. `--onward`, `--limit=3600`; `--set=onward.<key>` changes one number.
+
 ### v2.57 — 2026-12-30 (P2-143: what two strangers didn't get on Turning walls)
 
 Two judges who know nothing about the game looked at eight pictures of a run on the new map.

@@ -57,6 +57,7 @@ levels = Dictionary[StringName, float]({
 &"gallops": -4.0,
 &"gate": 0.0,
 &"ring_shakes": -3.0,
+&"comes_up": 0.0,
 &"ring_goes": 0.0,
 &"ring_caught": 0.0,
 &"getup": -9.0,

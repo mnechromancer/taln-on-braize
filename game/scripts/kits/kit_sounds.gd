@@ -28,6 +28,8 @@ const SCALE: Array[int] = [0, 3, 5, 7, 10]
 const MARK_LASTS := 1.7
 const FUSE_LASTS := 0.45
 const SILENT := 0.0005
+## A change in dB nobody hears.
+const HEARD_DB := 0.05
 
 ## It played one.
 signal played(cue: StringName, gain: float, pitch: float)
@@ -305,8 +307,13 @@ func _follow(which: StringName, cue: StringName, share: float, pitch: float, del
 		_put(player, 0.0)
 		player.volume_db = linear_to_db(_bed_now[which])
 		player.play(_dice.randf() * (files[0] as AudioStream).get_length() if which in [&"place", &"swarm"] else 0.0)
-	player.volume_db = linear_to_db(_bed_now[which])
-	player.pitch_scale = pitch * lerpf(tuning.slow_pitch, 1.0, clampf(Engine.time_scale, 0.0, 1.0))
+	# Only what somebody could hear: every change is new work for the mixer (P2-144).
+	var db: float = linear_to_db(_bed_now[which])
+	if absf(db - player.volume_db) > HEARD_DB:
+		player.volume_db = db
+	var goes_at: float = pitch * lerpf(tuning.slow_pitch, 1.0, clampf(Engine.time_scale, 0.0, 1.0))
+	if not is_equal_approx(goes_at, player.pitch_scale):
+		player.pitch_scale = goes_at
 
 
 ## Everything that is out there, through so much ground.

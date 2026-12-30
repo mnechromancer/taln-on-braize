@@ -34,6 +34,8 @@ const HINTS_KITS: Array[Array] = [[&"switch", KitText.HINT_SWITCH], [&"auto", Ki
 const PATIENCE := 45.0
 const PICK_AFTER := 2.0
 const LAST_KIT_AFTER := 40.0
+## A Thunderclast has come down and the run goes on: he sees it lie there first.
+const NEXT_AFTER := 4.0
 
 var run: KitRun
 var tuning: KitRunTuning
@@ -41,6 +43,8 @@ var light: float = 0.0
 var given: int = 0
 ## Kits this run has in all.
 var kits_most: int = 4
+## And how many it had room for as it began: it can be more where a run goes on.
+var kits_first: int = 4
 ## Whether this run, Held, gives the next one a kit more.
 var counts: bool = false
 ## Everything he got: {at, kit, what, used}. at and used are seconds of play,
@@ -54,6 +58,7 @@ var _hints: Array[Array] = []
 var _picks: int = 0
 var _pick_left: float = 0.0
 var _last_left: float = -1.0
+var _looks_left: float = 0.0
 ## Seconds since he took a kit.
 var _since_kit: float = 0.0
 var _clock: float = 0.0
@@ -92,6 +97,7 @@ func begin(first: StringName, everything: bool) -> void:
 	given = 0
 	_picks = 0
 	_last_left = -1.0
+	_looks_left = 0.0
 	_since_kit = 0.0
 	_clock = 0.0
 	_since_wave = 0.0
@@ -103,6 +109,7 @@ func begin(first: StringName, everything: bool) -> void:
 	_quiet_left = tuning.quiet * 0.5
 	book.clear()
 	kits_most = run.kits.size() if everything else kits_in_a_run()
+	kits_first = kits_most
 	counts = not everything and not run.story.is_on() and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
@@ -231,6 +238,23 @@ func _look_for_spell() -> void:
 			or run.swarm().query_count_in_radius(run.taln().global_position, tuning.spell_near) < tuning.spell_few
 
 
+## A Thunderclast is down and the run goes on (KitOnward): a quiet spell, with another kit
+## in it if the map takes one, or else a step up. A new set of waves comes after it.
+func goes_on() -> void:
+	if run.layout.kits_most == 0:
+		kits_most = mini(kits_most + 1, run.kits.size())
+	run.wave = ceili(float(run.wave) / tuning.set_waves) * tuning.set_waves
+	_in_spell = _in_sets()
+	_had = false
+	_last_left = -1.0
+	_picks += 1
+	_pick_left = 0.0
+	_looks_left = NEXT_AFTER
+	# Now, and not when it is over: he may quit before that.
+	if counts and run.onward.fell == 1:
+		Meta.state().hold_kit_run()
+
+
 # --- what he gets ----------------------------------------------------------------
 
 func _on_enemy_died(type_id: StringName, _at: Vector3, rewarded: bool) -> void:
@@ -249,7 +273,8 @@ func _on_used(ability: StringName, by_itself: bool, kit: Kit) -> void:
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
-	if counts and outcome == Cycle.Outcome.HELD:
+	# A run that goes on was counted as its first one fell.
+	if counts and run.onward.fell == 0 and run.is_as_held(outcome):
 		Meta.state().hold_kit_run()
 
 
@@ -305,7 +330,7 @@ func _next_step() -> Dictionary:
 	kits.sort_custom(func(a: Kit, b: Kit) -> bool:
 		return a.steps() < b.steps() if a.steps() != b.steps() else a.in_hand and not b.in_hand)
 	for kit in kits:
-		if kit.step < tuning.steps_most:
+		if kit.step < tuning.steps_most + run.onward.steps_more():
 			return {"kit": kit, "ability": &""}
 	return {}
 
@@ -316,6 +341,9 @@ func tick(delta: float) -> void:
 	_waited += delta
 	_since_wave += delta
 	_look_for_spell()
+	if _looks_left > 0.0:
+		_looks_left -= delta
+		return
 	if _knack_for:
 		if _is_calm():
 			knack_due.emit(_knack_for)
