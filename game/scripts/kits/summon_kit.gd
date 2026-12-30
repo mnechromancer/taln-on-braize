@@ -178,7 +178,9 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 ## Whoever falls strikes everyone round him once more (KitKnack.LAST).
 func _last_blow(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
-	swarm.blast(at, how.last_radius, how.last_damage * power(), Damage.Type.KINETIC, how.last_push, how.last_lift, 2.5)
+	var hits: int = swarm.blast(at, how.last_radius, how.last_damage * power(), Damage.Type.KINETIC, how.last_push, how.last_lift, 2.5)
+	if hits >= how.worth_a_word:
+		did.emit(knack)
 	run.fx.ring(at, how.last_radius, color(), 0.35)
 	run.fx.puff(at + Vector3.UP * 0.8, 14, color(), 8.0)
 	run.sounds.play(&"thud", at)
@@ -292,7 +294,8 @@ func bolt() -> bool:
 		if not swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0):
 			mark(slot)
 			if knack == KitKnack.SICK:
-				swarm.infect_enemy(slot, 1)
+				if swarm.infect_enemy(slot, 1):
+					did.emit(knack)
 		run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
 	elif aimed.stone:
 		(aimed.stone as KitFoeStone).hurt(tuning.bolt_stone * power(), aimed.point)

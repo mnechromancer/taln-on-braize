@@ -2407,6 +2407,80 @@ T: I did. I said hang on.
 T: What did I land on?
 U: Big one. There were little ones under him.
 
+# knack.twice
+T: Did I miss it?
+U: No, you hit it.
+T: It's still there, though.
+
+U: Don't lean on that.
+T: I'm not going to lean on it. I'm going to jump on it.
+
+# knack.ahead
+U: Who was that at back?
+T: Where?
+U: At back. He's gone now.
+
+T: Did I hit all of those?
+U: You didn't touch them.
+
+T: I can't stop any shorter than that.
+U: I didn't say anything.
+
+# knack.clouds
+U: Wait till that's gone.
+T: How long?
+U: I don't know. Count ten.
+
+T: They walk right into it.
+U: They walk into everything.
+
+# knack.gaze
+U: In eye!
+T: I know it was the eye. I was aiming at the eye.
+
+T: What's wrong with the others?
+U: They stood next to him.
+
+U: That one on left isn't sick.
+T: Give it a minute.
+
+# knack.returns
+U: It's coming back.
+T: What is?
+U: Wall!
+
+T: Where did I put that wall?
+U: It's behind you.
+T: I didn't put it behind me.
+
+# knack.rubble
+T: There goes the left end.
+U: It fell on two of them.
+T: Two?
+
+T: That was a good stone.
+U: I'll find you another one.
+
+# knack.last
+T: Who was that?
+U: One with bad shield.
+
+U: Another one down.
+T: I saw it.
+U: He got two, before.
+
+# knack.sick
+U: Wash your hands.
+T: With what?
+
+T: That lot look green.
+U: They always look like that.
+T: No they don't.
+
+T: Has he been touching me?
+U: Who?
+T: The one with the sling. Look what he's throwing.
+
 # left.wall
 T: I put that too far over last time.
 U: I said this. Last time I said it.

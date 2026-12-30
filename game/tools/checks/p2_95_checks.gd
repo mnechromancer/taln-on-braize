@@ -7,11 +7,15 @@ extends "res://tools/checks/p2_41_base.gd"
 
 var how: KitKnackTuning
 var menu: KitMenu
+## What said it did something, while each of the eight was tried.
+var did: Dictionary[StringName, bool] = {}
 
 
 func _run() -> void:
 	how = KitKnack.tuning
 	await _fresh()
+	for kit in run.kits:
+		kit.did.connect(func(knack: StringName) -> void: did[knack] = true)
 	await _check_twice()
 	await _check_ahead()
 	await _check_clouds()
@@ -20,6 +24,7 @@ func _run() -> void:
 	await _check_rubble()
 	await _check_last()
 	await _check_sick()
+	await _check_said()
 	await _check_asked()
 	await _check_for_good()
 	await _check_off()
@@ -263,6 +268,35 @@ func _check_sick() -> void:
 			if swarm.is_enemy_infected(slot):
 				break
 		_check("Sick stones: so does a sling's stone" if knack != &"" else "Nor a sling's stone", swarm.is_enemy_infected(slot) == (knack != &"") and run.combos.size() == combos, "%d things together" % run.combos.size())
+
+
+# --- what they say ---------------------------------------------------------------
+
+func _check_said() -> void:
+	var quiet: Array = []
+	for kit: StringName in KitKnack.OF:
+		for knack: StringName in KitKnack.OF[kit]:
+			if not did.has(knack) or KitTalkText.pieces(StringName("knack." + knack)).size() < 2:
+				quiet.append(knack)
+	_check("Said: each of the eight says when it did something, and they have a word for it", quiet == [KitKnack.AHEAD, KitKnack.RUBBLE, KitKnack.LAST], "not with only one struck: %s" % [quiet])
+	how.worth_a_word = 1
+	await _check_ahead()
+	await _check_rubble()
+	await _check_last()
+	how.worth_a_word = 2
+	_check("Said: those three with two or more", did.size() == 8, "%d" % did.size())
+	await _hand(&"earth", KitKnack.BACK)
+	var talk: KitTalk = run.story.talk
+	talk._due.clear()
+	run.earth().did.emit(KitKnack.BACK)
+	var free: int = talk._due.size()
+	run.story.station = run.story.tuning.station(&"gates")
+	talk._since_remark = INF
+	talk._since_call = INF
+	run.earth().did.emit(KitKnack.BACK)
+	_check("Said: at his stations, not in free play", free == 0 and talk._due.size() == 1 and talk._due[0].name == &"knack.returns", str(talk._due))
+	talk._due.clear()
+	run.story.station = null
 
 
 # --- when he picks ---------------------------------------------------------------

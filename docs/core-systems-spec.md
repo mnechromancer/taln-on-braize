@@ -1954,9 +1954,27 @@ A kit whose abilities he had all got came again and again as "Hits harder". The 
 | 2 | **Meteor, Twice:** his Cairn takes two landings. After the first it stands there crooked. **Straight on:** a landing at 15 m/s or more throws everyone in a line 13 m long and 3.4 m wide ahead of him, for half of what the landing does, and a wall of his in that line slides on | `KitCairn.crack`, `MeteorKit._go_ahead` | One for who flies about in one place, one for who comes from far off |
 | 3 | **Plaguebringer, Clouds:** whoever bursts leaves a cloud of 2.3 m for 2.6 s, six at most and none in another. **In the eye:** a full thorn in an eye makes everyone within 5 m ill | `PlagueKit._leave_cloud`, `_they_saw` | It spreads by itself, or by his aim |
 | 4 | **Earthshaper, There and back:** a wall he pushed 3 m or more comes back to where it stood, over whoever is behind it by then. It stops 1.5 m short of him. **Loose stone:** a stone of his wall that they break falls on them, 26 within 2.6 m | `KitWall._come_back`, `EarthKit._falls_on_them` | A push that hits twice, or a wall that is worth something once it breaks |
-| 5 | **Summoner, Last blow:** whoever of his falls strikes everyone within 3 m once more for 22. **Sick stones:** his bolts and his slings' stones make them ill | `SummonKit._last_blow`, `KitRun.throw_ours` | Cheap soldiers in front are worth it, or the Plaguebringer has something to burst from the start |
+| 5 | **Summoner, Last blow:** whoever of his falls strikes everyone within 2.6 m once more for 16. **Sick stones:** his bolts and his slings' stones make them ill | `SummonKit._last_blow`, `KitRun.throw_ours` | Cheap soldiers in front are worth it, or the Plaguebringer has something to burst from the start |
 | 6 | At his stations nobody asks him in a run. The first time he Holds a station he went back to he picks one for that station's kit, and has it at every station from then on. The next such pick can swap it. A station without a kit of its own is for a kit that has none yet. Not on Roshar | `MetaState.knacks_due`, `KitMenu.ask_knack_for_good`, `KitStory.knack_kit` | Going back gives him something he can use |
 | 7 | An icon for each, beside its kit in the corner, in the pick, on the stations screen ("Your ways") | `icons`, `KitHud._build_kit`, `KitMenu._ways` | |
+| 8 | At his stations they say something when one of them does something worth a word (two or more struck or ill at once), 19 short exchanges | `Kit.did`, `knack.*` in the book, `worth_a_word` | |
+| 9 | A cloud, small or big, is there at once, thicker, and the ground under it is green | `KitCloud` | A small one was a thin ring and five specks |
+
+The lines: 27 before nine new judges (Sonnet), 11 called AI against 12 of 81 by people. Eight written new for the worst, with four of the others: 7 of 12 against 1 of 36. The 19 that no judge called AI are in. So they were picked by the judges, and the next judge may see more in them.
+
+The bot with slow hands (a beat of 0.9 s), five runs on each kit's own map, how long a run took on average:
+
+| | without | first way | second way |
+|---|---|---|---|
+| Meteor, Stones | 274 s, one Closed | Twice 257 s | Straight on 254 s |
+| Plaguebringer, Long view | 187 s | Clouds 175 s | In the eye 197 s |
+| Earthshaper, Gaps | 191 s | There and back 162 s | Loose stone 183 s |
+| Summoner, Open field | 218 s | Last blow 154 s | Sick stones 167 s |
+
+Every run but that one was Held. The Summoner's two are worth the most, so Last blow came down from 3 m and 22 after this. The bot doesn't aim for any of them on purpose.
+
+The icons before six judges who had never seen them: 36 of 54 matched to the right words, three of the nine drawn anew halfway. The words stand beside each of them wherever he picks.
+
 
 ### v2.08 — 2026-12-30 (P2-94: what he left)
 

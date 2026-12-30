@@ -254,6 +254,8 @@ func _they_saw(at: Vector3) -> void:
 	if ill > 0:
 		run.fx.ring(Vector3(at.x, 0.0, at.z), radius, color(), 0.4)
 		run.pop(KitText.FELL_ILL % ill, at + Vector3.UP * 1.2)
+	if ill >= KitKnack.tuning.worth_a_word:
+		did.emit(knack)
 
 
 func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary) -> void:
@@ -410,6 +412,7 @@ func _leave_cloud(at: Vector3) -> void:
 	if _small.size() >= how.clouds_most or _small.any(func(one: KitCloud) -> bool: return one.position.distance_to(at) < how.clouds_apart):
 		return
 	_small.append(_cloud(at, how.cloud_radius, how.cloud_seconds, true))
+	did.emit(knack)
 
 
 ## He leaps out of there: what they were after stays behind.

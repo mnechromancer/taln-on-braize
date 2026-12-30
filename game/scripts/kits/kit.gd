@@ -6,6 +6,8 @@ extends Node
 ## itself (help), unless he has switched that off, and never moves him, turns
 ## his view or uses up what he would miss.
 
+## The way he picked for it did something worth a word (KitKnack).
+signal did(knack: StringName)
 ## An ability went off: by his hand, or by itself.
 signal used(ability: StringName, by_itself: bool)
 

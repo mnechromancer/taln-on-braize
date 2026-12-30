@@ -130,6 +130,7 @@ func _come_back() -> void:
 	push(-going, pace, far)
 	is_coming_back = true
 	run.sounds.play(&"push", middle())
+	run.earth().did.emit(KitKnack.BACK)
 
 
 ## It would run into him on its way back.

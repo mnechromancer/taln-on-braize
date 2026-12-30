@@ -320,7 +320,9 @@ func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void
 ## What they broke comes down on them (KitKnack.RUBBLE).
 func _falls_on_them(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
-	swarm.blast(at, how.rubble_radius, how.rubble_damage * power(), Damage.Type.KINETIC, how.rubble_push, how.rubble_lift, 2.5)
+	var hits: int = swarm.blast(at, how.rubble_radius, how.rubble_damage * power(), Damage.Type.KINETIC, how.rubble_push, how.rubble_lift, 2.5)
+	if hits >= how.worth_a_word:
+		did.emit(knack)
 	run.fx.ring(at, how.rubble_radius, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 14, KitLook.PALETTE.color(&"bone"), 8.0, 0.3)
 

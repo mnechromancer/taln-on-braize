@@ -94,6 +94,8 @@ func _init(of: KitStory) -> void:
 	run.taln().came_back.connect(call_out.bind(DOWN))
 	run.watch.warned.connect(call_out.bind(AT_WELL))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
+	for kit in run.kits:
+		kit.did.connect(func(knack: StringName) -> void: remark(StringName("knack." + knack), true))
 	run.pillars.settled.connect(func(hits: int) -> void: remark(PILLAR, hits >= tuning.pillar_least))
 	run.crushed.connect(func(hits: int) -> void: remark(NINE, hits >= tuning.nine_least))
 	run.landed_hard.connect(func(_at: Vector3, _speed: float, hits: int) -> void: remark(CROWD, hits >= tuning.crowd_least))

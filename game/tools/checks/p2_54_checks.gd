@@ -108,7 +108,7 @@ func _check_book() -> void:
 	known.assign(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
-		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left"] or MOMENTS.has(parts[-1])))
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack"] or MOMENTS.has(parts[-1])))
 	var pieces: int = 0
 	for name in book:
 		pieces += book[name].size()

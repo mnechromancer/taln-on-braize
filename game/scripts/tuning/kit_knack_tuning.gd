@@ -4,6 +4,8 @@ extends Resource
 
 ## Off: a kit hits harder at once, as before v2.09.
 @export var on: bool = true
+## So many of them struck or ill by it at once, and Taln or Toa'uma may say something.
+@export_range(1, 20) var worth_a_word: int = 1
 
 @export_group("Meteor")
 ## Coming down at least this fast throws whoever is ahead: so far on, so far to

@@ -324,8 +324,9 @@ func _throw() -> void:
 	face = KitTaln.bearing_of(target - global_position)
 	if far_mult > 1.0:
 		run.combo(&"rampart", global_position)
+	var foul: bool = army != null and army.knack == KitKnack.SICK
 	run.throw_ours(&"shot", from, target, def.throw_radius, def.damage * power(), def.push,
-			run.summon().tuning.stone_mult, KitLook.kit_color(&"summon"), army != null and army.knack == KitKnack.SICK, &"")
+			run.summon().tuning.stone_mult, KitLook.kit_color(&"plague" if foul else &"summon"), foul, &"")
 	run.sounds.play(&"sling", global_position)
 
 

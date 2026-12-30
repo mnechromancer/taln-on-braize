@@ -498,6 +498,7 @@ func _land(speed: float, _fall: float) -> void:
 func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	var amount: float = damage_at(speed) * how.ahead_share
+	var hits: int = 0
 	for slot: int in near(at + going * how.ahead_far * 0.5, how.ahead_far * 0.5 + how.ahead_half):
 		var to: Vector3 = swarm.get_enemy_position(slot) - at
 		var along: float = to.dot(going)
@@ -505,6 +506,9 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 			continue
 		swarm.strike(slot, amount, Damage.Type.KINETIC, going * how.ahead_push)
 		swarm.lift_enemy(slot, how.ahead_lift)
+		hits += 1
+	if hits >= how.worth_a_word:
+		did.emit(knack)
 	var stone: KitFoeStone = null
 	for i in ceili(how.ahead_far / how.ahead_half):
 		var there: Vector3 = at + going * how.ahead_half * (i + 1.0)
@@ -580,6 +584,7 @@ func _shatter() -> void:
 	# It may take a second landing (KitKnack.TWICE).
 	if knack == KitKnack.TWICE and not _cairn.is_cracked:
 		_cairn.crack()
+		did.emit(knack)
 		_cairn.lifetime_left = maxf(_cairn.lifetime_left, tuning.cairn_seconds)
 	else:
 		_cairn.crumble(false)
