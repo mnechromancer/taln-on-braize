@@ -33,7 +33,9 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var see_through_high: float = 0.0
 ## This many heights of his from the eye not even his line is left.
 @export_range(0.0, 10.0, 0.1) var line_gone: float = 0.0
-## Taln himself this near the eye, where stone is at the camera's back, isn't there.
+## Over so many metres each of these goes, texel by texel: half of somebody is only noise.
+@export_range(0.01, 2.0, 0.01, "suffix:m") var thins_over: float = 0.4
+## Taln himself this near the eye isn't there: the camera goes through him on its way into the sight.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var him_gone: float = 0.0
 
 @export_group("Taln")

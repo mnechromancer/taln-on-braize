@@ -28,8 +28,12 @@ uniform float see_through = 0.0;
 uniform float see_through_high = 0.0;
 // So many heights of his from the eye not even his line is left: it would be steps right across the picture.
 uniform float line_gone = 0.0;
-// Taln this near the eye, with stone at the camera's back, isn't drawn at all: the near side of his head would be cut off.
+// Taln this near the eye isn't drawn at all: the camera goes through him on its way into the sight.
 uniform float him_gone = 0.0;
+// Over so many metres they go texel by texel: half of somebody is only noise.
+uniform float thins_over = 0.4;
+// The pictures are drawn from heights this many degrees apart.
+uniform float lift_step = 15.0;
 uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
 
 const int PLAIN = 0;
@@ -52,6 +56,10 @@ varying flat vec4 custom;
 varying flat float clear;
 varying flat float gone;
 varying flat float him;
+// Sine and cosine of how much steeper the camera looks than the picture was drawn from.
+varying flat vec2 leans_in;
+// The picture's lower edge over his feet, in metres.
+varying flat float above;
 
 void vertex() {
 	// Which picture: its corner and layer, how big it is, where that corner is from the feet, in texels.
@@ -69,9 +77,20 @@ void vertex() {
 	float off = distance(corner + (right * size.x + upward * size.y) * big * 0.5, CAMERA_POSITION_WORLD) * 1.732 / abs(PROJECTION_MATRIX[1][1]);
 	float high = size.y * big;
 	float from_here = see_through > 0.0 ? max(see_through, see_through_high * high) : 0.0;
-	clear = CAMERA_POSITION_WORLD.y < 0.0 ? 0.0 : clamp((from_here - off) / 0.4, 0.0, 1.0);
-	gone = clear * clamp((line_gone * high - off) / 0.4, 0.0, 1.0);
-	him = clamp((him_gone - off) / 0.4, 0.0, 1.0);
+	clear = CAMERA_POSITION_WORLD.y < 0.0 ? 0.0 : clamp((from_here - off) / thins_over, 0.0, 1.0);
+	gone = clear * clamp((line_gone * high - off) / thins_over, 0.0, 1.0);
+	him = clamp((him_gone - off) / thins_over, 0.0, 1.0);
+	// The picture is drawn from where the eye is, the card faces the way the camera looks. Right before it that is a
+	// long way round: without this the head of whoever stands 1 m off would be behind the eye.
+	vec3 eye = CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz;
+	float tall = (size.y + from.y) * big;
+	float flat_off = max(length(eye.xz), 0.01);
+	float lift = atan(eye.y - tall * 0.5, flat_off);
+	lift = atan(eye.y - tall * 0.5 / max(cos(lift), 0.4), flat_off);
+	float drawn_from = radians(clamp(round(degrees(lift) / lift_step), -floor(80.0 / lift_step), floor(80.0 / lift_step)) * lift_step);
+	float steeper = asin(clamp(toward.y, -1.0, 1.0)) - drawn_from;
+	leans_in = vec2(sin(steeper), cos(steeper));
+	above = from.y * big;
 	// A texel more on every side, for the line.
 	on = (VERTEX.xy + 0.5) * (size + 2.0) - 1.0;
 	VERTEX = (VIEW_MATRIX * vec4(corner + (right * on.x + upward * on.y) * big, 1.0)).xyz;
@@ -115,7 +134,8 @@ void fragment() {
 		discard;
 	}
 	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
-	vec3 at = corner + (right * (float(t.x) + 0.5) + upward * (float(t.y) + 0.5)) * big + toward * forward * deep;
+	float high = (float(t.y) + 0.5) * big;
+	vec3 at = corner + right * (float(t.x) + 0.5) * big + upward * high + toward * (forward * deep * leans_in.y + (above + high) * leans_in.x);
 	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
 	DEPTH = clip.z / clip.w;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
