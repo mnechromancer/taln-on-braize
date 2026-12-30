@@ -792,7 +792,8 @@ func stop() -> void:
 ## The next piece of the talk they are at, whole, for a screen where he can
 ## take his time. Empty: nothing left. It counts as told. Was one cut short, it's a
 ## piece of the other: he has just heard how that one began, and they go on with it
-## in the next run.
+## in the next run. What he can give up comes first here (P2-164): in a run there is
+## little time for it beside a whole conversation.
 func tell_a_piece() -> Array:
 	if _much() != Much.ALL:
 		return []
@@ -801,10 +802,9 @@ func tell_a_piece() -> Array:
 		return []
 	var state: Meta = Meta.state()
 	var was_cut: bool = state.talk_line > 0 and state.talk_topic == id
-	if was_cut or runs_on(id):
-		var others: Array = open_talks().filter(func(other: StringName) -> bool: return other != id and not runs_on(other))
-		if not others.is_empty():
-			id = others[0]
+	var others: Array = open_talks().filter(func(other: StringName) -> bool: return not (was_cut and other == id) and not runs_on(other))
+	if not others.is_empty() and (was_cut or runs_on(id) or _is_memory(others[0])):
+		id = others[0]
 	# A whole conversation is too long for a screen.
 	if runs_on(id):
 		return []
