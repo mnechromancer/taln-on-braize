@@ -1944,6 +1944,18 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.49 — 2026-12-30 (P2-135: their talk without the comeback at the end)
+
+Judges of v2.47's stories named the same thing in most sheets: "neat last turns". 463 of 1,250 pieces ended on a line of at most five words after another line, and in part of them somebody only asked back what he had just been told.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **139 pieces stop before their last turn.** Where the first line says it all, it stands alone | the book, `bark.*`, `more.*`, the stations' own, `bet.*`, `was.*`, `left.*`, `land.*`, `light.*` and others | It is what they named. Four stories as a player hears them, judged blind: 24 of 100 on average over twelve sheets, none over 50, where it was 27 before. People's on the same day: 8, 8, 12, 22 and 22. So it did no harm, and the gain is small |
+| 2 | **54 more where somebody only asked back** ("What copper?") say it in one line or answer | mostly `part.*` and `way.*` | Half of the pieces about how he is by now had that shape |
+| 3 | What a call has to tell (where, which one, what helps) stays in its first line | | It is what he needs to hear |
+
+Not measured by a person. Seven pairs, ours beside another game's by people, names off: Haiku took ours for the model's in 1 of 14 readings (each pair both ways round), Sonnet in 7 of 7 ("uniformly polished").
+
 ### v2.48 — 2026-12-30 (P2-134: what blows take off him)
 
 Art Direction, "Taln character art": "Aura, scars and armor wear accumulate as he survives and all reset on death". On the four-kit run he looked the same in the first second and in the sixth minute.

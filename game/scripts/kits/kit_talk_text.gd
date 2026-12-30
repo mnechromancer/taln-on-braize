@@ -141,7 +141,6 @@ U: Told them you for what?
 T: That's what I said.
 
 T: So I went round there that night and got Nale up. I'd got it all ready, what I was going to say, and he gave me something to eat.
-U: What was it?
 
 T: Two days we were at it, me and Nale. Somebody kept bringing food in and taking it away again.
 U: Over this?
@@ -156,20 +155,16 @@ T: It's a sort of starter. Like you'd have for bread, only you don't bake it. My
 T: My grandmother's lot could only take what they'd got on. So she had two dresses on, and the starter tied round her here. She was sixty then, sixty-odd.
 
 T: My mother couldn't stand it. She said it was like living with a goat.
-U: It smells like goat.
-T: It doesn't.
 
 T: It got in the well once, when I was six or so, and our whole side of the village was sick for a week. She made me swear not to tell anyone.
-U: I'm not anyone.
 
 T: You never give it meat, that was the main thing. She was very strict about that.
 U: And what do you give it here?
 T: Whatever there is.
 
 # woman
-U: She had you by arm. Do you remember this?
-T: Who did?
-U: She who brought me!
+U: She had you by arm, that one who brought me. Do you remember this?
+T: No.
 
 T: She told me you'd talk and I wasn't to be frightened. Then you shouted something and I dropped you.
 U: I was asleep!
@@ -229,9 +224,7 @@ U: From him to me it's two days more. There is river, and then some goats, and t
 U: At wedding he would not speak to me. All because I said to her family he is crumbling. And he was! On one side!
 
 T: Did you two ever make it up?
-U: I sent somebody to him with message.
-T: Saying what?
-U: That he should look at his left side.
+U: I sent somebody to him with message, that he should look at his left side.
 
 U: He is probably in sea by now.
 T: You don't know that.
@@ -290,7 +283,6 @@ T: What do you think?
 U: No. You will not do that.
 
 T: I've put some ash in the crack. Don't touch it for a bit, it's wet. I'd leave it till tomorrow if I were you.
-U: With what would I touch it?
 
 T: Do you want to go on the front for a bit? The crack might dry out.
 U: Can you fight like this?
@@ -310,9 +302,7 @@ T: I can't hear it.
 U: Stand still.
 T: I can't, they're right behind me.
 
-T: I think I heard that knocking.
-U: How many?
-T: Four, I think. Four and then a gap.
+T: I think I heard that knocking. Four, I think. Four and then a gap.
 U: Before, it was three.
 
 T: Have you heard that knocking any more?
@@ -327,9 +317,7 @@ T: I called you three times and you didn't say anything.
 U: Wake up. Wake up! They're coming! I don't know how many, I heard feet, get up!
 
 T: There's nothing there.
-U: There was.
-T: Where?
-U: By that stone. It was as big as you.
+U: There was. By that stone. It was as big as you.
 T: I think it was that stone.
 
 T: I'll watch the first half and you can watch the second, if you like.
@@ -386,9 +374,7 @@ T: I know you would. You're still going on about that wedding.
 
 T: Pailiah had this cough, all that last week. Vedel gave her some leaf for it, it didn't do anything.
 
-T: Do you think they're all right?
-U: Who?
-T: The others.
+T: Do you think they're all right, the others?
 U: I don't know. How can I know?
 
 # oath
@@ -446,7 +432,6 @@ U: You can't tie it like that. It comes off when you jump.
 T: I'll put another turn on it.
 
 U: Can you put me more to back?
-T: I can't reach you there.
 
 T: That should do it. Tell me if it goes again.
 U: It's already going.
@@ -477,7 +462,6 @@ T: I'll have to do it without the sock.
 U: You'll get it wet.
 
 U: You left sock there.
-T: I know. It was finished.
 
 # left
 U: When I say left, which left do you think I say?
@@ -509,15 +493,12 @@ T: It ought to be raining at home. It always does, after the harvest, and you've
 T: Jezrien and I got caught in it once, out on the flat, no cover anywhere. We just ran. He was way out in front, he's got long legs, and he'd stop and look round and then go again.
 
 U: It was good for me, rain. After, I was clean, and all little plants came out on me.
-T: Did it tickle?
-U: No.
 
 T: Do you think it's rained up there at all?
 U: On me? It rains every day in summer.
 
 # tooth
 T: That tooth's back. It's the same one, it's got the same edge on it. I can feel it with my tongue.
-U: So don't.
 
 U: Leave it alone.
 T: I'm not doing anything.
@@ -684,8 +665,6 @@ T: I didn't know it was a horse! It was in a pie!
 
 # mouthful
 T: I had a bet on with Tam that he couldn't get a whole boot in his mouth.
-U: Why?
-T: I don't know, it was raining.
 U: And could he?
 T: He got it in all right.
 
@@ -812,13 +791,11 @@ T: He must've thought I was off my head.
 # after.bread
 U: Ash made bread for all of you, and it was black.
 T: Was it burnt?
-U: Yes, it was burnt! That's what I am telling you!
 
 T: Ash, was that the tall one? I've got somebody tall, and they're handing me something, and I can't get any further than the hand.
 U: That was Nale.
 
 T: I've got a taste in my mouth like somebody's set fire to a loaf.
-U: That's Ash.
 
 # after.sword
 U: And then you told him sword was stolen. Two men took it, you said, on road by mill.
@@ -832,8 +809,6 @@ T: Well, it'd be no good now, would it. It'd be all rust.
 
 # after.roof
 U: You used to go up on roofs, when you were small.
-T: Who told you that?
-U: You did.
 T: I don't like heights, though.
 
 T: Who taught me to do that, with the knees?
@@ -853,7 +828,6 @@ T: Is that rain?
 U: No, that's them, they come up road. You always say is that rain, and then you put hand out like that.
 
 U: So Jezrien, he has long legs, he's in front, and you come behind with your boots full, and it's all coming down, and you two laugh like donkeys. No?
-T: It doesn't sound like him.
 
 # after.pot
 T: There's something on my back. It's warm, and it's going on at me.
@@ -869,11 +843,9 @@ T: Are you talking to me?
 U: Taln. It's you, Taln. I say it and you look behind you, there's nobody behind you.
 
 T: If somebody asked me, I could say I've got it written down somewhere and I'd have to go and look.
-U: Nobody asks here. It's Taln.
 
 # after.far
 U: You didn't say about feet. When they start, you always say watch your feet, and I say I have no feet.
-T: Well, watch them anyway.
 
 U: Talk to me about something. I don't care what it is, it can be beans, you know so much about beans.
 
@@ -914,15 +886,11 @@ T: They're good boots.
 
 # fewer.begin
 U: There aren't so many of them as last time.
-T: Good.
 
 T: Is that all of them?
 U: Some stayed home.
-T: Where's home?
 
-U: Not so many came this time.
-T: No.
-U: What is wrong with them?
+U: Not so many came this time. What is wrong with them?
 
 # again.begin
 U: This is same place.
@@ -934,7 +902,6 @@ U: That stone was bigger, I think.
 
 U: We did this one.
 T: Yes. Not very well, though.
-U: I thought it was fine.
 
 U: You said we go on.
 T: We will. After this.
@@ -947,7 +914,6 @@ T: Somebody's moved that.
 U: Nobody moved it. You came from other side last time.
 
 U: There are more of them this time.
-T: Yes, I'd seen that.
 
 T: It's all on the left here, if I remember.
 U: Some is on right.
@@ -975,8 +941,7 @@ U: Who is that, by stone? He was there just now, he had one arm up, like when so
 T: Have we got time to eat something? I wouldn't mind something hot. I wouldn't mind anything, there was a bit of that grey stuff.
 U: No.
 
-U: How many did you say?
-T: I didn't say.
+U: How many did you say? I had it, and then that thing went by and now I don't have it.
 
 U: You go first?
 T: I always go first. You're on my belt.
@@ -987,44 +952,34 @@ U: Now where?
 T: Left, I think. No, hang on, we've been left.
 
 T: So he said if we went round by the mill we'd save half a day, only the mill had burned down and nobody'd told him, so we went straight past it and ended up at the sea.
-U: Did you turn round?
 
 U: And wall? Did you put wall back?
 T: Some of it. The bit by the road. The rest wasn't really a wall any more by then, it was more somewhere you'd put a wall if you had the stones.
 
-T: You go in front.
-U: How?
-T: No, I mean, I'll hold you out in front, and you tell me if it gets warmer, because I can't feel anything in this hand since that business with the ice.
+T: I'll hold you out in front, and you tell me if it gets warmer, because I can't feel anything in this hand since that business with the ice.
 
 T: I'm only saying, if there's another one like the last one, I'd rather we didn't do the thing with the stairs again. It took me most of the way up to work out which way up I was.
-U: There are no stairs.
 
 U: He was very big man, he had two dogs, they had same name, and when he called one, both came, so he only ever called one. It was clever.
-T: What was the name?
-U: I don't know. Dog.
 
 T: What you want to do with a gate like that is you take the pin out at the bottom first. Everybody starts at the top, because it's easier to reach, and then it drops on their foot.
 U: Did it drop on your foot?
 T: It dropped on Kalak's.
 
 T: They used to give us this bread, I don't know what it had in it. Sawdust, some people said. I saw somebody mend a cart with it once, and it was still on there in the spring.
-U: On cart?
 
 T: Ready?
 U: No. What for?
 
 T: It'd be about, let me think, it was the year with all the frogs. So that's before the bridge. And you weren't there yet, because I had that bag then, the one that leaked.
-U: Which frogs?
 
 U: Man who built this did not like people. You go up, you go round, you go up again, and then there is wall, and he sits behind it and he listens to you being angry.
 T: Nobody built this.
-U: Then who sits behind it?
 
 T: I've been thinking about it and I don't think it was the soup.
 U: Good morning!
 
 U: First I was hill and it was quiet, then they came with road, then with houses, then somebody dug well, and then it was all buckets, day and night, buckets, and somebody's aunt.
-T: Whose aunt?
 
 T: You know when you put your foot down for a step and there isn't one?
 U: No.
@@ -1037,8 +992,6 @@ U: No, there was fish in it.
 T: Hold that. No, you can't, can you. All right, I'll hold it, and I'll hold you, and if anyone comes I'll just have to kick them.
 
 T: There's a way of doing it where you don't have to bend down, my uncle did it like that, but he had very long arms. People used to come and look.
-U: At arms?
-T: At all of him, really.
 
 U: I had dream.
 T: You don't sleep.
@@ -1061,7 +1014,6 @@ T: Hang on, I've got dust in my eyes.
 U: They're coming from front. Turn round.
 
 U: They have blankets in there. I saw one, brown one, when side came off.
-T: How many?
 
 U: You can stop hitting it now. It's down long time.
 T: I thought I saw it move.
@@ -1084,11 +1036,8 @@ T: Where's the rest of it?
 U: Some is on road.
 
 T: I had it a minute ago. I put it down when they came over the edge, and I thought, that's a good place for it, I'll remember that.
-U: Put what down?
-T: The, what do you call it. The long one.
 
 U: Six came from there. Then nobody. Then two, and one of them had no arm, so I don't know do we say two.
-T: Say two.
 
 U: You are bleeding on me.
 T: Where? Oh. That's old.
@@ -1097,40 +1046,27 @@ U: It's wet!
 U: I liked other road. There was that stone like chair, and there was less of this smell, and it went down, and you don't like when it goes down.
 
 T: I can't have been asleep, because I remember thinking, I mustn't fall asleep, and then it was light and somebody had gone off with my boots.
-U: Who?
 
 T: Not that one. The one next to it. No, sorry, you were right, that one.
-U: I said nothing.
 
 T: She told me what it was called, and I said it back to her, and she laughed so much she had to sit down. So I never used it after that. I just pointed.
-U: What did you say?
-T: I don't know! That's the trouble.
 
 U: How long do we stay here?
-T: Until I can lift this arm up past here without it making that noise. Listen. Hear that? It's like somebody sitting on a basket.
-U: I hear it.
 
 T: You take the first lot and I'll have a sit down.
 U: Ha!
 T: I mean it. Five minutes.
 
 U: There was well there too, but it was real one, with bucket. And every summer some fool goes down after bucket, and then you need rope for fool.
-T: Did they get him out?
-U: Which one?
 
 T: If I'd known we'd be here this long I'd have brought the other hammer, which is no good for hitting anything, but it's got a hook on the end, and you can hang things off it.
-U: What things?
-T: You.
 
 U: You have something on your back. No, higher. It has legs.
 T: Is it one of theirs, or is it just some animal?
 
 T: I don't mind the hitting. It's getting up again after, and there's always one of them that waits until you've got one knee under you and then he comes and leans on you.
-U: I saw him.
 
 T: You don't put salt on it, you'll have it running for a week. You put, oh, I forget, she had a word for it. It was yellow, and it stank, and you weren't to lie down.
-U: And did it help?
-T: I didn't lie down.
 
 T: Do you remember what we said we'd do if it got to this? Because I remember that we said something, and I remember where we were standing, and I remember I was eating.
 U: We said go home.
@@ -1146,10 +1082,8 @@ U: That was good, with elbow.
 T: That wasn't on purpose. I was trying to get my hair out of my eyes and he sort of ran into it, and then I thought, well, he's down now, I'm not going to say anything.
 
 T: I'd give a lot for a chair. I'd give that hammer. I'd give the string and all.
-U: You have no string.
 
 U: You say "nearly there" since first stone. I counted. Nine times you said it, and once you said it when we were going other way.
-T: We were nearly there, though.
 
 T: Don't sing now. Don't. I know you want to, I can feel it buzzing through the strap, and I've got to think which of these is going to fall on me.
 U: It's not song. It's that one, it falls.
@@ -1190,7 +1124,6 @@ U: What is that on your foot?
 T: Where? Oh. That's only ash.
 
 T: We should've written down how we did that. I went left, and then something hit me, and then I don't know, it all went rather well, and I'd like to do that part again.
-U: Which part hit you?
 
 U: All of them! ALL of them! Did you see? That big one, he looked at you, he looked at me, and he thinks, which one first, and then boom, he is flat like, like, what is that called?
 T: Bread?
@@ -1204,7 +1137,6 @@ T: My ears have gone. Say something. Go on, say something.
 U: I SAID IT ALREADY! TWICE!
 
 T: That's my good arm, too. The other one I can only do this with, look, and this, and if I do it like that it gets stuck and I have to go and push it against something.
-U: Don't show me.
 
 U: Who is that one? He is not from today.
 T: Don't touch him, he's been there since I first came. I always think I'll move him, and then I think, no, he's how I know where the path goes.
@@ -1238,13 +1170,11 @@ T: I thought you were watching that side.
 U: I watched! There was one, and I said, Taln, there is one, and you said, one's all right, and then it was not one!
 
 T: It was going so well. It was going really well, and then I looked round to see how well it was going.
-U: Don't look round next time.
 
 U: You were on wrong side of it.
 T: I know I was on the wrong side of it! I couldn't get to the right side, there were about forty of them on the right side!
 
 T: Give me a minute. I'm not upset, I've got something in my eye, and it's, I think it's actually a bit of him.
-U: Which one?
 
 U: So. Again.
 T: I'll need my boots first. There's one there. There was another one when I came down.
@@ -1267,12 +1197,9 @@ U: It was there last time also.
 T: If I go too fast you tell me, because I do that, I get going and then I've got nothing left for the end of it.
 
 U: What do you do at wall when we come there?
-T: Put one up, same as always.
-U: And then?
-T: I don't know. Come back.
+T: Put one up, same as always, and then, I don't know. Come back.
 
 U: So it's up, then over, then dark one, then one with steps, then your wall. I say it so one of us has it.
-T: You've left out the gates.
 
 # way.watch
 U: You didn't lie down. There was some time, after big one, and I thought now he lies down, and you did your strap, and then you did it again.
@@ -1342,7 +1269,6 @@ T: All right. I only asked.
 U: There is step. There. No, little bit more. You found it.
 
 T: I can't see my hand. Is there anything you can do about that?
-U: No. It's bright already.
 
 U: Don't put me down here. Last time you had to look for me.
 
@@ -1393,7 +1319,6 @@ T: How much longer, do you think?
 U: With that one? You did half. Maybe more than half.
 
 T: I had it in my head this morning how many it was, and I said to myself, don't put that down anywhere, you'll only leave it there.
-U: So where is it?
 
 T: I'll do it now, and then I won't have to think about it. No. I'll do it after, or I'll only have to come back.
 
@@ -1412,10 +1337,8 @@ T: My hand won't shut. It did before. I can get it to about here, and then I hav
 U: You go wrong way. I don't know which is right one, but that's where we came from, there's your blood.
 
 T: Let me just do this strap. It's had two holes in it since that last one and it's always the wrong one that's nearest.
-U: They come already.
 
 U: You have something in your back. It's long and it's black, and when you breathe it goes like that.
-T: Can you get at it?
 
 T: Did you say something?
 U: I said they come from left.
@@ -1427,7 +1350,6 @@ T: I'm just going to stand here a second. I've got to get this boot off and see 
 U: Do it quick. There's one looking.
 
 U: I thought with that one, now he falls over, and you didn't, and then with next one I thought it again.
-T: So did I, about there.
 
 U: You left your belt.
 T: No, I've got it here. That's not my belt. Whose is that?
@@ -1442,9 +1364,7 @@ T: Uma.
 U: What?
 T: No, nothing. I thought you'd gone.
 
-U: I said something to you.
-T: When?
-U: Just now. I asked how is your arm.
+U: I asked you how is your arm. I asked it two times now.
 T: Oh. It's all right.
 
 T: Is he still behind us?
@@ -1458,13 +1378,9 @@ T: Taln has.
 U: You are Taln.
 T: Yes. I know.
 
-U: You are walking in circle.
-T: Am I?
-U: We passed that stone. That stone also.
+U: You are walking in circle. We passed that stone. That stone also.
 
-T: Who's got the horses?
-U: What horses?
-T: Somebody's got to be with them.
+T: Who's got the horses? Somebody's got to be with them.
 
 U: Which leg is it?
 T: I don't know. The one that hurts.
@@ -1478,7 +1394,6 @@ T: There was a man used to come round with eggs, and you'd hear him before you s
 U: It's not eggs.
 
 U: You said that already. You said it by steps, and you said it at last place, and now you say it to me like it's new.
-T: What did I say?
 
 T: Uma. Nine of the copper.
 U: Yes, yes. And one of tin, and weigh it. I have all of it, you said it whole night.
@@ -1506,8 +1421,6 @@ T: I think so. Stay away from it for a bit. There was one I sat on once, and it 
 
 T: Is that all of them?
 U: I don't hear anybody.
-T: Well, listen again.
-U: I listen. There is nobody.
 
 T: I don't like how quiet it's got. I keep thinking I've put something down somewhere and walked off without it.
 
@@ -1633,8 +1546,7 @@ U: I said!
 T: No, you were right. It goes down and then it goes up.
 
 U: Sing it, then.
-T: What, now?
-U: When they are gone.
+T: When they're gone.
 
 U: Now you sing it too fast.
 T: She sang it fast. She had the washing to get in.
@@ -1642,9 +1554,7 @@ T: She sang it fast. She had the washing to get in.
 # back.rain
 T: It was coming down so hard you couldn't see your hand. We thought it was very funny, I don't know why.
 
-T: I was trying to think what was so funny, that time in the rain.
-U: With Jezrien?
-T: Yes. I can't tell you. You'd have to have been there.
+T: I was trying to think what was so funny, that time in the rain with Jezrien. I can't tell you. You'd have to have been there.
 
 # back.oath
 T: I said yes, didn't I?
@@ -1701,13 +1611,10 @@ U: You went left!
 
 T: Was that the last one?
 U: There's one sitting by rocks, but he isn't doing anything.
-T: Leave him.
 
 T: I'm going to stand here a minute. No, not there, it's gone there. Here.
 
 U: My pot is full of ice. It came in at top when you landed on your back, and now it goes round when you walk.
-T: Does it hurt?
-U: No. It's loud.
 
 # shelf.closed
 T: What got past us?
@@ -1715,15 +1622,12 @@ U: Ones on left. You were busy with stone, and they walked round you.
 
 T: I jumped too early.
 U: You jumped on nobody. They were not there yet.
-T: That's what I said.
 
 T: I thought if I came down on the big lot first I'd have time to get round to the others. And then the floor went, and I was down there looking up at them going past.
 U: So next time other ones first, and then big ones, and you look where you put your feet, and you don't do that thing with your arms.
 
 # watch.begin
-T: There won't be a break tonight.
-U: Your strap is loose.
-T: It's always like that.
+T: There won't be a break tonight, I shouldn't think, so if you've got anything loose in there you want to see to it now.
 
 T: Where did I put the pot?
 U: You have it on.
@@ -1763,7 +1667,6 @@ T: I had to talk to something. You'd stopped answering.
 
 # watch.closed
 U: You stopped. I saw it, you stood there and you did nothing.
-T: I was getting my breath.
 
 U: You went to sleep standing up.
 T: I didn't.
@@ -1778,7 +1681,6 @@ U: So put it further back.
 T: I haven't got the stone for it.
 
 T: Shout when they move the gate.
-U: I always shout.
 
 T: Which of them's shut?
 U: Wait. I can't see past you.
@@ -1786,8 +1688,6 @@ U: Wait. I can't see past you.
 U: Listen. That's gate. They change it. Wait, it didn't stop yet, it's still going, now. Now it stopped.
 
 U: I hear them move it. It goes like when somebody drags cupboard over your head, and then they stop, and then again.
-T: Which way did it go?
-U: I don't know, across.
 
 T: If I put one across here and another one, no, that's no good, they'd only come round by the end. All right. One here, and I'll see.
 
@@ -1805,17 +1705,14 @@ U: Now they have only wall left, and one who runs round behind it and doesn't kn
 
 # gates.held
 T: I thought that end was going to go, where it leans.
-U: It isn't leaning! You lean!
 
 T: Whoever built that wall can't have liked the job. I had my shoulder on it a minute ago and half the top came down my neck.
 
 U: You can put your stones back now.
 T: Back where? They came from all over. That one's from right down by the Well.
-U: Then that one first.
 
 # gates.closed
 U: They changed it when you had your back turned.
-T: They always do.
 
 T: Which one did they come through?
 U: Middle, and then all of them.
@@ -1857,7 +1754,6 @@ U: They don't understand me.
 T: I thought you spoke the same.
 
 T: I never know what to say to them after. They all stand there and look at me, and then I look at the wall, and then they're gone anyway.
-U: You could say thank you.
 
 # quiet_field.closed
 T: Didn't anyone see them coming?
@@ -1891,12 +1787,9 @@ U: That big one is there.
 
 T: That was a real one. I've got a splinter.
 U: Show me. No, other hand, I can't see that side, turn round, now I see only your elbow.
-T: It's gone right in.
 
 # parting.held
-T: Did you see some people, at the back there?
-U: How many?
-T: Nine.
+T: I made it nine, at the back there. Did you see them?
 U: No. I didn't see anybody.
 
 U: You said good evening to one of them.
@@ -1956,23 +1849,18 @@ T: Where did they get past us?
 U: On stairs. You were below, and they went over you.
 
 T: I heard them go by, on the other side of that wall, and I was feeling about for a way through, and all I found was a sort of shelf.
-U: What was on it?
-T: Nothing. Grit.
 
 # muster.begin
 T: They won't last here. I'll have to keep more of them coming.
 U: How long do they have?
 T: About long enough to walk over there. Some of them do it twice, I don't know what it is, whether they walk quicker.
 
-U: One of them asked me something.
-T: What did he want?
-U: I don't know, it was hill talk, I only know little bit.
+U: One of them asked me something. It was hill talk, I only know little bit.
 
 T: I say the same thing to each lot, stay by me, don't run, and by the time I've got to don't run they've run, or they've gone.
 
 U: That one was here before. I know him, he has ear like that. Why does he look at me like he never saw pot?
 T: He hasn't. It's a new one.
-U: It's same ear.
 
 # muster.fortress
 T: Who's left?
@@ -2041,8 +1929,6 @@ T: Sorry.
 U: I don't look like Kalak!
 
 T: I knew what to do, I'd got it all worked out, and then it was a different one in my hand and I stood there looking at it.
-U: How long?
-T: Long enough. They'd gone by.
 
 # count.begin
 T: Is the Well all right?
@@ -2071,9 +1957,7 @@ T: I used to put those up as well, a square for one of those. And then there was
 U: There's one by door. It has roof on it.
 
 # count.held
-T: Have you got anything sharp?
-U: What for?
-T: I want to put one up.
+T: Have you got anything sharp? I want to put one up.
 U: There's nail. It's where you left it.
 
 T: Where's that nail?
@@ -2088,7 +1972,6 @@ U: But you didn't Hold it.
 T: No, but I was here, wasn't I?
 
 U: I thought it was still good.
-T: So did I.
 
 U: It's dark. I can't see your wall, I can't see you, I only hear you scratching.
 T: I'm nearly done. This bit's hard, it always goes off to one side here.
@@ -2327,9 +2210,7 @@ T: They put the old boats on top of the houses, for a roof. You'd be lying there
 
 U: I don't like water.
 T: It's only up to there.
-U: There's hole in my pot.
-T: Where?
-U: At bottom. Every pot has it.
+U: There's hole in my pot, at bottom. Every pot has it.
 
 U: Were there big ones?
 T: One. It took two of them to carry it, and then they had a row about whose it was.
@@ -2339,9 +2220,7 @@ T: You couldn't sleep there. The water slaps against the posts all night, and yo
 U: Did you tell them to leave?
 T: Twice. They said not before it had been out again, and there was a man there who said it to me as if I was the one who was going to miss it.
 
-U: Where did they get wood?
-T: What wood?
-U: For houses. I didn't see tree.
+U: Where did they get wood for those houses? I didn't see tree.
 T: I never asked. They'd have brought it, I suppose.
 
 U: Did they all go out, every time?
@@ -2553,7 +2432,6 @@ U: Go for knee! No, other knee.
 T: Come on, come on, while it's down.
 
 U: Now, now, now!
-T: I'm going!
 
 T: Is it down?
 U: It's down! Go!
@@ -2577,7 +2455,6 @@ U: Back to Well! Quick as you can!
 U: It was on its knees this whole time, and now look!
 
 U: It has one foot up.
-T: Yes, all right.
 
 T: That's all we're getting. Mind out, it's coming up.
 
@@ -2606,11 +2483,9 @@ T: Legs. Go for the legs.
 U: Which one?
 T: Any of them!
 
-U: I count its steps. You want to know how many?
-T: No.
+U: I count its steps. It's not many now.
 
-T: Is that the Well it's looking at?
-U: What else?
+U: It turns round to Well. It's looking at it!
 
 U: Two more steps and it's in.
 T: Ten, more like.
@@ -2627,7 +2502,6 @@ T: How's it got that far?
 U: You let it!
 
 U: It's going in! Taln, it's going in!
-T: It's not in yet.
 
 # stone.trod
 T: It trod right in the middle of it.
@@ -2645,7 +2519,6 @@ T: Let it sit.
 
 # stone.closed
 T: I thought it'd go down. It had that look, it was sort of feeling about for the ground.
-U: It was nearly down.
 
 U: You should have gone in front. I don't know what you do there, you wave, you shout something. It looks at people when they shout.
 
@@ -2714,7 +2587,6 @@ U: You! It looks at you!
 U: It's stuck!
 
 T: It's got its head in the ground.
-U: I see that!
 
 U: Look, it can't get out. Go!
 
@@ -2738,7 +2610,6 @@ T: Did you feel that?
 U: I'm in pot. I hit my head on lid.
 
 U: Put another one there! Same place!
-T: With what?
 
 # bark.hand_opens
 T: What is that? That wasn't there when we came, I'd have put my bag on it.
@@ -2821,10 +2692,8 @@ U: Do they always open like that?
 T: I wouldn't know. I was coming up for some air, and it was in the way.
 
 U: Next time you say something before! I had my, I was just, I had everything lying nicely in here!
-T: I said hold on.
 
 U: You didn't say we go in there!
-T: I didn't know.
 
 T: Is it dead?
 U: No! It's only open. Hit it!
@@ -2836,7 +2705,6 @@ T: Who hit me?
 U: Big one, on your left. I said left. I said it, and you looked left, and you said where, and then he did it.
 
 U: Get up! They are at Well!
-T: I'm up, I'm up.
 
 T: Not that arm again.
 
@@ -2845,7 +2713,6 @@ U: You fell on me, it's better. When you drop me I roll, and then they all look 
 
 # bark.well_low
 U: Well is going out!
-T: I can see that.
 
 U: Leave that! Leave all of it! Go to Well!
 
@@ -2854,7 +2721,6 @@ U: Look at Well! Taln! Look at it!
 U: There's only little bit left in it!
 
 U: It's nearly out!
-T: I'm coming, I'm coming.
 
 T: How bad is it?
 U: Bad!
@@ -2884,13 +2750,9 @@ U: Back! Back! They're nearly in it!
 T: Which side?
 
 # bark.quiet
-U: Hey! You with no neck!
-T: Which one?
-U: By that stone.
+U: Hey! You with no neck! By that stone!
 
-U: Porridge is back.
-T: Who?
-U: Big one, on left. He was here before.
+U: Porridge is back. Big one, on left.
 
 U: Nobody could climb me. They came with rope, they came with ladder, one came with his whole family and they had to sleep on ledge.
 
@@ -2905,15 +2767,11 @@ U: They stand in road and talk. I think that one with arm is telling others whos
 
 T: I'm going to see to this strap, because it's been cutting into me since that wall, and if I leave it I'll only have to do it when they're on top of me.
 
-U: You have something in your hair.
-T: What is it?
-U: I don't know. Black.
+U: You have something in your hair. It's black.
 
 U: How many was that? You must know roughly. Was it more than before, or was it like before, or, you don't have to say number.
-T: Don't start.
 
 T: I had a bit of string. I had it when we came in here, I know I did, because I thought, that'll do for the lid.
-U: It's in lid.
 
 U: One is lying there and he looks at you.
 T: He's all right. He can't get up.
@@ -2928,7 +2786,6 @@ U: I'm in pot! Pot is round!
 U: Do you know this song? I sing it now in my head, it goes up, and then it stays there very long, and then stone falls down.
 
 T: I can't get this open. It's got something down the side, and I had the thing for it, the little hook, and I think I threw it at somebody.
-U: Use teeth.
 
 U: Is that yours?
 T: I don't think so. What is it?
@@ -2947,7 +2804,6 @@ T: Which arm?
 U: Other one. It hangs.
 
 U: They carry it to big stone, and then they stand, and then they carry it back. Third time now.
-T: What is it?
 
 T: How far?
 U: To big stone and back.
@@ -3001,7 +2857,6 @@ T: No.
 U: There is something on your shoulder. No. Other one. It was there before also, but it was smaller, and I thought it is part of you.
 
 T: Do you ever get so you can't tell if you're hungry or if you've just been hit?
-U: No.
 
 T: You can tell a lot from how they stand. That one's been standing there since we got here, and he hasn't shifted his weight once, so he's either very good or he's stuck.
 U: He's stone.
@@ -3013,13 +2868,11 @@ U: How is knee, that one you don't talk about?
 T: It's all right if I don't bend it. And then of course you have to bend it.
 
 T: I knew a man who could whistle with a mouthful of water. That's all he did. And we still put him on the list every time, because nobody wanted to be the one to tell him.
-U: What list?
 
 U: Go slower! I am full to here, and every time you step it goes up, and it goes in place where I talk, and then I, blub, you see? You see?
 T: Sorry.
 
 T: If I put you down here for a second and went and had a look round that corner, would you be all right? I wouldn't be long.
-U: No.
 
 U: He comes, he looks at Well, he goes again. He comes, he looks. I think he forgot what he was sent for.
 
@@ -3027,15 +2880,12 @@ T: It's all down my side. It's either yours or it's mine.
 U: Smell it.
 
 T: I had a good one, a really good one, it fitted your hand, and I threw it at somebody, and that's the last I saw of it.
-U: Stone?
-T: Yes. You don't get many like that.
 
 U: I say it now, before I forget. When you turn left you always turn too much, and then you turn back. Every time. That's all.
 
 T: There's a bit where it doesn't hurt, if I lean like this, only then I can't see anything.
 
 U: I was thinking about spoon. You had spoon, wooden one, and then you didn't have it, and nobody said one word about it.
-T: I lent it to somebody.
 
 T: They all do that, have you seen, they get to about there and then they slow down, and they sort of bunch up. I think it must be soft just there.
 
@@ -3075,8 +2925,6 @@ U: What was that?
 T: The pillar. It's all right, it's down.
 
 T: Look at that, it's come down the whole length of them.
-U: Where?
-T: There. On the road.
 
 T: Did it get them?
 U: It got ones who looked up. Rest went round other side and now they come here.
@@ -3085,7 +2933,6 @@ U: Do next one! Next one!
 T: I've got to get up first.
 
 U: That was standing there very long time. Somebody's bird was in it.
-T: What bird?
 
 T: I only leaned on it. All right, I leaned on it quite hard.
 
@@ -3105,7 +2952,6 @@ U: So shoot!
 T: How do I get down? I can see where I came up, and I'm not doing that backwards.
 
 U: So now we're up here, and they're down there, and they go where they want to go, and you stand here and you breathe.
-T: I'm getting my breath back.
 
 # bark.nine
 U: It dropped one on them!
@@ -3139,12 +2985,10 @@ T: I know. Keep down.
 T: All right, we're in. I hadn't really thought about the next bit.
 
 U: I don't like it here.
-T: It won't be long.
 
 T: Shout when they come in. Not before, or I'll only jump and there's nowhere to jump to.
 
 U: Behind you! No. It went by.
-T: Say it sooner.
 
 # bark.round_stuck
 T: What's it caught on?
@@ -3164,10 +3008,8 @@ T: In a minute.
 U: Now!
 
 T: I'll have to sit down soon. Just for a bit, just till it stops running in my eye.
-U: Not here!
 
 U: Leave them. Taln. Leave them!
-T: Just these two.
 
 T: I'm all right.
 U: You went sideways since that wall. That's why we are over here.
@@ -3178,13 +3020,11 @@ U: It doesn't hear you.
 T: It's going, look.
 
 U: This one is too big. He can't get through between those two, look, now he's stuck with his shoulder, and he pushes, and it's him who made them wait.
-T: He'll work it out.
 
 U: Does it know who we are?
 T: I should think so. It looked at me when it got up, and it sort of leaned.
 
 U: It's as big as I was. No. It's as big as my one side was, that side with stones, where nobody went.
-T: Well, mind your head.
 
 T: You've got to say it to them twice, that's what I've found. The first time they just look at you.
 
@@ -3193,7 +3033,6 @@ U: Again! Do it again!
 T: Hang on, I've got one stuck on my foot.
 
 T: Did I get them? I had my eyes shut for the last bit.
-U: Nobody stands up.
 
 U: You landed on all of them! That one at back was running, he almost got there, he had such face!
 
@@ -3204,7 +3043,6 @@ T: What did I land on?
 U: Big one, and little ones were under him already, I think they were hiding from you.
 
 T: I felt that in my teeth. I came down and there was one lot of them, and then there was sort of nobody, just a lot of feet.
-U: I bit my tongue.
 
 # knack.twice
 T: Did I miss it? I felt it hit something, and it's still stood there, look, it hasn't even got a mark on it.
@@ -3236,7 +3074,6 @@ T: What's wrong with the others? I only did the one.
 U: They stood next to him.
 
 U: That one on left isn't sick.
-T: Give it a minute.
 
 # knack.returns
 U: It's coming back.
@@ -3250,14 +3087,12 @@ U: It's behind you! It comes back! Move!
 T: There goes the left end. That's all right, that's what it's for, it can take some of them with it.
 
 T: That was a good stone.
-U: I'll find you another one.
 
 # knack.last
 T: Who was that?
 U: One with bad shield.
 
 U: Another one down, that one who always stands at end. He got two of them before.
-T: I saw.
 
 # knack.sick
 U: Wash your hands.
@@ -3284,7 +3119,6 @@ U: {best} isn't {n}.
 
 U: {n}. One landing.
 T: Where am I supposed to find {n} standing together?
-U: Not my problem. Bet's on.
 
 T: How many was that, {last}?
 U: Some rolled. I don't count ones that roll.
@@ -3292,17 +3126,14 @@ T: They all roll.
 U: Then get {n} that don't. Stone says you can't.
 
 T: What if I get one short, does that count? If there's one that's nearly under it, his leg or something?
-U: Whole ones. {n} of them.
 
 # bet.fast
 U: Could you come down harder? That was nothing, that was getting out of bed. I'll bet you stone you can't.
 
 U: You're slow. I started song when it got up, and I'm at end of song, and I did all of it, also that part you don't like.
-T: That wasn't slow.
 
 T: That one hurt my knees.
 U: And it wasn't even fast. I bet you stone you don't get any faster.
-T: All right.
 
 U: I had goat that fell off me once, and he was quicker than you, and he wasn't even trying. I bet you stone.
 
@@ -3345,9 +3176,7 @@ U: So it goes where they are. {n} of them, I mean, in one go. You never get {n}.
 U: Last time you pushed it, it went past them like cart, and they stood there and looked after it. So. {n}.
 
 # bet.giant
-U: Your stone boys. They never stand still long enough.
-T: For what?
-U: For big one. I say you don't get big one up.
+U: Your stone boys never stand still long enough for big one. I say you don't get big one up.
 
 U: Can they still do big one? All of them in one?
 T: If they're close enough together, yes.
@@ -3370,9 +3199,7 @@ U: Something hit pot again.
 T: Sorry.
 U: {n} seconds in there without me getting knocked. Bet you can't.
 
-U: Go in there, in middle of them, and come out without anything hitting you.
-T: For how long?
-U: {n} seconds. I'd be surprised.
+U: Go in there, in middle of them, and nothing hits you for {n} seconds. I'd be surprised.
 
 U: They hit you, you go sideways, I hit wall. They hit you, you go other way, I hit other wall. {n} seconds without, I want to see that.
 
@@ -3381,7 +3208,6 @@ T: Well?
 U: I saw, I saw.
 
 U: That was luck. One was down already, and that one at side, he only fell over because other one fell on him.
-T: That was {hits}.
 
 T: That was {hits}.
 U: One was down already.
@@ -3392,7 +3218,6 @@ T: There.
 U: I saw.
 
 U: I wasn't looking. I was going to look, and then there was dust. Did you do it?
-T: You were looking.
 
 T: Go on, then.
 U: Not yet, they're too far.
@@ -3406,7 +3231,6 @@ U: When they're closer.
 U: Fine. Fine. Wait till there's more of them.
 
 U: That last one I give you because I'm nice. He was standing next to it.
-T: He was under it.
 
 # bet.shout
 U: HEY.
@@ -3429,10 +3253,8 @@ U: NOBODY ASKED YOU. OUT.
 
 # bet.not
 U: That's stone you owe me. Nice one, not flat one, flat ones go under everything and I never find them again.
-T: I know.
 
-U: Time. Stone.
-T: Already?
+U: Time. That's stone for me.
 
 U: I get stone. That one, by your foot. No, other foot.
 
@@ -3454,7 +3276,6 @@ U: I wasn't busy. Stone.
 U: Put it on top. Last one's poking me.
 
 T: Do I have to bend down for it now? If I go down there I'm not sure I'm coming up again.
-U: Do it later. I'll remember.
 
 T: I nearly had it. I had it, and then that one got up again.
 U: He was never down. Stone.
@@ -3464,10 +3285,8 @@ T: What did I miss, when I was down?
 U: Some went in, small ones. And one stood over you, I think he wanted your belt.
 
 U: You keep falling down. What is wrong with you?
-T: They keep hitting me.
 
 U: You were lying there and I said get up, and then I said it louder, and then I sang bit, and then one of them stood on pot.
-T: I didn't hear any singing.
 
 # was.duelist
 U: That jumping one goes for you and nobody else. When his ring comes, walk out of it.
@@ -3489,14 +3308,11 @@ T: I got in under his arm, which was the idea, and then he just sort of sat on m
 
 # was.slinger
 T: I've still got grit in my teeth from those stones.
-U: Spit, then.
-T: I have been.
 
 U: They throw stones when you stop. Don't stop.
 T: I have to stop sometimes, to get my breath.
 
 U: I counted eleven stones, and two were for pot, so nine for you.
-T: It was more than nine.
 
 # was.they
 U: You had your back to them.
@@ -3511,7 +3327,6 @@ T: I'm not even tired.
 U: Good. Carry me on other side for bit. This side is worn.
 
 U: Not one! Not even small one! I was going to say it when we were in there, but then I thought, no, I say it and it goes wrong.
-T: Good.
 
 # was.close
 U: I don't want to do it like that again.
@@ -3527,13 +3342,11 @@ T: I could see it going down, and I was right over by the big rocks, and I just 
 
 # was.whole
 T: I might have a wash in that, while it's full. I don't mean all of me. Just my feet.
-U: In Well?
 
 U: Look at Well. It's full up to edge.
 T: Don't lean out.
 
 T: I kept looking round to see how it was doing, and it was always the same, and after a bit I thought I must be looking at it wrong.
-U: No. It was full.
 
 # was.one_side
 T: They didn't get near it today. I had one get as far as that flat stone, and he looked at it, and I came down on him.
@@ -3546,11 +3359,9 @@ T: I just came down on them.
 U: Do that again.
 
 T: I was going for the two at the front. The rest of them just happened to be standing there.
-U: {n}!
 
 # was.meteor
 U: I don't like it when you go up so high, and you don't say when. You could say now.
-T: Now what?
 
 T: I came down on my bad ankle, the left one. I had it all worked out, and then there was somebody there.
 
@@ -3569,7 +3380,6 @@ T: It's got in my sleeve, it's got in my other sleeve, and now I've touched my f
 
 # was.earth
 U: You made so many walls, I couldn't see anything.
-T: You could hear, though.
 
 T: I've got stone dust in my eyes, and I went to wipe them, and I've got it all on my hands as well, so that's worse.
 
@@ -3584,7 +3394,6 @@ U: Are they always so quiet, those men of yours? I said to one, good that you're
 
 U: Your men stand in my way. I can't see what's coming.
 T: I'll put them over on the left.
-U: I'm on left.
 
 T: One of my men had a hat on. Did you see?
 U: No.
@@ -3598,7 +3407,6 @@ T: I wanted the small ones out of the way first.
 
 U: You could hear big one walking. Why didn't you go?
 T: I was busy here.
-U: It was very loud.
 
 U: It was from here to that stone. Not that stone, that one, small one. That's how near it was.
 T: I know, I was under it.
@@ -3629,8 +3437,6 @@ U: No. That was other day.
 T: My eyes hurt. If I shut them I'll go off, and you'll shout, and I'll hit somebody.
 
 U: When we started I was thinking about something, and I thought it all way to end, and then from start again, and you were still at it.
-T: What was it?
-U: My north side.
 
 # was.quick
 U: Already? I was going to sleep for this one, I had it all ready, I pulled lid down and everything.
@@ -3648,11 +3454,8 @@ T: How many's that now, do you know?
 U: {n}, about. I missed some at start.
 
 U: That's {n}. I counted some of them twice, maybe, you were jumping.
-T: It's near enough.
 
 U: Do you know how many you've broken now? {n}.
-T: Is that with yesterday?
-U: With yesterday, and before.
 
 U: {n}. I do five, then stone, then five, then stone, and then you fall on your side and my stones go everywhere. So {n}, more or less.
 
@@ -3671,14 +3474,11 @@ U: That jumping one came, and that one with carrying pole, both at once.
 T: I know. I was in the middle of it.
 
 U: When two of them come, take jumping one first. Other one only carries.
-T: He carries them right in, though.
-U: He's slow.
 
 T: You can't look at two of them. I tried it, I looked at one and then I looked at the other one, and then I was on my back.
 
 # was.fort
 U: Look up sometimes. They were throwing at you from up there, and you were looking at your feet.
-T: All right. I'll look up.
 
 U: You hit it and it dropped piece on you, and you hit it and it dropped piece on you, and I said, Taln, stand somewhere else.
 T: It's the only place you can reach it from.
@@ -3741,23 +3541,18 @@ U: That's you, that's yours, you built it and you said that'll do, and I said it
 T: Whose is this? They've got the bottom course right, and then you can see where they stopped caring.
 U: Yours!
 
-U: There is your wall.
-T: What wall?
-U: That. In front of you.
+U: There is your wall, in front of you.
 
 T: Is this all right to stand behind?
 U: You built it, I don't know. I only know you had bad hand that day and you did most of it with foot.
 
-U: Your wall is falling down.
-T: Which one's mine?
-U: Short one, there.
+U: Your wall is falling down. Short one, there.
 
 T: I don't remember it being this short. I had to stand on my toes, didn't I, or was that the one with the steps?
 U: You were on your knees. Then it looks tall.
 
 # left.cairn
 T: There's my heap, look.
-U: Something sat on it.
 
 U: One stone came off top of your heap. It didn't fall, I think somebody took it, it's not here anywhere.
 
@@ -3793,7 +3588,6 @@ T: Up you get, come on.
 U: You have to go nearer.
 
 T: I told them stay there, and they've stayed there, and now I feel bad about it.
-U: One has moss.
 
 # left.soldier_far
 T: There's some people over there on their knees.
@@ -3804,7 +3598,6 @@ T: There's men sitting over there.
 U: They are yours. They sit where you left them, and you come back, and every time you say, who are those men.
 
 T: Don't go too near. They could be anybody's.
-U: They're ours!
 
 T: Do we know those people? That one's got a look of, he's got his spear in the wrong hand, I'd have said something.
 
@@ -3844,7 +3637,6 @@ U: No. It's only head.
 T: Nobody's cleared that up. You'd think they'd want the stone.
 
 T: I thought it was bigger, this one, when it was coming at me.
-U: It was standing up.
 
 T: Can we get over the top of that?
 U: Not with me on your back.
@@ -3872,12 +3664,10 @@ T: They just leave them lying about.
 U: You leave them lying about!
 
 T: You can't get through here any more.
-U: Go round.
 
 U: There's more of them than last time. That one I don't know. That one I know, and that one is from when you had no shoe.
 
 U: You put one here and one there and one by bend, and now it's like walking through somebody's kitchen.
-T: I'll go round.
 
 # left.heap_far
 T: Where did they get all this stone from?
@@ -3885,7 +3675,6 @@ U: That was walking around, all that. You hit it.
 
 T: What did that?
 U: You did.
-T: What, that?
 
 T: Somebody had a job with that one.
 U: You. Three days you said your back hurts from it, and you lay on ground and said don't talk to me.
@@ -3907,8 +3696,7 @@ T: I'm not going back for that. It's been under about six of them already.
 # wear.2
 T: Most of that was my own work, that chest piece. It was off a man who'd been shorter than me, and I hammered it out over a post, two evenings, and it still cut me here.
 
-U: Is there still some of it on?
-T: There's the one shin.
+U: There is one still on, on your leg. I hear it when you walk, it goes tock, and then nothing, and then tock.
 
 U: I can hear your breathing now. It was always plates before, and under plates I thought there is something wrong with you, some whistle.
 T: That's my nose. That's been like that since I was about nine.
@@ -3947,12 +3735,10 @@ U: One is behind other one. Go little bit to left.
 
 T: I don't want to fight under those.
 U: Fortress is on this side.
-T: Good.
 
 T: That third one's got a chip out of it. I don't think that's me, I've never been over there. Not that I know of.
 
 U: If one of those falls it falls on next one, and then that one falls, and I don't know if they stop before they come to us.
-T: They've not gone yet.
 
 # land.gates
 T: What's it a door to?
@@ -3983,7 +3769,6 @@ U: Who sewed this mountain?
 T: Nobody sewed it. It's, I don't know what that is. It's come apart, and it's been like that.
 
 U: There is mountain like that at home, same color. I don't talk to him.
-T: Why not?
 
 T: My uncle did a pair of trousers like that once. You could see which side he'd started on.
 
@@ -4004,7 +3789,6 @@ U: Do I say hello?
 T: To stones?
 
 T: Who stood them up? You'd need ropes and about thirty men, and a lot of beer.
-U: I don't see any rope.
 
 T: I got as far as counting their hats, and then one of them hadn't got one, and I had to start again from the other end.
 U: They have no hats. It's snow.
@@ -4030,7 +3814,6 @@ T: They've got the last one crooked.
 U: So is yours.
 
 U: So it's four, and one across, and four, and one across, and somebody stood there and did that, and where did he stand?
-T: He'd have had a rope.
 
 # light.out
 T: Did you see that light go out? It sort of went small first. I thought it was me.
@@ -4038,12 +3821,10 @@ U: Which?
 
 U: It's darker up there.
 T: On the left, yes.
-U: Your left or my left?
 
 T: Was that us?
 U: Was what us?
 T: That light. It went when the big one came down.
-U: Maybe.
 
 U: Another one is out! I was looking at it, I said to myself, now I look at that one, and it went out!
 
@@ -4054,7 +3835,6 @@ T: It's got darker over there, or it's my eyes.
 U: No, one is out.
 
 T: That one's gone out. I don't suppose anybody'll go all the way up there with a new one.
-U: Good.
 
 T: Which one was it that went?
 U: Third, from this side.
@@ -4067,12 +3847,10 @@ U: Before it was dark one, light one, light one, dark one, and I had song for it
 
 # light.back
 U: That one was dark last time. Second from end, by that thing like nose.
-T: Which end?
 
 T: Somebody's been up there. That was out, I put that out, I stood here and I said there's another one.
 
 U: One more is burning.
-T: I know. I saw.
 
 T: Is that one new?
 U: No. That one you put out.
@@ -4086,39 +3864,28 @@ T: That's all of them out. I can't see a thing up there now, I couldn't even tel
 
 T: That was the last one.
 U: Are you sure? There's small one on right.
-T: That's not a light.
 
 T: Nine, I make it. I went along twice.
 U: I also counted, and I also have nine, and I started from other side.
 
 U: Now there's nothing up there. I looked at them so long, and I had one I liked, and it's gone also.
-T: Which one did you like?
-U: Fat one.
 
 # part.duty
 T: I'm leaving that side alone. It's Chana's.
 U: Chana isn't here.
 T: No, but she'll want it when she is. She always comes in on that side, and she won't thank me if I'm standing in it.
 
-T: Two of the big ones, and one I thought was down and then it wasn't. And I didn't see where the last lot came up from.
-U: Who are you telling?
-T: Ishar. He'll want it in order, so I'm trying to get it in order.
+T: Two of the big ones, and one I thought was down and then it wasn't. And I didn't see where the last lot came up from. Ishar'll ask me that.
 
-U: How long do they take, usually?
-T: Who, the others?
-U: Yes.
+U: How long do they take, usually, others?
 T: It's never the same. I'd been here ages once before Vedel turned up, and I'd been round the whole place, and she said had I not seen her stick.
 
 T: You'll have to back me up about that one. The size of it. Kalak'll say I'm making it up.
 
-T: If they get here and I'm down the far end, you shout.
-U: What do I shout?
-T: I don't know, anything. Shout Taln.
+T: If they get here and I'm down the far end, you shout. Anything. Shout Taln.
 
 # part.alone
-U: You go round that place every time.
-T: What place?
-U: There! You walk, you walk, then you go round, and there is nothing there.
+U: You go round that place every time. You walk, you walk, then you go round, and there is nothing there.
 T: That's Chana's bit.
 
 U: You didn't say today how many it was.
@@ -4127,15 +3894,11 @@ U: To Ishar. You always say it to Ishar after.
 T: He can ask me when I see him.
 
 T: I've been working it out. If I sleep when it's quiet, and I only go over that side when I can hear something, I can get round all of it. It's a bit of a run, some of it.
-U: Until when?
-T: Well, for now.
 
 T: You can just say left. I know I've been saying Chana's.
 
 T: If it was one of them that got held up, all right. But Kalak can't stay in one place for five minutes, I'd have seen Kalak by now.
-U: Maybe he is stuck.
-T: What, all nine of them?
-U: It's big, this place.
+U: Maybe he is stuck. It's big, this place.
 
 T: I did that side as well today. It's not any worse than this side. It's a bit steeper.
 
@@ -4144,9 +3907,7 @@ T: Left one, then that one, then back here. Left one, then that one, then back.
 U: You did left one already.
 T: Then that one.
 
-U: Before, when they hit you, you shouted. I always knew from it how bad it is.
-T: What did I shout?
-U: Nothing. It was only shouting.
+U: When they hit you, you don't shout now. Before I always knew from it how bad it is.
 
 T: His foot's wrong. He's putting it down on the side.
 U: Whose foot?
@@ -4155,13 +3916,10 @@ U: That is your foot.
 T: Well, it wants looking at.
 
 U: You slept. You walked whole time and you hit two of them, and you were asleep, I called you and called you.
-T: Did any get in?
 
 T: Nobody goes in the Well. That's all it is, there isn't anything else to it. You stand here and nobody goes in.
 
-U: Your hand is open on back side.
-T: Does it shut?
-U: How do I know if it shuts? It's your hand!
+U: Your hand is open on back side, there, by thumb.
 T: It shuts.
 
 U: You didn't eat again.
@@ -4170,40 +3928,27 @@ U: Who had?
 
 # part.over
 T: Nine of the copper and one of tin. And weigh it, don't go by the look of it.
-U: What copper?
-T: What?
 
 T: Twenty steps off from the river, and lower down than where you drink. And somebody's got to fill it in after, or it's not worth digging.
 
 T: Start them on spears. They'll all want a sword, everybody does, they've seen one somewhere. Give them a spear each and stand them next to somebody.
 
-U: Who do you tell this to?
-T: Tell what?
-U: With spears.
-T: I didn't say anything about spears.
+U: I know all of it now, spears, and copper, and where they dig. I could do it, if I had hands.
 
 T: Not if the mould's wet. It'll go off in your face. You put it by the fire the night before, and then nobody's to touch it, not even to look.
 
-U: You say it when you sleep also. With copper.
-T: What do I say?
-U: Nine of it, and one of other one. And then you say it again.
+U: You say it when you sleep also, and then you say it quicker.
 
 T: Half the time they won't have fire. You have to sit down with them and start from there, and it'll be raining, and they'll all want to have a go.
-U: Who will?
-T: What? Is somebody coming?
 
 T: Get it in even if it's green. It doesn't matter, green's all right. Get it in, and get it up the hill, and then you can sit down.
 
 U: Nine of copper.
 T: And one of tin.
-U: And after?
-T: After what?
 
 T: Get your shoulder in behind the next man's. No, behind it. And don't look down, you'll only see feet.
 
 T: Somebody's got to go round and tell them. And all the villages, not just the ones on the road.
-U: Tell them what?
-T: Give me a minute.
 
 U: Today you had shields first and then copper. Yesterday copper was first.
 T: Did I do the wells?
@@ -4211,8 +3956,7 @@ T: Did I do the wells?
 T: Show them how you sew it up. It's the same as a sack, really, only it's wet, and he'll be shouting. Vedel can do it. If Vedel's there she can do it.
 
 T: And you tell them it's coming. You say that first, before the copper or anything. You go up to whoever it is and that's the first thing you say.
-U: What is coming?
-T: I don't know, I've only got up to there.
+U: You had that yesterday also, and you stopped at same place.
 
 T: There was more of it than that. There was a whole bit about wells.
 """
