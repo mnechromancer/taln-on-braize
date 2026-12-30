@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.27 — 2026-12-30 (P2-113: what three strangers didn't understand at The Long Watch, Ninefold Descent and The Unlettered Stair)
+
+Three judges who don't know the game looked at 21 to 35 pictures of a bot's run each.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A warning goes a quarter of a second after what it warns of is over | `KitRun.settle`, `KitHud._settle` | "Get out of the purple ring" stood over "The Thunderclast is stuck. Hit it now" |
+| 2 | No number pops up over the goal, the bars at the top or an elite's bar | `KitHud._bars_at_top` | It stepped aside and stood beside a bar as if it were the bar's. Two of three took a 9 for something else |
+| 3 | Where kits change by themselves, "Next" stands left of his buttons instead of over them. Over them only where big letters leave no room | `KitHud._show_next_up` | It lay on his feet and on whoever was there |
+| 4 | While he looks from above, a list beside the small map says what its marks are, only those that are on it just now, and none with a name where nothing has one | `KitLegend`, `KitText.LEGEND` | Three of three couldn't read the small squares and the cross. In a fight nobody has the time for a list |
+| 5 | At a dark station 60 % of the dark is off while the camera is up at what stands behind the map, and it gets dark on the way down to him | `KitStation.dark_goes`, `KitDark` | The first look and the last look at Ninefold Descent were black, and the end screen spoke of a light nobody had seen |
+| 6 | His screen comes after the first look once the black above and below is gone | `KitFirstLook.covers` | The bars and buttons stood half in the black |
+| 7 | "A Fortress is down, so you have this kit again", "You can't pick your kit here", "Your kits have no names here" | `KitText` | "You have it back" didn't say why, "It doesn't come when you ask" didn't say what, and Fortress and Well do have names there |
+| 8 | What they say about something under the map ends with the line on the screen once he is up again, and begins after 0.9 s down there instead of 0.5 | `KitTalk.leave_it`, `kit_roots_tuning.tres` | "That's Well, there, with strings on" was said over the map |
+
 ### v2.26 — 2026-12-30 (P2-112: what hangs under the map)
 
 | # | Change | Where | Why |

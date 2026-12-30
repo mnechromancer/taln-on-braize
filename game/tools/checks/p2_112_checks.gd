@@ -130,8 +130,19 @@ func _check_words() -> void:
 	await _seconds(0.2)
 	var after: StringName = roots.says_of(roots.under(stone))
 	_check("Words: about a Fortress's, and about one that has just let go", whole == &"roots.fort" and after == &"roots.falls", "%s, then %s" % [whole, after])
+	run.story.talk._name = &"roots.fort"
+	run.story.talk._lines = [[KitTalkText.TALN, "Don't look, then."]]
+	roots._told = true
+	hands.release(&"under")
+	hands.press(&"space")
+	await _seconds(0.6)
+	_check("Words: up again nobody goes on about it", taln.state != KitTaln.State.UNDER and run.story.talk._lines.is_empty(), "")
+	hands.release(&"space")
+	await _seconds(1.0)
+	taln.under_left = 0.0
+	hands.go_under()
 	camera.yaw = PI
-	await _seconds(0.3)
+	await _seconds(0.8)
 	_check("Words: none about what he doesn't see", roots.says_of(roots.under(stone)) == &"" and roots.says_of(roots.under(run.breaker)) == &"", "")
 	var short: Array = [&"roots.fort", &"roots.falls", &"roots.well", &"roots.five"].filter(func(pool: StringName) -> bool: return KitTalkText.pieces(pool).is_empty() or not KitTalk.is_remark(pool))
 	_check("Words: each of these is in the book, as a remark", short.is_empty(), str(short))

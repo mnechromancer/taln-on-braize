@@ -37,6 +37,8 @@ const LINE_SECONDS := 1.8
 const LINE_BELOW := 96.0
 ## A warning stays longer than anything else said there.
 const WARN_SECONDS := 3.0
+## And goes this fast once it is over.
+const WARN_GOES := 0.25
 const POP_SECONDS := 0.9
 const POPS := 16
 const ELITES := 2
@@ -45,6 +47,7 @@ const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
 const TALK_STEP := 130.0
 const NEXT_WIDE := 90.0
+const NEXT_BESIDE := 12.0
 const HEALTH_WIDE := 330.0
 ## How much of a name is left while its ability isn't ready.
 const NOT_READY := 0.75
@@ -107,6 +110,7 @@ var _ways_out: Dictionary[StringName, Dictionary] = {}
 var _kits: Array[Dictionary] = []
 var _cross: KitCross
 var _map: KitMap
+var _legend: KitLegend
 var _pointer: KitPointer
 var _eye: KitEyeMark
 var _mark: KitGoalMark
@@ -237,6 +241,10 @@ func _ready() -> void:
 	_map.offset_right = -16.0
 	_map.offset_top = -small.y * 0.5 - 40.0
 	_map.offset_bottom = small.y * 0.5 - 40.0
+	_legend = KitLegend.new()
+	_legend.run = run
+	_legend.map = _map
+	_root.add_child(_legend)
 	for i in POPS:
 		var label := MenuLook.in_slab(_text("", 18, TEXT))
 		label.visible = false
@@ -250,6 +258,7 @@ func set_up() -> void:
 		if _warning_left <= 0.0 or _warning_text.text != KitText.with_buttons(text):
 			say(text))
 	run.warned.connect(warn)
+	run.settled.connect(_settle)
 	run.popped.connect(_pop)
 	_blows.set_up()
 	run.combo_done.connect(_on_combo)
@@ -619,7 +628,7 @@ func _build_bottom() -> void:
 	column.offset_bottom = -14.0
 	_bottom = column
 
-	column.add_child(_build_next_up())
+	_root.add_child(_build_next_up())
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 3)
@@ -658,7 +667,8 @@ func _build_bottom() -> void:
 	(_health.back as Control).add_child(_mends)
 
 
-## The kit that comes into his hand by itself, over the buttons it changes.
+## The kit that comes into his hand by itself, left of the buttons it changes:
+## over them it lay on his feet and on whoever was there.
 func _build_next_up() -> Control:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -671,7 +681,6 @@ func _build_next_up() -> Control:
 	(_next_bar.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_next_bar.back)
 	_next_up = _backed(row, 10.0, 3.0)
-	_next_up.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_next_up.visible = false
 	return _next_up
 
@@ -684,6 +693,17 @@ func _show_next_up() -> void:
 	(_next_bar.icon as KitIcon).shown = next.id
 	(_next_bar.fill as ColorRect).color = next.color()
 	_fill(_next_bar, run.story.kit_left / run.story.by(KitStation.Rule.NAMES).kit_warning)
+	var strip: Rect2 = (_slots[SLOTS[0]].box as Control).get_parent_control().get_global_rect()
+	for button in SLOTS:
+		var box: Control = _slots[button].box
+		if box.visible:
+			strip.position.x = box.global_position.x
+			break
+	_next_up.size = _next_up.get_combined_minimum_size()
+	_next_up.global_position = Vector2(strip.position.x - _next_up.size.x - NEXT_BESIDE, strip.get_center().y - _next_up.size.y * 0.5).round()
+	if _corner.get_global_rect().grow(2.0).intersects(_next_up.get_global_rect()):
+		# Letters so big that there is no room left of them.
+		_next_up.global_position = Vector2(strip.position.x, strip.position.y - _next_up.size.y - 5.0).round()
 
 
 ## What is new, in the corner under the small map: over his buttons it lay on
@@ -842,6 +862,12 @@ func warn(text: String) -> void:
 	_warning_left = WARN_SECONDS
 
 
+## It is over: whoever still reads that he has to get out of there gets out of nothing.
+func _settle(text: String) -> void:
+	if _warning_text.text == KitText.with_buttons(text):
+		_warning_left = minf(_warning_left, WARN_GOES)
+
+
 func _on_spoke(who: StringName, text: String) -> void:
 	# The line before stays over it, for whoever was looking elsewhere.
 	_before.text = "%s:  %s" % [_speaker.text, _spoken.text] if _spoken_left > -LINE_KEPT and not _spoken.text.is_empty() else ""
@@ -943,7 +969,7 @@ func _pop(text: String, at: Vector3) -> void:
 # --- every frame -----------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	if run.hand == null or run.is_looking() or run.last_look:
+	if run.hand == null or run.last_look or (run.first_look and run.first_look.covers()):
 		visible = false
 		return
 	visible = true
@@ -1071,7 +1097,7 @@ func _on_marked(at: Vector3, radius: float) -> void:
 
 func _see_what_is_taken() -> void:
 	taken.clear()
-	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _corner, _card, _map, _health_row]
+	var there: Array[Control] = [_aim, _top_row, _without, _past.cell, _talk, _corner, _card, _map, _legend, _health_row, _next_up]
 	for bar in _elites:
 		there.append(bar.cell)
 	for button in _slots:
@@ -1317,14 +1343,24 @@ func _show_pops(dt: float) -> void:
 		label.visible = not cam.is_position_behind(at)
 		if label.visible:
 			var on: Vector2 = cam.unproject_position(at) - label.size * 0.5
-			if _root.get_global_rect().encloses(Rect2(on, label.size)):
+			var own := Rect2(on, label.size)
+			# Beside a bar at the top it would read as that bar's.
+			if _root.get_global_rect().encloses(own) and not _bars_at_top().any(func(box: Rect2) -> bool: return box.intersects(own)):
 				on = HudRoom.clear(Rect2(on, label.size), full, _root.get_global_rect())
 				full.append(Rect2(on, label.size))
 			else:
-				# Half a number says nothing.
+				# And half a number says nothing.
 				label.visible = false
 			label.position = on
 			label.modulate.a = clampf(one.left * 3.0, 0.0, 1.0)
+
+
+func _bars_at_top() -> Array[Rect2]:
+	var list: Array[Rect2] = [_aim.get_global_rect(), _top_row.get_global_rect()]
+	for bar in _elites:
+		if (bar.cell as Control).is_visible_in_tree():
+			list.append((bar.cell as Control).get_global_rect())
+	return list
 
 
 ## The mark in the middle of the view: a small ring, how far his thorn is drawn,

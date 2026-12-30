@@ -138,6 +138,14 @@ func _check_descent() -> void:
 	var me: Vector3 = taln.global_position
 	_check("Descent: he sees near himself and near the Well, and no farther", dark.sees(me + Vector3(station.sight * 0.7, 0, 0))
 			and dark.sees(run.well_at() + Vector3(0, 0, -10)) and not dark.sees(me + Vector3(station.sight * 1.4, 0, 0)), "")
+	var view: PixelView = run.find_children("*", "PixelView", true, false)[0]
+	run.camera().lifted_share = 1.0
+	dark._process(0.0)
+	var up: float = float(view._outline.material_override.get_shader_parameter("dark"))
+	run.camera().lifted_share = 0.0
+	dark._process(0.0)
+	_check("Descent: what stands behind it can be seen while the camera is up there, and it is dark again down here", up > 0.5 and is_equal_approx(float(view._outline.material_override.get_shader_parameter("dark")), station.dark),
+			"%.2f, then %.2f" % [up, float(view._outline.material_override.get_shader_parameter("dark"))])
 	_check("Descent: his map shows no more than that", not run.story.shows(me + Vector3(station.sight * 1.4, 0, 0)), "")
 	var there: Vector3 = me + Vector3(-14, 0, 0)
 	var before: bool = dark.sees(there)
@@ -229,6 +237,12 @@ func _check_stair() -> void:
 	var next: Kit = story.next_kit
 	_check("Stair: he sees which comes next before it does", next != null and next != run.hand and hud._next_up.visible and (hud._next_bar.icon as KitIcon).shown == next.id,
 			String(next.id) if next else "")
+	await process_frame
+	await process_frame
+	var strip: Rect2 = (hud._slots[&"left"].box as Control).get_global_rect()
+	var says: Rect2 = hud._next_up.get_global_rect()
+	_check("Stair: that stands left of his buttons, on none of them and not on his kits", says.end.x <= strip.position.x and says.position.y >= strip.position.y - 4.0
+			and not says.intersects(hud._corner.get_global_rect()), "%s, his buttons from %s" % [says, strip.position])
 	hands.press(&"left")
 	story.kit_left = 0.05
 	await _ticks(10)

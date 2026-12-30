@@ -594,6 +594,13 @@ func hush() -> void:
 	_due.clear()
 
 
+## They have looked at something and it is gone: the line on the screen is the
+## last one of this pool.
+func leave_it(pool: String) -> void:
+	if String(_name).begins_with(pool + "."):
+		_lines.clear()
+
+
 ## Whatever is being said stops there. A talk goes on at that place another time.
 func stop() -> void:
 	if not is_talking():

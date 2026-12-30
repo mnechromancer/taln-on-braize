@@ -14,6 +14,8 @@ var hud: KitHud
 func _run() -> void:
 	_check_room()
 	await _check_pops()
+	await _check_at_top()
+	await _check_legend()
 	await _check_mark()
 	await _check_fall()
 	await _check_early()
@@ -87,6 +89,49 @@ func _check_pops() -> void:
 	await process_frame
 	one = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
 	_check("Pops: half off the screen there is none", not one.visible, "%s" % one.get_global_rect())
+
+
+## Beside a bar at the top a number reads as that bar's (spec v2.27).
+func _check_at_top() -> void:
+	var row: Rect2 = hud._top_row.get_global_rect()
+	run.popped.emit("9", _under(row.get_center()))
+	await _ticks(1)
+	await process_frame
+	var one: Label = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
+	_check("Pops: over the bars at the top there is none", row.has_area() and not one.visible, "%s, the bars %s" % [one.get_global_rect(), row])
+	run.warn("Get out of there")
+	await _ticks(2)
+	var stood: bool = hud._warning.visible
+	run.settle("Something else")
+	await _seconds(KitHud.WARN_GOES + 0.1)
+	var stays: bool = hud._warning.visible
+	run.settle("Get out of there")
+	await _seconds(KitHud.WARN_GOES + 0.1)
+	_check("Warning: it goes as soon as it is over, and nobody else's does", stood and stays and not hud._warning.visible, "")
+
+
+## What the small map's marks are, while he looks from above.
+func _check_legend() -> void:
+	await _begin(&"meteor", true)
+	await _seconds(0.3)
+	var before: bool = hud._legend.visible
+	hands.press(&"over")
+	await _seconds(0.8)
+	var kinds: Array = hud._legend.rows().map(func(row: Array) -> StringName: return row[0])
+	var box: Rect2 = hud._legend.get_global_rect()
+	_check("Legend: beside the small map while he looks from above, and only then", not before and hud._legend.visible and box.end.x <= hud._map.global_position.x
+			and hud._root.get_global_rect().encloses(box), "%s, the map from %.0f" % [box, hud._map.global_position.x])
+	_check("Legend: what is on the map, and nothing that isn't", kinds.has(&"him") and kinds.has(&"goal") and kinds.has(&"fortress") and kinds.has(&"breaker") and not kinds.has(&"broken")
+			and not kinds.has(&"elite") and hud._legend.rows().all(func(row: Array) -> bool: return not String(row[1]).is_empty()), str(kinds))
+	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
+	await _ticks(3)
+	kinds = hud._legend.rows().map(func(row: Array) -> StringName: return row[0])
+	_check("Legend: one he broke is there from then on", kinds.has(&"broken"), str(kinds))
+	hands.release(&"over")
+	hands.press(&"over")
+	await _seconds(0.8)
+	hands.release(&"over")
+	_check("Legend: gone when he is back down", not hud._legend.visible, "")
 
 
 func _check_mark() -> void:

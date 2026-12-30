@@ -42,6 +42,11 @@ func end() -> void:
 	_clock = 0.0
 
 
+## Whether it is still dark above and below: nothing of his is shown into that.
+func covers() -> bool:
+	return not is_over or _bars[0].offset_bottom > 0.5
+
+
 func _process(delta: float) -> void:
 	_clock += KitClock.real_delta(delta)
 	if not is_over:

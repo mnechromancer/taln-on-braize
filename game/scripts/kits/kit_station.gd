@@ -100,6 +100,9 @@ enum Rule {
 @export_range(0.0, 20.0, 0.1, "suffix:s") var sight_landing_seconds: float = 0.0
 ## How much is left of what he doesn't see.
 @export_range(0.0, 1.0, 0.01) var dark: float = 0.0
+## How much of the dark is off while the camera is up at what stands behind the
+## map: he is shown it, and it gets dark on the way down to him.
+@export_range(0.0, 1.0, 0.01) var dark_goes: float = 0.0
 
 @export_group("Company")
 ## Whoever he calls stands this long, and costs this share of the motes.

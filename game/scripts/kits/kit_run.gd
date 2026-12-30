@@ -35,6 +35,8 @@ signal combo_done(id: StringName, at: Vector3, first: bool)
 signal said(text: String)
 ## The same, where it is about to hurt him or his: it is said as well.
 signal warned(text: String)
+## What he was warned of is over: it needn't stand there any longer.
+signal settled(text: String)
 signal popped(text: String, at: Vector3)
 signal ended(outcome: Cycle.Outcome)
 ## Past the start screen, with this kit or with everything.
@@ -668,6 +670,10 @@ func warn(text: String) -> void:
 	said.emit(text)
 
 
+func settle(text: String) -> void:
+	settled.emit(text)
+
+
 func pop(text: String, at: Vector3) -> void:
 	popped.emit(text, at)
 
@@ -1229,6 +1235,8 @@ func _tell_of(wheel: KitWheel, what: StringName) -> void:
 		return
 	_wheel_told[what] = _wheel_told.get(what, 0) + 1
 	if what == &"stuck":
+		settle(KitText.WHEEL[&"in"])
+		settle(KitText.WHEEL[&"out"])
 		say(KitText.WHEEL[what])
 	else:
 		warn(KitText.WHEEL[what])
@@ -1250,6 +1258,8 @@ func _on_habit_marked(for_him: bool) -> void:
 
 
 func _on_habit_ended(by: StringName, _at: Vector3) -> void:
+	settle(habit.words(&"marks"))
+	settle(habit.words(&"again"))
 	if habit.runs == 1:
 		say(habit.words(&"stuck"))
 	habit_ended.emit(by)

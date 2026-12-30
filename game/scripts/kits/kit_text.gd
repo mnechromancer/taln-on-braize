@@ -253,7 +253,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"nameless",
 		"name": "The Unlettered Stair",
 		"kit": "You have all four from the start.",
-		"rule": "Nothing has a name here, and you can't pick your kit. Every half minute you have another one in your hand.",
+		"rule": "Your kits have no names here and you can't pick one. Every half minute you have another one in your hand.",
 	},
 	&"count": {
 		"icon": &"tally",
@@ -271,7 +271,7 @@ const ALSO: Dictionary[StringName, Array] = {
 	&"parting": ["Being sure", "Half of them aren't there. Those have no shadow."],
 	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
 	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. They cost half the motes."],
-	&"stair": ["Names", "Nothing has a name. You can't pick your kit, it changes by itself."],
+	&"stair": ["Names", "Your kits have no names. You can't pick one, it changes by itself."],
 	&"count": ["Word of the Well", "Nobody can tell you how it stands, or the Thunderclast."],
 }
 const AGAIN_ROW := "Go back to one"
@@ -468,8 +468,13 @@ const NEXT_UP := "Next"
 const NAMELESS_FELL := "The %s one is down"
 const NAMELESS_FELL_ONLY := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
-const NOT_BY_HIM := "It doesn't come when you ask"
-const KIT_BACK := "You have it back, and it fights by itself. {switch}."
+## Beside the small map while he looks from above (KitLegend).
+const LEGEND: Dictionary[StringName, String] = {
+	&"him": "You", &"fortress": "Fortress", &"broken": "A Fortress you broke", &"breaker": "Thunderclast",
+	&"theirs": "One of them", &"elite": "An elite", &"yours": "One of yours", &"tower": "A tower of yours",
+}
+const NOT_BY_HIM := "You can't pick your kit here"
+const KIT_BACK := "A Fortress is down, so you have this kit again. It fights by itself. {switch}."
 const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
 const GO_ON := "Go on"
 const TO_START := "Back to the start screen"

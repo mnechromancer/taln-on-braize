@@ -141,6 +141,8 @@ func _process(delta: float) -> void:
 		_follow(bunch, delta)
 	_down_for = _down_for + delta if visible else 0.0
 	if not visible:
+		if _told:
+			run.story.talk.leave_it("roots")
 		_told = false
 	elif not _told and _down_for > tuning.looks:
 		_tell()

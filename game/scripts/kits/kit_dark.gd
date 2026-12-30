@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 	_flashes = _flashes.filter(func(flash: Flash) -> bool: return flash.left > 0.0)
 	_gather()
 	if _view:
-		_view.set_dark(lights, lerpf(_station.dark, 1.0, lift))
+		_view.set_dark(lights, lerpf(_station.dark, 1.0, maxf(lift, run.camera().lifted_share * _station.dark_goes)))
 
 
 ## Every light there is, the nearest to him first.
