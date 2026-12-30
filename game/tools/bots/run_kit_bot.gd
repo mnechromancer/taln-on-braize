@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--left[=<runs>]] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -28,6 +28,8 @@ extends SceneTree
 ## --left: what he leaves on a map stays for the next run (P2-94): each seed plays
 ##   so many runs in a row there (3), and says what he found and used. Without it
 ##   every run begins on an empty map.
+## --knack: he has these of the kits' ways to do something (P2-95, KitKnack) from the start,
+##   and picks the rest by the seed; =off: there are none.
 ## --grounds: prints how each kit did on each kind of ground.
 ## --set: a what-if for this run only; map: the layout, after --map. Nothing is saved.
 
@@ -39,7 +41,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
-		"remains": "res://data/tuning/kits/kit_remains_tuning.tres",
+		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres",
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
@@ -84,6 +86,8 @@ var heard_for: float = 0.0
 var music: Dictionary[StringName, float] = {}
 var music_looks: int = 0
 var held_before: int = 0
+## Which of the kits' two ways he has from the start.
+var knacks: Array[StringName] = []
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
 var habits: Dictionary[StringName, Variant] = {}
@@ -132,6 +136,10 @@ func _run() -> void:
 			habits[&"autos"] = false
 		elif arg.begins_with("--auto="):
 			alone.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
+		elif arg == "--knack=off":
+			KitKnack.tuning.on = false
+		elif arg.begins_with("--knack="):
+			knacks.assign(Array(value.split(",")).map(func(part: String) -> StringName: return StringName(part)))
 		elif arg.begins_with("--held="):
 			held_before = int(value)
 		elif arg == "--grounds":
@@ -403,6 +411,10 @@ func _one(first: StringName, run_seed: int) -> void:
 		look.set_up(run)
 	for kit in run.kits:
 		kit.auto_on = alone.is_empty() or kit.id in alone
+		for knack: StringName in KitKnack.OF[kit.id]:
+			if knacks.has(knack):
+				kit.knack = knack
+	bot.knacks = knacks
 	var most: int = 0
 	var ticks: Array[float] = []
 	# The longest waits between two ticks, by when they came.

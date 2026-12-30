@@ -166,10 +166,22 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 	if unit.sort == &"giant":
 		_apart(unit)
 		return
+	# Those of The Muster fall by themselves.
+	if knack == KitKnack.LAST and (by_swarm or unit.lifetime_left <= 0.0):
+		_last_blow(unit.global_position)
 	if by_swarm:
 		lost += 1
 		_fallen.append({"sort": unit.sort, "at": unit.global_position, "left": tuning.fallen_seconds})
 		run.fx.puff(unit.global_position + Vector3.UP * 0.6, 8, color(), 5.0)
+
+
+## Whoever falls strikes everyone round him once more (KitKnack.LAST).
+func _last_blow(at: Vector3) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	swarm.blast(at, how.last_radius, how.last_damage * power(), Damage.Type.KINETIC, how.last_push, how.last_lift, 2.5)
+	run.fx.ring(at, how.last_radius, color(), 0.35)
+	run.fx.puff(at + Vector3.UP * 0.8, 14, color(), 8.0)
+	run.sounds.play(&"thud", at)
 
 
 func fallen_near(at: Vector3, radius: float) -> Dictionary:
@@ -279,6 +291,8 @@ func bolt() -> bool:
 		var slot: int = aimed.slot
 		if not swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0):
 			mark(slot)
+			if knack == KitKnack.SICK:
+				swarm.infect_enemy(slot, 1)
 		run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
 	elif aimed.stone:
 		(aimed.stone as KitFoeStone).hurt(tuning.bolt_stone * power(), aimed.point)

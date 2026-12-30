@@ -351,6 +351,7 @@ func set_up(of: KitRun) -> void:
 	run.progress.learned.connect(func(_kit: Kit, _ability: StringName) -> void: tell(&"gift"))
 	run.progress.took.connect(func(_kit: Kit) -> void: tell(&"gift"))
 	run.progress.stepped.connect(func(_kit: Kit) -> void: tell(&"stronger"))
+	run.progress.knew.connect(func(_kit: Kit) -> void: tell(&"gift"))
 	for stone in run.outposts:
 		stone.loosened.connect(func() -> void: play(&"loosens", stone.global_position))
 	run.story.spoke.connect(_on_spoke)

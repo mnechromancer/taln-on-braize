@@ -267,6 +267,8 @@ func _check_menus() -> void:
 	for one in story_tuning.stations.slice(0, story_tuning.stations.size() - 1):
 		meta.mark_station(one.id, true)
 	meta.memories_given = KitTalkText.memories().slice(0, 6)
+	for kit in run.kits:
+		meta.knacks[kit.id] = KitKnack.OF[kit.id][0]
 	menu._shut()
 	menu.ask_story()
 	wrong.append(await _fits(menu))
@@ -282,11 +284,28 @@ func _check_menus() -> void:
 	wrong.append(await _fits(menu))
 	menu._shut()
 	menu.ask_offer([{"kit": run.earth(), "ability": &"tower"}, {"kit": run.summon(), "ability": &"hound"}, {"kit": run.meteor(), "ability": &""}] as Array[Dictionary])
-	var offered: Array = menu._rows.map(func(row: Button) -> StringName: return (row.get_meta(&"icon") as KitIcon).shown)
+	var icons := func() -> Array: return menu._rows.map(func(row: Button) -> StringName: return (row.get_meta(&"icon") as KitIcon).shown)
+	var offered: Array = icons.call()
 	wrong.append(await _fits(menu))
 	menu._shut()
+	run.meteor().knack = KitKnack.TWICE
+	menu.ask_offer([{"kit": run.meteor(), "ability": &""}] as Array[Dictionary])
+	offered.append_array(icons.call())
+	menu._shut()
+	for kit in run.kits:
+		menu.ask_knack(kit)
+		offered.append_array(icons.call())
+		wrong.append(await _fits(menu))
+		menu._shut()
+	meta.knacks_due.assign([&"shelf"])
+	menu.ask_knack_for_good()
+	wrong.append(await _fits(menu))
+	menu._shut()
+	var ways: Array = []
+	for kit in run.kits:
+		ways.append_array(KitKnack.OF[kit.id])
 	_check("Menus: every row has its icon and room for its line, and every screen fits 720 lines", wrong.all(func(one: String) -> bool: return one.is_empty()), str(wrong))
-	_check("Menus: what he picks from shows what it is", offered == [&"tower", &"hound", &"harder"], str(offered))
+	_check("Menus: what he picks from shows what it is", offered == [&"tower", &"hound", &"knack", &"harder"] + ways, str(offered))
 	await _check_start(menu)
 	run.begin(&"meteor", true)
 	await _ticks(4)

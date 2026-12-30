@@ -18,6 +18,10 @@ signal came_back(kit: Kit)
 signal hinted(text: String)
 ## He may pick another kit now.
 signal pick_due(from: Array[Kit])
+## In place of a kit's first step up he picks one of its two ways (KitKnack), and
+## then it is his.
+signal knack_due(kit: Kit)
+signal knew(kit: Kit)
 ## He asked for something new: one of these, each {kit, ability}; no ability: a step up.
 signal offer_due(from: Array[Dictionary])
 
@@ -58,6 +62,8 @@ var _in_spell: bool = false
 ## He has had what this quiet spell gives, and what this set may tell him.
 var _had: bool = false
 var _told: bool = false
+## Whose two ways he is asked about as soon as he stands and nothing is on the screen.
+var _knack_for: Kit = null
 
 
 func set_up(of: KitRun) -> void:
@@ -93,6 +99,7 @@ func begin(first: StringName, everything: bool) -> void:
 	_had = false
 	_told = false
 	_untouched = &""
+	_knack_for = null
 	_quiet_left = tuning.quiet * 0.5
 	book.clear()
 	kits_most = run.kits.size() if everything else kits_in_a_run()
@@ -112,6 +119,9 @@ func begin(first: StringName, everything: bool) -> void:
 		if everything:
 			for ability in kit.order:
 				kit.learn(ability)
+		# At his stations he has those he picked for good.
+		if run.story.is_on() and not run.story.is_past() and KitKnack.tuning.on:
+			kit.knack = Meta.state().knacks.get(kit.id, &"")
 	_show_seams()
 
 
@@ -287,7 +297,7 @@ func _next_step() -> Dictionary:
 		return {}
 	var kits: Array[Kit] = run.owned_kits()
 	kits.sort_custom(func(a: Kit, b: Kit) -> bool:
-		return a.step < b.step if a.step != b.step else a.in_hand and not b.in_hand)
+		return a.steps() < b.steps() if a.steps() != b.steps() else a.in_hand and not b.in_hand)
 	for kit in kits:
 		if kit.step < tuning.steps_most:
 			return {"kit": kit, "ability": &""}
@@ -300,6 +310,11 @@ func tick(delta: float) -> void:
 	_waited += delta
 	_since_wave += delta
 	_look_for_spell()
+	if _knack_for:
+		if _is_calm():
+			knack_due.emit(_knack_for)
+			_knack_for = null
+		return
 	if _tick_picks(delta):
 		return
 	if _in_sets():
@@ -381,13 +396,18 @@ func _tick_picks(delta: float) -> bool:
 		_picks -= 1
 		_step_instead()
 		return true
-	if run.taln().state != KitTaln.State.GROUND or run.camera().view != KitCamera.View.BEHIND:
+	if not _is_calm():
 		return true
 	_picks -= 1
 	_since_kit = 0.0
 	_had = true
 	pick_due.emit(_kits_left())
 	return true
+
+
+## A menu may come up: he stands, and looks at nothing far off.
+func _is_calm() -> bool:
+	return run.taln().state == KitTaln.State.GROUND and run.camera().view == KitCamera.View.BEHIND
 
 
 ## An outpost down, and this run has no more kits: one of his hits harder.
@@ -457,6 +477,10 @@ func _give(kit: Kit, ability: StringName) -> void:
 	given += 1
 	_quiet_left = tuning.quiet
 	_waited = 0.0
+	if ability == &"" and takes_knack(kit):
+		_untouched = &""
+		_knack_for = kit
+		return
 	_write_down(kit, &"step" if ability == &"" else ability)
 	if ability == &"":
 		kit.step += 1
@@ -467,6 +491,18 @@ func _give(kit: Kit, ability: StringName) -> void:
 	# Only what has a button of its own can wait for him to press it.
 	_untouched = ability if kit.keys.has(ability) and kit.in_hand else &""
 	learned.emit(kit, ability)
+
+
+## Its next step is a pick between its two ways.
+func takes_knack(kit: Kit) -> bool:
+	return KitKnack.tuning.on and kit.knack == &"" and not run.story.is_on()
+
+
+func take_knack(kit: Kit, knack: StringName) -> void:
+	kit.knack = knack
+	_quiet_left = tuning.quiet
+	_write_down(kit, knack)
+	knew.emit(kit)
 
 
 ## True while he hasn't used the last new thing, for the HUD's card.

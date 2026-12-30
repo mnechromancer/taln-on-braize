@@ -43,6 +43,7 @@ func _begin(comes: KitRunTuning.Comes, many: KitRunTuning.Many, held: int = 0, f
 	clocked = 0.0
 	progress.learned.connect(func(_kit: Kit, ability: StringName) -> void: _note(ability))
 	progress.stepped.connect(func(_kit: Kit) -> void: _note(&"step"))
+	progress.knew.connect(func(kit: Kit) -> void: _note(kit.knack))
 	progress.hinted.connect(func(_text: String) -> void: _note(&"hint"))
 	progress.pick_due.connect(func(_from: Array[Kit]) -> void: _note(&"kit?"))
 	run._next_wave = tuning.first_wave
@@ -179,10 +180,17 @@ func _check_two_kits() -> void:
 	var asked: bool = menu.asks == &"next"
 	await _press_row(0)
 	await _let_run(68.0 + tuning.set_interval_open - tuning.set_interval)
-	_check("Two kits: the second outpost makes one of his harder instead", asked and run.owned_kits().size() == 2 and menu.asks == &""
-			and _came().size() == 2 and _came()[1].what == &"step", _told())
-	await _let_run(tuning.kit_latest + 30.0)
-	_check("Two kits: no third comes, however long it takes", run.owned_kits().size() == 2 and menu.asks == &"", _told())
+	var picks: bool = menu.asks == &"knack"
+	await _press_row(0)
+	_check("Two kits: for the second outpost he picks one of two ways for one of his", asked and picks and run.owned_kits().size() == 2 and menu.asks == &""
+			and _came().size() == 2 and KitText.KNACKS.has(_came()[1].what), _told())
+	var until: float = clocked + tuning.kit_latest + 30.0
+	while clocked < until - 0.1:
+		await _let_run(until - clocked)
+		if menu.asks != &"knack":
+			break
+		await _press_row(0)
+	_check("Two kits: no third comes, however long it takes", clocked >= until - 0.1 and run.owned_kits().size() == 2 and menu.asks == &"", _told())
 	tuning.kneels_most = kneels
 
 
@@ -247,8 +255,15 @@ func _check_ask() -> void:
 	var rows: Array[String] = menu.option_texts()
 	_check("Ask: F stops the game and shows him two", menu.asks == &"offer" and paused and rows.size() == 2, ", ".join(rows))
 	await _press_row(1)
-	_check("Ask: he gets the one he picked, and pays for it", not paused and run.plague().step == 1 and run.plague().known.is_empty()
+	await _ticks(2)
+	var ways: bool = menu.asks == &"knack" and paused
+	await _press_row(1)
+	_check("Ask: he gets the one he picked, and pays for it", ways and not paused and run.plague().knack == KitKnack.GAZE and run.plague().known.is_empty()
 			and absf(progress.light - 3.0) < 0.1, "%.1f light left" % progress.light)
+	progress.light = 999.0
+	await _tap(&"f")
+	await _press_row(1)
+	_check("Ask: once he has one it is a harder blow", not paused and run.plague().step == 1, "%d" % run.plague().step)
 	hands._down.clear()
 	progress.light = 999.0
 	await _tap(&"f")

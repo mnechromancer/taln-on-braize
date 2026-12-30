@@ -295,6 +295,8 @@ func _check_memory() -> void:
 			and rows[-1].contains(KitTalkText.TOPICS[&"bread"].memory), " | ".join(rows))
 	var id: StringName = run.story.talk.memories_to_come_back()[0]
 	_press(0)
+	_check("Memory: then he picks one of two ways for that station's kit (P2-95)", menu.asks == &"knack", menu.asks)
+	_press(0)
 	_check("Memory: he has it, and is asked no more", meta.memories_back == [id] and menu.asks == &"story" and not meta.forgotten().has(id)
 			and _texts(menu).contains(KitText.CAME_BACK % KitTalkText.TOPICS[id].memory) and not (KitText.GIVEN % ", ".join(meta.forgotten())).contains(String(id)), "%s" % [meta.memories_back])
 	menu._shut()

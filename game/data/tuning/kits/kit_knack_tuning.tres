@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="KitKnackTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_knack_tuning.gd" id="1_knack"]
+
+[resource]
+script = ExtResource("1_knack")
+on = true
+ahead_from = 15.0
+ahead_far = 13.0
+ahead_half = 1.7
+ahead_share = 0.5
+ahead_push = 13.0
+ahead_lift = 5.0
+ahead_stone = 0.4
+ahead_wall = 0.6
+cloud_radius = 2.3
+cloud_seconds = 2.6
+clouds_most = 6
+clouds_apart = 2.6
+gaze_radius = 5.0
+back_after = 0.45
+back_from = 3.0
+back_off_him = 1.5
+rubble_radius = 2.6
+rubble_damage = 26.0
+rubble_push = 5.0
+rubble_lift = 3.5
+last_radius = 3.0
+last_damage = 22.0
+last_push = 8.0
+last_lift = 4.0

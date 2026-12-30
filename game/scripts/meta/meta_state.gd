@@ -6,9 +6,8 @@ extends Node
 ## (P2-10), the gates a breaker has revealed (P2-23) and the skills Taln
 ## has owned (P2-24), how many four-kit runs he has Held (P2-43), and his
 ## story's stations and the count of its runs (P2-51), with what has been told
-## there, the memories he has given up (P2-54) and what he left on each map
-## (P2-94); optional
-## keys, so older files still load. Saved to user://meta.json as versioned JSON
+## there, the memories he has given up (P2-54), what he left on each map (P2-94)
+## and which way each kit does something (P2-95); optional keys, so older files still load. Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
 ## Checks and bots call redirect() first so they never touch the player's file.
@@ -72,6 +71,10 @@ var memories_due: int = 0
 ## choose one. What he got for them stays.
 var memories_back: Array[StringName] = []
 var memories_back_due: int = 0
+## Which of its two ways each kit has at his stations (P2-95, KitKnack), and the
+## stations he went back to and Held that he may still pick one for.
+var knacks: Dictionary[StringName, StringName] = {}
+var knacks_due: Array[StringName] = []
 ## The whole way (P2-81, KitMarch.State): the one he is on, as he began the last
 ## third of it, how many places he ever got through, how often he has gone all of
 ## it and the quickest of those, in seconds.
@@ -209,6 +212,8 @@ func mark_station(id: StringName, held: bool, also: StringName = &"") -> void:
 		var before: Array = stations_again.get(id, [])
 		if held and not before.has(also):
 			stations_again[id] = before + [also]
+			if before.is_empty():
+				knacks_due.append(id)
 			memories_back_due += int(not forgotten().is_empty())
 	elif held and not stations_held.has(id):
 		stations_held.append(id)
@@ -268,6 +273,13 @@ func take_memory_back(id: StringName) -> void:
 	_changed()
 
 
+## He has picked one of a kit's two ways, for the station he Held.
+func take_knack(kit: StringName, knack: StringName) -> void:
+	knacks_due.pop_front()
+	knacks[kit] = knack
+	_changed()
+
+
 ## The whole way as it stands, and as he began the last third of it. Empty: he is on none.
 func keep_march(now: Dictionary, third: Dictionary) -> void:
 	march = now
@@ -316,6 +328,8 @@ func _forget_story() -> void:
 	stations_again.clear()
 	memories_back.clear()
 	memories_back_due = 0
+	knacks.clear()
+	knacks_due.clear()
 	past_best.clear()
 	march = {}
 	march_third = {}
@@ -417,6 +431,11 @@ func load_state() -> void:
 			for memory: Variant in d.get("memories_back", []):
 				memories_back.append(StringName(memory))
 			memories_back_due = int(d.get("memories_back_due", 0))
+			var ways: Dictionary = d.get("knacks", {})
+			for kit: String in ways:
+				knacks[StringName(kit)] = StringName(ways[kit])
+			for station: Variant in d.get("knacks_due", []):
+				knacks_due.append(StringName(station))
 			march = d.get("march", {})
 			march_third = d.get("march_third", {})
 			march_far = int(d.get("march_far", 0))
@@ -464,6 +483,8 @@ func save() -> void:
 		"stations_again": _named(stations_again),
 		"memories_back": memories_back.map(func(m: StringName) -> String: return String(m)),
 		"memories_back_due": memories_back_due,
+		"knacks": _named(knacks),
+		"knacks_due": knacks_due.map(func(id: StringName) -> String: return String(id)),
 		"march": march,
 		"march_third": march_third,
 		"march_far": march_far,

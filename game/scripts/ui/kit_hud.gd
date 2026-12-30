@@ -188,6 +188,7 @@ func set_up() -> void:
 		card(_title(key, words[0]), words[1], kit.color(), ability, ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.big(run.called(kit.id)), KitText.STEP_LINE, kit.color(), &"", &"harder"))
+	run.progress.knew.connect(func(kit: Kit) -> void: say(KitText.KNACKS[kit.knack][0]))
 	run.speed.helped.connect(_say_what_is_plainer)
 	run.progress.took.connect(_introduce)
 	run.progress.came_back.connect(func(kit: Kit) -> void:
@@ -641,13 +642,15 @@ func _build_kit() -> Control:
 	words.add_child(name_label)
 	var count := _text("", 13, TEXT)
 	words.add_child(count)
+	var knack: KitIcon = KitIcons.image(&"knack", 1)
+	words.add_child(knack)
 	var harder: KitIcon = KitIcons.image(&"harder", 1)
 	words.add_child(harder)
 	var steps := _text("", 12, TEXT)
 	words.add_child(steps)
 	var state: KitIcon = KitIcons.image(&"auto", 1)
 	words.add_child(state)
-	_kits.append({"box": box, "style": style, "icon": icon, "name": name_label, "count": count, "harder": harder, "steps": steps, "state": state})
+	_kits.append({"box": box, "style": style, "icon": icon, "name": name_label, "count": count, "knack": knack, "harder": harder, "steps": steps, "state": state})
 	return box
 
 
@@ -966,6 +969,9 @@ func _show_kits() -> void:
 		(cell.name as Label).text = "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]] if kit.in_hand and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.kit_key(i)
 		(cell.count as Label).text = kit.count_text()
 		(cell.count as Label).visible = not kit.count_text().is_empty()
+		(cell.knack as Control).visible = kit.knack != &""
+		if kit.knack != &"":
+			(cell.knack as KitIcon).shown = kit.knack
 		(cell.harder as Control).visible = kit.step > 0
 		(cell.steps as Label).visible = kit.step > 1
 		(cell.steps as Label).text = str(kit.step)

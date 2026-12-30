@@ -325,7 +325,7 @@ func _throw() -> void:
 	if far_mult > 1.0:
 		run.combo(&"rampart", global_position)
 	run.throw_ours(&"shot", from, target, def.throw_radius, def.damage * power(), def.push,
-			run.summon().tuning.stone_mult, KitLook.kit_color(&"summon"))
+			run.summon().tuning.stone_mult, KitLook.kit_color(&"summon"), army != null and army.knack == KitKnack.SICK, &"")
 	run.sounds.play(&"sling", global_position)
 
 

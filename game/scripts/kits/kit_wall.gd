@@ -18,6 +18,11 @@ var crushed: int = 0
 var is_auto: bool = false
 var idle: float = 0.0
 var _met: Dictionary[int, bool] = {}
+## How far it went, and what brings it back (KitKnack.BACK): seconds until it
+## does, or -1, and whether it is on its way there.
+var _went: float = 0.0
+var _back_left: float = -1.0
+var is_coming_back: bool = false
 
 
 func is_going() -> bool:
@@ -53,6 +58,9 @@ func push(dir: Vector3, speed: float, far: float) -> bool:
 	pace = speed
 	left = far
 	crushed = 0
+	_went = 0.0
+	_back_left = -1.0
+	is_coming_back = false
 	_met.clear()
 	return true
 
@@ -60,6 +68,10 @@ func push(dir: Vector3, speed: float, far: float) -> bool:
 ## One physics frame of sliding.
 func step(delta: float) -> void:
 	blocks = blocks.filter(func(b: KitBlock) -> bool: return is_instance_valid(b) and not b._gone)
+	if _back_left > 0.0 and not is_going():
+		_back_left -= delta
+		if _back_left <= 0.0:
+			_come_back()
 	if not is_going() or blocks.is_empty():
 		return
 	var swarm: SwarmServer = run.swarm()
@@ -75,7 +87,11 @@ func step(delta: float) -> void:
 		if hit:
 			stone = hit
 	var stops: bool = stone != null or edge
+	if is_coming_back and not stops and _is_at_him():
+		_stop(null, false)
+		return
 	if not stops:
+		_went += by
 		for block in blocks:
 			block.global_position += going * by
 	# Whoever is in front goes along, or is crushed if there is no way to go.
@@ -108,8 +124,29 @@ func step(delta: float) -> void:
 		_stop(stone, stops)
 
 
+## Back to where it stood, or as far as it can.
+func _come_back() -> void:
+	var far: float = _went
+	push(-going, pace, far)
+	is_coming_back = true
+	run.sounds.play(&"push", middle())
+
+
+## It would run into him on its way back.
+func _is_at_him() -> bool:
+	if not run.taln().in_reach():
+		return false
+	var me: Vector3 = run.taln().global_position
+	return blocks.any(func(block: KitBlock) -> bool:
+		var to: Vector3 = me - block.global_position
+		var ahead: float = to.dot(going)
+		return ahead > 0.0 and ahead < block.body_radius + KitKnack.tuning.back_off_him and absf(to.x * going.z - to.z * going.x) < block.body_radius + 0.5)
+
+
 func _stop(stone: Object, hard: bool) -> void:
 	left = 0.0
+	_back_left = KitKnack.tuning.back_after if run.earth().knack == KitKnack.BACK and not is_coming_back and _went > KitKnack.tuning.back_from else -1.0
+	is_coming_back = false
 	if run.pillars.would_fall(stone, going * pace):
 		run.pillars.strike(stone as KitStone, going, run.earth())
 	var at: Vector3 = middle() + going

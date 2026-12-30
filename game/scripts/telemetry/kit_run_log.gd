@@ -70,6 +70,7 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.taln().came_back, func() -> void: _write.call({"ev": "came_back"}))
 	listen.call(run.progress.learned, func(kit: Kit, ability: StringName) -> void: _came(kit, ability))
 	listen.call(run.progress.stepped, func(kit: Kit) -> void: _came(kit, &"step"))
+	listen.call(run.progress.knew, func(kit: Kit) -> void: _came(kit, kit.knack))
 	listen.call(run.progress.took, _on_took)
 	listen.call(run.progress.came_back, func(kit: Kit) -> void: _came(kit, &"kit"))
 	listen.call(run.story.fell_through, func(_at: Vector3) -> void: _write.call({"ev": "fell_through", "at": _place()}))

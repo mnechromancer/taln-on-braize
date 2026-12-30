@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.09 — 2026-12-30 (P2-95: two ways to do a thing)
+
+A kit whose abilities he had all got came again and again as "Hits harder". The number went up and he played as before. Now he picks one of two things first, and each changes what he does with something he has. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In free play the first step up of each kit is a pick between its two ways, one a kit and run. The ones after it hit harder as before. He is asked once he stands and sees himself from behind | `KitProgress.knack_due`, `KitMenu.ask_knack`, `KitKnack` | Eight things to try for one that says "a third more" |
+| 2 | **Meteor, Twice:** his Cairn takes two landings. After the first it stands there crooked. **Straight on:** a landing at 15 m/s or more throws everyone in a line 13 m long and 3.4 m wide ahead of him, for half of what the landing does, and a wall of his in that line slides on | `KitCairn.crack`, `MeteorKit._go_ahead` | One for who flies about in one place, one for who comes from far off |
+| 3 | **Plaguebringer, Clouds:** whoever bursts leaves a cloud of 2.3 m for 2.6 s, six at most and none in another. **In the eye:** a full thorn in an eye makes everyone within 5 m ill | `PlagueKit._leave_cloud`, `_they_saw` | It spreads by itself, or by his aim |
+| 4 | **Earthshaper, There and back:** a wall he pushed 3 m or more comes back to where it stood, over whoever is behind it by then. It stops 1.5 m short of him. **Loose stone:** a stone of his wall that they break falls on them, 26 within 2.6 m | `KitWall._come_back`, `EarthKit._falls_on_them` | A push that hits twice, or a wall that is worth something once it breaks |
+| 5 | **Summoner, Last blow:** whoever of his falls strikes everyone within 3 m once more for 22. **Sick stones:** his bolts and his slings' stones make them ill | `SummonKit._last_blow`, `KitRun.throw_ours` | Cheap soldiers in front are worth it, or the Plaguebringer has something to burst from the start |
+| 6 | At his stations nobody asks him in a run. The first time he Holds a station he went back to he picks one for that station's kit, and has it at every station from then on. The next such pick can swap it. A station without a kit of its own is for a kit that has none yet. Not on Roshar | `MetaState.knacks_due`, `KitMenu.ask_knack_for_good`, `KitStory.knack_kit` | Going back gives him something he can use |
+| 7 | An icon for each, beside its kit in the corner, in the pick, on the stations screen ("Your ways") | `icons`, `KitHud._build_kit`, `KitMenu._ways` | |
+
 ### v2.08 — 2026-12-30 (P2-94: what he left)
 
 Every run on a map began as if nobody had ever been there, though it is the same ground and the same Taln for thousands of years. What he leaves on a map of Braize is there now the next time he plays that map, one kind for each kit. It is worn, it is little, and it is his. PROPOSAL: all of it, until he has played it.

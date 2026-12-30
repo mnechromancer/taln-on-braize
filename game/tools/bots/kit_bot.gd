@@ -32,6 +32,8 @@ var skill: float = 0.6
 var changes_every: float = 18.0
 ## The kits he picks, first to last; the menu's own order after that.
 var picks: Array[StringName] = []
+## Which of a kit's two ways he picks; by the seed for a kit with none here.
+var knacks: Array[StringName] = []
 ## Every kit waits for him: he turns off what goes on by itself.
 var autos: bool = true
 
@@ -196,7 +198,7 @@ func _at_the_wall(dt: float) -> void:
 func _answer(dt: float) -> void:
 	_holding = {}
 	_menu_left -= dt
-	if _menu_left > 0.0 or not menu.asks in [&"next", &"offer"]:
+	if _menu_left > 0.0 or not menu.asks in [&"next", &"offer", &"knack"]:
 		return
 	var left: Array[Kit] = run.kits.filter(func(kit: Kit) -> bool: return not kit.owned)
 	var row: int = 0
@@ -205,6 +207,10 @@ func _answer(dt: float) -> void:
 		if menu.asks == &"next" and at >= 0:
 			row = at
 			break
+	if menu.asks == &"knack":
+		var ways: Array[StringName] = menu.knacks
+		var meant: Array[StringName] = ways.filter(func(id: StringName) -> bool: return knacks.has(id))
+		row = ways.find(meant[0]) if not meant.is_empty() else rng.randi() % ways.size()
 	menu.press(row)
 	_in_hand_for = 0.0
 	_menu_left = MENU_WAIT

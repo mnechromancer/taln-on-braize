@@ -160,6 +160,18 @@ func abilities_of(kit: Kit, with_this: bool = true) -> Array[StringName]:
 	return out
 
 
+## Whose two ways he picks from for a station he went back to: its own kit's, or
+## where it has none of its own one's he has picked for the least.
+func knack_kit(id: StringName) -> Kit:
+	var at: KitStation = tuning.station(id)
+	if at and at.kit != &"":
+		return run.kit(at.kit)
+	for kit in run.kits:
+		if not Meta.state().knacks.has(kit.id):
+			return kit
+	return run.hand if run.hand else run.kits[0]
+
+
 func is_on() -> bool:
 	return station != null
 

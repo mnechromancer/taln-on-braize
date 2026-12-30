@@ -468,6 +468,8 @@ func _land(speed: float, _fall: float) -> void:
 	_show_landing(at, speed, reach_of_it, hits)
 	run.clock.stop(clampf((speed - 12.0) * 0.0022 + mini(hits, 12) * 0.003, 0.0, tuning.stop_most))
 	run.landed_hard.emit(at, speed, hits)
+	if knack == KitKnack.AHEAD and speed >= KitKnack.tuning.ahead_from:
+		_go_ahead(at, going, speed)
 	if on_cairn:
 		_shatter()
 		_add_to_chain()
@@ -489,6 +491,36 @@ func _land(speed: float, _fall: float) -> void:
 		had = minf(taln.body.top_speed, speed)
 	else:
 		chain = 0
+
+
+## What he came with goes on without him: a line of them is thrown, and a wall of
+## his in it slides (KitKnack.AHEAD).
+func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	var amount: float = damage_at(speed) * how.ahead_share
+	for slot: int in near(at + going * how.ahead_far * 0.5, how.ahead_far * 0.5 + how.ahead_half):
+		var to: Vector3 = swarm.get_enemy_position(slot) - at
+		var along: float = to.dot(going)
+		if to.y > 2.6 or along < 0.0 or along > how.ahead_far or absf(to.x * going.z - to.z * going.x) > how.ahead_half + 0.3:
+			continue
+		swarm.strike(slot, amount, Damage.Type.KINETIC, going * how.ahead_push)
+		swarm.lift_enemy(slot, how.ahead_lift)
+	var stone: KitFoeStone = null
+	for i in ceili(how.ahead_far / how.ahead_half):
+		var there: Vector3 = at + going * how.ahead_half * (i + 1.0)
+		if stone == null:
+			stone = run.foe_stone_near(there, how.ahead_half)
+			if stone and stone.gap_to(at) > radius_at(speed):
+				stone.hurt(amount * how.ahead_stone, there)
+		run.fx.spike(there, color(), i * 0.03)
+	for wall in run.earth().walls:
+		if wall.is_going() or wall.blocks.is_empty():
+			continue
+		var to: Vector3 = wall.middle() - at
+		var along: float = to.dot(going)
+		if along > 0.5 and along < how.ahead_far and absf(to.x * going.z - to.z * going.x) < how.ahead_half + 2.0:
+			wall.push(going, clampf(speed * how.ahead_wall, 12.0, 30.0), how.ahead_far * 2.0)
+			run.sounds.play(&"push", wall.middle())
 
 
 func _show_landing(at: Vector3, speed: float, reach_of_it: float, hits: int) -> void:
@@ -545,8 +577,13 @@ func find_cairn(old: KitCairn) -> void:
 
 func _shatter() -> void:
 	var at: Vector3 = _cairn.global_position
-	_cairn.crumble(false)
-	_cairn = null
+	# It may take a second landing (KitKnack.TWICE).
+	if knack == KitKnack.TWICE and not _cairn.is_cracked:
+		_cairn.crack()
+		_cairn.lifetime_left = maxf(_cairn.lifetime_left, tuning.cairn_seconds)
+	else:
+		_cairn.crumble(false)
+		_cairn = null
 	var speed: float = maxf(16.0, taln.whole_speed())
 	var amount: float = damage_at(speed) * tuning.cairn_burst_share
 	swarm.blast(at, tuning.cairn_burst_radius, amount, Damage.Type.KINETIC, 14.0, 8.0, 3.0)

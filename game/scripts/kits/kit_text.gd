@@ -444,6 +444,25 @@ const BACK := "Back"
 
 const STEP := "%s hits harder"
 const STEP_LINE := "Everything you do with it is a third stronger, and comes back sooner."
+## The two ways of each kit (KitKnack): what it is called and what it does.
+const KNACKS: Dictionary[StringName, Array] = {
+	&"twice": ["Twice", "Your Cairn takes two landings before it bursts."],
+	&"ahead": ["Straight on", "Land fast and you throw a whole line of them. Your walls slide."],
+	&"clouds": ["Clouds", "Whoever bursts leaves a small cloud behind."],
+	&"gaze": ["In the eye", "Hit an eye with a full thorn, and everyone near falls ill."],
+	&"returns": ["There and back", "A wall you push comes back to where it stood."],
+	&"rubble": ["Loose stone", "When they break a stone of your wall, it falls on them."],
+	&"last": ["Last blow", "Whoever of yours falls strikes everyone round him once more."],
+	&"sick": ["Sick stones", "Your bolts and your slings make them ill."],
+}
+const KNACK_TITLE := "%s, another way"
+const KNACK_LINE := "Pick one for this run."
+const KNACK_FOR_GOOD := "Pick one. You have it at every station from now on."
+const KNACK_SWAP := "Pick one. You have the other so far."
+const KNACK_KEPT := "%s   yours so far"
+const KNACK_OFFER := "%s, one of two ways"
+const KNACK_OFFER_LINE := "You pick how you do something with it."
+const YOUR_WAYS := "Your ways"
 const LIGHT := "Next ability"
 const SPELL := "A quiet spell"
 const WAVE_OF := "Wave %d of %d"

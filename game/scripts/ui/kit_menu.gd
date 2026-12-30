@@ -45,8 +45,10 @@ static var _told: Array = []
 @export var run: KitRun
 
 ## &"start", &"story", &"again", &"also", &"over", &"try", &"past", &"map", &"next", &"offer",
-## &"end", &"memory", &"return", &"march", &"march_over", &"march_try", &"without", or empty while it is shut.
+## &"knack", &"end", &"memory", &"return", &"march", &"march_over", &"march_try", &"without", or empty while it is shut.
 var asks: StringName = &""
+## The two ways he picks from, row by row, while it asks for that.
+var knacks: Array[StringName] = []
 
 var _column: VBoxContainer
 var _cover: ColorRect
@@ -73,6 +75,7 @@ func _ready() -> void:
 func set_up() -> void:
 	run.progress.pick_due.connect(ask_next)
 	run.progress.offer_due.connect(ask_offer)
+	run.progress.knack_due.connect(ask_knack)
 	run.ended.connect(_on_ended)
 	ask_start.call_deferred()
 
@@ -260,6 +263,7 @@ func ask_story() -> void:
 	_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
 	_column.add_child(StoryPath.new(story, WIDTH))
 	_memories()
+	_ways()
 	_talk(_piece_between())
 	var back: bool = can_go_back()
 	if open.is_empty() and not back:
@@ -326,6 +330,20 @@ func _memories() -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.custom_minimum_size.x = WIDTH
 	_column.add_child(line)
+
+
+## Which way each kit does something at his stations.
+func _ways() -> void:
+	var knacks: Dictionary[StringName, StringName] = Meta.state().knacks
+	if knacks.is_empty() or not KitKnack.tuning.on:
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 18)
+	row.add_child(MenuLook.label(KitText.YOUR_WAYS, 15, MenuLook.DIM))
+	for kit in run.kits:
+		if knacks.has(kit.id):
+			row.add_child(MenuLook.fact(knacks[kit.id], KitText.KNACKS[knacks[kit.id]][0]))
+	_column.add_child(row)
 
 
 func can_go_back() -> bool:
@@ -641,12 +659,38 @@ func ask_offer(from: Array[Dictionary]) -> void:
 	_open(&"offer", KitText.OFFER_TITLE, "")
 	for one in from:
 		var kit: Kit = one.kit
-		if one.ability == &"":
+		if one.ability == &"" and run.progress.takes_knack(kit):
+			_row(KitText.KNACK_OFFER % KitText.NAMES[kit.id], KitText.KNACK_OFFER_LINE, kit.color(), run.progress.choose.bind(one), &"knack")
+		elif one.ability == &"":
 			_row(KitText.STEP % KitText.NAMES[kit.id], KitText.STEP_LINE, kit.color(), run.progress.choose.bind(one), &"harder")
 		else:
 			var words: Array = KitText.of(kit.id, one.ability)
 			_row(words[0], words[1], kit.color(), run.progress.choose.bind(one), KitIcons.ability(kit.id, one.ability))
 	_rows[0].grab_focus()
+
+
+## One of a kit's two ways to do something (KitKnack), for this run.
+func ask_knack(kit: Kit) -> void:
+	knacks.assign(KitKnack.OF[kit.id])
+	if run.hand:
+		run.hand.let_go()
+	_open(&"knack", KitText.KNACK_TITLE % KitText.NAMES[kit.id], KitText.KNACK_LINE)
+	for knack: StringName in KitKnack.OF[kit.id]:
+		_row(KitText.KNACKS[knack][0], KitText.KNACKS[knack][1], kit.color(), run.progress.take_knack.bind(kit, knack), knack)
+	_rows[0].grab_focus()
+
+
+## The same for good, for a station he went back to and Held.
+func ask_knack_for_good() -> void:
+	var kit: Kit = run.story.knack_kit(Meta.state().knacks_due[0])
+	var has: StringName = Meta.state().knacks.get(kit.id, &"")
+	_open(&"knack", KitText.KNACK_TITLE % KitText.NAMES[kit.id], KitText.KNACK_FOR_GOOD if has == &"" else KitText.KNACK_SWAP)
+	for knack: StringName in KitKnack.OF[kit.id]:
+		_row(KitText.KNACK_KEPT % KitText.KNACKS[knack][0] if knack == has else KitText.KNACKS[knack][0], KitText.KNACKS[knack][1], kit.color(), func() -> void:
+			Meta.state().take_knack(kit.id, knack)
+			_go_on(), knack)
+	# What he has stays with a hasty press.
+	_rows[maxi(0, KitKnack.OF[kit.id].find(has))].grab_focus()
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
@@ -771,6 +815,8 @@ static func left_on(map: StringName) -> Array[Array]:
 func _go_on() -> void:
 	if not run.story.talk.memories_to_come_back().is_empty():
 		ask_return()
+	elif KitKnack.tuning.on and not Meta.state().knacks_due.is_empty():
+		ask_knack_for_good()
 	elif not run.story.talk.memories_to_give().is_empty():
 		ask_memory()
 	else:

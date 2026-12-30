@@ -1024,9 +1024,10 @@ func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_o
 
 ## A stone from one of his, thrown so that it lands there. The run sees to the
 ## landing: whoever threw it may be gone by then. at_stone: how many times its
-## damage Braize's stones take. foul: whoever it hits falls ill.
+## damage Braize's stones take. foul: whoever it hits falls ill,
+## and by is what two kits do together with that, if they do.
 func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amount: float, push: float,
-		at_stone: float, color: Color, foul: bool = false) -> void:
+		at_stone: float, color: Color, foul: bool = false, by: StringName = &"foul") -> void:
 	var striker: int = _swarm.get_striker()
 	shots.toss(look, from, to, 0.0, func(at: Vector3) -> void:
 		_swarm.set_striker(striker)
@@ -1038,8 +1039,8 @@ func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amo
 			for slot: int in _swarm.indices_in_radius(at, radius + 0.6):
 				if _swarm.infect_enemy(slot, 1):
 					ill += 1
-			if ill > 0:
-				combo(&"foul", at)
+			if ill > 0 and by != &"":
+				combo(by, at)
 		fx.ring(at, radius, color, 0.24)
 		sounds.play(&"thud", at))
 

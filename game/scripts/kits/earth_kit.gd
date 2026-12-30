@@ -312,7 +312,17 @@ func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void
 		return
 	run.fx.puff(structure.global_position + Vector3.UP, 10, color(), 6.0)
 	run.sounds.play(&"chunk", structure.global_position)
+	if knack == KitKnack.RUBBLE:
+		_falls_on_them(structure.global_position)
 	_get_up(structure.global_position)
+
+
+## What they broke comes down on them (KitKnack.RUBBLE).
+func _falls_on_them(at: Vector3) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	swarm.blast(at, how.rubble_radius, how.rubble_damage * power(), Damage.Type.KINETIC, how.rubble_push, how.rubble_lift, 2.5)
+	run.fx.ring(at, how.rubble_radius, color(), 0.3)
+	run.fx.puff(at + Vector3.UP * 0.6, 14, KitLook.PALETTE.color(&"bone"), 8.0, 0.3)
 
 
 ## A stone of what they broke gets up and fights.

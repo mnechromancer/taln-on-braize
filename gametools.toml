@@ -1390,6 +1390,36 @@ watch = [
     "game/project.godot",
 ]
 
+[suites.p2_95]
+script = "game/tools/checks/p2_95_checks.gd"
+about = "two ways for each kit to do something, one of them his: what each of the eight does and what it doesn't, when he is asked in free play and what comes after, the screen, the HUD, for good at the stations he goes back to, the file, all of it switched off"
+watch = [
+    "game/scripts/kits/kit_knack.gd",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_cairn.gd",
+    "game/scripts/kits/kit_cloud.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/kit_unit.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/tuning/kit_knack_tuning.gd",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/stations/",
+    "game/art/sprites/icons.json",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_95_checks.gd",
+    "src/swarm/",
+]
+
 [suites.p2_94]
 script = "game/tools/checks/p2_94_checks.gd"
 about = "what he leaves on a map of the four-kit run and finds there again: what is kept at the end of a run, that it is still there from the file, his worn wall, his old Cairn, his soldiers on one knee, the bush, a Thunderclast's stones, who may use which, how many at most, where none of it is, the plans and the end screen, what they say about it"

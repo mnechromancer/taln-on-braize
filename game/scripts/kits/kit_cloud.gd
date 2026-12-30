@@ -7,6 +7,8 @@ const EVERY := 0.2
 var plague: PlagueKit
 var radius: float = 0.0
 var left: float = 0.0
+## Left by whoever burst (KitKnack.CLOUDS).
+var is_small: bool = false
 var _next: float = 0.0
 var _bits: CPUParticles3D
 
@@ -21,7 +23,7 @@ func _ready() -> void:
 	_bits.material_override = KitLook.bit_look(KitLook.Bit.WISP, color)
 	_bits.scale_amount_min = 0.25
 	_bits.scale_amount_max = 0.75
-	_bits.amount = 40
+	_bits.amount = 14 if is_small else 40
 	_bits.lifetime = 1.6
 	_bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	_bits.emission_sphere_radius = radius * 0.85

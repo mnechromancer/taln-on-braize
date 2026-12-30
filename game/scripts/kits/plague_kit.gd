@@ -35,6 +35,8 @@ var _auto_left: float = 0.0
 var _auto_burst_left: float = 0.0
 var _auto_spores_left: float = 0.0
 var _auto_look_left: float = 0.0
+## The clouds of those who burst (KitKnack.CLOUDS).
+var _small: Array[KitCloud] = []
 
 
 func _set_up() -> void:
@@ -53,6 +55,10 @@ func _reset() -> void:
 	_thorns.clear()
 	_fuses.clear()
 	_lit.clear()
+	for cloud in _small:
+		if is_instance_valid(cloud):
+			cloud.queue_free()
+	_small.clear()
 	_husk_left = 0.0
 	_auto_left = 0.0
 	_auto_burst_left = 0.0
@@ -230,10 +236,24 @@ func _struck_eye(at: Vector3, thorn: Dictionary) -> void:
 	var far: float = at.distance_to(thorn.from)
 	farthest = maxf(farthest, far)
 	run.struck_eye.emit(true)
+	if knack == KitKnack.GAZE and thorn.full:
+		_they_saw(at)
 	run.fx.puff(at, 10, KitLook.foe_crack(), 5.0, 0.12, 0.5)
 	run.sounds.play(&"eye", taln.global_position)
 	if far > 30.0:
 		run.pop(KitText.FAR % far, at + Vector3.UP * 0.6)
+
+
+## A full thorn in an eye: whoever is near enough to see it falls ill.
+func _they_saw(at: Vector3) -> void:
+	var ill: int = 0
+	var radius: float = KitKnack.tuning.gaze_radius
+	for slot: int in near(at, radius):
+		if swarm.infect_enemy(slot, 1):
+			ill += 1
+	if ill > 0:
+		run.fx.ring(Vector3(at.x, 0.0, at.z), radius, color(), 0.4)
+		run.pop(KitText.FELL_ILL % ill, at + Vector3.UP * 1.2)
 
 
 func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary) -> void:
@@ -296,6 +316,8 @@ func burst(slot: int) -> void:
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
 	run.sounds.play(&"pop", at, 1.0, KitSounds.up(_chain - 1))
+	if knack == KitKnack.CLOUDS:
+		_leave_cloud(at)
 	if _chain > 2:
 		run.say(KitText.BURST % _chain)
 
@@ -362,16 +384,32 @@ func throw_spores(at: Vector3) -> bool:
 	at.y = 0.0
 	cool(SPORES, tuning.spore_cooldown)
 	run.shots.toss(&"spores", hand(), at, 0.0, func(there: Vector3) -> void:
-		var cloud := KitCloud.new()
-		cloud.plague = self
-		cloud.radius = tuning.spore_radius
-		cloud.left = tuning.spore_seconds
-		cloud.position = there
-		run.add_child(cloud)
+		_cloud(there, tuning.spore_radius, tuning.spore_seconds)
 		run.fx.ring(there, tuning.spore_radius, color(), 0.4)
 		run.sounds.play(&"spores", there))
 	run.sounds.play(&"lob", taln.global_position)
 	return true
+
+
+func _cloud(at: Vector3, radius: float, seconds: float, is_small: bool = false) -> KitCloud:
+	var cloud := KitCloud.new()
+	cloud.plague = self
+	cloud.radius = radius
+	cloud.left = seconds
+	cloud.is_small = is_small
+	cloud.position = at
+	run.add_child(cloud)
+	return cloud
+
+
+## Whoever bursts leaves one behind, a few at a time and not one in another.
+func _leave_cloud(at: Vector3) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	_small = _small.filter(func(one: Variant) -> bool: return is_instance_valid(one) and (one as KitCloud).left > 0.0)
+	at.y = 0.0
+	if _small.size() >= how.clouds_most or _small.any(func(one: KitCloud) -> bool: return one.position.distance_to(at) < how.clouds_apart):
+		return
+	_small.append(_cloud(at, how.cloud_radius, how.cloud_seconds, true))
 
 
 ## He leaps out of there: what they were after stays behind.

@@ -32,6 +32,8 @@ var in_hand: bool = false
 var auto_on: bool = true
 ## Steps up: everything it does is this much harder.
 var step: int = 0
+## Which of its two ways to do something he has, if any (KitKnack).
+var knack: StringName = &""
 ## Abilities on the letter keys, in the order they come; key of each.
 var order: Array[StringName] = []
 var keys: Dictionary[StringName, StringName] = {}
@@ -62,6 +64,7 @@ func reset() -> void:
 	in_hand = false
 	auto_on = true
 	step = 0
+	knack = &""
 	known.clear()
 	for ability in from_the_start:
 		known[ability] = true
@@ -72,6 +75,11 @@ func reset() -> void:
 
 func _reset() -> void:
 	pass
+
+
+## Steps up and the way he picked, together.
+func steps() -> int:
+	return step + int(knack != &"")
 
 
 func power() -> float:

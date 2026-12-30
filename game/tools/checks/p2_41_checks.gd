@@ -411,6 +411,7 @@ func _check_pace() -> void:
 	meta.kit_hints.clear()
 	await _fresh(&"meteor", false)
 	var progress: KitProgress = run.progress
+	var menu: KitMenu = run.get_node(^"KitMenu")
 	var times: Array[float] = []
 	var began: float = 0.0
 	var log: Array[String] = []
@@ -419,22 +420,26 @@ func _check_pace() -> void:
 		times.append(clocked.t)
 		log.append(ability))
 	progress.stepped.connect(func(_kit: Kit) -> void: times.append(clocked.t); log.append("step"))
+	progress.knew.connect(func(_kit: Kit) -> void: times.append(clocked.t); log.append("way"))
 	progress.hinted.connect(func(_text: String) -> void: times.append(clocked.t); log.append("hint"))
 	progress.light = 9999.0
 	for i in 60 * 130:
 		await physics_frame
 		clocked.t += 1.0 / 60.0
+		if menu.asks == &"knack":
+			menu._held = 0.0
+			menu.press(0)
 	var closest: float = INF
 	for i in range(1, times.size()):
 		closest = minf(closest, times[i] - times[i - 1])
 	_check("Pace: never two new things close together, however much light he has", times.size() >= 4 and closest >= run.tuning.quiet - 0.1,
 			"%s, %.0f s apart at the least" % [", ".join(log), closest])
-	_check("Pace: he uses a new one before the next comes", log[0] == "cairn" and log[1] != "step", ", ".join(log))
+	_check("Pace: he uses a new one before the next comes", log[0] == "cairn" and not log[1] in ["step", "way"], ", ".join(log))
 
 	# An outpost down: he picks another kit, and it comes into his hand.
 	await _fresh(&"meteor", false)
 	progress = run.progress
-	var menu: KitMenu = run.get_node(^"KitMenu")
+	menu = run.get_node(^"KitMenu")
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
 	var first_wait: float = await _until_asked(menu, 100.0)
 	var asked: bool = menu.asks == &"next" and paused and menu.option_texts().size() == 3
