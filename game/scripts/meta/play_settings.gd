@@ -77,12 +77,7 @@ static func read() -> void:
 	view = 0.0
 	shake = 1.0
 	keys.clear()
-	if not FileAccess.file_exists(_path):
-		return
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(_path)) != OK or not json.data is Dictionary:
-		return
-	var d: Dictionary = json.data
+	var d: Dictionary = SaveFile.read(_path)
 	full = clampi(int(d.get("full", full)), -1, 1)
 	size = clampi(int(d.get("size", size)), 0, SIZES.size() - 1)
 	fine = bool(d.get("fine", fine))
@@ -103,14 +98,10 @@ static func read() -> void:
 
 
 static func save() -> void:
-	var file := FileAccess.open(_path, FileAccess.WRITE)
-	if file == null:
-		push_error("Can't write %s: %s" % [_path, error_string(FileAccess.get_open_error())])
-		return
-	file.store_string(JSON.stringify({
+	SaveFile.write(_path, {
 		"full": full, "size": size, "fine": fine, "pixels": pixels, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
 		"turned_round": turned_round, "stays": stays, "view": view, "shake": shake, "keys": keys,
-	}, "\t"))
+	})
 
 
 # --- where they go ---------------------------------------------------------------

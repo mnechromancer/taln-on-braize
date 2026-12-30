@@ -104,6 +104,7 @@ func press(button: StringName) -> void:
 		CAIRN:
 			if is_ready(CAIRN) and set_cairn(camera.ground_point(tuning.cairn_range)):
 				used.emit(CAIRN, false)
+				run.feel.gives(CAIRN)
 
 
 func release(button: StringName) -> void:
@@ -301,17 +302,19 @@ func strike() -> bool:
 	var look: Vector3 = run.hands.look_flat()
 	var amount: float = (tuning.strike_damage + taln.speed() * tuning.strike_speed_damage) * power()
 	var hits: int = 0
+	var down: int = 0
 	var me: Vector3 = taln.global_position
 	for slot: int in near(me, tuning.strike_reach):
 		var to: Vector3 = swarm.get_enemy_position(slot) - me
 		if absf(to.y) < 2.5 and to.dot(look) > Vector2(to.x, to.z).length() * 0.3:
-			swarm.strike(slot, amount, Damage.Type.KINETIC, look * 8.0)
+			down += int(swarm.strike(slot, amount, Damage.Type.KINETIC, look * 8.0))
 			hits += 1
 	var stone: KitFoeStone = run.foe_stone_near(me + look * 1.5, 1.6)
 	if stone:
 		stone.hurt(tuning.strike_stone_damage * power(), me + look * 2.0)
 	run.fx.swing(me, look, tuning.strike_reach, color())
 	run.sounds.play(&"fist" if hits or stone else &"swing", me)
+	run.feel.blow(&"fist", hits + int(stone != null), down)
 	used.emit(LEFT, false)
 	return true
 

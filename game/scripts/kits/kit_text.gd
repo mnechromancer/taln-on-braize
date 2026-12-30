@@ -118,6 +118,11 @@ const WON_LINE := "Where the %s Fortress was you get a shield, a sling and a bul
 
 const START_TITLE := "Taln"
 const START_LINE := "He keeps them out of the Well. There are a lot of them."
+## In its place where his file was damaged.
+const DAMAGED: Dictionary[int, String] = {
+	SaveFile.Was.FROM_BEFORE: "Your save was damaged. You have the one from just before it.",
+	SaveFile.Was.BROKEN: "Your save is damaged and can't be read. You begin anew, and the old file stays.",
+}
 ## Over the kits on it.
 const FREE_TITLE := "Or play one run"
 ## By how many kits the run has.

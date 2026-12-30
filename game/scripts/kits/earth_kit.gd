@@ -184,8 +184,11 @@ func spikes() -> bool:
 	var look: Vector3 = run.hands.look_flat()
 	var middle: Vector3 = taln.global_position + look * (tuning.spikes_length * 0.5 + 0.4)
 	middle.y = 0.0
+	var hits: int = 0
+	var down: int = 0
 	for slot: int in swarm.indices_in_box(middle, look, tuning.spikes_width * 0.5, tuning.spikes_length * 0.5):
-		swarm.strike(slot, tuning.spikes_damage * power(), Damage.Type.KINETIC, look * 4.0)
+		down += int(swarm.strike(slot, tuning.spikes_damage * power(), Damage.Type.KINETIC, look * 4.0))
+		hits += 1
 		swarm.lift_enemy(slot, tuning.spikes_lift)
 	var foe: KitFoeStone = run.foe_stone_near(middle, tuning.spikes_length * 0.5)
 	if foe:
@@ -193,6 +196,7 @@ func spikes() -> bool:
 	for i in 4:
 		run.fx.spike(taln.global_position + look * (1.3 + i * tuning.spikes_length / 4.0), color(), i * 0.04)
 	run.sounds.play(&"spikes", middle)
+	run.feel.blow(&"spikes", hits + int(foe != null), down)
 	used.emit(LEFT, false)
 	return true
 

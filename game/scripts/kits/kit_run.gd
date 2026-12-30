@@ -147,6 +147,7 @@ var practice: KitPractice
 var wear: KitWear
 ## The best blow of this run, filmed (P2-139).
 var moment: KitMoment
+var feel: KitFeel
 ## What hangs under the map (P2-112).
 var roots: KitRoots
 ## Whether a light behind the map went out with this run (1), or came back (-1).
@@ -302,6 +303,7 @@ func _ready() -> void:
 		gates.set_up(self)
 	wear = KitWear.new(self)
 	add_child(wear)
+	feel = KitFeel.new(self)
 	moment = KitMoment.new(self)
 	add_child(moment)
 	moment.set_up()
@@ -353,6 +355,7 @@ func clast_kind() -> StringName:
 
 ## Begins with one kit, or with everything. for_practice: KitPractice does, and says who comes.
 func begin(first: StringName, everything: bool = false, for_practice: bool = false) -> void:
+	Meta.state().damaged = SaveFile.Was.FINE
 	if not for_practice:
 		practice.stop()
 	onward.reset()

@@ -304,7 +304,9 @@ func bolt() -> bool:
 	run.sounds.play(&"bolt", from)
 	if aimed.slot >= 0:
 		var slot: int = aimed.slot
-		if not swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0):
+		var fell: bool = swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0)
+		run.feel.blow(&"bolt", 1, int(fell))
+		if not fell:
 			mark(slot)
 			if knack == KitKnack.SICK:
 				if swarm.infect_enemy(slot, 1):
@@ -312,6 +314,7 @@ func bolt() -> bool:
 		run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
 	elif aimed.stone:
 		(aimed.stone as KitFoeStone).hurt(tuning.bolt_stone * power(), aimed.point)
+		run.feel.blow(&"bolt")
 	used.emit(LEFT, false)
 	return true
 

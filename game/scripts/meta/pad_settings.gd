@@ -41,12 +41,7 @@ static func read() -> void:
 	turned_round = false
 	shakes = true
 	light = true
-	if not FileAccess.file_exists(_path):
-		return
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(_path)) != OK or not json.data is Dictionary:
-		return
-	var d: Dictionary = json.data
+	var d: Dictionary = SaveFile.read(_path)
 	gyro = clampi(int(d.get("gyro", gyro)), 0, Gyro.size() - 1) as Gyro
 	gyro_speed = clampf(float(d.get("gyro_speed", gyro_speed)), GYRO_SPEEDS[0], GYRO_SPEEDS[-1])
 	stick_speed = clampf(float(d.get("stick_speed", stick_speed)), SPEEDS[0], SPEEDS[-1])
@@ -56,14 +51,10 @@ static func read() -> void:
 
 
 static func save() -> void:
-	var file := FileAccess.open(_path, FileAccess.WRITE)
-	if file == null:
-		push_error("Can't write %s: %s" % [_path, error_string(FileAccess.get_open_error())])
-		return
-	file.store_string(JSON.stringify({
+	SaveFile.write(_path, {
 		"gyro": gyro, "gyro_speed": gyro_speed, "stick_speed": stick_speed,
 		"turned_round": turned_round, "shakes": shakes, "light": light,
-	}, "\t"))
+	})
 
 
 ## The next of these after the one it is on, and round again.

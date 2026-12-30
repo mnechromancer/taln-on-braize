@@ -1944,6 +1944,29 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.63 — 2026-12-30 (P2-149: what he has is safe)
+
+A fault, found by reading. His file was emptied and then written, so a game or a computer that died in that moment took everything he had Held with it. A file that couldn't be read was dropped without a word, and the next save wrote over it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **What he has is written beside the old file and then takes its place.** One of the two is always whole. The one before it stays as `meta.json.before` | `SaveFile`, `MetaState.save` | Hours of a story are in it |
+| 2 | **A damaged file is put aside** (`meta.json.broken`), and he has the one from just before it. The start screen says so until he begins a run | `SaveFile.read`, `KitText.DAMAGED` | He should know, and somebody can still look at it |
+| 3 | His settings and the controller's are written the same way | `PlaySettings`, `PadSettings` | |
+| 4 | **A save of another build** can name a memory, a station or a way this one doesn't have. Those go, and all the rest stays | `MetaState._forget_unknown` | The stations screen didn't come up with such a name in it |
+
+### v2.62 — 2026-12-30 (P2-148: what he feels of his own blows)
+
+My idea, after "tight tight tight". Not ruled. `on = false` in `kit_feel_tuning.tres` takes it away. I measured all 18 buttons in practice: the blow and its sound come in the same frame everywhere, but nine of them gave nothing back to the view or the controller, among them Meteor's fist, a thorn in an eye and a chain of forty bursts.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The view and the controller shake a little** with his fist (0.18, 0.02 more for each one more it strikes), the spikes, the bolt, a thorn as it goes (three times as much when it is drawn all the way) and in an eye, each burst of a chain, and a Cairn as it stands. A landing, a wall or a Fortress shake it two to four times as much, as before | `KitFeel` (`run.feel`), `kit_feel_tuning.tres` | He should know in his hands that he struck |
+| 2 | Many in a row don't add up: these alone never shake the view above 0.42. A burst 45 m off isn't felt | `top`, `far` | Forty bursts had it at 0.9 |
+| 3 | **Everything stands still for two frames** when his fist, the spikes or a thorn in an eye strike somebody (0.02 to 0.03 s). A landing has had 0.09 s at the most since v1.54 | `stops` | A blow with weight |
+| 4 | **Four strokes round the mark** say that he struck somebody, longer and in the kit's color when one of them went down | `KitHud.KitCross` | With a crowd before him he couldn't see which |
+| 5 | None of it for a kit on auto, his soldiers or a tower | `KitFeel`, `PlagueKit._by_him` | It would shake for things he didn't do |
+
 ### v2.61 — 2026-12-30 (P2-147: practice)
 
 My idea, after "we still want those basic loops and QoL/UI to be tight tight tight". Not ruled. `on = false` in `kit_practice_tuning.tres` takes it off the start screen. Until now somebody who wanted to try one thing on a Duelist had to play for some minutes until one came.

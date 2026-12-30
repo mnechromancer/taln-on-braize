@@ -354,6 +354,7 @@ func set_up() -> void:
 			card_now(KitText.practice_name(id), KitText.practice_line(id, 0.0), KitLook.elite_gold() if KitFoes.ELITES.has(id) else KitLook.foe_light(), KitPractice.icon(id)))
 	run.shots.marked.connect(_on_marked)
 	run.landed_hard.connect(func(_at: Vector3, speed: float, _hits: int) -> void: _cross.landed(speed))
+	run.feel.struck.connect(_cross.struck)
 	run.meteor().kept_speed.connect(func() -> void:
 		_cross.kept()
 		if Meta.state().know_kit_hint(&"speed"):
@@ -1573,6 +1574,14 @@ class KitCross:
 	var _landed: float = 0.0
 	var _landed_left: float = 0.0
 	var _kept_left: float = 0.0
+	## How long the four strokes stay that say he struck somebody, and whether somebody went down.
+	var struck_left: float = 0.0
+	var is_down: bool = false
+
+	func struck(_many: int, down: int) -> void:
+		# One that is down is still said while he strikes the next.
+		is_down = down > 0 or (is_down and struck_left > 0.0)
+		struck_left = maxf(struck_left, KitFeel.tuning.marks_down if down > 0 else KitFeel.tuning.marks)
 
 	func kept() -> void:
 		_kept_left = KEPT
@@ -1624,6 +1633,7 @@ class KitCross:
 		var fast: bool = run.hand == run.meteor() and run.taln().whole_speed() > run.taln().body.move_speed + 1.5
 		_landed_left = maxf(0.0, _landed_left - dt)
 		_kept_left = maxf(0.0, _kept_left - dt)
+		struck_left = maxf(0.0, struck_left - dt)
 		_shown = move_toward(_shown, 1.0 if fast or _landed_left > 0.0 else 0.0, dt * 6.0)
 		queue_redraw()
 
@@ -1639,6 +1649,8 @@ class KitCross:
 		draw_arc(at, 6.0, 0.0, TAU, 20, Color(0.0, 0.0, 0.0, 0.6), 4.0)
 		draw_arc(at, 6.0, 0.0, TAU, 20, TEXT, 1.5)
 		draw_circle(at, 1.5, color)
+		if struck_left > 0.0:
+			_draw_struck(at, color)
 		if run.taln().state == KitTaln.State.UNDER:
 			if run.story.fallen_share() > 0.0:
 				draw_arc(at, GAUGE, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.4), 5.0)
@@ -1657,6 +1669,15 @@ class KitCross:
 		if meteor and meteor.aiming and meteor.wound >= 0.0:
 			draw_arc(at, 20.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(meteor.had, 0.0, 1.0), 32, color, 3.0)
 
+
+	## Four strokes aslant round the mark, longer and in the kit's color where somebody went down.
+	func _draw_struck(at: Vector2, color: Color) -> void:
+		var there: float = clampf(struck_left / 0.08, 0.0, 1.0)
+		var ends: Vector2 = Vector2(10.0, 18.0 if is_down else 14.0)
+		for i in 4:
+			var way := Vector2.from_angle(PI * (0.25 + 0.5 * i))
+			draw_line(at + way * (ends.x - 1.0), at + way * (ends.y + 1.0), Color(0.0, 0.0, 0.0, 0.7 * there), 5.0)
+			draw_line(at + way * ends.x, at + way * ends.y, Color(color if is_down else TEXT, there), 2.5)
 
 	func _draw_gauge(at: Vector2, color: Color) -> void:
 		var speed: float = run.taln().whole_speed()

@@ -256,7 +256,7 @@ func ask_start() -> void:
 		if station and station.map == run.layout.id:
 			_begin_station(station, only_try, also)
 			return
-	_open(&"start", KitText.START_TITLE, KitText.START_LINE)
+	_open(&"start", KitText.START_TITLE, KitText.DAMAGED.get(Meta.state().damaged, KitText.START_LINE))
 	_two_columns((TILES_WIDTH - APART) * 0.5)
 	var stations: Array[KitStation] = run.story.tuning.stations
 	var held: int = stations.filter(func(one: KitStation) -> bool: return run.story.is_held(one.id)).size()

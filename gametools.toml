@@ -1852,6 +1852,43 @@ watch = [
     "game/scripts/tuning/kit_roots_tuning.gd",
 ]
 
+[suites.p2_149]
+script = "game/tools/checks/p2_149_checks.gd"
+about = "what he has is safe: a file written beside the old one, the one before it that stays, dying in the middle of it, a damaged file and what he is told, his settings the same way, a save of another build with numbers and names this one doesn't know"
+watch = [
+    "game/scripts/meta/save_file.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/meta/pad_settings.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_bets.gd",
+    "game/scripts/kits/kit_noticed.gd",
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_149_checks.gd",
+]
+
+[suites.p2_148]
+script = "game/tools/checks/p2_148_checks.gd"
+about = "what he feels of a blow of his own: the view, the moment everything stands still, the four strokes round the mark, for each kit's buttons, none for what a kit does by itself, a long chain that stays calm, switched off"
+watch = [
+    "game/scripts/kits/kit_feel.gd",
+    "game/scripts/tuning/kit_feel_tuning.gd",
+    "game/data/tuning/kits/kit_feel_tuning.tres",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_clock.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/camera/camera_rig.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/tools/checks/p2_148_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_147]
 script = "game/tools/checks/p2_147_checks.gd"
 about = "practice: the screen he picks from and whom he hasn't met, each of the eleven, what counts and his fastest, the Well that takes no harm, a Fortress and the Thunderclasts that come again, the pause, nothing kept, the runs after it"

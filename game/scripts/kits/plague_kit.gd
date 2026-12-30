@@ -32,6 +32,8 @@ var _thorns: Array[Dictionary] = []
 var _fuses: Array[Dictionary] = []
 var _lit: Dictionary[int, float] = {}
 var _chain: int = 0
+## This chain is his own doing, not that of the kit by itself.
+var _by_him: bool = false
 var _clock: float = 0.0
 var _husk_left: float = 0.0
 var _auto_left: float = 0.0
@@ -80,6 +82,7 @@ func press(button: StringName) -> void:
 		BURST:
 			if is_ready(BURST):
 				if burst_all():
+					_by_him = true
 					used.emit(BURST, false)
 				else:
 					run.say(lacks(BURST))
@@ -155,6 +158,7 @@ func shoot(at: Vector3) -> bool:
 	_let_go_thorn(from, dir, drawn >= 1.0, false)
 	_reload_full = (tuning.thorn_interval_sighted if sighted else tuning.thorn_interval) / (1.0 + 0.1 * step)
 	_reload = _reload_full
+	run.feel.gives(&"thorn_full" if drawn >= 1.0 else &"thorn")
 	drawn = 0.0
 	run.sounds.play(&"thorn", from)
 	used.emit(LEFT, false)
@@ -203,6 +207,7 @@ func _fly(delta: float) -> void:
 				stone.hurt((tuning.thorn_stone_eye_full if thorn.full else tuning.thorn_stone_eye) * power(), from + dir * (eye.along as float))
 				stone.shut_eye(eye.which, 0.4)
 				_struck_eye(from + dir * (eye.along as float), thorn)
+				_felt(&"eye", 0, thorn)
 				stop = minf(stop, eye.along)
 				gone = true
 				wall = {}
@@ -232,6 +237,7 @@ func _fly(delta: float) -> void:
 		if not wall.is_empty():
 			if wall.collider is KitFoeStone:
 				(wall.collider as KitFoeStone).hurt(tuning.thorn_stone * (tuning.full_mult if thorn.full else 1.0) * power(), to)
+				_felt(&"", 0, thorn)
 			run.fx.puff(to, 4, color(), 3.0, 0.1, 0.4)
 		thorn.at = to
 		thorn.left -= stop
@@ -285,19 +291,27 @@ func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary)
 		var amount: float = tuning.thorn_eye * power()
 		if swarm.is_enemy_infected(slot) and not run.foes.is_plated(slot):
 			_chain = 0
+			_by_him = not thorn.auto
 			burst(slot)
 			return
 		if eye:
 			amount *= run.foes.in_the_light(slot, amount)
-		swarm.strike(slot, amount, Damage.Type.KINETIC, push * tuning.thorn_push)
+		var fell: bool = swarm.strike(slot, amount, Damage.Type.KINETIC, push * tuning.thorn_push)
+		_felt(&"eye", int(fell), thorn)
 		return
 	if not thorn.auto:
 		run.struck_eye.emit(false)
 	swarm.infect_enemy(slot, -1)
 	swarm.stagger(slot, tuning.thorn_stagger)
-	swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, push * 3.0)
+	_felt(&"", int(swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, push * 3.0)), thorn)
 	run.fx.puff(at, 3, color(), 3.0, 0.1, 0.4)
 	run.sounds.play(&"stuck", at)
+
+
+## One of his thorns struck somebody, or stone. what: empty for the mark alone.
+func _felt(what: StringName, down: int, thorn: Dictionary) -> void:
+	if not thorn.auto:
+		run.feel.blow(what, 1, down)
 
 
 # --- who bursts ------------------------------------------------------------------
@@ -311,7 +325,9 @@ func burst(slot: int) -> void:
 	_chain += 1
 	best_chain = maxi(best_chain, _chain)
 	_lit[slot] = _clock
-	swarm.strike(slot, tuning.burst_big * power() if big else tuning.burst_damage, Damage.Type.BLIGHT, Vector3.ZERO)
+	var fell: bool = swarm.strike(slot, tuning.burst_big * power() if big else tuning.burst_damage, Damage.Type.BLIGHT, Vector3.ZERO)
+	if _by_him:
+		run.feel.blow(&"pop", 1, int(fell), at)
 	var chain: float = tuning.burst_chain_big if big else tuning.burst_chain
 	var splash: float = tuning.burst_splash_big if big else tuning.burst_splash_radius
 	for other: int in near(at, chain):
@@ -367,6 +383,7 @@ func burst_all(at: Vector3 = taln.global_position, radius: float = 400.0) -> boo
 	if list.is_empty():
 		return false
 	_chain = 0
+	_by_him = false
 	for i in list.size():
 		_lit[list[i]] = _clock
 		_fuses.append({"slot": list[i], "left": i * 0.035})
@@ -381,6 +398,7 @@ func _on_landing(at: Vector3, radius: float) -> void:
 	if list.is_empty():
 		return
 	_chain = 0
+	_by_him = true
 	for slot: int in list:
 		if swarm.is_enemy_alive(slot):
 			burst(slot)

@@ -23,6 +23,9 @@ const TUNING := "res://data/tuning/meta_tuning.tres"
 
 var tuning: MetaTuning = load(TUNING)
 var path: String = DEFAULT_PATH
+## His file couldn't be read, and what he has is from the one before it, or nothing.
+## The start screen says so until he begins a run.
+var damaged: SaveFile.Was = SaveFile.Was.FINE
 ## Raised caps by skill id; skills not listed are at their starting cap.
 var caps: Dictionary[StringName, int] = {}
 ## Unspent banked Agony points.
@@ -564,121 +567,140 @@ func load_state() -> void:
 	_forget_story()
 	moments.clear()
 	talk_much = 0
-	if FileAccess.file_exists(path):
-		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if data is Dictionary and int((data as Dictionary).get("schema_version", 0)) == SCHEMA_VERSION:
-			var d: Dictionary = data
-			var saved_caps: Dictionary = d.get("caps", {})
-			for id: String in saved_caps:
-				caps[StringName(id)] = int(saved_caps[id])
-			banked_agony = int(d.get("banked_agony", 0))
-			banked_total = int(d.get("banked_total", banked_agony))
-			catalysis_unlocked = bool(d.get("catalysis_unlocked", false))
-			return_seen = bool(d.get("return_seen", false))
-			aspect = StringName(d.get("aspect", ""))
-			for gate: Variant in d.get("opened_gates", []):
-				opened_gates.append(StringName(gate))
-			for gate: Variant in d.get("revealed_gates", []):
-				revealed_gates.append(StringName(gate))
-			for skill: Variant in d.get("known_skills", []):
-				known_skills.append(StringName(skill))
-			kit_runs_held = int(d.get("kit_runs_held", 0))
-			for hint: Variant in d.get("kit_hints", []):
-				kit_hints.append(StringName(hint))
-			for station: Variant in d.get("stations_held", []):
-				stations_held.append(StringName(station))
-			station_marks = int(d.get("station_marks", 0))
-			fastest_landing = float(d.get("fastest_landing", 0.0))
-			var best: Dictionary = d.get("past_best", {})
-			for id: String in best:
-				past_best[StringName(id)] = float(best[id])
-			var told: Dictionary = d.get("talk_told", {})
-			for talk: String in told:
-				talk_told[StringName(talk)] = int(told[talk])
-			talk_topic = StringName(d.get("talk_topic", ""))
-			talk_line = int(d.get("talk_line", 0))
-			var used: Dictionary = d.get("talk_used", {})
-			for pool: String in used:
-				talk_used[StringName(pool)] = (used[pool] as Array).map(func(i: Variant) -> int: return int(i))
-			var rests: Dictionary = d.get("talk_rests", {})
-			for pool: String in rests:
-				talk_rests[StringName(pool)] = int(rests[pool])
-			talk_much = int(d.get("talk_much", 0))
-			for memory: Variant in d.get("memories_given", []):
-				memories_given.append(StringName(memory))
-			memories_due = int(d.get("memories_due", 0))
-			var again: Dictionary = d.get("stations_again", {})
-			for id: String in again:
-				stations_again[StringName(id)] = (again[id] as Array).map(func(one: Variant) -> StringName: return StringName(one))
-			var closed: Dictionary = d.get("stations_closed", {})
-			for id: String in closed:
-				stations_closed[StringName(id)] = int(closed[id])
-			for memory: Variant in d.get("memories_back", []):
-				memories_back.append(StringName(memory))
-			memories_back_due = int(d.get("memories_back_due", 0))
-			var ways: Dictionary = d.get("knacks", {})
-			for kit: String in ways:
-				knacks[StringName(kit)] = StringName(ways[kit])
-			for station: Variant in d.get("knacks_due", []):
-				knacks_due.append(StringName(station))
-			march = d.get("march", {})
-			march_third = d.get("march_third", {})
-			march_far = int(d.get("march_far", 0))
-			march_times = int(d.get("march_times", 0))
-			march_best = float(d.get("march_best", 0.0))
-			var left: Dictionary = d.get("left_there", {})
-			for map: String in left:
-				left_there[StringName(map)] = left[map]
-			goes_on = bool(d.get("goes_on", false))
-			var far: Dictionary = d.get("longest", {})
-			for map: String in far:
-				longest[StringName(map)] = {"fell": int(far[map].get("fell", 0)), "seconds": float(far[map].get("seconds", 0.0))}
-			var lights: Dictionary = d.get("lights_out", {})
-			for map: String in lights:
-				lights_out[StringName(map)] = int(lights[map])
-			var films: Dictionary = d.get("moments", {})
-			for id: String in films:
-				moments[StringName(id)] = films[id]
-			var news: Dictionary = d.get("light_news", {})
-			for map: String in news:
-				light_news[StringName(map)] = int(news[map])
-			for map: Variant in d.get("looked_at", []):
-				looked_at.append(StringName(map))
-			pot_stones = int(d.get("pot_stones", 0))
-			bets_done = int(d.get("bets_done", 0))
-			var bets: Dictionary = d.get("bet_next", {})
-			for bet: String in bets:
-				bet_next[StringName(bet)] = int(bets[bet])
-			bet_last = StringName(d.get("bet_last", ""))
-			var ever: Dictionary = d.get("most_ever", {})
-			for what: String in ever:
-				most_ever[StringName(what)] = int(ever[what])
-			broken_ever = int(d.get("broken_ever", 0))
-			var like: Dictionary = d.get("usual", {})
-			for what: String in like:
-				usual[StringName(what)] = float(like[what])
-			usual_runs = int(d.get("usual_runs", 0))
-			noticed_last = StringName(d.get("noticed_last", ""))
-			var fell: Dictionary = d.get("downed", {})
-			for what: String in fell:
-				downed[StringName(what)] = int(fell[what])
-			var fast: Dictionary = d.get("practice_best", {})
-			for what: String in fast:
-				practice_best[StringName(what)] = float(fast[what])
-		else:
-			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
+	var d: Dictionary = SaveFile.read(path, SCHEMA_VERSION)
+	damaged = SaveFile.was if SaveFile.was in [SaveFile.Was.FROM_BEFORE, SaveFile.Was.BROKEN] else SaveFile.Was.FINE
+	if not d.is_empty():
+		var saved_caps: Dictionary = d.get("caps", {})
+		for id: String in saved_caps:
+			caps[StringName(id)] = int(saved_caps[id])
+		banked_agony = int(d.get("banked_agony", 0))
+		banked_total = int(d.get("banked_total", banked_agony))
+		catalysis_unlocked = bool(d.get("catalysis_unlocked", false))
+		return_seen = bool(d.get("return_seen", false))
+		aspect = StringName(d.get("aspect", ""))
+		for gate: Variant in d.get("opened_gates", []):
+			opened_gates.append(StringName(gate))
+		for gate: Variant in d.get("revealed_gates", []):
+			revealed_gates.append(StringName(gate))
+		for skill: Variant in d.get("known_skills", []):
+			known_skills.append(StringName(skill))
+		kit_runs_held = int(d.get("kit_runs_held", 0))
+		for hint: Variant in d.get("kit_hints", []):
+			kit_hints.append(StringName(hint))
+		for station: Variant in d.get("stations_held", []):
+			stations_held.append(StringName(station))
+		station_marks = int(d.get("station_marks", 0))
+		fastest_landing = float(d.get("fastest_landing", 0.0))
+		var best: Dictionary = d.get("past_best", {})
+		for id: String in best:
+			past_best[StringName(id)] = float(best[id])
+		var told: Dictionary = d.get("talk_told", {})
+		for talk: String in told:
+			talk_told[StringName(talk)] = int(told[talk])
+		talk_topic = StringName(d.get("talk_topic", ""))
+		talk_line = int(d.get("talk_line", 0))
+		var used: Dictionary = d.get("talk_used", {})
+		for pool: String in used:
+			talk_used[StringName(pool)] = (used[pool] as Array).map(func(i: Variant) -> int: return int(i))
+		var rests: Dictionary = d.get("talk_rests", {})
+		for pool: String in rests:
+			talk_rests[StringName(pool)] = int(rests[pool])
+		talk_much = int(d.get("talk_much", 0))
+		for memory: Variant in d.get("memories_given", []):
+			memories_given.append(StringName(memory))
+		memories_due = int(d.get("memories_due", 0))
+		var again: Dictionary = d.get("stations_again", {})
+		for id: String in again:
+			stations_again[StringName(id)] = (again[id] as Array).map(func(one: Variant) -> StringName: return StringName(one))
+		var closed: Dictionary = d.get("stations_closed", {})
+		for id: String in closed:
+			stations_closed[StringName(id)] = int(closed[id])
+		for memory: Variant in d.get("memories_back", []):
+			memories_back.append(StringName(memory))
+		memories_back_due = int(d.get("memories_back_due", 0))
+		var ways: Dictionary = d.get("knacks", {})
+		for kit: String in ways:
+			knacks[StringName(kit)] = StringName(ways[kit])
+		for station: Variant in d.get("knacks_due", []):
+			knacks_due.append(StringName(station))
+		march = d.get("march", {})
+		march_third = d.get("march_third", {})
+		march_far = int(d.get("march_far", 0))
+		march_times = int(d.get("march_times", 0))
+		march_best = float(d.get("march_best", 0.0))
+		var left: Dictionary = d.get("left_there", {})
+		for map: String in left:
+			left_there[StringName(map)] = left[map]
+		goes_on = bool(d.get("goes_on", false))
+		var far: Dictionary = d.get("longest", {})
+		for map: String in far:
+			longest[StringName(map)] = {"fell": int(far[map].get("fell", 0)), "seconds": float(far[map].get("seconds", 0.0))}
+		var lights: Dictionary = d.get("lights_out", {})
+		for map: String in lights:
+			lights_out[StringName(map)] = int(lights[map])
+		var films: Dictionary = d.get("moments", {})
+		for id: String in films:
+			moments[StringName(id)] = films[id]
+		var news: Dictionary = d.get("light_news", {})
+		for map: String in news:
+			light_news[StringName(map)] = int(news[map])
+		for map: Variant in d.get("looked_at", []):
+			looked_at.append(StringName(map))
+		pot_stones = int(d.get("pot_stones", 0))
+		bets_done = int(d.get("bets_done", 0))
+		var bets: Dictionary = d.get("bet_next", {})
+		for bet: String in bets:
+			bet_next[StringName(bet)] = int(bets[bet])
+		bet_last = StringName(d.get("bet_last", ""))
+		var ever: Dictionary = d.get("most_ever", {})
+		for what: String in ever:
+			most_ever[StringName(what)] = int(ever[what])
+		broken_ever = int(d.get("broken_ever", 0))
+		var like: Dictionary = d.get("usual", {})
+		for what: String in like:
+			usual[StringName(what)] = float(like[what])
+		usual_runs = int(d.get("usual_runs", 0))
+		noticed_last = StringName(d.get("noticed_last", ""))
+		var fell: Dictionary = d.get("downed", {})
+		for what: String in fell:
+			downed[StringName(what)] = int(fell[what])
+		var fast: Dictionary = d.get("practice_best", {})
+		for what: String in fast:
+			practice_best[StringName(what)] = float(fast[what])
+		_forget_unknown()
 	changed.emit()
+
+
+## A save of another build can name what this one doesn't have (P2-149): nobody
+## can look that up, so it goes, and all the rest of what he has stays.
+func _forget_unknown() -> void:
+	var is_station: Callable = func(id: StringName) -> bool: return KitText.STATIONS.has(id)
+	var is_told_of: Callable = func(id: StringName) -> bool: return KitTalkText.TOPICS.has(id)
+	stations_held.assign(stations_held.filter(is_station))
+	knacks_due.assign(knacks_due.filter(is_station))
+	memories_given.assign(memories_given.filter(is_told_of))
+	memories_back.assign(memories_back.filter(is_told_of))
+	for id: StringName in stations_again.keys():
+		if is_station.call(id):
+			stations_again[id] = (stations_again[id] as Array).filter(is_station)
+		else:
+			stations_again.erase(id)
+	for id: StringName in talk_told.keys():
+		if not is_told_of.call(id):
+			talk_told.erase(id)
+	if not is_told_of.call(talk_topic):
+		talk_topic = &""
+		talk_line = 0
+	for kit: StringName in knacks.keys():
+		if not knacks[kit] in KitKnack.OF.get(kit, []):
+			knacks.erase(kit)
 
 
 func save() -> void:
 	var saved_caps: Dictionary = {}
 	for id: StringName in caps:
 		saved_caps[String(id)] = caps[id]
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		push_error("Can't write %s: %s" % [path, error_string(FileAccess.get_open_error())])
-		return
-	file.store_string(JSON.stringify({
+	SaveFile.write(path, {
 		"schema_version": SCHEMA_VERSION,
 		"caps": saved_caps,
 		"banked_agony": banked_agony,
@@ -732,7 +754,7 @@ func save() -> void:
 		"noticed_last": String(noticed_last),
 		"downed": _named(downed),
 		"practice_best": _named(practice_best),
-	}, "\t"))
+	})
 
 
 func _named(from: Dictionary) -> Dictionary:

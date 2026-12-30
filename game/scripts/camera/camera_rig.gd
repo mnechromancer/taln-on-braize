@@ -246,6 +246,11 @@ func add_trauma(amount: float) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 
 
+## How much the view shakes now, 0 to 1.
+func trauma() -> float:
+	return _trauma
+
+
 ## Yaw-only basis for camera-relative movement on the ground plane.
 func get_ground_basis() -> Basis:
 	return Basis(Vector3.UP, rotation.y)

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="KitFeelTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_feel_tuning.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+on = true
+shakes = Dictionary[StringName, float]({
+&"fist": 0.18,
+&"thorn": 0.05,
+&"thorn_full": 0.16,
+&"eye": 0.12,
+&"pop": 0.05,
+&"spikes": 0.14,
+&"bolt": 0.05,
+&"cairn": 0.14
+})
+each = Dictionary[StringName, float]({
+&"fist": 0.02,
+&"spikes": 0.012
+})
+most = 0.3
+top = 0.42
+far = 45.0
+stops = Dictionary[StringName, float]({
+&"fist": 0.03,
+&"eye": 0.025,
+&"spikes": 0.02
+})
+marks = 0.12
+marks_down = 0.22
