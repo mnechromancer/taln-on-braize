@@ -1815,6 +1815,29 @@ T: It's getting up again.
 
 U: It's up. It doesn't look at you.
 
+# past.down
+U: Get up! They all went by you!
+T: I'm up, I'm up.
+
+U: Are you up?
+T: I'm up.
+U: You're not up.
+
+T: Not that leg again.
+
+T: Did you see what that was?
+U: No. I was under you.
+
+# past.stone_near
+T: How near is it?
+U: It's big now! That near!
+
+U: Leave little ones! Big one is nearly there!
+
+U: It doesn't stop! Taln! It doesn't stop!
+
+U: It has long legs! It's nearly there!
+
 # past.well_low
 U: You let too many by!
 T: I can see that.

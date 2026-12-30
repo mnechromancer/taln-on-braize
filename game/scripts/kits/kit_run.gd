@@ -1413,10 +1413,11 @@ func aim_text() -> String:
 	if story.has_rule(KitStation.Rule.NAMES):
 		return KitText.NAMELESS[_nameless_aim()]
 	if breaker_walks:
-		return KitText.AIM_WALKS if is_inf(watch.stone_left) or not story.tells_of_well() else KitText.AIM_WALKS_LEFT % ceili(watch.stone_left)
+		var aim: String = KitText.AIM_WALKS if is_inf(watch.stone_left) or not story.tells_of_well() else KitText.AIM_WALKS_LEFT % ceili(watch.stone_left)
+		return KitText.of_well(aim, layout)
 	if not breaker.is_shut:
 		if kneels_left() <= tuning.kneels_told and not story.has_rule(KitStation.Rule.COUNT):
-			return (KitText.AIM_GOES_SOON if habit else KitText.AIM_BREAKER_SOON) % ceili(kneels_left())
+			return KitText.of_well(KitText.AIM_GOES_SOON if habit else KitText.AIM_BREAKER_SOON, layout) % ceili(kneels_left())
 		return KitText.AIM_BREAKER
 	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)
 	if left.size() == outposts.size():

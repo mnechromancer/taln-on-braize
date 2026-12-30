@@ -24,6 +24,7 @@ func _run() -> void:
 	await _check_ferry()
 	await _check_pass()
 	await _check_pass_end()
+	await _check_no_well()
 	await _check_calls()
 
 
@@ -428,6 +429,31 @@ func _check_pass_end() -> void:
 
 
 # --- what they say about it (P2-60, spec v1.75) ------------------------------------
+
+## There is no Well on Roshar (P2-101, spec v2.15).
+func _check_no_well() -> void:
+	for station: KitStation in tuning.past:
+		var id: StringName = station.id
+		await _there(id)
+		var seen: PackedStringArray = []
+		for state in 4:
+			match state:
+				1:
+					for stone in run.outposts:
+						stone.is_down = true
+				2:
+					run.breaker.is_shut = false
+				3:
+					run.breaker_walks = true
+			seen.append(run.aim_text())
+		_check("%s: what he has to do there names no Well" % id, not "Well" in " ".join(seen), "%s" % [seen])
+	var kept: bool = false
+	for pool: StringName in [&"past.down", &"past.stone_near", &"past.rises"]:
+		for piece: Array in KitTalkText.pieces(pool):
+			for line: Array in piece:
+				kept = kept or "Well " in str(line) or "the Well" in str(line)
+	_check("Nor does what they call out there", not kept, "")
+
 
 func _check_calls() -> void:
 	var storm: KitStorm = await _there(&"eleven")

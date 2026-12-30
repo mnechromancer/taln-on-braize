@@ -463,7 +463,8 @@ func _one(first: StringName, run_seed: int) -> void:
 					one.kills * 60.0 / maxf(one.seconds, 1.0), one.hurt * 60.0 / maxf(one.seconds, 1.0)])
 	if talk:
 		print("      talk: ", ", ".join(spoken))
-	if whole_story and menu.asks == &"end":
+	# A closed run asks for nothing but another one, which would run beside the next.
+	if whole_story and menu.asks == &"end" and how == "held":
 		menu._held = 0.0
 		menu.press(0)
 		menu._held = 0.0

@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.15 — 2026-12-30 (P2-101: no Well on Roshar)
+
+On the five runs on Roshar the HUD and their calls still spoke of the Well now and then. There is none: they go for a town, a landing, people or huts.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "Bring it down before it gets to the Well" and the two lines that count down to it name what they go for on that map | `KitText.of_well`, `KitRun.aim_text` | |
+| 2 | Calls of their own there for when he goes down and when the Thunderclast is nearly there | `past.down`, `past.stone_near` in the book | They said "the Well" too |
+
+Slow hands (the kit bot, 0.9 s a decision, right half of the time) went through all nine stations in a row four times: 9 of 9 Held in 9, 10, 11 and 9 runs. The Gates closed twice and The Long Watch once, always with one kit. No number changed.
+
 ### v2.14 — 2026-12-30 (P2-100: where that came from)
 
 The screen went red when somebody got him and said nothing about where from. Both rounds of strangers pointed at it.
@@ -1962,7 +1973,7 @@ All that somebody hears in one run of each of the nine stations, written down as
 |---|---|---|---|
 | 1 | Fourteen calls and remarks changed: "Quick, get over there", "Everyone back!", "Get back to the Well" are Toa'uma's now, or gone. On Roshar, where there are people, they stay | `KitTalkText.BOOK`: `bark.opens`, `rises`, `well_low`, `ram_*`, `hand_*`, `kit_bearer`, `kit_duelist`, `quiet`, `left.soldier`, `muster.begin` | Whom does he mean? |
 
-Judged (Sonnet, one judge a text). Each text alone, by a person or by an AI: 2 of our 9 called AI, 1 of 9 by people. That test alone says little: of four texts written by a model with the same brief and none of our rules it caught two. So in pairs, one of each, "which is the AI's?": of ours it found 3 of 9, of the four others all 4. Haiku says a person wrote it to all of them. The changed exchanges in single form (v51): 5 of 18, people's 12 of 54.
+Judged (Sonnet, one judge a text). Each text alone, by a person or by an AI: 2 of our 9 called AI, 1 of 9 by people. That test alone says little: of four texts written by a model with the same brief and none of our rules it caught two. So in pairs, one of each, "which is the AI's?": of ours it found 3 of 9, of the four others all 4. **That was wrong:** those judges answered before they thought. Asked to think first (v55), they found ours 14 times in 14, the five runs on Roshar among them: each small exchange is shaped and ends on a neat turn, where people's talk is untidy, repeats itself and belongs to something that is going on. Haiku says a person wrote it to all of them. The changed exchanges in single form (v51): 5 of 18, people's 12 of 54.
 
 ### v2.12 — 2026-12-30 (P2-98: the second three)
 

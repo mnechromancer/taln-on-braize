@@ -140,7 +140,7 @@ const MARCH_AIM_WALL := "Go to your wall."
 const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_GOES_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
-const AIM_WALKS := "Bring it down before the Well."
+const AIM_WALKS := "Bring it down before it gets to the Well."
 const AIM_WALKS_LEFT := "Bring it down.  %d m to the Well"
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
@@ -610,6 +610,11 @@ static func station(id: StringName) -> Dictionary:
 ## What they go for on a map.
 static func well_of(layout: KitMapLayout) -> String:
 	return PAST_WELL.get(layout.id, WELL)
+
+
+## A line about the Well, for a map where they go for something else.
+static func of_well(line: String, layout: KitMapLayout) -> String:
+	return line if well_of(layout) == WELL else line.replace("the " + WELL, "the " + well_of(layout).to_lower())
 
 
 ## A button by the name it has on whatever he plays with.
