@@ -22,6 +22,9 @@ func _run() -> void:
 	tuning.part_first = 1000
 	# Which talk is next is looked at without the whole one of each run (_check_runs).
 	tuning.wholes = 0
+	# Nor do they begin sooner than after any other piece.
+	var after_begin: float = tuning.gap_after_begin
+	tuning.gap_after_begin = tuning.gap
 	_check_book()
 	_check_voices()
 	_check_kept()
@@ -33,7 +36,7 @@ func _run() -> void:
 	await _check_much()
 	await _check_menu()
 	await _check_cut()
-	await _check_runs()
+	await _check_runs(after_begin)
 	await _check_more()
 	await _check_memories()
 	tuning.part_first = part_first
@@ -586,7 +589,7 @@ func _check_cut() -> void:
 ## He comes to some stations many times (P2-80): once their own is used up they
 ## say something that is right anywhere, and nothing twice before all of it.
 ## A whole conversation (P2-164): it goes on until something cuts it, wherever that is.
-func _check_runs() -> void:
+func _check_runs(after_begin: float) -> void:
 	meta.wipe()
 	await _at(&"shelf")
 	var talk: KitTalk = run.story.talk
@@ -628,6 +631,12 @@ func _check_runs() -> void:
 	_check("Whole talk: which doesn't take its place", meta.talk_line == 0 or meta.talk_topic == id, "%s at %d" % [meta.talk_topic, meta.talk_line])
 	meta.wipe()
 	talk.reset()
+	tuning.gap_after_begin = after_begin
+	for name: StringName in [&"shelf.begin", &"shelf.fortress"]:
+		talk._name = name
+		talk._finish()
+		_check("Whole talk: %s" % ("they begin soon after what they say first" if name == &"shelf.begin" else "after anything else they wait"),
+				is_equal_approx(talk._gap, after_begin if name == &"shelf.begin" else tuning.gap) and after_begin < 0.5 * tuning.gap, "%.1f" % talk._gap)
 	tuning.wholes = 1
 	var first: Array = talk.open_talks()
 	talk._wholes = 1
@@ -647,13 +656,20 @@ func _check_runs() -> void:
 		meta.talk_topic = now
 		talk._index = meta.talk_told.get(now, 0)
 		talk._finish()
-	_check("Whole talk: a run goes a whole one, what he can give up, the station's own, what he can give up", went == ([&"behind", &"horse", &"shout", &"horse"] as Array[StringName]), str(went))
+	_check("Whole talk: a run goes a whole one, the station's own, what he can give up, one of the others", went == ([&"thanks", &"shout", &"horse", went[3]] as Array[StringName])
+			and not KitTalkText.TOPICS[went[3]].has("memory") and not KitTalk.runs_on(went[3]), str(went))
+	# In the next run, by how much else they have told since.
+	talk.reset()
+	meta.talk_told = {&"thanks": 1, &"shout": tuning.whole_after - 1}
+	var early: StringName = talk.topic()
+	meta.talk_told[&"horse"] = 1
+	_check("Whole talk: another one once they have told so much of the others", not KitTalk.runs_on(early) and talk.topic() == &"behind", "%s, then %s" % [early, talk.topic()])
 	meta.wipe()
 	talk.reset()
 	meta.talk_topic = talk.topic()
 	meta.stop_telling(3)
 	talk.tell_a_piece()
-	_check("Whole talk: cut at the end of a run, the station's own is on the screen, and they go on with it in the next", meta.talk_told.get(&"shout", 0) == 1 and talk.topic() == &"behind" and meta.talk_line == 3,
+	_check("Whole talk: cut at the end of a run, on the screen is a piece of what he can give up, and they go on in the next", meta.talk_told.get(&"horse", 0) == 1 and talk.topic() == &"thanks" and meta.talk_line == 3,
 			"%s, %s at %d" % [meta.talk_told, talk.topic(), meta.talk_line])
 	for one: StringName in KitTalkText.TOPICS:
 		if KitTalk.runs_on(one):

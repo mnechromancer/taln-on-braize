@@ -22,6 +22,8 @@ extends Resource
 ## Between two pieces, and before they go on where they stopped.
 @export_range(0.0, 120.0, 0.5, "suffix:s") var gap: float = 0.0
 @export_range(0.0, 120.0, 0.5, "suffix:s") var gap_after_stop: float = 0.0
+## And after what they say as a run begins.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var gap_after_begin: float = 0.0
 ## They stop with this many near.
 @export_range(1, 200, 1) var stops_at: int = 1
 ## Cut short so often, they tell a piece to its end whoever comes.
@@ -47,6 +49,8 @@ extends Resource
 @export_range(0, 10, 1) var runs_back: int = 0
 ## So many of them in a run come before the other talks.
 @export_range(0, 9, 1) var wholes: int = 0
+## And another one only once they have told so many pieces of the others for each.
+@export_range(0, 20, 1) var whole_after: int = 0
 
 @export_group("What happens to him")
 ## Between two remarks about it, and how often in a run about the same thing.

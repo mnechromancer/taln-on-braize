@@ -431,7 +431,7 @@ static func has_fresh(pool: StringName) -> bool:
 ## What they talk about next. They are at a few talks at once and go from one to
 ## another (P2-102, spec v2.16): a piece of what he can give up, then one out of
 ## the others, whichever they told least of. Before any of that comes one whole
-## conversation in each run (P2-164, spec v2.75). Cut short, they stay with that one.
+## conversation, once in a while (P2-164, spec v2.75). Cut short, they stay with that one.
 ## Back on Roshar only what is told there, and nowhere else.
 func topic() -> StringName:
 	var state: Meta = Meta.state()
@@ -442,10 +442,12 @@ func topic() -> StringName:
 	var open: Array[StringName] = open_talks()
 	if open.is_empty():
 		return &""
-	if _owes_a_whole():
-		for id in open:
-			if not _is_memory(id):
-				return id
+	# One of these before what he can give up: he hears that on the screen between two
+	# runs, where there is always a piece of it while they are at a whole one.
+	var owes: bool = _owes_a_whole()
+	for id in open:
+		if not _is_memory(id) and (owes or (_wholes > 0 and _is_new_here(id))):
+			return id
 	# What they were at last may be known by now: it was one to give up all the same.
 	var had_first: bool = KitTalkText.TOPICS.get(state.talk_topic, {}).has("memory") if _is_memory(open[0]) else state.talk_topic == open[0]
 	if open.size() == 1 or not had_first:
@@ -457,10 +459,22 @@ func topic() -> StringName:
 	return next
 
 
-## There is a whole conversation they could have, and they had none in this run.
+## It is time for a whole conversation: there is one, they had none in this run, and
+## since the last one they have told a few pieces of the others.
 func _owes_a_whole() -> bool:
-	return _wholes < tuning.wholes and KitTalkText.TOPICS.keys().any(func(id: StringName) -> bool:
-		return runs_on(id) and is_left(id) and KitTalkText.TOPICS[id].from <= Meta.state().stations_held.size())
+	if _wholes >= tuning.wholes:
+		return false
+	var state: Meta = Meta.state()
+	var had: int = 0
+	var others: int = 0
+	var is_there: bool = false
+	for id: StringName in KitTalkText.TOPICS:
+		if runs_on(id):
+			had += int(is_told(id))
+			is_there = is_there or (is_left(id) and KitTalkText.TOPICS[id].from <= state.stations_held.size())
+		else:
+			others += state.talk_told.get(id, 0)
+	return is_there and others >= had * tuning.whole_after
 
 
 ## The talks they are at. Of two, one is something he remembers and can give up, the
@@ -469,13 +483,14 @@ func _owes_a_whole() -> bool:
 ## those of before only until it is begun (P2-134, spec v2.48). Then the one of them
 ## that is nearest to being told far enough: he needs that to give it up. The other
 ## kind takes turns (P2-114, spec v2.28): so many pieces, and it is behind those
-## they haven't told as many of. One whole conversation in each run comes before
-## all of those, and no second one while anything else is left (P2-164).
+## they haven't told as many of. A whole conversation comes before all of those when
+## it is time for one, and else after them (P2-164).
 func open_talks() -> Array[StringName]:
 	var state: Meta = Meta.state()
 	var ids: Array = KitTalkText.TOPICS.keys()
 	var kinds: Dictionary[bool, Array] = {true: [], false: []}
 	var place: Dictionary[StringName, int] = {}
+	var owes: bool = _owes_a_whole()
 	for i in ids.size():
 		var id: StringName = ids[i]
 		var about: Dictionary = KitTalkText.TOPICS[id]
@@ -490,7 +505,7 @@ func open_talks() -> Array[StringName]:
 		if is_own and not (is_memory and told > 0):
 			turn = -1
 		elif runs_on(id):
-			turn = -2 if _wholes < tuning.wholes else LAST
+			turn = -2 if owes else LAST
 		place[id] = i + ids.size() * turn
 		kinds[is_memory].append(id)
 	for all: Array in kinds.values():
@@ -694,8 +709,9 @@ func _finish() -> void:
 		Meta.state().tell(_name, _index + 1)
 		_cuts = 0
 		_wholes += int(runs_on(_name))
+	# Before the first of them come there is time, and hardly any later.
+	_gap = tuning.gap_after_begin if String(_name).ends_with(".begin") else tuning.gap
 	_name = &""
-	_gap = tuning.gap
 
 
 ## Nobody says anything any more of what they were about to.
@@ -776,8 +792,7 @@ func stop() -> void:
 ## The next piece of the talk they are at, whole, for a screen where he can
 ## take his time. Empty: nothing left. It counts as told. Was one cut short, it's a
 ## piece of the other: he has just heard how that one began, and they go on with it
-## in the next run. In a run with a whole conversation in it they may not have come
-## to what belongs to this station: then it is that (P2-164).
+## in the next run.
 func tell_a_piece() -> Array:
 	if _much() != Much.ALL:
 		return []
@@ -790,10 +805,6 @@ func tell_a_piece() -> Array:
 		var others: Array = open_talks().filter(func(other: StringName) -> bool: return other != id and not runs_on(other))
 		if not others.is_empty():
 			id = others[0]
-	if tuning.wholes > 0:
-		for own: StringName in KitTalkText.TOPICS:
-			if own != state.talk_topic and _is_new_here(own):
-				id = own
 	# A whole conversation is too long for a screen.
 	if runs_on(id):
 		return []

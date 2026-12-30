@@ -54,8 +54,8 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
 	&"shout": {"from": 0, "at": &"shelf"},
-	&"behind": {"from": 0, "runs": true},
 	&"thanks": {"from": 0, "runs": true},
+	&"behind": {"from": 0, "runs": true},
 	&"strap": {"from": 0},
 	&"day": {"from": 0, "at": &"watch", "tells": TALN, "word": "Going up."},
 	&"left": {"from": 1},
@@ -383,8 +383,8 @@ U: Why there? There were many before.
 T: I wasn't doing anything before.
 
 # nine
-U: You talk of your nine like they went to get water.
-T: Well, how do you want me to talk?
+U: Your nine, where did they go after?
+T: I don't know, do I? I was here.
 
 T: Vedel wanted to build a house. She'd picked the place and everything, it was somewhere by the sea, I think. She'd walked it all out with sticks.
 
@@ -2013,7 +2013,7 @@ T: No. I'm tired.
 U: Then sit down for one minute.
 T: I can't, there's more coming.
 U: Where?
-T: There's always more coming.
+T: I don't know. They'll be here in a minute.
 
 # thanks
 U: You never say thank you.
@@ -2027,10 +2027,13 @@ T: I'm a bit busy when you do it.
 U: It's one word!
 T: Two.
 U: You see? This is what I mean. You are rude man.
-T: I'm sorry. I'm glad you're here. I mean it.
-U: Really?
-T: Yes, really. I'd have gone mad by now.
-U: Well. Good.
+T: I'm sorry. What do you want, do I say it every time?
+U: Not every time. When it was close one.
+T: They're all close ones.
+U: Then every time!
+T: All right. Thank you for that one before.
+U: Which one?
+T: On the left, with the arm.
 
 # scared
 U: I'm scared, Taln.
@@ -2096,8 +2099,10 @@ U: What did he do then?
 T: He got up and looked round to see if anybody saw.
 U: No! He didn't.
 T: He did, I swear.
-U: Next time something is funny you tell me at once, do you hear? Nothing is ever funny here.
-T: I'll tell you. I promise.
+U: And you tell me now? Now he's standing up, he's like all others!
+T: I'll shout next time.
+U: What do you shout?
+T: I don't know. That one's fallen over.
 
 # bump
 U: You hit me on wall again.
@@ -4307,8 +4312,8 @@ U: I look at it, it stands. I look at you, I look at it again, and I think it wa
 T: It's a wheel, it's stuck in the ground.
 
 # land.two
-U: Who sewed this mountain?
-T: Nobody sewed it. It's, I don't know what that is. It's come apart, and it's been like that.
+U: What did they do to this mountain?
+T: I don't know what that is. It's come apart, and it's been like that for a bit.
 
 U: There is mountain like that at home, same color. I don't talk to him.
 
