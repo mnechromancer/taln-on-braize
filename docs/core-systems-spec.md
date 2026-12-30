@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.40 — 2026-12-30 (P2-126: longer breath)
+
+The judges of the talk were asked the way a player would ask: 14 pieces out of one game, who wrote them. For ours 3 of 15 said a model, for its stories none of 5, for games and novels by people none of 6. What stood against ours most was "uniformly clipped".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | 64 small pieces, most of them with one long line that goes on and corrects itself: 18 for the beginning at any station, 23 for a Fortress, 12 for the end, 11 for the quiet. On a sheet of their own 2 of 9 judges said a model | `KitTalkText.BOOK`, `more.*`, `bark.quiet` | Nearly every line in the book was five words long |
+| 2 | A line stays up to 9.5 s (8 before) | `line_most` in `kit_talk_tuning.tres` | The longest have 180 letters |
+| 3 | Talk turned off in the pause while Toa'uma has a bet on: as if he hadn't bet. Turned on again, he bets as before | `KitBets._take_back` | An error in every frame from then on, and no bet for the rest of the run. The monkey found it |
+
 ### v2.39 — 2026-12-30 (P2-125: through his own walls)
 
 The Gates and Eleven Years, one run each in pictures, shown to two strangers. In most pictures with Earthshaper a wall stood before whoever it was for.

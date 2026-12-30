@@ -106,7 +106,7 @@ func is_on() -> bool:
 
 func tick(delta: float) -> void:
 	if not is_on():
-		bet = null
+		_take_back()
 		if run.story.talk:
 			run.story.talk.makes_room = false
 		return
@@ -265,6 +265,20 @@ func _has_done_it() -> void:
 	run.story.talk.leave_off(KitTalk.BET)
 	_say(DONE)
 	was_done.emit(bet)
+
+
+## He may bet nothing any more, in the middle of one: stories were turned off in the
+## pause. It is as if he hadn't.
+func _take_back() -> void:
+	if state == State.WAITS:
+		return
+	var kind: KitBet = bet
+	if state == State.ON:
+		times -= 1
+	bet = null
+	state = State.WAITS
+	_next = tuning.again_after
+	came_to_nothing.emit(kind)
 
 
 func _time_is_up() -> void:

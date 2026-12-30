@@ -152,6 +152,7 @@
 | P2-123: A map with the Well in the middle and a Fortress on three sides, at the bottom of a well as wide as a town (his words of 2026-12-29: "Ambitious and out-of-the-box is the goal"; spec v2.37) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | P2-124: New enemies have their name over them at first, and nothing is said twice (his words of 2026-12-29: "QoL/UI to be tight tight tight"; spec v2.38) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | P2-125: Enemies show through walls and towers he raised, and a line that he lacks something goes once he has it (his words of 2026-12-29: "QoL/UI to be tight tight tight"; spec v2.39) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
+| P2-126: 64 pieces of talk with a longer breath, and a bet that broke when talk was turned off (his words of 2026-12-29: "Go hard on these tonight, especially on dialogue"; spec v2.40) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

@@ -147,6 +147,16 @@ func _check_when() -> void:
 	Meta.state().talk_much = KitTalk.Much.CALLS
 	_check("When: not for somebody who wants no talk", not bets.is_on(), "")
 	Meta.state().talk_much = KitTalk.Much.ALL
+	bets.times = 0
+	await _ask(KitBets.CROWD)
+	var had: bool = bets.bet != null and bets.times == 1
+	Meta.state().talk_much = KitTalk.Much.CALLS
+	await _ticks(2)
+	var gone: bool = bets.bet == null and bets.state == KitBets.State.WAITS and bets.times == 0
+	Meta.state().talk_much = KitTalk.Much.ALL
+	run.landed_hard.emit(taln.global_position, 20.0, 30)
+	await _ticks(2)
+	_check("When: turned off in the middle of one, it is as if he hadn't, and back on he waits as before", had and gone and bets.state == KitBets.State.WAITS and bets.bet == null, "%s, %s" % [had, gone])
 	tuning.on = false
 	_check("When: one switch turns it all off", not bets.is_on(), "")
 	tuning.on = true

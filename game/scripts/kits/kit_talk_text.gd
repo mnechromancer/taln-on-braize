@@ -1065,6 +1065,67 @@ T: Well, I don't want them coming here.
 U: Now where?
 T: Left, I think. No, hang on, we've been left.
 
+T: So he said if we went round by the mill we'd save half a day, only the mill had burned down and nobody'd told him, so we went straight past it and ended up at the sea.
+U: Did you turn round?
+
+U: And wall? Did you put wall back?
+T: Some of it. The bit by the road. The rest wasn't really a wall any more by then, it was more somewhere you'd put a wall if you had the stones.
+
+T: You go in front.
+U: How?
+T: No, I mean, I'll hold you out in front, and you tell me if it gets warmer, because I can't feel anything in this hand since that business with the ice.
+
+T: I'm only saying, if there's another one like the last one, I'd rather we didn't do the thing with the stairs again. It took me most of the way up to work out which way up I was.
+U: There are no stairs.
+
+U: He was very big man, he had two dogs, they had same name, and when he called one, both came, so he only ever called one. It was clever.
+T: What was the name?
+U: I don't know. Dog.
+
+T: What you want to do with a gate like that is you take the pin out at the bottom first. Everybody starts at the top, because it's easier to reach, and then it drops on their foot.
+U: Did it drop on your foot?
+T: It dropped on Kalak's.
+
+T: They used to give us this bread, I don't know what it had in it. Sawdust, some people said. I saw somebody mend a cart with it once, and it was still on there in the spring.
+U: On cart?
+
+T: Ready?
+U: No. What for?
+
+T: It'd be about, let me think, it was the year with all the frogs. So that's before the bridge. And you weren't there yet, because I had that bag then, the one that leaked.
+U: Which frogs?
+
+U: Man who built this did not like people. You go up, you go round, you go up again, and then there is wall, and he sits behind it and he listens to you being angry.
+T: Nobody built this.
+U: Then who sits behind it?
+
+T: I've been thinking about it and I don't think it was the soup.
+U: Good morning!
+
+U: First I was hill and it was quiet, then they came with road, then with houses, then somebody dug well, and then it was all buckets, day and night, buckets, and somebody's aunt.
+T: Whose aunt?
+
+T: You know when you put your foot down for a step and there isn't one?
+U: No.
+T: No. Well, it was like that, only it was the whole floor, and I had a tray.
+
+U: What did he say? He talked so fast. He said something with fish.
+T: He said have we got the time.
+U: No, there was fish in it.
+
+T: Hold that. No, you can't, can you. All right, I'll hold it, and I'll hold you, and if anyone comes I'll just have to kick them.
+
+T: There's a way of doing it where you don't have to bend down, my uncle did it like that, but he had very long arms. People used to come and look.
+U: At arms?
+T: At all of him, really.
+
+U: I had dream.
+T: You don't sleep.
+U: I had it anyway! There was door in me and you went in and out, in and out, and each time you left it open, and I said Taln, door, and you said yes yes.
+
+T: How long have we been up?
+U: You have been up. I am in pot.
+
 # more.fortress
 T: Mind, there's bits still coming down.
 
@@ -1108,6 +1169,88 @@ T: No, I think that's it, it's only settling.
 T: Where's the rest of it?
 U: Some is on road.
 
+T: I had it a minute ago. I put it down when they came over the edge, and I thought, that's a good place for it, I'll remember that.
+U: Put what down?
+T: The, what do you call it. The long one.
+
+U: Six came from there. Then nobody. Then two, and one of them had no arm, so I don't know do we say two.
+T: Say two.
+
+U: You are bleeding on me.
+T: Where? Oh. That's old.
+U: It's wet!
+
+U: I liked other road.
+T: What other road?
+U: One we didn't take!
+
+T: I can't have been asleep, because I remember thinking, I mustn't fall asleep, and then it was light and somebody had gone off with my boots.
+U: Who?
+
+T: Not that one. The one next to it. No, sorry, you were right, that one.
+U: I said nothing.
+
+T: She told me what it was called, and I said it back to her, and she laughed so much she had to sit down. So I never used it after that. I just pointed.
+U: What did you say?
+T: I don't know! That's the trouble.
+
+U: How long do we stay here?
+T: Until I can lift this arm up past here without it making that noise. Listen. Hear that? It's like somebody sitting on a basket.
+U: I hear it.
+
+T: You take the first lot and I'll have a sit down.
+U: Ha!
+T: I mean it. Five minutes.
+
+U: There was well there too, but it was real one, with bucket. And every summer some fool goes down after bucket, and then you need rope for fool.
+T: Did they get him out?
+U: Which one?
+
+T: If I'd known we'd be here this long I'd have brought the other hammer, which is no good for hitting anything, but it's got a hook on the end, and you can hang things off it.
+U: What things?
+T: You.
+
+U: What is that on your back?
+T: What does it look like?
+U: It has legs.
+
+T: I don't mind the hitting. It's getting up again after, and there's always one of them that waits until you've got one knee under you and then he comes and leans on you.
+U: I saw him.
+
+T: You don't put salt on it, you'll have it running for a week. You put, oh, I forget, she had a word for it. It was yellow, and it stank, and you weren't to lie down.
+U: And did it help?
+T: I didn't lie down.
+
+T: Do you remember what we said we'd do if it got to this? Because I remember that we said something, and I remember where we were standing, and I remember I was eating.
+U: We said go home.
+T: No, it was more than that.
+
+T: Whoever's got the key to that should be made to come and stand here.
+
+T: So we've got that one done, and there's the one on the other side, or did we do that? I keep seeing it with the top off, but that might've been last time.
+U: It has top.
+T: Then it was last time.
+
+U: That was good, with elbow.
+T: That wasn't on purpose. I was trying to get my hair out of my eyes and he sort of ran into it, and then I thought, well, he's down now, I'm not going to say anything.
+
+T: I'd give a lot for a chair.
+U: How much?
+T: What have I got? There's the hammer, there's you, there's the bit of string.
+
+U: You say "nearly there" since first stone. I counted. Nine times you said it, and once you said it when we were going other way.
+T: We were nearly there, though.
+
+T: Don't sing now. Don't. I know you want to, I can feel it buzzing through the strap, and I've got to think which of these is going to fall on me.
+U: It's not song. It's that one, it falls.
+
+U: Is it true they buried him with it?
+T: Who told you that? No. They couldn't get it off him, so they had to make the box a funny shape, and then it wouldn't go through the door.
+
+T: Where was I?
+U: On your back.
+T: Before that.
+
 # more.held
 T: I need to sit down.
 U: There's stone behind you.
@@ -1144,6 +1287,28 @@ U: No. But they go.
 U: What is that on your foot?
 T: Where? Oh. That's only ash.
 
+T: We should've written down how we did that. I went left, and then something hit me, and then I don't know, it all went rather well, and I'd like to do that part again.
+U: Which part hit you?
+
+U: All of them! ALL of them! Did you see? That big one, he looked at you, he looked at me, and he thinks, which one first, and then boom, he is flat like, like, what is that called?
+T: Bread?
+U: No, thing under door!
+
+T: Can we sit down now? I want to sit down on something that isn't somebody.
+U: There is stone.
+T: That moved.
+
+T: My ears have gone. Say something.
+U: What do I say?
+T: Go on, say something.
+U: I SAID, WHAT DO I SAY?
+
+T: That's my good arm, too. The other one I can only do this with, look, and this, and if I do it like that it gets stuck and I have to go and push it against something.
+U: Don't show me.
+
+U: Who is that one? He is not from today.
+T: Don't touch him, he's been there since I first came. I always think I'll move him, and then I think, no, he's how I know where the path goes.
+
 # more.closed
 U: Are you hurt?
 T: No. Well, a bit.
@@ -1173,6 +1338,25 @@ U: Over you.
 
 U: Were you asleep?
 T: No. I was on the ground.
+
+T: I thought you were watching that side.
+U: I watched! There was one, and I said, Taln, there is one, and you said, one's all right, and then it was not one!
+
+T: It was going so well. It was going really well, and then I looked round to see how well it was going.
+U: Don't look round next time.
+
+U: You were on wrong side of it.
+T: I know I was on the wrong side of it! I couldn't get to the right side, there were about forty of them on the right side!
+
+T: Give me a minute. I'm not upset, I've got something in my eye, and it's, I think it's actually a bit of him.
+U: Which one?
+
+U: So. Again.
+T: I'll need my boots first.
+
+T: Next time we do it the way you said.
+U: What did I say?
+T: I don't know, I wasn't listening, but it had to be better than that.
 
 # way.begin
 T: We're doing all of them this time.
@@ -2825,6 +3009,44 @@ U: Since you jumped. It's been loose since you jumped.
 
 T: Me?
 U: Who else? You sing it every time you go up. It's always same bit.
+
+T: Did we have breakfast?
+U: You ask me this every day!
+T: Well, every day I think we might have.
+
+T: Is that them or is that you?
+U: Is what me?
+T: That grinding.
+
+T: Wait. Wait, wait. I thought I heard my name.
+U: I said it.
+T: Why?
+U: I wanted to see if you are awake.
+
+T: Left a bit.
+U: You talk to me?
+T: No.
+
+U: There is something on your shoulder. No. Other one. It was there before also, but it was smaller, and I thought it is part of you.
+
+T: Do you ever get so you can't tell if you're hungry or if you've just been hit?
+U: No.
+
+T: You can tell a lot from how they stand. That one's been standing there since we got here, and he hasn't shifted his weight once, so he's either very good or he's stuck.
+U: He's stone.
+T: Oh, he is.
+
+T: When I was at the, um. With the tall fellow. You weren't there. Never mind.
+
+U: How is knee?
+T: Which one?
+U: One you don't talk about.
+
+T: I knew a man who could whistle with a mouthful of water. That's all he did. And we still put him on the list every time, because nobody wanted to be the one to tell him.
+U: What list?
+
+U: Go slower! I am full to here, and every time you step it goes up, and it goes in place where I talk, and then I, blub, you see? You see?
+T: Sorry.
 
 # bark.kit_bearer
 U: You won't get through slab. Go round him.
