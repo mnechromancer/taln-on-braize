@@ -630,16 +630,36 @@ func _check_runs() -> void:
 	talk.reset()
 	tuning.wholes = 1
 	var first: Array = talk.open_talks()
-	meta.tell(&"shout", 1)
-	var then: Array = talk.open_talks()
 	talk._wholes = 1
-	_check("Whole talk: one in each run, once the station's own has begun", first.has(&"shout") and then.any(KitTalk.runs_on) and not talk.open_talks().any(KitTalk.runs_on),
-			"%s, %s, %s" % [first, then, talk.open_talks()])
+	_check("Whole talk: one in each run", first.has(&"horse") and first.any(KitTalk.runs_on) and not talk.open_talks().any(KitTalk.runs_on), "%s, %s" % [first, talk.open_talks()])
 	talk._wholes = 0
 	talk._say(id, 0, 0)
 	while talk.is_talking():
 		talk._next_line()
 	_check("Whole talk: once told it counts for this run", talk._wholes == 1 and KitTalk.is_told(id), "%d" % talk._wholes)
+	meta.wipe()
+	talk.reset()
+	var went: Array[StringName] = []
+	for i in 4:
+		var now: StringName = talk.topic()
+		went.append(now)
+		talk._name = now
+		meta.talk_topic = now
+		talk._index = meta.talk_told.get(now, 0)
+		talk._finish()
+	_check("Whole talk: a run goes a whole one, what he can give up, the station's own, what he can give up", went == ([&"behind", &"horse", &"shout", &"horse"] as Array[StringName]), str(went))
+	meta.wipe()
+	talk.reset()
+	meta.talk_topic = talk.topic()
+	meta.stop_telling(3)
+	talk.tell_a_piece()
+	_check("Whole talk: cut at the end of a run, the station's own is on the screen, and they go on with it in the next", meta.talk_told.get(&"shout", 0) == 1 and talk.topic() == &"behind" and meta.talk_line == 3,
+			"%s, %s at %d" % [meta.talk_told, talk.topic(), meta.talk_line])
+	for one: StringName in KitTalkText.TOPICS:
+		if KitTalk.runs_on(one):
+			meta.tell(one, 1)
+	talk.reset()
+	_check("Whole talk: with none left what he can give up comes first again", talk.topic() == &"horse", String(talk.topic()))
 	tuning.wholes = 0
 	meta.wipe()
 

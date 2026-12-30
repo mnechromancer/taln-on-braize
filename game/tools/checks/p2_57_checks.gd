@@ -123,7 +123,7 @@ func _check_storm() -> void:
 	meta.talk_topic = &"eleven"
 	var there: KitStation = run.story.station
 	run.story.station = tuning.stations[0]
-	_check("And on Braize nobody goes on with it", run.story.talk.topic() == &"horse", run.story.talk.topic())
+	_check("And on Braize nobody goes on with it", run.story.talk.topic() != &"" and not KitTalk._is_past(run.story.talk.topic()), run.story.talk.topic())
 	run.story.station = there
 
 	storm.left = 0.01

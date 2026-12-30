@@ -236,16 +236,21 @@ func _check_talks() -> void:
 	var rest: Array = all.filter(func(id: StringName) -> bool: return not KitTalkText.TOPICS[id].has("memory"))
 	var order: Array[StringName] = []
 	var turn: int = talk.tuning.turn
+	# The whole conversation of this run they have had (P2-164): any more come last.
+	talk._wholes = talk.tuning.wholes
 	while not talk.open_talks().is_empty() and order.size() < 200:
 		var now: StringName = talk.open_talks()[0]
 		order.append(now)
 		var told: int = meta.talk_told.get(now, 0)
-		var least: int = rest.filter(KitTalk.is_left).map(func(id: StringName) -> int: return meta.talk_told.get(id, 0) / turn).min()
+		var least: int = rest.filter(func(id: StringName) -> bool: return KitTalk.is_left(id) and (KitTalk.runs_on(now) or not KitTalk.runs_on(id))).map(func(id: StringName) -> int: return meta.talk_told.get(id, 0) / turn).min()
 		if told / turn > least and KitTalkText.TOPICS[now].get("at", &"") != run.story.station.id:
 			bad.append("%s %d" % [now, told])
 		meta.talk_told[now] = told + 1
 	var many: int = rest.map(func(id: StringName) -> int: return KitTalkText.pieces(id).size()).reduce(func(a: int, b: int) -> int: return a + b)
 	_check("Talks: so many pieces of one, then it is another one's turn, until all of it is told", bad.is_empty() and turn > 1 and order.size() == many, "%d of %d, %s" % [order.size(), many, ", ".join(bad).left(300)])
+	var wholes: int = rest.filter(KitTalk.runs_on).size()
+	_check("Talks: no second whole one in a run while there is anything else", order.slice(-wholes).all(KitTalk.runs_on) and not order.slice(0, -wholes).any(KitTalk.runs_on), str(order.slice(-wholes - 2)))
+	talk._wholes = 0
 	_check("Talks: first what belongs to this station", KitTalkText.TOPICS[order[0]].get("at", &"") == run.story.station.id, str(order.slice(0, 3)))
 	meta.wipe()
 
