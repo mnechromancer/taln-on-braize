@@ -350,9 +350,12 @@ func _check_stones() -> void:
 	hands = run.hands
 	hands.by_player = false
 	music = run.music
-	# Until its start screen is up.
-	await _frames(14)
+	# Until its start screen is up, which waits for the map's ground.
 	var menu: KitMenu = run.get_node(^"KitMenu")
+	for frame in 900:
+		if frame >= 14 and menu.asks != &"":
+			break
+		await process_frame
 	for i in 5:
 		meta.mark_station(story_tuning.stations[i].id, true)
 	for id: StringName in [&"horse", &"roof", &"rain", &"sword", &"bread", &"recruits"]:

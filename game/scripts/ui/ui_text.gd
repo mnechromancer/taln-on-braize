@@ -298,6 +298,8 @@ const SETTINGS_MOUSE := "Mouse speed"
 const SETTINGS_UP := "Mouse forward"
 const SETTINGS_STAYS := "Under and sight"
 const STAYS: Array[String] = ["hold the button", "press once"]
+const SETTINGS_ANSWERS := "After a good run"
+const ANSWERS: Array[String] = ["as many as before", "more of them come"]
 # The Sound page (spec v2.01)
 const SOUND_TITLE := "Sound"
 const SOUND_ALL := "All of it"

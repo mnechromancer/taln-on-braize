@@ -182,6 +182,9 @@ func _check_menu() -> void:
 	await _ticks(3)
 	root.size = Vector2i(1280, 720)
 	var fits: Array[String] = []
+	run.got_in = 200
+	run.got_in_far = 150
+	run.well_health = 0.0
 	for ask: Callable in [menu.ask_story, menu.ask_march, menu.ask_march_over, menu.ask_march_try, menu.ask_without.bind(offered, false), menu._march_ended.bind(false), menu._march_ended.bind(true)]:
 		menu._shut()
 		ask.call()
@@ -191,6 +194,7 @@ func _check_menu() -> void:
 		menu._talk(piece)
 		fits.append(await _fits())
 	_check("Menu: every row has its picture and every screen fits 720 lines, with the longest talk too", fits.all(func(one: String) -> bool: return one.is_empty()), str(fits))
+	run.well_health = run.tuning.well_health
 	root.size = Vector2i(64, 64)
 	menu._shut()
 
@@ -344,8 +348,12 @@ func _check_kept() -> void:
 	run = null
 	await process_frame
 	await _on(way)
+	run.got_in = 20
+	run.got_in_far = 15
+	run.well_health = 0.0
 	run._end(Cycle.Outcome.CLOSED)
 	await _until_screen(&"end")
+	_check("Kept: under it stands how far he got and why the Well closed (P2-159)", _texts(menu).contains(KitText.WHY_FAR % [15, 20]) and _texts(menu).contains("You got as far as"), menu.why_closed())
 	_check("Kept: with the Well dark the way is over, from its third he can go again", meta.march.is_empty() and int(meta.march_third.at) == 3 and menu.option_texts()[0].contains(KitText.STATIONS[&"quiet_field"].name)
 			and _texts(menu).contains(KitText.CLOSED) and meta.march_times == 0, " | ".join(menu.option_texts()))
 	var before: Dictionary = meta.march_third.duplicate(true)

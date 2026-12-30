@@ -33,6 +33,8 @@ func _initialize() -> void:
 	KitWear.tuning.on = false
 	# After a run they talk about the station, but in p2_118.
 	KitNoticed.tuning.on = false
+	# As many come as ever, but in p2_159.
+	KitAnswer.tuning.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 

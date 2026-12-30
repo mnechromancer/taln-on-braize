@@ -102,6 +102,9 @@ var lights_out: Dictionary[StringName, int] = {}
 ## A run in free play goes on until the Well closes (P2-144, KitOnward): his choice on the
 ## start screen, and his longest on each map: {fell: Thunderclasts, seconds}.
 var goes_on: bool = false
+## How many runs went well by now, one after the other (KitAnswer): more of them
+## come. Under 0: fewer, since the Well closed.
+var goes_well: int = 0
 var longest: Dictionary[StringName, Dictionary] = {}
 var looked_at: Array[StringName] = []
 ## The best moment of each station and each place on the whole way (P2-139, KitMoment):
@@ -261,6 +264,11 @@ func was_as_fast(id: StringName, seconds: float) -> bool:
 	practice_best[id] = seconds
 	_changed()
 	return before > 0.0
+
+
+func set_goes_well(steps: int) -> void:
+	goes_well = steps
+	_changed()
 
 
 func set_goes_on(on: bool) -> void:
@@ -500,6 +508,7 @@ func _forget_story() -> void:
 	left_there.clear()
 	lights_out.clear()
 	goes_on = false
+	goes_well = 0
 	longest.clear()
 	looked_at.clear()
 	light_news.clear()
@@ -632,6 +641,7 @@ func load_state() -> void:
 		for map: String in left:
 			left_there[StringName(map)] = left[map]
 		goes_on = bool(d.get("goes_on", false))
+		goes_well = int(d.get("goes_well", 0))
 		var far: Dictionary = d.get("longest", {})
 		for map: String in far:
 			longest[StringName(map)] = {"fell": int(far[map].get("fell", 0)), "seconds": float(far[map].get("seconds", 0.0))}
@@ -739,6 +749,7 @@ func save() -> void:
 		"left_there": _named(left_there),
 		"lights_out": _named(lights_out),
 		"goes_on": goes_on,
+		"goes_well": goes_well,
 		"longest": _named(longest),
 		"moments": _named(moments),
 		"light_news": _named(light_news),

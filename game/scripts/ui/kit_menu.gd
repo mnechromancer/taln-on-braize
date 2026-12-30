@@ -725,7 +725,7 @@ func _begin_march(way: KitMarch.State) -> void:
 ## The way is over: he has been to all nine, or the Well is dark.
 func _march_ended(held: bool) -> void:
 	var way: KitMarch.State = run.story.march.state
-	_open(&"end", KitText.MARCH_DONE if held else KitText.CLOSED, "" if held else KitText.MARCH_LEFT % _called(way.at))
+	_open(&"end", KitText.MARCH_DONE if held else KitText.CLOSED, "" if held else ("%s\n%s" % [KitText.MARCH_LEFT % _called(way.at), why_closed()]).strip_edges())
 	# All nine of them, each as it was.
 	var wall: bool = held and not way.only_try and KitMoment.tuning.on and Meta.state().moments.has(KitMoment.way_name(0))
 	if wall:
@@ -1296,8 +1296,9 @@ func end_facts() -> Array[Array]:
 			facts.append([KitText.STATIONS[run.story.also.id].icon, KitText.END_WITHOUT % KitText.ALSO[run.story.also.id][0]])
 		var marks: int = Meta.state().station_marks
 		facts.append([&"tally", KitText.END_MARKS[2] % marks if marks > 1 else KitText.END_MARKS[marks]])
-		if dark and not run.story.march and not run.story.is_trying and run.story.eases(run.story.station.id) < run.story.eased:
-			facts.append([&"they", KitText.END_FEWER])
+	var turned: int = _turned(dark)
+	if turned != 0:
+		facts.append([&"they", KitText.END_MORE if turned > 0 else KitText.END_FEWER])
 	if run.onward.on:
 		var fell: int = run.onward.fell
 		var one: int = int(fell != 1)
@@ -1324,11 +1325,20 @@ func end_facts() -> Array[Array]:
 	if run.light_turned != 0:
 		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
 	# At his stations only one that beats the others: there is enough to read.
-	if run.meteor().owned and not run.beat_fastest and not run.story.is_on():
+	if run.meteor().owned and roundi(run.meteor().fastest) > 0 and not run.beat_fastest and not run.story.is_on():
 		facts.append([&"fast", KitText.END_FASTEST % roundi(run.meteor().fastest)])
 	if run.combos.size() > 0:
 		facts.append([&"combo", KitText.END_COMBOS % run.combos.size()])
 	return facts
+
+
+## 1: more of them come the next time than now, -1: fewer. By how this run went
+## (KitAnswer), and at a station whose Well closed again fewer there anyway.
+func _turned(dark: bool) -> int:
+	var closed: float = 1.0
+	if dark and run.story.is_on() and not (run.story.march or run.story.is_trying or run.story.is_past()):
+		closed = run.story.eases(run.story.station.id) / run.story.eased
+	return run.answer.turned(closed)
 
 
 ## Where he was when most of them got in and what would have helped, or how near he was to

@@ -141,6 +141,8 @@ var speed: KitSpeed
 var remains: KitRemains
 ## Whether this run goes on after a Thunderclast, and what comes then (P2-144).
 var onward: KitOnward
+## How many come by how his last runs went.
+var answer: KitAnswer
 ## He is up on a Thunderclast that walks (P2-146).
 var ride: KitRide
 ## Practice: one of theirs again and again, and no run (P2-147).
@@ -295,6 +297,7 @@ func _ready() -> void:
 	story.set_up(self)
 	onward = KitOnward.new(self)
 	onward.all_stand.connect(func() -> void: say(KitText.ONWARD_STANDS[mini(outposts.size(), 2) - 1]))
+	answer = KitAnswer.new(self)
 	practice = KitPractice.new(self)
 	practice.stop()
 	bets = KitBets.new(self)
@@ -374,6 +377,7 @@ func begin(first: StringName, everything: bool = false, for_practice: bool = fal
 	make_clast(clast_kind())
 	Cycle.director().begin_cycle(self)
 	onward.begin(clast_kind())
+	answer.begin()
 	_everything = everything
 	began_with = first
 	progress.begin(first, everything)
@@ -992,7 +996,7 @@ func _send_waves(delta: float) -> void:
 		_next_wave *= KitMarch.TUNING.wave_wait
 	# As big and as strong as one of this number: a run that goes on begins lower again.
 	var as_wave: int = onward.counts_as(wave)
-	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd()
+	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd()
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (as_wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
@@ -1015,6 +1019,8 @@ func _send_waves(delta: float) -> void:
 	foes.send_wave(as_wave, there, other, _tougher())
 	_send_guards()
 	wave_sent.emit(wave)
+	if answer.says_at(wave):
+		story.talk.remark(KitTalk.GREW, true)
 	if story.shows(there):
 		sounds.play(&"wave", there)
 
@@ -1673,6 +1679,7 @@ func _end(how: Cycle.Outcome) -> void:
 	over = true
 	remains.keep()
 	onward.finish(Cycle.director().play_time)
+	answer.finish(how == Cycle.Outcome.HELD)
 	_turn_a_light(how == Cycle.Outcome.HELD)
 	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
 	noticed.finish(how == Cycle.Outcome.HELD)

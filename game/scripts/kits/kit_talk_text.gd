@@ -3070,6 +3070,29 @@ U: It's as big as I was. No. It's as big as my one side was, that side with ston
 
 T: You've got to say it to them twice, that's what I've found. The first time they just look at you.
 
+# grew
+U: Lot of them.
+T: There's more than last time, isn't there? I thought it was me.
+U: I said so. Lot of them.
+
+T: I was hoping they'd be a bit tired.
+U: These are other ones. Ones from last time are all over side of hill and some are under that stone, you put them there.
+T: No, I know.
+
+T: Is that more than it was?
+U: More than when? At place with ditch it was more than this.
+T: Which one had a ditch?
+
+U: Not many got to Well last time. Now look.
+T: Yes. I see them.
+
+T: Look at that. That's half as many again, that is. And I'd told myself it'd be quiet, after last time.
+
+U: I see end of it. No. That is only bend, they go on behind.
+
+T: Does that look like a lot to you?
+U: You said that at bridge too, and it was forty, maybe not even. You were just tired.
+
 # bark.crowd
 U: Again! Do it again!
 T: Hang on, I've got one stuck on my foot.

@@ -1870,6 +1870,25 @@ watch = [
     "game/tools/checks/p2_149_checks.gd",
 ]
 
+[suites.p2_159]
+script = "game/tools/checks/p2_159_checks.gd"
+about = "after a run on the four-kit map that went well more of them come on the next, after one that didn't fewer again: how many, how far, what the end screen says, the switch in the settings, and where there is none of it"
+watch = [
+    "game/scripts/kits/kit_answer.gd",
+    "game/scripts/tuning/kit_answer_tuning.gd",
+    "game/data/tuning/kits/kit_answer_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/kit_practice.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/settings_menu.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/meta/meta_state.gd",
+]
+
 [suites.p2_153]
 script = "game/tools/checks/p2_153_checks.gd"
 about = "nothing on the four-kit run moves in jerks between two ticks: five pictures to a tick, and Thunderclasts, rings for a throw, a wall and his army, an elite's picture and the dark spots have to have moved in each; and it is dark from one run to the next until the map stands"

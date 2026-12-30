@@ -1944,6 +1944,31 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.70 — 2026-12-30 (P2-159: they answer how he does)
+
+The first thing Jamison said about a run of Taln was "v easy", and the bot still says so: with slow hands (`--beat=1.2`) it keeps 92 % or more of the Well at The Shelf, The Long Watch, The Gates and Ninefold Descent with half again as many of them as come there. A number that fits it would be too much for somebody new, so the number goes by how he does.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **After a run that went well 1.2 times as many of them come on the next one**, up to four times in a row (2.07 times as many). Well: Held, with 85 % or more left in the Well, and he went down once at most | `KitAnswer`, `kit_answer_tuning.tres`, `MetaState.goes_well` | Only how many. What each of them, a Fortress or the Thunderclast takes stays as it is: a run gets fuller by it, not longer |
+| 2 | Held with less than 40 %: one step fewer the next time. The Well closed: two. In free play it goes under the first time too, by two steps at most; at a station it doesn't, since one whose Well closed sends a tenth fewer itself (v2.23) | the same | In free play nothing got easier for somebody whose Well closed |
+| 2b | At The Quiet Field and at The Parting 0.4 of that (`answers` in a station) | `KitStation.answers` | There more is soon too many. The Quiet Field: with 2.2 times as many the bot's Well closed, with 1.3 as well. The Parting: with 2.07 times as many and slow hands it closed after 528 s, and half of those who come there aren't even there |
+| 3 | In free play and at his stations. Not on the whole way, on Roshar, in a run that goes on, in practice or at a station he only tries | `KitAnswer.counts` | Each of these has its own way to get harder, or none on purpose |
+| 4 | The end screen says it: "More of them come the next time", or "Fewer" | `KitMenu.end_facts` | It was only said after a Well that closed at a station |
+| 5 | Settings, "After a good run": "more of them come" or "as many as before" | `PlaySettings.answers` | Whoever likes it as it was turns it off |
+| 6 | At a station the two of them say something about it when the third wave comes (pool `grew`, seven pieces, blind round v167) | `KitTalk.GREW` | |
+
+My idea, not ruled. The bot, all his stations in a row with this on:
+
+| | Shelf | Watch | Gates | Quiet Field | Parting or Descent | Muster | Stair |
+|---|---|---|---|---|---|---|---|
+| Quick hands, seed 101: times as many | 1 | 1.2 | 1.44 | 1.24 | 2.07 | 2.07 | 2.07 |
+| its Well at the end | 100 % | 100 % | 89 % | 100 % | 100 % | 92 % | 100 % |
+| Slow hands, seed 102: times as many | 1 | 1.2 | 1.2 | 1.24 | 2.07, before 0.4 there | | |
+| its Well at the end | 96 % | 92 % | 100 % | 85 % | closed | | |
+
+With 1.3 for each step instead of 1.2 it closed at The Gates and at The Quiet Field, with quick hands and with slow ones: that was too fast. And with slow hands, 0.9 s late out of every mark besides, he went down at most once a run at The Shelf and The Gates. The bot always knows where to stand, so a player will have less left in the Well than these numbers say.
+
 ### v2.69 — 2026-12-30 (P2-155 to P2-158: small things between runs, an army of different ones, and why the Well closed)
 
 Three guards stood at the Well in the first picture of every run, and all three were the same stone man.

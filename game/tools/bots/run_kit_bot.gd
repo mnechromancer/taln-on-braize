@@ -55,6 +55,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
 		"march": "res://data/tuning/kits/kit_march_tuning.tres",
 		"onward": "res://data/tuning/kits/kit_onward_tuning.tres",
+		"answer": "res://data/tuning/kits/kit_answer_tuning.tres",
 		"sound": "res://data/tuning/kits/kit_sound_tuning.tres", "music": "res://data/tuning/kits/kit_music_tuning.tres",
 		"foes": "res://data/tuning/kits/kit_foes_tuning.tres", "auto": "res://data/tuning/kits/kit_auto_tuning.tres"}
 
@@ -422,7 +423,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	run.breaker_there.connect(func() -> void: print("      it is at the Well after %d s, with %.0f of its Health, the Well at %.0f" % [int(cycle.play_time), run.breaker.hp, run.well_health]))
 	run.ended.connect(func(_how: Cycle.Outcome) -> void:
 		if run.ride.rides > 0:
-			print("      up on the Thunderclast %d times, %.0f s of it" % [run.ride.rides, run.ride.seconds]))
+			print("      up on the Thunderclast %d times, %.0f s of it" % [run.ride.rides, run.ride.seconds])
+		if run.answer.steps > 0:
+			print("      %.2f times as many of them, since it went well before" % run.answer.crowd()))
 	run.breaker_rose.connect(func() -> void: at.rises = str(int(cycle.play_time)))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void: new_thing.call("%s: %s" % [kit.id, ability]))
 	run.progress.stepped.connect(func(kit: Kit) -> void: new_thing.call("%s hits harder" % kit.id))

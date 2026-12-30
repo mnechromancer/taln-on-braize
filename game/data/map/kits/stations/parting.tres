@@ -12,6 +12,7 @@ clast = &"ram"
 after = Array[StringName]([&"quiet_field"])
 gives = Array[StringName]([&"giant", &"bull"])
 crowd = 2.1
+answers = 0.4
 stones = 0.8
 again_stones = 0.75
 ghosts = 0.5

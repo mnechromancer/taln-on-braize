@@ -49,7 +49,9 @@ const ROUND_INSIDE := &"bark.round_inside"
 const ROUND_STUCK := &"bark.round_stuck"
 ## He is up on a Thunderclast that walks (KitRide).
 const ON_IT := &"bark.up_on_it"
-const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE, ON_IT]
+## More of them come than before, since the last runs went well (KitAnswer).
+const GREW := &"grew"
+const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE, ON_IT, GREW]
 ## These are remarks too, by how their pools begin.
 const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots", "wear"]
 ## What they say about a bet (KitBets): the screen shows it too, so a call cuts it short.

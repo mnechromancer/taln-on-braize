@@ -53,6 +53,9 @@ enum Rule {
 @export var gives: Array[StringName] = []
 ## This many times as many of them as on the map without the story.
 @export_range(0.0, 10.0, 0.05) var crowd: float = 1.0
+## How far that goes up by how well he does (KitAnswer): 1 as far as anywhere, less
+## where more of them is soon too many.
+@export_range(0.0, 2.0, 0.05) var answers: float = 1.0
 ## Their Health against other runs.
 @export_range(0.1, 10.0, 0.05) var tougher: float = 1.0
 ## And its Fortress and Thunderclast have this many times the Health.

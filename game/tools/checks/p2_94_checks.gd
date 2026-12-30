@@ -101,16 +101,21 @@ func _check_what_stays() -> void:
 	_check("A wall with too few stones left is none", not remains.what_stays().has("walls"), "%d of %d" % [walls[0].blocks.size(), tuning.wall_least])
 
 
+## As it is once it has been in the file: a number there is a number, with or without a point.
+func _as_kept(what: Dictionary) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(what)))
+
+
 func _check_file() -> void:
 	await _with(_all_of_it())
-	var before: String = JSON.stringify(meta.left_there[run.layout.id])
+	var before: String = _as_kept(meta.left_there[run.layout.id])
 	meta.load_state()
 	_quiet()
 	await _ticks(2)
-	_check("It is there from the file", JSON.stringify(meta.left_there.get(run.layout.id, {})) == before, before.left(80))
+	_check("It is there from the file", _as_kept(meta.left_there.get(run.layout.id, {})) == before, before.left(80))
 	remains.lay_out()
 	_check("And all of it stands on the map again", _kinds() == [&"wall", &"soldier", &"soldier", &"soldier", &"cairn", &"bush", &"heap"], str(_kinds()))
-	_check("What he doesn't use stays as it is", JSON.stringify(remains.what_stays()) == JSON.stringify(meta.left_there[run.layout.id]), JSON.stringify(remains.what_stays()).left(120))
+	_check("What he doesn't use stays as it is", _as_kept(remains.what_stays()) == _as_kept(meta.left_there[run.layout.id]), JSON.stringify(remains.what_stays()).left(120))
 	meta.begin_story_again()
 	_check("The story begun again: it is gone", meta.left_there.is_empty(), "")
 

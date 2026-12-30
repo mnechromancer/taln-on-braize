@@ -787,6 +787,7 @@ const GAIN_WAY := "New: The whole way, all nine in a row"
 ## Back at a station he had Held.
 const END_WITHOUT := "Held without: %s"
 const END_FEWER := "Fewer of them come the next time"
+const END_MORE := "More of them come the next time"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
 const END_COMBOS := "%d of 12 combos"
 const END_FASTEST := "Your fastest landing: %d m/s"
