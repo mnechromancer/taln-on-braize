@@ -107,7 +107,26 @@ func _check_round() -> void:
 
 # --- its holes -------------------------------------------------------------------------
 
+## Where the one is that draws him (P2-129).
+func _check_arrow() -> void:
+	await _begin()
+	var mark: KitKeepMark = (run.get_node(^"KitHud") as KitHud)._keep
+	var hole: Vector3 = lake.open_holes()[0]
+	taln.reset_body(hole + Vector3(9.0, 0.0, 0.0))
+	await _ticks(20)
+	var before: bool = mark.visible
+	await _until(KitLake.At.GOES)
+	await _ticks(20)
+	var there_at: Variant = lake.keep_from()
+	_check("Arrow: while it draws him he sees which hole, and how far", not before and there_at == hole and mark.visible and mark._where() == hole and mark._says().ends_with(" m"), "%s" % [there_at])
+	taln.reset_body(Vector3(0.0, 0.0, 2.0) if hole.distance_to(Vector3(0.0, 0.0, 2.0)) > there.hole_reach else hole + Vector3(0.0, 0.0, there.hole_reach + 3.0))
+	await _ticks(30)
+	_check("Arrow: out of its reach there is none", lake.keep_from() == null and not mark.visible, "%s" % taln.global_position)
+	await _until(KitLake.At.IN)
+
+
 func _check_holes() -> void:
+	await _check_arrow()
 	await _begin()
 	var first: Vector3 = KitMapLayout.on_ground(there.holes[0])
 	_check("Two holes are open, the ones under a Fortress aren't", lake.open_holes().size() == 2 and lake.open_holes()[0] == first and there.holes.size() == 2 + run.outposts.size(), "%s" % [lake.open_holes()])

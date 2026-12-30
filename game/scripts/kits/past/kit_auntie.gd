@@ -14,12 +14,15 @@ const STRIDE := 1.9
 const TURN := 0.8
 ## Half of what one can stand on: her back with the floor on it.
 const DECK := Vector3(4.4, 4.7, 8.4)
+## How near her middle somebody behind her is hidden by her.
+const WIDE := 4.4
 
 var parts: Dictionary[StringName, MeshInstance3D] = {}
 var rest: Dictionary[StringName, Vector3] = {}
 var figures: KitFigures
 var riders: KitPeople
 
+var _looks: Array[ShaderMaterial] = []
 var _body: AnimatableBody3D
 var _walked: float = 0.0
 var _pace: float = 0.0
@@ -49,7 +52,10 @@ func _ready() -> void:
 			var own := part.mesh.surface_get_material(i) as BaseMaterial3D
 			var look: ShaderMaterial = KitLook.stone(own.albedo_color, own.albedo_color.lightened(0.12))
 			look.set_shader_parameter("shaded", false)
+			look.set_shader_parameter("eye_room", KitLook.sides.eye_room)
+			look.set_shader_parameter("him_room", 0.0)
 			part.set_surface_override_material(i, look)
+			_looks.append(look)
 	_body = AnimatableBody3D.new()
 	_body.sync_to_physics = false
 	_body.collision_layer = KitRun.WALL_LAYER
@@ -88,6 +94,7 @@ func go_to(at: Vector3, ahead: Vector3, pace: float, shies: bool, delta: float) 
 
 
 func _process(delta: float) -> void:
+	KitLook.make_room(_looks, global_position, WIDE, delta)
 	_clock += delta
 	_calls = maxf(0.0, _calls - delta * 0.5)
 	_shy = move_toward(_shy, 1.0 if _shies else 0.0, delta * 1.5)

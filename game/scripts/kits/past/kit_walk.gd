@@ -331,9 +331,14 @@ func aim_text() -> String:
 	return KitText.WALK_AIM_FORTRESS if _next_fortress() < INF else KitText.WALK_AIM
 
 
+func aim_icon() -> StringName:
+	var says: String = aim_text()
+	return &"fortress" if says == KitText.WALK_AIM_FORTRESS else &"auntie" if says == KitText.WALK_AIM else run.breaker.icon()
+
+
 func shown() -> Dictionary:
 	var line: String = [KitText.WALK_GOES, KitText.WALK_HURRIES, KitText.WALK_FORTRESS, KitText.WALK_CROWD][why]
-	return {"icon": &"auntie", "text": "%s   %s" % [line, KitText.counted(KitText.WALK_COUNT % [left_of_them, roundi(to_go())])],
+	return {"icon": &"auntie", "text": "%s   %s" % [line, KitText.counted(KitText.WALK_COUNT % [left_of_them, ceili(to_go())])],
 			"share": 1.0 - to_go() / maxf(way.get_baked_length() - station.walk_from, 1.0), "hot": _alarm > 0.0 or clast_behind() < 20.0}
 
 

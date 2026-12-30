@@ -313,6 +313,23 @@ func _check_ferry() -> void:
 	await _to_the_end()
 	_check("He goes down once, and that is the end of it", run.over and meta.past_best.get(&"ferry", 0.0) == float(ferry.over_there), "%s" % [meta.past_best])
 	_check("The end screen says how many got over", ferry.title().contains(str(ferry.over_there)), ferry.title())
+	await _check_best(float(ferry.over_there))
+
+
+## Kept since v1.72, and shown nowhere until P2-129.
+func _check_best(first: float) -> void:
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	_check("Best: the first time there is none before it", run.story.past_before == 0.0 and menu.end_best().is_empty() and not menu.end_facts().any(func(one: Array) -> bool: return (one[1] as String).begins_with("Best")), "")
+	menu.ask_past()
+	var tags: Array = menu._rows.map(func(row: Button) -> String: return (row.get_meta(&"tag") as Label).text if row.has_meta(&"tag") else "")
+	_check("Best: the list of these runs says it, only for one he has played", tags.count("") == tags.size() - meta.past_best.size() and tags.has(KitText.PAST_SO_FAR % KitText.past_best(&"ferry", first)), "%s" % [tags])
+	run.story.past_before = first - 1.0
+	_check("Best: more than before is his best yet", menu.end_best().size() == 1 and menu.end_best()[0][1] == KitText.past_best(&"ferry", first), "%s" % [menu.end_best()])
+	run.story.past_before = first
+	_check("Best: otherwise the end says what it is", menu.end_best().is_empty() and menu.end_facts().any(func(one: Array) -> bool: return one[1] == KitText.PAST_SO_FAR % KitText.past_best(&"ferry", first)), "")
+	var words: Array = tuning.past.map(func(one: KitStation) -> String: return KitText.past_best(one.id, 312.0))
+	_check("Best: every one of them has its words", words.all(func(line: String) -> bool: return line.contains("312") or line.contains("5:12")), "%s" % [words])
+	await process_frame
 
 
 # --- The Pass ------------------------------------------------------------------------
@@ -329,6 +346,20 @@ func _check_pass() -> void:
 	_check("The people walk beside her", walk.people.how_many() == there.people - KitWalk.RIDERS
 			and range(there.people - KitWalk.RIDERS).all(func(i: int) -> bool: return walk._at[i].distance_to(run.well_at()) < 24.0), "")
 	_check("He comes back where they are", taln.home.distance_to(run.well_at()) < 20.0, "%.0f m" % taln.home.distance_to(run.well_at()))
+
+	# She walks into his back (P2-129): the camera stood in her then.
+	taln.reset_body(run.well_at() + walk.heading(walk.along) * (KitAuntie.DECK.z * 0.5 + 0.6))
+	camera.yaw = KitTaln.bearing_of(walk.heading(walk.along))
+	await _ticks(90)
+	await process_frame
+	var eye: Vector3 = camera.view_camera().global_position
+	_check("With her at his back the camera stays where it was, and she opens", eye.distance_to(taln.global_position) > 2.5
+			and is_equal_approx(walk.auntie._looks[0].get_shader_parameter("him_room"), KitLook.sides.him_room), "%.1f m" % eye.distance_to(taln.global_position))
+	_check("She pushes him along, not through her or the ground", absf(taln.global_position.y) < 0.2 and taln.global_position.distance_to(run.well_at()) > KitAuntie.DECK.z * 0.45, "%s" % taln.global_position)
+	taln.global_position = run.well_at() + Vector3(0.0, KitTaln.LOWEST - 1.0, 0.0)
+	await _ticks(3)
+	_check("Pressed through the ground he stands on it again, beside her", taln.global_position.y > -0.2 and taln.global_position.distance_to(run.well_at()) > KitAuntie.DECK.x * 0.45, "%s" % taln.global_position)
+	taln.reset_body(run.well_at() + Vector3(12.0, 0.0, 0.0))
 
 	# Hard beside her: she runs, and only once in a while.
 	run.landed_hard.emit(run.well_at() + Vector3(40.0, 0.0, 0.0), 40.0, 0)

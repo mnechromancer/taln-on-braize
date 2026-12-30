@@ -136,6 +136,10 @@ func aim_text() -> String:
 	return KitText.FERRY_ALONE if alone else KitText.FERRY_AIM
 
 
+func aim_icon() -> StringName:
+	return &"" if alone else &"ferry"
+
+
 func shown() -> Dictionary:
 	if alone:
 		return {"icon": &"ferry", "text": KitText.FERRY_DONE % over_there, "share": -1.0, "hot": false}

@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.43 — 2026-12-30 (P2-129: the way down, the ferry, the pass and the lake)
+
+Four more strangers, one each, got the pictures of a whole run at Ninefold Descent, The Ferry, The Pass and The Lake.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A warning or a line in the middle that would reach into what they tell each other comes in two rows. It stays between 420 pixels from either edge | `KitHud._fit_middle` | "It comes after you under the ground. Get out of the purple ring" lay right over Toa'uma's line |
+| 2 | The camera goes through Auntie, and she gets a hole he is seen through, as a Fortress does | `KitCamera.opens_up`, `KitAuntie` | She walks up to his back, and then the camera stood inside her and all there was to see was brown |
+| 3 | Whoever presses him through the ground: he stands beside it again | `KitTaln.LOWEST` | Under her he fell without end. No run has done it, a test did |
+| 4 | An arrow to the hole of The Lake that draws him, and how far it is. The one to the Fortress waits so long | `KitKeepMark`, `KitPast.keep_from` | "Keep away from the holes", and from where he stands a hole is a turn in the water |
+| 5 | His best of each run on Roshar: beside its name in the list, and at the end of a run | `KitMenu`, `KitStory.past_before`, `KitText.PAST_BEST` | It was written down since v1.72 and shown nowhere. Three of the four asked what they got for it |
+| 6 | The picture beside what he should do is of that thing: the boat, Auntie, a Fortress, the Thunderclast | `KitRun.aim_icon`, `KitPast.aim_icon` | "Break the Fortress" stood beside the Thunderclast's head |
+| 7 | "Bring it down. It has 112 m left to the Well." "Break the Fortress ahead of Auntie." "60 people waiting, 20 across." "A light behind the map went out, one for each run you hold here." And who Auntie is, what the fish are for, when the ferry is over | `KitText` | "Bring it down. 112 m to the Well" was read as: bring it to the Well. "20 over" as: too many. Six strangers now have asked what light and where |
+
 ### v2.42 — 2026-12-30 (P2-128: four stations nobody new had looked at)
 
 Four strangers, one each, got the pictures of a whole run at The Quiet Field, The Muster, The Unlettered Stair and Where He Kept the Count.

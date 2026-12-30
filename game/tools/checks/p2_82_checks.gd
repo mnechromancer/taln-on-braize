@@ -15,6 +15,7 @@ func _run() -> void:
 	_check_room()
 	await _check_pops()
 	await _check_at_top()
+	await _check_middle()
 	await _check_legend()
 	await _check_mark()
 	await _check_fall()
@@ -126,6 +127,31 @@ func _check_at_top() -> void:
 	run.settle("Get out of there")
 	await _seconds(KitHud.WARN_GOES + 0.1)
 	_check("Warning: it goes as soon as it is over, and nobody else's does", stood and stays and not hud._warning.visible, "")
+
+
+## A long warning over a story at the left went right through it (P2-129).
+func _check_middle() -> void:
+	await _begin()
+	var said: Array[String] = [KitText.BREAKER_OPENED, KitText.BREAKER_ROSE]
+	for kind: StringName in KitText.HABITS:
+		said.append_array((KitText.HABITS[kind] as Dictionary).values())
+	said.append_array(KitText.WHEEL.values())
+	var over: Array[String] = []
+	var most: float = 0.0
+	for text in said:
+		run.say("")
+		run.story.spoke.emit(KitTalkText.TALN, LONG)
+		run.warn(text)
+		run.say(text)
+		await _ticks(2)
+		await process_frame
+		var talk: Rect2 = hud._talk.get_global_rect()
+		most = maxf(most, talk.end.x)
+		for one: Control in [hud._warning, hud._line]:
+			var box: Rect2 = one.get_global_rect()
+			if not hud._talk.visible or not one.visible or box.intersects(talk) or box.intersects(hud._map.get_global_rect()) or absf(box.get_center().x - hud._root.size.x * 0.5) > 2.0 or box.size.y > 100.0:
+				over.append("%s %s" % [text, box])
+	_check("Middle: no warning reaches into what they tell each other, or the small map", over.is_empty() and said.size() > 10, "%d of %d: %s, talk to %.0f" % [over.size(), said.size(), over.slice(0, 2), most])
 
 
 ## What the small map's marks are, while he looks from above.

@@ -155,6 +155,7 @@
 | P2-126: 64 pieces of talk with a longer breath, and a bet that broke when talk was turned off (his words of 2026-12-29: "Go hard on these tonight, especially on dialogue"; spec v2.40) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | P2-127: a first run looked at every two seconds, and the game stops when its window isn't in front (his words of 2026-12-29: basic loops and QoL/UI "tight tight tight"; spec v2.41) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | P2-128: four stations nobody new had looked at, and what four strangers didn't get there (his words of 2026-12-29: basic loops and QoL/UI "tight tight tight"; spec v2.42) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
+| P2-129: Ninefold Descent, The Ferry, The Pass and The Lake, and what four strangers didn't get there: warnings beside the talk, the camera and Auntie, an arrow to a hole, his best of each run on Roshar (his words of 2026-12-29: basic loops and QoL/UI "tight tight tight"; spec v2.43) | Feature | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

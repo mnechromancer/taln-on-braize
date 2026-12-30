@@ -47,6 +47,8 @@ var also: KitStation
 ## What the run that is over has opened: stations, or the whole way.
 var opened: Array[KitStation] = []
 var opened_way: bool = false
+## His best of this run on Roshar before now, 0 for none.
+var past_before: float = 0.0
 ## Everything he does without on top of the station's own thing: that one, or all
 ## he has given up on the whole way.
 var without: Array[KitStation] = []
@@ -361,6 +363,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	elif is_past():
 		talk.stop()
 		var number: float = past.number() if past else 0.0
+		past_before = Meta.state().past_best.get(station.id, 0.0)
 		Meta.state().mark_past(station.id, outcome == Cycle.Outcome.HELD, number if number > 0.0 else Cycle.director().play_time, number > 0.0)
 	elif is_trying:
 		talk.stop()

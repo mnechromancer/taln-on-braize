@@ -150,7 +150,7 @@ const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_GOES_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
 const AIM_WALKS := "Bring it down before it gets to the Well."
-const AIM_WALKS_LEFT := "Bring it down.  %d m to the Well"
+const AIM_WALKS_LEFT := "Bring it down. It has %d m left to the Well."
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
 		&"first": "first", &"second": "second", &"third": "third", &"back": "back"}
@@ -348,19 +348,19 @@ const PAST: Dictionary[StringName, Dictionary] = {
 		"icon": &"ferry",
 		"name": "The Ferry",
 		"kit": "\"It was only supposed to be for the morning.\"",
-		"rule": "Ten people get on each boat. You go down once here.",
+		"rule": "Ten people get on each boat. When you go down here, it's over.",
 	},
 	&"pass": {
 		"icon": &"auntie",
 		"name": "The Pass",
 		"kit": "\"They had one animal, and she had all the pots.\"",
-		"rule": "They walk north with her. She stops when somebody is in the way.",
+		"rule": "Auntie is the big one with the load. They walk north with her, and she stops when somebody is in the way.",
 	},
 	&"lake": {
 		"icon": &"lake",
 		"name": "The Lake",
 		"kit": "\"They've got other boats.\"",
-		"rule": "It goes out and comes back. While it's out they fetch the fish.",
+		"rule": "The lake goes out and comes back. While it's out, people from the huts fetch fish. Keep the huts standing.",
 	},
 }
 const PAST_WELL: Dictionary[StringName, String] = {
@@ -381,18 +381,18 @@ const END_STORMS := "%d storms took %d of them"
 const COPIES_NONE := "No copies yet"
 const COPIES_NEAR := "%d of them, the nearest %d m from the town"
 const END_COPIES := "%d copies of you broken, %d got into the town"
-const FERRY_AIM := "Keep them off the landing."
-const FERRY_ALONE := "They're away. Stay up as long as you can."
-const FERRY_LAST := "That was the last of them"
-const FERRY_LEAVES := "Boat leaves in %d"
-const FERRY_BACK := "Boat back in %d"
-const FERRY_COUNT := "%d waiting, %d over"
-const FERRY_DONE := "%d over"
+const FERRY_AIM := "Keep them off the landing while the people cross."
+const FERRY_ALONE := "The boats are gone. Stay up as long as you can."
+const FERRY_LAST := "That was the last boat"
+const FERRY_LEAVES := "Boat leaves in %d s"
+const FERRY_BACK := "Boat back in %d s"
+const FERRY_COUNT := "%d people waiting, %d across"
+const FERRY_DONE := "%d people across"
 const FERRY_LOST := "%d of them gone"
-const FERRY_TITLE := "%d of them got over."
-const END_FERRY := "%d people over, %d not"
+const FERRY_TITLE := "%d of them got across."
+const END_FERRY := "%d people across, %d not"
 const WALK_AIM := "Get them to the pass."
-const WALK_AIM_FORTRESS := "Break the Fortress on their road."
+const WALK_AIM_FORTRESS := "Break the Fortress ahead of Auntie."
 const WALK_AIM_BEHIND := "The Thunderclast is right behind them."
 const WALK_GOES := "Walking"
 const WALK_HURRIES := "Running"
@@ -408,7 +408,7 @@ const LAKE_IN := "The lake is in. It goes in %d s"
 const LAKE_GOES := "The lake goes out. Away from the holes"
 const LAKE_OUT := "The lake is out for %d s"
 const LAKE_COMES := "The lake comes back"
-const LAKE_COUNT := "%d baskets"
+const LAKE_COUNT := "%d baskets of fish"
 const LAKE_SAY_GOES := "The lake goes out. Keep away from the holes"
 const LAKE_SAY_OUT := "It's out. They go for the fish"
 const LAKE_SAY_COMES := "The lake comes back"
@@ -600,8 +600,8 @@ const HABITS: Dictionary[StringName, Dictionary] = {
 	},
 	&"hand": {
 		&"rose": "It goes for the Well",
-		&"marks": "It comes after you under the ground. Get out of the purple ring",
-		&"again": "Or hold {under} in its ring until it has closed. Let go, and you break it open",
+		&"marks": "It comes up under you. Get out of the purple ring",
+		&"again": "Or hold {under} in the ring, let the hand close, then let go",
 		&"stuck": "The Thunderclast is stuck. Hit it now",
 	},
 }
@@ -647,9 +647,9 @@ const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
-const LIGHT_OUT := "You put out a light up there. %d of 9 left"
-const LIGHT_LAST := "You put out the last light up there"
-const LIGHT_BACK := "A light up there is back. %d of 9 now"
+const LIGHT_OUT := "A light behind the map went out, one for each run you hold here. %d of 9 left"
+const LIGHT_LAST := "The last of the nine lights behind the map went out"
+const LIGHT_BACK := "A light behind the map is back. %d of 9 now"
 ## The Well closed at a station: the next time there.
 ## What the run gave him, first on the end screen (P2-119): what he is asked once he
 ## goes on, and where he can go now.
@@ -668,6 +668,15 @@ const END_DOWNS := ["You never went down", "You went down once", "You went down 
 const END_COMBOS := "%d of 12 combos"
 const END_FASTEST := "Your fastest landing: %d m/s"
 const END_FASTEST_YET := "%d m/s"
+## His best of a run on Roshar (P2-129): how many of what, or how fast.
+const PAST_BEST: Dictionary[StringName, String] = {
+	&"eleven": "The town stood, in %d:%02d",
+	&"night": "The town stood, in %d:%02d",
+	&"ferry": "%d people across",
+	&"pass": "%d people at the pass",
+	&"lake": "%d baskets of fish",
+}
+const PAST_SO_FAR := "Best so far: %s"
 ## What Toa'uma bets he can't do (P2-116, KitBets): on the screen, with how many or
 ## how long. The words have to be right for each number he may ask for.
 const BETS: Dictionary[StringName, String] = {
@@ -681,7 +690,7 @@ const BETS: Dictionary[StringName, String] = {
 	&"clean": "%d s with them round you, and not one blow",
 }
 const BET_CARD := ["Toa'uma bets you can't", "Do it before the bar runs out: he shouts, they all stagger, and every button is ready. Or a stone goes into his pot, and he shouts farther the next time."]
-const BET_DONE := "Done. He shouts once they are near"
+const BET_DONE := "Done. Toa'uma shouts once they are near"
 const BET_NOT := "A stone for his pot"
 ## How far he is with it: how long so far, or the most in one go.
 const BET_ON := "Bet: %s"
@@ -861,6 +870,11 @@ static func stones(many: int) -> String:
 
 static func marks(times: int) -> String:
 	return STORY_MARKS[2] % times if times > 1 else STORY_MARKS[times]
+
+
+static func past_best(id: StringName, number: float) -> String:
+	var line: String = PAST_BEST[id]
+	return line % [int(number) / 60, int(number) % 60] if line.count("%") > 1 else counted(line % roundi(number))
 
 
 static func light_line(went_out: bool, out: int) -> String:

@@ -260,22 +260,23 @@ func _middle() -> Vector3:
 
 ## What is in the way from here to there. A wall or a tower of his isn't, nearer than this
 ## (metres): what stands between him and the camera is cut down to its foot (kit_stone.gdshader).
+## Auntie isn't either: she gets a hole. With her at his back the camera stood inside her (P2-129).
 func _ray(from: Vector3, to: Vector3, through_his: float = 0.0) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, SOLID_MASK)
 	var past: Array[RID] = [(target as CollisionObject3D).get_rid()]
 	while true:
 		query.exclude = past
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-		if hit.is_empty() or not is_his(hit.collider) or from.distance_to(hit.position) >= through_his:
+		if hit.is_empty() or not opens_up(hit.collider) or from.distance_to(hit.position) >= through_his:
 			return hit
 		past.append(hit.rid)
 	return {}
 
 
-## Something Earthshaper raised.
-static func is_his(body: Object) -> bool:
+## Something Earthshaper raised, or Auntie: he is seen through it.
+static func opens_up(body: Object) -> bool:
 	var of: Node = (body as Node).get_parent() if body is Node else null
-	return of is KitBlock or of is KitTower
+	return of is KitBlock or of is KitTower or of is KitAuntie
 
 
 # --- the player's hand -----------------------------------------------------------

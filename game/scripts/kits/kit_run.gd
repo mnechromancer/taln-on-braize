@@ -1471,6 +1471,14 @@ func says_well() -> bool:
 			and not (story.past and story.past.aim_text() != "")
 
 
+## The picture beside it.
+func aim_icon() -> StringName:
+	if says_well():
+		return KitMenu.GOAL_ICONS[layout.goal]
+	var own: StringName = story.past.aim_icon() if story.past else &""
+	return own if own != &"" else &"fortress" if breaker.is_shut else breaker.icon()
+
+
 ## What he should do now, for the HUD.
 func aim_text() -> String:
 	if says_well():

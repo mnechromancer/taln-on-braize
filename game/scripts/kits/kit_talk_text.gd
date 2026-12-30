@@ -2817,7 +2817,7 @@ U: It caught only dirt. Ha!
 U: Eyes are open! On knuckles, there!
 
 # bark.hand_met
-T: Can it let go of that?
+T: Can it let go of that rock?
 U: Not soon. Go!
 
 U: That was loud.

@@ -49,6 +49,8 @@ const TALK_WIDE := 520.0
 const STORY_WIDE := 320.0
 const STORY_AT := Vector2(16.0, 92.0)
 const TALK_STEP := 130.0
+## What is said in the middle stays this far from both edges: a story reaches so far in.
+const MIDDLE_FROM := 420.0
 const NEXT_WIDE := 90.0
 const HOW_LONG_HIGH := 3.0
 const NEXT_BESIDE := 12.0
@@ -124,6 +126,7 @@ var _map: KitMap
 var _legend: KitLegend
 var _pointer: KitPointer
 var _eye: KitEyeMark
+var _keep: KitKeepMark
 var _mark: KitGoalMark
 ## The kit and the button the card that is up is about; empty: it is no such card.
 var _teaches: Array[StringName] = []
@@ -242,6 +245,11 @@ func _ready() -> void:
 	_eye.hud = self
 	_root.add_child(_eye)
 	_eye.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_keep = KitKeepMark.new()
+	_keep.run = run
+	_keep.hud = self
+	_root.add_child(_keep)
+	_keep.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top()
 	_build_bottom()
 	_build_card()
@@ -885,6 +893,7 @@ func _build_kit() -> Control:
 ## A line over the middle, for a moment.
 func say(text: String) -> void:
 	_line.text = KitText.with_buttons(text)
+	_fit_middle(_line, _line)
 	_line_left = LINE_SECONDS
 	_lacks.clear()
 	var kit: Kit = run.hand
@@ -910,7 +919,23 @@ func _see_what_he_lacks() -> void:
 ## The same for what he has to get out of.
 func warn(text: String) -> void:
 	_warning_text.text = KitText.with_buttons(text)
+	_fit_middle(_warning_text, _warning)
 	_warning_left = WARN_SECONDS
+
+
+## In two rows of about the same length where one would reach into what they tell each other.
+func _fit_middle(label: Label, plate: Control) -> void:
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.custom_minimum_size.x = 0.0
+	var wide: float = _width_of(label, label.text)
+	# What stands beside the words on their plate.
+	var beside: float = plate.get_combined_minimum_size().x - wide
+	var room: float = _root.size.x - MIDDLE_FROM * 2.0 - beside
+	var rows: int = ceili(wide / maxf(room, 1.0))
+	if rows > 1:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = minf(ceilf(wide / rows * 1.15), room) + (beside if plate == label else 0.0)
+	plate.reset_size()
 
 
 ## It is over: whoever still reads that he has to get out of there gets out of nothing.
@@ -1062,7 +1087,7 @@ func _process(delta: float) -> void:
 	visible = true
 	var dt: float = KitClock.real_delta(delta)
 	_aim.text = KitText.with_buttons(run.aim_text())
-	_aim_icon.shown = KitMenu.GOAL_ICONS[run.layout.goal] if run.says_well() else (&"fortress" if run.breaker.is_shut else run.breaker.icon())
+	_aim_icon.shown = run.aim_icon()
 	_show_well()
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
@@ -1111,12 +1136,14 @@ func _process(delta: float) -> void:
 	_warning_left -= dt
 	_warning.visible = _warning_left > 0.0
 	if _warning.visible:
+		_warning.reset_size()
 		_warning.modulate.a = clampf(_warning_left * 4.0, 0.0, 1.0)
 		_warning.size = _warning.get_combined_minimum_size()
 		_warning.position = Vector2(roundf((_root.size.x - _warning.size.x) * 0.5), maxf(home, least) + middle)
 		least = _warning.position.y + _warning.size.y + 6.0 - middle
-	_line.offset_bottom += maxf(home, least) - _line.offset_top
 	_line.offset_top = maxf(home, least)
+	# As high as its rows now: they are counted a frame after it is so wide.
+	_line.offset_bottom = _line.offset_top + _line.get_combined_minimum_size().y
 	_card_left -= dt
 	_card_up += dt
 	_put_card_aside()
@@ -1450,7 +1477,7 @@ func _show_pops(dt: float) -> void:
 	var cam: Camera3D = run.camera().view_camera()
 	# Each keeps out of the ones before it as well.
 	var full: Array[Rect2] = taken + _elite_marks.boxes() + _cross.boxes()
-	for mark: KitPointer in [_mark, _pointer, _eye]:
+	for mark: KitPointer in [_mark, _pointer, _eye, _keep]:
 		if mark.is_visible_in_tree():
 			full.append(mark.box())
 	for one: Dictionary in _pops:

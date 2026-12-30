@@ -578,6 +578,9 @@ func ask_past() -> void:
 	for station in run.story.tuning.past:
 		var words: Dictionary = KitText.station(station.id)
 		_row(words.name, "%s\n%s" % [words.kit, words.rule], KitLook.PALETTE.color(&"day_low"), _go_to_station.bind(station), words.icon)
+		var best: float = Meta.state().past_best.get(station.id, 0.0)
+		if best > 0.0:
+			MenuLook.tag(_rows[-1], KitText.PAST_SO_FAR % KitText.past_best(station.id, best), KitIcons.image(&"tally", 1), MenuLook.TEXT)
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
 
@@ -1018,6 +1021,8 @@ func end_facts() -> Array[Array]:
 	var time: String = KitText.END_TIME % [seconds / 60, seconds % 60]
 	facts.append([&"time", time] if run.story.past else [&"time", time, time, KitText.BIG_TIME])
 	# How many of them there are is all that counts then, not how fast he was.
+	if run.story.past and run.story.past_before > 0.0 and end_best().is_empty():
+		facts.append([&"tally", KitText.PAST_SO_FAR % KitText.past_best(run.story.station.id, run.story.past_before)])
 	if run.story.past and dark:
 		return facts
 	facts.append([&"fell", KitText.END_KILLS % run.kills] if run.story.past else [&"fell", KitText.END_KILLS % run.kills, str(run.kills), KitText.BIG_KILLS])
@@ -1044,6 +1049,10 @@ func end_facts() -> Array[Array]:
 func end_best() -> Array[Array]:
 	var out: Array[Array] = []
 	if run.story.is_past():
+		var id: StringName = run.story.station.id
+		var best: float = Meta.state().past_best.get(id, 0.0)
+		if run.story.past_before > 0.0 and best != run.story.past_before:
+			out.append([KitText.PAST[id].icon, KitText.past_best(id, best)])
 		return out
 	if run.meteor().owned and run.beat_fastest:
 		out.append([&"fast", KitText.END_FASTEST_YET % roundi(run.meteor().fastest)])

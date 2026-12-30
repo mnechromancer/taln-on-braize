@@ -84,6 +84,16 @@ func wave_wait(usual: float) -> float:
 	return usual
 
 
+## The picture beside what he should do now, or "" for the usual one.
+func aim_icon() -> StringName:
+	return &""
+
+
+## The place on the ground he has to keep away from now, with an arrow to it, or null.
+func keep_from() -> Variant:
+	return null
+
+
 ## Whether the run is over once he goes down.
 func ends_when_down() -> bool:
 	return false

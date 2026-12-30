@@ -21,6 +21,8 @@ const STANDABLE := 0.6
 const FEEL := 0.12
 const LIFT := 0.02
 const TURNS := 4
+## The ground is at 0 everywhere: so far under it he can only have been pressed through.
+const LOWEST := -3.0
 
 ## He came down hard enough to count: his whole speed as he hit, and the part
 ## of it that was a fall.
@@ -163,6 +165,11 @@ func _physics_process(delta: float) -> void:
 			_run(delta)
 		State.AIR:
 			_fly(delta)
+	if global_position.y < LOWEST:
+		# Something big pressed him through the ground. Nothing down there stops him.
+		global_position = room_near(global_position)
+		velocity = Vector3.ZERO
+		reset_physics_interpolation()
 	airborne = state == State.AIR
 	launched = airborne
 	_face(delta)

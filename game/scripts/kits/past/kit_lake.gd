@@ -264,9 +264,25 @@ func _gush() -> void:
 			run.fx.puff(hole + Vector3.UP * _rng.randf_range(0.5, 5.0), 7, KitLook.PALETTE.color(&"day_low"), 9.0, 0.3)
 
 
+## The holes draw him, or are about to.
+func _draws() -> bool:
+	return state == At.GOES or state == At.IN and left < 2.5
+
+
+## The nearest hole, as long as it draws him where he is.
+func keep_from() -> Variant:
+	var from: Vector3 = run.taln().global_position
+	var best: Variant = null
+	if _draws():
+		for hole in open_holes():
+			if hole.distance_to(from) < station.hole_reach and (best == null or hole.distance_to(from) < (best as Vector3).distance_to(from)):
+				best = hole
+	return best
+
+
 ## Away from the holes while they draw.
 func safe_place(from: Vector3) -> Variant:
-	if state != At.GOES and not (state == At.IN and left < 2.5):
+	if not _draws():
 		return null
 	for hole in open_holes():
 		var out: Vector3 = from - hole
