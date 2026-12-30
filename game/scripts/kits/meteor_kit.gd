@@ -43,6 +43,7 @@ var _down: bool = false
 var _pressed_at: float = -9.0
 var _dragged: float = 0.0
 var _caught_speed: float = 0.0
+var _kept_times: int = 0
 var _caught_left: float = 0.0
 var _strike_left: float = 0.0
 var _landed_speed: float = 0.0
@@ -77,6 +78,7 @@ func _reset() -> void:
 	bounces = 0
 	landings = 0
 	fastest = 0.0
+	_kept_times = 0
 	dive = 0.0
 	_trampled.clear()
 	_cairn = null
@@ -132,14 +134,22 @@ func _push() -> void:
 		_begin_wind()
 
 
+## He goes on with all of it. In words only the first few times in a run: after
+## that the gauge round the mark says it (KitHud.KitCross).
+func _kept(words: String) -> void:
+	_kept_times += 1
+	if _kept_times <= tuning.kept_said:
+		run.say(words)
+	kept_speed.emit()
+
+
 func _begin_wind() -> void:
 	# Right after a landing he still has all of it.
 	var clean: bool = taln.since_landing < tuning.clean_window and _landed_speed > 12.0 and not _counted
 	if clean:
 		_counted = true
 		_add_to_chain()
-		run.say(KitText.IN_TIME % _landed_speed)
-		kept_speed.emit()
+		_kept(KitText.IN_TIME % _landed_speed)
 	wound = 0.0
 	had = _landed_speed if clean else taln.speed()
 
@@ -383,8 +393,7 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 	run.shake(clampf(speed / 70.0, 0.1, 0.5))
 	run.sounds.play(&"bank", at, 0.55 + minf(0.45, speed / 60.0), KitSounds.up(chain - 1))
 	if chain > 1:
-		run.say(KitText.IN_A_ROW % [chain, taln.whole_speed()])
-		kept_speed.emit()
+		_kept(KitText.IN_A_ROW % [chain, taln.whole_speed()])
 	if _cairn and is_instance_valid(_cairn) and stone == _cairn.body:
 		_shatter()
 	if _down and in_hand:
@@ -493,8 +502,7 @@ func _land(speed: float, _fall: float) -> void:
 	thrown = false
 	if early:
 		_add_to_chain()
-		run.say(KitText.IN_TIME % speed)
-		kept_speed.emit()
+		_kept(KitText.IN_TIME % speed)
 		wound = 0.0
 		had = minf(taln.body.top_speed, speed)
 	else:

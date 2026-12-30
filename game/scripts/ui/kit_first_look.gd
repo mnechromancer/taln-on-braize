@@ -1,11 +1,13 @@
 class_name KitFirstLook
 extends KitLandView
 ## The first time he is on a map of Braize he is shown it (P2-96): what stands
-## behind it from close by, the place's name under it, then the camera comes down
+## behind it from close by, the place's name in the dark under it, then the camera comes down
 ## to him. Any button ends it. No wave comes and nobody talks until it is over,
 ## and he is shown each map once (MetaState.looked_at).
 
-const NAME_SIZE := 46
+const NAME_BIG := 3
+## From the right edge to where it says that he needn't wait.
+const BESIDE := 40.0
 
 ## He can do things again; the camera is still on its way down.
 var is_over: bool = false
@@ -16,10 +18,12 @@ var _begins: Label
 
 func _ready() -> void:
 	name = "FirstLook"
-	_build(KitText.station(_run.story.station.id).name if _run.story.is_on() else KitText.MAPS[_run.layout.id][0], NAME_SIZE)
+	_build(KitText.station(_run.story.station.id).name if _run.story.is_on() else KitText.MAPS[_run.layout.id][0], NAME_BIG)
 	_begins = MenuLook.label(KitText.ANY_BUTTON, 15, MenuLook.DIM)
-	_begins.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_begins.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_begins.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_begins.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_begins.offset_left = -BESIDE
+	_begins.offset_right = -BESIDE
 	_begins.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_begins)
 	_run.sounds.tell(&"first_look")

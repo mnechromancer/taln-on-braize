@@ -31,6 +31,8 @@ const TEACH_AFTER := 0.8
 const TEACH_LEAST := 2.0
 const TEACH_MOST := 14.0
 const LINE_SECONDS := 1.8
+## How far under the middle it stands while he is under the map.
+const LINE_BELOW := 96.0
 ## A warning stays longer than anything else said there.
 const WARN_SECONDS := 3.0
 const POP_SECONDS := 0.9
@@ -41,17 +43,28 @@ const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
 const TALK_STEP := 130.0
 const NEXT_WIDE := 90.0
-const HEALTH_WIDE := 260.0
+const HEALTH_WIDE := 330.0
+## Where his Health was, and what a blow has just taken off it: how long that
+## stays, and how fast it goes then (shares a second).
+const LOST := Color("4a453d")
+const STRUCK_STAYS := 0.45
+const STRUCK_GOES := 0.9
 ## How much of its end shines while it comes back, and when he is told that it does.
 const MENDS_WIDE := 4.0
 const HEALTH_LOW := 0.7
 ## So far outside one of their marks he is told what it is.
 const RING_NEAR := 1.5
-const CARD_WIDE := 288.0
+const CARD_WIDE := 264.0
 ## How a card comes in from the side, so he sees that one is there.
 const CARD_COMES := 0.2
 const CARD_FROM := 60.0
-const SLOT_WIDE := 66.0
+const SLOT_WIDE := 54.0
+## Between what his kit does and his ways out.
+const WAYS_GAP := 6.0
+const MOUSE_PICTURES: Dictionary[int, StringName] = {-MOUSE_BUTTON_LEFT: &"mouse_left", -MOUSE_BUTTON_RIGHT: &"mouse_right"}
+const PAD_PICTURES: Dictionary[String, StringName] = {
+	"Cross": &"pad_cross", "Circle": &"pad_circle", "Square": &"pad_square", "Triangle": &"pad_triangle",
+}
 ## An ability that is ready again lights up for this long.
 const READY_SECONDS := 0.35
 ## But only if he had to wait for longer than this.
@@ -76,6 +89,10 @@ var _health: Dictionary
 var _heart: KitIcon
 ## The end of his Health that comes back just now.
 var _mends: ColorRect
+## What the last blow took off it, how much of the bar that reaches, and how long it still stays.
+var _struck_off: ColorRect
+var _was_at: float = 1.0
+var _struck_left: float = 0.0
 var _light: Dictionary
 var _light_text: Label
 var _light_plate: Control
@@ -209,7 +226,7 @@ func _ready() -> void:
 	_map.offset_top = -small.y * 0.5 - 40.0
 	_map.offset_bottom = small.y * 0.5 - 40.0
 	for i in POPS:
-		var label := _text("", 18, TEXT)
+		var label := MenuLook.in_slab(_text("", 18, TEXT))
 		label.visible = false
 		_root.add_child(label)
 		_pops.append({"label": label, "at": Vector3.ZERO, "left": 0.0})
@@ -274,7 +291,9 @@ func set_up() -> void:
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
 	run.shots.marked.connect(_on_marked)
+	run.landed_hard.connect(func(_at: Vector3, speed: float, _hits: int) -> void: _cross.landed(speed))
 	run.meteor().kept_speed.connect(func() -> void:
+		_cross.kept()
 		if Meta.state().know_kit_hint(&"speed"):
 			card(KitText.SPEED_CARD[0], KitText.SPEED_CARD[1], run.meteor().color(), &"", &"fast"))
 	run.breaker_rose.connect(func() -> void:
@@ -360,6 +379,10 @@ func _text(text: String, size: int, color: Color) -> Label:
 	return label
 
 
+static func _width_of(label: Label, text: String) -> float:
+	return label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size(&"font_size")).x
+
+
 ## Small words need something dark behind them: rings, light and bright stone
 ## all come by down there.
 func _backed(what: Control, beside: float, over: float) -> PanelContainer:
@@ -437,7 +460,7 @@ func _build_top() -> void:
 	column.add_child(aim)
 	_aim_icon = KitIcons.image(&"fortress", 1)
 	aim.add_child(_aim_icon)
-	_aim = _text("", 20, TEXT)
+	_aim = MenuLook.in_slab(_text("", 20, TEXT))
 	aim.add_child(_aim)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -492,7 +515,7 @@ func _build_top() -> void:
 			one.visible = false
 		_elites.append(bar)
 	column.add_child(_build_talk())
-	_line = _text("", 24, TEXT)
+	_line = MenuLook.in_slab(_text("", 24, TEXT))
 	_line.add_theme_stylebox_override(&"normal", _dark(DARK_LINE, 12.0, 1.0))
 	_line.add_theme_constant_override(&"outline_size", 9)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -583,32 +606,45 @@ func _build_bottom() -> void:
 	_bottom = column
 
 	column.add_child(_build_next_up())
-	var slots := HBoxContainer.new()
-	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slots.add_theme_constant_override(&"separation", 6)
-	slots.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(slots)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 3)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
 	for button in SLOTS:
-		slots.add_child(_build_slot(button))
+		_slots[button] = _build_tile(button)
+		_slots[button].merge({"waited": 0.0, "lit": 0.0, "refused": false})
+		row.add_child(_slots[button].box)
+	# Out of there: his leap and the way under the map, whatever kit he has.
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.custom_minimum_size.x = WAYS_GAP
+	row.add_child(gap)
+	for button: StringName in [&"space", &"under"]:
+		_ways_out[button] = _build_tile(button)
+		row.add_child(_ways_out[button].box)
 
 	var health := HBoxContainer.new()
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	health.add_theme_constant_override(&"separation", 8)
+	health.add_theme_constant_override(&"separation", 6)
 	health.alignment = BoxContainer.ALIGNMENT_CENTER
-	_health_row = _backed(health, 8.0, 2.0)
+	_health_row = _backed(health, 6.0, 1.0)
 	_health_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_health_row)
-	_heart = KitIcons.image(&"health", 2)
+	_heart = KitIcons.image(&"health", 1)
 	health.add_child(_heart)
-	_health = _bar(Vector2(HEALTH_WIDE, 14.0), KitLook.PALETTE.color(&"bone"))
+	_health = _bar(Vector2(HEALTH_WIDE, 14.0), KitLook.PALETTE.color(&"agony_dark"))
+	(_health.back as ColorRect).color = LOST
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.add_child(_health.back)
+	_struck_off = ColorRect.new()
+	_struck_off.color = KitLook.PALETTE.color(&"honor")
+	_struck_off.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(_health.back as Control).add_child(_struck_off)
 	_mends = ColorRect.new()
 	_mends.color = KitLook.PALETTE.color(&"honor")
 	_mends.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(_health.back as Control).add_child(_mends)
-	for button: StringName in [&"space", &"under"]:
-		health.add_child(_build_way_out(button))
 
 
 ## The kit that comes into his hand by itself, over the buttons it changes.
@@ -639,29 +675,6 @@ func _show_next_up() -> void:
 	_fill(_next_bar, run.story.kit_left / run.story.by(KitStation.Rule.NAMES).kit_warning)
 
 
-## Out of there: his leap and the way under the map, whatever kit he has.
-func _build_way_out(button: StringName) -> Control:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override(&"separation", 5)
-	var room := MarginContainer.new()
-	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(room)
-	var icon: KitIcon = KitIcons.image(&"leap" if button == &"space" else &"under", 2)
-	room.add_child(icon)
-	var words := VBoxContainer.new()
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_theme_constant_override(&"separation", -4)
-	row.add_child(words)
-	var called := _text("", 13, TEXT)
-	words.add_child(called)
-	var key := _text("", 13, DIM)
-	words.add_child(key)
-	_ways_out[button] = {"box": row, "room": room, "icon": icon, "name": called, "key": key, "no": 0.0}
-	return row
-
-
 ## What is new, in the corner under the small map: over his buttons it lay on
 ## him and whoever was at his feet.
 func _build_card() -> void:
@@ -681,7 +694,9 @@ func _build_card() -> void:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override(&"separation", 2)
 	beside.add_child(words)
-	_card_name = _text("", 20, TEXT)
+	_card_name = MenuLook.in_slab(_text("", 20, TEXT))
+	_card_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_name.add_theme_constant_override(&"line_spacing", 0)
 	words.add_child(_card_name)
 	_card_line = _text("", 16, TEXT)
 	_card_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -718,35 +733,54 @@ func _build_kits() -> void:
 	column.add_child(_light_plate)
 
 
-func _build_slot(button: StringName) -> Control:
+## A button of his: what it does as a picture, under it the key and the word. All
+## of them in one low row, since he lands right over it.
+func _build_tile(button: StringName) -> Dictionary:
 	var box := PanelContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = DARK
 	style.border_width_bottom = 3
 	style.set_content_margin_all(5.0)
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 4.0
+	style.border_color = DIM
 	box.add_theme_stylebox_override(&"panel", style)
-	var words := VBoxContainer.new()
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 1)
+	column.custom_minimum_size.x = SLOT_WIDE
+	box.add_child(column)
+	var icon: KitIcon = KitIcons.image(&"light", 2)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(icon)
+	var words := HBoxContainer.new()
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_theme_constant_override(&"separation", 1)
-	words.custom_minimum_size.x = SLOT_WIDE
-	box.add_child(words)
-	# The mouse's two buttons are drawn, since a word for them is long.
-	var top := HBoxContainer.new()
-	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	top.custom_minimum_size.y = 18.0
-	words.add_child(top)
-	var mouse := KitIcons.image(&"mouse_left", 1)
-	top.add_child(mouse)
-	var key := _text(KitText.button(button, true), 13, DIM)
-	top.add_child(key)
-	var icon: KitIcon = KitIcons.image(&"light", 3)
-	words.add_child(icon)
+	words.add_theme_constant_override(&"separation", 4)
+	column.add_child(words)
+	# The mouse's two buttons and a PlayStation's four shapes are drawn.
+	var drawn: KitIcon = KitIcons.image(&"mouse_left", 1)
+	drawn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_child(drawn)
+	var key := _text(KitText.button(button, true), 12, TEXT)
+	var cap := _dark(KitLook.PALETTE.color(&"ground_base"), 4.0, 0.0)
+	cap.border_width_bottom = 1
+	cap.border_color = KitLook.PALETTE.color(&"ground_mid")
+	key.add_theme_stylebox_override(&"normal", cap)
+	words.add_child(key)
 	var name_label := _text("", 13, TEXT)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_child(name_label)
-	_slots[button] = {"box": box, "key": key, "mouse": mouse, "name": name_label, "icon": icon, "style": style, "waited": 0.0, "lit": 0.0, "no": 0.0, "refused": false}
-	return box
+	return {"box": box, "style": style, "icon": icon, "mouse": drawn, "key": key, "name": name_label, "no": 0.0}
+
+
+## The key as he has it now: a picture where there is one.
+func _show_key(tile: Dictionary, button: StringName) -> void:
+	var word: String = KitText.button(button, true)
+	var picture: StringName = PAD_PICTURES.get(word, &"") if KitPad.on else MOUSE_PICTURES.get(KeySettings.of("kit_" + button), &"")
+	(tile.key as Label).text = word
+	(tile.key as Label).visible = picture == &""
+	(tile.mouse as Control).visible = picture != &""
+	if picture != &"":
+		(tile.mouse as KitIcon).shown = picture
 
 
 func _build_kit() -> Control:
@@ -917,7 +951,9 @@ func _process(delta: float) -> void:
 	_fill(_health, health.current / run.taln().tuning.max_health)
 	if health.current < _last_health - 0.5:
 		_hurt.color.a = minf(0.35, _hurt.color.a + (_last_health - health.current) / 120.0)
+		_struck_left = STRUCK_STAYS
 	_last_health = health.current
+	_show_struck_off(health.current / run.taln().tuning.max_health, dt)
 	_show_mending(health.current / run.taln().tuning.max_health)
 	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
 	_show_slots(dt)
@@ -934,16 +970,18 @@ func _process(delta: float) -> void:
 	_talk.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
 	# Under what they say, however many lines that has.
 	var middle: float = _root.size.y * 0.5
-	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible else _line_home
+	# From below he is in the upper half himself.
+	var home: float = LINE_BELOW if run.taln().state == KitTaln.State.UNDER else _line_home
+	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible else home
 	_warning_left -= dt
 	_warning.visible = _warning_left > 0.0
 	if _warning.visible:
 		_warning.modulate.a = clampf(_warning_left * 4.0, 0.0, 1.0)
 		_warning.size = _warning.get_combined_minimum_size()
-		_warning.position = Vector2(roundf((_root.size.x - _warning.size.x) * 0.5), maxf(_line_home, least) + middle)
+		_warning.position = Vector2(roundf((_root.size.x - _warning.size.x) * 0.5), maxf(home, least) + middle)
 		least = _warning.position.y + _warning.size.y + 6.0 - middle
-	_line.offset_bottom += maxf(_line_home, least) - _line.offset_top
-	_line.offset_top = maxf(_line_home, least)
+	_line.offset_bottom += maxf(home, least) - _line.offset_top
+	_line.offset_top = maxf(home, least)
 	_card_left -= dt
 	_card_up += dt
 	_put_card_aside()
@@ -964,8 +1002,9 @@ func _process(delta: float) -> void:
 			_card_name.add_theme_color_override(&"font_color", next[2])
 			_card_line.text = KitText.with_buttons(next[1])
 			# As wide as it needs, but clear of his Health beside it.
-			_card_line.custom_minimum_size.x = minf(CARD_WIDE, ceilf(_card_line.get_theme_font(&"font").get_string_size(
-					_card_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16).x) + 2.0)
+			var wide: float = maxf(_width_of(_card_line, _card_line.text), _width_of(_card_name, _card_name.text) if _card_name.visible else 0.0)
+			_card_line.custom_minimum_size.x = minf(CARD_WIDE, ceilf(wide) + 2.0)
+			_card_name.custom_minimum_size.x = _card_line.custom_minimum_size.x
 			_card_style.border_color = next[2]
 			_card_for = next[3]
 			_card_icon.shown = next[4]
@@ -1022,6 +1061,8 @@ func _see_what_is_taken() -> void:
 		there.append(bar.cell)
 	for button in _slots:
 		there.append(_slots[button].box)
+	for button in _ways_out:
+		there.append(_ways_out[button].box)
 	if _line_left > 0.0 and not _line.text.is_empty():
 		there.append(_line)
 	if _warning.visible:
@@ -1047,7 +1088,7 @@ func _build_warning() -> void:
 	row.add_theme_constant_override(&"separation", 10)
 	var icon := KitIcon.new()
 	icon.shown = &"warning"
-	_warning_text = _text("", 22, TEXT)
+	_warning_text = MenuLook.in_slab(_text("", 22, TEXT))
 	row.add_child(icon)
 	row.add_child(_warning_text)
 	_warning.add_child(row)
@@ -1083,6 +1124,18 @@ func _show_mending(share: float) -> void:
 		_mends.color.a = 0.4 + 0.6 * beat
 	if share < HEALTH_LOW and run.taln().is_up() and Meta.state().know_kit_hint(&"health"):
 		card(KitText.HEALTH_CARD[0], KitText.HEALTH_CARD[1] % roundi(run.taln().body.mend_delay), KitLook.PALETTE.color(&"bone"), &"", &"health")
+
+
+## What a blow has just taken off his Health stays pale for a moment, so he sees
+## how much it was.
+func _show_struck_off(share: float, dt: float) -> void:
+	_struck_left -= dt
+	if _struck_left <= 0.0:
+		_was_at = move_toward(_was_at, share, dt * STRUCK_GOES)
+	_was_at = maxf(_was_at, share)
+	_struck_off.visible = _was_at > share + 0.001
+	_struck_off.position = Vector2(2.0 + _health.wide * clampf(share, 0.0, 1.0), 2.0)
+	_struck_off.size = Vector2(_health.wide * (_was_at - clampf(share, 0.0, 1.0)), (_health.fill as ColorRect).size.y)
 
 
 func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
@@ -1162,11 +1215,7 @@ func _show_slots(dt: float) -> void:
 		(slot.box as Control).visible = there
 		if not there:
 			continue
-		(slot.key as Label).text = KitText.button(button, true)
-		var code: int = 0 if KitPad.on else KeySettings.of("kit_" + button)
-		(slot.mouse as Control).visible = code in [-MOUSE_BUTTON_LEFT, -MOUSE_BUTTON_RIGHT]
-		(slot.mouse as KitIcon).shown = &"mouse_right" if code == -MOUSE_BUTTON_RIGHT else &"mouse_left"
-		(slot.key as Label).visible = not (slot.mouse as Control).visible
+		_show_key(slot, button)
 		(slot.name as Label).text = "" if run.story.has_rule(KitStation.Rule.NAMES) else KitText.of(kit.id, ability)[0]
 		var icon: KitIcon = slot.icon
 		icon.shown = KitIcons.ability(kit.id, ability)
@@ -1196,18 +1245,21 @@ func _show_ways_out(dt: float) -> void:
 		var icon: KitIcon = one.icon
 		if button == &"space":
 			var drops: bool = taln.state == KitTaln.State.AIR and run.meteor().owned
-			icon.shown = &"drop" if drops else &"leap"
-			icon.share = float(not taln.dropping) if drops else 1.0 - taln.leap_left / taln.body.leap_cooldown
+			var below: bool = taln.state == KitTaln.State.UNDER
+			icon.shown = &"up" if below else (&"drop" if drops else &"leap")
+			icon.share = 1.0 if below else (float(not taln.dropping) if drops else 1.0 - taln.leap_left / taln.body.leap_cooldown)
 		else:
+			icon.shown = &"under"
 			icon.share = 1.0 - taln.under_left / taln.body.under_cooldown
-		(one.key as Label).text = KitText.button(button, true)
+		_show_key(one, button)
 		(one.name as Label).text = KitText.WAYS_OUT[icon.shown]
 		(one.name as Label).visible = not run.story.has_rule(KitStation.Rule.NAMES)
-		for label: Label in [one.name, one.key]:
-			label.modulate.a = 1.0 if icon.share >= 1.0 else 0.5
-		var aside: int = roundi(_shaken(one, dt))
-		(one.room as MarginContainer).add_theme_constant_override(&"margin_left", int(NO_FAR) + aside)
-		(one.room as MarginContainer).add_theme_constant_override(&"margin_right", int(NO_FAR) - aside)
+		(one.name as Label).modulate.a = 1.0 if icon.share >= 1.0 else 0.6
+		var style: StyleBoxFlat = one.style
+		style.border_color = Color(DIM, 1.0 if icon.share >= 1.0 else 0.4)
+		var aside: float = _shaken(one, dt)
+		style.content_margin_left = 5.0 + aside
+		style.content_margin_right = 5.0 - aside
 
 
 ## How far to one side a button stands that said no.
@@ -1270,17 +1322,50 @@ func _show_pops(dt: float) -> void:
 			label.modulate.a = clampf(one.left * 3.0, 0.0, 1.0)
 
 
-## The mark in the middle of the view: a dot, how far his thorn is drawn, and
-## the pace he has as Meteor.
+## The mark in the middle of the view: a small ring, how far his thorn is drawn,
+## how hard he hits as Meteor, and how soon the ground lets him up again.
 class KitCross:
 	extends Control
 
+	## Round the mark, open below: how fast he is, up to the most there is.
+	const GAUGE := 30.0
+	const FROM := PI * 0.75
+	const WHOLE := PI * 1.5
+	## What his last landing had stays marked for so long (seconds), and how many
+	## he has done in one go.
+	const LANDED := 0.7
+	const KEPT := 1.6
+
 	var run: KitRun
+	var _shown: float = 0.0
+	var _landed: float = 0.0
+	var _landed_left: float = 0.0
+	var _kept_left: float = 0.0
+
+	func kept() -> void:
+		_kept_left = KEPT
+
+	## Where on the gauge this speed is, 0 to 1.
+	func share_of(speed: float) -> float:
+		return clampf(speed / run.taln().body.top_speed, 0.0, 1.0)
+
+	## So fast one of these breaks when he lands on it.
+	func breaks(type: SwarmType) -> float:
+		return sqrt(type.hp / maxf(run.meteor().tuning.damage_share * run.meteor().power(), 0.001))
+
+	func landed(speed: float) -> void:
+		_landed = speed
+		_landed_left = LANDED
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	func _process(_delta: float) -> void:
+	func _process(delta: float) -> void:
+		var dt: float = KitClock.real_delta(delta)
+		var fast: bool = run.hand == run.meteor() and run.taln().whole_speed() > run.taln().body.move_speed + 1.5
+		_landed_left = maxf(0.0, _landed_left - dt)
+		_kept_left = maxf(0.0, _kept_left - dt)
+		_shown = move_toward(_shown, 1.0 if fast or _landed_left > 0.0 else 0.0, dt * 6.0)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -1292,8 +1377,16 @@ class KitCross:
 			return
 		var at: Vector2 = size * 0.5
 		var color: Color = run.hand.color()
-		draw_circle(at, 4.0, Color(0.0, 0.0, 0.0, 0.7))
-		draw_circle(at, 2.5, color)
+		draw_arc(at, 6.0, 0.0, TAU, 20, Color(0.0, 0.0, 0.0, 0.6), 4.0)
+		draw_arc(at, 6.0, 0.0, TAU, 20, TEXT, 1.5)
+		draw_circle(at, 1.5, color)
+		if run.taln().state == KitTaln.State.UNDER:
+			if run.story.fallen_share() > 0.0:
+				draw_arc(at, GAUGE, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.4), 5.0)
+				draw_arc(at, GAUGE, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - run.story.fallen_share()), 40, KitLook.PALETTE.color(&"honor"), 3.0)
+			return
+		if _shown > 0.0 and run.hand == run.meteor():
+			_draw_gauge(at, color)
 		var plague: PlagueKit = run.hand as PlagueKit
 		if plague:
 			if plague.sighted:
@@ -1305,6 +1398,29 @@ class KitCross:
 		if meteor and meteor.aiming and meteor.wound >= 0.0:
 			draw_arc(at, 20.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(meteor.had, 0.0, 1.0), 32, color, 3.0)
 
+
+	func _draw_gauge(at: Vector2, color: Color) -> void:
+		var speed: float = run.taln().whole_speed()
+		var here: float = share_of(speed)
+		draw_arc(at, GAUGE, FROM, FROM + WHOLE, 40, Color(0.0, 0.0, 0.0, 0.45 * _shown), 6.0)
+		draw_arc(at, GAUGE, FROM, FROM + WHOLE, 40, Color(TEXT, 0.22 * _shown), 2.0)
+		if here > 0.0:
+			draw_arc(at, GAUGE, FROM, FROM + WHOLE * here, 40, Color(color, _shown), 4.0)
+		if _landed_left > 0.0:
+			var most: float = clampf(_landed_left / LANDED * 2.0, 0.0, 1.0) * _shown
+			draw_arc(at, GAUGE + 5.0, FROM, FROM + WHOLE * share_of(_landed), 40, Color(TEXT, most), 2.0)
+		for mark: float in [breaks(run.walker), breaks(run.brute)]:
+			var way := Vector2.from_angle(FROM + WHOLE * share_of(mark))
+			var past: bool = maxf(speed, _landed if _landed_left > 0.0 else 0.0) >= mark
+			draw_line(at + way * (GAUGE - 6.0), at + way * (GAUGE + 6.0), Color(TEXT if past else DIM, _shown), 2.0)
+		if _kept_left > 0.0 and run.meteor().chain > 1:
+			var there: float = clampf(_kept_left * 3.0, 0.0, 1.0) * _shown
+			var picture: Texture2D = KitIcons.texture(&"fast")
+			draw_texture(picture, at + Vector2(GAUGE + 14.0, -picture.get_height() * 0.5), Color(1.0, 1.0, 1.0, there))
+			var words := str(run.meteor().chain)
+			var where := at + Vector2(GAUGE + 18.0 + picture.get_width(), MenuLook.SLAB_EM * 0.75)
+			draw_string_outline(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, 5, Color(0.0, 0.0, 0.0, 0.8 * there))
+			draw_string(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, Color(TEXT, there))
 
 	## The controller's own over the map, where the mouse would have its arrow.
 	func _draw_cursor(at: Vector2) -> void:
@@ -1360,12 +1476,13 @@ class KitMap:
 	func _draw() -> void:
 		if run.hand == null:
 			return
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.88))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.72))
 		_draw_roads()
 		var stone := Color(KitLook.PALETTE.color(&"ground_mid"), 0.9)
 		for one: KitStone in run.get_node(^"Map").get_children():
+			# Columns are all over the map: they are only there to find one's way by.
 			if one.radius > 0.0:
-				draw_circle(at(one.global_position), 2.0, stone)
+				draw_circle(at(one.global_position), 1.5, Color(stone, 0.5))
 			else:
 				var corner: Vector2 = at(one.global_position - one.size * 0.5)
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)

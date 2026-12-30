@@ -1421,6 +1421,26 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_108]
+script = "game/tools/checks/p2_108_checks.gd"
+about = "the four-kit run's buttons and Health in one low strip, what a blow took, the gauge for how hard he hits, himself under the map, the end screen's three numbers, the game's own letters"
+watch = [
+    "game/art/fonts/",
+    "game/data/tuning/kits/kit_figure_tuning.tres",
+    "game/data/tuning/kits/kit_meteor_tuning.tres",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/tools/checks/p2_108_checks.gd",
+]
+
 [suites.p2_100]
 script = "game/tools/checks/p2_100_checks.gd"
 about = "where a blow at him came from on the four-kit run: who says from where, the red arc round him on that side, many bites from one side, one from right under him"

@@ -121,6 +121,8 @@ var speed: KitSpeed
 var remains: KitRemains
 ## Whether a light behind the map went out with this run (1), or came back (-1).
 var light_turned: int = 0
+## Whether he came down faster in this run than in any before.
+var beat_fastest: bool = false
 ## While he is shown what stands behind a map he hasn't been on, or null.
 var first_look: KitFirstLook
 ## The camera on its way up to the light he put out, once the run is over.
@@ -1384,6 +1386,7 @@ func _end(how: Cycle.Outcome) -> void:
 	over = true
 	remains.keep()
 	_turn_a_light(how == Cycle.Outcome.HELD)
+	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
 	if hand:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)

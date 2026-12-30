@@ -21,6 +21,7 @@ art/
     <asset>/
       src/build.py           draws the frames and writes the sheet
       README.md              what it is, frame size, frames, timing, where the game uses it
+    font/                    the game's own letters: src/letters.txt, src/build.py (needs fonttools)
   sound/                     sounds, made by arithmetic (Node, no packages)
     <place>/
       src/synth.js           every take of every sound
@@ -31,6 +32,7 @@ art/
     music/                   its music: src/music.js (made with both of the others), src/build.mjs
 game/art/
   models/<asset>.glb         what the game loads
+  fonts/slab.ttf             the game's own letters
   sprites/<asset>.png        sprite sheets, with <asset>.json beside them: frame rects and timing
   sounds/<place>/<key>.wav   sounds, one file for each thing that happens
 ```

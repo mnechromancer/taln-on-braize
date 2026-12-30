@@ -5,7 +5,7 @@ extends KitLandView
 ## there, beside the end screen. A button cuts it short once it is up, not before: he was still hitting
 ## something a moment ago.
 
-const LINE_SIZE := 26
+const LINE_BIG := 2
 
 ## The end screen can come.
 var is_over: bool = false
@@ -15,7 +15,7 @@ var _turns: bool = false
 
 func _ready() -> void:
 	name = "LastLook"
-	_build(KitText.light_line(_run.light_turned > 0, Meta.state().lights_out.get(_run.layout.id, 0)) if _run.light_turned != 0 else "", LINE_SIZE)
+	_build(KitText.light_line(_run.light_turned > 0, Meta.state().lights_out.get(_run.layout.id, 0)) if _run.light_turned != 0 else "", LINE_BIG)
 	_dim(0.0, 0.0)
 
 

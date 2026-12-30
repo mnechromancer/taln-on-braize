@@ -189,6 +189,9 @@ func call_out(name: StringName) -> bool:
 		return false
 	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
 		return false
+	# That it is stuck he sees and hears each time. Once a run they shout it.
+	if String(name).ends_with("_stuck") and _last_call.has(name):
+		return false
 	_since_call = 0.0
 	_last_call[name] = _clock
 	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})

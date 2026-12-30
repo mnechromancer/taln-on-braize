@@ -254,7 +254,7 @@ func _check_words() -> void:
 	await _begin(&"earth")
 	var row: Rect2 = hud._health_row.get_global_rect()
 	_check("Words: his Health and both ways out stand on something dark", hud._health_row is PanelContainer and row.encloses((hud._health.back as Control).get_global_rect())
-			and hud._ways_out.values().all(func(one: Dictionary) -> bool: return row.encloses((one.box as Control).get_global_rect())), "%s" % row)
+			and hud._ways_out.values().all(func(one: Dictionary) -> bool: return (one.style as StyleBoxFlat).bg_color == KitHud.DARK), "%s" % row)
 	_check("Words: so does the wave", hud._light_text.get_parent().get_parent() is PanelContainer, "")
 	var shade: float = _shade()
 	scene = KitMapLayout.scene_of(&"eleven")

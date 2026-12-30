@@ -1944,6 +1944,23 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.22 — 2026-12-30 (P2-108: what two strangers saw in pictures of a first run)
+
+Two judges who had never heard of the game got 22 pictures of a first run at The Shelf, one of them as a player, one as somebody who reviews screens. Both put the same thing first: the buttons and his Health stood where he lands. After that came the view from under the ice (he is a dark spot), a gray Health bar that looks switched off, "speed" that nobody shows, a crosshair one can't find, and a stock font over a picture made of pixels.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | His buttons are one low row: what each does as a picture, under it the key and the word. Leap and Under are two more of the same kind, apart from the others. His Health is one bar under it. All of it is 92 pixels high, was 149. The mouse's buttons and a PlayStation's four shapes are drawn | `KitHud._build_tile`, `PAD_PICTURES` | He lands right behind it |
+| 2 | His Health is in his own orange, what is missing is gray and not black, and what a blow has just taken stays pale for 0.45 s | `_show_struck_off` | "Gray looks disabled", "the bar just looks shorter" |
+| 3 | The mark in the middle is a small ring. Round it, as Meteor, a gauge for how fast he is, with one mark where a landing breaks one of the many and one where it breaks a big one. His last landing stays on it for a moment, and beside it stands how many he has done in one go. "You keep your speed" and "3 in one go" are said in words three times in a run, then only shown | `KitHud.KitCross`, `kept_said` | "What makes a hit strong?" And the middle of the picture is free |
+| 4 | Under the map he is nearly twice as bright as anybody else there, with a line in his own color round him. He leaves no steps over himself, and everybody's are in the ice's squares. The first way out is "Up" there, and what is said stands under him. Fallen through, a ring shows how long that takes, and the line says that {space} takes him up at once | `him_below`, `him_below_line`, `kit_step.gdshader`, `KitStory.fallen_share` | "This happens a lot and there is nothing to do" |
+| 5 | A place's name, and what became of its light, stand in the dark under the picture | `KitLandView` | The name lay across the Thunderclast |
+| 6 | The end screen has time, how many and the Well as three big numbers. His fastest landing is kept, and one that beats it says so | `KitMenu.end_facts`, `MetaState.fastest_landing` | Seven small lines of the same size |
+| 7 | Letters of the game's own for titles, places, goals, warnings, a card's name and numbers: 80 of them, drawn as rows of pixels and made into a font. What has to be read at length stays as it was | `art/pixel/font`, `MenuLook.title`, `in_slab` | Both: "the boxes and the font don't share its style" |
+| 8 | The start screen has a big name and a line about him. Stations he can't go to yet are lighter, the small map lets more through and its columns are fainter | `START_LINE`, `StoryPath`, `KitMap` | |
+| 9 | From the listeners after v2.21: "stuck" is called once a run and most of its calls no longer end on "Hit it!". The sword can be given up after four pieces, the recruits and the bread after three. The kit bot's `--talk` log has the piece between two runs | `KitTalk.call_out`, `KitTalkText` | "Worst line, in every form". In nine runs one memory had come up |
+| 10 | A talk about who is who (`who`, from his third station on, five pieces): Chana, Jezrien and Ishar, Pailiah, Vedel, Battar. Two more pieces about the woman who brought Toa'uma, three more about the hill he was | `KitTalkText`, `KitText.TALKS`, an icon | Six listeners wanted more of these. Twelve pieces that each ended on a joke were found by Sonnet every time (24 of 24). Written plainer they were called AI 10 times in 24, people's pieces 14 times in 120. The two that both judges found are not in |
+
 ### v2.21 — 2026-12-30 (P2-107: a talk for each station, nothing said twice, the stations screen)
 
 The whole story as a bot played it after v2.20 went to two new readers. Both now know why he stays, both noticed by themselves what he had given up and named "Did I use to have a dog?" among the best of it. Neither knew what Toa'uma is. What they liked least were lines that came word for word twice ("Again! Do it again!") and "Fortress is down", four times.

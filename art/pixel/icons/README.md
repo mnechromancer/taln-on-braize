@@ -6,7 +6,7 @@ The four-kit run's icons and faces: kits, abilities, enemies, memories, stations
 | --- | --- |
 | Sheet | `game/art/sprites/icons.png` (+ `icons.json`), built by `src/build.py` |
 | Size | icons 16 x 16, faces 24 x 24 |
-| Count | 94 icons, 5 faces |
+| Count | 144 icons, 5 faces |
 | Kind | screen only, drawn at 1, 2 or 3 times its size, never between |
 | Used by | `KitIcons` (by name), `KitIcon` (on a screen), `StoryPath` |
 

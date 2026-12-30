@@ -223,7 +223,7 @@ func _disarm() -> void:
 func _build() -> void:
 	var column: VBoxContainer = MenuLook.panel(self, SHADE)
 	_cover = MenuLook.cover_of(column)
-	column.add_child(MenuLook.label(UiText.PAUSE_TITLE, 30, MenuLook.HONOR))
+	column.add_child(MenuLook.title(UiText.PAUSE_TITLE, 2, MenuLook.HONOR))
 	for id: StringName in UiText.PAUSE_ROWS:
 		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH, ICONS[id])
 		row.pressed.connect(press.bind(id))

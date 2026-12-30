@@ -67,7 +67,7 @@ func _build(column: VBoxContainer) -> void:
 	pane.custom_minimum_size = PANE
 	pane.add_theme_constant_override(&"separation", 4)
 	two.add_child(pane)
-	_title_of = MenuLook.label("", 22, MenuLook.HONOR)
+	_title_of = MenuLook.title("", 2, MenuLook.HONOR)
 	pane.add_child(_title_of)
 	_under = MenuLook.label("", 15, MenuLook.DIM)
 	pane.add_child(_under)

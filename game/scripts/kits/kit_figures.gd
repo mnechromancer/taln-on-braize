@@ -74,6 +74,8 @@ func set_up(of: KitRun) -> void:
 	material.set_shader_parameter("foe_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.foe_light(), sides.foe_line))
 	material.set_shader_parameter("army_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line))
 	material.set_shader_parameter("light_out", KitLook.PALETTE.color(&"sky").lerp(KitLook.PALETTE.color(&"ground_base"), 0.3))
+	material.set_shader_parameter("him_below", tuning.him_below)
+	material.set_shader_parameter("him_below_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"meteor"), tuning.him_below_line))
 	material.set_shader_parameter("army_near", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line_near))
 	for node: Node in run.find_children("*", "PixelView", true, false):
 		_view = node as PixelView

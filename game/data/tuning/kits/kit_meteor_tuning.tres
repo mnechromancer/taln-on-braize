@@ -25,6 +25,7 @@ shortest = 2.5
 keep = 0.7
 clean_window = 0.16
 clean_keep = 0.3
+kept_said = 3
 push_base = 5.0
 push_share = 0.32
 stop_most = 0.09

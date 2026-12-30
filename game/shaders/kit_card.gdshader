@@ -37,6 +37,9 @@ uniform float lift_step = 15.0;
 // What is left of a soldier's light once it is out.
 uniform vec3 light_out : source_color = vec3(0.08, 0.08, 0.09);
 uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
+// Taln seen from under the ice: so much brighter than anybody else there, and the line round him.
+uniform float him_below = 1.0;
+uniform vec3 him_below_line : source_color = vec3(0.043, 0.043, 0.055);
 
 const int PLAIN = 0;
 const int JOINT = 1;
@@ -147,7 +150,10 @@ void fragment() {
 	vec3 facing_card = vec3(leans, sqrt(max(1.0 - dot(leans, leans), 0.0)));
 	NORMAL = is_line ? vec3(0.0, 0.0, 1.0) : facing_card;
 	ALBEDO = vec3(0.0);
-	if (is_line) {
+	bool is_him_below = !is_folk && ink > float(army_inks) + 0.5 && CAMERA_POSITION_WORLD.y < 0.0;
+	if (is_line && is_him_below) {
+		EMISSION = him_below_line;
+	} else if (is_line) {
 		EMISSION = is_folk ? mix(card_line, army_near, clear) : mix(card_line_of(whose), army_near, clear * step(float(foe_inks) + 0.5, whose) * step(whose, float(army_inks) + 0.5));
 	} else {
 		vec4 made = texelFetch(inks, ivec2(int(here.r), 0), 0);
@@ -169,6 +175,7 @@ void fragment() {
 		c = mix(c, vec3(dot(c, vec3(0.3, 0.5, 0.2))), rooted * 0.8);
 		vec3 facing = normalize(right * facing_card.x + upward * facing_card.y + toward * facing_card.z);
 		vec3 shown = card_shown(c, at, facing, bare, CAMERA_POSITION_WORLD.y < 0.0);
+		shown *= is_him_below ? him_below : 1.0;
 		if (ahead > here.a + behind) {
 			shown *= 0.55;
 		}

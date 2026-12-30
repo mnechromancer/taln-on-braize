@@ -41,6 +41,9 @@ extends Resource
 @export_group("Taln")
 ## On Roshar he looks as he did then: no scars, whole plate, a cloak. Off: the same everywhere.
 @export var before: bool = false
+## Under the map: how much brighter he is than the others down there, and how much of his own color the line round him has.
+@export_range(1.0, 4.0, 0.1) var him_below: float = 1.0
+@export_range(0.0, 1.0, 0.05) var him_below_line: float = 0.0
 ## How much of his marks shows while he stands, and at his top speed.
 @export_range(0.0, 2.0, 0.05) var ember_rest: float = 0.0
 @export_range(0.0, 4.0, 0.05) var ember_fast: float = 0.0

@@ -78,7 +78,7 @@ func _draw() -> void:
 		var held: bool = story.is_held(one.id)
 		var place := Rect2(_at[one.id] - Vector2.ONE * SIDE * 0.5, Vector2.ONE * SIDE)
 		var icon: AtlasTexture = KitIcons.texture(KitText.STATIONS[one.id].icon)
-		var tint: Color = Color.WHITE if held or open.has(one) else Color(0.3, 0.3, 0.3)
+		var tint: Color = Color.WHITE if held or open.has(one) else Color(0.45, 0.45, 0.45)
 		draw_rect(place.grow(RING), MenuLook.ROW)
 		draw_texture_rect_region(icon.atlas, place, icon.region, tint)
 		var called: String = KitText.STATIONS_SHORT[one.id]

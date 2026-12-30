@@ -421,6 +421,11 @@ func _tick_holes(delta: float) -> void:
 			_fall(body)
 
 
+## How much of the time is left that the ground keeps him, 0 to 1.
+func fallen_share() -> float:
+	return clampf(_fallen_left / maxf(by(KitStation.Rule.FOOTING).fall_seconds, 0.01), 0.0, 1.0) if _fallen_left > 0.0 else 0.0
+
+
 func _fall(body: KitTaln) -> void:
 	var at: Vector3 = body.global_position
 	body.health.damage(by(KitStation.Rule.FOOTING).fall_damage, Damage.Type.KINETIC)

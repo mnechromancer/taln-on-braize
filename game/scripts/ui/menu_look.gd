@@ -12,6 +12,8 @@ const SAID := Color("d8d2c4")
 ## What isn't there for him yet.
 const WAITS := Color("4a473f")
 const ROW_HIGH := 42.0
+const SLAB: Font = preload("res://art/fonts/slab.ttf")
+const SLAB_EM := 12
 const MARGIN := 14.0
 ## How far a panel keeps from the screen's left and right edges.
 const SIDE := 40
@@ -67,6 +69,18 @@ static func label(text: String, size: int, color: Color) -> Label:
 	made.add_theme_color_override(&"font_color", color)
 	made.add_theme_font_size_override(&"font_size", size)
 	return made
+
+
+## The game's own letters (P2-108), for titles, places and big numbers: `big`
+## screen pixels to each of theirs, so they are never half a pixel off.
+static func title(text: String, big: int, color: Color) -> Label:
+	return in_slab(label(text, SLAB_EM * big, color), big)
+
+
+static func in_slab(what: Label, big: int = 2) -> Label:
+	what.add_theme_font_override(&"font", SLAB)
+	what.add_theme_font_size_override(&"font_size", SLAB_EM * big)
+	return what
 
 
 ## A row. An icon of KitIcons goes before its text, and a line about it stands
@@ -196,6 +210,27 @@ static func fact(icon: StringName, text: String) -> HBoxContainer:
 	made.add_theme_constant_override(&"separation", 8)
 	made.add_child(KitIcons.image(icon, 1))
 	made.add_child(label(text, 17, TEXT))
+	return made
+
+
+## One of the few numbers a run comes down to: its picture beside it, what it is under it.
+static func big_fact(icon: StringName, number: String, words: String, wide: float) -> PanelContainer:
+	var made := PanelContainer.new()
+	var style := _flat(ROW, 12.0, 6.0)
+	style.content_margin_top = 6.0
+	made.add_theme_stylebox_override(&"panel", style)
+	made.custom_minimum_size.x = wide
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	made.add_child(row)
+	var picture: KitIcon = KitIcons.image(icon, 2)
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(picture)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", -2)
+	row.add_child(column)
+	column.add_child(title(number, 2, SAID))
+	column.add_child(label(words, 14, DIM))
 	return made
 
 

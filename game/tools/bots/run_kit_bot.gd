@@ -464,8 +464,6 @@ func _one(first: StringName, run_seed: int) -> void:
 			var one: KitRun.OnGround = run.by_ground[key]
 			print("      %-15s %4d s  %3d kills a minute  %3d damage a minute" % [key, one.seconds,
 					one.kills * 60.0 / maxf(one.seconds, 1.0), one.hurt * 60.0 / maxf(one.seconds, 1.0)])
-	if talk:
-		print("      talk: ", ", ".join(spoken))
 	# A closed run asks for nothing but another one, which would run beside the next.
 	if whole_story and menu.asks == &"end" and how == "held":
 		menu._held = 0.0
@@ -473,6 +471,9 @@ func _one(first: StringName, run_seed: int) -> void:
 		menu._held = 0.0
 		if menu.asks == &"memory":
 			menu.press(menu._rows.size() - 1 if keeps else 0)
+	# With what they say on the screen before the next run.
+	if talk:
+		print("      talk: ", ", ".join(spoken))
 	if manners:
 		print(watch.line())
 	if screen:

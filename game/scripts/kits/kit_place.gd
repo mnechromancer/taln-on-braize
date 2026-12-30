@@ -633,7 +633,8 @@ func _show_steps() -> void:
 	var count: int = 0
 	var him: KitTaln = run.taln()
 	var at: Vector3 = him.global_position
-	if at.y < 0.6 and him.visible:
+	# Down here himself, he treads on nothing.
+	if at.y < 0.6 and him.visible and him.state != KitTaln.State.UNDER:
 		var side := Vector3(cos(him.rotation.y), 0.0, -sin(him.rotation.y)) * 0.3
 		count = _step(count, at + side, tuning.step_taln, KitLook.PALETTE.color(&"stoneward_light"))
 		count = _step(count, at - side, tuning.step_taln, KitLook.PALETTE.color(&"stoneward_light"))

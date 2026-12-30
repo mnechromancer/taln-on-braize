@@ -44,12 +44,13 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"left": {"from": 0},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
 	&"body": {"from": 1, "at": &"watch"},
-	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 5},
+	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 4},
 	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
-	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 4},
+	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
+	&"who": {"from": 2},
 	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
 	&"guess": {"from": 2},
-	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 5},
+	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 3},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
 	&"boots": {"from": 3, "tells": TALN, "word": "Boots.", "memory": "The boots", "kit": &"summon"},
 	&"song": {"from": 4, "memory": "His grandmother's song", "kit": &"plague"},
@@ -126,7 +127,7 @@ U: Who?
 T: He didn't know.
 
 # pot
-U: What is in there, that you feed?
+U: What is it that you feed, in here with me?
 T: It's a sort of starter. Like you'd have for bread, only you don't bake it. My grandmother brought it over with her.
 
 T: They could only take what they'd got on. So she had two dresses on and this tied round her here.
@@ -153,12 +154,20 @@ U: She who brought me!
 T: She told me you'd talk and I wasn't to be frightened. Then you shouted something and I dropped you.
 U: I was asleep!
 
+T: That woman hadn't got any shoes on.
+U: She had shoes when we left.
+T: Well, she hadn't when I saw her.
+
 T: You didn't talk at all for the first few days.
 U: I talked!
 T: I didn't hear you.
 
 U: What did she look like to you?
 T: I couldn't see her face. The light was behind her.
+
+U: She who brought me had cart, and after that she had no cart.
+T: What happened to it?
+U: I don't know. I was asleep.
 
 U: She did ask me. I want you to know this.
 T: Asked you what?
@@ -273,6 +282,30 @@ T: He knew about the sword the whole time, Kalak. Chana had told him.
 U: So why did he put lock?
 T: I never asked him.
 
+# who
+U: Which one is Chana?
+T: The tall one. She did the gate, mostly, her and Nale.
+U: What gate?
+
+U: Jezrien is king. So he says where everybody goes.
+T: Him or Ishar. It was usually Ishar.
+U: Ishar is king also?
+T: No.
+
+T: Pailiah used to read to us if it was raining.
+U: Read what?
+T: Whatever she'd got with her. I went to sleep, mostly.
+
+U: And when you were sick, who did you go to?
+T: Vedel. Everybody went to Vedel.
+U: And if she is sick?
+T: I don't remember her being sick.
+
+U: You never say anything about Battar.
+T: Don't I?
+U: No.
+T: I didn't know her that well. She was with Ishar a lot.
+
 # count
 T: I used to scratch one in every time they stood me up again. On the wall, about here.
 U: What with?
@@ -317,7 +350,7 @@ U: I don't know. How can I know?
 # oath
 U: What did you say to him?
 T: Who?
-U: To him! When you took it.
+U: To him! When you took oath.
 T: I said all right.
 
 T: My grandmother wouldn't have his name in the house. There was nothing left where she came from.
@@ -461,6 +494,14 @@ T: So what were you, a hill?
 U: I am hill!
 T: You're in a pot.
 
+T: Were you a big hill?
+U: I was normal hill.
+T: I've only ever seen you in the pot.
+
+U: There were frogs, on wet side.
+T: On you?
+U: On wet side, yes.
+
 U: I was big. I could sit down in valley and see over both sides.
 T: Which valley?
 U: You don't know it.
@@ -472,6 +513,10 @@ U: There was goat who always stood on same place.
 T: On you?
 U: On me! Right here!
 T: I can't see where you're pointing.
+
+U: There were steps on me also. People made them.
+T: I never saw any steps.
+U: You were never there!
 
 T: How tall were you?
 U: Who measures this?
@@ -2160,10 +2205,10 @@ T: Who's it looking at?
 U: You! It looks at you!
 
 # bark.ram_stuck
-U: It's stuck! Hit it!
+U: It's stuck!
 
 T: It's got its head in the ground.
-U: I see that. Hit it!
+U: I see that!
 
 U: Look, it can't get out. Go!
 
@@ -2172,13 +2217,13 @@ U: Go behind it, quick!
 U: All eyes are open! All of them!
 
 T: How long's it going to stay like that?
-U: You ask me now? Hit it!
+U: You ask me now?
 
 U: Ha! Pull, pull!
 T: Are you talking to that thing?
 
 T: Is it stuck?
-U: Stuck, yes! Go!
+U: Stuck, yes!
 
 # bark.ram_met
 U: It doesn't look where it goes.
@@ -2240,13 +2285,13 @@ T: How do I get in there?
 U: Why do you want in?
 
 T: Is that all of them shut?
-U: All nine. Hit!
+U: All nine.
 
 U: Hit that one!
 T: Which?
 U: That one, near you!
 
-U: It's shut! Hit it!
+U: It's shut! Now you can hit it.
 
 T: What's it got hold of?
 U: Nothing! Go!
@@ -2492,7 +2537,7 @@ U: It still pushes! Go, go!
 T: How long have we got?
 U: Until that breaks.
 
-U: It can't turn! Hit it!
+U: It can't turn!
 
 # bark.hurt
 U: Go under for while.

@@ -134,6 +134,7 @@
 | P2-105: The Unlettered Stair and the small map, after two strangers' pictures of a run there (spec v2.19) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
 | P2-106: What the Well is and why he stays, talks that go on where they were cut off, warnings with a place of their own, soldiers whose light runs out (after two listeners and two strangers, spec v2.20) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
 | P2-107: A talk for each station, nothing said word for word twice, who Toa'uma is, the stations screen with names (after two more listeners, spec v2.21) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
+| P2-108: His buttons and Health in one low strip, a gauge for how hard he hits, himself in the light under the map, three big numbers at the end, letters of the game's own (after two strangers at a first run, spec v2.22) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

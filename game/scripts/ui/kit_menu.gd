@@ -104,7 +104,7 @@ func _open(what: StringName, title: String, line: String) -> void:
 	_answers.clear()
 	_into = _column
 	_about = null
-	_column.add_child(MenuLook.label(title, 28, MenuLook.HONOR))
+	_column.add_child(MenuLook.title(title, 4 if what == &"start" else 2, MenuLook.HONOR))
 	if not line.is_empty():
 		_column.add_child(MenuLook.label(line, 16, MenuLook.TEXT))
 	_cover.visible = true
@@ -230,7 +230,7 @@ func ask_start() -> void:
 		if station and station.map == run.layout.id:
 			_begin_station(station, only_try, also)
 			return
-	_open(&"start", KitText.START_TITLE, "")
+	_open(&"start", KitText.START_TITLE, KitText.START_LINE)
 	_two_columns((TILES_WIDTH - APART) * 0.5)
 	var stations: Array[KitStation] = run.story.tuning.stations
 	var held: int = stations.filter(func(one: KitStation) -> bool: return run.story.is_held(one.id)).size()
@@ -735,13 +735,20 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	var held: bool = outcome == Cycle.Outcome.HELD
 	if run.story.is_on():
 		_talk(run.story.talk.last_words(held))
+	var big := HBoxContainer.new()
+	big.add_theme_constant_override(&"separation", APART)
+	_column.add_child(big)
 	var facts := HFlowContainer.new()
 	facts.custom_minimum_size.x = WIDTH
 	facts.add_theme_constant_override(&"h_separation", 26)
 	facts.add_theme_constant_override(&"v_separation", 8)
 	_column.add_child(facts)
 	for one in end_facts():
-		facts.add_child(MenuLook.fact(one[0], one[1]))
+		if one.size() > 2:
+			big.add_child(MenuLook.big_fact(one[0], one[2], one[3], (WIDTH - APART * 2.0) / 3.0))
+		else:
+			facts.add_child(MenuLook.fact(one[0], one[1]))
+	big.visible = big.get_child_count() > 0
 	for line in ground_lines() + next_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
 	_stays()
@@ -943,6 +950,8 @@ func _said_lines(piece: Array, wide: float) -> VBoxContainer:
 
 
 ## How the run went: [icon, words].
+## [icon, words], and for the three that come big over the others the number and
+## the words under it as well.
 func end_facts() -> Array[Array]:
 	var seconds: int = int(Cycle.director().play_time)
 	var facts: Array[Array] = []
@@ -955,15 +964,18 @@ func end_facts() -> Array[Array]:
 		facts.append([&"they", KitText.END_GOT_IN % run.got_in])
 	if run.story.is_on() and not run.story.past:
 		facts.append([&"tally", KitText.marks(Meta.state().station_marks)])
-	facts.append([&"time", KitText.END_TIME % [seconds / 60, seconds % 60]])
-	facts.append([&"fell", KitText.END_KILLS % run.kills])
+	var time: String = KitText.END_TIME % [seconds / 60, seconds % 60]
+	facts.append([&"time", time] if run.story.past else [&"time", time, time, KitText.BIG_TIME])
+	facts.append([&"fell", KitText.END_KILLS % run.kills] if run.story.past else [&"fell", KitText.END_KILLS % run.kills, str(run.kills), KitText.BIG_KILLS])
 	if not run.story.has_rule(KitStation.Rule.COUNT) and (not dark or run.story.past):
-		facts.append([GOAL_ICONS[run.layout.goal], KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % roundi(run.well_health / run.tuning.well_health * 100.0)])
+		var left: int = roundi(run.well_health / run.tuning.well_health * 100.0)
+		var line: String = KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % left
+		facts.append([GOAL_ICONS[run.layout.goal], line] if run.story.past else [GOAL_ICONS[run.layout.goal], line, "%d%%" % left, KitText.BIG_WELL])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
 	if run.light_turned != 0:
 		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
 	if run.meteor().owned:
-		facts.append([&"fast", KitText.END_FASTEST % roundi(run.meteor().fastest)])
+		facts.append([&"fast", (KitText.END_FASTEST_YET if run.beat_fastest else KitText.END_FASTEST) % roundi(run.meteor().fastest)])
 	if run.owned_kits().size() > 1:
 		facts.append([&"combo", KitText.END_COMBOS % run.combos.size()])
 	return facts

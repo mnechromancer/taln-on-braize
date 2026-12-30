@@ -118,6 +118,7 @@ const NO_GLOW := ["The glow is off", "It was slow before. Settings, Picture puts
 const WON_LINE := "You get a shield, a sling and a bull on the %s road. Whoever falls is back with the next wave."
 
 const START_TITLE := "Taln"
+const START_LINE := "He keeps them out of the Well. There are a lot of them."
 ## Over the kits on it.
 const FREE_TITLE := "Or play one run"
 ## By how many kits the run has.
@@ -443,6 +444,7 @@ const TALKS: Dictionary[StringName, Array] = {
 	&"tooth": ["The tooth", &"tooth"],
 	&"body": ["When Toa'uma was big", &"body"],
 	&"nine": ["The nine", &"nine"],
+	&"who": ["Who is who", &"who"],
 }
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {
@@ -465,7 +467,7 @@ const NAMELESS_FELL_ONLY := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back, and it fights by itself. {switch}."
-const FELL_THROUGH := "You fell through. You come up by yourself"
+const FELL_THROUGH := "You fell through. {space}, and you're up"
 const GO_ON := "Go on"
 const TO_START := "Back to the start screen"
 const BACK := "Back"
@@ -513,7 +515,7 @@ const HINT_AUTO := "Your other kits fight by themselves. To stop one, or set it 
 const IN_TIME := "You keep your speed   %d m/s"
 const IN_A_ROW := "%d in one go   %d m/s"
 ## His two ways out, under any kit, and what the leap is in the air.
-const WAYS_OUT: Dictionary[StringName, String] = {&"leap": "Leap", &"drop": "Drop", &"under": "Under"}
+const WAYS_OUT: Dictionary[StringName, String] = {&"leap": "Leap", &"drop": "Drop", &"under": "Under", &"up": "Up"}
 ## Under the first look at a place.
 const ANY_BUTTON := "Any button to begin"
 const STRUCK := "%d struck"
@@ -610,6 +612,11 @@ const LIGHT_BACK := "One light is back. %d now"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
 const END_COMBOS := "%d of 12 things two kits do together"
 const END_FASTEST := "Your fastest landing: %d m/s"
+const END_FASTEST_YET := "%d m/s, your fastest landing yet"
+## Under the three big numbers of the end screen.
+const BIG_TIME := "in all"
+const BIG_KILLS := "of them down"
+const BIG_WELL := "of the Well left"
 ## By how many kits the next run has.
 const NEXT_RUN: Dictionary[int, String] = {
 	3: "You get three kits in your next run.",

@@ -48,6 +48,8 @@ var kit_hints: Array[StringName] = []
 ## at one, Held or not (P2-51).
 var stations_held: Array[StringName] = []
 var station_marks: int = 0
+## The fastest he has come down as Meteor in any run (m/s).
+var fastest_landing: float = 0.0
 ## What else he did without at a station he had Held before, and Held it again
 ## (P2-76): the stations he knew that from.
 var stations_again: Dictionary[StringName, Array] = {}
@@ -212,6 +214,17 @@ func hold_kit_run() -> void:
 	_changed()
 
 
+## A run's fastest landing. True if he had one before and this one is faster, by
+## a metre a second at least: less nobody can tell.
+func landed_at(speed: float) -> bool:
+	var before: float = fastest_landing
+	if speed < before + 1.0:
+		return false
+	fastest_landing = speed
+	_changed()
+	return before > 0.0
+
+
 ## A run at a station is over: a mark either way, and the station if he Held it.
 ## also: the station whose thing he did without there on top (P2-76). The first
 ## time he Holds it like that, something comes back to him.
@@ -355,6 +368,7 @@ func begin_story_again() -> void:
 func _forget_story() -> void:
 	stations_held.clear()
 	station_marks = 0
+	fastest_landing = 0.0
 	talk_told.clear()
 	talk_topic = &""
 	talk_line = 0
@@ -450,6 +464,7 @@ func load_state() -> void:
 			for station: Variant in d.get("stations_held", []):
 				stations_held.append(StringName(station))
 			station_marks = int(d.get("station_marks", 0))
+			fastest_landing = float(d.get("fastest_landing", 0.0))
 			var best: Dictionary = d.get("past_best", {})
 			for id: String in best:
 				past_best[StringName(id)] = float(best[id])
@@ -523,6 +538,7 @@ func save() -> void:
 		"kit_hints": kit_hints.map(func(h: StringName) -> String: return String(h)),
 		"stations_held": stations_held.map(func(s: StringName) -> String: return String(s)),
 		"station_marks": station_marks,
+		"fastest_landing": fastest_landing,
 		"past_best": _named(past_best),
 		"talk_told": _named(talk_told),
 		"talk_topic": String(talk_topic),

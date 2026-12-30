@@ -1,7 +1,7 @@
 class_name KitLandView
 extends CanvasLayer
-## The camera on what stands behind the map, dark above and below, and a line
-## under it (P2-96). KitFirstLook and KitLastLook are its two uses.
+## The camera on what stands behind the map, dark above and below, and a line in
+## the dark under it, where it covers nothing (P2-96). KitFirstLook and KitLastLook are its two uses.
 
 ## Bots and checks turn both off: they don't look at anything.
 static var on: bool = true
@@ -23,7 +23,7 @@ func _init(run: KitRun, land: KitLandmark) -> void:
 	layer = LAYER
 
 
-func _build(line: String, size: int) -> void:
+func _build(line: String, big: int) -> void:
 	for low: bool in [false, true]:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
@@ -31,10 +31,10 @@ func _build(line: String, size: int) -> void:
 		bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE if low else Control.PRESET_TOP_WIDE)
 		_bars.append(bar)
 		add_child(bar)
-	_line = MenuLook.label(line, size, MenuLook.HONOR)
+	_line = MenuLook.title(line, big, MenuLook.HONOR)
 	_line.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_line.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_line.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_line)
 
 
@@ -73,6 +73,6 @@ func _dim(bars: float, line: float) -> void:
 	var bar: float = roundf(high * BAR * bars)
 	_bars[0].offset_bottom = bar
 	_bars[1].offset_top = -bar
-	_line.offset_bottom = -roundf(high * (BAR + 0.03))
+	_line.offset_bottom = -roundf(high * BAR * 0.5)
 	_line.offset_top = _line.offset_bottom
 	_line.modulate.a = line

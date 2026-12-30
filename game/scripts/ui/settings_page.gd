@@ -53,7 +53,7 @@ func _ready() -> void:
 	var column: VBoxContainer = MenuLook.panel(self, SHADE)
 	column.add_theme_constant_override(&"separation", 8)
 	_cover = MenuLook.cover_of(column)
-	column.add_child(MenuLook.label(_title(), 28, MenuLook.HONOR))
+	column.add_child(MenuLook.title(_title(), 2, MenuLook.HONOR))
 	_build(column)
 	_hint_label = MenuLook.label(_hint(), 13, MenuLook.TEXT)
 	column.add_child(_hint_label)
