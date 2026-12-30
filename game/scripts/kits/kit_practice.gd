@@ -32,6 +32,10 @@ const FROM_WELL := 12.0
 static var tuning: KitPracticeTuning = preload("res://data/tuning/kits/kit_practice_tuning.tres")
 ## What the next start screen begins with by itself: another map had to be loaded for it.
 static var chosen: StringName = &""
+## The station whose Well closed before he came here, as he played it, or empty (P2-151).
+static var back_to: StringName = &""
+static var back_also: StringName = &""
+static var back_to_try: bool = false
 
 var run: KitRun
 var on: bool = false
@@ -92,6 +96,33 @@ static func map_for(id: StringName, here: KitMapLayout, maps: Array[StringName])
 		if fits.call(KitMapLayout.of(map)):
 			return map
 	return &"round" if id == WHEEL else KitMapLayout.FIRST
+
+
+## Whom he could do with after a run whose Well has closed: the Thunderclast that got in,
+## or whoever brought him down most. Nobody where nothing has its name, on Roshar, or on
+## the whole way (P2-151).
+func due() -> StringName:
+	if not tuning.on or run.well_health > 0.0 or run.story.is_past() or run.story.march or run.story.has_rule(KitStation.Rule.NAMES):
+		return &""
+	if run.stone_got_in:
+		return kind_of(run.breaker)
+	var times: Dictionary[StringName, int] = {}
+	for by in run.noticed.downs_by:
+		var id: StringName = whose(by)
+		times[id] = times.get(id, 0) + run.noticed.downs_by[by]
+	var best: StringName = &""
+	for id in times:
+		if times[id] >= tuning.due_downs and (best == &"" or times[id] > times[best]):
+			best = id
+	return best
+
+
+## Whose picture goes with a blow (KitTaln.struck_by); whoever has no trade is one of a crowd.
+static func whose(by: StringName) -> StringName:
+	for id in ALL:
+		if icon(id) == by:
+			return id
+	return CROWD
 
 
 ## None of these yet, but he knows who that is.

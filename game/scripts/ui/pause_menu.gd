@@ -23,7 +23,7 @@ const HERE_LINES := 4
 const HERE_TWO := 5
 const HERE_APART := 28
 const ICONS: Dictionary[StringName, StringName] = {
-	&"go_on": &"go_on", &"practice": &"they", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
+	&"go_on": &"go_on", &"practice": &"they", &"back_to": &"story", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
 	&"start_over": &"again", &"quit": &"quit",
 }
 ## By MetaState.talk_much.
@@ -173,6 +173,7 @@ func open() -> void:
 	_disarm()
 	_rows[&"settings"].visible = station is KitRun
 	_rows[&"practice"].visible = station is KitRun and (station as KitRun).practice.on
+	_show_practice()
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
 	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
@@ -201,7 +202,24 @@ func close() -> void:
 	closed.emit()
 
 
-## Presses a row: go_on, practice, report, settings, controller, talk, said, start_over or quit.
+## Nothing ends there that he would miss: one press goes to the start screen, or to the
+## station he came from (P2-151).
+func _show_practice() -> void:
+	var on: bool = _rows[&"practice"].visible
+	var from: StringName = KitPractice.back_to if on else &""
+	_rows[&"back_to"].visible = from != &""
+	if from != &"":
+		_rows[&"back_to"].text = UiText.PAUSE_ROWS[&"back_to"] % KitText.STATIONS[from].name
+		MenuLook.set_icon(_rows[&"back_to"], KitText.STATIONS[from].icon)
+	_rows[&"start_over"].text = _called(&"start_over")
+	MenuLook.set_icon(_rows[&"start_over"], &"back" if on else ICONS[&"start_over"])
+
+
+func _called(id: StringName) -> String:
+	return KitText.TO_START if id == &"start_over" and _rows[&"practice"].visible else UiText.PAUSE_ROWS[id]
+
+
+## Presses a row: go_on, practice, back_to, report, settings, controller, talk, said, start_over or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -209,6 +227,9 @@ func press(id: StringName) -> void:
 		&"practice":
 			close()
 			(station.get_node(^"KitMenu") as KitMenu).ask_practice()
+		&"back_to":
+			close()
+			(station.get_node(^"KitMenu") as KitMenu).back_to_station()
 		&"report":
 			_disarm()
 			report.open()
@@ -226,7 +247,7 @@ func press(id: StringName) -> void:
 			Meta.state().set_talk_much((Meta.state().talk_much + 1) % KitText.TALK_ROWS.size())
 			_show_talk()
 		_:
-			if _armed != id:
+			if _armed != id and not (id == &"start_over" and _rows[&"practice"].visible):
 				_disarm()
 				_armed = id
 				_armed_left = tuning.arm_seconds
@@ -337,6 +358,7 @@ func _build() -> void:
 		_rows[id] = row
 	_rows[&"settings"].visible = false
 	_rows[&"practice"].visible = false
+	_rows[&"back_to"].visible = false
 	_rows[&"controller"].visible = false
 	_rows[&"talk"].visible = false
 	_rows[&"said"].visible = false

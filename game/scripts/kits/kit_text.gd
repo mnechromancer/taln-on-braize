@@ -399,6 +399,7 @@ const MARCH_MORE := "There are more of them the next time."
 ## The Desolations before Braize (P2-57), as he tells of them. The same three lines.
 ## Practice (P2-147): its row, its screen, and who has no words of his own in FOES.
 const PRACTICE_ROW := "Practice"
+const PRACTICE_DUE := "Practice: %s"
 const PRACTICE_LINE := "One of them, again and again, and you have all four kits. The Well takes no harm."
 const PRACTICE: Dictionary[StringName, Array] = {
 	&"crowd": ["A crowd", "Fifty of them, and they all want into the Well. Go where they are thickest."],

@@ -258,6 +258,7 @@ func ask_start() -> void:
 		if station and station.map == run.layout.id:
 			_begin_station(station, only_try, also)
 			return
+	KitPractice.back_to = &""
 	_open(&"start", KitText.START_TITLE, KitText.DAMAGED.get(Meta.state().damaged, KitText.START_LINE))
 	_two_columns((TILES_WIDTH - APART) * 0.5)
 	var stations: Array[KitStation] = run.story.tuning.stations
@@ -341,6 +342,22 @@ func _practise(id: StringName) -> void:
 	KitPractice.chosen = id
 	Cycle.director().scene_override = KitMapLayout.scene_of(map)
 	_start_over()
+
+
+## Straight from a Well that closed to whoever did it. The pause there has the way back.
+func _practise_after(id: StringName) -> void:
+	KitPractice.chosen = id
+	KitPractice.back_to = run.story.station.id if run.story.is_on() else &""
+	KitPractice.back_also = run.story.also.id if run.story.also else &""
+	KitPractice.back_to_try = run.story.is_trying
+	Cycle.director().scene_override = KitMapLayout.scene_of(KitPractice.map_for(id, run.layout, maps()))
+	_start_over()
+
+
+## From there to the station he came from, as he played it.
+func back_to_station() -> void:
+	var stations: KitStoryTuning = run.story.tuning
+	_load_station(stations.station(KitPractice.back_to), KitPractice.back_to_try, stations.station(KitPractice.back_also))
 
 
 ## One Thunderclast, or on until the Well closes (P2-144). It stays as he sets it.
@@ -762,6 +779,10 @@ func _go_to_station(station: KitStation, only_try: bool = false, also: KitStatio
 	if station.map == run.layout.id and not run.over:
 		_begin_station(station, only_try, also)
 		return
+	_load_station(station, only_try, also)
+
+
+func _load_station(station: KitStation, only_try: bool, also: KitStation) -> void:
 	KitStory.chosen = station.id
 	KitStory.chosen_also = also.id if also else &""
 	KitStory.chosen_to_try = only_try
@@ -931,6 +952,9 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	else:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _start_over, &"again")
 	_two_columns((WIDTH - APART) * 0.5)
+	var due: StringName = run.practice.due()
+	if due != &"":
+		_row(KitText.PRACTICE_DUE % KitText.practice_name(due), "", MenuLook.TEXT, _practise_after.bind(due), KitPractice.icon(due))
 	if run.story.is_on():
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")

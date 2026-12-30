@@ -1944,6 +1944,14 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.65 — 2026-12-30 (P2-151: from a closed Well to practice and back)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **When the Well has closed, the end screen has a row "Practice: Duelist".** It is the Thunderclast that got in, or whoever brought him down most; one of the many is "A crowd". None if nobody did, none after a run he Held, on Roshar, on the whole way, or where nothing has its name | `KitPractice.due`, `KitMenu._on_ended`, `due_downs` | He has just been told who it was. Until now he had to know that there is practice, and find it |
+| 2 | **The pause in practice has "Back to The Shelf"** if he came from a station: that station once more, as he played it | `KitPractice.back_to`, `KitMenu.back_to_station`, `PauseMenu._show_practice` | One minute with the one who beat him, then the next try |
+| 3 | In practice "Start over" says where it goes, to the start screen, and needs one press | `PauseMenu._called` | There is no run he could end by mistake |
+
 ### v2.64 — 2026-12-30 (P2-150: practice, one fight at a time)
 
 Faults, found by pictures of the new screens and by pressing every button of his and then picking somebody else.

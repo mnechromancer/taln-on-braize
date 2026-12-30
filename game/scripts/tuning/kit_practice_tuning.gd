@@ -28,3 +28,7 @@ extends Resource
 @export_range(0, 10, 1) var crowd_brutes: int = 0
 ## A crowd is gone once there are no more than this many.
 @export_range(0, 20, 1) var crowd_left: int = 0
+
+@export_group("After a Well that closed")
+## So often somebody has to have brought him down for the end screen to name them.
+@export var due_downs: int = 1

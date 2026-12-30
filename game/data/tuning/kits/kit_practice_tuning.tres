@@ -26,3 +26,4 @@ crowd_runners = 8
 crowd_slingers = 0
 crowd_brutes = 1
 crowd_left = 2
+due_downs = 1

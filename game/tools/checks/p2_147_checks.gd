@@ -26,6 +26,7 @@ func _run() -> void:
 	await _check_begun_again()
 	await _check_nothing_kept()
 	await _check_runs_count()
+	await _check_after_a_run()
 	print("\nMANUAL  Practice in a window with each kit: whether what stands there comes fast enough, and whether the time is about him.")
 
 
@@ -425,3 +426,91 @@ func _check_runs_count() -> void:
 	_check("A run: all he brought down is counted once it is over", run.over and meta.downed.get(KitPractice.CLAST, 0) == 1 and meta.downed.get(&"kit_porter", 0) == 1, str(meta.downed))
 	meta.wipe()
 	_check("A run: a new file knows nothing of it", meta.downed.is_empty() and meta.practice_best.is_empty(), "")
+
+
+## A Well has closed: the end screen names whoever did it, and from there he goes back (P2-151).
+func _check_after_a_run() -> void:
+	KitNoticed.tuning.on = true
+	meta.wipe()
+	await _fresh()
+	practice = run.practice
+	taln.health.set_invulnerable(&"check", false)
+	taln.take_blow(1.0e6, taln.global_position + Vector3.FORWARD, Damage.Type.KINETIC, &"kit_brute")
+	await _ticks(2)
+	_check("After a run: nobody while the Well is there", taln.downs == 1 and practice.due() == &"", String(practice.due()))
+	run.well_health = 0.0
+	var crowd: StringName = practice.due()
+	run.noticed.downs_by[&"fortress_round"] = 2
+	var wheel: StringName = practice.due()
+	run.stone_got_in = true
+	run.breaker.be(&"ram")
+	_check("After a run: whoever brought him down most, one of many is a crowd, and before all the Thunderclast that got in",
+			crowd == KitPractice.CROWD and wheel == KitPractice.WHEEL and KitPractice.CLASTS[practice.due()] == &"ram", "%s, %s, %s" % [crowd, wheel, practice.due()])
+	run.queue_free()
+	await process_frame
+	# From a station to its end, to practice, and back to it.
+	KitStory.chosen = &"shelf"
+	Cycle.director().scene_override = KitMapLayout.scene_of(&"stones")
+	change_scene_to_file(KitMapLayout.scene_of(&"stones"))
+	await _next_scene()
+	var there: bool = run.story.is_on() and run.story.station.id == &"shelf"
+	taln.take_blow(1.0e6, taln.global_position + Vector3.FORWARD, Damage.Type.KINETIC, &"kit_duelist")
+	await _ticks(2)
+	run.well_health = 0.0
+	run._end(Cycle.Outcome.CLOSED)
+	for i in 60 * 8:
+		if menu.asks == &"end":
+			break
+		await physics_frame
+	var rows: Array[String] = menu.option_texts()
+	var row: int = rows.find_custom(func(one: String) -> bool: return one.ends_with(KitText.PRACTICE_DUE % "Duelist"))
+	_check("After a run: the end screen has a row for it, and going again is still the first", there and row > 0 and menu._rows[0].has_focus() and rows[0].ends_with(KitText.AGAIN), str(rows))
+	menu._held = 0.0
+	menu.press(row)
+	await _next_scene()
+	_check("After a run: it takes him there", practice.on and practice.what == &"kit_duelist" and not run.story.is_on() and run.layout.id == &"stones", "%s on %s" % [practice.what, run.layout.id])
+	var pause: PauseMenu = run.pause_menu
+	pause.open()
+	var texts: Array[String] = pause.row_texts()
+	_check("After a run: the pause there has the way back, and says where Start over goes", texts.has(UiText.PAUSE_ROWS[&"back_to"] % KitText.STATIONS[&"shelf"].name)
+			and texts.has(KitText.TO_START) and not texts.has(UiText.PAUSE_ROWS[&"start_over"]), str(texts))
+	pause.press(&"back_to")
+	await _next_scene()
+	_check("After a run: one press, and he plays that station again", run.story.is_on() and run.story.station.id == &"shelf" and not practice.on and run.hand != null and not paused, "")
+	run.pause_menu.open()
+	texts = run.pause_menu.row_texts()
+	_check("After a run: there the pause is as it always was", texts.has(UiText.PAUSE_ROWS[&"start_over"]) and not texts.any(func(one: String) -> bool: return one.begins_with("Back to")), str(texts))
+	run.pause_menu.close()
+	KitPractice.chosen = &"kit_lamp"
+	run.pause_menu.open()
+	run.pause_menu.press(&"start_over")
+	run.pause_menu.press(&"start_over")
+	await _next_scene()
+	run.pause_menu.open()
+	run.pause_menu.press(&"start_over")
+	await _next_scene()
+	_check("After a run: one press goes from practice to the start screen, and the way back is forgotten", menu.asks == &"start" and KitPractice.back_to == &"" and not practice.on, "%s, %s" % [menu.asks, KitPractice.back_to])
+	paused = false
+	unload_current_scene()
+	run = null
+	Cycle.director().scene_override = ""
+	KitNoticed.tuning.on = false
+	await process_frame
+
+
+## The next scene, once somebody plays in it or its start screen is up.
+func _next_scene() -> void:
+	var old: Node = current_scene
+	for i in 600:
+		await process_frame
+		if current_scene is KitRun and current_scene != old:
+			run = current_scene as KitRun
+			menu = run.get_node_or_null(^"KitMenu")
+			if menu and (run.hand or menu.asks == &"start"):
+				break
+	hands = run.hands
+	hands.by_player = false
+	taln = run.taln()
+	swarm = run.swarm()
+	practice = run.practice
+	await _ticks(3)
