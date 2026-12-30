@@ -636,7 +636,7 @@ func _build_specks() -> void:
 func _show_steps() -> void:
 	var count: int = 0
 	var him: KitTaln = run.taln()
-	var at: Vector3 = him.global_position
+	var at: Vector3 = KitLook.seen(him)
 	# Down here himself, he treads on nothing.
 	if at.y < 0.6 and him.visible and him.state != KitTaln.State.UNDER:
 		var side := Vector3(cos(him.rotation.y), 0.0, -sin(him.rotation.y)) * 0.3
@@ -646,12 +646,12 @@ func _show_steps() -> void:
 		var one := node as KitUnit
 		if one and one.global_position.y < 0.6:
 			var ours: Color = KitLook.kit_color(&"earth") if one.sort == &"warden" else KitLook.kit_color(&"summon")
-			count = _step(count, one.global_position, tuning.step_ours * maxf(1.0, one.def.radius * 1.6) * one.big, ours)
+			count = _step(count, KitLook.seen(one), tuning.step_ours * maxf(1.0, one.def.radius * 1.6) * one.big, ours)
 	var swarm: SwarmServer = run.swarm()
 	var foe: Color = KitLook.foe_light()
 	var ill: Color = KitLook.kit_color(&"plague")
 	for slot: int in swarm.indices_in_radius(at, tuning.step_reach):
-		var there: Vector3 = swarm.get_enemy_position(slot)
+		var there: Vector3 = swarm.get_enemy_seen(slot)
 		if there.y > 0.6:
 			continue
 		var type: SwarmType = swarm.get_enemy_type(slot)
@@ -666,10 +666,12 @@ func _show_steps() -> void:
 func _show_shades() -> void:
 	shaded.clear()
 	var him: KitTaln = run.taln()
+	var here: Vector3 = KitLook.seen(him)
 	if him.visible:
-		_shade(him.global_position, run.top_of(him.global_position), tuning.shade_taln)
+		_shade(here, run.top_of(here), tuning.shade_taln)
 	for one: KitUnit in run.units():
-		_shade(one.global_position, run.top_of(one.global_position), one.def.radius * tuning.shade_others * one.big)
+		var its: Vector3 = KitLook.seen(one)
+		_shade(its, run.top_of(its), one.def.radius * tuning.shade_others * one.big)
 	var swarm: SwarmServer = run.swarm()
 	for slot: int in swarm.indices_in_radius(him.global_position, tuning.shade_reach):
 		var type: SwarmType = swarm.get_enemy_type(slot)
@@ -677,7 +679,7 @@ func _show_shades() -> void:
 		if type and type.id == KitStory.NOT_THERE:
 			continue
 		# These never leave the ground.
-		var there: Vector3 = swarm.get_enemy_position(slot)
+		var there: Vector3 = swarm.get_enemy_seen(slot)
 		_shade(there, there.y, (type.radius if type else 0.42) * tuning.shade_others)
 	_shades.visible_instance_count = shaded.size()
 

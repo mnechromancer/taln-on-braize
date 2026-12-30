@@ -52,6 +52,8 @@ const TALK_STEP := 130.0
 ## What is said in the middle stays this far from both edges: a story reaches so far in.
 const MIDDLE_FROM := 420.0
 const NEXT_WIDE := 90.0
+## Room for the longest thing beside that bar, or his kits over it change their width with every wave.
+const LIGHT_WIDE := 136.0
 const HOW_LONG_HIGH := 3.0
 const NEXT_BESIDE := 12.0
 const HEALTH_WIDE := 330.0
@@ -811,6 +813,7 @@ func _build_kits() -> void:
 	light.add_theme_constant_override(&"separation", 8)
 	light.add_child(KitIcons.image(&"light", 1))
 	_light_text = _text(KitText.LIGHT, 13, DIM)
+	_light_text.custom_minimum_size.x = LIGHT_WIDE
 	light.add_child(_light_text)
 	_light = _bar(Vector2(130.0, 8.0), KitLook.PALETTE.color(&"honor"))
 	(_light.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1147,6 +1150,8 @@ func _process(delta: float) -> void:
 	_light_text.text = KitText.with_buttons(run.progress.share_text())
 	_light_plate.visible = not run.progress.has_everything()
 	_fill(_light, run.progress.share())
+	# In practice it is a clock for the next one, and nothing while that one is there.
+	(_light.back as Control).visible = not run.practice.on or run.progress.share() > 0.0
 	_hint.text = KitText.with_buttons(run.hand.hint_text())
 	_line_left -= dt
 	_see_what_he_lacks()

@@ -286,6 +286,9 @@ func _aim() -> Vector3:
 func _in_hand(_delta: float) -> void:
 	if run.hands.held(LEFT):
 		bolt()
+
+
+func shows() -> void:
 	if _from != null:
 		var places: Array[Vector3] = []
 		for one: Dictionary in plan(_from, _aim()):

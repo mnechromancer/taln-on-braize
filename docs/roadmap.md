@@ -179,6 +179,8 @@
 | P2-150: Practice, one fight at a time: nothing of his is left from the one before, and the top of the picture shows only whom he practises on (spec v2.64) | Fault | 🔶 In Progress — built and checked |
 | P2-151: From a closed Well to practice and back: the end screen names whoever did it and takes him there, the pause there takes him back to his station (spec v2.65) | Loop | 🔶 In Progress — built and checked |
 | P2-152: Practice on every map and quicker: a Fortress where there are only round ones, stones with what the first stations' have (spec v2.66) | Fault | 🔶 In Progress — built and checked |
+| P2-153: Nothing moves in jerks between two ticks: Thunderclasts, the rings of what he aims, what hangs over an elite, the dark spots (spec v2.67) | Fault | 🔶 In Progress — built and checked |
+| P2-154: From one run to the next: the same run again with one press, "Start over" that does, dark while the map loads, no stop at his first step (spec v2.68) | Small | 🔶 In Progress — built and checked |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

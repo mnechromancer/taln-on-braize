@@ -82,7 +82,7 @@ func _check_parting() -> void:
 	var dark := func(at: Vector3) -> bool: return place.shaded.any(func(one: Vector3) -> bool: return Vector2(one.x - at.x, one.z - at.z).length() < 0.05)
 	var right: bool = place.shaded.size() > 5
 	for slot: int in run.everyone():
-		right = right and dark.call(swarm.get_enemy_position(slot)) != (swarm.get_enemy_type(slot).id == KitStory.NOT_THERE)
+		right = right and dark.call(swarm.get_enemy_seen(slot)) != (swarm.get_enemy_type(slot).id == KitStory.NOT_THERE)
 	_check("Parting: whoever isn't there has no shadow, everybody else does", right, "%d shadows" % place.shaded.size())
 	var kills: int = run.kills
 	var motes: float = summon.motes

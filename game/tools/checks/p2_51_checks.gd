@@ -400,13 +400,21 @@ func _check_scenes() -> void:
 	var second: bool = run.layout.id == &"gates" and run.story.is_on() and run.story.station.id == &"gates" and run.hand == run.earth() and not paused
 	_check("Scenes: from the start screen to the first station, and from its end to one of the next two", first and second,
 			"%s, %s" % [first, second])
-	# Started over from the pause menu, he is asked again.
+	# Started over from the pause menu, it is that station again (P2-154).
 	var pause: PauseMenu = run.find_children("*", "PauseMenu", true, false)[0]
 	pause.open()
 	pause.press(&"start_over")
 	pause.press(&"start_over")
+	run = null
+	await _next_menu()
+	_check("Scenes: started over from the pause menu, he is at the same station again", run.story.is_on() and run.story.station.id == &"gates" and run.hand == run.earth() and not paused
+			and meta.station_marks == 1, "")
+	pause = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"to_start")
+	pause.press(&"to_start")
 	menu = await _next_menu()
-	_check("Scenes: started over from the pause menu, he can pick again", menu.asks == &"start" and KitStory.chosen == &"" and meta.station_marks == 1, menu.asks)
+	_check("Scenes: from the pause to the start screen, he can pick again", menu.asks == &"start" and KitStory.chosen == &"" and meta.station_marks == 1, menu.asks)
 	# By the keys themselves: the menu is out of the tree once the next map is
 	# asked for, and whatever it does after that closes a release build (v1.73).
 	menu._held = 0.0

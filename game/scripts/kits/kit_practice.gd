@@ -315,5 +315,15 @@ func _look_at(at: Vector3) -> void:
 
 # --- what he sees of it --------------------------------------------------------------
 
+## How much of the wait for the next one is over; 0 while there is somebody to fight.
+func again_share() -> float:
+	return clampf(1.0 - _next / (tuning.again_stone if stone else tuning.again), 0.001, 1.0) if _next > 0.0 else 0.0
+
+
 func aim_text() -> String:
-	return KitText.practice_aim(what, many, Meta.state().practice_best.get(what, 0.0))
+	return KitText.practice_aim(what, many, Meta.state().practice_best.get(what, 0.0), has_bar())
+
+
+## Whether the HUD has a bar for the one he practises on: the elites and what is made of stone.
+func has_bar() -> bool:
+	return stone != null or KitFoes.ELITES.has(what)

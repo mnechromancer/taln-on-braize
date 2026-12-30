@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 
 ## Its picture over it, with its name over that: false if he can't see it.
 func _see(foe: KitFoes.Foe, cam: Camera3D, whole: Rect2, full: Array[Rect2], by_name: bool) -> bool:
-	var over: Vector3 = foe.at + Vector3.UP * (foe.type.body_height + OVER)
+	var over: Vector3 = run.foes.seen(foe) + Vector3.UP * (foe.type.body_height + OVER)
 	if cam.is_position_behind(over) or not run.story.shows(foe.at):
 		return false
 	var box := Rect2(cam.unproject_position(over) - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0)
@@ -84,7 +84,7 @@ func names() -> Array[String]:
 
 
 func _see_him(cam: Camera3D, whole: Rect2, full: Array[Rect2]) -> void:
-	var at: Vector3 = run.taln().global_position + Vector3.UP * 2.0
+	var at: Vector3 = KitLook.seen(run.taln()) + Vector3.UP * 2.0
 	if run.is_looking() or cam.global_position.distance_to(at) < HIM_FAR or cam.is_position_behind(at):
 		return
 	# Over him, so that what he does stays to be seen.

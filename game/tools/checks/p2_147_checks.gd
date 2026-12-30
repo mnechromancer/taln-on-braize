@@ -162,9 +162,15 @@ func _check_counts() -> void:
 	_check("Counts: it is down, with the time it took", downs.size() == 1 and downs[0][0] == &"kit_duelist" and downs[0][1] > 0.9 and downs[0][1] < 1.4 and not downs[0][2] and practice.many == 1, str(downs))
 	_check("Counts: that is his fastest, and one more of them", is_equal_approx(first, downs[0][1]) and meta.downed.get(&"kit_duelist", 0) == 1, "%.2f, %s" % [first, meta.downed])
 	_check("Counts: the line up there says so", run.aim_text().contains("1 down") and run.aim_text().contains(KitText.seconds(first)) and run.aim_icon() == &"kit_duelist", run.aim_text())
+	_check("Counts: his name is on his bar, so it isn't up there too; who has no bar has it there (P2-152)", not run.aim_text().contains(KitText.practice_name(&"kit_duelist"))
+			and KitText.practice_aim(&"kit_lamp", 2, 0.0, false).contains(KitText.practice_name(&"kit_lamp")), run.aim_text())
 	await _seconds(tuning.again - 0.3)
 	var nobody: bool = run.foes.nearest_of(&"kit_duelist").is_empty()
+	var waits: Array = [run.progress.share_text(), run.progress.share()]
 	await _seconds(0.5)
+	var there: Array = [KitText.with_buttons(run.progress.share_text()), run.progress.share()]
+	_check("Counts: the bar at the left says that another one comes and fills until then, and how to stop once it is there (P2-154)",
+			waits[0] == KitText.PRACTICE_AGAIN and waits[1] > 0.8 and there[0].begins_with(KitText.button(&"pause") + ":") and there[1] == 0.0, "%s, %s" % [waits, there])
 	_check("Counts: after a moment there is another", nobody and run.foes.nearest_of(&"kit_duelist").size() == 1, "")
 	_check("Counts: with the same kit in his hand, and the ones he let go on by themselves", run.hand == run.earth() and run.summon().auto_on and not run.plague().auto_on, "")
 	_kill_all()
@@ -491,8 +497,8 @@ func _check_after_a_run() -> void:
 	run.pause_menu.close()
 	KitPractice.chosen = &"kit_lamp"
 	run.pause_menu.open()
-	run.pause_menu.press(&"start_over")
-	run.pause_menu.press(&"start_over")
+	run.pause_menu.press(&"to_start")
+	run.pause_menu.press(&"to_start")
 	await _next_scene()
 	run.pause_menu.open()
 	run.pause_menu.press(&"start_over")

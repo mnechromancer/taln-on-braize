@@ -25,6 +25,13 @@ static var eye: Vector3 = Vector3.ZERO
 static var him: Vector3 = Vector3.ZERO
 
 
+## Where it stands in this picture. A tick is longer than a picture on a quick screen:
+## whatever is drawn at somebody, or measured from him for something drawn, goes by this
+## and not by global_position (P2-153).
+static func seen(node: Node3D) -> Vector3:
+	return node.global_position if Engine.is_in_physics_frame() else node.get_global_transform_interpolated().origin
+
+
 static func kit_color(id: StringName) -> Color:
 	return PALETTE.color(sides.army_light if id == &"summon" else KIT_ROLES.get(id, &"honor"))
 

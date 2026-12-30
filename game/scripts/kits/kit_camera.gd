@@ -188,7 +188,7 @@ func aim_point(most: float = 400.0) -> Vector3:
 		return _within(under if under != null else over_at, most)
 	var from: Vector3 = _camera.global_position
 	var dir: Vector3 = -_camera.global_basis.z
-	var foot: Vector3 = target.global_position
+	var foot: Vector3 = KitLook.seen(target)
 	var hit: Dictionary = _ray(from, from + dir * 500.0, (foot - from).dot(dir))
 	if not hit.is_empty():
 		return _within(hit.position, most)
@@ -203,14 +203,14 @@ func ground_point(most: float = 400.0) -> Vector3:
 		return aim_point(most)
 	var from: Vector3 = _camera.global_position
 	var dir: Vector3 = -_camera.global_basis.z
-	var foot: Vector3 = target.global_position
+	var foot: Vector3 = KitLook.seen(target)
 	if dir.y * from.y >= -0.0005:
 		return foot + KitTaln.way(yaw) * most
 	return _within(from + dir * (-from.y / dir.y), most)
 
 
 func _within(point: Vector3, most: float) -> Vector3:
-	var foot: Vector3 = target.global_position
+	var foot: Vector3 = KitLook.seen(target)
 	var flat := Vector3(point.x - foot.x, 0.0, point.z - foot.z)
 	if flat.length() > most:
 		var near: Vector3 = foot + flat.normalized() * most

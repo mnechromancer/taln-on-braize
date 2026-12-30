@@ -48,22 +48,22 @@ const ABILITIES: Dictionary[StringName, Array] = {
 const BUTTONS: Dictionary[StringName, String] = {
 	&"left": "Left button", &"right": "Right button", &"q": "Q", &"e": "E", &"r": "R", &"f": "F",
 	&"space": "Space", &"under": "Shift", &"over": "Tab",
-	&"switch": "Scroll to change kits", &"auto": "1\u00a0to\u00a04",
+	&"switch": "Scroll to change kits", &"auto": "1\u00a0to\u00a04", &"pause": "Esc",
 }
 const SWITCH_BY := "%s and %s change kits"
 ## On a controller, by KitPad.maker().
 const PAD_BUTTONS: Dictionary[StringName, Dictionary] = {
 	&"xbox": {
 		&"left": "RT", &"right": "LT", &"q": "Y", &"e": "X", &"r": "RB", &"f": "Right stick",
-		&"space": "B", &"under": "LB", &"over": "View",
+		&"space": "B", &"under": "LB", &"over": "View", &"pause": "Menu",
 	},
 	&"playstation": {
 		&"left": "R2", &"right": "L2", &"q": "Triangle", &"e": "Square", &"r": "R1", &"f": "R3",
-		&"space": "Circle", &"under": "L1", &"over": "Touchpad",
+		&"space": "Circle", &"under": "L1", &"over": "Touchpad", &"pause": "Options",
 	},
 	&"nintendo": {
 		&"left": "ZR", &"right": "ZL", &"q": "X", &"e": "Y", &"r": "R", &"f": "Right stick",
-		&"space": "A", &"under": "L", &"over": "Minus",
+		&"space": "A", &"under": "L", &"over": "Minus", &"pause": "Plus",
 	},
 }
 const PAD_SWITCH := "Each way on the D-pad is one of your kits"
@@ -410,7 +410,8 @@ const PRACTICE: Dictionary[StringName, Array] = {
 	&"hand": ["The one below", "It comes up under you. Get out of the purple ring, or hold {under} until the hand has closed."],
 }
 ## Where the HUD counts the waves in a run.
-const PRACTICE_BAR := "Practice, no waves"
+const PRACTICE_BAR := "{pause}: another one, or stop"
+const PRACTICE_AGAIN := "Another one comes"
 const PRACTICE_NOT_MET := "You haven't met this one yet."
 ## On its tile, and under them once he has done it in practice.
 const PRACTICE_DOWN := "%d down"
@@ -600,7 +601,7 @@ const NOT_BY_HIM := "You can't pick your kit here"
 const KIT_BACK := "A Fortress is down, so you have this kit from an earlier station too. It fights by itself until you take it. {switch}."
 const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
 const GO_ON := "Go on to the stations"
-const TO_START := "To the start screen"
+const TO_START := "Start screen"
 const BACK := "Back"
 
 const STEP := "%s hits harder"
@@ -868,7 +869,7 @@ static func of_well(line: String, layout: KitMapLayout) -> String:
 ## A button by the name it has on whatever he plays with.
 static func button(id: StringName, short: bool = false) -> String:
 	if not KitPad.on:
-		if id == &"auto":
+		if id == &"auto" or id == &"pause":
 			return BUTTONS[id]
 		if id == &"switch":
 			var on: int = KeySettings.of(&"kit_next")
@@ -1045,8 +1046,13 @@ static func practice_line(id: StringName, best: float) -> String:
 	return line if best <= 0.0 else line + "\n" + PRACTICE_BEST % seconds(best)
 
 
-static func practice_aim(id: StringName, many: int, best: float) -> String:
-	var line: String = practice_name(id) if many == 0 else PRACTICE_AIM % [practice_name(id), many]
+## has_bar: his name stands on a bar right below it, so it doesn't say it twice.
+static func practice_aim(id: StringName, many: int, best: float, has_bar: bool = false) -> String:
+	var line: String
+	if has_bar:
+		line = PRACTICE_ROW if many == 0 else PRACTICE_DOWN % many
+	else:
+		line = practice_name(id) if many == 0 else PRACTICE_AIM % [practice_name(id), many]
 	return line if best <= 0.0 else line + ".  " + PRACTICE_BEST % seconds(best)
 
 

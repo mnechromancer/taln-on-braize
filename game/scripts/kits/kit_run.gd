@@ -106,6 +106,8 @@ var _open_for: float = 0.0
 var _rose: String = ""
 ## He began with all four kits.
 var _everything: bool = false
+## The kit it began with: he goes again with the same one.
+var began_with: StringName = &""
 ## Which way it walks now; towards the Well until it has taken a step.
 var breaker_way: Vector3 = Vector3.BACK
 var well_health: float = 0.0
@@ -212,6 +214,10 @@ var _counted_health: float = 0.0
 @onready var figures: KitFigures = $KitFigures
 
 
+func _enter_tree() -> void:
+	KitCurtain.cover(get_tree())
+
+
 func _ready() -> void:
 	var stones: Node = $FoeStones
 	for stone: KitFoeStone in stones.get_children():
@@ -306,6 +312,7 @@ func _ready() -> void:
 	wear = KitWear.new(self)
 	add_child(wear)
 	feel = KitFeel.new(self)
+	add_child(KitAims.new(self))
 	moment = KitMoment.new(self)
 	add_child(moment)
 	moment.set_up()
@@ -365,6 +372,7 @@ func begin(first: StringName, everything: bool = false, for_practice: bool = fal
 	Cycle.director().begin_cycle(self)
 	onward.begin(clast_kind())
 	_everything = everything
+	began_with = first
 	progress.begin(first, everything)
 	for stone in all_stones():
 		stone.set_up(full_health(stone), stone.is_shut)
@@ -399,6 +407,23 @@ func full_health(stone: KitFoeStone) -> float:
 		return much * practice.tuning.stones
 	much *= (tuning.everything_health if _everything else progress.stone_size()) * story.stones() * onward.tougher()
 	return much if story.is_on() else much * (layout.clast_times if stone.is_breaker else layout.fortress_times)
+
+
+## On to the next run, whatever that is: dark first, or this one's last picture
+## stands still for as long as the other one takes to load.
+func leave() -> void:
+	KitCurtain.cover(get_tree())
+	await get_tree().process_frame
+	Cycle.director().begin_next_cycle(0, true)
+
+
+func has_everything() -> bool:
+	return _everything
+
+
+## Whether anybody can walk here yet: the ground gets measured after a few ticks (StationGround).
+func has_ground() -> bool:
+	return _ground.is_ground_data_ready()
 
 
 func reset_for_cycle() -> void:
@@ -883,16 +908,7 @@ func _process(_delta: float) -> void:
 		return
 	var body: KitTaln = taln()
 	var fast: bool = body.in_reach() and body.whole_speed() > body.body.move_speed + 3.0
-	fx.trail(body.get_global_transform_interpolated().origin + Vector3.UP, fast, KitLook.kit_color(&"meteor"))
-	var way: Dictionary = meteor().foreseen()
-	if way.is_empty():
-		fx.hide_way()
-		fx.show_falls([], Vector2.ZERO, Color.WHITE)
-	else:
-		fx.show_falls(way.falls, Vector2(KitPillars.tuning.wide, KitPillars.tuning.rolls_wide), KitLook.kit_color(&"meteor"),
-				lerpf(1.0, 3.4, camera().far_share))
-		fx.show_way(way.path, way.to, meteor().radius_at(way.speed), KitLook.kit_color(&"meteor"), way.bold,
-				lerpf(1.0, 3.4, camera().far_share))
+	fx.trail(KitLook.seen(body) + Vector3.UP, fast, KitLook.kit_color(&"meteor"))
 
 
 ## Whoever wasn't there is no kill.

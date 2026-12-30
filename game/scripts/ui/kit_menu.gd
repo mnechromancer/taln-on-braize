@@ -35,6 +35,8 @@ const PRACTICE_LINES := 66.0
 const PLAN := Vector2(84.0, 108.0)
 ## Frames of the map before the start screen stops the game.
 const SHOWN_FIRST := 3
+## And it waits for the ground no longer than so many ticks.
+const GROUND_MOST := 30
 ## On the start screen the kits come after the story's row and Roshar's.
 const FIRST_KIT := 2
 ## What they go for on a map, by KitMapLayout.goal.
@@ -80,6 +82,8 @@ var _half: float = MAP_WIDTH
 var _about: Label
 ## What a run he begins now is like, over the kits.
 var _long: Label
+## The kit he goes again with in free play, and whether with everything; for the next scene.
+static var _same: Array = []
 var _rows: Array[Button] = []
 var _answers: Array[Callable] = []
 var _held: float = 0.0
@@ -235,6 +239,13 @@ func ask_start() -> void:
 	# The map gets drawn behind the menu before the game stands still.
 	for i in SHOWN_FIRST:
 		await get_tree().process_frame
+	# And so is the ground measured, a fifth of a second of it: at a standstill it
+	# would wait, and hold up his first steps instead.
+	for i in GROUND_MOST:
+		if run.has_ground():
+			break
+		await get_tree().physics_frame
+	KitCurtain.lift()
 	if run.hand or Cycle.director().station == run:
 		return
 	if KitPractice.chosen != &"":
@@ -258,6 +269,12 @@ func ask_start() -> void:
 		if station and station.map == run.layout.id:
 			_begin_station(station, only_try, also)
 			return
+	if not _same.is_empty():
+		var same: Array = _same
+		_same = []
+		_begin(same[0], same[1])
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
 	KitPractice.back_to = &""
 	_open(&"start", KitText.START_TITLE, KitText.DAMAGED.get(Meta.state().damaged, KitText.START_LINE))
 	_two_columns((TILES_WIDTH - APART) * 0.5)
@@ -798,10 +815,25 @@ func _begin_station(station: KitStation, only_try: bool = false, also: KitStatio
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## The same run once more, and at once: his station with the same things he does
+## without, his place on the way, or the kit he began with on the same map (P2-154).
+func go_again() -> void:
+	var story: KitStory = run.story
+	if story.march:
+		var now: KitMarch.State = story.march.state
+		KitMarch.chosen = KitMarch.fresh(story.tuning, now.at, true) if now.only_try else KitMarch.kept()
+	elif story.is_on():
+		_load_station(story.station, story.is_trying, story.also)
+		return
+	else:
+		_same = [run.began_with, run.has_everything()]
+	_start_over()
+
+
 ## The scene once more; what it begins with is KitStory.chosen's to say.
 func _start_over() -> void:
 	run.clock.reset()
-	Cycle.director().begin_next_cycle(0, true)
+	run.leave()
 
 
 ## Another map to play on.
@@ -950,13 +982,12 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	elif run.story.is_on():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, false, run.story.also), &"again")
 	else:
-		_row(KitText.AGAIN, "", MenuLook.TEXT, _start_over, &"again")
+		_row(KitText.AGAIN, "", MenuLook.TEXT, go_again, &"again")
 	_two_columns((WIDTH - APART) * 0.5)
 	var due: StringName = run.practice.due()
 	if due != &"":
 		_row(KitText.PRACTICE_DUE % KitText.practice_name(due), "", MenuLook.TEXT, _practise_after.bind(due), KitPractice.icon(due))
-	if run.story.is_on():
-		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
+	_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_fit(facts)
 	_play_moment()
@@ -984,8 +1015,11 @@ func moment_text(film: KitMoment.Film) -> String:
 func _fit(facts: Container) -> void:
 	var panel := _column.get_parent() as Control
 	for i in facts.get_child_count():
-		await get_tree().process_frame
-		await get_tree().process_frame
+		for k in 2:
+			# He may have gone on already.
+			if not is_inside_tree():
+				return
+			await get_tree().process_frame
 		if not is_instance_valid(facts) or not facts.is_inside_tree() or panel.size.y <= get_viewport().get_visible_rect().size.y or facts.get_child_count() <= 2:
 			return
 		facts.get_child(-1).free()

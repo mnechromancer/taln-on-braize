@@ -91,7 +91,7 @@ func is_in_view() -> bool:
 
 ## Which way it is from the middle of the picture: up is ahead of him.
 func way() -> Vector2:
-	var to: Vector3 = _where() - run.taln().global_position
+	var to: Vector3 = _where() - KitLook.seen(run.taln())
 	var ahead: Vector3 = KitTaln.way(run.camera().yaw)
 	return Vector2(to.dot(Vector3(-ahead.z, 0.0, ahead.x)), -to.dot(ahead)).normalized()
 
@@ -116,7 +116,7 @@ func _clear_of_hud() -> Vector2:
 ## What he takes up in the picture.
 func _him() -> Rect2:
 	var cam: Camera3D = run.camera().view_camera()
-	var feet: Vector3 = run.taln().global_position
+	var feet: Vector3 = KitLook.seen(run.taln())
 	if cam.is_position_behind(feet):
 		return Rect2()
 	var low: Vector2 = cam.unproject_position(feet)

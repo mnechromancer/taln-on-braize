@@ -166,6 +166,11 @@ func _in_hand(_delta: float) -> void:
 	pass
 
 
+## Every picture while it is in his hand: where what he aims would stand (KitAims).
+func shows() -> void:
+	pass
+
+
 ## Every physics frame while it is out of his hand and may go on by itself.
 func help(_delta: float) -> void:
 	pass

@@ -82,7 +82,7 @@ func side_of(from: Vector3) -> float:
 ## His middle on the screen, or the screen's where he isn't on it.
 func middle() -> Vector2:
 	var cam: Camera3D = run.camera().view_camera()
-	var him: Vector3 = run.taln().global_position + Vector3.UP
+	var him: Vector3 = KitLook.seen(run.taln()) + Vector3.UP
 	if cam.is_position_behind(him):
 		return size * 0.5
 	var at: Vector2 = cam.unproject_position(him)

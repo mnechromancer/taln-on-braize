@@ -33,6 +33,9 @@ var _ground: PackedFloat32Array = []
 var _since: float = 0.0
 var _spun: float = 0.0
 var _palm: float = 0.0
+## The last two ticks' closes and _spun.
+var _closing := Vector2.ONE
+var _spins := Vector2.ZERO
 
 
 func _model() -> PackedScene:
@@ -59,6 +62,8 @@ func reset(shut: bool) -> void:
 	_since = 99.0
 	_spun = 0.0
 	_palm = 0.0
+	_closing = Vector2.ONE
+	_spins = Vector2.ZERO
 	_out.resize(NINE)
 	_up.resize(NINE)
 	_ground.resize(NINE)
@@ -103,12 +108,16 @@ func on_ground(high: Callable) -> void:
 		_ground[i] = high.call(global_position + Basis(Vector3.UP, _spun) * KitFoeStone.way_of(i) * _own().ring)
 
 
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	_closing = Vector2(_closing.y, closes)
+	_spins = Vector2(_spins.y, _spun)
+
+
 func _pose(delta: float) -> void:
 	var own: KitGraspTuning = _own()
-	# Under the ground it is faster than a tick is long: between two of them it goes on.
-	var stands: Node3D = get_parent().get_parent() as Node3D
-	position = stands.get_global_transform_interpolated().origin - stands.global_position if stands else Vector3.ZERO
-	rotation = Vector3(0.0, _spun, 0.0)
+	rotation = Vector3(0.0, lerp_angle(_spins.x, _spins.y, Engine.get_physics_interpolation_fraction()), 0.0)
+	var shut: float = between(_closing)
 	_since += delta
 	var is_shut: bool = kneels > 0.99 and not is_up
 	var toward := Vector3.ZERO
@@ -140,10 +149,10 @@ func _pose(delta: float) -> void:
 				fast = own.sinks
 			Shows.FIST:
 				late = 0.0
-				if closes < 1.0:
+				if shut < 1.0:
 					# Up first, then in.
-					up = lerpf(down, 0.0, smoothstep(0.0, 0.5, closes))
-					bends = own.fist * smoothstep(0.3, 1.0, closes)
+					up = lerpf(down, 0.0, smoothstep(0.0, 0.5, shut))
+					bends = own.fist * smoothstep(0.3, 1.0, shut)
 					fast = INF
 				else:
 					bends = own.fist + Vector3(0.0, 1.0, 1.0) * sin(_clock * 31.0 + i * 1.7) * own.shakes * (2.6 if pulls else 1.0 if _since > 0.6 else 0.0)
@@ -159,8 +168,8 @@ func _pose(delta: float) -> void:
 			_bends[i] = _bends[i].lerp(bends, share)
 		_finger(i, way)
 	var low: float = -own.kneel_down * smoothstep(0.0, 1.0, kneels)
-	var palm: float = down * 0.5 if shows == Shows.TIPS else lerpf(down * 0.5, 0.0, closes) if shows == Shows.FIST else low
-	_palm = lerpf(_palm, palm, 1.0 - exp(-9.0 * delta)) if shows != Shows.FIST or closes >= 1.0 else palm
+	var palm: float = down * 0.5 if shows == Shows.TIPS else lerpf(down * 0.5, 0.0, shut) if shows == Shows.FIST else low
+	_palm = lerpf(_palm, palm, 1.0 - exp(-9.0 * delta)) if shows != Shows.FIST or shut >= 1.0 else palm
 	var chest: MeshInstance3D = parts[&"Chest"]
 	chest.position = rest[&"Chest"] + Vector3.UP * (_palm + 0.06 * sin(_clock * 1.3) - 0.2 * _recoil)
 

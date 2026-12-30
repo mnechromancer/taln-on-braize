@@ -92,16 +92,21 @@ void SwarmServer::_physics_process(double p_delta) {
 	last_tick_ms = double(Time::get_singleton()->get_ticks_usec() - start) / 1000.0;
 }
 
+// How far the render frame sits between the last two steps, including the
+// time since the last physics tick. A slowed world has as many ticks, each
+// of them shorter.
+real_t SwarmServer::_seen_alpha() const {
+	Engine *engine = Engine::get_singleton();
+	const double since_tick = engine->get_physics_interpolation_fraction() * engine->get_time_scale() / engine->get_physics_ticks_per_second();
+	return real_t(std::clamp((accumulator + since_tick) / _step_length(), 0.0, 1.0));
+}
+
 void SwarmServer::_process(double p_delta) {
 	if (tuning.is_null() || tuning->get_step_rate() <= 0.0) {
 		return;
 	}
-	// How far the render frame sits between the last two steps, including the
-	// time since the last physics tick.
-	Engine *engine = Engine::get_singleton();
 	const double step = _step_length();
-	const double since_tick = engine->get_physics_interpolation_fraction() / engine->get_physics_ticks_per_second();
-	const real_t alpha = real_t(std::clamp((accumulator + since_tick) / step, 0.0, 1.0));
+	const real_t alpha = _seen_alpha();
 	const double flash_time = tuning->get_hit_flash_time();
 	const double root_fade = tuning->get_root_fade_time();
 
@@ -1022,6 +1027,14 @@ bool SwarmServer::is_enemy_alive(int p_index) const {
 Vector3 SwarmServer::get_enemy_position(int p_index) const {
 	ERR_FAIL_INDEX_V(p_index, capacity, Vector3());
 	return alive[p_index] ? position[p_index] : Vector3();
+}
+
+Vector3 SwarmServer::get_enemy_seen(int p_index) const {
+	ERR_FAIL_INDEX_V(p_index, capacity, Vector3());
+	if (!alive[p_index] || tuning.is_null() || tuning->get_step_rate() <= 0.0) {
+		return alive[p_index] ? position[p_index] : Vector3();
+	}
+	return previous_position[p_index].lerp(position[p_index], _seen_alpha());
 }
 
 double SwarmServer::get_enemy_root_time(int p_index) const {
@@ -2222,6 +2235,7 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_flow_line_clear", "position"), &SwarmServer::is_flow_line_clear);
 	ClassDB::bind_method(D_METHOD("is_enemy_alive", "index"), &SwarmServer::is_enemy_alive);
 	ClassDB::bind_method(D_METHOD("get_enemy_position", "index"), &SwarmServer::get_enemy_position);
+	ClassDB::bind_method(D_METHOD("get_enemy_seen", "index"), &SwarmServer::get_enemy_seen);
 	ClassDB::bind_method(D_METHOD("get_enemy_root_time", "index"), &SwarmServer::get_enemy_root_time);
 	ClassDB::bind_method(D_METHOD("get_enemy_slow_time", "index"), &SwarmServer::get_enemy_slow_time);
 	ClassDB::bind_method(D_METHOD("get_enemy_type_id", "index"), &SwarmServer::get_enemy_type_id);

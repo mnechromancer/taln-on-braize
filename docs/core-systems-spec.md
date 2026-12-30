@@ -1944,6 +1944,31 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.68 — 2026-12-30 (P2-154: from one run to the next)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **"Go again" after a run in free play begins it at once**, on the same map with the kit he began with, or with everything. The start screen has a row of its own there | `KitMenu.go_again`, `KitRun.began_with` | It led to the start screen, where he had to pick the same thing once more. At a station it always began at once |
+| 2 | **"Start over" in the pause starts over**: the same run in free play, the same station with the same things he does without, the same place on the whole way with what he had when he came there. "Start screen" is a row of its own; both take two presses. The lane map stays as it was, and so does practice | `PauseMenu._leave`, `UiText.PAUSE_ROWS` | It said Start over and went to the start screen from everywhere |
+| 3 | **Dark from the press until the next map stands, then up over 0.3 s** | `KitCurtain`, `KitRun.leave` | The old picture stood still while the next map loaded, and that map's first picture was a bright daylight sky: nobody had set its light yet |
+| 4 | **The ground is measured before the start screen stops the game** (at most 30 ticks more) | `KitMenu.ask_start`, `KitRun.has_ground` | It takes a fifth of a second and comes at the third tick. From the second run on the game stood still by then, so it stopped him at his first step: 230 ms, now 13 |
+| 5 | In practice the bar at the left fills until the next one comes and says so. While one is there it says how to stop | `KitPractice.again_share`, `KitText.PRACTICE_BAR` | Somebody who had never seen the game waited after the first one fell, and didn't see a way out |
+| 6 | His kits in the corner keep their width (136 for the line under them) | `KitHud.LIGHT_WIDE` | They were up to 19 wider or narrower with every wave |
+
+### v2.67 — 2026-12-30 (P2-153: nothing moves in jerks)
+
+Measured with four pictures to a tick, on what everybody and everything visible did in each.
+A screen with 60 pictures a second has one to a tick and shows only rows 3 and 4.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The Thunderclast that runs and the one from below are drawn once between two ticks, not twice.** They stood in a node that already is, and added the same way again: a step and a half forward, then half a one back, at every tick | `KitRam`, `KitGrasp`, `KitClast._here` | On a quick screen they shook as they came |
+| 2 | **What shows where something of his would go or stand is worked out in every picture**, after the camera has moved: a throw's ring, a wall's places, his army's, a tower on its way | `KitAims`, `Kit.shows` | They came at the ticks. The view turns in every picture, so the rings hung behind it |
+| 3 | **The name and picture over an elite, and the dark spot under everybody, are where they are drawn.** They went by the swarm's steps, 30 a second, and ten while he looks from above | `SwarmServer.get_enemy_seen`, `KitFoes.seen`, `KitEliteMarks`, `KitPlace` | A name jerked over somebody who ran evenly |
+| 4 | The swarm goes on evenly between two ticks while the world is slow | `SwarmServer._seen_alpha` | It counted the time since the last tick as if the world went at its own pace |
+| 5 | Fingers that close, a step, the turn under the ground: between two ticks too | `KitClast.between` | They came at the ticks |
+| 6 | The red arcs round him, his face over him from far off, the light round him in the dark go with him as he is drawn | `KitLook.seen` | The same |
+
 ### v2.66 — 2026-12-30 (P2-152: practice on every map, and quicker)
 
 Found by somebody who presses everything at random, who practises now too (`--practice`).
@@ -1952,6 +1977,7 @@ Found by somebody who presses everything at random, who practises now too (`--pr
 |---|---|---|---|
 | 1 | **On a map with only round Fortresses, "Fortress" goes to one that has the other kind.** Nothing stood there, and the game went on with an error | `KitPractice.map_for` | Six of the maps have round ones |
 | 2 | **A Fortress and a Thunderclast have 0.7 times what the run's tuning gives them**, on every map (560 and 1,820). They had 1.8 times, what a run with everything from the start has | `KitPracticeTuning.stones`, `KitRun.full_health` | He uses one kit at a time there. My bot needed two minutes with one kit where it brought one down at all, and nobody learns from one try in two minutes. His fastest is the same thing on every map now |
+| 3 | **The line at the top says his name only where he has no bar** (the crowd, the ones with a trade). For the others "Practice", then "3 down" and his fastest | `KitPractice.has_bar`, `KitText.practice_aim` | "Duelist" stood on the screen four times |
 
 ### v2.65 — 2026-12-30 (P2-151: from a closed Well to practice and back)
 

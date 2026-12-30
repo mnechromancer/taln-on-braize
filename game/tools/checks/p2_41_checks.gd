@@ -77,6 +77,20 @@ func _begins_at(row: int, kit: StringName) -> bool:
 	return asked and run.hand == run.kit(kit) and Cycle.director().station == run and not paused and run.wave == 0 and run.well_health == run.tuning.well_health
 
 
+## The next run, and nobody asked him anything.
+func _goes_again(kit: StringName) -> bool:
+	var old: KitRun = run
+	for i in 300:
+		await physics_frame
+		if current_scene is KitRun and current_scene != old and (current_scene as KitRun).hand:
+			break
+	run = current_scene as KitRun
+	if run == null or run == old:
+		return false
+	await _ticks(20)
+	return (run.get_node(^"KitMenu") as KitMenu).asks == &"" and run.hand == run.kit(kit) and Cycle.director().station == run and not paused and run.wave == 0
+
+
 func _check_round() -> void:
 	if is_instance_valid(run):
 		run.queue_free()
@@ -89,6 +103,12 @@ func _check_round() -> void:
 	var stood: bool = paused
 	pause.press(&"start_over")
 	pause.press(&"start_over")
+	var same: bool = await _goes_again(&"earth")
+	pause = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"to_start")
+	var asks_twice: bool = pause.is_open
+	pause.press(&"to_start")
 	var over: bool = await _begins_at(0, &"meteor")
 	run._hurt_well(9999.0)
 	var menu: KitMenu = run.get_node(^"KitMenu")
@@ -99,9 +119,24 @@ func _check_round() -> void:
 	var ended: bool = menu.asks == &"end"
 	menu._held = 0.0
 	menu.press(0)
-	var again: bool = await _begins_at(3, &"summon")
-	_check("Round: opened as the game's scene, started over from the pause menu, and again from the end screen", opened and stood and over and ended and again,
-			"opened %s, paused %s, over %s, ended %s, again %s" % [opened, stood, over, ended, again])
+	var again: bool = await _goes_again(&"meteor")
+	run._hurt_well(9999.0)
+	menu = run.get_node(^"KitMenu")
+	for i in 60 * 8:
+		if menu.asks == &"end":
+			break
+		await physics_frame
+	menu._held = 0.0
+	menu.press(menu.option_texts().find_custom(func(one: String) -> bool: return one.ends_with(KitText.TO_START)))
+	var picks: bool = await _begins_at(4, &"meteor")
+	_check("Round: opened as the game's scene, to the start screen from the pause, and from the end screen", opened and stood and asks_twice and over and ended and picks,
+			"opened %s, paused %s, asks twice %s, over %s, ended %s, picks %s" % [opened, stood, asks_twice, over, ended, picks])
+	_check("Round: started over, or going again, he plays at once with the kit he began with (P2-154)", same and again, "from the pause %s, from the end %s" % [same, again])
+	pause = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"start_over")
+	pause.press(&"start_over")
+	_check("Round: and with everything, if he had that", await _goes_again(&"meteor") and run.owned_kits().size() == 4, "%d kits" % run.owned_kits().size())
 	if current_scene:
 		unload_current_scene()
 	Cycle.director().scene_override = ""

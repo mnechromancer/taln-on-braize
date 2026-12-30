@@ -1870,6 +1870,32 @@ watch = [
     "game/tools/checks/p2_149_checks.gd",
 ]
 
+[suites.p2_153]
+script = "game/tools/checks/p2_153_checks.gd"
+about = "nothing on the four-kit run moves in jerks between two ticks: five pictures to a tick, and Thunderclasts, rings for a throw, a wall and his army, an elite's picture and the dark spots have to have moved in each; and it is dark from one run to the next until the map stands"
+watch = [
+    "game/scripts/ui/kit_curtain.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/station/station_ground.gd",
+    "game/scripts/kits/kit_aims.gd",
+    "game/scripts/kits/kit_look.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_grasp.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "src/swarm/*",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_153_checks.gd",
+]
+
 [suites.p2_148]
 script = "game/tools/checks/p2_148_checks.gd"
 about = "what he feels of a blow of his own: the view, the moment everything stands still, the four strokes round the mark, for each kit's buttons, none for what a kit does by itself, a long chain that stays calm, switched off"

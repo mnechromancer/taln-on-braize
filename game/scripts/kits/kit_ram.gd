@@ -84,10 +84,7 @@ func ran_in() -> void:
 
 func _pose(delta: float) -> void:
 	var own: KitRamTuning = _own()
-	# It is faster than a tick is long: between two of them it goes on.
-	var stands: Node3D = get_parent().get_parent() as Node3D
-	position = stands.get_global_transform_interpolated().origin - stands.global_position if stands else Vector3.ZERO
-	var here: Vector3 = global_position
+	var here: Vector3 = _here().origin
 	if not _placed:
 		_placed = true
 		_was_at = here

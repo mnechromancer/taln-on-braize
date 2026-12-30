@@ -252,6 +252,7 @@ const PAUSE_ROWS: Dictionary[StringName, String] = {
 	&"talk": "They talk",
 	&"said": "What they've said",
 	&"start_over": "Start over",
+	&"to_start": "Start screen",
 	&"quit": "Quit",
 }
 ## Start over and Quit, once pressed.

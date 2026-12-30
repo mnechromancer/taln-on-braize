@@ -24,7 +24,7 @@ const HERE_TWO := 5
 const HERE_APART := 28
 const ICONS: Dictionary[StringName, StringName] = {
 	&"go_on": &"go_on", &"practice": &"they", &"back_to": &"story", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
-	&"start_over": &"again", &"quit": &"quit",
+	&"start_over": &"again", &"to_start": &"back", &"quit": &"quit",
 }
 ## By MetaState.talk_much.
 const TALK_ICONS: Array[StringName] = [&"talk", &"calls", &"silent"]
@@ -174,6 +174,7 @@ func open() -> void:
 	_rows[&"settings"].visible = station is KitRun
 	_rows[&"practice"].visible = station is KitRun and (station as KitRun).practice.on
 	_show_practice()
+	_rows[&"to_start"].visible = station is KitRun and not _rows[&"practice"].visible
 	_rows[&"controller"].visible = station is KitRun and KitPad.is_there()
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
 	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
@@ -219,7 +220,7 @@ func _called(id: StringName) -> String:
 	return KitText.TO_START if id == &"start_over" and _rows[&"practice"].visible else UiText.PAUSE_ROWS[id]
 
 
-## Presses a row: go_on, practice, back_to, report, settings, controller, talk, said, start_over or quit.
+## Presses a row: go_on, practice, back_to, report, settings, controller, talk, said, start_over, to_start or quit.
 func press(id: StringName) -> void:
 	match id:
 		&"go_on":
@@ -252,11 +253,21 @@ func press(id: StringName) -> void:
 				_armed = id
 				_armed_left = tuning.arm_seconds
 				_rows[id].text = UiText.PAUSE_AGAIN % UiText.PAUSE_ROWS[id]
-			elif id == &"start_over":
-				close()
-				Cycle.director().begin_next_cycle(0, true)
-			else:
+			elif id == &"quit":
 				get_tree().quit()
+			else:
+				_leave(id == &"start_over" and not _rows[&"practice"].visible)
+
+
+## Ends this run. again: with the same one from its beginning, or to the start screen.
+func _leave(again: bool) -> void:
+	close()
+	if not station is KitRun:
+		Cycle.director().begin_next_cycle(0, true)
+	elif again:
+		(station.get_node(^"KitMenu") as KitMenu).go_again()
+	else:
+		(station as KitRun).leave()
 
 
 func _show_talk() -> void:
@@ -359,6 +370,7 @@ func _build() -> void:
 	_rows[&"settings"].visible = false
 	_rows[&"practice"].visible = false
 	_rows[&"back_to"].visible = false
+	_rows[&"to_start"].visible = false
 	_rows[&"controller"].visible = false
 	_rows[&"talk"].visible = false
 	_rows[&"said"].visible = false

@@ -174,6 +174,12 @@ func elites() -> Array[Foe]:
 	return out
 
 
+## Where one of them stands in this picture: they take thirty steps a second, ten while he
+## looks from above, and a name that goes by those jerks over somebody who doesn't (P2-153).
+func seen(foe: Foe) -> Vector3:
+	return swarm.get_enemy_seen(foe.slot) if swarm.is_enemy_alive(foe.slot) else foe.at
+
+
 func toll_of(type: SwarmType) -> float:
 	return tuning.tolls.get(type.id, 0.0) if type else 0.0
 

@@ -63,18 +63,18 @@ func _process(delta: float) -> void:
 
 ## Every light there is, the nearest to him first.
 func _gather() -> void:
-	var me: Vector3 = run.taln().global_position
+	var me: Vector3 = KitLook.seen(run.taln())
 	var all: Array[Vector4] = [_light(run.well_at(), _station.sight_well)]
 	for flash in _flashes:
 		all.append(_light(flash.at, flash.radius * minf(1.0, 2.0 * flash.left / _station.sight_landing_seconds)))
 	for unit in run.units():
 		if unit.sort == &"lantern":
-			all.append(_light(unit.global_position, _station.sight_lantern))
+			all.append(_light(KitLook.seen(unit), _station.sight_lantern))
 	for tower: Structure in run.structures().of_kind(&"kit_tower"):
 		all.append(_light(tower.global_position, _station.sight_tower))
 	for stone in run.all_stones():
 		if not stone.is_down:
-			all.append(_light(stone.global_position, _station.sight_stone))
+			all.append(_light(KitLook.seen(stone), _station.sight_stone))
 	all.sort_custom(func(a: Vector4, b: Vector4) -> bool:
 		return Vector3(a.x, a.y, a.z).distance_to(me) - a.w < Vector3(b.x, b.y, b.z).distance_to(me) - b.w)
 	lights.clear()

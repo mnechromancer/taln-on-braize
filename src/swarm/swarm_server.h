@@ -119,6 +119,9 @@ public:
 	// stands (zero if the slot is free).
 	bool is_enemy_alive(int p_index) const;
 	Vector3 get_enemy_position(int p_index) const;
+	// Where it is drawn in this frame, between its last two steps: whatever is
+	// shown on it or over it goes by this one, or it moves in jerks.
+	Vector3 get_enemy_seen(int p_index) const;
 	// Checks: seconds of root and slow left on the enemy in this slot.
 	double get_enemy_root_time(int p_index) const;
 	double get_enemy_slow_time(int p_index) const;
@@ -357,6 +360,7 @@ private:
 	real_t _ground_height(real_t p_x, real_t p_z, real_t p_fallback) const;
 	real_t _radius(int p_index) const;
 	double _step_length() const;
+	real_t _seen_alpha() const;
 
 	void _rebuild_grid();
 	int _grid_cell(real_t p_x, real_t p_z) const;

@@ -48,6 +48,8 @@ var bucks: float = 0.0
 var _walks: float = 0.0
 var _swings: int = 0
 var _last_stride: float = -1.0
+## What it was told at the last two ticks.
+var _strides := Vector2(-1.0, -1.0)
 var _going := Vector3.ZERO
 var _was_at := Vector3.ZERO
 ## Each foot: where it stands in the world, and where its step began.
@@ -153,6 +155,7 @@ func reset(shut: bool) -> void:
 	is_up = not shut
 	kneels = 1.0 if shut else 0.0
 	stride = -1.0
+	_strides = Vector2(-1.0, -1.0)
 	_walks = 0.0
 	_turned = 0.0
 	_look = Vector2.ZERO
@@ -213,6 +216,16 @@ func sink(seconds: float) -> void:
 	_sinks = SUNK / seconds
 
 
+## The run has told it by now: it comes before whatever is in it.
+func _physics_process(_delta: float) -> void:
+	_strides = Vector2(_strides.y, stride)
+
+
+## What goes up from tick to tick, between two of them. Where it begins again it doesn't go back.
+static func between(told: Vector2) -> float:
+	return told.y if told.x < 0.0 or told.y < told.x else lerpf(told.x, told.y, Engine.get_physics_interpolation_fraction())
+
+
 func _process(delta: float) -> void:
 	if tuning == null:
 		return
@@ -236,12 +249,13 @@ func _process(delta: float) -> void:
 # --- how it stands -----------------------------------------------------------------
 
 func _pose(delta: float) -> void:
-	var here: Vector3 = global_position
+	var here: Vector3 = _here().origin
 	if not _placed:
 		_was_at = here
 	var going: Vector3 = (here - _was_at) / maxf(delta, 0.0001)
 	_was_at = here
-	var walking: bool = stride >= 0.0
+	var steps: float = between(_strides)
+	var walking: bool = steps >= 0.0
 	_walks = move_toward(_walks, 1.0 if walking else 0.0, delta * 1.6)
 	if walking and going.length() > 0.05:
 		_going = _going.lerp(going, minf(1.0, delta * 3.0))
@@ -251,7 +265,7 @@ func _pose(delta: float) -> void:
 		_placed = true
 		for i in 2:
 			_stands[i] = _foot_home(i)
-	_step(walking, delta)
+	_step(steps, delta)
 	# Toward whoever it is after: the head goes most of the way, the chest some.
 	var want := Vector2.ZERO
 	if after != null and is_up:
@@ -262,7 +276,7 @@ func _pose(delta: float) -> void:
 	var up: float = 1.0 - down
 	var breath: float = sin(_clock * (0.9 if is_up else 0.5))
 	# The weight goes over to the foot that stands.
-	var over: float = sin((stride if walking else 0.0) * PI) * (1.0 if _swings == 0 else -1.0) * _walks
+	var over: float = sin(maxf(steps, 0.0) * PI) * (1.0 if _swings == 0 else -1.0) * _walks
 	var hips: MeshInstance3D = parts[&"Hips"]
 	hips.position = rest[&"Hips"] + Vector3(over * tuning.sway, -tuning.kneel_down * down + breath * 0.05
 			- _walks * tuning.stoop + absf(over) * tuning.bob - _recoil * 0.12, -0.35 * down - _recoil * 0.25)
@@ -308,29 +322,30 @@ func _arms(down: float, breath: float, over: float, cast: float) -> void:
 
 ## Where a foot stands when nothing moves, in the world.
 func _foot_home(i: int) -> Vector3:
-	return global_transform * _rest_of(StringName("Foot%s" % SIDES[i]))
+	return _here() * _rest_of(StringName("Foot%s" % SIDES[i]))
 
 
 ## The feet stay where they were put; one at a time goes on ahead.
-func _step(walking: bool, delta: float) -> void:
-	if walking:
-		if stride < _last_stride or _last_stride < 0.0:
+## steps: how far through one it is, below 0 while it stands.
+func _step(steps: float, delta: float) -> void:
+	if steps >= 0.0:
+		if steps < _last_stride or _last_stride < 0.0:
 			_swings = 1 - _swings
 			_from[_swings] = _stands[_swings]
-		var ahead: Vector3 = _foot_home(_swings) + _going * tuning.step_seconds * (1.5 - stride)
-		var along: float = smoothstep(0.12, 0.95, stride)
+		var ahead: Vector3 = _foot_home(_swings) + _going * tuning.step_seconds * (1.5 - steps)
+		var along: float = smoothstep(0.12, 0.95, steps)
 		_stands[_swings] = _from[_swings].lerp(ahead, along) + Vector3.UP * sin(along * PI) * tuning.step_high
-		if stride > 0.97:
+		if steps > 0.97:
 			_stands[_swings].y = _foot_home(_swings).y
 	else:
 		for i in 2:
 			_stands[i] = _stands[i].lerp(_foot_home(i), minf(1.0, delta * 5.0))
-	_last_stride = stride if walking else -1.0
+	_last_stride = maxf(steps, -1.0)
 
 
 func _leg(i: int) -> void:
 	# Its knees go forward and a little out.
-	_bend(SIDES[i], parts[&"Hips"].transform, to_local(_stands[i]), Vector3((-1.0 if i == 0 else 1.0) * (0.25 + 0.5 * kneels), 0.0, 1.0))
+	_bend(SIDES[i], parts[&"Hips"].transform, _here().affine_inverse() * _stands[i], Vector3((-1.0 if i == 0 else 1.0) * (0.25 + 0.5 * kneels), 0.0, 1.0))
 
 
 ## Bends a leg so that its foot is there. of_it: what it hangs from. knee_way:
@@ -364,6 +379,12 @@ static func _frame(down: Vector3, front: Vector3) -> Basis:
 	var y: Vector3 = -down.normalized()
 	var x: Vector3 = y.cross(front).normalized()
 	return Basis(x, y, x.cross(y))
+
+
+## Where it stands in this picture. What it is on is moved at each tick and drawn
+## between two of them, and so is this, with it.
+func _here() -> Transform3D:
+	return Transform3D(global_basis, get_global_transform_interpolated().origin)
 
 
 ## A part's joint in the straight body.

@@ -163,8 +163,7 @@ func reach(wind: float) -> float:
 
 
 ## Leaves the ground so that he lands there: farther is higher.
-func velocity_to(to: Vector3) -> Vector3:
-	var from: Vector3 = taln.global_position
+func velocity_to(to: Vector3, from: Vector3 = taln.global_position) -> Vector3:
 	var flat := Vector3(to.x - from.x, 0.0, to.z - from.z)
 	var dist: float = maxf(flat.length(), tuning.shortest)
 	var rise: float = clampf(dist * tuning.apex_share, tuning.apex_least, tuning.apex_most)
@@ -252,16 +251,26 @@ func _in_hand(delta: float) -> void:
 			aiming = true
 			if camera.view == KitCamera.View.BEHIND:
 				camera.set_view(KitCamera.View.MAP)
+	shows()
+
+
+## Where he throws himself follows the mouse in every picture, and at a tick once more
+## for what happens then.
+func shows() -> void:
 	if aiming:
-		var most: float = reach(wound)
+		var here: Vector3 = KitLook.seen(taln)
+		# How long he has drawn back in this picture, not at the last tick.
+		var early: float = 0.0 if Engine.is_in_physics_frame() \
+				else (1.0 - Engine.get_physics_interpolation_fraction()) * Engine.time_scale / Engine.physics_ticks_per_second
+		var most: float = reach(maxf(0.0, wound - early))
 		if camera.view == KitCamera.View.OVER:
-			var at: Vector3 = camera.aim_point(most) - taln.global_position
+			var at: Vector3 = camera.aim_point(most) - here
 			aim = Vector3(at.x, 0.0, at.z)
 		elif _dragged < 1.5 and camera.aim_override == null:
 			# Until he moves it, the ring goes out with the wind-up.
 			aim = aim.normalized() * most if not aim.is_zero_approx() else KitTaln.way(camera.yaw) * most
 		elif camera.aim_override != null:
-			var told: Vector3 = (camera.aim_override as Vector3) - taln.global_position
+			var told: Vector3 = (camera.aim_override as Vector3) - here
 			aim = Vector3(told.x, 0.0, told.z)
 		aim = aim.limit_length(most)
 
@@ -279,9 +288,10 @@ func foreseen() -> Dictionary:
 		way["falls"] = _falls
 		return way
 	if aiming:
-		var to: Vector3 = taln.global_position + aim
+		var here: Vector3 = KitLook.seen(taln)
+		var to: Vector3 = here + aim
 		to.y = run.top_of(to)
-		var way: Dictionary = taln.foresee(velocity_to(to), bounce)
+		var way: Dictionary = taln.foresee(velocity_to(to, here), bounce, 140, here)
 		way["bold"] = true
 		way["falls"] = _falls
 		return way

@@ -511,9 +511,9 @@ func reset_body(at: Vector3) -> void:
 ## (one every few frames), the stones he would come off, and where and how
 ## fast he would land. bounces: how he leaves a stone, (velocity, normal,
 ## stone) -> velocity; without one he stops there.
-func foresee(start: Vector3, bounces: Callable = Callable(), most: int = 140) -> Dictionary:
+func foresee(start: Vector3, bounces: Callable = Callable(), most: int = 140, from: Vector3 = global_position) -> Dictionary:
 	const STEP := 1.0 / 20.0
-	var at: Transform3D = global_transform.translated(Vector3.UP * LIFT * 2.0)
+	var at := Transform3D(global_basis, from + Vector3.UP * LIFT * 2.0)
 	var going: Vector3 = start
 	var path := PackedVector3Array([at.origin])
 	var hits := PackedVector3Array()

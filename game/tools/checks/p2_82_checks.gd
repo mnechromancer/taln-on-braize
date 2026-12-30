@@ -22,6 +22,7 @@ func _run() -> void:
 	await _check_early()
 	await _check_no()
 	await _check_ways_out()
+	await _check_corner()
 	await _check_left()
 	await _check_words()
 	await _check_under_elites()
@@ -336,6 +337,22 @@ func _check_ways_out() -> void:
 	await _seconds(0.5)
 	_check("Ways out: clear of the card beside them", hud._card.visible and not hud._card.get_global_rect().intersects((under.box as Control).get_global_rect()),
 			"%s, %s" % [hud._card.get_global_rect(), (under.box as Control).get_global_rect()])
+
+
+## His kits in the corner are as wide with every wave, or they jump whenever the line under them changes (P2-154).
+func _check_corner() -> void:
+	await _begin()
+	var wide: Dictionary[String, float] = {}
+	for text: String in [KitText.LIGHT, KitText.SPELL, KitText.WAVES_LEFT % 4, KitText.LAST_WAVE, KitText.WAVE_NOW % 12, KitText.PRACTICE_AGAIN]:
+		hud._light_text.text = text
+		wide[text] = hud._light_plate.get_combined_minimum_size().x
+	var first: float = wide[KitText.LIGHT]
+	var corner: float = hud._corner.size.x
+	_check("Corner: as wide whatever the line under his kits says, and no kit's row is wider than that",
+			wide.values().all(func(x: float) -> bool: return is_equal_approx(x, first)) and corner <= first + 0.5, "%s, the corner %.0f" % [wide, corner])
+	(hud._light.back as Control).visible = false
+	hud._light_text.text = "Options: " + KitText.PRACTICE_BAR.trim_prefix("{pause}: ")
+	_check("Corner: nor with what practice says, with a controller's button", hud._light_plate.get_combined_minimum_size().x <= first, "%.0f" % hud._light_plate.get_combined_minimum_size().x)
 
 
 func _check_left() -> void:

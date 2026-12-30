@@ -160,6 +160,9 @@ func _aim() -> Vector3:
 func _in_hand(_delta: float) -> void:
 	if run.hands.held(LEFT):
 		spikes()
+
+
+func shows() -> void:
 	if _from != null:
 		var places: Array[Vector3] = _planned()
 		var stands: KitWall = _to_mend(places)
