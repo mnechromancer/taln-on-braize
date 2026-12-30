@@ -40,6 +40,7 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 ##   past: told back on Roshar (P2-57) and nowhere else.
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
+	&"day": {"from": 0, "tells": TALN, "word": "Going up."},
 	&"left": {"from": 0},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
 	&"pot": {"from": 1, "at": &"watch", "tells": TALN, "word": "Your grandmother."},
@@ -79,13 +80,13 @@ T: There was this gray mare that'd come back without her man, and nobody wanted 
 U: Why?
 T: She bit.
 
-U: What was her name?
+U: What was her name, this horse?
 T: Nobody could tell me. It was on a list somewhere.
 
-U: This is one who bites.
+U: This is horse who bites.
 T: Yes. She had the end off Orrin's finger. He went round and showed everybody.
 
-T: I did her feet myself because nobody else would go in with her. You had to keep your shoulder up against her the whole time, so she couldn't get her head round.
+T: I did that mare's feet myself because nobody else would go in with her. You had to keep your shoulder up against her the whole time, so she couldn't get her head round.
 
 T: They wanted all the horses, up by the river, and I told them she was lame.
 U: Did they believe you?
@@ -100,27 +101,27 @@ T: Nale.
 U: Is that one with horses?
 T: No, that was me.
 
-T: He told me I'd got the hay in the wrong place.
+T: Nale told me I'd got the hay in the wrong place.
 U: Did you have it in wrong place?
 T: No! The roof leaked on the other side.
 
-T: The next morning he was back about the hay again. He wanted to know had I thought of putting it up on something.
+T: The next morning Nale was back about the hay again. He wanted to know had I thought of putting it up on something.
 U: And had you?
 T: Yes, I'd thought of it!
 
-T: So about a month after that he says, there's to be ten of us, and we've got nine, and I've told them you.
+T: So about a month after that Nale says, there's to be ten of us, and we've got nine, and I've told them you.
 U: Told them you for what?
 T: That's what I said.
 
-T: So I went round there that night and got him up.
+T: So I went round there that night and got Nale up.
 U: Was he angry?
 T: No. He gave me something to eat.
 
-T: Two days we were at it. Somebody kept bringing food in and taking it away again.
+T: Two days we were at it, me and Nale. Somebody kept bringing food in and taking it away again.
 U: Over this?
 T: Over that, and then it was about whether you can hang a man for a cow.
 
-T: I said to him, what if I don't? And he said, then we'll have to ask somebody else.
+T: I said to Nale, what if I don't? And he said, then we'll have to ask somebody else.
 U: Who?
 T: He didn't know.
 
@@ -190,7 +191,7 @@ T: I told him to stop, and then they got worse.
 U: You had them whole summer?
 T: No, no. Nine days, I think it was.
 
-U: And how many came home?
+U: And how many came home, of your thirty-six?
 T: Eleven. Dob did.
 U: And quick one?
 T: Harran? No.
@@ -229,19 +230,19 @@ U: At my cousin!
 # bread
 T: Ash did the cooking for a bit, when the cook was ill. We'd all said we'd take turns.
 
-T: She did a loaf. She'd put it right down in the coals.
+T: Ash did a loaf. She'd put it right down in the coals.
 U: In coals?
 T: Right down in them. It was black.
 
-T: Nale had some more. Jezrien said he'd eaten earlier on.
+T: Nale had some more of the bread. Jezrien said he'd eaten earlier on.
 U: And did he?
 T: No.
 
-T: Chana wouldn't touch it. She said she'd rather go without, and Ash heard her.
+T: Chana wouldn't touch the bread. She said she'd rather go without, and Ash heard her.
 U: And then?
 T: Well, there was a row.
 
-T: She was good at drawing, though. She did all of us one night, round the fire.
+T: Ash was good at drawing, though. She did all of us one night, round the fire.
 U: Do you have it still?
 T: No. Kalak had it, I think.
 
@@ -251,25 +252,26 @@ T: I've had lots.
 U: From Kalak.
 T: Oh, that one.
 
-U: And where is it now?
+U: And where is it now, this sword?
 T: It's in a river.
 U: What river?
 T: By where the old ferry was.
 
-T: He kept asking to see it. He wanted to look at the edge.
+T: Kalak kept asking to see the sword. He wanted to look at the edge.
 U: And what did you say?
 T: I said I'd left it with the horses.
 
-T: I told him in the end it'd been stolen.
+T: In the end I told Kalak the sword'd been stolen.
 U: Who stole it?
 T: I said I didn't know who.
 
-T: He put a lock on my door after that.
+T: Somebody put a lock on my door after the sword went.
 U: Who did?
 T: Kalak. He came round with his tools.
 
-U: You should have told him.
-T: He knew. Chana told him. She was with me at the river.
+T: He knew about the sword the whole time, Kalak. Chana had told him.
+U: So why did he put lock?
+T: I never asked him.
 
 # count
 T: I used to scratch one in every time they stood me up again. On the wall, about here.
@@ -329,10 +331,10 @@ T: Not straight off. I said I had to see to the horses.
 U: Where did you learn this, to jump at people?
 T: I used to go up on the roofs. I was nine or ten.
 
-T: You could get right across, if you knew where. From the tanner's to the mill, and you never touched the ground.
+T: On the roofs you could get right across, if you knew where. From the tanner's to the mill, and you never touched the ground.
 U: Why did you go to mill?
 
-T: I came down on my feet, that was the funny thing. There was an old man going past and he clapped.
+T: I came down off the roof on my feet, that was the funny thing. There was an old man going past and he clapped.
 U: So you did it again.
 T: Yes. I broke this wrist.
 
@@ -340,6 +342,32 @@ U: Whose hat was it?
 T: What hat?
 U: On roof! You went up for hat.
 T: Oh. My uncle's.
+
+# day
+U: We could go up for one day.
+T: Up where?
+U: Home! One day, and then we come back.
+
+T: They go in at the Well and they come up in somebody's field. They came up all round a man once who was cutting his hay.
+U: With scythe?
+T: I suppose so. I wasn't there.
+
+U: Put stone on Well, and then we go.
+T: I did put a stone on it, and they had it off again by the morning. You picked it.
+U: I said other one.
+
+T: There's got to be one of the ten of us down here or they all go up, that's all it is.
+U: I am down here.
+T: You're not one of the ten.
+
+U: So one of others can sit here, for one day.
+T: They've gone home.
+U: Then tell them to come back.
+T: How?
+
+T: The last time they got up there it took us eleven years to get them back down, and there was one we never found.
+U: Which one?
+T: I don't know, do I? We never found him.
 
 # left
 U: When I say left, which left do you think I say?
@@ -1234,8 +1262,8 @@ T: Which one?
 U: Wait, it didn't stop yet.
 
 # gates.fortress
-U: They had ladder in there. What do they want with ladder?
-T: I don't know. Leave it.
+U: Fortress is down!
+T: I know. I'm standing in it.
 
 T: See if the wall's still up, will you?
 U: It's up. It lost some off end.
@@ -1342,7 +1370,7 @@ T: Where did they get past us?
 U: On stairs. You were below, and they went over you.
 
 # muster.begin
-T: They won't last here. Get them up, and get some more up behind them.
+T: They won't last here. I'll have to keep more of them coming.
 U: How long do they have?
 T: I never counted.
 
@@ -2763,10 +2791,6 @@ T: It's only further off.
 U: No. It's small.
 
 # land.field
-T: What would you put on a wheel that size?
-U: Is it wheel?
-T: What else is it?
-
 U: It moved.
 T: It hasn't moved.
 U: Little bit.
@@ -2775,9 +2799,6 @@ T: There's three spokes out of that.
 U: Two. That one is only bent.
 
 # land.two
-T: Do you think that was one mountain?
-U: It's still one. It has gap.
-
 U: What are those for, in middle?
 T: To keep it together, I suppose.
 
@@ -2786,9 +2807,6 @@ T: In two halves?
 U: No, whole. But same color.
 
 # land.descent
-T: Are those steps?
-U: For who?
-
 U: Somebody lives up there.
 T: Where?
 U: With lights.
@@ -2822,9 +2840,6 @@ T: If you were up on top of that, could you see the Well?
 U: I can see it from here.
 
 # land.count
-T: Who'd want them that big?
-U: I don't know. Somebody big.
-
 T: You couldn't reach that with a ladder.
 U: You could stand on something.
 

@@ -34,6 +34,8 @@ uniform float him_gone = 0.0;
 uniform float thins_over = 0.4;
 // The pictures are drawn from heights this many degrees apart.
 uniform float lift_step = 15.0;
+// What is left of a soldier's light once it is out.
+uniform vec3 light_out : source_color = vec3(0.08, 0.08, 0.09);
 uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
 
 const int PLAIN = 0;
@@ -159,6 +161,11 @@ void fragment() {
 		} else if (mod(flags, 2.0) > 0.5) {
 			c = card_buff;
 		}
+		// A soldier who has only so long (The Muster): his light is what is left of it.
+		bool is_going = is_army && !is_folk && kind != PLAIN && custom.x < 1.0;
+		if (is_going) {
+			c = mix(light_out, c, custom.x);
+		}
 		c = mix(c, vec3(dot(c, vec3(0.3, 0.5, 0.2))), rooted * 0.8);
 		vec3 facing = normalize(right * facing_card.x + upward * facing_card.y + toward * facing_card.z);
 		vec3 shown = card_shown(c, at, facing, bare, CAMERA_POSITION_WORLD.y < 0.0);
@@ -166,6 +173,7 @@ void fragment() {
 			shown *= 0.55;
 		}
 		float own = kind == LIT ? 1.0 : (kind == JOINT ? 0.8 : (kind == HALF_LIT ? 0.55 : (kind == PLAIN ? 0.0 : clamp(custom.x * (kind == SCAR ? 0.7 : 1.0), 0.15, 1.0))));
+		own *= is_going ? custom.x : 1.0;
 		if (kind == SCAR || kind == CRACK) {
 			c = mix(c, to_screen(card_ember), own);
 		}

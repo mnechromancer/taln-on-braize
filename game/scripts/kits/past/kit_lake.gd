@@ -155,7 +155,7 @@ func _turn() -> void:
 			state = At.GOES
 			left = station.lake_goes
 			times += 1
-			run.say(KitText.LAKE_SAY_GOES)
+			run.warn(KitText.LAKE_SAY_GOES)
 			run.sounds.tell(&"storm_far")
 			goes.emit()
 			happened.emit(&"past.goes")
@@ -173,7 +173,7 @@ func _turn() -> void:
 			state = At.COMES
 			left = station.lake_comes
 			_gushed.clear()
-			run.say(KitText.LAKE_SAY_COMES)
+			run.warn(KitText.LAKE_SAY_COMES)
 			run.sounds.tell(&"storm_far", 0.8)
 			run.swarm().set_blight_mults(1.0, station.lake_sick)
 			run.breaker.takes = station.clast_wet

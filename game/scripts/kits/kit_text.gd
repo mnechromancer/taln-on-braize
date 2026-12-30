@@ -95,7 +95,7 @@ const COMBOS: Dictionary[StringName, Array] = {
 const FOES: Dictionary[StringName, Array] = {
 	&"kit_bearer": ["Shieldbearer", "You can't get through the slab from the front. Land on it hard, go round it, or aim for the eye."],
 	&"kit_lamp": ["Lamplighter", "It goes off where you kill it. Do that among the others, and away from your own."],
-	&"kit_duelist": ["Duelist", "It wants only you. Get out of the ring as it leaps. While it is stuck, you hurt it three times as much."],
+	&"kit_duelist": ["Duelist", "It wants only you. Get out of the purple ring as it leaps. While it is stuck, you hurt it three times as much."],
 	&"kit_student": ["Student", "Hit it long enough with one kit, and it shuts to that kit. Then change kits."],
 	&"kit_porter": ["Porter", "You do little to it from above. Hold {under}, go beneath it, and come up."],
 }
@@ -138,7 +138,7 @@ const UNITS: Dictionary[StringName, String] = {
 
 ## By how many the map has.
 const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Break both Fortresses.", 3: "Break all three Fortresses."}
-const AIM_OUTPOSTS_LEFT := "%d Fortresses left: %s and %s."
+const AIM_OUTPOSTS_LEFT := "%d Fortresses to go: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
 ## On the whole way (P2-81): one of them is enough, and at its end his wall.
@@ -241,7 +241,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"brief",
 		"name": "The Muster",
 		"kit": "\"They won't last here.\"",
-		"rule": "Whoever you call falls within seconds. They cost half the motes.",
+		"rule": "Whoever you call falls within seconds, as soon as their light is out. They cost half the motes.",
 	},
 	&"stair": {
 		"icon": &"nameless",
@@ -428,6 +428,7 @@ const SAID_ALL := "That was all of it"
 const SAID_GONE := "He doesn't know this any more. Toa'uma does"
 ## [name, icon].
 const TALKS: Dictionary[StringName, Array] = {
+	&"day": ["One day off", &"well"],
 	&"left": ["Whose left", &"left"],
 	&"pot": ["His grandmother's pot", &"pot"],
 	&"cousin": ["Toa'uma's cousin", &"cousin"],
@@ -498,7 +499,7 @@ const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
 const HINT_UNDER := "Hold {under} and you go down through the ground. Nobody can touch you there. Let go under a stone, and you stand on top of it."
-const HINT_CLEAR := "Hold {under} along this road, and you go under it twice as fast now."
+const HINT_CLEAR := "The Fortress on this road is gone. Hold {under} here, and you go along under the ground twice as fast."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
 const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
 const HINT_SWITCH := "{switch}. The one you put away fights by itself."

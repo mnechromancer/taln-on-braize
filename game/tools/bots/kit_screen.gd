@@ -200,6 +200,8 @@ func _parts() -> Dictionary[String, Array]:
 	add.call("map", hud._map)
 	if not hud._line.text.is_empty() and hud._line.modulate.a > 0.2:
 		add.call("line", hud._line)
+	if hud._warning.visible:
+		add.call("warning", hud._warning)
 	if not hud._hint.text.is_empty():
 		add.call("hint", hud._hint)
 	for one in hud._pops:

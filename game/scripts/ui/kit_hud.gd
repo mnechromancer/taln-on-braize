@@ -31,6 +31,8 @@ const TEACH_AFTER := 0.8
 const TEACH_LEAST := 2.0
 const TEACH_MOST := 14.0
 const LINE_SECONDS := 1.8
+## A warning stays longer than anything else said there.
+const WARN_SECONDS := 3.0
 const POP_SECONDS := 0.9
 const POPS := 16
 const ELITES := 2
@@ -94,6 +96,10 @@ var _risk: ColorRect
 var _line: Label
 var _line_home: float = 0.0
 var _line_left: float = 0.0
+## What is about to hurt him, with its picture, over whatever else is said.
+var _warning: PanelContainer
+var _warning_text: Label
+var _warning_left: float = 0.0
 ## What Taln or Toa'uma says at a station: his face, what he says, and what
 ## was said before it.
 var _talk: PanelContainer
@@ -211,7 +217,10 @@ func _ready() -> void:
 
 ## Once the run has everything it is told of.
 func set_up() -> void:
-	run.said.connect(say)
+	run.said.connect(func(text: String) -> void:
+		if _warning_left <= 0.0 or _warning_text.text != KitText.with_buttons(text):
+			say(text))
+	run.warned.connect(warn)
 	run.popped.connect(_pop)
 	_blows.set_up()
 	run.combo_done.connect(_on_combo)
@@ -333,6 +342,8 @@ func reset() -> void:
 	_card.visible = false
 	_line_left = 0.0
 	_line.text = ""
+	_warning_left = 0.0
+	_warning.visible = false
 	_spoken_left = 0.0
 	_spoken.text = ""
 	_before.text = ""
@@ -490,6 +501,7 @@ func _build_top() -> void:
 	_line.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_line.position.y -= 130.0
 	_line_home = _line.offset_top
+	_build_warning()
 	_hint = _text("", 16, TEXT)
 	_hint.add_theme_stylebox_override(&"normal", _dark(DARK_LINE, 8.0, 1.0))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -779,9 +791,19 @@ func say(text: String) -> void:
 	_line_left = LINE_SECONDS
 
 
+## The same for what he has to get out of.
+func warn(text: String) -> void:
+	_warning_text.text = KitText.with_buttons(text)
+	_warning_left = WARN_SECONDS
+
+
 func _on_spoke(who: StringName, text: String) -> void:
 	# The line before stays over it, for whoever was looking elsewhere.
 	_before.text = "%s:  %s" % [_speaker.text, _spoken.text] if _spoken_left > -LINE_KEPT and not _spoken.text.is_empty() else ""
+	# Going on with a talk that was cut short: what was said last, before the shouting.
+	var last: Array = run.story.talk.picks_up
+	if not last.is_empty():
+		_before.text = "%s:  %s" % [KitText.SPEAKERS[last[0]], last[1]]
 	_before.visible = not _before.text.is_empty()
 	# What he needs to hear has an edge that stories don't have.
 	var is_call: bool = run.story.talk.is_call()
@@ -913,6 +935,13 @@ func _process(delta: float) -> void:
 	# Under what they say, however many lines that has.
 	var middle: float = _root.size.y * 0.5
 	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible else _line_home
+	_warning_left -= dt
+	_warning.visible = _warning_left > 0.0
+	if _warning.visible:
+		_warning.modulate.a = clampf(_warning_left * 4.0, 0.0, 1.0)
+		_warning.size = _warning.get_combined_minimum_size()
+		_warning.position = Vector2(roundf((_root.size.x - _warning.size.x) * 0.5), maxf(_line_home, least) + middle)
+		least = _warning.position.y + _warning.size.y + 6.0 - middle
 	_line.offset_bottom += maxf(_line_home, least) - _line.offset_top
 	_line.offset_top = maxf(_line_home, least)
 	_card_left -= dt
@@ -995,12 +1024,35 @@ func _see_what_is_taken() -> void:
 		there.append(_slots[button].box)
 	if _line_left > 0.0 and not _line.text.is_empty():
 		there.append(_line)
+	if _warning.visible:
+		there.append(_warning)
 	if not _hint.text.is_empty():
 		there.append(_hint)
 	for one in there:
 		var box: Rect2 = one.get_global_rect()
 		if box.has_area() and one.is_visible_in_tree():
 			taken.append(box)
+
+
+## An edge of the light their marks have, and the sign that is on the rings' card.
+func _build_warning() -> void:
+	_warning = PanelContainer.new()
+	_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = _dark(DARK_TALK, 12.0, 5.0)
+	style.border_color = KitLook.foe_light()
+	style.border_width_left = 5
+	_warning.add_theme_stylebox_override(&"panel", style)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 10)
+	var icon := KitIcon.new()
+	icon.shown = &"warning"
+	_warning_text = _text("", 22, TEXT)
+	row.add_child(icon)
+	row.add_child(_warning_text)
+	_warning.add_child(row)
+	_warning.visible = false
+	_root.add_child(_warning)
 
 
 ## How the Well stands, and the end of it that those near it are about to take.
@@ -1041,7 +1093,9 @@ func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
 	(bar.icon as KitIcon).share = 1.0
 	(bar.icon as KitIcon).modulate.a = 0.45 if shut else 1.0
 	(bar.lock as Control).visible = shut
-	(bar.cell as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
+	# What he has broken is crossed out, not gone: he sees how many there were.
+	(bar.cell as CanvasItem).modulate.a = 0.6 if stone.is_down else 1.0
+	(bar.icon as KitIcon).crossed = stone.is_down
 
 
 ## Two of his stations: one where nobody can say how the Well or the

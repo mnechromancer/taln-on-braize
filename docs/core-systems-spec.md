@@ -1944,6 +1944,23 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.20 — 2026-12-30 (P2-106: what two listeners and two strangers at The Muster didn't understand)
+
+Two readers got everything that is said on the way through all nine stations, as a bot played it, twice. They wanted to know more about the horse and the recruits. Neither knew at the end what the Well is or why Taln doesn't just leave. They read "Where was I?" and the same line three times over after three interruptions, neither noticed that the sword was gone (its first line said "it"), and the same shouts about the same enemy were the worst thing in it. Two others got pictures of a run at The Muster: they took a warning for praise, and didn't know why their soldiers fell.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A talk that was cut short goes on at its next line if that is within 45 s, and the line before it is shown over it. If there was no time to read that one, it is said again. Later than that they begin it anew as before | `KitTalk._say`, `picks_up`, `goes_on` | One line three times |
+| 2 | What to do about one kind of enemy is said in each of its ways once, and then never again | `KitTalk.call_out` (`bark.kit_*`) | By then he knows, the card and the picture stay |
+| 3 | The first line of a piece names what it is about: the mare, Nale, the sword, the bread, the thirty-six | `KitTalkText.BOOK` | A piece can come ten minutes after the one before |
+| 4 | A new talk, "One day off": they go in at the Well and come up in somebody's field, one of the ten has to be down here or they all go up, last time it took eleven years | `day` | What the Well is and why he stays was said nowhere. Three blind rounds, seven pieces: six stay |
+| 5 | Five exchanges are gone (how big a wheel, whether that was one mountain, steps for whom) and one is new | `land.*`, `*.fortress` | Both readers skipped them |
+| 6 | What he has to get out of, and what goes for the Well, has a place of its own over the middle: a purple edge and the sign of the rings' card, for 3 s. What he did well is said under it | `KitRun.warn`, `KitHud.warn` | "It gets up" was gone after a fifth of a second for "6 of the ill burst" |
+| 7 | A soldier who has only so long shows it: his light goes down with his time, and flickers for the last 3 s | `KitUnit.light_left`, `kit_card.gdshader` | "Why do mine keep dying?" |
+| 8 | A broken Fortress is crossed out in the top row, as on the small map | `KitIcon.crossed` | It was nearly invisible, and so was how many there had been |
+| 9 | Plainer: "2 Fortresses to go", "The Fortress on this road is gone. Hold Shift here, and you go along under the ground twice as fast", "Get out of the purple ring as it leaps" | `KitText` | "2 Fortresses left: left and right" |
+| 10 | Taln says that he'll have to keep more of them coming, and tells nobody to get them up | `muster.begin` | Nobody is there to tell (v2.13) |
+
 ### v2.19 — 2026-12-30 (P2-105: what strangers didn't understand where nothing has a name)
 
 Two strangers got 19 pictures of a run at The Unlettered Stair. One was told to be a player in the seventh station, the other somebody who reviews screens for a living. Both put "Student   shut to this one" first: they didn't know what it means or what to do.

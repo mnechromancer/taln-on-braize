@@ -188,12 +188,12 @@ func _check_talk() -> void:
 	_check("Talk: at the last line they have told it, whoever comes", not talk.is_talking() and meta.talk_told.get(&"horse") == 1 and meta.talk_line == 0, str(meta.talk_told))
 	var after: StringName = talk.topic()
 	meta.talk_topic = after
-	_check("Talk: the next piece is out of another one, and the one after that about the horse again", after == &"left" and talk.topic() == &"horse", "%s, %s" % [after, talk.topic()])
-	meta.talk_told = {&"horse": 3, &"left": 1}
+	_check("Talk: the next piece is out of another one, and the one after that about the horse again", after == &"day" and talk.topic() == &"horse", "%s, %s" % [after, talk.topic()])
+	meta.talk_told = {&"horse": 3, &"day": 1}
 	meta.talk_topic = &"horse"
-	_check("Talk: two at once and no more", talk.topic() == &"left" and talk.open_talks() == ([&"horse", &"left"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	_check("Talk: two at once and no more", talk.topic() == &"day" and talk.open_talks() == ([&"horse", &"day"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 3
-	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"roof" and talk.open_talks() == ([&"horse", &"left", &"roof"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"left" and talk.open_talks() == ([&"horse", &"day", &"left"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 2
 	meta.talk_told = {&"horse": 1}
 	meta.talk_topic = after
@@ -213,9 +213,28 @@ func _check_talk() -> void:
 	_check("Talk: cut short, they know where they were", not talk.is_talking() and meta.talk_line == 1 and meta.talk_told.get(&"horse") == 1, "line %d" % meta.talk_line)
 	_quiet(taln.home)
 	lines = said.size()
+	await _until(func() -> bool: return said.size() > lines, 30.0)
+	_check("Talk: soon after they say again only what there was no time to read", said.slice(lines) == [_line(&"horse", 1, 0)] and talk._lines.size() == 2, str(said.slice(lines)))
+	await _until(func() -> bool: return said.size() >= lines + 2, 20.0)
+	await _seconds(talk._left - 0.2)
+	talk.stop()
+	var hud: KitHud = run.get_node(^"KitHud")
+	hud._spoken_left = -99.0
+	lines = said.size()
+	await _until(func() -> bool: return said.size() > lines, 30.0)
+	_check("Talk: or go on at the next line, with the one before over it", said.slice(lines) == [_line(&"horse", 1, 2)]
+			and hud._before.visible and hud._before.text.contains(KitTalkText.pieces(&"horse")[1][1][1]), "%s, %s" % [said.slice(lines), hud._before.text])
+	meta.talk_line = 1
+	meta.talk_told[&"horse"] = 1
+	meta.talk_topic = &"horse"
+	talk._name = &""
+	talk._lines.clear()
+	talk._gap = 0.0
+	talk._stopped_at = -INF
+	talk._cuts = 1
+	lines = said.size()
 	await _until(func() -> bool: return said.size() >= lines + 3, 30.0)
-	_check("Talk: and go on there, not from the beginning of it all", said.slice(lines) == ["taln: " + KitTalkText.WHERE_WAS_I, "toauma: Horse.", _line(&"horse", 1, 0)],
-			str(said.slice(lines)))
+	_check("Talk: and later they ask where they were", said.slice(lines) == ["taln: " + KitTalkText.WHERE_WAS_I, "toauma: Horse.", _line(&"horse", 1, 0)], str(said.slice(lines)))
 
 
 func _check_next_run() -> void:
@@ -253,6 +272,10 @@ func _check_calls() -> void:
 	run.foes.met.emit(&"kit_duelist")
 	await _seconds(tuning.call_after + 0.2)
 	_check("Calls: later there is another", talks[-1] == "bark.kit_duelist 0", str(talks))
+	meta.talk_used[&"bark.kit_duelist"] = range(KitTalkText.pieces(&"bark.kit_duelist").size())
+	run.story.talk._last_call.clear()
+	run.story.talk._since_call = INF
+	_check("Calls: what to do about a Duelist he is told each way once", not run.story.talk.call_out(&"bark.kit_duelist"), "")
 	# The Student: not when it comes, only once it knows the kit in his hand.
 	var before: int = talks.size()
 	run.story.talk._since_call = 99.0

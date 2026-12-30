@@ -62,6 +62,11 @@ var _said: int = 0
 var _lead: int = 0
 ## How often this piece was cut short in this run.
 var _cuts: int = 0
+## When a talk was cut short last, and whether there was no time to read its last line.
+var _stopped_at: float = -INF
+var _missed: bool = false
+## The line before, [who, text], while they go on with a talk after a moment's fight.
+var picks_up: Array = []
 ## {name, left, waits} of what is to be said soon.
 var _due: Array[Dictionary] = []
 var _quiet: float = 0.0
@@ -174,6 +179,9 @@ func call_out(name: StringName) -> bool:
 	if story.is_past() and not KitTalkText.pieces(StringName("past." + String(name).get_slice(".", 1))).is_empty():
 		name = StringName("past." + String(name).get_slice(".", 1))
 	if not story.is_on() or run.over or _much() == Much.NOTHING or KitTalkText.pieces(name).is_empty():
+		return false
+	# What to do about one of them he is told so many ways, each once. Then he knows.
+	if String(name).begins_with("bark.kit_") and not _has_fresh(name):
 		return false
 	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
 		return false
@@ -462,7 +470,14 @@ func _say(name: StringName, index: int, from: int) -> void:
 	_index = index
 	_lead = 0
 	_lines = piece.duplicate()
-	if from > 0:
+	picks_up = []
+	if from > 0 and _clock - _stopped_at <= tuning.goes_on:
+		# They know where they were: the next line, or the last again if there was no
+		# time to read it.
+		var next: int = from - 1 if _missed else from
+		_lines = piece.slice(next)
+		picks_up = piece[next - 1] if next > 0 else []
+	elif from > 0:
 		# Asked once where he was, he remembers it the next time.
 		_lines = (_lead_in(KitTalkText.TOPICS[name]) if _cuts <= 1 else []) + piece.slice(_back_to(name, piece, from))
 	_said = piece.size() - (_lines.size() - _lead)
@@ -500,6 +515,7 @@ func _next_line() -> void:
 	_left = tuning.seconds(line[1])
 	heard[-1].append(line)
 	story.spoke.emit(line[0], line[1])
+	picks_up = []
 
 
 func _finish() -> void:
@@ -526,6 +542,8 @@ func stop() -> void:
 			return
 		Meta.state().stop_telling(_said)
 		_cuts += 1
+		_stopped_at = _clock
+		_missed = _left > tuning.seconds(heard[-1][-1][1]) * 0.5
 		stopped.emit(_name, _index, _said)
 	_name = &""
 	_lines.clear()

@@ -73,6 +73,7 @@ func set_up(of: KitRun) -> void:
 	var sides: KitSidesTuning = KitLook.sides
 	material.set_shader_parameter("foe_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.foe_light(), sides.foe_line))
 	material.set_shader_parameter("army_line", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line))
+	material.set_shader_parameter("light_out", KitLook.PALETTE.color(&"sky").lerp(KitLook.PALETTE.color(&"ground_base"), 0.3))
 	material.set_shader_parameter("army_near", KitLook.PALETTE.color(&"sky").lerp(KitLook.kit_color(&"summon"), sides.army_line_near))
 	for node: Node in run.find_children("*", "PixelView", true, false):
 		_view = node as PixelView
@@ -106,6 +107,7 @@ func card_for(sort: StringName) -> FigureCard:
 		return null
 	var out := FigureCard.new()
 	out.set_up(pictures, StringName("kit_%s" % sort))
+	out.ember = 1.0
 	return out
 
 

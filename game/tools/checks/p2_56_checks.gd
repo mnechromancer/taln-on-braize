@@ -181,6 +181,16 @@ func _check_muster() -> void:
 	var unit: KitUnit = summon.army()[-1]
 	_check("Muster: a soldier costs half and stands for seconds", is_equal_approx(paid, cost * run.story.station.unit_cost)
 			and absf(unit.lifetime_left - run.story.station.unit_seconds) < 0.1, "%.1f motes, %.1f s" % [paid, unit.lifetime_left])
+	var fresh: float = unit.light_left()
+	unit.lifetime_left = unit.lives * 0.5
+	var half: float = unit.light_left()
+	var last: Array[float] = []
+	for i in 12:
+		unit.lifetime_left = KitUnit.FLICKERS - 0.05 - i * 0.1
+		last.append(unit.light_left())
+	_check("Muster: his light is how long he has left, and it flickers before he falls", fresh > 0.95 and is_equal_approx(half, 0.5) and last.has(0.0) and last.max() > 0.0,
+			"%.2f, %.2f, %s" % [fresh, half, last])
+	unit.lifetime_left = unit.lives
 	for i in 5:
 		summon.raise(&"shield")
 	await _ticks(2)

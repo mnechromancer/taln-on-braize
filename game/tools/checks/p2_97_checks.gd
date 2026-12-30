@@ -35,6 +35,7 @@ func _run() -> void:
 	await _check_cards_of_another_kit()
 	await _check_what_was_said()
 	await _check_elite_marks()
+	await _check_warnings()
 	print("\nMANUAL  A first run at The Shelf from the start screen to the end screen, in a window.")
 
 
@@ -111,6 +112,39 @@ func _check_words() -> void:
 			var text: String = (line[1] as String).to_lower()
 			return ["leg", "foot", "step", "trod", "walk"].any(func(word: String) -> bool: return text.contains(word))))
 	_check("Words: nobody speaks of legs where it has none", legs.is_empty(), "%s" % [legs])
+
+
+## What is about to hurt him has a place, an edge and a picture of its own, and
+## nothing he did well is said over it (P2-106).
+func _check_warnings() -> void:
+	await _begin()
+	run.warn(KitText.BREAKER_ROSE)
+	run.say(KitText.IN_TIME % 20)
+	await _ticks(3)
+	await process_frame
+	await process_frame
+	var plate: Rect2 = hud._warning.get_global_rect()
+	_check("Warnings: it stays there while something else is said, and that is said under it", hud._warning.visible and hud._warning_text.text == KitText.BREAKER_ROSE
+			and hud._line.text == KitText.IN_TIME % 20 and hud._line.get_global_rect().position.y >= plate.end.y, "%s, %s" % [plate, hud._line.get_global_rect()])
+	_check("Warnings: it is in the middle, and nothing that pops up in the world goes over it", absf(plate.get_center().x - hud._root.get_global_rect().get_center().x) < 2.0 and hud.taken.has(plate), "%s" % plate)
+	run.story.spoke.emit(KitTalkText.TOAUMA, "It gets up.")
+	await _ticks(3)
+	await process_frame
+	await process_frame
+	_check("Warnings: what they say doesn't stand on it", hud._talk.visible and not hud._talk.get_global_rect().intersects(hud._warning.get_global_rect()), "%s, %s" % [hud._talk.get_global_rect(), hud._warning.get_global_rect()])
+	await _ticks(int(KitHud.WARN_SECONDS * 60.0) + 10)
+	await process_frame
+	_check("Warnings: then it goes", not hud._warning.visible, "%.1f" % hud._warning_left)
+	run.warn(KitText.STORM_COMES)
+	hud.reset()
+	_check("Warnings: a new run has none", not hud._warning.visible, "")
+	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
+	await _ticks(5)
+	await process_frame
+	var broken: Dictionary = hud._bars[run.layout.roads[run.outposts[0].road].id]
+	var whole: Dictionary = hud._bars[run.layout.roads[run.outposts[1].road].id]
+	_check("Fortresses: a broken one is crossed out in the top row, and he can still see it", (broken.icon as KitIcon).crossed and (broken.cell as Control).modulate.a > 0.5
+			and not (whole.icon as KitIcon).crossed, "%.1f" % (broken.cell as Control).modulate.a)
 
 
 ## The first card of all is the Well, then the button that he plays Meteor by.

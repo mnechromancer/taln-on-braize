@@ -197,7 +197,7 @@ func tick(delta: float) -> void:
 func _comes() -> void:
 	state = At.COMING
 	left = station.storm_warning
-	run.say(KitText.STORM_COMES)
+	run.warn(KitText.STORM_COMES)
 	happened.emit(&"past.storm")
 	run.sounds.tell(&"storm_far")
 

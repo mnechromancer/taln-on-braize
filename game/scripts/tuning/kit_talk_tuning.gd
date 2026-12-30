@@ -37,6 +37,11 @@ extends Resource
 ## The Well is low under this share of its Health.
 @export_range(0.0, 1.0, 0.01) var well_low: float = 0.0
 
+@export_group("Cut short")
+## A talk that was cut short goes on at the next line within so long. Later the one
+## who tells it asks where he was, and says his last line again.
+@export_range(0.0, 300.0, 1.0, "suffix:s") var goes_on: float = 0.0
+
 @export_group("What happens to him")
 ## Between two remarks about it, and how often in a run about the same thing.
 @export_range(0.0, 600.0, 1.0, "suffix:s") var remark_gap: float = 0.0

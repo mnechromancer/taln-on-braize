@@ -33,6 +33,8 @@ signal road_won(road: int)
 ## Two kits did something together: the first time, and every time.
 signal combo_done(id: StringName, at: Vector3, first: bool)
 signal said(text: String)
+## The same, where it is about to hurt him or his: it is said as well.
+signal warned(text: String)
 signal popped(text: String, at: Vector3)
 signal ended(outcome: Cycle.Outcome)
 ## Past the start screen, with this kit or with everything.
@@ -469,6 +471,7 @@ func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float 
 	unit.pull_radius = def.pull
 	unit.body_radius = def.radius * big
 	unit.lifetime_left = seconds
+	unit.lives = seconds
 	at.y = 0.0
 	_structures.add(unit, at, 0)
 	return unit
@@ -649,6 +652,13 @@ func aim(most: float, pad: float = 0.05) -> Dictionary:
 # --- what kits tell everyone -----------------------------------------------------
 
 func say(text: String) -> void:
+	said.emit(text)
+
+
+## What he has to get out of, or what comes for the Well. It has a place of its
+## own on the screen, so nothing he did well is said over it.
+func warn(text: String) -> void:
+	warned.emit(text)
 	said.emit(text)
 
 
@@ -1212,7 +1222,10 @@ func _tell_of(wheel: KitWheel, what: StringName) -> void:
 	if _wheel_told.get(what, 0) >= 2 or not wheel.sees_him():
 		return
 	_wheel_told[what] = _wheel_told.get(what, 0) + 1
-	say(KitText.WHEEL[what])
+	if what == &"stuck":
+		say(KitText.WHEEL[what])
+	else:
+		warn(KitText.WHEEL[what])
 
 
 ## How far it still walks before its road turns, or to where it is going.
@@ -1226,7 +1239,7 @@ func to_next_turn() -> float:
 ## What he is told the first time.
 func _on_habit_marked(for_him: bool) -> void:
 	if habit.runs < 2:
-		say(habit.words(&"marks" if habit.runs == 0 else &"again"))
+		warn(habit.words(&"marks" if habit.runs == 0 else &"again"))
 	habit_marked.emit(for_him)
 
 
@@ -1311,7 +1324,7 @@ func _rise() -> void:
 	# Down the road farthest from him.
 	_walk_road = layout.farthest_road(_taln.global_position)
 	_walk_leg = layout.roads[_walk_road].points.size() - 1
-	say(habit.words(&"rose") if habit else KitText.BREAKER_ROSE)
+	warn(habit.words(&"rose") if habit else KitText.BREAKER_ROSE)
 	breaker_rose.emit()
 	sounds.tell(&"roars", 0.86)
 	shake(0.6)

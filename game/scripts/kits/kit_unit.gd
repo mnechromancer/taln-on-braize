@@ -10,6 +10,8 @@ const LOOK_EVERY := 0.2
 ## A follower this far behind, or stuck this long, goes under and comes up beside him.
 const TOO_FAR := 40.0
 const TOO_STUCK := 2.5
+## His light flickers for the last seconds before he falls.
+const FLICKERS := 3.0
 
 var run: KitRun
 var def: KitUnitTuning
@@ -68,6 +70,8 @@ var _material: ShaderMaterial
 var _base: Color
 var _up: float = 0.0
 var _told_pack: bool = false
+## How long it has from the start. Its light goes down with that (The Muster).
+var lives: float = INF
 
 
 func _init() -> void:
@@ -493,6 +497,14 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))
 
 
+## 1 with all its time before it, or with no end to it. Near the end it flickers.
+func light_left() -> float:
+	if is_inf(lives):
+		return 1.0
+	var share: float = clampf(lifetime_left / lives, 0.0, 1.0)
+	return share if lifetime_left > FLICKERS or fmod(lifetime_left, 0.4) > 0.2 else 0.0
+
+
 ## It comes up out of the ground, walks by the metre, and goes gray as it is worn down.
 func _show(delta: float) -> void:
 	_card.scale = Vector3.ONE * big
@@ -500,6 +512,7 @@ func _show(delta: float) -> void:
 	_card.face = face
 	_card.flash = _flash * 0.6
 	_card.rooted = 0.8 * (1.0 - hp / maxf(max_hp, 0.01)) + (20.0 if carry_left > 0.0 else 0.0)
+	_card.ember = light_left()
 	var doing: StringName = &"act" if _act_left > 0.0 else &"walk" if Vector2(velocity.x, velocity.z).length() > 0.4 else &"stand"
 	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend)
 	_card.show_now(delta)

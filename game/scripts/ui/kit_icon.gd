@@ -26,6 +26,14 @@ var share: float = 1.0:
 			share = to
 
 
+## Done with: a stroke through it.
+var crossed: bool = false:
+	set(to):
+		if crossed != to:
+			crossed = to
+			queue_redraw()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -49,10 +57,13 @@ func _draw() -> void:
 	var bigger: float = get_window().content_scale_factor if is_inside_tree() else 1.0
 	var times: float = maxf(roundf(self.times * bigger), 1.0) / bigger
 	draw_set_transform((side * (self.times - times) * 0.5 * bigger).floor() / bigger)
+	draw_texture_rect_region(from.atlas, Rect2(Vector2.ZERO, side * times), from.region, Color.WHITE if share >= 1.0 else Color(WAITS, WAITS, WAITS, 0.9))
+	if crossed:
+		var end: Vector2 = side * times
+		draw_line(Vector2(0.0, end.y), Vector2(end.x, 0.0), Color("0b0b0e"), times * 3.0)
+		draw_line(Vector2(0.0, end.y), Vector2(end.x, 0.0), Color("d8d2c4"), times)
 	if share >= 1.0:
-		draw_texture_rect_region(from.atlas, Rect2(Vector2.ZERO, side * times), from.region)
 		return
-	draw_texture_rect_region(from.atlas, Rect2(Vector2.ZERO, side * times), from.region, Color(WAITS, WAITS, WAITS, 0.9))
 	# Whole rows of it, so its pixels stay whole.
 	var rows: float = floorf(side.y * share)
 	if rows > 0.0:
