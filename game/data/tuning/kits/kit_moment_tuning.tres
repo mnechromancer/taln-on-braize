@@ -12,6 +12,7 @@ taken = 15.0
 shown = 10.0
 rests = 0.8
 after = 0.6
+after_fort = 1.2
 least = 10
 lines = 500
 low = 0.58
@@ -27,3 +28,5 @@ many = Dictionary[StringName, int]({
 &"sick": 8
 })
 fort = 9.0
+fort_near = 32.0
+fort_middle = 3.0

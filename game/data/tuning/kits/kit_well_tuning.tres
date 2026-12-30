@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="KitWellTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_well_tuning.gd" id="1_well"]
+
+[resource]
+script = ExtResource("1_well")
+on = true
+burns = 0.5
+fades = 1.0
+leans = 13.0
+sinks = 0.35
+gives = 0.7
+dust = 12
+shake = 0.2
+gap = 0.25
+heard_after = 0.3
+own = 0.8
+own_dark = 0.45
+takes = 0.5
+takes_dark = 0.3
+foot = 0.4
+lit = 1.0
+beat = 0.6

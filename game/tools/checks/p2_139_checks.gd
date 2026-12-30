@@ -113,8 +113,31 @@ func _check_best() -> void:
 	_check("Best: a new run begins with none", run.moment.film == null, "")
 	await _seconds(1.0)
 	run.outpost_fell.emit(run.outposts[0])
-	await _seconds(1.0)
+	await _seconds(KitMoment.tuning.after_fort + 0.2)
+	_check("Best: no Fortress that fell far away from him", run.moment.film == null, "")
+	var fort: KitFoeStone = run.outposts[0]
+	await _before(fort, PI)
+	run.outpost_fell.emit(fort)
+	await _seconds(KitMoment.tuning.after_fort + 0.2)
+	_check("Best: none he has his back to", run.moment.film == null, "")
+	await _before(fort, 0.0)
+	run.outpost_fell.emit(fort)
+	await _seconds(KitMoment.tuning.after_fort * 0.6)
+	var it: Vector2 = run.moment._place_of(run.moment._about)
+	var him: Vector2 = run.moment._place_of(taln.global_position + Vector3.UP)
+	_check("Best: the piece has him and the Fortress in it", run.moment._middle.distance_to((it + him) * 0.5) < 0.05, "%s of %s and %s" % [run.moment._middle, it, him])
+	await _seconds(KitMoment.tuning.after_fort)
 	_check("Best: a Fortress where there is nothing else", run.moment.film != null and run.moment.film.kind == KitMoment.FORT, "")
+	var goes_on: int = run.moment.film.frames - 1 - run.moment.film.at_blow
+	_check("Best: that one goes on until it is down", absf(goes_on - KitMoment.tuning.after_fort * KitMoment.tuning.taken) <= 1.0, "%d after it" % goes_on)
+
+
+## He stands before that Fortress on its lane's side and looks at it, or turned from it by so much.
+func _before(fort: KitFoeStone, turned: float) -> void:
+	taln.global_position = fort.global_position + Vector3(3.0, 0.2, 14.0)
+	taln.reset_physics_interpolation()
+	run.camera().yaw = turned
+	await _seconds(0.8)
 
 
 # --- beside the end screen -------------------------------------------------------

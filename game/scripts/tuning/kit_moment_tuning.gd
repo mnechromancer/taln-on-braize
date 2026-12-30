@@ -18,6 +18,8 @@ extends Resource
 @export_range(0.0, 5.0, 0.1, "suffix:s") var rests: float = 0.0
 ## It goes on for that long after the blow.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var after: float = 0.0
+## A Fortress takes longer to come down.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var after_fort: float = 0.0
 ## One with fewer pictures than this is none.
 @export_range(1, 64, 1) var least: int = 1
 ## A picture with so many lines gives one pixel of the film for one of its own; twice as
@@ -34,3 +36,6 @@ extends Resource
 @export var many: Dictionary[StringName, int] = {}
 ## A Fortress that falls is worth as much as so many under a landing.
 @export_range(0.0, 100.0, 0.5) var fort: float = 0.0
+## It is a film only from as near as that, and its middle is so high.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var fort_near: float = 0.0
+@export_range(0.0, 20.0, 0.5, "suffix:m") var fort_middle: float = 0.0

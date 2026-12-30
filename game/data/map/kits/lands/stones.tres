@@ -7,6 +7,7 @@ script = ExtResource("1_land")
 crack_cell = 7.5
 slabs = 1.15
 rock = 0
+well = &"Horn"
 wind = Vector3(2.2, -1.1, 0.8)
 landmark = &"stones"
 landmark_at = Vector2(16, 52)

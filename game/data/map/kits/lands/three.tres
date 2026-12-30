@@ -12,6 +12,7 @@ slabs = 0.9
 ash = 0.35
 ash_way = 90
 rock = 7
+well = &"Stump"
 fog = 0.8
 wind = Vector3(2.6, -0.7, 0.0)
 landmark = &"three"

@@ -12,6 +12,7 @@ slabs = 0.7
 ash = 0.75
 ash_way = 0
 rock = 3
+well = &"Stump"
 fog = 0.75
 haze = 1.5
 specks = 1.5

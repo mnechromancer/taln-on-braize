@@ -9,6 +9,7 @@ crack_cell = 9.0
 crack_long = 1.6
 crack_middle = Vector2(0, -80)
 rock = 1
+well = &"Horn"
 fog = 0.9
 specks = 0.7
 wind = Vector3(0.4, -1.6, 0.3)

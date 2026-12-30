@@ -1944,6 +1944,18 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.54 — 2026-12-30 (P2-140: the Well has a body)
+
+What the whole run is about was a flat pool with nine gray blocks round it. How much of it is left stood in a bar at the top and nowhere else.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Nine stones round the Well with its light in them.** Three kinds: slabs that lean outward (Two roads, Gates, Descent, The count), horns (Stones, Long view, Gaps, All round) and stumps of columns (Three roads, Field, Stair). None is in anybody's way, and one that stands before him is cut down to its foot | `art/blender/kit_well`, `KitWell`, `KitLand.well` | Art Direction: areas differ "from ground material, landform and Well pattern". Until now every map had the same Well |
+| 2 | **One goes dark for each ninth that is gone**: it burns in their light for half a second, goes out, leans farther out and is dark from then on, with a sound of its own. First goes the one on the side they came in on | `kit_well_tuning.tres`, `KitRun.got_in_at` | He sees from anywhere on the map how the Well is, and which side he left open. Also at the station where nobody counts for him, since he can count these himself |
+| 3 | Where all of it goes at once they go out one after the other, a quarter of a second apart. On the whole way as many are dark from the start as he brought along | `KitWell` | |
+| 4 | Only the look: how much each of them takes off the Well is as it was | | |
+| 5 | The best moment of a run (v2.53) is a Fortress only where he looks at it, from 32 m at most. The piece of the picture has both of them in it, and it goes on for 1.2 s, until it is down | `KitMoment`, `kit_moment_tuning.tres` | The first film of one was a dark heap far off, and nothing moved |
+
 ### v2.53 — 2026-12-30 (P2-139: the best moment of a run, once more)
 
 The end screen was a list of numbers. Thirty of them under one landing was one line in it.

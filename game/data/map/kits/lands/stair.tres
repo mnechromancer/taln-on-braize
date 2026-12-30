@@ -11,6 +11,7 @@ crack_shift = 0.25
 crack_across = true
 slabs = 1.4
 rock = 6
+well = &"Stump"
 wind = Vector3(-1.8, -1.0, 1.4)
 landmark = &"stair"
 landmark_at = Vector2(4, 48)

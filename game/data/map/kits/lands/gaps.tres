@@ -8,6 +8,7 @@ cracks = 0
 crack_cell = 11.0
 slabs = 1.4
 rock = 0
+well = &"Horn"
 wind = Vector3(-2.4, -0.9, 1.0)
 landmark = &"gaps"
 landmark_at = Vector2(0, 58)

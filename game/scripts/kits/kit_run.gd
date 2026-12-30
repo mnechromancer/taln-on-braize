@@ -175,6 +175,8 @@ var _end_left: float = -1.0
 ## so many of them got in one by one.
 var stone_got_in: bool = false
 var got_in: int = 0
+## Where the last one of them came in.
+var got_in_at: Vector3 = Vector3.ZERO
 var _counted_kills: int = 0
 var _counted_health: float = 0.0
 
@@ -1015,6 +1017,7 @@ func _watch_well() -> void:
 			continue
 		cost += toll_of(type)
 		got_in += 1
+		got_in_at = _swarm.get_enemy_position(slot)
 		if story.past:
 			story.past.got_in(type)
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
@@ -1347,6 +1350,7 @@ func breaker_at_well() -> void:
 	var at: Vector3 = breaker.global_position
 	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < STONE_IN and not (story.past and story.past.breaker_came()):
 		stone_got_in = true
+		got_in_at = breaker.global_position
 		_hurt_well(well_health)
 
 

@@ -92,6 +92,9 @@ var _clock: float = 0.0
 var _comes: Film
 var _worth: float = 0.0
 var _left: float = 0.0
+var _after: float = 0.0
+## What else has to be in it, beside him.
+var _about: Vector3 = Vector3.INF
 ## The middle of the piece it takes, as a share of the picture.
 var _middle: Vector2 = Vector2(0.5, 0.5)
 ## The files that are being written.
@@ -112,7 +115,7 @@ func set_up() -> void:
 	run.landed_hard.connect(func(_at: Vector3, _speed: float, hits: int) -> void: struck(CROWD, hits))
 	run.wall_crushed.connect(func(hits: int) -> void: struck(CRUSH, hits))
 	run.plague().went_off.connect(func(chain: int) -> void: struck(SICK, chain))
-	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void: _is_better(FORT, 1, tuning.fort))
+	run.outpost_fell.connect(_see_fall)
 	run.began.connect(func(_first: StringName, _everything: bool) -> void: begin())
 
 
@@ -134,14 +137,27 @@ func struck(kind: StringName, hits: int) -> void:
 		_is_better(kind, hits, hits * tuning.worth.get(kind, 0.0) as float)
 
 
-func _is_better(kind: StringName, hits: int, worth: float) -> void:
-	if not is_on() or run.hand == null or worth <= maxf(best, _worth if _comes else 0.0):
+## A Fortress is a film only where he sees it fall, and from near by: a heap far off is none.
+func _see_fall(stone: KitFoeStone) -> void:
+	if not is_on():
 		return
+	var at: Vector3 = stone.global_position + Vector3.UP * tuning.fort_middle
+	if _place_of(at).is_finite() and _picture.camera.global_position.distance_to(at) <= tuning.fort_near and _is_better(FORT, 1, tuning.fort, tuning.after_fort):
+		_about = at
+
+
+## Whether it is: then that is the one that comes.
+func _is_better(kind: StringName, hits: int, worth: float, goes_on: float = tuning.after) -> bool:
+	if not is_on() or run.hand == null or worth <= maxf(best, _worth if _comes else 0.0):
+		return false
 	_comes = Film.new()
 	_comes.kind = kind
 	_comes.many = hits
 	_worth = worth
-	_left = tuning.after
+	_left = goes_on
+	_after = goes_on
+	_about = Vector3.INF
+	return true
 
 
 func _process(delta: float) -> void:
@@ -187,9 +203,10 @@ func _keep() -> void:
 	one.frames = _has
 	one.holds = tuning.frames
 	one.first = posmod(_next - _has, tuning.frames)
-	one.at_blow = clampi(_has - 1 - roundi((tuning.after - maxf(_left, 0.0)) * tuning.taken), 0, _has - 1)
+	one.at_blow = clampi(_has - 1 - roundi((_after - maxf(_left, 0.0)) * tuning.taken), 0, _has - 1)
 	film = one
 	best = _worth
+	_about = Vector3.INF
 	_on = 1 - _on
 	_next = 0
 	_has = 0
@@ -283,16 +300,24 @@ static func read(id: StringName) -> Film:
 
 # --- the picture -----------------------------------------------------------------
 
-## He stays in the middle of it, without a jerk.
+## He stays in the middle of it, without a jerk, or he and what comes down.
 func _follow(delta: float) -> void:
-	var to := Vector2(0.5, tuning.low)
-	var camera: Camera3D = _picture.camera
-	var him: Vector3 = run.taln().global_position + Vector3.UP
-	if not camera.is_position_behind(him):
-		var at: Vector2 = camera.unproject_position(him) / Vector2(_picture.internal_size)
-		if Rect2(0.0, 0.0, 1.0, 1.0).has_point(at):
-			to = at
+	var to: Vector2 = _place_of(run.taln().global_position + Vector3.UP)
+	var other: Vector2 = _place_of(_about) if _comes and _about.is_finite() else Vector2.INF
+	if other.is_finite():
+		to = (to + other) * 0.5 if to.is_finite() else other
+	elif not to.is_finite():
+		to = Vector2(0.5, tuning.low)
 	_middle = _middle.lerp(to, 1.0 - exp(-tuning.follows * delta))
+
+
+## Where that is in the picture, as a share of it, INF where it isn't.
+func _place_of(at: Vector3) -> Vector2:
+	var camera: Camera3D = _picture.camera
+	if camera.is_position_behind(at):
+		return Vector2.INF
+	var out: Vector2 = camera.unproject_position(at) / Vector2(_picture.internal_size)
+	return out if Rect2(0.0, 0.0, 1.0, 1.0).has_point(out) else Vector2.INF
 
 
 ## The piece of a picture of this size around its middle, whole pixels, never over its edge.
