@@ -847,17 +847,18 @@ func _process(delta: float) -> void:
 	_line.offset_top = maxf(_line_home, least)
 	_card_left -= dt
 	_card_up += dt
-	var waits: bool = _card.visible and _card_waits() and (_card_up < TEACH_MOST if not _teaches.is_empty() else _cards.is_empty() and _card_up < CARD_MOST)
+	_put_card_aside()
+	var waits: bool = _card.visible and _card_waits() and (_card_up < TEACH_MOST if not _teaches.is_empty() else _next_card() < 0 and _card_up < CARD_MOST)
 	# He has done it: long enough to see that he has, then the next.
 	if not _teaches.is_empty() and not waits and _card_up > TEACH_LEAST:
 		_card_left = minf(_card_left, TEACH_AFTER)
 	if _card_left <= 0.0 and not waits:
 		# What he has found himself meanwhile he isn't told any more.
-		while not _cards.is_empty() and (_cards[0] as Array).size() > 5 and _has_used(_cards[0][5], _cards[0][6]):
-			_cards.pop_front()
-		_card.visible = not _cards.is_empty()
+		_cards.assign(_cards.filter(func(one: Array) -> bool: return one.size() <= 5 or not _has_used(one[5], one[6])))
+		var which: int = _next_card()
+		_card.visible = which >= 0
 		if _card.visible:
-			var next: Array = _cards.pop_front()
+			var next: Array = _cards.pop_at(which)
 			_shown = next
 			_card_name.text = KitText.with_buttons(next[0])
 			_card_name.visible = not (next[0] as String).is_empty()
@@ -880,6 +881,26 @@ func _process(delta: float) -> void:
 		_card.position = _root.size - _card.size - Vector2(16.0 - CARD_FROM * (1.0 - there), 14.0)
 	_see_what_is_taken()
 	_show_pops(dt)
+
+
+## The card that comes next. One about a button of a kit he hasn't in his hand
+## waits until he has. -1: none.
+func _next_card() -> int:
+	for i in _cards.size():
+		if _cards[i].size() <= 5 or _cards[i][5] == run.hand.id:
+			return i
+	return -1
+
+
+## He takes another kit while a card is about a button of this one: it goes, and
+## comes again when he has this one back, unless he has used it.
+func _put_card_aside() -> void:
+	if not _card.visible or _teaches.is_empty() or _teaches[0] == run.hand.id:
+		return
+	if not _has_used(_teaches[0], _teaches[1]):
+		_cards.push_front(_shown)
+	_teaches.clear()
+	_card_left = 0.0
 
 
 ## The first time he stands in one of their marks he is told whose it is.

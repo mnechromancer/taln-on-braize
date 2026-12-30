@@ -32,6 +32,7 @@ func _run() -> void:
 	await _check_rings_card()
 	await _check_walks_card()
 	await _check_order()
+	await _check_cards_of_another_kit()
 	await _check_what_was_said()
 	await _check_elite_marks()
 	print("\nMANUAL  A first run at The Shelf from the start screen to the end screen, in a window.")
@@ -428,6 +429,33 @@ func _check_order() -> void:
 	for i in mini(4, titles.size()):
 		right = right and (titles[i] as String).contains(names[i])
 	_check("Order: the Well, Throw, what The Shelf takes, his weapon", right, "%s" % [titles])
+
+
+## A card about a button comes while its kit is in his hand (P2-100).
+func _check_cards_of_another_kit() -> void:
+	print("-- a card about a button of another kit")
+	Meta.state().wipe()
+	await _begin()
+	hud._cards.clear()
+	hud._card_left = 0.0
+	hud._teaches.clear()
+	hud._card.visible = false
+	hud._introduce(run.meteor())
+	await _ticks(3)
+	var first: String = hud._card_name.text
+	_check("Another kit: its first button is on a card", hud._card.visible and hud._teaches == [&"meteor", hud._teaches[1]], first)
+	hands.take(run.earth())
+	await _ticks(3)
+	_check("Another kit: he takes the Earthshaper, and nothing about Meteor stays up", not hud._card.visible or hud._teaches.is_empty() or hud._teaches[0] != &"meteor",
+			"%s %s" % [hud._card_name.text, hud._teaches])
+	hud.card("Something", "Else.", Color.WHITE)
+	hud._card_left = 0.0
+	await _ticks(3)
+	_check("Another kit: what is about no kit comes meanwhile", hud._card.visible and hud._card_name.text == "Something", hud._card_name.text)
+	hud._card_left = 0.0
+	hands.take(run.meteor())
+	await _ticks(3)
+	_check("Another kit: with Meteor back in his hand it comes again", hud._card.visible and hud._card_name.text == first, hud._card_name.text)
 
 
 ## The small line over what somebody says is only ever of the same talk.

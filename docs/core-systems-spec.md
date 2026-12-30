@@ -1952,6 +1952,7 @@ The screen went red when somebody got him and said nothing about where from. Bot
 |---|---|---|---|
 | 1 | A blow at him leaves a red arc round him for 1.1 s, on the side it came from: thin for a bite, thick for a slam. Bites from one side are one arc. One from right under him is a whole ring | `KitBlows` | He turns to it, or away |
 | 2 | Whoever strikes him says from where: a thrown stone from whoever threw it, a slam from the Thunderclast, not from where it came down | `KitTaln.take_blow`, `struck`; `KitRun.hurt_around` | |
+| 3 | A card about a button of a kit waits while he has another one in his hand, and comes again when he takes that one back | `KitHud._next_card`, `_put_card_aside` | "Left button: Strike" stood there while the left button made spikes |
 
 ### v2.13 — 2026-12-30 (P2-99: who is he talking to)
 

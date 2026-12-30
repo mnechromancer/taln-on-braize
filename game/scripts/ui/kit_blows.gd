@@ -4,8 +4,9 @@ extends Control
 ## came from, for a moment. One that came from straight above or below him is a
 ## whole ring. The arcs of many small bites from one side are one arc.
 
-## Round his middle on the screen, in pixels.
-const RADIUS := 86.0
+## Round his middle on the screen, in pixels: lying down, so that what comes from
+## behind him stays over his buttons.
+const RING := Vector2(132.0, 92.0)
 ## How wide an arc is (radians), how thick a small blow and a big one make it.
 const WIDE := 0.95
 const THIN := 4.0
@@ -76,17 +77,20 @@ func middle() -> Vector2:
 	if cam.is_position_behind(him):
 		return size * 0.5
 	var at: Vector2 = cam.unproject_position(him)
-	return at if minf(at.x, at.y) > RADIUS and at.x < size.x - RADIUS and at.y < size.y - RADIUS else size * 0.5
+	return at if at.x > RING.x and at.y > RING.y and at.x < size.x - RING.x and at.y < size.y - RING.y else size * 0.5
 
 
 func _draw() -> void:
 	var at: Vector2 = middle()
 	for one: Dictionary in blows:
 		var strong: float = one.amount / BIG
-		var red := Color(KitLook.foe_light(), clampf(one.left / STAYS * 1.4, 0.0, 1.0) * (0.55 + 0.45 * strong))
+		var red := Color(KitLook.foe_crack(), clampf(one.left / STAYS * 1.4, 0.0, 1.0) * (0.55 + 0.45 * strong))
 		var thick: float = lerpf(THIN, THICK, strong)
 		if one.here:
-			draw_arc(at, RADIUS, 0.0, TAU, 48, red, thick * 0.6)
+			var whole: PackedVector2Array = []
+			for i in 49:
+				whole.append(at + Vector2.from_angle(TAU * i / 48.0) * RING)
+			draw_polyline(whole, red, thick * 0.6)
 			continue
 		var side: float = side_of(one.from)
 		# Thick in its middle, a point at both ends.
@@ -95,8 +99,8 @@ func _draw() -> void:
 		for i in STEPS + 1:
 			var share: float = float(i) / STEPS * 2.0 - 1.0
 			var on := Vector2.from_angle(side + share * WIDE * 0.5)
-			out.append(at + on * (RADIUS + thick * (1.0 - share * share) + 0.5))
-			back.append(at + on * RADIUS)
+			out.append(at + on * RING + on * (thick * (1.0 - share * share) + 0.5))
+			back.append(at + on * RING)
 		back.reverse()
 		out.append_array(back)
 		draw_colored_polygon(out, red)
