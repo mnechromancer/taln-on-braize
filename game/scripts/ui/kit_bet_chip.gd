@@ -74,7 +74,7 @@ func _label(color: Color) -> Label:
 func set_up(of: KitRun) -> void:
 	run = of
 	run.bets.asked.connect(func(bet: KitBet, many: int) -> void:
-		_what.text = KitText.bet(bet.id, many)
+		_what.text = KitText.bet_on(bet.id, many)
 		_whole = maxf(bet.seconds, 0.01)
 		_style.border_color = KitLook.PALETTE.color(&"honor")
 		_stays = 0.0)

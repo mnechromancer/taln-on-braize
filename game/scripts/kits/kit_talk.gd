@@ -263,7 +263,7 @@ func tick(delta: float) -> void:
 	_since_remark += delta
 	_gap -= delta
 	_quiet = _quiet + delta if is_quiet() else 0.0
-	if not _well_told and not story.has_rule(KitStation.Rule.COUNT) and run.well_health < run.tuning.well_health * tuning.well_low:
+	if not _well_told and story.tells_of_well() and run.well_health < run.tuning.well_health * tuning.well_low:
 		_well_told = true
 		call_out(WELL_LOW)
 	_see_the_place()

@@ -1012,23 +1012,27 @@ func _say_what_is_plainer() -> void:
 	card(words[0], words[1], TEXT, &"", &"glow" if glow else &"pixels")
 
 
+## At one station nothing has its name, only its picture.
+func names_things() -> bool:
+	return not run.story.has_rule(KitStation.Rule.NAMES)
+
+
 ## Told of one kind once, on a card; later its name is enough.
 func _on_met(kind: StringName) -> void:
 	var words: Array = KitText.FOES[kind]
-	if kind == KitFoes.STUDENT.id and run.story.has_rule(KitStation.Rule.NAMES):
-		words = [words[0], KitText.STUDENT_WAIT]
+	if not names_things():
+		words = ["", KitText.STUDENT_WAIT if kind == KitFoes.STUDENT.id else words[1]]
 	if Meta.state().know_kit_hint(kind):
 		card(words[0], words[1], KitLook.elite_gold() if KitFoes.ELITES.has(kind) else KitLook.foe_light(), &"", kind)
-	else:
+	elif names_things():
 		say(words[0])
 
 
 func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
 	var words: Array = KitText.COMBOS[id]
-	var named: bool = not run.story.has_rule(KitStation.Rule.NAMES)
 	if first:
-		card(words[0] if named else "", words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
-	elif named:
+		card(words[0] if names_things() else "", words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
+	elif names_things():
 		say(words[0])
 
 
@@ -1327,8 +1331,8 @@ func _show_elites() -> void:
 		_fill(bar, there[i].hp / there[i].most)
 		var state: String = run.foes.state_text(there[i])
 		(bar.icon as KitIcon).shown = there[i].type.id
-		(bar.name as Label).text = KitText.FOES[there[i].type.id][0]
-		(bar.does as Label).text = state
+		(bar.name as Label).text = KitText.FOES[there[i].type.id][0] if names_things() else ""
+		(bar.does as Label).text = state if names_things() else KitText.state_alone(state)
 		(bar.does as Label).visible = not state.is_empty()
 		var shut: StringName = there[i].shut
 		(bar.lock as Control).visible = shut != &""

@@ -360,7 +360,7 @@ func _check_screen() -> void:
 	await _until(func() -> bool: return hud._talk.visible and not said.is_empty(), 4.0)
 	for i in 3:
 		await process_frame
-	_check("Screen: what he bets, and what they say about it under it", chip.visible and chip._what.text == "Land on 20 at once" and hud._talk.position.y >= chip.position.y + chip.size.y, "%s, talk at %.0f, chip to %.0f" % [chip._what.text, hud._talk.position.y, chip.position.y + chip.size.y])
+	_check("Screen: what he bets, and what they say about it under it", chip.visible and chip._what.text == "Bet: land on 20 at once" and hud._talk.position.y >= chip.position.y + chip.size.y, "%s, talk at %.0f, chip to %.0f" % [chip._what.text, hud._talk.position.y, chip.position.y + chip.size.y])
 	_check("Screen: the first time a card says what this is", hud._cards.any(func(one: Array) -> bool: return one[0] == KitText.BET_CARD[0]) or hud._card_name.text == KitText.BET_CARD[0], str(hud._cards.map(func(one: Array) -> String: return one[0])))
 	run.landed_hard.emit(taln.global_position, 20.0, 13)
 	await process_frame

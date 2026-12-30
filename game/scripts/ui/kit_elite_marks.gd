@@ -60,8 +60,8 @@ func _see(foe: KitFoes.Foe, cam: Camera3D, whole: Rect2, full: Array[Rect2], by_
 	var box := Rect2(cam.unproject_position(over) - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0)
 	if not whole.encloses(box):
 		return false
-	var words: String = KitText.FOES[foe.type.id][0] if by_name else ""
-	if by_name:
+	var words: String = KitText.FOES[foe.type.id][0] if by_name and hud.names_things() else ""
+	if words != "":
 		var wide: float = maxf(_wide(words), RADIUS * 2.0)
 		box = Rect2(box.get_center().x - wide * 0.5, box.position.y - NAME_HIGH, wide, box.size.y + NAME_HIGH)
 	box.position = HudRoom.clear(box, full, whole)

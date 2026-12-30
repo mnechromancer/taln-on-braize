@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.42 — 2026-12-30 (P2-128: four stations nobody new had looked at)
+
+Four strangers, one each, got the pictures of a whole run at The Quiet Field, The Muster, The Unlettered Stair and Where He Kept the Count.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | At The Quiet Field Toa'uma doesn't call either when the Well is nearly out, and after a run that closed there he doesn't say that he had | `KitTalk.tick`, `quiet_field.closed` | The station's card says nobody warns him about the Well, and then he did |
+| 2 | What Toa'uma bets has "Bet:" before it | `KitText.bet_on`, `KitBetChip` | "Stay off the ground 4 s" was taken for an order. Three of the four asked what that was |
+| 3 | A kit that is his again "fights by itself until you take it" | `KitText.KIT_BACK` | The card stood there while he had it in his hand |
+| 4 | "Where a Fortress is gone, hold Shift and you go along that road under the ground twice as fast" | `KitText.HINT_CLEAR` | It said "on this road" when he was on the next one already |
+| 5 | At The Unlettered Stair the elites have no names either: not over them, not beside their bars, not on their cards | `KitHud.names_things`, `KitEliteMarks`, `KitText.state_alone` | Nothing has its name there (v1.71), only they had since v2.38 |
+| 6 | Whoever he calls at The Muster doesn't wait there for his next run | `KitRemains._his_soldiers` | They fall within seconds, and the end screen said "3 soldiers" under "They're finished" |
+| 7 | "Student knows this kit. Take another". Plainer words for the lantern, for spores on a tower, for the ring he may stay in, for a Fortress whose stones are stuck. After a run he Held the row says "Go on to the stations" | `KitText` | "Student take another kit" had come back. Nobody knew whose light it was, or where "Go on" goes |
+
+Twelve runs one after another in one program (the bot, 45 s each): memory, objects and nodes are the same after each.
+
 ### v2.41 — 2026-12-30 (P2-127: what a first run looks like every two seconds)
 
 A first run on The Shelf in pictures, one every two seconds, by a bot with slow hands to whom everything is new. And what happens when he goes to another window.

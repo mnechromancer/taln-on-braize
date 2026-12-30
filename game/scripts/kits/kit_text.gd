@@ -82,10 +82,10 @@ const COMBOS: Dictionary[StringName, Array] = {
 	&"falling": ["Falling shot", "You looked down the sight in the air. Time slows, and every thorn is full."],
 	&"spring": ["Springboard", "You landed on one of your own, and it threw you on."],
 	&"pack": ["Pack", "Your hounds ran to where you landed."],
-	&"foul": ["Foul stones", "You put spores on a tower. Its stones make them ill now."],
+	&"foul": ["Foul stones", "You put spores on a tower. Whoever its stones hit falls ill."],
 	&"perch": ["Perch", "You draw twice as fast on top of a tower."],
 	&"carry": ["Carriers", "Your hound bit a sick one and made the next one ill."],
-	&"lit": ["In the light", "One of yours carries a lantern. Shoot whoever stands in its light, and it counts as the eye."],
+	&"lit": ["In the light", "One of your soldiers has a lantern. A thorn anywhere on whoever stands in its light is as good as in the eye."],
 	&"rampart": ["Rampart", "Your slings throw farther beside a wall."],
 	&"mason": ["Mason", "One of yours carries a lantern, and mends your walls and towers."],
 }
@@ -104,9 +104,10 @@ const STUDENT_WAIT := "Hit it long enough with one kit, and it learns that kit: 
 const SHUT_TO := "It has learned %s"
 const TIPPED := "You tipped it over"
 ## What to do about it, beside the picture of the kit it is shut to, while that one is in his hand.
-const STATE_SHUT := "take another kit"
+## They go on from its name; where it has none, `state_alone` makes a sentence of its own.
+const STATE_SHUT := "knows this kit. Take another"
 ## The same where he can't.
-const STATE_SHUT_WAIT := "leave it for now"
+const STATE_SHUT_WAIT := "knows this one. Leave it for now"
 const STATE_STUCK := "is stuck. Hit it now"
 const STATE_TIPPED := "is on its side. Hit it now"
 const WON := "Better minions"
@@ -248,7 +249,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"brief",
 		"name": "The Muster",
 		"kit": "\"They won't last here.\"",
-		"rule": "Whoever you call falls within seconds, as soon as their light is out. They cost half the motes.",
+		"rule": "Whoever you call falls within seconds. They cost half the motes.",
 	},
 	&"stair": {
 		"icon": &"nameless",
@@ -495,9 +496,9 @@ const LEGEND: Dictionary[StringName, String] = {
 	&"theirs": "One of them", &"elite": "An elite", &"yours": "One of yours", &"tower": "A tower of yours",
 }
 const NOT_BY_HIM := "You can't pick your kit here"
-const KIT_BACK := "A Fortress is down, so you have this kit from an earlier station as well. It fights by itself. {switch}."
+const KIT_BACK := "A Fortress is down, so you have this kit from an earlier station too. It fights by itself until you take it. {switch}."
 const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
-const GO_ON := "Go on"
+const GO_ON := "Go on to the stations"
 const TO_START := "To the start screen"
 const BACK := "Back"
 
@@ -538,7 +539,7 @@ const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
 const HINT_UNDER := "Hold {under} and you go down through the ground. Nobody can touch you there. Let go under a stone, and you stand on top of it."
-const HINT_CLEAR := "The Fortress on this road is gone. Hold {under} here, and you go along under the ground twice as fast."
+const HINT_CLEAR := "Where a Fortress is gone, hold {under} and you go along that road under the ground twice as fast."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
 const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
 const HINT_SWITCH := "{switch}. The one you put away fights by itself."
@@ -600,7 +601,7 @@ const HABITS: Dictionary[StringName, Dictionary] = {
 	&"hand": {
 		&"rose": "It goes for the Well",
 		&"marks": "It comes after you under the ground. Get out of the purple ring",
-		&"again": "Hold {under} in its ring. Let go once it has closed, and you break it open",
+		&"again": "Or hold {under} in its ring until it has closed. Let go, and you break it open",
 		&"stuck": "The Thunderclast is stuck. Hit it now",
 	},
 }
@@ -608,7 +609,7 @@ const HABITS: Dictionary[StringName, Dictionary] = {
 const WHEEL: Dictionary[StringName, String] = {
 	&"in": "The stones close in. Get out from between them",
 	&"out": "The stones fly out. Get in close, or far away",
-	&"stuck": "They're stuck. Go in and hit it",
+	&"stuck": "Its stones are stuck. Go in and hit it",
 }
 const TOWER_FELL := "They broke a tower of yours %s"
 ## Where something is, from him.
@@ -683,6 +684,7 @@ const BET_CARD := ["Toa'uma bets you can't", "Do it before the bar runs out: he 
 const BET_DONE := "Done. He shouts once they are near"
 const BET_NOT := "A stone for his pot"
 ## How far he is with it: how long so far, or the most in one go.
+const BET_ON := "Bet: %s"
 const BET_SO_FAR := "%d so far"
 const BET_BEST := "best %d"
 ## More than ever before (KitNoticed), and his fastest landing, all in one line.
@@ -835,6 +837,18 @@ static func thousands(number: int) -> String:
 ## What he bets, with its number where it has one.
 static func bet(id: StringName, many: int) -> String:
 	return BETS[id] % many if BETS[id].contains("%d") else BETS[id]
+
+
+## "is stuck. Hit it now", with no name before it.
+static func state_alone(text: String) -> String:
+	text = text.trim_prefix("is ")
+	return text.left(1).to_upper() + text.substr(1)
+
+
+## On the screen while it is on: it's a bet and no order.
+static func bet_on(id: StringName, many: int) -> String:
+	var words: String = bet(id, many)
+	return BET_ON % (words[0].to_lower() + words.substr(1))
 
 
 static func more_stones(more: int, all: int) -> String:

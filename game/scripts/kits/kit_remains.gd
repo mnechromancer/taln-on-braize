@@ -377,6 +377,9 @@ func _touch(new: Array, old: Array[Vector3]) -> bool:
 ## the last who fell lie where they fell.
 func _his_soldiers() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	# Where whoever he calls falls within seconds, nobody waits (P2-128).
+	if is_finite(run.story.unit_seconds()):
+		return out
 	for unit in run.summon().army():
 		if SummonKit.KINDS.has(unit.sort) and out.all(func(one: Dictionary) -> bool: return Vector2(one.at[0] - unit.global_position.x, one.at[1] - unit.global_position.z).length() > 1.5):
 			out.append({"sort": String(unit.sort), "at": _flat(unit.global_position), "face": snappedf(unit.face, 0.01)})

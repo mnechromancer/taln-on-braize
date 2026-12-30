@@ -145,13 +145,19 @@ func _check_silence() -> void:
 	var tuning: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 	var says: Array[StringName] = []
 	var silent: Array[StringName] = []
+	var calls: bool = true
 	for one in tuning.stations + tuning.past:
 		await _begin()
 		run.story.begin(one)
 		(says if run.story.tells_of_well() else silent).append(one.id)
+		# Toa'uma neither, when it is nearly out (P2-128).
+		run.well_health = run.tuning.well_health * 0.1
+		run.story.talk.tick(0.01)
+		calls = calls and run.story.talk._well_told == run.story.tells_of_well()
 	_check("Two stations say nothing: the one without warning and the one where nobody counts", silent.size() == 2
 			and tuning.stations.filter(func(one: KitStation) -> bool: return one.id in silent).all(func(one: KitStation) -> bool:
 				return one.rule in [KitStation.Rule.WARNING, KitStation.Rule.COUNT]), "%s say it, %s don't" % [says, silent])
+	_check("And where nothing warns him Toa'uma doesn't either, when it is nearly out", calls, "")
 
 
 ## They are at the Well, wherever he is: that is what he has to do then (P2-117).

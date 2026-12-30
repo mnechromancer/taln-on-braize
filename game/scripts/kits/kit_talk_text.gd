@@ -1885,7 +1885,7 @@ T: I thought you spoke the same.
 
 # quiet_field.closed
 T: Didn't anyone see them coming?
-U: I saw them. I said behind you!
+U: I saw some. I thought it was same ones as before.
 
 # parting.begin
 T: Careful, half of them aren't there.

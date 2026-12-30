@@ -548,6 +548,17 @@ func _check_elite_marks() -> void:
 	_push_card_away()
 	await _ticks(12)
 	_check("A new kind: not after that", marks.names().is_empty(), "%s" % [marks.names()])
+	# At The Unlettered Stair nothing has its name (P2-128).
+	await _at(&"stair")
+	marks = hud._elite_marks
+	run.foes.met.emit(type.id)
+	var seen: KitFoes.Foe = run.foes.send(type, taln.global_position + KitTaln.way(camera.yaw) * 14.0)
+	swarm.slow_enemy(seen.slot, 0.0, 999.0)
+	await _ticks(10)
+	await process_frame
+	_check("Elites: where nothing has a name, neither have they", marks._there.size() >= 1 and marks.names().is_empty() and (hud._elites[0].name as Label).text == ""
+			and (hud._elites[0].cell as Control).visible and hud._card_name.text != "Duelist" and hud._cards.all(func(one: Array) -> bool: return one[0] != "Duelist"), "%s, bar '%s'" % [marks.names(), (hud._elites[0].name as Label).text])
+	await _begin()
 	# The number round the mark says what it is, in his first runs.
 	meta.usual_runs = 0
 	_check("Speed: its number has a unit in his first runs", KitText.SPEED_TOLD % 12 == "12 m/s" and run.tuning.speed_told > 0, "")

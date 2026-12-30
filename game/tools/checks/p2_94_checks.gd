@@ -88,6 +88,10 @@ func _check_what_stays() -> void:
 	_check("The wall he raised stays, not one the kit raised by itself", there.walls.size() == 1 and there.walls[0].at.size() == walls[0].blocks.size() and absf(there.walls[0].at[0][1] + 30.0) < 0.1, str(there.get("walls")))
 	_check("So do his last Cairn, and where he went down", there.cairn == [-20.0, -42.0] and there.bush == [-8.0, -40.0], "%s, %s" % [there.get("cairn"), there.get("bush")])
 	_check("Who stood with him at the end waits there", there.soldiers.size() == 2 and there.soldiers.all(func(one: Dictionary) -> bool: return one.sort in ["shield", "sling"]), str(there.get("soldiers")))
+	run.story.station = (load("res://data/tuning/kits/kit_story_tuning.tres") as KitStoryTuning).station(&"muster")
+	var falls: bool = not remains.what_stays().has("soldiers")
+	run.story.station = null
+	_check("Nobody waits where whoever he calls falls within seconds", falls, "")
 	_check("A Thunderclast he broke lies near where it fell", there.heaps.size() == 1 and KitRemains._place(there.heaps[0].at).distance_to(run.breaker.global_position) < 30.0, str(there.get("heaps")))
 	run.breaker.is_down = false
 	_check("One he didn't break doesn't", not remains.what_stays().has("heaps"), "")
