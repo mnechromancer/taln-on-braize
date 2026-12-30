@@ -23,7 +23,7 @@ const LINE_SIZE := 15
 const LINE_DOWN := 31.0
 ## The name under a tile's picture, and how much of the tile is for it.
 ## How much of a card its last line takes.
-const CARD_FOOT := 30.0
+const CARD_FOOT := 46.0
 const TILE_TEXT := 17
 const TILE_FOOT := 30.0
 const ROW := Color("2a2825", 0.6)
@@ -187,6 +187,7 @@ static func card(text: String, number: int, size: Vector2, icon: StringName, lin
 	var gets: HBoxContainer = fact(foot_icon, foot)
 	(gets.get_child(1) as Label).add_theme_color_override(&"font_color", color)
 	(gets.get_child(1) as Label).add_theme_font_size_override(&"font_size", LINE_SIZE)
+	(gets.get_child(1) as Label).add_theme_constant_override(&"line_spacing", 0)
 	gets.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gets.position = Vector2(MARGIN, size.y - CARD_FOOT)
 	made.add_child(gets)

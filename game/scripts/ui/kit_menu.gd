@@ -21,8 +21,10 @@ const KIT_HIGH := 104.0
 ## Settings and Quit, beside the map's row.
 const LAST_WIDE := 190.0
 const MAP_HIGH := 156.0
+## So many lines of a memory beside its row.
+const TOLD_MOST := 8
 ## A card with something he can give up.
-const CARD_HIGH := 134.0
+const CARD_HIGH := 154.0
 const MAPS_BESIDE := 5
 ## The most room a plan has in its tile.
 const PLAN := Vector2(84.0, 108.0)
@@ -332,12 +334,17 @@ func ask_over() -> void:
 ## The ten notes of the music as stones: at the right of the title, or under it.
 func _stones(beside: bool) -> void:
 	var stones := MemoryStones.new(run.music)
+	var words: Label = MenuLook.label(KitText.STONES, 14, MenuLook.DIM)
+	stones.add_child(words)
 	if not beside:
 		stones.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		_column.add_child(stones)
+		words.position = Vector2(stones.custom_minimum_size.x + 12.0, stones.custom_minimum_size.y - words.get_combined_minimum_size().y)
 		return
 	_column.get_child(0).add_child(stones)
 	stones.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	# Over them there: a row of its own would push the way down.
+	words.position = Vector2(stones.custom_minimum_size.x - words.get_combined_minimum_size().x, -words.get_combined_minimum_size().y + 4.0)
 
 
 ## The music is as it would be while he looks at a row.
@@ -511,7 +518,10 @@ func ask_without(way: KitMarch.State, just_now: bool) -> void:
 	facts.add_child(MenuLook.fact(&"down", KitText.downs(way.downs)))
 	_column.add_child(facts)
 	var next: Dictionary = KitText.station(run.story.tuning.stations[way.at].id)
-	_column.add_child(MenuLook.label(KitText.MARCH_NEXT % [next.name, next.rule], 16, MenuLook.TEXT))
+	var ahead: Label = MenuLook.label(KitText.MARCH_NEXT % [next.name, next.rule], 16, MenuLook.TEXT)
+	ahead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ahead.custom_minimum_size.x = TILES_WIDTH
+	_column.add_child(ahead)
 	_column.add_child(MenuLook.label(KitText.MARCH_ASK if way.offer.size() > 1 else KitText.MARCH_ASK_ONE, 20, MenuLook.HONOR))
 	_beside()
 	_half = floorf((TILES_WIDTH - APART * (way.offer.size() - 1)) / way.offer.size())
@@ -637,6 +647,9 @@ func _start_over() -> void:
 ## Another map to play on.
 func ask_map() -> void:
 	_open(&"map", KitText.MAP_TITLE, "")
+	var key := KitPlanKey.new()
+	_column.get_child(0).add_child(key)
+	key.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE)
 	_tiles(MAPS_BESIDE)
 	var here: int = 0
 	for map in maps():
@@ -909,7 +922,7 @@ func _go_on() -> void:
 
 
 func ask_memory() -> void:
-	_open(&"memory", KitText.GIVE_TITLE, KitText.GIVE_LINE)
+	_open(&"memory", KitText.GIVE_TITLE, KitText.GIVE_LINE + (KitText.GIVE_LINE_BACK if run.story.tuning.again_on else ""))
 	_stones(false)
 	for id in run.story.talk.memories_to_give():
 		var about: Dictionary = KitTalkText.TOPICS[id]
@@ -917,11 +930,14 @@ func ask_memory() -> void:
 		_row(about.memory, (KitText.GIVE_ALL if all else KitText.GIVE_ROW % KitText.NAMES[about.kit]) + ("" if KitTalk.is_told(id) else KitText.GIVE_NOT_ALL),
 				MenuLook.HONOR if all else run.kit(about.kit).color(), _give.bind(id), id)
 		_hear_with(id, false)
+		_tell_beside(id)
 	# To look at them once more first.
 	_row(KitText.SAID_TITLE, "", MenuLook.TEXT, _said, &"said")
 	_hear_with(&"", true)
+	_tell_beside(&"")
 	_row(KitText.GIVE_NONE, KitText.GIVE_NONE_LINE, MenuLook.TEXT, _give.bind(&""), &"hand")
 	_hear_with(&"", true)
+	_tell_beside(&"")
 	# Kept is what a hasty press does.
 	_rows[-1].grab_focus()
 
@@ -935,7 +951,27 @@ func ask_return() -> void:
 			Meta.state().take_memory_back(id)
 			_go_on(), id)
 		_hear_with(id, true)
+		_tell_beside(id)
 	_rows[0].grab_focus()
+
+
+## While he looks at a memory's row it stands beside it how he told it, or he
+## doesn't know what he gives away (P2-131). Nothing for a row about none.
+func _tell_beside(id: StringName) -> void:
+	for looks: Signal in [_rows[-1].focus_entered, _rows[-1].mouse_entered]:
+		looks.connect(func() -> void: _talk_beside(beginning_of(id)))
+
+
+## The first lines of what he has told of it, whole pieces.
+static func beginning_of(id: StringName) -> Array:
+	var out: Array = []
+	if id == &"":
+		return out
+	for piece: Array in KitTalk.told_of(id):
+		if not out.is_empty() and out.size() + piece.size() > TOLD_MOST:
+			break
+		out.append_array(piece)
+	return out
 
 
 func _give(id: StringName) -> void:

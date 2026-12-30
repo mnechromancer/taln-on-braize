@@ -559,6 +559,18 @@ func _check_memories() -> void:
 	_check("Memories: after a station Held for the first time, three he has told, and not his name", early.is_empty() and menu.asks == &"memory"
 			and menu.option_texts().size() == 5 and menu.option_texts()[3].contains(KitText.SAID_TITLE) and menu.option_texts()[0].contains("The gray horse") and not _all(menu).contains("His name"), _all(menu))
 	_check("Memories: what he would press without looking keeps them", menu._rows[-1].has_focus() and menu.option_texts()[-1].contains(KitText.GIVE_NONE), "")
+	# P2-131: what he gives away stands beside its row.
+	var beside := func() -> String:
+		return "" if menu._beside_it == null else "|".join(menu._beside_it.find_children("*", "Label", true, false).map(func(one: Label) -> String: return one.text))
+	var first: String = (KitTalkText.pieces(&"horse")[0][0] as Array)[-1]
+	_check("Memories: nothing stands beside the row that keeps them", beside.call() == "", beside.call())
+	menu._rows[0].grab_focus()
+	for i in 3:
+		await process_frame
+	_check("Memories: beside a memory's row stands how he told it, no more than fits", (beside.call() as String).contains(first)
+			and KitMenu.beginning_of(&"horse").size() <= KitMenu.TOLD_MOST and menu._beside_it.get_combined_minimum_size().y < 700.0, beside.call())
+	menu._rows[1].mouse_entered.emit()
+	_check("Memories: and with the mouse over another that one", not (beside.call() as String).contains(first) and beside.call() != "", beside.call())
 	_press(menu, 0)
 	_check("Memories: given up, it is gone from the list, and he has chosen", meta.memories_given == [&"horse"] and menu.asks == &"story" and meta.memories_due == 0
 			and _screen(menu).contains(KitText.GIVEN % "The gray horse"), _screen(menu))

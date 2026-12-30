@@ -274,6 +274,16 @@ func _check_goes_on() -> void:
 	var offer: Array = way.offer[1].duplicate()
 	menu.ask_march()
 	_press(0)
+	await process_frame
+	await process_frame
+	# P2-131: whichever kit, its foot stays on its card, and what it says about the thing stays over that.
+	for row: Button in menu._rows.slice(0, 3):
+		var parts: Array = row.get_children().filter(func(one: Node) -> bool: return one is Label or one is HBoxContainer)
+		var about: Label = parts.filter(func(one: Node) -> bool: return one is Label).back()
+		var foot: Control = parts.filter(func(one: Node) -> bool: return one is HBoxContainer).back()
+		_check("On: a card's words stay on it", foot.position.x + foot.get_combined_minimum_size().x <= row.size.x and foot.position.y + foot.get_combined_minimum_size().y <= row.size.y
+				and about.position.y + about.get_line_count() * about.get_line_height() <= foot.position.y + 2.0,
+				"%s: %s in %s, %d lines" % [row.text, foot.get_combined_minimum_size(), row.size, about.get_line_count()])
 	_check("On: looked at again, it is the same three", menu.asks == &"without" and KitMarch.kept().offer[1] == offer, "")
 	_press(1)
 	for i in 8:

@@ -123,8 +123,8 @@ const FREE_TITLE := "Or play one run"
 ## By how many kits the run has.
 const START_LINES: Dictionary[int, String] = {
 	1: "You play this map with one kit.",
-	2: "You play this run with two kits. You pick the second on the way.",
-	3: "You play this run with three kits. You pick the others on the way.",
+	2: "You play this run with two kits. Break a Fortress, and you pick the second.",
+	3: "You play this run with three kits. Break a Fortress, and you pick another.",
 	4: "You pick the others on the way.",
 }
 const ALL_NAME := "All four"
@@ -163,8 +163,8 @@ const GROUNDS: Dictionary[StringName, Array] = {
 }
 ## By KitMapLayout.id.
 const MAPS: Dictionary[StringName, Array] = {
-	&"two": ["Two roads", "A Fortress on each. The ground is the same on both."],
-	&"three": ["Three roads", "A Fortress on each, and all four kinds of ground."],
+	&"two": ["Two roads", "A Fortress on each road. The ground is the same on both."],
+	&"three": ["Three roads", "A Fortress on each road, and all four kinds of ground."],
 	&"round": ["All round", "The Well is in the middle. Break a Fortress and nobody comes from that side."],
 	&"stones": ["Stones", "One kit. Ground for Meteor."],
 	&"view": ["Long view", "One kit. Ground for Plaguebringer."],
@@ -182,6 +182,8 @@ const MAPS: Dictionary[StringName, Array] = {
 }
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
+## What the small squares on a map's plan are (KitPlanKey).
+const PLAN_KEY: Array[Array] = [[&"fortress", "Fortress"], [&"clast", "Thunderclast"], [&"well", "The Well"], [&"lights", "Lights that still burn"]]
 const OUTPOST := "Fortress"
 const BREAKER := "Thunderclast"
 const WELL := "Well"
@@ -279,7 +281,7 @@ const ALSO: Dictionary[StringName, Array] = {
 const AGAIN_ROW := "Go back to a station"
 const AGAIN_LINE := "You have all your kits there, and do without one more thing."
 const AGAIN_TITLE := "Where do you go back to?"
-const AGAIN_NOTE := "You have all your kits there, and go without one more thing. Hold it, and a memory comes back to you."
+const AGAIN_NOTE := "You have all your kits there, and go without one more thing. Hold the Well, and a memory comes back to you."
 const AGAIN_NOTE_PLAIN := "You have all your kits there, and go without one more thing."
 ## A station he has been back to: Held without so many of the others' things.
 const AGAIN_DONE := "%s  (%d of %d)"
@@ -290,19 +292,19 @@ const TAKES: Dictionary[StringName, String] = {
 	&"stair": "No names, no picking", &"count": "Nobody counts",
 }
 const ALSO_TITLE := "%s, and without what?"
-const ALSO_NOTE := "%s Pick one more thing to go without."
-const ALSO_NOTE_BACK := "%s Pick one more thing to go without. Hold it, and a memory comes back to you."
+const ALSO_NOTE := "%s\nPick one more thing to go without."
+const ALSO_NOTE_BACK := "%s\nPick one more thing to go without. Hold the Well, and a memory comes back to you."
 const ALSO_HELD := "%s  (Held)"
 const ALSO_CARD := "And without: %s"
 const ALSO_NOTHING := "Nothing more"
 const ALSO_NOTHING_LINE := "The station as it is."
-const RETURN_TITLE := "One of these comes back to you"
-const RETURN_LINE := "What you got for it stays."
+const RETURN_TITLE := "A memory comes back to you"
+const RETURN_LINE := "Your kit hits as hard as before."
 const RETURN_ROW := "You know it again."
 ## The whole way (P2-81).
 const MARCH_ROW := "The whole way"
-const MARCH_LINE := "All nine in a row. After each you give something up, and a kit hits harder."
-const MARCH_ABOUT := "At each place you break one Fortress, or the Thunderclast. You have one Well for all nine, and it gets a little back in between. After each place you give one thing up until the end, and one kit hits a third harder."
+const MARCH_LINE := "All nine in a row. After each you go without one more thing, and a kit hits harder."
+const MARCH_ABOUT := "At each place you break one Fortress, or the Thunderclast. You have one Well for all nine, and it gets a little back in between. After each place you pick one thing to go without until the end, and which kit hits a third harder for it. It takes about a quarter of an hour, and you can stop after any place."
 const MARCH_BEGIN := "From %s"
 const MARCH_ON := "Go on to %s"
 const MARCH_ANEW := "Again from %s"
@@ -314,7 +316,7 @@ const MARCH_THROUGH := "Through %s"
 const MARCH_ASK := "What do you go on without?"
 ## Where only one thing is left to give up.
 const MARCH_ASK_ONE := "You go on without this."
-const MARCH_THING := "%s hits a third harder"
+const MARCH_THING := "%s hits\na third harder"
 const MARCH_STOP := "Stop here for now"
 const MARCH_STOP_LINE := "You can go on to %s another time."
 const MARCH_LEG := "%d of 9"
@@ -329,7 +331,7 @@ const MARCH_MORE := "There are more of them the next time."
 const TRY_ROW := "Try any of the nine"
 const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
 const PAST_ROW := "Roshar, before"
-const PAST_LINE := "Desolations he remembers.\nYou have everything there."
+const PAST_LINE := "Desolations he remembers.\nYou have all four kits there."
 const PAST_NOTE := "Five runs of their own, long before Braize. They change nothing at your stations."
 const PAST: Dictionary[StringName, Dictionary] = {
 	&"eleven": {
@@ -427,8 +429,12 @@ const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_LINE := "You go back to the first station. Your marks are gone then, and so is what you've Held."
 const STORY_KEEP := "No, keep them"
 ## He gives up a memory for a kit's strength (P2-54).
-const GIVE_TITLE := "You can give one of these up"
-const GIVE_LINE := "You won't know it afterwards. Toa'uma will."
+const GIVE_TITLE := "You can give up a memory"
+const GIVE_LINE := "One kit hits harder for good, and you forget it. Toa'uma won't."
+## Where he can go back to a station, and what he forgot with it.
+const GIVE_LINE_BACK := "\nHold the Well at a station you go back to, and you remember it."
+## Beside the ten stones.
+const STONES := "What you remember"
 const GIVE_ROW := "%s hits a third harder from now on."
 const GIVE_ALL := "All four hit a third harder from now on."
 const GIVE_NOT_ALL := " He hasn't told all of it."

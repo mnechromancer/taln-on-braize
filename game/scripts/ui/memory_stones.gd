@@ -15,7 +15,7 @@ const LOWEST := -5
 const TOP := 3.0
 const STONE := Color("4a4652")
 const EDGE := Color("6b6675")
-const SHADOW := Color("211f29")
+const SHADOW := Color("322f3e")
 const HIS := Color("6a4630")
 const HIS_EDGE := Color("a8643a")
 const HIS_LIT := Color("ffc58f")
@@ -46,7 +46,7 @@ func _draw() -> void:
 		var place: Rect2 = stone(i)
 		var icon: AtlasTexture = KitIcons.texture(music.stands_for(i))
 		draw_texture_rect_region(icon.atlas, Rect2(place.position + Vector2((WIDE - ICON) * 0.5, -ICON - 3.0), Vector2.ONE * ICON), icon.region,
-				Color.WHITE if there[i] else Color(0.38, 0.38, 0.38))
+				Color.WHITE if there[i] else Color(0.55, 0.55, 0.55))
 		if not there[i]:
 			if music.is_given(i):
 				# What is left of it, broken off crooked.

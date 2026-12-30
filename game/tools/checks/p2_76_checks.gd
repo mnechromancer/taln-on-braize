@@ -315,10 +315,11 @@ func _check_talk() -> void:
 	_check("Talk: they say something else than on the first time there", talk._due.any(func(one: Dictionary) -> bool: return one.name == &"again.begin")
 			or talk._name == &"again.begin", "")
 	var said: Array[StringName] = []
-	for i in 2:
+	var all: int = KitTalkText.pieces(&"back.horse").size()
+	for i in all:
 		said.append(talk._aside())
 		KitTalk.pick(said[-1])
-	_check("Talk: what came back is the first thing he talks about, every piece of it once", said == [&"back.horse", &"back.horse"] and talk._aside() != &"back.horse", "%s" % [said])
+	_check("Talk: what came back is the first thing he talks about, every piece of it once", said.count(&"back.horse") == all and talk._aside() != &"back.horse", "%s" % [said])
 	var pools: Array[StringName] = []
 	for i in 60:
 		talk._turn = i

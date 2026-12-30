@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.45 — 2026-12-30 (P2-131: the screens between two runs, and The Pass)
+
+A stranger got the pictures of all fourteen screens between two runs, in the order somebody comes to them, and said for each what they would press and why.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Where he can give up a memory it stands beside its row how he told it, up to eight lines. The same where one comes back | `KitMenu._tell_beside`, `beginning_of` | The worst of the fourteen: "a permanent sacrifice with no description of what is lost" |
+| 2 | "One kit hits harder for good, and you forget it. Toa'uma won't. Hold the Well at a station you go back to, and you remember it" | `KitText.GIVE_LINE`, `GIVE_LINE_BACK` | "Know what?" And nobody said that it can come back |
+| 3 | The ten stones have a name, "What you remember", and those he hasn't told yet are light enough to see | `KitMenu._stones`, `MemoryStones` | "Completely opaque", on four screens |
+| 4 | A key to the plans of the maps: Fortress, Thunderclast, the Well, lights that still burn | `KitPlanKey`, `KitText.PLAN_KEY` | "I can't tell them apart" |
+| 5 | On the whole way a card's foot has two rows, and what is next wraps | `MenuLook.card`, `KitMenu.ask_without` | "Meteor hits a third harder" ran out of its card, and Plaguebringer by a good deal more |
+| 6 | "Hold the Well, and a memory comes back to you." "You play this run with two kits. Break a Fortress, and you pick the second." How long the whole way takes and that he can stop after any place | `KitText` | "Hold it": what? "On the way": when? |
+| 7 | **The Pass**: `tougher` 1.3 (was 1.6) | `stations/pass.tres` | The bot Held 1 of 4 with everything newer than v1.91, now 3 of 4 with 86, 91 and 100 of 100 people there |
+| 8 | 53 more pieces of talk for the nine stations (`begin`, `fortress`, `held`, `closed`), each in another shape, and eleven older ones written again | `KitTalkText.BOOK` | What a player hears in a whole run (blind round 140, calls too): 34 of 100 for a model against 16 for people's games, because "every exchange is clipped and neatly capped". The first draft of the 53 all had one shape, a long line and a short capper (round 141: 22, 68, 18). The second: 22, 30, 12 on sheets of their own, 42, 62, 17 mixed with the game's older ones |
+
 ### v2.44 — 2026-12-30 (P2-130: The Long Watch, The Gates, two runs on Roshar, and 116 pieces of talk)
 
 Four more strangers, one each, got the pictures of a whole run at The Long Watch, The Gates, Eleven Years and The Night Before. All nine stations and all five runs on Roshar but The Shelf have been looked at like this now.
