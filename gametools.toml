@@ -1869,6 +1869,26 @@ watch = [
     "game/tools/checks/p2_149_checks.gd",
 ]
 
+[suites.p2_161]
+script = "game/tools/checks/p2_161_checks.gd"
+about = "what the crowd of the four-kit run does about Taln himself: five close in and the others stand round him, one crouches and jumps, some runners leave the road for him, a stone comes down where he is going, from which station on, and who has no part in it"
+watch = [
+    "game/scripts/kits/kit_minds.gd",
+    "game/scripts/tuning/kit_minds_tuning.gd",
+    "game/data/tuning/kits/kit_minds_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_shots.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/data/swarm/kits/kit_walker.tres",
+    "game/data/swarm/kits/kit_runner.tres",
+    "src/swarm/",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_161_checks.gd",
+]
+
 [suites.p2_159]
 script = "game/tools/checks/p2_159_checks.gd"
 about = "after a run on the four-kit map that went well more of them come on the next, after one that didn't fewer again: how many, how far, what the end screen says, the switch in the settings, and where there is none of it"

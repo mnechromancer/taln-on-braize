@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.72 — 2026-12-30 (P2-161: what the crowd does about him)
+
+He can be hurt, and hardly anybody does it. In Jamison's first run of the four kits 92 of his Health went in 7:45, and he was never down in the first or the second. The bot says the same: with quick hands he has less than half for no more than 3 seconds a run, and the whole crowd takes 5 to 30 of it. Three times as many of them change nothing about that (the bot on The Shelf: Well 100, 38 taken by the crowd), since they are after the Well and whoever comes past him walks at him one behind the other. On 12-26 Jamison asked for the bots to be smartened further. That was done for his kits and not for them.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **They stand round him.** Of those within 9 m the nearest 5 go up to him. The others take a place 4.2 m off, on all sides, and look at him. One goes and the next one comes | `KitMinds`, `kit_minds_tuning.tres` | He is in the middle of something, and whatever he does next catches a lot of them |
+| 2 | **One of them jumps.** Every 2.6 s one of those round him crouches for half a second, with a ring where he is about to be, and comes down there for 14. Whoever walks out of the ring is out of it. It is down for 0.9 s then, and a blow counts twice. Struck while it crouches, it doesn't jump. Behind the camera only one in four tries | | A blow he can see coming and do something about |
+| 3 | **Some leave the road for him.** From the third wave on, every 22 s, up to 5 runners between 10 and 34 m off that can see him. They give up after 8 s, or when he goes under the map or up high | | Somebody who strikes from far off was never touched. Whoever is after him isn't at the Well |
+| 4 | A stone a slinger throws at him comes down where he is going, two thirds of the way and at most 5 m on | `KitMinds.leads` | It hit only somebody who stood still |
+| 5 | His stations come to it in turn: The Shelf has only the first of these, the second one jumps too, from the third on there is all of it. Free play, Roshar and the whole way have all of it. After good runs (v2.70) one jumps a tenth sooner for each step | `jumps_from`, `pack_from`, `leads_from`, `jump_quicker` | Somebody new learns one thing at a time |
+| 6 | Who has a soldier, a wall or a tower nearer than him does as ever, and so do brutes, slingers and everybody with a trade. One of those who aren't there does all of it and hurts nobody | | |
+| 7 | They say something about it: fourteen pieces in `round`, `jumped`, `turned` | `KitTalkText` | Blind test v168: 22, 17 and 62, a sheet by people 15. The piece behind the 62 is written again |
+| 8 | Measured with the bot, The Gates and Two roads, 3 kits, quick and slow hands: the crowd takes 64 of his Health a run on average (5 to 151) instead of 37 (10 to 131), he goes down about as rarely (twice in 14 runs, twice in 9), the Well ends as before (91 %, 88 %) | | 14 runs with it and 9 without, and they differ a lot |
+| 9 | The test keys Ctrl+1, Ctrl+0 and F4 do nothing in the program a player is given | `KitRun._unhandled_input` | Ctrl+0 ended a run as Held |
+
 ### v2.71 — 2026-12-30 (P2-160: a Fortress of the rock its map is of)
 
 | # | Change | Where | Why |

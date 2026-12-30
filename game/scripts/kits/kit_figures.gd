@@ -219,12 +219,21 @@ func _read_foes() -> void:
 	var limp: PackedFloat32Array = FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75)
 	var reach: PackedFloat32Array = FigurePoses.pose(Vector2(0.35, -0.3), Vector2(-0.25, -0.15), Vector2(1.75, 1.35), Vector2(0.45, 0.55), 0.0, 0.0, 0.28)
 	_foe(&"kit_walker", "KitWalker", FigurePoses.Gait.new(), stand, reach, limp)
+	# Before it jumps, in the air, and down on its hands after (KitMinds).
+	_poses(&"kit_walker",
+			FigurePoses.pose(Vector2(1.25, 0.85), Vector2(-1.75, -1.6), Vector2(-0.75, -0.75), Vector2(0.35, 0.35), 0.45, 0.0, 0.55, -0.42),
+			FigurePoses.pose(Vector2(0.75, -0.45), Vector2(-1.1, -0.6), Vector2(2.5, 2.3), Vector2(0.25, 0.35), 0.15, 0.0, 0.3),
+			FigurePoses.pose(Vector2(1.35, 0.35), Vector2(-1.7, -1.35), Vector2(1.15, 0.95), Vector2(0.1, 0.1), 0.35, 0.0, 0.95, -0.42))
 	_foe(&"kit_brute", "KitBrute", FigurePoses.Gait.new(0.5, 0.45, 0.06), stand, reach, limp)
 	_foe(&"kit_slinger", "KitSlinger", FigurePoses.Gait.new(0.45, 0.2), stand,
 			FigurePoses.pose(Vector2(0.25, -0.25), Vector2(-0.15, -0.1), Vector2(0.25, 1.1), Vector2(0.35, 0.55), 0.0, 0.0, 0.22), limp)
 	_foe(&"kit_runner", "KitRunner", FigurePoses.Gait.new(0.6, 0.62, 0.0, 0.0, 0.8), FigurePoses.pose(),
 			FigurePoses.pose(Vector2(-0.45, -0.35), Vector2(-0.15, -0.2), Vector2(0.95, 0.75), Vector2(-0.25, -0.35), -0.35, 0.0, 0.0, 0.1),
 			FigurePoses.pose(Vector2(-0.85, 0.75), Vector2(-0.85, -0.55), Vector2(1.15, -0.65), Vector2(-0.65, -0.45), -0.45))
+	_poses(&"kit_runner",
+			FigurePoses.pose(Vector2(0.75, 0.6), Vector2(-1.35, -1.25), Vector2(0.95, 0.8), Vector2(-1.15, -1.05), 0.25, 0.0, -0.12, -0.2),
+			FigurePoses.pose(Vector2(-0.95, -0.8), Vector2(-0.35, -0.3), Vector2(1.2, 1.05), Vector2(-0.35, -0.3), 0.3, 0.0, -0.25),
+			FigurePoses.pose(Vector2(0.95, -0.5), Vector2(-1.2, -0.5), Vector2(1.3, -0.35), Vector2(-0.45, -0.55), -0.4, 0.3, 0.15, -0.24))
 
 
 func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array,
@@ -322,6 +331,8 @@ func _poses(called: StringName, crouch: PackedFloat32Array, leap: PackedFloat32A
 	pictures.set_frames(figure, FigurePictures.DOING_CROUCH, crouch)
 	pictures.set_frames(figure, FigurePictures.DOING_LEAP, leap)
 	pictures.set_frames(figure, FigurePictures.DOING_OPEN, open)
+	for i in tuning.others.get(called, PackedStringArray()).size():
+		_poses(other_body(called, i + 1), crouch, leap, open)
 
 
 # --- the army --------------------------------------------------------------------

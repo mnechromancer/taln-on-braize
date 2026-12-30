@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="KitMindsTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_minds_tuning.gd" id="1_minds"]
+
+[resource]
+script = ExtResource("1_minds")
+on = true
+thinks_every = 0.1
+too_high = 2.0
+first = 5
+bites = 1.5
+waits = 4.2
+in_a_ring = 14
+next_ring = 1.3
+sees = 9.0
+sides = 8
+crowded = 2
+goes_round = 0.7
+jumps_from = 1
+jump_every = 2.6
+jump_quicker = 0.9
+jump_at_once = 2
+jump_least = 2.2
+jump_most = 7.0
+jump_unseen = 0.25
+crouch = 0.5
+crouch_follows = 0.3
+jump_leads = 0.5
+jump_seconds = 0.4
+jump_height = 1.6
+jump_radius = 1.1
+jump_taln = 14.0
+jump_others = 10.0
+open = 0.9
+open_hurt = 2.0
+pack_from = 2
+pack_wave = 3
+pack_every = 22.0
+pack_most = 5
+pack_least = 3
+pack_near = 10.0
+pack_far = 34.0
+pack_seconds = 8.0
+pack_apart = 1.4
+leads_from = 2
+throw_leads = 0.65
+throw_leads_most = 5.0
+says_round = 8
+says_after = 4.0
+says_hits = 2
+says_packs = 2

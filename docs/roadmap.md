@@ -187,6 +187,7 @@
 | P2-158: Soldiers at the Well stay there when he sends the others off (spec v2.69) | Small | 🔶 In Progress — built and checked |
 | P2-159: More of them come after a run that went well, fewer after one that didn't (spec v2.70) | Small | 🔶 In Progress — built and checked |
 | P2-160: The Fortress in three kinds of rock, by its map (spec v2.71) | Small | 🔶 In Progress — built and checked |
+| P2-161: The crowd stands round him, one of them jumps, some leave the road for him (spec v2.72) | Medium | 🔶 In Progress — built and checked |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

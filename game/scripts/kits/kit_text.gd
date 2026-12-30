@@ -712,6 +712,11 @@ const HABITS: Dictionary[StringName, Dictionary] = {
 		&"stuck": "The Thunderclast is stuck. Hit it now",
 	},
 }
+## What the crowd does about him, the first time (KitMinds).
+const MINDS: Dictionary[StringName, String] = {
+	&"jump": "One of them crouches, then it jumps. Get out of its ring",
+	&"pack": "Some of them turn round. They want you, not the Well",
+}
 ## The Fortress whose nine stones go round it (KitWheel).
 const WHEEL: Dictionary[StringName, String] = {
 	&"in": "The stones close in. Get out from between them",

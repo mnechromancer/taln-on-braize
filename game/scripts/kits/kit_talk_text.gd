@@ -3070,6 +3070,46 @@ U: It's as big as I was. No. It's as big as my one side was, that side with ston
 
 T: You've got to say it to them twice, that's what I've found. The first time they just look at you.
 
+# round
+T: Why've they stopped?
+U: They wait for one in front to go first. Nobody likes to be one in front.
+
+U: Nine behind you. Ten, that thin one came round.
+T: I know they're behind me.
+
+T: They used to just walk into me. One after the other, you could count them off.
+
+U: In winter wolves sat round hill like this, four days, and then it snowed and they left, all but one.
+
+T: Come on, then. One of you.
+
+# jumped
+T: That one came over the top of the others. I didn't see it till it landed.
+U: I saw. I was about to say.
+
+U: They bend knees first. Look at knees.
+T: There's thirty of them, I can't look at everybody's knees.
+
+T: Ow. That's the bad shoulder, too.
+
+U: Why do you stand there when it jumps?
+T: I had my back to it.
+
+# turned
+U: Some went off road. They come here.
+T: For me?
+U: I am in pot. For you, yes.
+
+T: The small ones have turned round, look. By the second stone.
+U: Let them, then they are not at Well.
+
+U: Five dogs, on right.
+T: I've got them.
+
+T: I'd sooner they came at me than went past, if I'm honest.
+
+U: They know which one is you now. Before, they ran past you to Well, hundred of them, nobody looked.
+
 # grew
 U: Lot of them.
 T: There's more than last time, isn't there? I thought it was me.

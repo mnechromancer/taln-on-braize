@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -20,6 +20,7 @@ extends SceneTree
 ## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
 ## --pace: prints how long nothing went on round him (KitPace).
+## --hurt: prints how hurt Taln was: the least Health he had, how long he had less than half, and what took it.
 ## --noticed: prints what stood out in the run, what was counted, and what they talked about at its end (P2-118).
 ## --bets: prints what Toa'uma bet, how it went, and the best of each thing he bets about (P2-116).
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
@@ -49,7 +50,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
-		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres", "noticed": "res://data/tuning/kits/kit_noticed_tuning.tres",
+		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres", "noticed": "res://data/tuning/kits/kit_noticed_tuning.tres", "minds": "res://data/tuning/kits/kit_minds_tuning.tres",
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
@@ -77,6 +78,7 @@ var away: bool = false
 var told: bool = false
 var bets: bool = false
 var tells_noticed: bool = false
+var tells_hurt: bool = false
 var talk: bool = false
 var whole_story: bool = false
 var keeps: bool = false
@@ -190,6 +192,8 @@ func _run() -> void:
 			bets = true
 		elif arg == "--noticed":
 			tells_noticed = true
+		elif arg == "--hurt":
+			tells_hurt = true
 		elif arg == "--talk":
 			talk = true
 		elif arg == "--story":
@@ -419,6 +423,10 @@ func _one(first: StringName, run_seed: int) -> void:
 		times.append(cycle.play_time)
 		lines.append("      %4d s  %s" % [cycle.play_time, what])
 	run.outpost_fell.connect(func(_stone: KitFoeStone) -> void: falls.append(str(int(cycle.play_time))))
+	var hurt := {"least": 100.0, "low": 0.0, "by": {}, "dips": 0, "is_low": false}
+	if tells_hurt:
+		run.taln().struck.connect(func(amount: float, _from: Vector3) -> void:
+			hurt.by[run.taln().struck_by] = hurt.by.get(run.taln().struck_by, 0.0) + amount)
 	run.breaker_opened.connect(func() -> void: at.opens = str(int(cycle.play_time)))
 	run.breaker_there.connect(func() -> void: print("      it is at the Well after %d s, with %.0f of its Health, the Well at %.0f" % [int(cycle.play_time), run.breaker.hp, run.well_health]))
 	run.ended.connect(func(_how: Cycle.Outcome) -> void:
@@ -531,6 +539,13 @@ func _one(first: StringName, run_seed: int) -> void:
 	var since: int = Time.get_ticks_usec()
 	while not menu.asks in [&"end", &"without"] and cycle.play_time < limit:
 		await physics_frame
+		if tells_hurt and not run.over:
+			var share: float = 100.0 * run.taln().health.current / run.taln().tuning.max_health
+			hurt.least = minf(hurt.least, share)
+			hurt.low += 1.0 / 60.0 if share < 50.0 else 0.0
+			if share < 30.0 and not hurt.is_low:
+				hurt.dips += 1
+			hurt.is_low = share < (45.0 if hurt.is_low else 30.0)
 		if away and menu.asks == &"next":
 			menu.press(0)
 		var now: int = Time.get_ticks_usec()
@@ -589,6 +604,13 @@ func _one(first: StringName, run_seed: int) -> void:
 	if bets:
 		print("      bets: ", "; ".join(wagers))
 		print("      best: ", ", ".join(run.bets.best.keys().map(func(id: StringName) -> String: return "%s %.1f" % [id, run.bets.best[id]])))
+	if tells_hurt:
+		var by: Array = hurt.by.keys()
+		by.sort_custom(func(a: StringName, b: StringName) -> bool: return hurt.by[a] > hurt.by[b])
+		print("      hurt: least %d%%, under half for %d s, under a third %d times, took %d a minute: %s" % [hurt.least, hurt.low, hurt.dips,
+				hurt.by.values().reduce(func(sum: float, one: float) -> float: return sum + one, 0.0) * 60.0 / maxf(cycle.play_time, 1.0),
+				", ".join(by.slice(0, 6).map(func(id: StringName) -> String: return "%s %d" % [id, hurt.by[id]]))])
+		print("      minds: %d jumped, %d hit him, %d times some came for him" % [run.minds.jumps, run.minds.hits, run.minds.packs])
 	if paces:
 		print(pace.line())
 	if manners:

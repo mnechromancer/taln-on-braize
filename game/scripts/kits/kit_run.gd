@@ -127,6 +127,8 @@ var by_ground: Dictionary[String, OnGround] = {}
 var habit: KitHabit
 ## The enemies with a trade, and the elites (P2-49).
 var foes: KitFoes
+## What the crowd does about him (P2-161).
+var minds: KitMinds
 ## The station this run is, if it is one of his story's (P2-51).
 var story: KitStory
 ## What Toa'uma bets he can't do (P2-116).
@@ -288,6 +290,8 @@ func _ready() -> void:
 	foes.name = "KitFoes"
 	add_child(foes)
 	foes.set_up(self)
+	minds = KitMinds.new(self)
+	add_child(minds)
 	ride = KitRide.new(self)
 	ride.shakes.connect(func() -> void:
 		if ride.rides <= 2:
@@ -486,6 +490,7 @@ func reset_for_cycle() -> void:
 	_clock = 0.0
 	clock.reset()
 	foes.reset()
+	minds.reset()
 	if gates:
 		gates.reset()
 	if turns:
@@ -687,6 +692,11 @@ func within_map(at: Vector3, inside: float) -> Vector3:
 	return Vector3(clampf(at.x, room.position.x, room.end.x), at.y, clampf(at.z, room.position.y, room.end.y))
 
 
+## Nobody can stand there: off the map, or in a stone.
+func is_shut_at(at: Vector3) -> bool:
+	return not on_map(at, 0.8) or _ground.is_blocked_at(at.x, at.z)
+
+
 ## How high the ground or whatever stands on it is here. for_units: only the
 ## map's own stone.
 func top_of(at: Vector3, for_units: bool = false) -> float:
@@ -884,6 +894,7 @@ func _physics_process(delta: float) -> void:
 	_send_waves(delta)
 	_walk_guards()
 	foes.tick(delta)
+	minds.tick(delta)
 	story.tick(delta)
 	bets.tick(delta)
 	noticed.tick(delta)
@@ -1315,7 +1326,9 @@ func _on_taln_contacted(damage: float, type: int) -> void:
 
 
 func _on_enemy_threw(from: Vector3, to: Vector3) -> void:
-	throw_stone(from + Vector3.UP * 1.6, Vector3(to.x, 0.0, to.z), tuning.sling_radius, tuning.sling_damage, tuning.sling_damage, slinger.id)
+	from += Vector3.UP * 1.6
+	to = minds.leads(Vector3(to.x, 0.0, to.z), KitShots.lob(from, Vector3(to.x, 0.0, to.z), -1.0)[1])
+	throw_stone(from, to, tuning.sling_radius, tuning.sling_damage, tuning.sling_damage, slinger.id)
 
 
 func _run_slams(delta: float) -> void:
@@ -1397,6 +1410,9 @@ func clear_of_marks(at: Vector3, more: float) -> Variant:
 		var out: Variant = wheel.clear_of(at, more)
 		if out != null:
 			return out
+	var ring: Variant = minds.clear_of(at, more)
+	if ring != null:
+		return ring
 	return habit.clear_of(at, more) if habit else null
 
 
@@ -1679,6 +1695,7 @@ func _end(how: Cycle.Outcome) -> void:
 	if over:
 		return
 	over = true
+	minds.let_go()
 	remains.keep()
 	onward.finish(Cycle.director().play_time)
 	answer.finish(how == Cycle.Outcome.HELD)
@@ -1859,7 +1876,7 @@ func report_facts() -> Dictionary[String, Variant]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# The station's debug keys that still mean something here.
-	if event.is_action_pressed("debug_inspect_light") or event.is_action_pressed("debug_blast") \
-			or event.is_action_pressed("debug_end_cycle"):
+	# The station's debug keys that still mean something here, and nothing in the program he is given.
+	if OS.is_debug_build() and (event.is_action_pressed("debug_inspect_light") or event.is_action_pressed("debug_blast") \
+			or event.is_action_pressed("debug_end_cycle")):
 		super._unhandled_input(event)

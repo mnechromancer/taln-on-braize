@@ -35,6 +35,8 @@ func _initialize() -> void:
 	KitNoticed.tuning.on = false
 	# As many come as ever, but in p2_159.
 	KitAnswer.tuning.on = false
+	# Whoever is near goes straight at him, but in p2_161.
+	KitMinds.tuning.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 
