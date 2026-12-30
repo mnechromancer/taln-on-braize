@@ -265,6 +265,8 @@ func _ready() -> void:
 	body.went_down.connect(_on_went_down)
 	body.came_back.connect(func() -> void: _camera_rig.call(&"recenter"))
 	for stone in outposts:
+		if layout.land:
+			stone.be_of_rock(layout.land.well)
 		if layout.roads[stone.road].fort == KitFoeStone.WHEEL and KitFoeStone.FORT.on:
 			var wheel := KitWheel.new(self, stone)
 			wheel.marked.connect(func(goes_in: bool) -> void: _tell_of(wheel, &"in" if goes_in else &"out"))

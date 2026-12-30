@@ -4,17 +4,22 @@ extends Node3D
 ## in it, with nine stones round it. The nine are its Health: KitFoeStone says
 ## which of them goes over, and it leaves a lit stump. Its halves lean apart as
 ## it goes, and come down with it. Only how it looks: KitFoeStone is what stands
-## there. The models are art/blender/kit_fort's. KitRound is the one whose nine
-## go round it.
+## there. The models are art/blender/kit_fort's: three of each kind of rock, and
+## which rock a map has is its land's, as with the Well's stones (KitLand.well,
+## P2-160). KitRound is the one whose nine go round it.
 
-const KINDS: Array[PackedScene] = [
-	preload("res://art/models/kit_fort_a.glb"), preload("res://art/models/kit_fort_b.glb"), preload("res://art/models/kit_fort_c.glb"),
-]
+const KINDS: Dictionary[StringName, Array] = {
+	&"Slab": [preload("res://art/models/kit_fort_a.glb"), preload("res://art/models/kit_fort_b.glb"), preload("res://art/models/kit_fort_c.glb")],
+	&"Horn": [preload("res://art/models/kit_fort_horn_a.glb"), preload("res://art/models/kit_fort_horn_b.glb"), preload("res://art/models/kit_fort_horn_c.glb")],
+	&"Stump": [preload("res://art/models/kit_fort_stump_a.glb"), preload("res://art/models/kit_fort_stump_b.glb"), preload("res://art/models/kit_fort_stump_c.glb")],
+}
 const STONE := &"Fort_Stone"
 const LIGHT := &"Fort_Light"
 const HALVES: Array[StringName] = [&"Half1", &"Half2"]
 
 var tuning: KitFortTuning
+## What kind of rock it is made of, a key of KINDS.
+var rock: StringName = &"Slab"
 ## Every part by its name, and where it hangs while it is whole.
 var parts: Dictionary[StringName, MeshInstance3D] = {}
 var rest: Dictionary[StringName, Transform3D] = {}
@@ -34,8 +39,9 @@ var _rubble := KitRubble.new()
 var _down_for: float = -1.0
 
 
-func set_up(of: KitFortTuning, kind: int) -> void:
+func set_up(of: KitFortTuning, kind: int, of_rock: StringName = &"Slab") -> void:
 	tuning = of
+	rock = of_rock if KINDS.has(of_rock) else &"Slab"
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_base = KitLook.sides.stone_of_theirs()
 	stone_look = KitLook.stone(_base, KitLook.PALETTE.color(&"ground_mid").darkened(tuning.dark))
@@ -62,7 +68,7 @@ func set_up(of: KitFortTuning, kind: int) -> void:
 
 
 func _model(kind: int) -> PackedScene:
-	return KINDS[posmod(kind, KINDS.size())]
+	return KINDS[rock][posmod(kind, KINDS[rock].size())]
 
 
 ## Whole again.

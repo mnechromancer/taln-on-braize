@@ -1944,13 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.71 — 2026-12-30 (P2-160: a Fortress of the rock its map is of)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The Fortress in three kinds of rock.** Spikes, as before. Tusks that bend in over it, with horns at its brow. Columns with six sides, cut off flat. Three of each, so two roads never have the same one | `art/blender/kit_fort`, `KitFort.KINDS` | He breaks one in every run, and it was the same one on twelve maps. The rock and the Well's stones differ since v2.10 and v2.54 |
+| 2 | Which rock a map has is what its Well's stones are of. Tusks: Stones, Long view, Gaps, All round. Columns: Three roads, Open field, The stair. Spikes everywhere else, and on Roshar | `KitLand.well`, `KitFoeStone.be_of_rock` | |
+| 3 | As wide and as high as before, its eye at the same place, nine stones that are its Health and fall as they did. The one whose nine go round it stays as it is | | How it plays doesn't change |
+
 ### v2.70 — 2026-12-30 (P2-159: they answer how he does)
 
 The first thing Jamison said about a run of Taln was "v easy", and the bot still says so: with slow hands (`--beat=1.2`) it keeps 92 % or more of the Well at The Shelf, The Long Watch, The Gates and Ninefold Descent with half again as many of them as come there. A number that fits it would be too much for somebody new, so the number goes by how he does.
 
 | # | Change | Where | Why |
 |---|---|---|---|
-| 1 | **After a run that went well 1.2 times as many of them come on the next one**, up to four times in a row (2.07 times as many). Well: Held, with 85 % or more left in the Well, and he went down once at most | `KitAnswer`, `kit_answer_tuning.tres`, `MetaState.goes_well` | Only how many. What each of them, a Fortress or the Thunderclast takes stays as it is: a run gets fuller by it, not longer |
+| 1 | **After a run that went well 1.2 times as many of them come on the next one**, up to six times in a row (2.99 times as many). Well: Held, with 85 % or more left in the Well, and he went down once at most | `KitAnswer`, `kit_answer_tuning.tres`, `MetaState.goes_well` | Only how many. What each of them, a Fortress or the Thunderclast takes stays as it is: a run gets fuller by it, not longer |
 | 2 | Held with less than 40 %: one step fewer the next time. The Well closed: two. In free play it goes under the first time too, by two steps at most; at a station it doesn't, since one whose Well closed sends a tenth fewer itself (v2.23) | the same | In free play nothing got easier for somebody whose Well closed |
 | 2b | At The Quiet Field and at The Parting 0.4 of that (`answers` in a station) | `KitStation.answers` | There more is soon too many. The Quiet Field: with 2.2 times as many the bot's Well closed, with 1.3 as well. The Parting: with 2.07 times as many and slow hands it closed after 528 s, and half of those who come there aren't even there |
 | 3 | In free play and at his stations. Not on the whole way, on Roshar, in a run that goes on, in practice or at a station he only tries | `KitAnswer.counts` | Each of these has its own way to get harder, or none on purpose |

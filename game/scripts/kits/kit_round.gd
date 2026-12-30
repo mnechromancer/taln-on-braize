@@ -23,7 +23,7 @@ func _model(_kind: int) -> PackedScene:
 	return ROUND
 
 
-func set_up(of: KitFortTuning, kind: int) -> void:
+func set_up(of: KitFortTuning, kind: int, _of_rock: StringName = &"Slab") -> void:
 	super.set_up(of, kind)
 	ring_look = stone_look.duplicate()
 	ring_crack = crack_look.duplicate()

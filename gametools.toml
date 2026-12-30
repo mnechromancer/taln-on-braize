@@ -1355,7 +1355,7 @@ watch = [
 
 [suites.p2_63]
 script = "game/tools/checks/p2_63_checks.gd"
-about = "a Fortress's body on the four-kit run: its three models, the nine stones that are its Health, its halves, what is left of it, whom one of the nine falls on, the stone the Earthshaper gets from it"
+about = "a Fortress's body on the four-kit run: its three models in three kinds of rock, the nine stones that are its Health, its halves, what is left of it, whom one of the nine falls on, the stone the Earthshaper gets from it"
 watch = [
     "game/scripts/kits/kit_fort.gd",
     "game/scripts/kits/kit_rubble.gd",
@@ -1364,9 +1364,8 @@ watch = [
     "game/data/tuning/kits/kit_earth_tuning.tres",
     "game/scripts/tuning/kit_fort_tuning.gd",
     "game/data/tuning/kits/kit_fort_tuning.tres",
-    "game/art/models/kit_fort_a.glb",
-    "game/art/models/kit_fort_b.glb",
-    "game/art/models/kit_fort_c.glb",
+    "game/art/models/kit_fort_*.glb",
+    "game/data/map/kits/lands/*.tres",
     "game/tools/checks/p2_41_base.gd",
     "game/tools/checks/p2_63_checks.gd",
 ]

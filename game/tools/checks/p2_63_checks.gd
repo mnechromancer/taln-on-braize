@@ -16,33 +16,63 @@ func _run() -> void:
 	await _check_again()
 	await _check_under()
 	_check_plain()
+	await _check_rocks()
 	print("\nMANUAL  How it looks from every view, whole, worn and down.")
 
 
 func _check_models() -> void:
 	var wrong: Array[String] = []
 	var most: int = 0
-	for kind in KitFort.KINDS.size():
-		var scene: Node = KitFort.KINDS[kind].instantiate()
-		var names: Array[String] = []
-		var triangles: int = 0
-		for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
-			var mesh: Mesh = (node as MeshInstance3D).mesh
-			names.append(String(node.name))
-			triangles += mesh.get_faces().size() / 3
-			for i in mesh.get_surface_count():
-				if not mesh.surface_get_material(i).resource_name.begins_with("Fort_"):
-					wrong.append("%d: %s" % [kind, mesh.surface_get_material(i).resource_name])
-		scene.free()
-		most = maxi(most, triangles)
-		var wanted: Array[String] = ["Half1", "Half2", "Core", "Hood", "Stumps", "Crown"]
-		for i in KitFoeStone.NINE:
-			wanted.append("Stone%d" % (i + 1))
-		for part in wanted:
-			if not names.has(part):
-				wrong.append("%d has no %s" % [kind, part])
-	_check("Fortress: three kinds, each with its two halves and nine stones, and no more triangles than it may", wrong.is_empty() and most <= TRIANGLES,
+	for rock: StringName in KitFort.KINDS:
+		for kind in KitFort.KINDS[rock].size():
+			var called: String = "%s %d" % [rock, kind]
+			var scene: Node = (KitFort.KINDS[rock][kind] as PackedScene).instantiate()
+			var names: Array[String] = []
+			var triangles: int = 0
+			for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
+				var mesh: Mesh = (node as MeshInstance3D).mesh
+				names.append(String(node.name))
+				triangles += mesh.get_faces().size() / 3
+				for i in mesh.get_surface_count():
+					if not mesh.surface_get_material(i).resource_name.begins_with("Fort_"):
+						wrong.append("%s: %s" % [called, mesh.surface_get_material(i).resource_name])
+			scene.free()
+			most = maxi(most, triangles)
+			var wanted: Array[String] = ["Half1", "Half2", "Core", "Hood", "Stumps", "Crown"]
+			for i in KitFoeStone.NINE:
+				wanted.append("Stone%d" % (i + 1))
+			for part in wanted:
+				if not names.has(part):
+					wrong.append("%s has no %s" % [called, part])
+	_check("Fortress: three kinds of each rock, each with its two halves and nine stones, and no more triangles than it may", wrong.is_empty() and most <= TRIANGLES,
 			"%d at most, %s" % [most, wrong])
+
+
+## Each map's Fortresses are of the rock its Well is of (P2-160), and stand as
+## wide, as high and with their eyes where they would anyway.
+func _check_rocks() -> void:
+	var wrong: Array[String] = []
+	var rocks: Array[StringName] = []
+	for file in DirAccess.get_files_at("res://data/map/kits"):
+		if not file.ends_with(".tres"):
+			continue
+		var layout := load("res://data/map/kits/" + file) as KitMapLayout
+		if layout == null:
+			continue
+		scene = KitMapLayout.scene_of(layout.id)
+		await _fresh(&"meteor", true)
+		var rock: StringName = layout.land.well if layout.land else &"Slab"
+		for stone in run.outposts:
+			if stone.fort is KitRound:
+				continue
+			if stone.fort.rock != rock or stone.fort.get_parent() == null or not stone.fort.is_visible_in_tree():
+				wrong.append("%s: %s" % [layout.id, stone.fort.rock])
+			if stone.find_children("*", "", true, false).filter(func(one: Node) -> bool: return one is KitFort and not one.is_queued_for_deletion()).size() != 1:
+				wrong.append("%s: more than one body" % layout.id)
+			if not rocks.has(rock):
+				rocks.append(rock)
+	scene = RUN
+	_check("Rock: on every map the Fortresses are of the same as the Well's stones, and there are three kinds", wrong.is_empty() and rocks.size() == 3, "%s, %s" % [rocks, ", ".join(wrong)])
 
 
 func _middle(node: MeshInstance3D) -> Vector3:

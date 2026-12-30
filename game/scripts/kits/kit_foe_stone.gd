@@ -161,6 +161,20 @@ func _wear(to: StringName) -> void:
 	_body.add_child(clast)
 
 
+## The same Fortress in another kind of rock (KitFort.KINDS), as its map has it (P2-160).
+func be_of_rock(rock: StringName) -> void:
+	if fort == null or fort is KitRound or fort.rock == rock:
+		return
+	var was: KitFort = fort
+	fort = KitFort.new()
+	fort.set_up(FORT, get_index(), rock)
+	fort.scale = was.scale
+	fort.visible = was.visible
+	was.queue_free()
+	_dressed = fort
+	_body.add_child(fort)
+
+
 ## Another body for a Fortress, before a run begins with it. What stands in the
 ## way stays what it is: its middle is as wide.
 func be_fort(to: StringName) -> void:
