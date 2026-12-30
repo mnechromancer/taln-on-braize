@@ -40,6 +40,18 @@ func _room(layout: KitMapLayout, at: Vector2) -> float:
 	return least
 
 
+## Where the breaker, which goes along these points, would get stuck.
+func _narrow(layout: KitMapLayout, points: PackedVector2Array, called: StringName) -> Array[String]:
+	var faults: Array[String] = []
+	for i in range(1, points.size()):
+		for step in 11:
+			var at: Vector2 = points[i - 1].lerp(points[i], step / 10.0)
+			if _room(layout, at) < BREAKER_ROOM - 1.0:
+				faults.append("%s is narrow at %.0v" % [called, at])
+				break
+	return faults
+
+
 func _check_layouts() -> void:
 	for map: StringName in KitText.MAPS:
 		var layout: KitMapLayout = _layout(map)
@@ -63,12 +75,10 @@ func _check_layouts() -> void:
 				if not layout.rect.has_point(place) or _room(layout, place) < 1.0:
 					faults.append("%s: %.0v" % [road.id, place])
 			# Today's map has a few stones nearer than that: the breaker walks through them.
-			for i in range(1, road.points.size() if map != KitMapLayout.FIRST else 0):
-				for step in 11:
-					var at: Vector2 = road.points[i - 1].lerp(road.points[i], step / 10.0)
-					if _room(layout, at) < BREAKER_ROOM - 1.0:
-						faults.append("%s is narrow at %.0v" % [road.id, at])
-						break
+			if map != KitMapLayout.FIRST and layout.breaker_points.is_empty():
+				faults.append_array(_narrow(layout, road.points, road.id))
+		if layout.breaker_points.size() > 0:
+			faults.append_array(_narrow(layout, layout.breaker_points, &"the breaker's way"))
 		_check("Layout %s: everything has its place" % map, faults.is_empty(), ", ".join(faults))
 
 
@@ -197,7 +207,7 @@ func _check_menu() -> void:
 	for i in 10:
 		await process_frame
 	_check("Menu: he can pick a map, and comes back to the kits", start.size() == 9 and start[KitMenu.FIRST_KIT + 4].ends_with("Map: Long view") \
-			and maps.size() == 9 and maps[-1].ends_with(KitText.BACK) and menu.maps().size() == 8 and menu.asks == &"start", ", ".join(maps))
+			and maps.size() == 10 and maps[-1].ends_with(KitText.BACK) and menu.maps().size() == 9 and menu.asks == &"start", ", ".join(maps))
 	paused = false
 
 

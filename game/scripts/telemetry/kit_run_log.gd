@@ -79,6 +79,10 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 	listen.call(run.story.talk.stopped, func(what: StringName, index: int, line: int) -> void:
 		_write.call({"ev": "talk_stopped", "id": what, "piece": index, "line": line}))
 	listen.call(run.remains.used, func(what: StringName) -> void: _write.call({"ev": "left_used", "id": what, "hand": _hand}))
+	if run.turns:
+		listen.call(run.turns.turned, func(ring: KitTurns.Ring) -> void: _write.call({"ev": "ring", "id": ring.def.id, "his": ring.his, "caught": ring.met.values().count(true)}))
+		listen.call(run.turns.taken, func(ring: KitTurns.Ring) -> void: _write.call({"ev": "ring_taken", "id": ring.def.id}))
+		listen.call(run.turns.broken, func(ring: KitTurns.Ring, _at: Vector3) -> void: _write.call({"ev": "ring_broken", "id": ring.def.id}))
 	if run.gates:
 		listen.call(run.gates.shut, func(index: int) -> void: _write.call({"ev": "gate", "shut": index}))
 	listen.call(run.progress.hinted, func(text: String) -> void: _write.call({"ev": "hint", "text": text}))

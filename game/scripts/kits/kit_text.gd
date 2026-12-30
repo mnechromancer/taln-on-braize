@@ -170,6 +170,7 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"two": ["Two roads", "A Fortress on each road. The ground is the same on both."],
 	&"three": ["Three roads", "A Fortress on each road, and all four kinds of ground."],
 	&"round": ["All round", "The Well is in the middle. Break a Fortress and nobody comes from that side."],
+	&"turns": ["Turning walls", "Two rings of stone round the Well. Break a Fortress and its ring is yours."],
 	&"stones": ["Stones", "One kit. Ground for Meteor."],
 	&"view": ["Long view", "One kit. Ground for Plaguebringer."],
 	&"gaps": ["Gaps", "One kit. Ground for Earthshaper."],
@@ -184,6 +185,14 @@ const MAPS: Dictionary[StringName, Array] = {
 	&"pass": ["The valley", "One road north, with other valleys on both sides."],
 	&"lake": ["The lake", "Water up to the knee, and holes it goes down."],
 }
+## When its Fortress is down, by KitRing.id.
+const RINGS: Dictionary[StringName, String] = {
+	&"outer": "You took the outer ring. It turns on them now.",
+	&"inner": "You took the inner ring. It turns on them now.",
+}
+## The first time one of them is about to go on.
+const TURNS_CARD := ["The ring turns", "The gaps go with it. Don't stand in one when it goes, and it gets whoever does. The Fortresses turn the rings until you break them."]
+const RING_CAUGHT := "The ring caught %d"
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"
 ## What the small squares on a map's plan are (KitPlanKey).

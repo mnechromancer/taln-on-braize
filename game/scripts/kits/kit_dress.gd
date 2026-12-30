@@ -248,6 +248,19 @@ static func outpost(radius: float, height: float, eye: Vector3, stone: Material,
 	return root
 
 
+## A stone of a ring that turns (KitRingStone), round its own middle: nine blocks
+## side by side and a post at each end. Nothing of it is higher than it is.
+static func ring_stone(long: float, high: float, thick: float, number: int) -> Array[Column]:
+	var list: Array[Column] = []
+	for i in SIDES:
+		var n: int = (i * 4 + number * 5) % SIDES
+		var out: float = 0.07 * ((i * 7 + number) % 3)
+		list.append(block(Vector3(long * ((i + 0.5) / SIDES - 0.5), 0.0, 0.0), Vector3(long / SIDES - 0.06, high - 0.05 - 0.045 * n, thick - out), 0.0, Vector2.ZERO, 0.8 + 0.035 * n))
+	for side: float in [-1.0, 1.0]:
+		list.append(Column.new(Vector3(side * (long * 0.5 - 0.25), 0.0, 0.0), thick * 0.5 + 0.22, high - 0.02, number * 0.4 + side, Vector2.ZERO, 1.02))
+	return list
+
+
 # --- one map of Braize and no other (KitLand, P2-96) -----------------------------------
 
 ## A block on its foot, this wide, high and deep, turned (radians) and leaning.
@@ -290,6 +303,13 @@ static func pillar_of(rock: KitLand.Rock, foot: Vector3, radius: float, height: 
 				var turned: float = foot.x + i * 2.4
 				list.append(Column.new(foot + Vector3(cos(turned) * 0.09, height * (0.2 * i + 0.012), sin(turned) * 0.09) * Vector3(radius, 1.0, radius),
 						radius * (0.97 - 0.09 * (i % 2)), height * 0.188, turned, Vector2.ZERO, rng.randf_range(0.82, 1.1)))
+		KitLand.Rock.MILLS:
+			# Flat round stones, a wide one and a narrow one in turn, nine of them.
+			for i in 9:
+				var turned: float = foot.x + i * 2.4
+				var off: float = 0.05 * radius * (i % 3)
+				list.append(Column.new(foot + Vector3(cos(turned) * off, height * i / 9.0, sin(turned) * off), radius * (0.98 if i % 2 == 0 else 0.66), height / 9.0 - 0.02,
+						turned, Vector2.ZERO, rng.randf_range(0.8, 1.1)))
 		_:
 			return pillar(foot, radius, height, rng)
 	return list
@@ -297,7 +317,7 @@ static func pillar_of(rock: KitLand.Rock, foot: Vector3, radius: float, height: 
 
 ## High ground: columns as everywhere, or slabs on their edges, side by side. None is higher than its block.
 static func ledge_of(rock: KitLand.Rock, middle: Vector3, size: Vector3, height: float, rng: RandomNumberGenerator) -> Array[Column]:
-	if rock not in [KitLand.Rock.FINS, KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.STROKES, KitLand.Rock.LINING]:
+	if rock not in [KitLand.Rock.FINS, KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.STROKES, KitLand.Rock.LINING, KitLand.Rock.MILLS]:
 		return ledge(middle, size, height, rng)
 	var list: Array[Column] = []
 	var along_x: bool = size.x >= size.z
@@ -416,6 +436,21 @@ static func edge_of(rock: KitLand.Rock, from: Vector3, to: Vector3, out: Vector3
 							_toward(-out, tips, facing), rng.randf_range(0.76, 1.02)))
 				# And behind them the ground that fell in on it.
 				list.append(block(from.lerp(to, rng.randf()) + out * (6.4 + row * 2.2), Vector3(5.0, 2.0 + row, 4.4), rng.randf() * TAU, _toward(out, rng.randf_range(0.1, 0.4), 0.0), rng.randf_range(0.6, 0.8)))
+		KitLand.Rock.MILLS:
+			# In piles, and some have rolled off and stand on their edges.
+			for i in int(every.call(4.4)) + 1:
+				var at: Vector3 = from.lerp(to, float(i) / int(every.call(4.4)))
+				var up: float = 0.0
+				for k in 1 + (i * 4 % 9) / 2:
+					var tall: float = rng.randf_range(0.7, 0.95)
+					list.append(Column.new(at + out * (3.0 + rng.randf_range(-0.15, 0.15)) + along * rng.randf_range(-0.2, 0.2) + Vector3.UP * up, 2.05 - 0.1 * k, tall,
+							rng.randf() * TAU, Vector2.ZERO, rng.randf_range(0.72, 1.0)))
+					up += tall + 0.03
+				if i % 3 == 1:
+					# Its middle is where a pile's foot would be, and it stands a little out of the upright.
+					var over: Vector3 = along if i % 2 == 0 else out
+					list.append(Column.new(at + along * 2.2 + out * 6.2 + Vector3.UP * 2.7 - over * 0.45, 2.8, 0.95, facing,
+							_toward(over, PI * 0.5 - rng.randf_range(0.05, 0.25), facing), rng.randf_range(0.62, 0.85)))
 		_:
 			return edge(from, to, out, rng)
 	return list
@@ -457,6 +492,11 @@ static func far_of(rock: KitLand.Rock, map: Rect2) -> Array[Column]:
 				KitLand.Rock.RANKS:
 					for i in 3:
 						list.append(Column.new(Vector3(side * (map.end.x + 15.0 + i * 5.0), 0.0, z - i * 0.4), 1.15, 9.5 + i * 1.6, 0.0, _toward(Vector3.FORWARD, 0.04, 0.0), 0.7 - i * 0.05))
+				KitLand.Rock.MILLS:
+					# Piles as high as towers, no two of their stones quite over each other.
+					if k % 2 == 0:
+						for i in 5:
+							list.append(Column.new(at + Vector3(sin(k + i * 2.4) * 0.8, i * tall * 0.2, cos(k + i * 2.4) * 0.8), (6.4 - i * 0.5) * (1.0 if i % 2 == 0 else 0.84), tall * 0.19, i * 0.7, Vector2.ZERO, 0.7 - 0.02 * i))
 				KitLand.Rock.STROKES:
 					list.append(block(Vector3(side * (map.end.x + 18.0), 0.0, z), Vector3(3.0, tall * 1.1, 1.9), 0.0, _toward(Vector3.FORWARD, (k * 7 % 9 - 4) * 0.012, 0.0), 0.66))
 				_:

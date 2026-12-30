@@ -53,6 +53,12 @@ func _draw() -> void:
 	for pillar in layout.pillars:
 		if layout.rect.has_point(pillar):
 			_square(pillar, 2.0, STONE)
+	for ring in layout.rings:
+		for place in ring.places:
+			if not place in ring.open:
+				var middle: Vector2 = layout.well + KitRing.out(ring.bearing(place)) * ring.radius
+				var half: Vector2 = KitRing.out(ring.bearing(place)).orthogonal() * ring.long() * 0.5
+				draw_line(_at(middle - half), _at(middle + half), STONE, maxf(ring.thick * _by, 1.0))
 	for gate in layout.gates:
 		draw_rect(_box(Rect2(gate - layout.gate_size * 0.5, layout.gate_size)), KitLook.foe_crack())
 	_draw_what_he_left()

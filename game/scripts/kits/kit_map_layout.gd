@@ -49,6 +49,12 @@ enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 @export var gate_size: Vector2 = Vector2.ZERO
 @export var gate_points: PackedInt32Array = []
 
+@export_group("Rings")
+## Rings of stone that turn round the Well, the innermost first (KitTurns, P2-142).
+## The first KitTurns.A_RING places of every road for each of them are theirs to
+## say, so a road's own begin behind those.
+@export var rings: Array[KitRing] = []
+
 @export_group("His marks")
 ## A wall he has made a mark on after every run: the middle of its foot (x, z)
 ## as he looks at it from the Well, and how much of it is his. The one beside it
@@ -84,6 +90,8 @@ enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 @export_range(0.1, 5.0, 0.05) var fortress_times: float = 1.0
 ## And its Thunderclast, where the waves keep him away from it.
 @export_range(0.1, 5.0, 0.05) var clast_times: float = 1.0
+## Its own way to the Well, from the Well out. Empty: down one of the roads.
+@export var breaker_points: PackedVector2Array = []
 ## The breaker walks this many times as fast as KitRunTuning says.
 @export_range(0.1, 10.0, 0.05) var walk_pace: float = 1.0
 ## Under a road whose outpost is down he goes this many times as fast, so near
@@ -116,6 +124,11 @@ func farthest_road(from: Vector3) -> int:
 		if roads[i].off_all(from) >= roads[best].off_all(from) - 0.01:
 			best = i
 	return best
+
+
+## Whether a ring's stones come by there, with so much room.
+func on_ring(at: Vector2, room: float) -> bool:
+	return rings.any(func(ring: KitRing) -> bool: return ring.covers(at.distance_to(well), room))
 
 
 ## The scene a map is played in.

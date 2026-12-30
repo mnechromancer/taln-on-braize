@@ -303,18 +303,19 @@ func _look(run: KitRun) -> void:
 	var at: Vector3 = taln.global_position
 	_wrong("he is nowhere", not at.is_finite() or not run.map_rect.grow(3.0).has_point(Vector2(at.x, at.z)) or at.y > 80.0 or at.y < -8.0, "%s" % at)
 	_wrong("he lies there", taln.state == KitTaln.State.DOWN)
-	_wrong("under without being told", taln.state == KitTaln.State.UNDER and not held.has(&"kit_under"))
+	# He may have set it to go on by itself (P2-138): then it does until the next press.
+	_wrong("under without being told", taln.state == KitTaln.State.UNDER and not held.has(&"kit_under") and not PlaySettings.stays)
 	_wrong("in the air for good", taln.state == KitTaln.State.AIR and taln.velocity.length() < 0.5, "%s %s" % [at, taln.velocity])
 	_wrong("slow for nothing", Engine.time_scale < 0.9 and camera.view == KitCamera.View.BEHIND and not camera.sighted and not run.meteor().caught, "%.2f %s" % [Engine.time_scale, run.clock._slow])
 	_wrong("the camera on the map for nothing", camera.view == KitCamera.View.MAP and not held.has(&"kit_right"),
 			"in hand %s, aiming %s, wound %.2f, down %s, he is %s, buttons %s" % [run.hand.id, run.meteor().aiming, run.meteor().wound, run.meteor()._down, KitTaln.State.find_key(taln.state), run.hands._down])
 	_wrong("the camera under the map for nothing", camera.view == KitCamera.View.UNDER and taln.state != KitTaln.State.UNDER)
-	_wrong("the sight without its button", camera.sighted and not held.has(&"kit_right"))
+	_wrong("the sight without its button", camera.sighted and not held.has(&"kit_right") and not PlaySettings.stays)
 	_wrong("the camera far from him", camera.view == KitCamera.View.BEHIND and camera.far_share <= 0.0 and camera.lifted_share <= 0.0 and camera.view_camera().global_position.distance_to(at) > 25.0,
 			"%.0f m" % camera.view_camera().global_position.distance_to(at))
 	_wrong("he walks at another pace for nothing", not is_equal_approx(taln.pace, 1.0) and not camera.sighted, "%.2f" % taln.pace)
 	for button: StringName in run.hands._down:
-		_wrong("a button stays down: " + button, not Input.is_action_pressed(KitHands.ACTIONS[button]))
+		_wrong("a button stays down: " + button, not Input.is_action_pressed(KitHands.ACTIONS[button]) and not run.hands._stays(button))
 	_wrong("a number that is none", not is_finite(run.well_health) or not is_finite(taln.health.current) or not is_finite(camera.yaw) or not is_finite(camera.pitch))
 	# What piles up: nodes on the same map a good while later.
 	if int(clock) % 30 == 0:

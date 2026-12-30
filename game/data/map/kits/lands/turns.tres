@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KitLand" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_land.gd" id="1_land"]
+
+[resource]
+script = ExtResource("1_land")
+cracks = 2
+crack_cell = 11.0
+crack_long = 0.7
+crack_middle = Vector2(0, 2)
+slabs = 0.8
+ash = 0.15
+ash_way = 90
+rock = 10
+well = &"Slab"
+fog = 1.0
+haze = 0.9
+specks = 0.8
+wind = Vector3(1.6, -0.8, 1.9)
+landmark = &"turns"
+landmark_at = Vector2(0, 74)
+landmark_size = 1.0

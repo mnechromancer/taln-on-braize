@@ -293,6 +293,10 @@ func set_up() -> void:
 	(run.get_node(^"KitWell") as KitWell).went_dark.connect(func(left: int) -> void:
 		if left > 0 and run.story.tells_of_well() and Meta.state().know_kit_hint(&"well_stone"):
 			card_now(KitText.WELL_STONE_CARD[0], KitText.WELL_STONE_CARD[1], KitLook.PALETTE.color(&"honor"), &"well"))
+	if run.turns:
+		run.turns.started.connect(func(_ring: KitTurns.Ring) -> void:
+			if Meta.state().know_kit_hint(&"turns"):
+				card_now(KitText.TURNS_CARD[0], KitText.TURNS_CARD[1], KitLook.PALETTE.color(&"honor"), &"rings"))
 	run.combo_done.connect(_on_combo)
 	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT, &"", &"hand"))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
@@ -1729,6 +1733,8 @@ class KitMap:
 			else:
 				var corner: Vector2 = at(one.global_position - one.size * 0.5)
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
+		if run.turns:
+			_draw_rings(stone)
 		if run.story.past:
 			run.story.past.draw_on(self, at)
 		for one in run.remains.things:
@@ -1783,6 +1789,19 @@ class KitMap:
 		var middle: Vector2 = where.clamp(half, size - half)
 		draw_circle(middle, half.x, Color(0.0, 0.0, 0.0, 0.6))
 		draw_texture(picture, (middle - half).round(), Color(1.0, 1.0, 1.0, alpha))
+
+	## The rings as they stand now; in their light while they go, and what will be shut.
+	func _draw_rings(color: Color) -> void:
+		for ring in run.turns.rings:
+			var goes: bool = ring.left >= 0.0 or ring.is_going()
+			var whose: Color = KitLook.PALETTE.color(&"honor") if ring.his else KitLook.foe_light()
+			var wide: float = maxf(2.0, ring.def.thick / run.map_rect.size.x * size.x)
+			for stone in ring.stones:
+				if stone:
+					var half := Vector3(stone.size.x * 0.5, 0.0, 0.0)
+					draw_line(at(stone.to_global(-half)), at(stone.to_global(half)), color.lerp(whose, 0.5) if goes or ring.his else color, wide)
+			for mark in ring.marks:
+				draw_circle(at(mark.global_position), wide * 0.8, KitLook.foe_light(), false, 1.5)
 
 	## The way that is shut, and the one that will be.
 	func _draw_gates() -> void:

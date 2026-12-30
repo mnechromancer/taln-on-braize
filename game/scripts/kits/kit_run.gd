@@ -145,6 +145,8 @@ var first_look: KitFirstLook
 var last_look: KitLastLook
 ## The ways through a wall, on a map that has them.
 var gates: KitGates
+## The rings that turn round the Well, where a map has some (P2-142).
+var turns: KitTurns
 ## His marks on a wall, on a map that has it.
 var tally: KitTally
 var rng := RandomNumberGenerator.new()
@@ -258,9 +260,15 @@ func _ready() -> void:
 	story.set_up(self)
 	bets = KitBets.new(self)
 	noticed = KitNoticed.new(self)
-	if not layout.gates.is_empty():
+	if not layout.gates.is_empty() or not layout.rings.is_empty():
 		# Which way is open changes the road, and the map's file is everybody's.
 		layout = layout.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	if not layout.rings.is_empty():
+		turns = KitTurns.new(self)
+		add_child(turns)
+		turns.taken.connect(func(ring: KitTurns.Ring) -> void: say(KitText.RINGS[ring.def.id]))
+		turns.caught.connect(_on_ring_caught)
+	if not layout.gates.is_empty():
 		gates = KitGates.new()
 		gates.name = "KitGates"
 		add_child(gates)
@@ -385,6 +393,8 @@ func reset_for_cycle() -> void:
 	foes.reset()
 	if gates:
 		gates.reset()
+	if turns:
+		turns.reset()
 	shots.clear_all()
 	taln().reset_body(taln().home)
 	wear.clear()
@@ -782,6 +792,8 @@ func _physics_process(delta: float) -> void:
 	wear.tick(delta)
 	if gates:
 		gates.tick(delta)
+	if turns:
+		turns.tick(delta)
 	_watch_well()
 	watch.tick(delta)
 	_clear_the_way()
@@ -1290,7 +1302,20 @@ func to_next_turn() -> float:
 	var at: Vector3 = breaker.global_position
 	if _walk_leg < 0:
 		return Vector2(at.x - well_at().x, at.z - well_at().z).length()
-	return layout.roads[_walk_road].points[_walk_leg].distance_to(Vector2(at.x, at.z))
+	return _walk_way()[_walk_leg].distance_to(Vector2(at.x, at.z))
+
+
+## The places it walks by to the Well, from the Well out.
+func _walk_way() -> PackedVector2Array:
+	return layout.roads[_walk_road].points if layout.breaker_points.is_empty() else layout.breaker_points
+
+
+## The end of a stone has been through some of theirs.
+func _on_ring_caught(ring: KitTurns.Ring, many: int) -> void:
+	for place in ring.shut_next(-ring.def.way):
+		var out: Vector2 = KitRing.out(ring.def.bearing(place)) * ring.def.radius
+		pop(KitText.counted(KitText.RING_CAUGHT % many), well_at() + Vector3(out.x, 3.0, out.y))
+		return
 
 
 ## What he is told the first time.
@@ -1310,7 +1335,7 @@ func _on_habit_ended(by: StringName, _at: Vector3) -> void:
 
 ## It walks to the Well along a road, and through whatever stands there.
 func _walk_breaker(delta: float) -> void:
-	var road: PackedVector2Array = layout.roads[_walk_road].points
+	var road: PackedVector2Array = _walk_way()
 	var place: Vector2 = road[_walk_leg] if _walk_leg >= 0 else Vector2(well_at().x, well_at().z)
 	var at: Vector3 = breaker.global_position
 	var there: Variant = story.past.breaker_goes(at) if story.past else null
@@ -1334,6 +1359,8 @@ func _walk_breaker(delta: float) -> void:
 		sounds.play(&"stride", breaker.global_position)
 		shake(clampf(0.6 - breaker.gap_to(_taln.global_position) / 60.0, 0.0, 0.35))
 	at = breaker.global_position
+	if turns:
+		turns.go_through(at, breaker.radius, breaker_way)
 	for block in blocks_near(at, breaker.radius + 1.0):
 		block.take_damage(9999.0)
 	for tower in towers_near(at, breaker.radius + 1.4):
@@ -1383,7 +1410,7 @@ func _rise() -> void:
 	breaker_walks = true
 	# Down the road farthest from him.
 	_walk_road = layout.farthest_road(_taln.global_position)
-	_walk_leg = layout.roads[_walk_road].points.size() - 1
+	_walk_leg = _walk_way().size() - 1
 	warn(KitText.of_well(habit.words(&"rose") if habit else KitText.BREAKER_ROSE, layout))
 	breaker_rose.emit()
 	sounds.tell(&"roars", 0.86)

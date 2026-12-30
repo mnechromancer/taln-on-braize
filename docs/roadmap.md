@@ -168,6 +168,7 @@
 | P2-139: The best moment of a run, filmed while it happens, goes on beside the end screen; a wall with the best one of each station, and of each place on the whole way (my idea; spec v2.53) | Feature | 🔶 In Progress — built and checked, cost measured nowhere but by its size; **your eye next** |
 | P2-140: The Well has a body: nine stones with its light in them, three kinds for the maps, one goes dark for each ninth that is gone, first on the side they came in on (my idea; spec v2.54) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | P2-141: What two strangers didn't get on the newest screens: the Well's stones, lights that go out, what is new after a run, the wall of best moments, the mouse buttons (spec v2.55) | Feature | 🔶 In Progress — built and checked; **your eye next** |
+| P2-142: A map whose walls go round: two rings of stone round the Well turn with the waves, each Fortress turns one until it is down and the ring is his, whoever stands in a gap is caught, and the Thunderclast goes straight through (my idea; spec v2.56) | Feature | 🔶 In Progress — built and checked; **your eye next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

@@ -1509,6 +1509,25 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_142]
+script = "game/tools/checks/p2_142_checks.gd"
+about = "the rings of stone that turn round the Well on Turning walls: the ways through for the swarm and the roads, who is caught, him on top and before one, the Fortress that turns each until the ring is his, the Thunderclast straight through"
+watch = [
+    "game/data/map/kits/turns.tres",
+    "game/data/tuning/kits/kit_turns_tuning.tres",
+    "game/scripts/tuning/kit_turns_tuning.gd",
+    "game/scripts/kits/kit_turns.gd",
+    "game/scripts/kits/kit_ring.gd",
+    "game/scripts/kits/kit_ring_stone.gd",
+    "game/scripts/kits/kit_stone.gd",
+    "game/scripts/kits/kit_fallen.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_map_layout.gd",
+    "game/scripts/station/station_ground.gd",
+    "game/scenes/kit_run_turns.tscn",
+]
+
 [suites.p2_140]
 script = "game/tools/checks/p2_140_checks.gd"
 about = "the Well's body on the four-kit run: nine stones of the kind each map has, one dark for each ninth that is gone, first on the side they came in on"

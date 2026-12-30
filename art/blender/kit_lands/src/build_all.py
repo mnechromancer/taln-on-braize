@@ -97,7 +97,7 @@ class Piece(Part):  # noqa: F821
         return self
 
 
-# --- the eleven --------------------------------------------------------------------------
+# --- the twelve --------------------------------------------------------------------------
 
 def stones():
     """The Shelf: a piece of the ground as big as a hill, stood on its side with its columns still on it."""
@@ -405,7 +405,45 @@ def round_():
         piece.done()
 
 
-ALL = {"stones": stones, "view": view, "gates": gates, "field": field, "two": two, "descent": descent, "three": three, "stair": stair, "count": count, "gaps": gaps, "round": round_}
+def turns():
+    """No station's: nine millstones on one another, and nobody could say what they ground. Each has a piece out of it,
+    and no two of those are over each other."""
+    body = Piece("turns")
+    middles, y = [], -2.0
+    for k in range(9):
+        r = [37.0, 31.0, 34.5, 27.0, 31.0, 23.5, 27.5, 19.0, 22.0][k]
+        high = [9.0, 6.4, 8.2, 6.0, 7.6, 6.2, 7.0, 5.6, 6.6][k]
+        off = V((SIN(k * 2.3) * 1.5 + k * 0.75, 0.0, COS(k * 1.7) * 1.2))
+        middles.append((off, y, r, high))
+        y += high + 0.35
+    # What they went round on.
+    body.column((2.0, 0.0, 0.0), (7.5, y + 15.0, 0.0), 4.2, 0.82)
+    body.column((7.0, y + 9.0, -9.0), (8.0, y + 10.6, 13.0), 2.3, 0.9)
+    # Three that are down already: one on its edge against the others, one flat, one in two.
+    body.column((-50.0, 21.0, 6.0), (-57.0, 24.0, 8.5), 23.0, 0.86, 18)
+    body.column((55.0, -1.0, 12.0), (55.6, 5.2, 12.0), 21.0, 0.9, 18)
+    for s in (-1.0, 1.0):
+        body.slab((82.0 + s * 9.0, 3.0, -4.0 + s * 3.0), (15.0, 7.0, 30.0), 0.84, turn(s * 9.0, 28.0, s * -7.0), 0.1, 0.24)
+    body.done()
+    for k, (off, y, r, high) in enumerate(middles):
+        piece = Piece("turns", k + 1)
+        many = 12
+        gone = math.radians((k * 4 % 9 - 4) * 13.0)
+        lean = turn((k * 7 % 9 - 4) * 0.5, 0.0, (k * 5 % 9 - 4) * 0.5)
+        put = lambda a, w, up: off + V((0.0, y, 0.0)) + lean @ V((SIN(a) * w, up, COS(a) * w))  # noqa: E731, B023
+        for n in range(1, many):
+            a, b = gone + TAU * (n - 0.5) / many, gone + TAU * (n + 0.5) / many  # noqa: F821
+            out = r * RNG.uniform(0.965, 1.0)
+            tops = [high * RNG.uniform(0.97, 1.0) for _ in range(2)]
+            corners = [put(c, w, up) for c, top in ((a, tops[0]), (b, tops[1])) for w in (r * 0.2, out) for up in (0.0, top)]
+            made = bmesh.ops.convex_hull(piece.m.bm, input=[piece.m.bm.verts.new(c) for c in corners])  # noqa: F821
+            piece.m._tag([f for f in made["geom"] if isinstance(f, bmesh.types.BMFace) and f.is_valid], STONE, piece._tone(0.84 + 0.05 * (n * 5 % 4)))  # noqa: F821
+        # Where the piece is out, what is inside shines.
+        piece.light(put(gone, r * 0.7, 0.3), put(gone, r * 0.7, high - 0.3), r * 0.3, 2.0)
+        piece.done()
+
+
+ALL = {"stones": stones, "view": view, "gates": gates, "field": field, "two": two, "descent": descent, "three": three, "stair": stair, "count": count, "gaps": gaps, "round": round_, "turns": turns}
 reset()  # noqa: F821
 STONE = material("ground_mid", name="Land_Stone")  # noqa: F821
 LIGHT = material("well_glow", glow=1.0, name="Land_Light")  # noqa: F821

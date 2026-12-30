@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="KitTurnsTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_turns_tuning.gd" id="1_turns"]
+
+[resource]
+script = ExtResource("1_turns")
+warns = 4.0
+seconds = 2.0
+his_many = 4
+his_warns = 0.4
+his_rest = 9.0
+his_first = 4.0
+crush = 90.0
+push = 14.0
+lift = 5.0
+throws = 13.0
+throws_up = 7.0
+glow = 0.05
+glow_going = 1.6
+glow_his = 0.45
+trembles = 0.05
+veins = 0.3
+falls = 0.9

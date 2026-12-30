@@ -11,7 +11,7 @@ extends Resource
 ## SEAM: the net, and one wide one from end to end.
 enum Cracks { NET, ROWS, RINGS, SEAM }
 ## What stands round the map, what its pillars are and how its high ground is laid.
-enum Rock { COLUMNS, NEEDLES, FINS, STUBS, HALVES, TERRACES, STAIRS, RANKS, STROKES, LINING }
+enum Rock { COLUMNS, NEEDLES, FINS, STUBS, HALVES, TERRACES, STAIRS, RANKS, STROKES, LINING, MILLS }
 
 @export_group("The ground")
 @export var cracks: Cracks = Cracks.NET

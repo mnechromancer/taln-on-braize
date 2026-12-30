@@ -1944,6 +1944,23 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.56 — 2026-12-30 (P2-142: Turning walls, a map whose walls go round)
+
+A free-play map, my idea after his "further model/map work" and "ambitious and out-of-the-box". Not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Two rings of stone stand round the Well, nine places and eighteen, and some have no stone: the ways in.** With the waves a ring goes on by one or two places, the inner one against the clock and the outer one with it, and the ways go along. Each second wave turns the outer ring as they get to it, the others the inner one | `KitTurns`, `KitRing` (`rings` in a layout), `KitRingStone`, `kit_turns_tuning.tres` | On every other map the ways they come are fixed. Here he has to look again with each wave, and a spot that was good is not for long |
+| 2 | A ring says it before: it shakes for four seconds, light comes into its cracks, and teeth lie where a stone will come in. The first time a card says what it does | `KitTurns.warn` | Whatever hurts says so first (v1.66's gates) |
+| 3 | **Whoever stands in a gap when it goes is caught by the end of a stone**, theirs and his alike: theirs take 90 and are pushed on, his soldiers are pushed out, walls and towers of his there break. He himself is thrown in toward the Well and loses no Health. On top of a stone he rides round with it | `KitTurns._catch`, `_carry_him` | A thing to use: hold them up in a gap and wait |
+| 4 | **Each Fortress turns one ring** (both are the kind whose stones go round, v2.05). **Once it is down that ring is his**: its cracks shine white, and it goes on by one place whenever four of theirs are in its gaps, not while he stands in one, and not again for nine seconds. He is told which one he took | `KitRing.road`, `KitTurns._go_for_him`, `KitText.RINGS` | So which Fortress comes first is a choice, and what he gets for it can be seen. A ring that only stood still from then on was no more use, and both stood after two minutes |
+| 5 | The Thunderclast (the one that runs, v1.99) goes straight for the Well and **through both rings**. What it breaks stays broken, and is one more way in. Running at him into a stone of a ring it breaks that and is stuck as at high ground | `KitMapLayout.breaker_points`, `KitTurns.go_through`, `KitCharge` | The rings are theirs, not a wall for him to sit behind |
+| 6 | The roads lead in by whichever ways are nearest to their Fortress now, for the Well's guards, the small map and the plan | `KitTurns._lead_the_roads`, `way_in` | They walked into the stones |
+| 7 | Its land: flat round stones in piles and on their edges, cracks in wide rings, and nine millstones on one another behind it, each with a piece out of it and a light in there | `lands/turns.tres`, `KitDress` (`MILLS`), `kit_lands` | Every map of Braize has its own (v2.10) |
+| 8 | Nothing he leaves on that map is kept where a ring goes round | `KitRemains` | It would stand inside a stone |
+| 9 | Three sounds of its own: a ring that shakes for four seconds and gets louder, one that goes, somebody caught. One that is his doesn't shake, it goes after 0.4 s | `ring_shakes`, `ring_goes`, `ring_caught` in `art/sound/kits` | He has to hear it behind his back |
+| 10 | Fewer of theirs come than on Two roads (`crowd` 0.9), the Fortresses and the Thunderclast have less Health (0.8), and it walks slower (0.7) | `turns.tres` | They stand at two sides of the Well and it is close to everything. With all of theirs a bot Held none of five and the Well closed a minute after the Thunderclast got up. With 0.8 and 0.7 it was 8 of 8 with good hands (three to five minutes), with these numbers 4 of 4 with slow ones |
+
 ### v2.55 — 2026-12-30 (P2-141: what two strangers didn't get on the newest screens)
 
 Two judges who know nothing about the game looked at eight pictures: a run with all four kits, the Well from both sides, the pause, two end screens, the stations and the wall of best moments.

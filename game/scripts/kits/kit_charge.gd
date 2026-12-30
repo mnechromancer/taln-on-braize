@@ -236,6 +236,8 @@ func _go(delta: float) -> void:
 		_stop(PILLAR, front)
 		return
 	if stone:
+		if stone is KitRingStone:
+			_run.turns.go_through(stone.global_position, 0.0, way)
 		_stop(LEDGE, front)
 		return
 	_strike(at)

@@ -158,7 +158,7 @@ static func _place(from: Array) -> Vector3:
 ## A map can have changed since.
 func _is_free(at: Vector3, room: float) -> bool:
 	var home: Vector3 = run.taln().home
-	return run.on_map(at, 0.5) and not run.is_stone_at(at, room) and Vector2(at.x - home.x, at.z - home.z).length() > tuning.off_start
+	return run.on_map(at, 0.5) and not run.is_stone_at(at, room) and not run.layout.on_ring(Vector2(at.x, at.z), room) and Vector2(at.x - home.x, at.z - home.z).length() > tuning.off_start
 
 
 func _show_wall(one: Thing) -> void:
@@ -411,6 +411,8 @@ func _takes_a_heap(at: Vector3) -> bool:
 	for seam in run.layout.seams:
 		if seam.distance_to(Vector2(at.x, at.z)) < tuning.heap_radius + 3.0:
 			return false
+	if run.layout.on_ring(Vector2(at.x, at.z), tuning.heap_radius + 1.0):
+		return false
 	for gate in run.layout.gates:
 		if gate.distance_to(Vector2(at.x, at.z)) < tuning.heap_radius + run.layout.gate_size.length() * 0.5 + 2.0:
 			return false
