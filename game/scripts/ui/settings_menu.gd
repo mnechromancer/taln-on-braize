@@ -46,6 +46,10 @@ func open() -> void:
 	super.open()
 
 
+func _process(_delta: float) -> void:
+	_cover.modulate.a = 0.0 if is_behind() else 1.0
+
+
 ## One of the pages it leads to lies over it.
 func is_behind() -> bool:
 	return picture.is_open or sound.is_open or keys.is_open or controller.is_open

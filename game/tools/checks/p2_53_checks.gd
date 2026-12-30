@@ -449,7 +449,7 @@ func _check_menus() -> void:
 	_check("Pause: no row for a light nobody has", not page._rows[&"light"].visible, "")
 	page.change(&"gyro_speed", 1)
 	page.change(&"stick_speed", -1)
-	_check("Pause: Start stops the game, and the Controller page turns what he sets", stands and page.is_open and first == "Gyro: your controller has none"
+	_check("Pause: Start stops the game, and the Controller page turns what he sets", stands and page.is_open and first == "Gyro: it has none"
 			and PadSettings.gyro_speed == 3.0 and is_equal_approx(PadSettings.stick_speed, 0.8), first)
 	await _button_in_menu(JOY_BUTTON_B)
 	var back: bool = not page.is_open and menu.is_open

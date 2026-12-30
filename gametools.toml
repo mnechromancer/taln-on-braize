@@ -1509,6 +1509,26 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_136]
+script = "game/tools/checks/p2_136_checks.gd"
+about = "what each of his buttons does, in the pause: the kits he has, what they know, the keys as he set them, not at the station without names, that it fits, a page that has the screen to itself"
+watch = [
+    "game/scripts/ui/kit_buttons.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/settings_menu.gd",
+    "game/scripts/ui/settings_page.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/*_kit.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/art/sprites/icons.json",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_136_checks.gd",
+]
+
 [suites.p2_116]
 script = "game/tools/checks/p2_116_checks.gd"
 about = "Toa'uma bets Taln can't do something: when and where he does, what counts for each of the eight, his shout, the stones in the pot, how many he asks for the next time, what they say, the chip, what is kept"

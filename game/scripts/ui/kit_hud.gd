@@ -842,10 +842,15 @@ func _build_tile(button: StringName) -> Dictionary:
 	return {"box": box, "style": style, "icon": icon, "mouse": drawn, "key": key, "name": name_label, "no": 0.0}
 
 
+## The mouse's two buttons and a PlayStation's four shapes, or none.
+static func picture_of_key(button: StringName) -> StringName:
+	return PAD_PICTURES.get(KitText.button(button, true), &"") if KitPad.on else MOUSE_PICTURES.get(KeySettings.of("kit_" + button), &"")
+
+
 ## The key as he has it now: a picture where there is one.
 func _show_key(tile: Dictionary, button: StringName) -> void:
 	var word: String = KitText.button(button, true)
-	var picture: StringName = PAD_PICTURES.get(word, &"") if KitPad.on else MOUSE_PICTURES.get(KeySettings.of("kit_" + button), &"")
+	var picture: StringName = picture_of_key(button)
 	(tile.key as Label).text = word
 	(tile.key as Label).visible = picture == &""
 	(tile.mouse as Control).visible = picture != &""

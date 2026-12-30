@@ -19,6 +19,8 @@ const SHADE := 0.45
 const HERE_WIDTH := 400.0
 ## With more than so many things there is only what each takes, or it is too high.
 const HERE_LINES := 4
+## From so many on they stand in two columns, so that his buttons have room below.
+const HERE_TWO := 5
 const HERE_APART := 28
 const ICONS: Dictionary[StringName, StringName] = {
 	&"go_on": &"go_on", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
@@ -48,6 +50,9 @@ var pending: bool = false
 var _cover: ColorRect
 var _rows: Dictionary[StringName, Button] = {}
 var _here: VBoxContainer
+## What each of his buttons does, under it.
+var _buttons: KitButtons
+var _beside: VBoxContainer
 ## The row that waits for its second press, and for how long yet.
 var _armed: StringName = &""
 var _armed_left: float = 0.0
@@ -104,6 +109,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# A page of its own has the screen to itself: rows half under it only confuse.
+	_cover.modulate.a = 0.0 if has_page() else 1.0
 	if _armed_left > 0.0:
 		_armed_left -= delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
 		if _armed_left <= 0.0:
@@ -126,7 +133,7 @@ func looks_away() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if report.is_open or settings.is_open or settings.is_behind() or (said and said.is_open):
+	if has_page() or settings.is_behind():
 		return
 	if is_open and KitPad.is_back(event):
 		close()
@@ -149,6 +156,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## One of the pages its rows lead to lies over it.
+func has_page() -> bool:
+	return report.is_open or settings.is_open or controller.is_open or (said != null and said.is_open)
+
+
 ## False while something runs that doesn't stop with the game.
 func can_open() -> bool:
 	return not get_tree().paused and not taln.frozen and catalysis.state == Catalysis.State.IDLE \
@@ -165,6 +177,9 @@ func open() -> void:
 	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
 	_show_talk()
 	_show_here()
+	if station is KitRun:
+		_buttons.show_now(station as KitRun)
+	_beside.visible = _here.visible or _buttons.visible
 	UiSounds.play(&"ui_press", self)
 	_cover.visible = true
 	get_tree().paused = true
@@ -235,13 +250,23 @@ func _show_here() -> void:
 	if not _here.visible:
 		return
 	var about: Dictionary = KitText.station(story.station.id)
-	_here.add_child(MenuLook.title(about.name, 2, MenuLook.HONOR))
+	var place := HBoxContainer.new()
+	place.add_theme_constant_override(&"separation", 14)
+	place.add_child(MenuLook.title(about.name, 2, MenuLook.HONOR))
 	if story.march:
-		_here.add_child(MenuLook.label(KitText.HERE_WAY % (story.march.state.at + 1), 15, MenuLook.TEXT))
+		place.add_child(MenuLook.label(KitText.HERE_WAY % (story.march.state.at + 1), 15, MenuLook.TEXT))
+	_here.add_child(place)
 	_here.add_child(_thing(about.icon, "" if story.is_past() else KitText.TAKES[story.station.id], about.rule))
 	var more: Array[KitStation] = story.without.filter(func(one: KitStation) -> bool: return one != story.station)
+	var into: Container = _here
+	if more.size() >= HERE_TWO:
+		into = GridContainer.new()
+		(into as GridContainer).columns = 2
+		into.add_theme_constant_override(&"h_separation", 18)
+		into.add_theme_constant_override(&"v_separation", 5)
+		_here.add_child(into)
 	for one in more:
-		_here.add_child(_thing(KitText.STATIONS[one.id].icon, KitText.TAKES[one.id], KitText.ALSO[one.id][1] if more.size() < HERE_LINES else ""))
+		into.add_child(_thing(KitText.STATIONS[one.id].icon, KitText.TAKES[one.id], KitText.ALSO[one.id][1] if more.size() < HERE_LINES else ""))
 
 
 func _thing(icon: StringName, called: String, line: String) -> HBoxContainer:
@@ -261,6 +286,7 @@ func _thing(icon: StringName, called: String, line: String) -> HBoxContainer:
 	var about: Label = MenuLook.label(line, 14, MenuLook.TEXT)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.custom_minimum_size.x = HERE_WIDTH - picture.custom_minimum_size.x - 12.0
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_child(about)
 	row.add_child(words)
 	return row
@@ -285,16 +311,21 @@ func _disarm() -> void:
 func _build() -> void:
 	var column: VBoxContainer = MenuLook.panel(self, SHADE)
 	_cover = MenuLook.cover_of(column)
-	column.add_child(MenuLook.title(UiText.PAUSE_TITLE, 2, MenuLook.HONOR))
 	var both := HBoxContainer.new()
 	both.add_theme_constant_override(&"separation", HERE_APART)
 	column.add_child(both)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 12)
 	both.add_child(rows)
+	rows.add_child(MenuLook.title(UiText.PAUSE_TITLE, 2, MenuLook.HONOR))
 	_here = VBoxContainer.new()
 	_here.add_theme_constant_override(&"separation", 9)
-	both.add_child(_here)
+	_beside = VBoxContainer.new()
+	_beside.add_theme_constant_override(&"separation", 16)
+	both.add_child(_beside)
+	_beside.add_child(_here)
+	_buttons = KitButtons.new()
+	_beside.add_child(_buttons)
 	for id: StringName in UiText.PAUSE_ROWS:
 		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH, ICONS[id])
 		row.pressed.connect(press.bind(id))
@@ -305,4 +336,6 @@ func _build() -> void:
 	_rows[&"talk"].visible = false
 	_rows[&"said"].visible = false
 	_here.visible = false
+	_buttons.visible = false
+	_beside.visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

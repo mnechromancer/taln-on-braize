@@ -296,6 +296,14 @@ const TAKES: Dictionary[StringName, String] = {
 	&"stair": "No names, no picking", &"count": "Nobody counts",
 }
 ## In the pause, over what he goes without.
+## Over what each of his buttons does, in the pause.
+const BUTTONS_TITLE := "Your buttons"
+## The three he has with every kit: [button, icon, name, line].
+const WAYS: Array[Array] = [
+	[&"space", &"leap", "Leap", "You leap out of there. In the air you drop."],
+	[&"under", &"under", "Under the map", "Hold it and you go down through the ground. Nobody can touch you there. Let go under a stone, and you stand on top of it."],
+	[&"over", &"map", "From above", "You see it all from above. Press it again to come back."],
+]
 const HERE_WAY := "The whole way, %d of 9"
 const ALSO_TITLE := "%s, and without what?"
 const ALSO_NOTE := "%s\nPick one more thing to go without."

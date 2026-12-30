@@ -260,7 +260,7 @@ const PAD_HINT := "Left and right change a row. What you set stays"
 const PAD_GYRO := "Gyro"
 ## By PadSettings.Gyro.
 const PAD_GYRO_WHEN: Array[String] = ["off", "while you aim", "always"]
-const PAD_NO_GYRO := "your controller has none"
+const PAD_NO_GYRO := "it has none"
 const PAD_GYRO_SPEED := "Gyro speed"
 const PAD_STICK_SPEED := "Stick speed"
 const PAD_UP := "Stick up"

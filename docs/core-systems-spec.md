@@ -1944,6 +1944,19 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.50 — 2026-12-30 (P2-136: what each of his buttons does, in the pause)
+
+With four kits he has up to 25 things he can do. The HUD shows those of the kit in his hand, and what one of them does stood on a card once, the first time.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The pause shows his buttons**: a row for each kit he has, a picture for each thing it can do with its key under it, then what it has without a key (the kinds in his army, the way he picked), and the three he has with every kit. The one he points at says below what it does | `KitButtons` in `PauseMenu` | His words of 2026-12-29: "a well-balanced visual UI that's not all text", "QoL/UI to be tight tight tight" |
+| 2 | None of it at The Unlettered Stair, where nothing has a name, and none at the end of the whole way | the same | It would tell him what he goes without there |
+| 3 | With five things or more to go without, the pause shows them in two columns | `PauseMenu.HERE_TWO` | So that both fit on 720 lines |
+| 4 | A page of its own has the screen to itself: the pause and the settings aren't seen behind it. Every panel lets less through | `PauseMenu._process`, `SettingsMenu._process`, `MenuLook.PANEL` | Halves of words stood round every page |
+| 5 | "it has none" for a controller without a gyro | `UiText.PAD_NO_GYRO` | It was cut off |
+| 6 | The kit bot says with `--pace` how long at a stretch nothing went on round him | `KitPace` | "They drug a bit" (2026-12-27). Over ten runs of the stations 4 to 23 % of the time, the longest wait 16 s, at the start as Summoner |
+
 ### v2.49 — 2026-12-30 (P2-135: their talk without the comeback at the end)
 
 Judges of v2.47's stories named the same thing in most sheets: "neat last turns". 463 of 1,250 pieces ended on a line of at most five words after another line, and in part of them somebody only asked back what he had just been told.

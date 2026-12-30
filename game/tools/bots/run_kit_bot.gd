@@ -19,6 +19,7 @@ extends SceneTree
 ##   and how loud each part of the music was on average; =all: each sound as it is played.
 ## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
+## --pace: prints how long nothing went on round him (KitPace).
 ## --noticed: prints what stood out in the run, what was counted, and what they talked about at its end (P2-118).
 ## --bets: prints what Toa'uma bet, how it went, and the best of each thing he bets about (P2-116).
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
@@ -78,6 +79,7 @@ var in_a_row: int = 1
 const MOST_RUNS := 5
 var grounds: bool = false
 var manners: bool = false
+var paces: bool = false
 var screen: bool = false
 var hears: bool = false
 var log_heard: bool = false
@@ -150,6 +152,8 @@ func _run() -> void:
 			grounds = true
 		elif arg == "--manners":
 			manners = true
+		elif arg == "--pace":
+			paces = true
 		elif arg == "--screen":
 			screen = true
 			# As big as people play it: a window without a head is 64 pixels wide.
@@ -429,6 +433,11 @@ func _one(first: StringName, run_seed: int) -> void:
 	var watch := KitManners.new()
 	run.add_child(watch)
 	watch.set_up(run)
+	var pace: KitPace
+	if paces:
+		pace = KitPace.new()
+		run.add_child(pace)
+		pace.set_up(run)
 	var look: KitScreen
 	if screen:
 		look = KitScreen.new()
@@ -503,6 +512,8 @@ func _one(first: StringName, run_seed: int) -> void:
 	if bets:
 		print("      bets: ", "; ".join(wagers))
 		print("      best: ", ", ".join(run.bets.best.keys().map(func(id: StringName) -> String: return "%s %.1f" % [id, run.bets.best[id]])))
+	if paces:
+		print(pace.line())
 	if manners:
 		print(watch.line())
 	if screen:

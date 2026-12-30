@@ -3,7 +3,7 @@ extends RefCounted
 ## The dark panel, its rows and its text, as the paused menus have them, for
 ## the pause menu and the bug report (spec v1.52).
 
-const PANEL := Color("0b0b0e", 0.92)
+const PANEL := Color("0b0b0e", 0.97)
 const TEXT := Color("a69e8f")
 const DIM := Color("918a7d")
 const HONOR := Color("cfe8ff")
