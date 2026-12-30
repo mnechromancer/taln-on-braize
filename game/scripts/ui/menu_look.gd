@@ -205,11 +205,11 @@ static func set_icon(row: Button, icon: StringName) -> void:
 
 
 ## A small fact: its icon and a word or two.
-static func fact(icon: StringName, text: String) -> HBoxContainer:
+static func fact(icon: StringName, text: String, color: Color = TEXT) -> HBoxContainer:
 	var made := HBoxContainer.new()
 	made.add_theme_constant_override(&"separation", 8)
 	made.add_child(KitIcons.image(icon, 1))
-	made.add_child(label(text, 17, TEXT))
+	made.add_child(label(text, 17, color))
 	return made
 
 

@@ -34,7 +34,7 @@ const ABILITIES: Dictionary[StringName, Array] = {
 	&"burst": ["Burst", "Everyone who is ill bursts."],
 	&"push": ["Push", "The wall in front of you slides until it meets stone. Push one into a Fortress to hurt it."],
 	&"tower": ["Tower", "Raise a tower on a lit seam. Each seam has its own kind."],
-	&"walk": ["Get up", "Hold on a tower, look, let go. It walks there."],
+	&"walk": ["Walk", "Hold on one of your towers. Look where you want it, let go. The tower gets up and walks there."],
 	&"raise": ["Raise", "One more for your army. It costs motes."],
 	&"hound": ["Hounds", "Your army has hounds now. They run down whoever throws."],
 	&"sling": ["Sling", "Your army has slings now. They throw over the line."],
@@ -274,14 +274,22 @@ const ALSO: Dictionary[StringName, Array] = {
 	&"stair": ["Names", "Your kits have no names. You can't pick one, it changes by itself."],
 	&"count": ["Word of the Well", "Nobody can tell you how it stands, or the Thunderclast."],
 }
-const AGAIN_ROW := "Go back to one"
+const AGAIN_ROW := "Go back to a station"
 const AGAIN_LINE := "You have all your kits there, and do without one more thing."
 const AGAIN_TITLE := "Where do you go back to?"
-const AGAIN_NOTE := "Hold it without something you haven't done without there, and a memory comes back."
-const AGAIN_NOTE_PLAIN := "You've Held all of these. This time you do without one more thing."
-const AGAIN_DONE := "You've Held it without %d of %d more things."
-const AGAIN_NOT_YET := "You haven't been back."
+const AGAIN_NOTE := "You have all your kits there, and go without one more thing. Hold it, and a memory comes back to you."
+const AGAIN_NOTE_PLAIN := "You have all your kits there, and go without one more thing."
+## A station he has been back to: Held without so many of the others' things.
+const AGAIN_DONE := "%s  (%d of %d)"
+## What each takes from him, in a word: nine of them stand on one screen.
+const TAKES: Dictionary[StringName, String] = {
+	&"shelf": "No footing", &"watch": "No sleep", &"gates": "One way always shut", &"quiet_field": "No map, no warning",
+	&"parting": "Half of them aren't there", &"descent": "No daylight", &"muster": "Soldiers fall in seconds",
+	&"stair": "No names, no picking", &"count": "Nobody counts",
+}
 const ALSO_TITLE := "%s, and without what?"
+const ALSO_NOTE := "%s Pick one more thing to go without."
+const ALSO_NOTE_BACK := "%s Pick one more thing to go without. Hold it, and a memory comes back to you."
 const ALSO_HELD := "%s  (Held)"
 const ALSO_CARD := "And without: %s"
 const ALSO_NOTHING := "Nothing more"
@@ -291,7 +299,7 @@ const RETURN_LINE := "What you got for it stays."
 const RETURN_ROW := "You know it again."
 ## The whole way (P2-81).
 const MARCH_ROW := "The whole way"
-const MARCH_LINE := "All nine in a row. After each you give something up."
+const MARCH_LINE := "All nine in a row. After each you give something up, and a kit hits harder."
 const MARCH_ABOUT := "At each place you break one Fortress, or the Thunderclast. You have one Well for all nine, and it gets a little back in between. After each place you give one thing up until the end, and one kit hits a third harder."
 const MARCH_BEGIN := "From %s"
 const MARCH_ON := "Go on to %s"
@@ -302,7 +310,9 @@ const MARCH_FAR := "You got through %d of the nine."
 const MARCH_TIMES := ["", "You've gone the whole way once. The quickest: %d:%02d", "You've gone the whole way %d times. The quickest: %d:%02d"]
 const MARCH_THROUGH := "Through %s"
 const MARCH_ASK := "What do you go on without?"
-const MARCH_THING := "%s hits harder"
+## Where only one thing is left to give up.
+const MARCH_ASK_ONE := "You go on without this."
+const MARCH_THING := "%s hits a third harder"
 const MARCH_STOP := "Stop here for now"
 const MARCH_STOP_LINE := "You can go on to %s another time."
 const MARCH_LEG := "%d of 9"
@@ -408,6 +418,7 @@ const END_LAKE := "%d baskets of fish, %d people gone"
 const END_HOLES := "%d went down with the water"
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_FIRST := "Nine places on Braize, one a run. You are here:"
+const END_MARKS := ["", "One mark on your wall", "%d marks on your wall"]
 const STORY_MARKS := ["You haven't made a mark on your wall yet.", "You've made one mark on your wall.", "You've made %d marks on your wall."]
 const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
@@ -421,7 +432,7 @@ const GIVE_ALL := "All four hit a third harder from now on."
 const GIVE_NOT_ALL := " He hasn't told all of it."
 const GIVE_NONE := "Keep them"
 const GIVE_NONE_LINE := "Nothing changes."
-const GIVEN := "Given up: %s"
+const GIVEN := "Memories you gave up: %s"
 const CAME_BACK := "Came back: %s"
 const TALK_ROWS: Array[String] = ["They talk: all of it", "They talk: only calls", "They talk: not at all"]
 ## What they have said (P2-79): the page, and the talks that are no memory.
@@ -484,7 +495,7 @@ const NOT_BY_HIM := "You can't pick your kit here"
 const KIT_BACK := "A Fortress is down, so you have this kit again. It fights by itself. {switch}."
 const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
 const GO_ON := "Go on"
-const TO_START := "Back to the start screen"
+const TO_START := "To the start screen"
 const BACK := "Back"
 
 const STEP := "%s hits harder"
@@ -546,7 +557,7 @@ const FELL_ILL := "%d fell ill"
 ## Struck at The Parting, and nobody was there.
 const NOT_THERE := "%d not there"
 const FAR := "%d m"
-const ILL := "%d ill"
+const ILL := "%d of them ill"
 const STONE := "%d stone"
 const MOTES := "%d motes   %d of %d"
 const EYE_OPENS := "An eye opens. Shoot it"
@@ -626,15 +637,27 @@ const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
-const LIGHT_OUT := "That light up there is out. %d of 9 left"
-const LIGHT_LAST := "You put out the last light"
-const LIGHT_BACK := "One light is back. %d of 9 now"
+const LIGHT_OUT := "You put out a light up there. %d of 9 left"
+const LIGHT_LAST := "You put out the last light up there"
+const LIGHT_BACK := "A light up there is back. %d of 9 now"
 ## The Well closed at a station: the next time there.
+## What the run gave him, first on the end screen (P2-119): what he is asked once he
+## goes on, and where he can go now.
+const GAIN_TITLE := "What it gives you"
+const GAIN_BACK := "A memory comes back"
+const GAIN_GIVE := "You can give up a memory for a harder kit"
+const GAIN_KNACK := "Pick one of a kit's two ways"
+const GAIN_OPEN := "%s is open"
+## The kit he gets there is what draws him on.
+const GAIN_OPEN_KIT := "%s is open. %s is there"
+const GAIN_WAY := "The whole way is open"
+## Back at a station he had Held.
+const END_WITHOUT := "Held without: %s"
 const END_FEWER := "Fewer of them come the next time"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
-const END_COMBOS := "%d of 12 things two kits do together"
+const END_COMBOS := "%d of 12 combos"
 const END_FASTEST := "Your fastest landing: %d m/s"
-const END_FASTEST_YET := "%d m/s, your fastest landing yet"
+const END_FASTEST_YET := "%d m/s"
 ## What Toa'uma bets he can't do (P2-116, KitBets): on the screen, with how many or
 ## how long. The words have to be right for each number he may ask for.
 const BETS: Dictionary[StringName, String] = {
@@ -645,19 +668,20 @@ const BETS: Dictionary[StringName, String] = {
 	&"crush": "Crush %d with one wall",
 	&"giant": "Bind a giant",
 	&"elite": "The next elite down in %d s",
-	&"clean": "%d s among them, and no blow",
+	&"clean": "%d s with them round you, and not one blow",
 }
 const BET_CARD := ["Toa'uma bets you can't", "Do it before the bar runs out: he shouts, they all stagger, and every button is ready. Or a stone goes into his pot, and he shouts farther the next time."]
 const BET_DONE := "Done. He shouts once they are near"
 const BET_NOT := "A stone for his pot"
-## More than ever before (KitNoticed).
+## More than ever before (KitNoticed), and his fastest landing, all in one line.
+const END_BEST := "Your best yet"
 const END_MOST: Dictionary[StringName, String] = {
-	&"crowd": "%d under one landing, your most yet",
-	&"crush": "%d under one wall, your most yet",
-	&"sick": "%d burst in one go, your most yet",
+	&"crowd": "%d in one landing",
+	&"crush": "%d under a wall",
+	&"sick": "%d burst at once",
 }
-const END_BET_DONE := "You did what he bet you couldn't"
-const END_BET_STONES := ["One more stone in his pot. %d in there now", "%d more stones in his pot. %d in there now"]
+const END_BET_DONE := "You did what he bet"
+const END_BET_STONES := ["One more stone in his pot: %d", "%d more stones in his pot: %d"]
 const POT_STONES := ["", "One stone in his pot", "%d stones in his pot"]
 ## Under the three big numbers of the end screen.
 const BIG_TIME := "in all"

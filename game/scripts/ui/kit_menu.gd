@@ -386,7 +386,8 @@ func ask_again() -> void:
 	for station in run.story.stations_again():
 		var words: Dictionary = KitText.station(station.id)
 		var done: Array = Meta.state().stations_again.get(station.id, [])
-		_row(words.name, KitText.AGAIN_NOT_YET if done.is_empty() else KitText.AGAIN_DONE % [done.size(), run.story.things_for(station).size()], station_color(station), ask_also.bind(station), words.icon)
+		var called: String = words.name if done.is_empty() else KitText.AGAIN_DONE % [words.name, done.size(), run.story.things_for(station).size()]
+		_row(called, KitText.TAKES[station.id], station_color(station), ask_also.bind(station), words.icon)
 		path.follow(_rows[-1], station.id)
 	_into = _column
 	_row(KitText.BACK, "", MenuLook.DIM, ask_story, &"back")
@@ -396,7 +397,7 @@ func ask_again() -> void:
 ## And what he does without there, on top of what it takes from him anyway.
 func ask_also(station: KitStation, only_try: bool = false) -> void:
 	var words: Dictionary = KitText.station(station.id)
-	_open(&"also", KitText.ALSO_TITLE % words.name, words.rule + (left_line(station.map) if not only_try else ""))
+	_open(&"also", KitText.ALSO_TITLE % words.name, (words.rule if only_try else (KitText.ALSO_NOTE if Meta.state().forgotten().is_empty() else KitText.ALSO_NOTE_BACK) % words.rule + left_line(station.map)))
 	_two_columns(MAP_WIDTH)
 	var done: Array = Meta.state().stations_again.get(station.id, []) if not only_try else []
 	var first: int = -1
@@ -511,7 +512,7 @@ func ask_without(way: KitMarch.State, just_now: bool) -> void:
 	_column.add_child(facts)
 	var next: Dictionary = KitText.station(run.story.tuning.stations[way.at].id)
 	_column.add_child(MenuLook.label(KitText.MARCH_NEXT % [next.name, next.rule], 16, MenuLook.TEXT))
-	_column.add_child(MenuLook.label(KitText.MARCH_ASK, 20, MenuLook.HONOR))
+	_column.add_child(MenuLook.label(KitText.MARCH_ASK if way.offer.size() > 1 else KitText.MARCH_ASK_ONE, 20, MenuLook.HONOR))
 	_beside()
 	_half = floorf((TILES_WIDTH - APART * (way.offer.size() - 1)) / way.offer.size())
 	for i in way.offer.size():
@@ -746,6 +747,8 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	facts.custom_minimum_size.x = WIDTH
 	facts.add_theme_constant_override(&"h_separation", 26)
 	facts.add_theme_constant_override(&"v_separation", 8)
+	_line_of(KitText.GAIN_TITLE, end_gains(), MenuLook.HONOR)
+	_line_of(KitText.END_BEST, end_best(), MenuLook.TEXT)
 	_column.add_child(facts)
 	for one in end_facts():
 		if one.size() > 2:
@@ -756,39 +759,78 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	for line in next_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
 	_stays()
+	# What most of them want is alone in its row, the ways out share one.
 	if run.story.is_past():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
-		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_trying:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, true, run.story.also), &"again")
 		_row(KitText.TRY_ROW, "", MenuLook.TEXT, ask_try, &"story")
-		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_on() and held:
 		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on, &"go_on")
-		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	elif run.story.is_on():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, false, run.story.also), &"again")
-		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	else:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _start_over, &"again")
+	_two_columns((WIDTH - APART) * 0.5)
+	if run.story.is_on():
+		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
+	_fit(facts)
 	_rows[0].grab_focus()
+
+
+## What would push the rows off the screen goes, the least of it first.
+func _fit(facts: Container) -> void:
+	var panel := _column.get_parent() as Control
+	for i in facts.get_child_count():
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if not is_instance_valid(facts) or not facts.is_inside_tree() or panel.size.y <= get_viewport().get_visible_rect().size.y or facts.get_child_count() <= 2:
+			return
+		facts.get_child(-1).free()
+
+
+## A few things under one small title, as many beside each other as there is room for.
+func _line_of(title: String, all: Array[Array], color: Color) -> void:
+	if all.is_empty():
+		return
+	_column.add_child(MenuLook.label(title, 15, MenuLook.DIM))
+	var there := HFlowContainer.new()
+	there.custom_minimum_size.x = WIDTH
+	there.add_theme_constant_override(&"h_separation", 26)
+	there.add_theme_constant_override(&"v_separation", 8)
+	_column.add_child(there)
+	for one in all:
+		there.add_child(MenuLook.fact(one[0], one[1], one[2] if one.size() > 2 else color))
+
+
+## What he is asked once he goes on, and where he can go now.
+func end_gains() -> Array[Array]:
+	var out: Array[Array] = []
+	var story: KitStory = run.story
+	if not story.is_on() or story.is_past() or story.is_trying or story.march or run.well_health <= 0.0:
+		return out
+	if not story.talk.memories_to_come_back().is_empty():
+		out.append([&"said", KitText.GAIN_BACK])
+	if KitKnack.tuning.on and not Meta.state().knacks_due.is_empty():
+		out.append([&"twice", KitText.GAIN_KNACK])
+	if not story.talk.memories_to_give().is_empty():
+		out.append([&"given", KitText.GAIN_GIVE])
+	for station in story.opened:
+		var called: String = KitText.STATIONS[station.id].name
+		if station.kit != &"" and not story.kits_held().has(station.kit):
+			out.append([station.kit, KitText.GAIN_OPEN_KIT % [called, KitText.NAMES[station.kit]], run.kit(station.kit).color()])
+		else:
+			out.append([KitText.STATIONS[station.id].icon, KitText.GAIN_OPEN % called])
+	if story.opened_way and KitMarch.TUNING.on:
+		out.append([&"march", KitText.GAIN_WAY])
+	return out
 
 
 ## What he leaves on this map for the next time (P2-94).
 func _stays() -> void:
-	var what: Array[Array] = stays_facts()
-	if what.is_empty():
-		return
-	_column.add_child(MenuLook.label(KitText.STAYS, 15, MenuLook.DIM))
-	var all := HFlowContainer.new()
-	all.custom_minimum_size.x = WIDTH
-	all.add_theme_constant_override(&"h_separation", 26)
-	all.add_theme_constant_override(&"v_separation", 8)
-	_column.add_child(all)
-	for one in what:
-		all.add_child(MenuLook.fact(one[0], one[1]))
+	_line_of(KitText.STAYS, stays_facts(), MenuLook.TEXT)
 
 
 ## Under the maps, a row for the one he looks at: what of his is there. No row
@@ -967,7 +1009,10 @@ func end_facts() -> Array[Array]:
 	elif dark and not run.story.has_rule(KitStation.Rule.COUNT):
 		facts.append([&"they", KitText.END_GOT_IN % run.got_in])
 	if run.story.is_on() and not run.story.past:
-		facts.append([&"tally", KitText.marks(Meta.state().station_marks)])
+		if run.story.also and not dark:
+			facts.append([KitText.STATIONS[run.story.also.id].icon, KitText.END_WITHOUT % KitText.ALSO[run.story.also.id][0]])
+		var marks: int = Meta.state().station_marks
+		facts.append([&"tally", KitText.END_MARKS[2] % marks if marks > 1 else KitText.END_MARKS[marks]])
 		if dark and not run.story.march and not run.story.is_trying and run.story.eases(run.story.station.id) < run.story.eased:
 			facts.append([&"they", KitText.END_FEWER])
 	var time: String = KitText.END_TIME % [seconds / 60, seconds % 60]
@@ -987,13 +1032,24 @@ func end_facts() -> Array[Array]:
 		facts.append([&"bet", KitText.more_stones(run.bets.stones, run.bets.pot())])
 	if run.light_turned != 0:
 		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
-	if run.meteor().owned:
-		facts.append([&"fast", (KitText.END_FASTEST_YET if run.beat_fastest else KitText.END_FASTEST) % roundi(run.meteor().fastest)])
-	for what in run.noticed.beaten:
-		facts.append([BEST_ICONS[what], KitText.END_MOST[what] % run.noticed.beaten[what]])
-	if run.owned_kits().size() > 1:
+	# At his stations only one that beats the others: there is enough to read.
+	if run.meteor().owned and not run.beat_fastest and not run.story.is_on():
+		facts.append([&"fast", KitText.END_FASTEST % roundi(run.meteor().fastest)])
+	if run.combos.size() > 0:
 		facts.append([&"combo", KitText.END_COMBOS % run.combos.size()])
 	return facts
+
+
+## What he did better than ever before.
+func end_best() -> Array[Array]:
+	var out: Array[Array] = []
+	if run.story.is_past():
+		return out
+	if run.meteor().owned and run.beat_fastest:
+		out.append([&"fast", KitText.END_FASTEST_YET % roundi(run.meteor().fastest)])
+	for what in run.noticed.beaten:
+		out.append([BEST_ICONS[what], KitText.END_MOST[what] % run.noticed.beaten[what]])
+	return out
 
 
 ## What comes with the next run.
@@ -1007,7 +1063,7 @@ func next_lines(outcome: Cycle.Outcome) -> Array[String]:
 ## All of the end screen's words, a line for each.
 func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 	var lines: Array[String] = []
-	for one in end_facts():
+	for one in end_facts() + end_best():
 		lines.append(one[1])
 	return lines + next_lines(outcome)
 

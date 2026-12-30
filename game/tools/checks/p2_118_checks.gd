@@ -285,7 +285,7 @@ func _check_best() -> void:
 	run.wall_crushed.emit(2)
 	_over()
 	_check("Best: more than ever, and the end screen says so", noticed.beaten == ({KitNoticed.CROWD: many + 9} as Dictionary[StringName, int])
-			and menu.end_facts().any(func(one: Array) -> bool: return one[1] == KitText.END_MOST[KitNoticed.CROWD] % (many + 9)), "%s" % noticed.beaten)
+			and menu.end_best().any(func(one: Array) -> bool: return one[1] == KitText.END_MOST[KitNoticed.CROWD] % (many + 9)), "%s" % noticed.beaten)
 	_check("Best: each has its picture and its words", tuning.least.keys().all(func(what: StringName) -> bool: return KitIcons.has(KitMenu.BEST_ICONS[what]) and KitText.END_MOST.has(what)), "")
 	run.story.is_trying = true
 	noticed.begin()

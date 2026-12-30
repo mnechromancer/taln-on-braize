@@ -128,10 +128,12 @@ func _check_ways() -> void:
 	_check("Menu: it asks before it takes his marks away, and a hasty press keeps them", asks and menu.asks == &"story" and meta.stations_held.size() == 9, "")
 	_press(2)
 	rows = menu.option_texts()
-	_check("Menu: he picks a station, and sees he hasn't been back", menu.asks == &"again" and rows.size() == 10 and _texts(menu).count(KitText.AGAIN_NOT_YET) == 9, " | ".join(rows))
+	var says: String = _texts(menu)
+	_check("Menu: he picks a station, and sees what each takes from him", menu.asks == &"again" and rows.size() == 10
+			and run.story.tuning.stations.all(func(one: KitStation) -> bool: return says.contains(KitText.TAKES[one.id])), " | ".join(rows))
 	meta.stations_again[&"shelf"] = [&"descent"]
 	menu.ask_again()
-	_check("Menu: or how much he has Held it without", _texts(menu).contains(KitText.AGAIN_DONE % [1, 7]), _texts(menu))
+	_check("Menu: or how much he has Held it without", " ".join(menu.option_texts()).contains(KitText.AGAIN_DONE % [KitText.station(&"shelf").name, 1, 7]), " | ".join(menu.option_texts()))
 	_press(0)
 	rows = menu.option_texts()
 	_check("Menu: then what he does without there, with those he has Held marked", menu.asks == &"also" and rows.size() == 8

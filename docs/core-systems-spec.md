@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.33 — 2026-12-30 (P2-119: what a run gives him, first on the end screen)
+
+Two judges who know nothing of the game saw pictures of a run back at a station he had Held and of the end of the whole way. The fight was clear to both. Why one goes back, and what one gets for it, was to neither.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Under the three big numbers: "What it gives you". A station that is open now and the kit that is there, the whole way, a memory that comes back or can be given up, one of a kit's two ways to pick. Only where he Held one of his stations, and only what is really there once he goes on | `KitMenu.end_gains`, `KitStory.opened`, `opened_way` | He was asked about a memory on the next screen, and nothing before had said so |
+| 2 | "Your best yet" is one line with a picture for each. At his stations his fastest landing stands there only when it is his best. Shorter lines for the rest, the two ways out beside each other. Should all of it still be too high, the last lines go | `end_best`, `_fit`, `KitText` | It was up to 910 pixels high with everything on it |
+| 3 | Back at a station the end screen says what he Held it without | `END_WITHOUT` | |
+| 4 | Where he picks a station to go back to, each says in a word what it takes from him ("No sleep"), not "You haven't been back." nine times. The next screen says what he picks and that a memory comes back | `KitText.TAKES`, `ALSO_NOTE`, `ALSO_NOTE_BACK` | |
+| 5 | On the whole way, with one thing left to give up: "You go on without this." What he gets for it: "hits a third harder" | `MARCH_ASK_ONE`, `MARCH_THING` | It asked a question with one answer |
+| 6 | Specks in the wind are never wider than 4 pixels of 720 | `kit_speck.gdshader` | Close by they were gray blocks, "they look like glitches" |
+| 7 | The Earthshaper's R is "Walk" ("The tower gets up and walks there"), was "Get up". "16 of them ill", was "16 ill". "You put out a light up there. 8 of 9 left". "Go back to a station", was "Go back to one" | `KitText` | |
+
 ### v2.32 — 2026-12-30 (P2-118: they talk about what stood out in the run)
 
 After a run at one of his stations they said the next piece of that station's own, however the run had gone. Now they talk about the run first, if something in it was unlike his others.

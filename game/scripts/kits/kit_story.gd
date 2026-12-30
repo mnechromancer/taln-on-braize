@@ -44,6 +44,9 @@ var station: KitStation
 ## Back at a station he has Held, he does without one more thing: this one's
 ## (P2-76, spec v1.90). Null on his first time there.
 var also: KitStation
+## What the run that is over has opened: stations, or the whole way.
+var opened: Array[KitStation] = []
+var opened_way: bool = false
 ## Everything he does without on top of the station's own thing: that one, or all
 ## he has given up on the whole way.
 var without: Array[KitStation] = []
@@ -90,6 +93,11 @@ func is_held(id: StringName) -> bool:
 	if is_trying and station:
 		return tuning.stations.find(tuning.station(id)) < tuning.stations.find(station)
 	return Meta.state().stations_held.has(id)
+
+
+## Whether he has Held all nine.
+func has_been_everywhere() -> bool:
+	return tuning.stations.all(func(one: KitStation) -> bool: return is_held(one.id))
 
 
 ## Stations he can go to now, in their order.
@@ -353,8 +361,12 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		talk.stop()
 	elif station:
 		talk.stop()
+		var before: Array[KitStation] = open_stations()
+		var all_before: bool = has_been_everywhere()
 		Meta.state().count_closed(station.id, outcome == Cycle.Outcome.HELD)
 		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD, also.id if also else &"")
+		opened = open_stations().filter(func(one: KitStation) -> bool: return not before.has(one))
+		opened_way = has_been_everywhere() and not all_before
 
 
 # --- where waves come from -------------------------------------------------------
