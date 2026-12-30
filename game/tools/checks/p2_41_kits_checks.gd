@@ -479,6 +479,23 @@ func _check_summon() -> void:
 	var late: int = summon.army().filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(to) > 9.0).size()
 	_check("Summoner: a tap on Right sends them where he looks", late == 0 and not summon.army().is_empty(), "%d late" % late)
 
+	# Whoever stands at the Well stays there when he sends the others off (P2-158).
+	var before: Vector3 = run.well_at() + Vector3(0.0, 0.0, -9.0)
+	var stood: Array[KitUnit] = summon.army()
+	summon.send(before, before, true)
+	var all_there: bool = stood.all(summon.is_at_well)
+	var newest: KitUnit = summon._stand(&"hound", OPEN)
+	await _ticks(2)
+	var went: int = summon.send(to, to, true)
+	_check("Summoner: those at the Well stay when he sends the others off", all_there and went == 1 and stood.all(summon.is_at_well) and newest.post.distance_to(to) < 3.0,
+			"%s, %d went, %.0f m" % [all_there, went, newest.post.distance_to(to)])
+	went = summon.send(before, before, true)
+	_check("Summoner: all of them go to the Well", went == stood.size() + 1, "%d" % went)
+	went = summon.send(to, to, true)
+	_check("Summoner: with nobody anywhere else those go", went == stood.size() + 1 and not stood.any(summon.is_at_well), "%d" % went)
+	run.lose_unit(newest)
+	await _ticks(2)
+
 	# Held: they stand in a line.
 	_look_at(OPEN + Vector3(-7, 0, -12))
 	hands.press(&"right")

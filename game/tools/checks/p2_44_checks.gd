@@ -26,6 +26,7 @@ func _run() -> void:
 	pictures = figures.pictures
 	_check_read()
 	_check_others()
+	await _check_his()
 	_check_picture()
 	_check_view()
 	_check_room()
@@ -68,7 +69,7 @@ func _is(color: Color, role: StringName) -> bool:
 
 func _check_read() -> void:
 	var heights: Array[String] = []
-	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + _others() + TRADES + ARMY.size() + 1
+	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + _others() + TRADES + ARMY.size() + _others_of_his() + 1
 	for type: SwarmType in [run.walker, run.runner, run.slinger, run.brute]:
 		var high: float = pictures.get_height(pictures.find_figure(type.figure))
 		heights.append("%s %.2f of %.2f" % [type.id, high, type.body_height])
@@ -83,6 +84,52 @@ func _others() -> int:
 	for nodes: PackedStringArray in figures.tuning.others.values():
 		many += nodes.size()
 	return many
+
+
+func _others_of_his() -> int:
+	var many: int = 0
+	for sort in figures.tuning.army:
+		many += figures.tuning.army[sort].size()
+	return many
+
+
+## His shields, hounds and slings, and the Well's guards, in more than one body (P2-156).
+func _check_his() -> void:
+	var scene: Node = KitFigures.ARMY.instantiate()
+	var kinds: Dictionary[StringName, String] = {&"shield": "KitShield", &"hound": "KitHound", &"sling": "KitSling", &"guard": "KitGuard", &"warden": "KitWarden"}
+	var faults: Array[String] = []
+	for sort in figures.tuning.army:
+		var joints: Array = (scene.get_node(kinds[sort]).get_meta("extras") as Dictionary)["joints"]
+		var nodes: PackedStringArray = figures.tuning.army[sort]
+		if figures.bodies(sort) != nodes.size() + 1:
+			faults.append(sort)
+		for i in nodes.size():
+			var figure: int = pictures.find_figure(KitFigures.other_body(StringName("kit_%s" % sort), i + 1))
+			var high: float = pictures.get_height(pictures.find_figure(StringName("kit_%s" % sort)))
+			# A pole or a tail may stand up over the others.
+			if figure < 0 or (scene.get_node(nodes[i]).get_meta("extras") as Dictionary)["joints"] != joints or absf(pictures.get_height(figure) / high - 1.0) > 0.5:
+				faults.append(nodes[i])
+	scene.free()
+	_check("Another body of one of his stands on the same joints", faults.is_empty() and _others_of_his() >= 6, "%d of them, faults %s" % [_others_of_his(), faults])
+	var army: SummonKit = run.summon()
+	var at := Vector3(0.0, 0.0, -8.0)
+	var three: Array[KitUnit] = []
+	for i in 3:
+		three.append(army._stand(&"shield", at + Vector3(i * 1.5, 0.0, 0.0)))
+	var bodies: Array = three.map(func(unit: KitUnit) -> int: return unit.body)
+	_check("No two of three shields are alike", bodies == [0, 1, 2], str(bodies))
+	var where: Vector3 = three[1].global_position
+	army._on_unit_gone(three[1], true)
+	run.lose_unit(three[1])
+	var fourth: KitUnit = army._stand(&"shield", at + Vector3(6.0, 0.0, 0.0))
+	_check("Who comes after one that fell has the body that isn't there now", fourth.body == 1, str(fourth.body))
+	var lies: Dictionary = army.fallen_near(where, 2.0)
+	army.wake(lies, fourth)
+	var again: KitUnit = run.structures().of_kind(&"kit_shield")[-1]
+	_check("And one that gets up again has his own", again.sort == &"shield" and again.body == 1 and again != fourth, "%s %d" % [again.sort, again.body])
+	for unit: KitUnit in run.structures().of_kind(&"kit_shield"):
+		run.lose_unit(unit)
+	await _ticks(2)
 
 
 ## The other bodies of a kind (P2-137): as tall, on the same joints, and all of them seen in a crowd.

@@ -181,6 +181,10 @@
 | P2-152: Practice on every map and quicker: a Fortress where there are only round ones, stones with what the first stations' have (spec v2.66) | Fault | 🔶 In Progress — built and checked |
 | P2-153: Nothing moves in jerks between two ticks: Thunderclasts, the rings of what he aims, what hangs over an elite, the dark spots (spec v2.67) | Fault | 🔶 In Progress — built and checked |
 | P2-154: From one run to the next: the same run again with one press, "Start over" that does, dark while the map loads, no stop at his first step (spec v2.68) | Small | 🔶 In Progress — built and checked |
+| P2-155: Between runs: from a station whose Well closed to the other stations, dark while a map he picked loads (spec v2.69) | Small | 🔶 In Progress — built and checked |
+| P2-156: His army in more than one body: three shields, three hounds, two slings, three guards, two wardens (spec v2.69) | Small | 🔶 In Progress — built and checked |
+| P2-157: Why the Well closed, on the end screen, and what would help (spec v2.69) | Small | 🔶 In Progress — built and checked |
+| P2-158: Soldiers at the Well stay there when he sends the others off (spec v2.69) | Small | 🔶 In Progress — built and checked |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

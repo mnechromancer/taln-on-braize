@@ -56,6 +56,8 @@ var stays_back: bool = false
 var banks: bool = false
 ## As Plaguebringer he comes up on top of a stone and shoots from there.
 var climbs: bool = false
+## So many of his first soldiers he sends to the Well, and leaves them there (P2-158).
+var leaves: int = 0
 ## Seconds before he does something about standing in what the Thunderclast has marked.
 var late: float = 0.0
 ## He gets up on a Thunderclast that walks, from below, and as Meteor again from the
@@ -856,6 +858,14 @@ func _summon() -> bool:
 	var me: Vector3 = _taln.global_position
 	if summon.taken() + 0.99 <= summon.room() and summon.motes >= SummonKit.UNITS[summon.scarcest()].cost:
 		_tap(&"q")
+		return true
+	if leaves > 0 and summon.army().size() >= leaves and not summon.army().any(summon.is_at_well) \
+			and me.distance_to(run.well_at()) < summon.tuning.send_range - 4.0:
+		var before: Vector3 = run.well_at() + Vector3.FORWARD * 9.0
+		_hands.release(&"left")
+		_look(before + Vector3.LEFT * 4.0)
+		_camera.aim_override = before + Vector3.LEFT * 4.0
+		_start_holding(&"right", 0.3, before + Vector3.RIGHT * 4.0)
 		return true
 	var stone: KitFoeStone = _target()
 	if summon.knows(SummonKit.GIANT) and summon.is_ready(SummonKit.GIANT) and summon.army().size() > 7 \

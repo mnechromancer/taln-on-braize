@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.69 — 2026-12-30 (P2-155 to P2-158: small things between runs, an army of different ones, and why the Well closed)
+
+Three guards stood at the Well in the first picture of every run, and all three were the same stone man.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **His army in more than one body.** Shields: the pile of slabs, one tall slab with a point, a millstone held on edge. Hounds: a third with ears and a tail that stands up, a third with slabs along its back. Slings: the spoon, or a fork over the other shoulder. The Well's guards: a slab before one arm, a stone on a pole, a flat stone for a hat. Wardens: some still carry the stone over a door. Same joints, Health and pace, and each still known by what its sort is known by | `art/blender/kit_army`, `army` in `kit_figure_tuning.tres` | "Further model/map work" (2026-12-29). The enemies have had it since v2.51 |
+| 2 | Who gets up has the body that fewest of its sort on the map have, so three of a sort are never two alike. Not by a hash like the enemies': there are three to eight of his, and two alike beside each other are seen at once | `KitFigures.next_body`, `KitRun.add_unit` | |
+| 3 | One that a lantern gets up again, or that he left on one knee on this map, is the same one | `SummonKit.wake`, `KitRemains` (`body` in what is kept) | |
+| 4 | On Roshar whoever guards a town is a person with a spear, as before | `KitFigures._ally` | |
+| 5 | **After a Well that closed at a station the end screen has a row to his stations.** | `KitMenu._on_ended` | Where two are open, he got to the other one only by way of the start screen |
+| 6 | It is dark while the map loads that he picks on the start screen, too | `KitMenu._go_to` | The old one stood still under it |
+| 7 | **Under "The Well closed" it says why**: "You were far from the Well for 38 of the 51 who got in", or that he was down for most of them (far: more than `watch_far`, 40 m). After it, what would help, by the kit he has: "Soldiers you send there stay there." If the Thunderclast struck the last blow it says how much of its Health was left. Nothing where nobody counts, on Roshar, or if most of them got in past him | `KitMenu.why_closed`, `KitRun.got_in_far`, `got_in_down`, `KitText.GUARDS` | The kit bot with slow hands Held every station but The Quiet Field, where the Well went from 76 to 0 % in seven seconds while it stood 110 m off. The screen only said how many got in |
+| 8 | **Whoever stands at the Well stays there when he sends the others off** (his place within 18 m of it). Call brings them back, and he can send all of them to the Well at once. If nobody stands anywhere else, those go. My idea, not ruled: until now Send took everybody, so he couldn't leave some behind | `SummonKit.who_goes`, `at_well` in `kit_summon_tuning.tres` | Row 7's advice was not true without it: the next Send took them away again |
+| 9 | The Quiet Field says so before he begins: "… nobody warns you about the Well. Leave soldiers there." Its crowd stays 0.6 | `KitText.STATIONS` | Slow hands (`--beat=1.2`) Held it 4 times of 11, more seldom than any other station. With three soldiers left at the Well (`--set=bot.leaves=3`) 6 times of 6 |
+
 ### v2.68 — 2026-12-30 (P2-154: from one run to the next)
 
 | # | Change | Where | Why |

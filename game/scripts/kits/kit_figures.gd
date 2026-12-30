@@ -39,6 +39,8 @@ var _view: PixelView
 var _last_ink: int = 0
 ## Poses of the army, by sort: "walk" (the gait), "stand", "act", and its stride.
 var _moves: Dictionary[StringName, Dictionary] = {}
+## How many bodies each of the army has.
+var _bodies: Dictionary[StringName, int] = {}
 
 
 func set_up(of: KitRun) -> void:
@@ -160,14 +162,37 @@ func _before(foot: Vector3, him: Vector3, way: Vector3) -> float:
 	return along if along > 0.1 and (off - way * along).length() < tuning.ahead_wide else 0.0
 
 
-## A card for one of the army, or null while everybody is drawn as before.
-func card_for(sort: StringName) -> FigureCard:
+## A card for one of the army in one of its sort's bodies, or null while everybody is drawn
+## as before.
+func card_for(sort: StringName, body: int = 0) -> FigureCard:
 	if pictures == null or not _moves.has(sort):
 		return null
 	var out := FigureCard.new()
-	out.set_up(pictures, StringName("kit_%s" % sort))
+	var called := StringName("kit_%s" % sort)
+	out.set_up(pictures, other_body(called, body) if body > 0 and body < bodies(sort) else called)
 	out.ember = 1.0
 	return out
+
+
+## How many bodies one of the army may have.
+func bodies(sort: StringName) -> int:
+	return _bodies.get(sort, 1)
+
+
+## The one that fewest of those who stand now have (P2-156): there are only a few of them,
+## so two alike beside each other are seen at once.
+func next_body(sort: StringName) -> int:
+	var many := PackedInt32Array()
+	many.resize(bodies(sort))
+	# Not run.units(): two may get up in the same tick.
+	for unit: KitUnit in run.structures().of_kind(StringName("kit_%s" % sort)):
+		if unit.body < many.size():
+			many[unit.body] += 1
+	var fewest: int = 0
+	for i in many.size():
+		if many[i] < many[fewest]:
+			fewest = i
+	return fewest
 
 
 ## What one of the army looks like now. walked: metres since it got up.
@@ -324,5 +349,11 @@ func _read_army() -> void:
 
 
 func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, coarse: int = 0, from: PackedScene = ARMY) -> void:
-	var model: FigureModel = _add(StringName("kit_%s" % sort), from, [node], KitLook.Whose.HIS, coarse)
+	var called := StringName("kit_%s" % sort)
+	var model: FigureModel = _add(called, from, [node], KitLook.Whose.HIS, coarse)
+	# Another body of the same sort moves alike. Whoever guards a town is a person.
+	var others: PackedStringArray = tuning.army.get(sort, PackedStringArray()) if from == ARMY else PackedStringArray()
+	for i in others.size():
+		_add(other_body(called, i + 1), from, [others[i]], KitLook.Whose.HIS, coarse)
+	_bodies[sort] = others.size() + 1
 	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act}

@@ -249,15 +249,35 @@ func _check_who_got_in() -> void:
 	var facts: Array[Array] = menu.end_facts()
 	_check("End: the Thunderclast got in, and it says so with its picture", run.stone_got_in and _icon_of(facts, KitText.END_STONE_IN) == run.breaker.icon(), "%s" % [facts])
 	var well: Array = facts.filter(func(one: Array) -> bool: return (one[1] as String).begins_with("Well at"))
+	_check("Why: how much of its Health it had left (P2-157)", menu.why_closed() == KitText.WHY_STONE % 100, menu.why_closed())
 	_check("End: nobody says that the Well is at nothing", well.is_empty(), "%s" % [well])
 	await _begin()
 	menu = run.get_node(^"KitMenu")
 	run.well_health = run.toll_of(run.walker) * 2.5
+	taln.global_position = run.open_near(run.well_at() + Vector3(0.0, 0.0, -9.0))
 	for i in 3:
 		swarm.spawn(run.walker, run.well_at() + Vector3(1.0 + i * 0.6, 0.0, 0.0), 1.0, 1.0)
 	await _ticks(8)
 	facts = menu.end_facts()
 	_check("End: they got in one by one, and it says how many", run.well_health <= 0.0 and not run.stone_got_in and _icon_of(facts, KitText.END_GOT_IN % 3) == &"they", "%s" % [facts])
+	_check("Why: he stood beside it, so nobody tells him where he was", menu.why_closed() == "", menu.why_closed())
+	for where: Array in [[false, false, "far, with Meteor"], [true, false, "far, with an army as well"], [false, true, "down"]]:
+		await _begin()
+		menu = run.get_node(^"KitMenu")
+		run.summon().owned = where[0]
+		run.earth().owned = where[0]
+		run.well_health = run.toll_of(run.walker) * 2.5
+		taln.global_position = run.open_near(run.well_at() + Vector3(0.0, 0.0, -run.tuning.watch_far - 12.0))
+		await _ticks(2)
+		if where[1]:
+			taln.health.damage(9999.0, Damage.Type.KINETIC, true)
+			await _ticks(2)
+		for i in 3:
+			swarm.spawn(run.walker, run.well_at() + Vector3(1.0 + i * 0.6, 0.0, 0.0), 1.0, 1.0)
+		await _ticks(8)
+		var why: String = menu.why_closed()
+		var wants: String = KitText.WHY_DOWN % [3, 3] if where[1] else KitText.WHY_FAR % [3, 3] + " " + KitText.with_buttons(KitText.GUARDS[&"summon" if where[0] else &"meteor"])
+		_check("Why: %s" % where[2], run.over and why == wants and not why.contains("{"), why)
 	await _begin()
 	menu = run.get_node(^"KitMenu")
 	run._end(Cycle.Outcome.HELD)

@@ -874,6 +874,8 @@ func _go_to(map: StringName) -> void:
 		ask_start()
 		return
 	Cycle.director().scene_override = KitMapLayout.scene_of(map)
+	KitCurtain.cover(get_tree())
+	await get_tree().process_frame
 	get_tree().change_scene_to_file(KitMapLayout.scene_of(map))
 
 
@@ -949,7 +951,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	var held: bool = outcome == Cycle.Outcome.HELD
 	if title == "" and run.layout.goal == KitMapLayout.Goal.TOWN:
 		title = KitText.TOWN_HELD if held else KitText.TOWN_CLOSED
-	_open(&"end", title if title != "" else KitText.HELD if held else KitText.CLOSED, "")
+	_open(&"end", title if title != "" else KitText.HELD if held else KitText.CLOSED, "" if held else why_closed())
 	if run.story.is_on():
 		_talk(run.story.talk.last_words(held))
 	var big := HBoxContainer.new()
@@ -972,6 +974,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
 	_stays()
 	# What most of them want is alone in its row, the ways out share one.
+	var stations: bool = false
 	if run.story.is_past():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
@@ -982,12 +985,15 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on, &"go_on")
 	elif run.story.is_on():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, false, run.story.also), &"again")
+		stations = true
 	else:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, go_again, &"again")
 	_two_columns((WIDTH - APART) * 0.5)
 	var due: StringName = run.practice.due()
 	if due != &"":
 		_row(KitText.PRACTICE_DUE % KitText.practice_name(due), "", MenuLook.TEXT, _practise_after.bind(due), KitPractice.icon(due))
+	if stations:
+		_row(KitText.STORY, "", MenuLook.TEXT, ask_story, &"story")
 	_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_fit(facts)
@@ -1323,6 +1329,26 @@ func end_facts() -> Array[Array]:
 	if run.combos.size() > 0:
 		facts.append([&"combo", KitText.END_COMBOS % run.combos.size()])
 	return facts
+
+
+## Where he was when most of them got in and what would have helped, or how near he was to
+## bringing the Thunderclast down (P2-157). Nothing where nobody counts, and nothing if they
+## got in past him: he has seen that himself.
+func why_closed() -> String:
+	if run.story.is_past() or run.story.has_rule(KitStation.Rule.COUNT) or run.well_health > 0.0:
+		return ""
+	if run.stone_got_in:
+		return KitText.WHY_STONE % maxi(1, roundi(run.breaker.share() * 100.0))
+	if run.got_in_down * 2 > run.got_in:
+		return KitText.WHY_DOWN % [run.got_in_down, run.got_in]
+	if run.got_in_far * 2 <= run.got_in:
+		return ""
+	var guard: String = ""
+	for id: StringName in KitText.GUARDS:
+		if run.kit(id).owned:
+			guard = " " + KitText.GUARDS[id]
+			break
+	return KitText.with_buttons(KitText.WHY_FAR % [run.got_in_far, run.got_in] + guard)
 
 
 ## What he did better than ever before.

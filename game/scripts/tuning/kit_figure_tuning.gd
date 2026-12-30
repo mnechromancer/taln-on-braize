@@ -31,6 +31,9 @@ extends Resource
 @export var others: Dictionary[StringName, PackedStringArray] = {}
 
 @export_group("Army")
+## The other bodies of one of his, as nodes of kit_army.glb, by its sort (P2-156). Whoever
+## gets up has the one that fewest beside him have. Empty: every one of a sort looks the same.
+@export var army: Dictionary[StringName, PackedStringArray] = {}
 ## One of his army this near the eye is only an outline, so he never fills the
 ## picture: metres in the ordinary view, more the closer the sight brings him.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var see_through: float = 0.0

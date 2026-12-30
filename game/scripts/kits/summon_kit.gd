@@ -150,8 +150,8 @@ func raise(sort: StringName, at_well: bool = false) -> bool:
 	return true
 
 
-func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0) -> KitUnit:
-	var unit: KitUnit = run.add_unit(sort, UNITS[sort], at, run.story.unit_seconds())
+func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0, body: int = -1) -> KitUnit:
+	var unit: KitUnit = run.add_unit(sort, UNITS[sort], at, run.story.unit_seconds(), 1.0, body)
 	unit.army = self
 	unit.max_hp *= power()
 	unit.hp = unit.max_hp * hp_share
@@ -173,7 +173,7 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 		_last_blow(unit.global_position)
 	if by_swarm:
 		lost += 1
-		_fallen.append({"sort": unit.sort, "at": unit.global_position, "left": tuning.fallen_seconds})
+		_fallen.append({"sort": unit.sort, "at": unit.global_position, "left": tuning.fallen_seconds, "body": unit.body})
 		run.fx.puff(unit.global_position + Vector3.UP * 0.6, 8, color(), 5.0)
 
 
@@ -198,7 +198,7 @@ func fallen_near(at: Vector3, radius: float) -> Dictionary:
 
 func wake(one: Dictionary, by: KitUnit) -> void:
 	_fallen.erase(one)
-	var unit: KitUnit = _stand(one.sort, one.at, tuning.wake_share)
+	var unit: KitUnit = _stand(one.sort, one.at, tuning.wake_share, one.body)
 	if by.has_post:
 		unit.order(one.at, by.post_face)
 		unit.is_placed = by.is_placed
@@ -210,8 +210,8 @@ func has_room(sort: StringName) -> bool:
 
 
 ## One he left here on an earlier run (KitRemains) gets up.
-func stand_again(sort: StringName, at: Vector3, hp_share: float) -> KitUnit:
-	var unit: KitUnit = _stand(sort, at, hp_share)
+func stand_again(sort: StringName, at: Vector3, hp_share: float, body: int = -1) -> KitUnit:
+	var unit: KitUnit = _stand(sort, at, hp_share, body)
 	unit.face = camera.yaw
 	run.sounds.play(&"getup", at)
 	return unit
@@ -332,14 +332,26 @@ func mark(slot: int) -> void:
 
 # --- where they stand ------------------------------------------------------------
 
+## Whom he sends there. Whoever stands at the Well stays there until he calls them (P2-158),
+## or he could never leave some behind; but for a place at the Well itself, or if there is
+## nobody else.
+func who_goes(to: Vector3) -> Array[KitUnit]:
+	var others: Array[KitUnit] = army().filter(func(u: KitUnit) -> bool: return not is_at_well(u))
+	return army() if others.is_empty() or to.distance_to(run.well_at()) < tuning.at_well else others
+
+
+func is_at_well(unit: KitUnit) -> bool:
+	return unit.has_post and not unit.charging and unit.post.distance_to(run.well_at()) < tuning.at_well
+
+
 ## Who goes where: {unit, at, face, to} (to: a bull's charge).
 func plan(a: Vector3, b: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var all: Array[KitUnit] = army()
-	if all.is_empty():
-		return out
 	var drawn: bool = Vector2(b.x - a.x, b.z - a.z).length() > 3.0
 	var middle: Vector3 = (a + b) * 0.5 if drawn else b
+	var all: Array[KitUnit] = who_goes(middle)
+	if all.is_empty():
+		return out
 	var bearing: float = camera.yaw if camera.view == KitCamera.View.BEHIND else 0.0
 	if drawn:
 		var along := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()

@@ -9,7 +9,7 @@ extends "res://tools/checks/p2_41_base.gd"
 const WALL: Array = [[-18.0, -30.0], [-16.6, -30.0], [-15.2, -30.0], [-13.8, -30.0], [-12.4, -30.0]]
 const CAIRN: Array = [-20.0, -40.0]
 const BUSH: Array = [-9.0, -44.0]
-const MEN: Array = [{"sort": "shield", "at": [-15.0, -48.0], "face": 0.0}, {"sort": "sling", "at": [-12.0, -48.0], "face": 1.0}, {"sort": "hound", "at": [-18.0, -48.0], "face": 0.0}]
+const MEN: Array = [{"sort": "shield", "at": [-15.0, -48.0], "face": 0.0, "body": 0}, {"sort": "sling", "at": [-12.0, -48.0], "face": 1.0, "body": 1}, {"sort": "hound", "at": [-18.0, -48.0], "face": 0.0, "body": 0}]
 
 var remains: KitRemains
 var tuning: KitRemainsTuning
@@ -188,6 +188,9 @@ func _check_soldiers() -> void:
 	await _seconds(tuning.wake_seconds + 0.4)
 	var up: Array = army.army().map(func(unit: KitUnit) -> StringName: return unit.sort)
 	_check("He comes near and they get up, for nothing", up.has(&"shield") and up.has(&"sling") and up.has(&"hound"), str(up))
+	_check("Each in the body he had when he was left there (P2-156)",
+			army.army().all(func(unit: KitUnit) -> bool: return unit.body == int(unit.sort == &"sling"))
+			and (remains._his_soldiers()[1] as Dictionary).get("body") == army.army()[1].body, str(army.army().map(func(unit: KitUnit) -> int: return unit.body)))
 	_check("They are with him from then on", remains.things.is_empty(), str(_kinds()))
 	_quiet(Vector3(-15.0, 0.0, -36.0))
 	army.motes = 100.0

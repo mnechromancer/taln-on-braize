@@ -18,6 +18,13 @@ others = Dictionary[StringName, PackedStringArray]({
 &"kit_runner": PackedStringArray("KitRunnerB"),
 &"kit_walker": PackedStringArray("KitWalkerB", "KitWalkerC")
 })
+army = Dictionary[StringName, PackedStringArray]({
+&"guard": PackedStringArray("KitGuardB", "KitGuardC"),
+&"hound": PackedStringArray("KitHoundB", "KitHoundC"),
+&"shield": PackedStringArray("KitShieldB", "KitShieldC"),
+&"sling": PackedStringArray("KitSlingB"),
+&"warden": PackedStringArray("KitWardenB")
+})
 see_through = 3.2
 see_through_high = 1.5
 line_gone = 1.4

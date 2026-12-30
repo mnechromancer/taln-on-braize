@@ -16,6 +16,8 @@ const FLICKERS := 3.0
 var run: KitRun
 var def: KitUnitTuning
 var sort: StringName = &""
+## Which of its sort's bodies it has (KitFigures.next_body).
+var body: int = 0
 var army: SummonKit
 ## Its place: told to stand there, or a slot beside Taln (army).
 var has_post: bool = false
@@ -418,7 +420,7 @@ func _charge(delta: float) -> bool:
 
 ## As pictures of its figure (P2-44), or as blocks where those are off.
 func _build() -> void:
-	_card = run.figures.card_for(sort)
+	_card = run.figures.card_for(sort, body)
 	if _card:
 		_card.scale = Vector3.ONE * big
 		add_child(_card)

@@ -263,6 +263,9 @@ func _check_fewer() -> void:
 	await _seconds(4.0)
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	_check("Fewer: the end screen says so", " ".join(menu.end_lines(Cycle.Outcome.CLOSED)).contains(KitText.END_FEWER) or _on(menu).contains(KitText.END_FEWER), _on(menu))
+	menu._held = 0.0
+	menu.press(menu.option_texts().find_custom(func(one: String) -> bool: return one.ends_with(KitText.STORY)))
+	_check("Fewer: and he can go to the other stations from there (P2-155)", menu.asks == &"story", str(menu.asks))
 	await _at(&"shelf")
 	story = run.story
 	_check("Fewer: of them, and softer stone, at that station", is_equal_approx(story.crowd(), crowd * ease) and is_equal_approx(story.stones(), stone * ease),

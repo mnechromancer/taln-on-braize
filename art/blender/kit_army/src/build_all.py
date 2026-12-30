@@ -1,6 +1,7 @@
 # Blender 5.2. Builds whoever fights beside Taln on the four-kit run (P2-44) and exports game/art/models/kit_army.glb:
 # one object each, KitShield, KitHound, KitSling, KitBull, KitLantern, KitGiant (the Summoner's), KitGuard (the Well's)
-# and KitWarden (a wall that got up).
+# and KitWarden (a wall that got up). A letter at the end is another body of the same kind (P2-156): the same joints and
+# height, and still known by the same thing, but by another outline.
 #
 # Field stones stacked on each other, no two alike, with a line of light in every joint. The stones are the kit's own
 # colour, darker; the light is its full colour (Voidlight's rim for the army, Honor for the Well's guards, Stoneward
@@ -155,6 +156,106 @@ def warden():
     return f
 
 
+def shield_b():
+    """One tall slab with a pointed top, like a stone somebody set up."""
+    f = Figure("KitShieldB", MAN, 71)
+    man(f, 1.65, 0.60, 71)
+    f.on("body")
+    f.hull("stone2", [(x, y, -0.62 + z) for z in (-0.11, 0.11) for x, y in
+                      ((-0.50, 0.04), (0.46, 0.02), (0.55, 0.92), (0.40, 1.52), (0.02, 1.92), (-0.34, 1.60), (-0.56, 0.98))], 0.012)
+    f.strip("light", [(0.0, 0.22, -0.75), (0.03, 0.80, -0.76), (0.0, 1.46, -0.75)], [0.05, 0.10, 0.05], 0.06, (0, 0, -1))
+    for y, wide in ((0.62, 0.24), (1.02, 0.30)):
+        f.strip("light", [(-wide, y - 0.12, -0.75), (0.0, y, -0.76), (wide, y - 0.12, -0.75)], [0.03, 0.08, 0.03], 0.06, (0, 0, -1))
+    return f
+
+
+def shield_c():
+    """A millstone, held on edge."""
+    f = Figure("KitShieldC", MAN, 81)
+    man(f, 1.65, 0.64, 81)
+    f.on("body")
+    rim = [(math.sin(q * math.tau / 11) * 0.70 * (0.95 + 0.05 * (q % 2)), 0.80 + math.cos(q * math.tau / 11) * 0.72) for q in range(11)]
+    f.hull("stone", [(x, y, -0.63 + z) for z in (-0.12, 0.12) for x, y in rim], 0.010)
+    f.tube("light", [(0.0, 0.80, -0.70, 0.17), (0.0, 0.80, -0.79, 0.15)], 7)
+    for q in range(5):
+        a = q * math.tau / 5 + 0.3
+        f.strip("light", [(math.sin(a) * 0.26, 0.80 + math.cos(a) * 0.26, -0.755), (math.sin(a + 0.24) * 0.56, 0.80 + math.cos(a + 0.24) * 0.57, -0.755)],
+                [0.09, 0.035], 0.05, (0, 0, -1))
+    return f
+
+
+def hound_b():
+    """Ears, and a tail that stands up."""
+    f = Figure("KitHoundB", HOUND, 73)
+    beast(f, 1.08, 0.94, 0.38, 73, (0.92, -0.70, 0.30))
+    f.on("head")
+    for k, _ in SIDES:
+        f.spike("stone", (k * 0.10, 1.00, -0.60), (k * 0.17, 1.34, -0.50), 0.065, (k * 0.02, 0.0, 0.02))
+    f.on("body")
+    f.tube("stone2", [(0, 0.76, 0.48, 0.07), (0, 0.98, 0.68, 0.06), (0, 1.28, 0.70, 0.045), (0, 1.46, 0.60, 0.012)], 5)
+    return f
+
+
+def hound_c():
+    """Heavy in front, with slabs standing along its back and no tail."""
+    f = Figure("KitHoundC", HOUND, 83)
+    beast(f, 1.00, 0.88, 0.50, 83, (0.74, -0.70, 0.42))
+    f.on("body")
+    for z, high, lean in ((-0.36, 0.34, 0.02), (-0.12, 0.42, 0.06), (0.12, 0.34, 0.08), (0.33, 0.22, 0.08)):
+        f.hull("stone", [(x, 0.84 + y, z + d) for x in (-0.045, 0.045) for y, d in ((0, -0.13), (0, 0.13), (high * 0.7, 0.10 + lean), (high, lean))], 0.006)
+    return f
+
+
+def sling_b():
+    """A fork over its other shoulder, with the light between its two ends."""
+    f = Figure("KitSlingB", MAN, 75)
+    man(f, 1.70, 0.56, 75, with_arms=False)
+    f.on("body")
+    f.tube("stone2", [(-0.10, 1.22, 0.12, 0.08), (-0.24, 1.56, 0.36, 0.07), (-0.28, 1.76, 0.56, 0.06)], 5)
+    for k in (-1, 1):
+        f.tube("stone", [(-0.28, 1.74, 0.55, 0.055), (-0.28 + k * 0.24, 1.98, 0.66, 0.055), (-0.28 + k * 0.23, 2.34, 0.70, 0.02)], 5)
+    f.hull("light", [(-0.28, 1.88, 0.66), (-0.28, 2.24, 0.68)] + [(-0.28 + math.sin(a) * 0.14, 2.05, 0.67 + math.cos(a) * 0.14) for a in (0, 1.26, 2.51, 3.77, 5.03)])
+    f.rock("stone2", (0.27, 0.96, 0.24), (0.34, 0.38, 0.28), 77)
+    for k, side in SIDES:
+        pile(f, "arm" + side, [(k * 0.33, 1.30, 0, 0.28, 0.30, 0.28), (k * 0.37, 1.07, -0.01, 0.21, 0.30, 0.23)], 76 + k)
+        pile(f, "fore" + side, [(k * 0.38, 0.87, -0.04, 0.19, 0.22, 0.20), (k * 0.39, 0.69, -0.07, 0.26, 0.30, 0.27)], 78 + k)
+    return f
+
+
+def guard_b():
+    """A stone on a pole, as tall as itself and half as much again."""
+    f = Figure("KitGuardB", MAN, 91)
+    man(f, 1.6, 0.50, 91)
+    f.on("foreR")
+    f.tube("stone2", [(0.40, 0.04, -0.20, 0.035), (0.42, 1.10, -0.21, 0.045), (0.43, 2.00, -0.20, 0.04)], 5)
+    f.rock("stone", (0.43, 2.06, -0.20), (0.40, 0.46, 0.34), 94, 10)
+    f.block("light", (0.43, 1.82, -0.20), (0.15, 0.06, 0.15))
+    return f
+
+
+def guard_c():
+    """A flat stone for a hat, and hands like clubs."""
+    f = Figure("KitGuardC", MAN, 101)
+    man(f, 1.52, 0.56, 101)
+    f.on("head")
+    f.rock("stone", (0.0, 1.55, -0.02), (0.92, 0.17, 0.78), 104, 11)
+    f.block("light", (0.0, 1.475, -0.04), (0.34, 0.035, 0.30))
+    for k, side in SIDES:
+        f.on("fore" + side)
+        f.rock("stone2", (k * 0.41, 0.58, -0.07), (0.33, 0.40, 0.34), 106 + k, 10)
+    return f
+
+
+def warden_b():
+    """The stone over a door still lies on its shoulders."""
+    f = Figure("KitWardenB", MAN, 111)
+    man(f, 1.45, 0.74, 111)
+    f.on("body")
+    f.hull("stone", [(x, 1.24 + y, 0.10 + z) for x in (-0.80, 0.80) for y, z in ((-0.13, -0.20), (-0.13, 0.20), (0.13, -0.18), (0.13, 0.18))], 0.03)
+    f.strip("light", [(-0.62, 1.10, -0.13), (0.0, 1.09, -0.14), (0.62, 1.10, -0.13)], [0.03, 0.06, 0.03], 0.04, (0, 0, -1))
+    return f
+
+
 reset()
 LIGHT = (1.0, 0.0, 0.0)
 army = {"stone": material("voidlight_rim", shade=0.60), "stone2": material("voidlight_rim", shade=0.50),
@@ -162,12 +263,25 @@ army = {"stone": material("voidlight_rim", shade=0.60), "stone2": material("void
 well = {"stone": material("honor", shade=0.50), "stone2": material("honor", shade=0.42), "light": (material("honor", glow=1.5), LIGHT)}
 wall = {"stone": material("stoneward_light", shade=0.54), "stone2": material("stoneward_light", shade=0.45),
         "light": (material("stoneward_light", glow=1.5), LIGHT)}
-for make in (shield, hound, sling, bull, lantern, giant):
+for make in (shield, hound, sling, bull, lantern, giant, shield_b, shield_c, hound_b, hound_c, sling_b):
     figure_object(make(), army)
-figure_object(guard(), well)
-figure_object(warden(), wall)
+for make in (guard, guard_b, guard_c):
+    figure_object(make(), well)
+for make in (warden, warden_b):
+    figure_object(make(), wall)
 save_and_export("kit_army", budget=3000, each=True)
+OTHERS = ("KitShieldB", "KitShieldC", "KitHoundB", "KitHoundC", "KitSlingB", "KitGuardB", "KitGuardC", "KitWardenB")
+for name in OTHERS:
+    bpy.data.objects[name].hide_render = True
 # Side by side for the picture only: in the file each stands on the origin.
 for i, name in enumerate(("KitHound", "KitShield", "KitSling", "KitLantern", "KitGuard", "KitWarden", "KitBull", "KitGiant")):
     bpy.data.objects[name].location.x = (5.6, 4.2, 2.7, 1.5, 0.4, -0.9, -2.7, -5.4)[i]
 preview("kit_army", "kit_army_front", location=(-1.0, 12.5, 3.4), target=(0.0, 0, 1.7), light_at=(1.4, 6.0, 5.2), lens=42)
+# The others of each kind beside the first.
+for name in ("KitLantern", "KitBull", "KitGiant"):
+    bpy.data.objects[name].hide_render = True
+for name, x in (("KitShield", 6.6), ("KitShieldB", 5.1), ("KitShieldC", 3.7), ("KitHound", 2.5), ("KitHoundB", 1.7), ("KitHoundC", 0.9), ("KitSling", -0.1),
+                ("KitSlingB", -1.2), ("KitGuard", -2.3), ("KitGuardB", -3.4), ("KitGuardC", -4.5), ("KitWarden", -5.8), ("KitWardenB", -7.3)):
+    bpy.data.objects[name].location.x = x
+    bpy.data.objects[name].hide_render = False
+preview("kit_army", "kit_army_others", location=(-0.4, 14.5, 3.2), target=(-0.4, 0, 1.0), light_at=(1.4, 6.0, 5.2), lens=36, size=(1280, 360))

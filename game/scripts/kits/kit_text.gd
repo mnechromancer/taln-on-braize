@@ -291,7 +291,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"warning",
 		"name": "The Quiet Field",
 		"kit": "\"I trained soldiers for years. Farm boys, mostly.\"",
-		"rule": "They come from any side. Your map only shows who is near, and nobody warns you about the Well.",
+		"rule": "They come from any side. Your map only shows who is near, and nobody warns you about the Well. Leave soldiers there.",
 	},
 	&"parting": {
 		"icon": &"not_there",
@@ -756,6 +756,17 @@ const END_WELL := "Well at %d%%"
 const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
+## Under the title where the Well closed: where he was when most of them got in, and what
+## would help, by the kit he has (P2-157). Or how near he was to bringing it down.
+const WHY_FAR := "You were far from the Well for %d of the %d who got in."
+const WHY_DOWN := "You were down for %d of the %d who got in."
+const WHY_STONE := "It had %d%% of its Health left when it struck the last time."
+const GUARDS: Dictionary[StringName, String] = {
+	&"summon": "Soldiers you send there stay there.",
+	&"earth": "A wall over the road stops them for a while.",
+	&"meteor": "Hold {right}, and you can throw yourself back there.",
+	&"plague": "Hold {right}, and you can hit them from where you are.",
+}
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
 const LIGHT_OUT := "You put out one of the nine lights up there. %d to go"
 const LIGHTS_OUT := "You put out %d of the nine lights up there. %d to go"

@@ -49,6 +49,8 @@ class Thing:
 	var facing: float = 0.0
 	## A soldier's kind, or a Thunderclast's.
 	var sort: StringName = &""
+	## Which of its kind's bodies a soldier has: he is the same one when he gets up again.
+	var body: int = 0
 	var node: Node3D
 	## Whether he has come near it, and whether they have said something about it.
 	var is_met: bool = false
@@ -111,7 +113,7 @@ func lay_out() -> void:
 			_show_wall(one)
 			things.append(one)
 	for soldier: Dictionary in there.get("soldiers", []):
-		_lay(SOLDIER, soldier.at, 0.4, StringName(soldier.sort), float(soldier.get("face", 0.0)))
+		_lay(SOLDIER, soldier.at, 0.4, StringName(soldier.sort), float(soldier.get("face", 0.0)), int(soldier.get("body", 0)))
 	if there.has("cairn"):
 		_lay(CAIRN, there.cairn, 0.7)
 	if there.has("bush"):
@@ -120,12 +122,13 @@ func lay_out() -> void:
 		_lay(HEAP, heap.at, 1.0, StringName(heap.clast), float(heap.face))
 
 
-func _lay(what: StringName, place: Array, room: float, sort: StringName = &"", facing: float = 0.0) -> void:
+func _lay(what: StringName, place: Array, room: float, sort: StringName = &"", facing: float = 0.0, body: int = 0) -> void:
 	var one := Thing.new()
 	one.what = what
 	one.at = _place(place)
 	one.sort = sort
 	one.facing = facing
+	one.body = body
 	if not _is_free(one.at, room):
 		return
 	match what:
@@ -188,7 +191,7 @@ static func piece(called: StringName, tint: Color = Color.TRANSPARENT) -> MeshIn
 
 
 func _show_soldier(one: Thing) -> void:
-	var card: FigureCard = run.figures.card_for(one.sort)
+	var card: FigureCard = run.figures.card_for(one.sort, one.body)
 	if card == null:
 		one.node = KitLook.part(KitLook.box(Vector3(0.7, 0.9, 0.7)), KitLook.stone(KitLook.kit_color(&"summon"), KitLook.PALETTE.color(&"bone"), 0.25), one.at + Vector3.UP * 0.45)
 		add_child(one.node)
@@ -244,7 +247,7 @@ func _wake(one: Thing, delta: float) -> void:
 		return
 	one.node.queue_free()
 	things.erase(one)
-	army.stand_again(one.sort, one.at, tuning.wake_share)
+	army.stand_again(one.sort, one.at, tuning.wake_share, one.body)
 	used.emit(SOLDIER)
 
 
@@ -313,7 +316,7 @@ func pool_of(one: Thing) -> StringName:
 func _on_lost(one: Structure, by_swarm: bool) -> void:
 	var unit := one as KitUnit
 	if by_swarm and unit and unit.army and not unit.is_free and SummonKit.KINDS.has(unit.sort):
-		_fell.append({"sort": String(unit.sort), "at": _flat(unit.global_position), "face": snappedf(unit.face, 0.01)})
+		_fell.append({"sort": String(unit.sort), "at": _flat(unit.global_position), "face": snappedf(unit.face, 0.01), "body": unit.body})
 
 
 static func _flat(at: Vector3) -> Array:
@@ -337,7 +340,7 @@ func what_stays() -> Dictionary:
 		out["walls"] = walls.slice(0, tuning.walls_most)
 	var soldiers: Array[Dictionary] = _his_soldiers()
 	for one in of_kind(SOLDIER):
-		soldiers.append({"sort": String(one.sort), "at": _flat(one.at), "face": snappedf(one.facing, 0.01)})
+		soldiers.append({"sort": String(one.sort), "at": _flat(one.at), "face": snappedf(one.facing, 0.01), "body": one.body})
 	if not soldiers.is_empty():
 		out["soldiers"] = soldiers.slice(0, tuning.soldiers_most)
 	for pair: Array in [["cairn", _cairn_at, CAIRN], ["bush", _down_at, BUSH]]:
@@ -397,7 +400,7 @@ func _his_soldiers() -> Array[Dictionary]:
 		return out
 	for unit in run.summon().army():
 		if SummonKit.KINDS.has(unit.sort) and out.all(func(one: Dictionary) -> bool: return Vector2(one.at[0] - unit.global_position.x, one.at[1] - unit.global_position.z).length() > 1.5):
-			out.append({"sort": String(unit.sort), "at": _flat(unit.global_position), "face": snappedf(unit.face, 0.01)})
+			out.append({"sort": String(unit.sort), "at": _flat(unit.global_position), "face": snappedf(unit.face, 0.01), "body": unit.body})
 	for i in range(_fell.size() - 1, -1, -1):
 		out.append(_fell[i])
 	return out

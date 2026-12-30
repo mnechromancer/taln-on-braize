@@ -196,6 +196,9 @@ var _end_left: float = -1.0
 ## many of them got in one by one.
 var stone_got_in: bool = false
 var got_in: int = 0
+## Of those, how many while he was far from the Well, and while he was down (P2-157).
+var got_in_far: int = 0
+var got_in_down: int = 0
 ## The Thunderclast stands at the Well and strikes it, and how often it has (P2-145).
 var strikes_well: bool = false
 var well_blows: int = 0
@@ -462,6 +465,8 @@ func reset_for_cycle() -> void:
 	well_blows = 0
 	ride.reset()
 	got_in = 0
+	got_in_far = 0
+	got_in_down = 0
 	light_turned = 0
 	if last_look:
 		last_look.free()
@@ -584,10 +589,11 @@ func foe_stones_within(at: Vector3, radius: float) -> Array[KitFoeStone]:
 	return foe_stones().filter(func(s: KitFoeStone) -> bool: return s.gap_to(at) <= radius)
 
 
-func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float = INF, big: float = 1.0) -> KitUnit:
+func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float = INF, big: float = 1.0, body: int = -1) -> KitUnit:
 	var unit := KitUnit.new()
 	unit.run = self
 	unit.sort = sort
+	unit.body = body if body >= 0 else figures.next_body(sort)
 	unit.kind = &"kit_warden" if sort == &"warden" else StringName("kit_" + sort)
 	unit.def = def
 	unit.big = big
@@ -1113,6 +1119,10 @@ func _watch_well() -> void:
 			continue
 		cost += toll_of(type)
 		got_in += 1
+		if not taln().is_up():
+			got_in_down += 1
+		elif _taln.global_position.distance_to(at) > tuning.watch_far:
+			got_in_far += 1
 		got_in_at = _swarm.get_enemy_position(slot)
 		if story.past:
 			story.past.got_in(type)

@@ -31,6 +31,8 @@ extends Resource
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var row_gap: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var row_depth: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var send_range: float = 0.0
+## Whoever has his place this near the Well stays when he sends the others off.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var at_well: float = 0.0
 
 @export_group("Hounds and shots")
 ## When he throws himself they run after him.

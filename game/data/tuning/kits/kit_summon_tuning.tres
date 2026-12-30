@@ -22,6 +22,7 @@ ahead = 5.4
 row_gap = 1.35
 row_depth = 2.4
 send_range = 60.0
+at_well = 18.0
 rush_mult = 2.6
 rush_damage = 2.5
 rush_seconds = 3.0

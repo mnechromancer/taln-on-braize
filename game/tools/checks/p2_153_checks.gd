@@ -54,7 +54,17 @@ func _check_between_runs() -> void:
 	_check("Between runs: it is still dark then", KitCurtain.is_down(), "")
 	for i in ceili(KitCurtain.GOES * 60.0) + 2:
 		await process_frame
-	_check("Between runs: and then it isn't", not KitCurtain.is_down() and (run.get_node(^"KitMenu") as KitMenu).asks == &"start", "")
+	menu = run.get_node(^"KitMenu")
+	_check("Between runs: and then it isn't", not KitCurtain.is_down() and menu.asks == &"start", "")
+	old = run
+	menu._go_to(&"round")
+	var dark: bool = KitCurtain.is_down()
+	waited = 0
+	while waited < 300 and (current_scene == null or current_scene == old or (current_scene.get_node(^"KitMenu") as KitMenu).asks != &"start"):
+		await process_frame
+		waited += 1
+	run = current_scene as KitRun
+	_check("Between runs: it is dark as well while another map comes that he picked (P2-155)", dark and run.layout.id == &"round", "%s, %d frames" % [dark, waited])
 	paused = false
 	unload_current_scene()
 	Cycle.director().scene_override = ""
