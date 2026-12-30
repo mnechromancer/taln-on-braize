@@ -339,6 +339,7 @@ func set_up(of: KitRun) -> void:
 		if _clock - _last.get(&"land", -INF) > tuning.gap:
 			tell(&"down", 1.0, clampf(0.4 + speed / 30.0, 0.0, 1.0)))
 	body.came_back.connect(tell.bind(&"back"))
+	run.wear.came_off.connect(func(_step: int) -> void: play(&"plate_off", body.global_position))
 	if run.figures.card:
 		run.figures.card.stepped.connect(func() -> void: tell(&"step"))
 	run.hands.kit_changed.connect(func(kit: Kit) -> void: tell(StringName("take_" + kit.id)))

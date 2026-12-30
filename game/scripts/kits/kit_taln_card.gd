@@ -63,6 +63,13 @@ func show_him(by: KitFigures) -> void:
 		kit.used.connect(_on_used.bind(kit))
 
 
+## He has this body of his from now on (KitWear); where there is none by that name he keeps the one he has.
+func wear(called: StringName) -> void:
+	var found: int = pictures.find_figure(called)
+	if found >= 0:
+		figure = found
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_gesture_left = maxf(0.0, _gesture_left - delta)

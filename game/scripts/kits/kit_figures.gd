@@ -74,6 +74,9 @@ func set_up(of: KitRun) -> void:
 	_read_army()
 	material.set_shader_parameter("army_inks", _last_ink)
 	_add(&"taln", _him(), ["Taln", "Gem"], KitLook.Whose.TALN)
+	if run.layout.goal == KitMapLayout.Goal.WELL and KitWear.tuning.on:
+		for times in range(1, KitWear.tuning.after.size() + 1):
+			_add(KitWear.called(times), KitWear.MODELS, ["Worn%d" % times, "Gem%d" % times], KitLook.Whose.TALN)
 	if run.layout.goal != KitMapLayout.Goal.WELL:
 		KitPeople.read(self)
 	var sides: KitSidesTuning = KitLook.sides

@@ -3892,6 +3892,44 @@ U: You. Three days you said your back hurts from it, and you lay on ground and s
 
 T: Was there always a rock there? I came round here in the dark once and I walked right into something, and I never found out what.
 
+# wear.1
+T: That's the one with the wrong holes in it. I did mean to get that changed. I asked him twice, and both times he'd gone for his dinner.
+
+U: Something went off you just now, on pot side. It hit stone, and then it hit another stone.
+T: Two bits of the shoulder, I think. There's one left up there, but it's only on by the one buckle and I can't get at that with this hand.
+
+T: My leg's cold.
+
+U: You are louder on one side now. Before it was both sides and I could sleep with it.
+
+T: I'm not going back for that. It's been under about six of them already.
+
+# wear.2
+T: Most of that was my own work, that chest piece. It was off a man who'd been shorter than me, and I hammered it out over a post, two evenings, and it still cut me here.
+
+U: Is there still some of it on?
+T: There's the one shin.
+
+U: I can hear your breathing now. It was always plates before, and under plates I thought there is something wrong with you, some whistle.
+T: That's my nose. That's been like that since I was about nine.
+
+T: So that was the last one on that side. I'll want to keep them round on the other side if I can, and I can't, because that's where the edge is.
+
+T: It's easier to lift my arm, anyway.
+U: Which arm?
+T: This one.
+
+# wear.whole
+T: It's all on again, the whole lot. That's not how I do buckles, though. I go over and under, and these are all just over.
+U: I don't see anybody do it. You lie there, and then you have it on.
+
+U: You make that noise again. From knee.
+
+T: That shoulder was off. I heard it go.
+U: I also heard it.
+
+T: Oh, and that's back as well. I'd have been quite happy without that one.
+
 # land.stones
 U: That big one, somebody turned it over, or it fell off something, I don't know, but it should be other way up and I don't like to look at it.
 

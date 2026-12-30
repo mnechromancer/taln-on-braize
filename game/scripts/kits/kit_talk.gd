@@ -47,7 +47,7 @@ const ROUND_INSIDE := &"bark.round_inside"
 const ROUND_STUCK := &"bark.round_stuck"
 const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE]
 ## These are remarks too, by how their pools begin.
-const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots"]
+const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots", "wear"]
 ## What they say about a bet (KitBets): the screen shows it too, so a call cuts it short.
 const BET := "bet"
 ## How he is by now: the four movements of the Narrative Bible (§2.3), by how many
@@ -55,6 +55,8 @@ const BET := "bet"
 ## he doesn't any more, he speaks of himself as of somebody else, and last he says
 ## things over to nobody. Whoever knows the books knows them before he does.
 const PARTS: Array[StringName] = [&"part.duty", &"part.alone", &"part.flat", &"part.over"]
+## Behind every talk about before that they have begun: more pieces than one has.
+const NOT_BEGUN := 1000
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -424,10 +426,11 @@ func topic() -> StringName:
 
 ## The talks they are at. Of two, one is something he remembers and can give up, the
 ## other isn't (P2-109, spec v2.23): so there is something about right now in every
-## run, and something of before. Of each kind the station's own comes first. Then the
-## one of before that they have begun: he needs it told to give it up. The other kind
-## takes turns (P2-114, spec v2.28): so many pieces, and it is behind those they
-## haven't told as many of.
+## run, and something of before. Of each kind the station's own comes first, but of
+## those of before only until it is begun (P2-134, spec v2.48). Then the one of them
+## that is nearest to being told far enough: he needs that to give it up. The other
+## kind takes turns (P2-114, spec v2.28): so many pieces, and it is behind those
+## they haven't told as many of.
 func open_talks() -> Array[StringName]:
 	var state: Meta = Meta.state()
 	var ids: Array = KitTalkText.TOPICS.keys()
@@ -441,8 +444,10 @@ func open_talks() -> Array[StringName]:
 		if not is_left(id) or _is_past(id) or not (is_own or told > 0 or about.from <= state.stations_held.size()):
 			continue
 		var is_memory: bool = _is_memory(id)
-		var turn: int = (0 if told > 0 else 1) if is_memory else 1 + floori(float(told) / tuning.turn)
-		place[id] = i + ids.size() * (-1 if is_own else turn)
+		var turn: int = 1 + floori(float(told) / tuning.turn)
+		if is_memory:
+			turn = _enough(id) - told if told > 0 else NOT_BEGUN
+		place[id] = i + ids.size() * (-1 if is_own and not (is_memory and told > 0) else turn)
 		kinds[is_memory].append(id)
 	for all: Array in kinds.values():
 		all.sort_custom(func(a: StringName, b: StringName) -> bool: return place[a] < place[b])
@@ -475,7 +480,11 @@ static func is_told(id: StringName) -> bool:
 
 ## Told far enough that he can give it up.
 static func is_known(id: StringName) -> bool:
-	return Meta.state().talk_told.get(id, 0) >= KitTalkText.TOPICS[id].get("enough", KitTalkText.pieces(id).size())
+	return Meta.state().talk_told.get(id, 0) >= _enough(id)
+
+
+static func _enough(id: StringName) -> int:
+	return KitTalkText.TOPICS[id].get("enough", KitTalkText.pieces(id).size())
 
 
 ## What is told of a talk so far, piece by piece; the last may be cut short.

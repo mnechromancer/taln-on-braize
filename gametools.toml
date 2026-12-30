@@ -1486,6 +1486,29 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_134]
+script = "game/tools/checks/p2_134_checks.gd"
+about = "What blows take off Taln on the four-kit run: the worn bodies and their joints, when something comes off him, where it falls and that it goes again, whole when he comes back, what one of them says, along on the whole way, not on Roshar, the switch"
+watch = [
+    "art/blender/taln/",
+    "art/blender/taln_worn/",
+    "game/art/models/taln.glb",
+    "game/art/models/taln_worn.glb",
+    "game/data/tuning/kits/kit_wear_tuning.tres",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/kits/kit_rubble.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_taln_card.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_wear.gd",
+    "game/scripts/tuning/kit_wear_tuning.gd",
+    "game/tools/checks/p2_134_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_116]
 script = "game/tools/checks/p2_116_checks.gd"
 about = "Toa'uma bets Taln can't do something: when and where he does, what counts for each of the eight, his shout, the stones in the pot, how many he asks for the next time, what they say, the chip, what is kept"

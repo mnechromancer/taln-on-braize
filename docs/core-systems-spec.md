@@ -1944,6 +1944,23 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.48 — 2026-12-30 (P2-134: what blows take off him)
+
+Art Direction, "Taln character art": "Aura, scars and armor wear accumulate as he survives and all reset on death". On the four-kit run he looked the same in the first second and in the sixth minute.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Plates come off him.** What he has taken since he last came back is counted. At 120 the lower two plates of his shoulder, the plate on his right thigh, a kneecap and a corner of his breastplate fly off, at 300 most of the rest. Then he has a shard of the breastplate where the gem sits, both shoulders bare, one greave, rags, and eleven more scars, which light with his speed like the old ones | `KitWear` (`run.wear`), `kit_wear_tuning.tres`; `art/blender/taln_worn` | The Art Direction asks for it, and it is seen from behind, where he is looked at |
+| 2 | When he goes down and comes back he is whole again, and it is counted from there | the same | "All reset on death". Nothing of it is kept from one run to the next, so it says nothing about how far he is in his story |
+| 3 | On the whole way it goes along from one place to the next, since that is one long run with one Well | `KitMarch.State.took` | Somebody who never goes down gets to his wall in rags |
+| 4 | The pieces fly off to the side they were on, fall, bounce once and lie there for 25 s. They are in nobody's way. A sound of its own | `KitRubble`; `plate_off` in `art/sound/kits` | One sees that something went |
+| 5 | It only shows: his Health, his speed and what a blow does are as before | | A blow has its price already |
+| 6 | One of them may say something about it, 14 pieces in three pools, only while it is quiet and within 12 s | `wear.1`, `wear.2`, `wear.whole` in the book | Blind-tested: 14 of 100, mixed with older ones 10, people's 18 |
+| 7 | Of what he remembers they go on with the talk that is nearest to being told far enough to give up. The station's own comes before it only until it is begun | `KitTalk.open_talks` | In one of two played stories the first memory came after the fifth station instead of the third: with one piece to go, two other talks were begun first |
+| 8 | Not on Roshar: there he has another body (v1.74), and that one stays whole | `KitWear.is_on` | He is remembering it |
+
+Measured with the bot (hands of 0.8 s) at the nine stations: he takes between 30 and 412 a run without going down. Eight of nine runs saw the first of it, three the last.
+
 ### v2.47 — 2026-12-30 (P2-133: how he is by now, and three more strangers)
 
 Narrative Bible §2.3 has four movements: duty, realization, instrumentality, erosion. On the whole way they were there from the seventh place on. At the nine stations most of what a player hears (calls, remarks, stories) was the same at the first and at the last.

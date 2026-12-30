@@ -42,6 +42,8 @@ class State:
 	var seconds: float = 0.0
 	var kills: int = 0
 	var downs: int = 0
+	## What he has taken since he last went down (KitWear).
+	var took: float = 0.0
 	var hand: StringName = &""
 	## [thing, kit]: he has to pick one before he goes on.
 	var offer: Array[Array] = []
@@ -52,7 +54,7 @@ class State:
 	func to_save() -> Dictionary:
 		return {"at": at, "without": without.map(func(id: StringName) -> String: return String(id)),
 				"gains": gains.map(func(id: StringName) -> String: return String(id)), "well": well, "seconds": seconds, "kills": kills,
-				"downs": downs, "hand": String(hand), "offer": offer.map(func(one: Array) -> Array: return [String(one[0]), String(one[1])]), "dice": dice}
+				"downs": downs, "took": took, "hand": String(hand), "offer": offer.map(func(one: Array) -> Array: return [String(one[0]), String(one[1])]), "dice": dice}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
@@ -65,6 +67,7 @@ class State:
 		made.seconds = float(from.get("seconds", 0.0))
 		made.kills = int(from.get("kills", 0))
 		made.downs = int(from.get("downs", 0))
+		made.took = float(from.get("took", 0.0))
 		made.hand = StringName(from.get("hand", ""))
 		for one: Variant in from.get("offer", []):
 			made.offer.append([StringName((one as Array)[0]), StringName((one as Array)[1])])
@@ -176,6 +179,7 @@ static func give_up(of: State, which: int) -> void:
 ## Once the run has begun.
 func begin() -> void:
 	run.well_health = run.tuning.well_health * state.well
+	run.wear.put_on(state.took)
 	run.wave = TUNING.waves[state.at]
 	run.first_wave = run.wave + 1
 	for kit in run.kits:
@@ -228,6 +232,7 @@ func leg_over(held: bool) -> void:
 	state.seconds += Cycle.director().play_time
 	state.kills += run.kills
 	state.downs += run.taln().downs
+	state.took = run.wear.took
 	state.hand = run.hand.id
 	if held:
 		state.at += 1

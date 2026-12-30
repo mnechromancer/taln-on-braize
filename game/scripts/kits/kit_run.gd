@@ -129,6 +129,8 @@ var music: KitMusic
 var speed: KitSpeed
 ## What he left on this map before (P2-94).
 var remains: KitRemains
+## What blows take off him (P2-134).
+var wear: KitWear
 ## What hangs under the map (P2-112).
 var roots: KitRoots
 ## Whether a light behind the map went out with this run (1), or came back (-1).
@@ -259,6 +261,8 @@ func _ready() -> void:
 		gates.name = "KitGates"
 		add_child(gates)
 		gates.set_up(self)
+	wear = KitWear.new(self)
+	add_child(wear)
 	figures.set_up(self)
 	if layout.tally_wide > 0.0:
 		tally = KitTally.new(self)
@@ -376,6 +380,7 @@ func reset_for_cycle() -> void:
 		gates.reset()
 	shots.clear_all()
 	taln().reset_body(taln().home)
+	wear.clear()
 	camera().recenter()
 
 
@@ -767,6 +772,7 @@ func _physics_process(delta: float) -> void:
 	bets.tick(delta)
 	noticed.tick(delta)
 	remains.tick(delta)
+	wear.tick(delta)
 	if gates:
 		gates.tick(delta)
 	_watch_well()

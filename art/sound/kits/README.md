@@ -1,6 +1,6 @@
 # The four-kit run's sounds (P2-84)
 
-129 sounds, 247 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
+136 sounds, 255 files, all made by arithmetic in `src/sounds.js` with the lane's tools (`../lane/src/synth.js`):
 no recordings, no packages. The same two files run in the page where each can be heard.
 
 ```
@@ -35,6 +35,7 @@ Then let Godot import them: `--headless --editor --quit --path game`.
 | `skid` | He slides | Over the ground on what is left of a throw | 1 |
 | `heart` | His heart | While he has little Health left | 1 |
 | `hurt` | He is struck | Every time it costs him Health | 3 |
+| `plate_off` | A plate comes off him | After so many blows (P2-134) | 2 |
 | `gone` | He goes down | His body gives out | 1 |
 | `back` | He stands again | At the Well | 1 |
 | `notyet` | Not ready | A button pressed too early | 1 |
