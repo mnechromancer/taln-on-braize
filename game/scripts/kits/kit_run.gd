@@ -65,6 +65,8 @@ const EYE_OPEN := 4.5
 const EYE_EVERY := 8.0
 ## Told of one that opens no farther off than this.
 const EYE_NEAR := 60.0
+## As high as his own eyes (m).
+const EYE_FROM := 1.6
 ## Those who weren't there are counted together for so long, and said no oftener than that.
 const GONE_TOGETHER := 0.3
 const GONE_AGAIN := 1.5
@@ -1061,11 +1063,27 @@ func _open_eyes(delta: float) -> void:
 	if _next_eye > 0.0:
 		return
 	_next_eye = EYE_EVERY
+	var told: float = EYE_NEAR
+	var at := Vector3.INF
 	for stone in foe_stones():
-		stone.open_an_eye(rng.randi() % stone.eyes.size(), EYE_OPEN)
-		if plague().in_hand and stone.gap_to(_taln.global_position) < EYE_NEAR:
-			say(KitText.EYE_OPENS)
-			sounds.play(&"eye_opens", stone.global_position)
+		var which: int = rng.randi() % stone.eyes.size()
+		stone.open_an_eye(which, EYE_OPEN)
+		if plague().in_hand and stone.gap_to(_taln.global_position) < told and has_a_shot_at(stone, which):
+			told = stone.gap_to(_taln.global_position)
+			at = stone.eye_at(which)
+	# Only of the nearest one.
+	if at.is_finite():
+		say(KitText.EYE_OPENS % from_him(at))
+		sounds.play(&"eye_opens", at)
+
+
+## Whether nothing but the stone it is in stands between him and this eye (P2-130):
+## round that one he can go.
+func has_a_shot_at(stone: KitFoeStone, which: int) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(_taln.global_position + Vector3.UP * EYE_FROM, stone.eye_at(which), PlagueKit.SOLID)
+	query.exclude = [_taln.get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == stone or stone.is_ancestor_of(hit.collider)
 
 
 ## Anyone they can throw at round here.
@@ -1479,8 +1497,10 @@ func aim_icon() -> StringName:
 	return own if own != &"" else &"fortress" if breaker.is_shut else breaker.icon()
 
 
-## What he should do now, for the HUD.
+## What he should do now, for the HUD: nothing any more once it is over.
 func aim_text() -> String:
+	if over:
+		return ""
 	if says_well():
 		return KitText.of_well(KitText.AIM_WELL, layout)
 	if story.march and story.march.aim_text() != "":

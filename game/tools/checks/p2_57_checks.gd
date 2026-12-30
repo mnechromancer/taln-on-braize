@@ -186,7 +186,11 @@ func _check_storm() -> void:
 	taln.rise()
 
 	run._end(Cycle.Outcome.HELD)
+	_check("Once it is over nothing says any more what he should do", run.over and run.aim_text() == "", run.aim_text())
 	await _to_the_end()
+	var says: Array[Node] = run.get_node(^"KitMenu").find_children("*", "Label", true, false)
+	_check("At a town it is the town that stands", says.any(func(one: Label) -> bool: return one.is_visible_in_tree() and one.text == KitText.TOWN_HELD)
+			and not says.any(func(one: Label) -> bool: return one.is_visible_in_tree() and one.text.contains("Well")), "")
 	_check("What he does there is kept apart: no station Held, no mark, no memory due", meta.stations_held.is_empty() and meta.station_marks == 0
 			and meta.memories_due == 0 and meta.past_best.has(&"eleven"), "%s" % [meta.past_best])
 

@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.44 — 2026-12-30 (P2-130: The Long Watch, The Gates, two runs on Roshar, and 116 pieces of talk)
+
+Four more strangers, one each, got the pictures of a whole run at The Long Watch, The Gates, Eleven Years and The Night Before. All nine stations and all five runs on Roshar but The Shelf have been looked at like this now.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Once a run is over nothing says any more what he should do | `KitRun.aim_text`, `KitHud` | "Bring it down. It has 71 m left to the town" stood over the Thunderclast as it lay there |
+| 2 | "An eye opens on your left. Shoot it", for the nearest one only, and neither that nor its arrow with a wall between | `KitRun.has_a_shot_at`, `KitEyeMark`, `KitText.EYE_OPENS` | One stood before a wall and was told to shoot an eye, another saw none anywhere |
+| 3 | At a town the end screen says "The town stands" or "They took the town" | `KitText.TOWN_HELD`, `TOWN_CLOSED`, `KitMenu` | "The Well stands", and there was none |
+| 4 | The first bet's card comes at once, before whatever else waits | `KitHud` | Its bar ran while another card was up, and what a bet is came after that |
+| 5 | The card about a kit that is his again goes once he takes that kit, and doesn't come where he has it already | `KitHud._is_taken` | "It fights by itself until you take it" (v2.42), and it was in his hand |
+| 6 | "2 waves, then a break", and in it "A break. Nobody comes" | `KitText.WAVES_LEFT`, `LAST_WAVE`, `SPELL` | "Then quiet": two asked what that changes |
+| 7 | "Student knows this kit. Scroll to change kits." "3 copies, the nearest 114 m from the town." "4 of theirs ill." "Where the left Fortress was you get a shield, a sling and a bull now." "You missed Toa'uma's bet. 1 stone in his pot." "The Well stands, so one of the nine lights behind it went out. 8 to go." What the storm does, who the copies are, that the five runs are their own | `KitText` | "Take another": take what? "4 of them": of whom? "In his pot": whose? The light is the seventh stranger's question about it |
+| 8 | At The Gates Toa'uma says first that there are three gaps | `gates.begin` | "One of them is shut." Of what? |
+| 9 | 116 new pieces of talk, each with one long, uneven line in it: what he has told and what comes back, the whole way, after a run, places and their lights, what he left, bets, the quiet | `KitTalkText.BOOK` | Blind rounds 137 to 139, a judge a sheet, fourteen pieces of one work each: with them 3 of 22 sheets are called a model's, mean 20 of 100, people's 7. The whole book is at 22, before at 28 |
+
 ### v2.43 — 2026-12-30 (P2-129: the way down, the ferry, the pass and the lake)
 
 Four more strangers, one each, got the pictures of a whole run at Ninefold Descent, The Ferry, The Pass and The Lake.

@@ -739,8 +739,10 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		else:
 			_march_ended(outcome == Cycle.Outcome.HELD)
 		return
-	_open(&"end", title if title != "" else KitText.HELD if outcome == Cycle.Outcome.HELD else KitText.CLOSED, "")
 	var held: bool = outcome == Cycle.Outcome.HELD
+	if title == "" and run.layout.goal == KitMapLayout.Goal.TOWN:
+		title = KitText.TOWN_HELD if held else KitText.TOWN_CLOSED
+	_open(&"end", title if title != "" else KitText.HELD if held else KitText.CLOSED, "")
 	if run.story.is_on():
 		_talk(run.story.talk.last_words(held))
 	var big := HBoxContainer.new()

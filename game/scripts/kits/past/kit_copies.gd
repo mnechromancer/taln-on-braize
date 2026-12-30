@@ -208,7 +208,7 @@ func shown() -> Dictionary:
 	if near == null:
 		return {"icon": &"copies", "text": KitText.COPIES_NONE, "share": -1.0, "hot": false}
 	var off: float = near.at.distance_to(run.well_at())
-	return {"icon": &"copies", "text": KitText.COPIES_NEAR % [copies.size(), roundi(off)],
+	return {"icon": &"copies", "text": KitText.counted(KitText.COPIES_NEAR % [copies.size(), roundi(off)]),
 			"share": clampf(1.0 - off / run.map_rect.size.y, 0.0, 1.0), "hot": off < 34.0}
 
 

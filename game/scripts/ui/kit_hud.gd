@@ -289,7 +289,8 @@ func set_up() -> void:
 	_bet.set_up(run)
 	run.bets.asked.connect(func(_which: KitBet, _many: int) -> void:
 		if Meta.state().know_kit_hint(&"bet"):
-			card(KitText.BET_CARD[0], KitText.BET_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"bet"))
+			# Its bar runs already.
+			card_now(KitText.BET_CARD[0], KitText.BET_CARD[1], KitLook.PALETTE.color(&"honor"), &"bet"))
 	run.combo_done.connect(_on_combo)
 	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT, &"", &"hand"))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:
@@ -1088,6 +1089,8 @@ func _process(delta: float) -> void:
 	var dt: float = KitClock.real_delta(delta)
 	_aim.text = KitText.with_buttons(run.aim_text())
 	_aim_icon.shown = run.aim_icon()
+	# Its row stays, or the bars under it would jump.
+	(_aim.get_parent() as Control).modulate.a = 0.0 if _aim.text.is_empty() else 1.0
 	_show_well()
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
@@ -1149,11 +1152,11 @@ func _process(delta: float) -> void:
 	_put_card_aside()
 	var waits: bool = _card.visible and _card_waits() and (_card_up < TEACH_MOST if not _teaches.is_empty() else _next_card() < 0 and _card_up < CARD_MOST)
 	# He has done it: long enough to see that he has, then the next.
-	if not _teaches.is_empty() and not waits and _card_up > TEACH_LEAST:
+	if (not _teaches.is_empty() and not waits or _is_taken(_shown)) and _card_up > TEACH_LEAST:
 		_card_left = minf(_card_left, TEACH_AFTER)
 	if _card_left <= 0.0 and not waits:
 		# What he has found himself meanwhile he isn't told any more.
-		_cards.assign(_cards.filter(func(one: Array) -> bool: return one.size() <= 5 or not _has_used(one[5], one[6])))
+		_cards.assign(_cards.filter(func(one: Array) -> bool: return not _is_taken(one) and (one.size() <= 5 or not _has_used(one[5], one[6]))))
 		var which: int = _next_card()
 		_card.visible = which >= 0
 		if _card.visible:
@@ -1181,6 +1184,11 @@ func _process(delta: float) -> void:
 		_card.position = _root.size - _card.size - Vector2(16.0 - CARD_FROM * (1.0 - there), 14.0)
 	_see_what_is_taken()
 	_show_pops(dt)
+
+
+## "It fights by itself until you take it", and he has taken it (P2-130).
+func _is_taken(one: Array) -> bool:
+	return not one.is_empty() and one[1] == KitText.KIT_BACK and run.hand.id == one[4]
 
 
 ## The card that comes next. One about a button of a kit he hasn't in his hand
@@ -1359,7 +1367,7 @@ func _show_elites() -> void:
 		var state: String = run.foes.state_text(there[i])
 		(bar.icon as KitIcon).shown = there[i].type.id
 		(bar.name as Label).text = KitText.FOES[there[i].type.id][0] if names_things() else ""
-		(bar.does as Label).text = state if names_things() else KitText.state_alone(state)
+		(bar.does as Label).text = KitText.with_buttons(state if names_things() else KitText.state_alone(state))
 		(bar.does as Label).visible = not state.is_empty()
 		var shut: StringName = there[i].shut
 		(bar.lock as Control).visible = shut != &""

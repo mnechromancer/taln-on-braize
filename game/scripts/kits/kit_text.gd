@@ -105,7 +105,7 @@ const SHUT_TO := "It has learned %s"
 const TIPPED := "You tipped it over"
 ## What to do about it, beside the picture of the kit it is shut to, while that one is in his hand.
 ## They go on from its name; where it has none, `state_alone` makes a sentence of its own.
-const STATE_SHUT := "knows this kit. Take another"
+const STATE_SHUT := "knows this kit. {switch}"
 ## The same where he can't.
 const STATE_SHUT_WAIT := "knows this one. Leave it for now"
 const STATE_STUCK := "is stuck. Hit it now"
@@ -114,7 +114,7 @@ const WON := "Better minions"
 ## The game has made the picture easier to draw.
 const PLAINER := ["Bigger pixels", "It was slow before. Settings, Picture puts them back."]
 const NO_GLOW := ["The glow is off", "It was slow before. Settings, Picture puts it back."]
-const WON_LINE := "You get a shield, a sling and a bull on the %s road. Whoever falls is back with the next wave."
+const WON_LINE := "Where the %s Fortress was you get a shield, a sling and a bull now. Whoever falls is back with the next wave."
 
 const START_TITLE := "Taln"
 const START_LINE := "He keeps them out of the Well. There are a lot of them."
@@ -219,7 +219,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"sleep",
 		"name": "The Long Watch",
 		"kit": "\"This is my grandmother's. You have to feed it every day.\"",
-		"rule": "You get no quiet between the waves.",
+		"rule": "You get no break between the waves.",
 	},
 	&"gates": {
 		"icon": &"way_out",
@@ -268,7 +268,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 ## the station he knows it from: [name, line].
 const ALSO: Dictionary[StringName, Array] = {
 	&"shelf": ["Your footing", "You fall through if you stand where you just landed."],
-	&"watch": ["Sleep", "You get no quiet between the waves."],
+	&"watch": ["Sleep", "You get no break between the waves."],
 	&"quiet_field": ["Your map", "It only shows who is near, and nobody warns you about the Well."],
 	&"parting": ["Being sure", "Half of them aren't there. Those have no shadow."],
 	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
@@ -330,19 +330,19 @@ const TRY_ROW := "Try any of the nine"
 const TRY_NOTE := "For testing. You have what the stations before it give, and nothing is kept."
 const PAST_ROW := "Roshar, before"
 const PAST_LINE := "Desolations he remembers.\nYou have everything there."
-const PAST_NOTE := "They are apart from the nine stations and change nothing there."
+const PAST_NOTE := "Five runs of their own, long before Braize. They change nothing at your stations."
 const PAST: Dictionary[StringName, Dictionary] = {
 	&"eleven": {
 		"icon": &"storm",
 		"name": "Eleven Years",
 		"kit": "\"The long one. About the sixth year, I think.\"",
-		"rule": "Storms come from the east. Where the ground gets stripes you're out of them, or up in the air.",
+		"rule": "Storms come from the east and hurt whoever they hit. Before one, some ground gets stripes. Stand there, or be up in the air.",
 	},
 	&"night": {
 		"icon": &"copies",
 		"name": "The Night Before",
 		"kit": "\"Stand still! When you walk, they walk.\"",
-		"rule": "You go up the road, they go down it to the town.",
+		"rule": "Black copies of you go for the town. Every step you take up the road, they take down it.",
 	},
 	&"ferry": {
 		"icon": &"ferry",
@@ -370,7 +370,7 @@ const PAST_WELL: Dictionary[StringName, String] = {
 	&"pass": "People",
 	&"lake": "Huts",
 }
-const STORM_COMES := "A storm is coming. Stand on the stripes"
+const STORM_COMES := "A storm is coming. Get onto the striped ground"
 const STORM_OVER := "The storm is past. Everything is ready again"
 const STORM_IN := "Storm in %d"
 const STORM_NOW := "Storm"
@@ -379,7 +379,7 @@ const STORM_NEXT := "Next storm"
 const STORM_RIDDEN := "It takes you along"
 const END_STORMS := "%d storms took %d of them"
 const COPIES_NONE := "No copies yet"
-const COPIES_NEAR := "%d of them, the nearest %d m from the town"
+const COPIES_NEAR := "%d copies, the nearest %d m from the town"
 const END_COPIES := "%d copies of you broken, %d got into the town"
 const FERRY_AIM := "Keep them off the landing while the people cross."
 const FERRY_ALONE := "The boats are gone. Stay up as long as you can."
@@ -524,9 +524,9 @@ const KNACK_OFFER := "%s, one of two ways"
 const KNACK_OFFER_LINE := "You pick how you do something with it."
 const YOUR_WAYS := "Your ways"
 const LIGHT := "Next ability"
-const SPELL := "A quiet spell"
-const WAVES_LEFT := "%d more waves, then quiet"
-const LAST_WAVE := "Last wave, then quiet"
+const SPELL := "A break. Nobody comes"
+const WAVES_LEFT := "%d waves, then a break"
+const LAST_WAVE := "Last wave, then a break"
 ## Where it never gets quiet.
 const WAVE_NOW := "Wave %d"
 const ASK_NOW := "Press {f}"
@@ -563,10 +563,10 @@ const FELL_ILL := "%d fell ill"
 ## Struck at The Parting, and nobody was there.
 const NOT_THERE := "%d not there"
 const FAR := "%d m"
-const ILL := "%d of them ill"
+const ILL := "%d of theirs ill"
 const STONE := "%d stone"
 const MOTES := "%d motes   %d of %d"
-const EYE_OPENS := "An eye opens. Shoot it"
+const EYE_OPENS := "An eye opens %s. Shoot it"
 const NO_STONE := "You need %d stone"
 const UNDER_IT := "%d under it"
 const MORE_STONE := "+%d stone"
@@ -611,7 +611,7 @@ const WHEEL: Dictionary[StringName, String] = {
 	&"out": "The stones fly out. Get in close, or far away",
 	&"stuck": "Its stones are stuck. Go in and hit it",
 }
-const TOWER_FELL := "They broke a tower of yours %s"
+const TOWER_FELL := "They broke your tower %s"
 ## Where something is, from him.
 const FROM_HIM: Dictionary[StringName, String] = {
 	&"ahead": "ahead of you", &"behind": "behind you", &"left": "on your left", &"right": "on your right",
@@ -639,6 +639,9 @@ const STAYS_WHAT: Dictionary[StringName, Array] = {
 }
 const HELD := "The Well stands"
 const CLOSED := "The Well is dark"
+## Where they go for a town (P2-130).
+const TOWN_HELD := "The town stands"
+const TOWN_CLOSED := "They took the town"
 const END_TIME := "%d:%02d"
 const END_KILLS := "%d of them down"
 const END_WELL := "Well at %d%%"
@@ -647,9 +650,9 @@ const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
-const LIGHT_OUT := "A light behind the map went out, one for each run you hold here. %d of 9 left"
-const LIGHT_LAST := "The last of the nine lights behind the map went out"
-const LIGHT_BACK := "A light behind the map is back. %d of 9 now"
+const LIGHT_OUT := "The Well stands, so one of the nine lights behind it went out. %d to go"
+const LIGHT_LAST := "The last of the nine lights behind the Well went out"
+const LIGHT_BACK := "The Well is dark, so one of the nine lights behind it came back. %d to go"
 ## The Well closed at a station: the next time there.
 ## What the run gave him, first on the end screen (P2-119): what he is asked once he
 ## goes on, and where he can go now.
@@ -703,9 +706,9 @@ const END_MOST: Dictionary[StringName, String] = {
 	&"crush": "%d under a wall",
 	&"sick": "%d burst at once",
 }
-const END_BET_DONE := "You did what he bet"
-const END_BET_FIRST := ["%d stone in his pot", "%d stones in his pot"]
-const END_BET_STONES := ["One more stone in his pot: %d", "%d more stones in his pot: %d"]
+const END_BET_DONE := "You did what Toa'uma bet you can't"
+const END_BET_FIRST := ["You missed Toa'uma's bet. %d stone in his pot", "You missed Toa'uma's bets. %d stones in his pot"]
+const END_BET_STONES := ["You missed Toa'uma's bet. %d stones in his pot now", "You missed %d of Toa'uma's bets. %d stones in his pot now"]
 const POT_STONES := ["", "One stone in his pot", "%d stones in his pot"]
 ## Under the three big numbers of the end screen.
 const BIG_TIME := "in all"
@@ -802,7 +805,7 @@ static func talk_icon(id: StringName) -> StringName:
 
 ## What there may be only one of.
 const ONE: Dictionary[String, String] = {
-	"motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
+	"waves": "wave", "motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
 	"more waves": "more wave"}
 
 

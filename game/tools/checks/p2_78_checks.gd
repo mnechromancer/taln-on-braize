@@ -117,6 +117,29 @@ func _check_eye() -> void:
 	_check("Eye: not from so far off", not arrow.visible, "")
 	taln.reset_body(stone.global_position + front * (stone.radius + 14.0))
 	_look_at(taln.global_position + front * 20.0)
+	await _seconds(0.5)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(4.0, 40.0, 4.0)
+	wall.add_child(shape)
+	wall.collision_layer = PlagueKit.SOLID
+	run.add_child(wall)
+	var said: Array[String] = []
+	run.said.connect(func(text: String) -> void: said.append(text))
+	run._next_eye = 0.0
+	await _seconds(0.1)
+	var eye: Vector3 = stone.eye_at(stone.open_left.find(stone.open_left.max()))
+	_check("Eye: he is told on which side one opens", said.has(KitText.EYE_OPENS % run.from_him(eye)), str(said))
+	said.clear()
+	wall.global_position = taln.global_position - front * 5.0
+	await _seconds(0.5)
+	_check("Eye: with a wall between them no arrow", not arrow.visible, "")
+	run._next_eye = 0.0
+	await _seconds(0.1)
+	_check("Eye: and nobody tells him", said.is_empty(), str(said))
+	wall.queue_free()
+	run._next_eye = 1.0e9
 	run.hands.take(run.meteor())
 	await _seconds(0.5)
 	_check("Eye: nor with a kit that doesn't shoot at eyes", not arrow.visible, "")

@@ -2,7 +2,8 @@ class_name KitEyeMark
 extends KitPointer
 ## Where the eye is that has just opened, as long as he doesn't see it (P2-103):
 ## through the pot's eyes one stands over him, beside him or on the other side of
-## the stone. Only with the kit that shoots at eyes, and only near.
+## the stone. Only with the kit that shoots at eyes, only near, and not with a wall
+## between them (P2-130).
 
 var _stone: KitFoeStone
 var _which: int = 0
@@ -25,7 +26,7 @@ func _find() -> void:
 	var least: float = KitRun.EYE_NEAR
 	for stone in run.foe_stones():
 		for i in stone.eyes.size():
-			if stone.open_left[i] > 0.0 and stone.eye_at(i).distance_to(from) < least:
+			if stone.open_left[i] > 0.0 and stone.eye_at(i).distance_to(from) < least and run.has_a_shot_at(stone, i):
 				least = stone.eye_at(i).distance_to(from)
 				_stone = stone
 				_which = i

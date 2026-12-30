@@ -490,6 +490,21 @@ func _check_cards_of_another_kit() -> void:
 	hands.take(run.meteor())
 	await _ticks(3)
 	_check("Another kit: with Meteor back in his hand it comes again", hud._card.visible and hud._card_name.text == first, hud._card_name.text)
+	# P2-130: "it fights by itself until you take it", and he has it.
+	hud._cards.clear()
+	hud._teaches.clear()
+	hud.card(KitText.NAMES[&"earth"], KitText.KIT_BACK, Color.WHITE, &"", &"earth")
+	hud._card.visible = false
+	hud._card_left = 0.0
+	await _ticks(3)
+	_check("A kit that is his again: a card says that it fights by itself", hud._card.visible and hud._card_name.text == KitText.NAMES[&"earth"], hud._card_name.text)
+	hands.take(run.earth())
+	hud._card_up = KitHud.TEACH_LEAST
+	await _seconds(KitHud.TEACH_AFTER + 0.3)
+	_check("A kit that is his again: he takes it, and the card goes", not hud._card.visible, hud._card_name.text)
+	hud.card(KitText.NAMES[&"earth"], KitText.KIT_BACK, Color.WHITE, &"", &"earth")
+	await _ticks(3)
+	_check("A kit that is his again: and doesn't come while he has it", not hud._card.visible, hud._card_name.text)
 
 
 ## The small line over what somebody says is only ever of the same talk.

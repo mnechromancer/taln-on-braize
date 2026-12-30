@@ -226,7 +226,7 @@ func _check_student() -> void:
 	var hud: KitHud = run.get_node(^"KitHud")
 	var bar: Dictionary = hud._elites[0]
 	_check("The HUD shows which, and says what to do while it is in his hand", bar.lock.visible and bar.to.visible and bar.to.shown == &"meteor"
-			and (bar.does.visible and bar.does.text == KitText.STATE_SHUT) == (run.hand.id == &"meteor") and hud._kits[0].lock.visible and not hud._kits[1].lock.visible,
+			and (bar.does.visible and bar.does.text == KitText.with_buttons(KitText.STATE_SHUT)) == (run.hand.id == &"meteor") and hud._kits[0].lock.visible and not hud._kits[1].lock.visible,
 			"%s, %s" % [bar.to.shown, bar.does.text])
 	await _seconds(tuning.shut_seconds)
 	hp = _hp(foe)

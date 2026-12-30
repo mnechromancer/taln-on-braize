@@ -104,7 +104,7 @@ func _check_spells() -> void:
 	_check("Spells: nothing new while a set of waves comes, however much light he has", none, "%d waves" % run.wave)
 	_check("Spells: one new thing in the quiet spell after it", _came().size() == 1 and _came()[0].what == &"spores" and progress.in_spell()
 			and progress.share_text() == KitText.SPELL, _told())
-	var counting: Array[String] = ["2 more waves, then quiet", "1 more wave, then quiet", KitText.LAST_WAVE]
+	var counting: Array[String] = ["2 waves, then a break", "1 wave, then a break", KitText.LAST_WAVE]
 	_check("Spells: the bar counts down to it, and never seems to start again", said_then == counting,
 			str(said_then))
 	await _let_run(tuning.set_interval - tuning.spell_after - 4.0)
