@@ -1944,6 +1944,15 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.66 — 2026-12-30 (P2-152: practice on every map, and quicker)
+
+Found by somebody who presses everything at random, who practises now too (`--practice`).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **On a map with only round Fortresses, "Fortress" goes to one that has the other kind.** Nothing stood there, and the game went on with an error | `KitPractice.map_for` | Six of the maps have round ones |
+| 2 | **A Fortress and a Thunderclast have 0.7 times what the run's tuning gives them**, on every map (560 and 1,820). They had 1.8 times, what a run with everything from the start has | `KitPracticeTuning.stones`, `KitRun.full_health` | He uses one kit at a time there. My bot needed two minutes with one kit where it brought one down at all, and nobody learns from one try in two minutes. His fastest is the same thing on every map now |
+
 ### v2.65 — 2026-12-30 (P2-151: from a closed Well to practice and back)
 
 | # | Change | Where | Why |

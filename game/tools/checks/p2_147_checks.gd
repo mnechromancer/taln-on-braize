@@ -227,6 +227,7 @@ func _check_fortress() -> void:
 	await _seconds(1.0)
 	_check("A Fortress: up there is only its bar (P2-150)", _bars_there() == [run.layout.roads[practice.stone.road].id], str(_bars_there()))
 	var stone: KitFoeStone = practice.stone
+	_check("A Fortress: it has what the first stations' have, not what four kits get (P2-152)", is_equal_approx(stone.max_hp, run.tuning.outpost_health * tuning.stones), "%.0f" % stone.max_hp)
 	var at: Vector3 = stone.global_position
 	stone.hurt(1.0e9, at)
 	await _ticks(3)
@@ -281,6 +282,13 @@ func _check_round() -> void:
 	var there: KitMapLayout = KitMapLayout.of(KitPractice.map_for(KitPractice.WHEEL, here, maps))
 	_check("Round Fortress: it is on another map, everybody else is here", there != here and there.roads.any(func(road: KitRoad) -> bool: return road.fort == KitFoeStone.WHEEL)
 			and KitPractice.map_for(&"kit_lamp", here, maps) == &"two" and KitPractice.map_for(KitPractice.WHEEL, KitMapLayout.of(&"round"), maps) == &"round", "")
+	var without: Array[String] = []
+	for map: StringName in KitText.MAPS:
+		for id: StringName in [KitPractice.FORT, KitPractice.WHEEL]:
+			var goes_to: KitMapLayout = KitMapLayout.of(KitPractice.map_for(id, KitMapLayout.of(map), maps))
+			if not goes_to.roads.any(func(road: KitRoad) -> bool: return (road.fort == KitFoeStone.WHEEL) == (id == KitPractice.WHEEL)):
+				without.append("%s from %s on %s" % [id, map, goes_to.id])
+	_check("Round Fortress: from every map, both kinds are where he is taken (P2-152)", without.is_empty() and KitText.MAPS.size() > 8, str(without))
 	_check("Round Fortress: from Roshar he goes back to Braize", KitPractice.map_for(&"kit_lamp", KitMapLayout.of(&"lake"), maps) == maps[0], "")
 	KitPractice.chosen = KitPractice.WHEEL
 	await _open(&"round")

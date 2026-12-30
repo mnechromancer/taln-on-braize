@@ -16,6 +16,9 @@ extends Resource
 @export_range(5.0, 60.0, 0.5, "suffix:m") var stone_far: float = 24.0
 ## And a Thunderclast gets up by itself after so long.
 @export_range(0.0, 200.0, 1.0, "suffix:s") var kneels: float = 25.0
+## A Fortress and a Thunderclast have this many times what the run's tuning gives them, on
+## every map: about what they have at his first stations (P2-152).
+@export_range(0.05, 3.0, 0.05) var stones: float = 1.0
 ## This many times the Health they have at the start of a run.
 @export_range(0.1, 10.0, 0.05) var tougher: float = 1.0
 ## So many of a kind at once, by its id. One of anybody else.

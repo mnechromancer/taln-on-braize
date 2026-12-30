@@ -11,6 +11,7 @@ again = 2.2
 again_stone = 5.0
 stone_far = 24.0
 kneels = 25.0
+stones = 0.7
 tougher = 1.0
 many = Dictionary[StringName, int]({
 &"kit_bearer": 2,

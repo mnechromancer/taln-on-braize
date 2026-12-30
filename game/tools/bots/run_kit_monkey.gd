@@ -6,13 +6,14 @@ extends SceneTree
 ## nobody asked for, Taln off the map or gone, a camera that stays somewhere, things
 ## that pile up. Script errors show in its output by themselves.
 ##
-## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_monkey.gd -- --seeds=1,2 [--minutes=<m>] [--from=<map>] [--station=<id>] [--way=<1..9>] [--calm] [--sturdy] [--onward] [--pad]
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_monkey.gd -- --seeds=1,2 [--minutes=<m>] [--from=<map>] [--station=<id>] [--way=<1..9>] [--calm] [--sturdy] [--onward] [--practice] [--pad]
 ## --minutes: of the player's time, for each seed (10).
 ## --from: the map it begins on; without it one that goes with the seed.
 ## --calm: it leaves the menus and the pause alone and only plays.
 ## --station: it begins at that station, or on that run on Roshar. --way: on the whole way, from that place on.
 ## --onward: runs in free play go on until the Well closes (P2-144), unless it finds the row itself.
 ## --sturdy: the Well stands and the stones come down by themselves, so it sees the ends too, and what comes after them.
+## --practice: it practises (P2-147), on somebody else every twenty seconds.
 ## --pad: with a controller's buttons and sticks instead of keys.
 ## Nothing of the player's is touched, and no report is ever sent.
 
@@ -23,11 +24,15 @@ const WALK: Array[StringName] = [&"move_left", &"move_right", &"move_back", &"mo
 const PAGES: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept", &"ui_accept", &"ui_focus_next"]
 ## Seconds something may be wrong before it counts as stuck.
 const PATIENCE := 4.0
+## So long it practises on one of them.
+const ON_ONE := 20
 
 var rng := RandomNumberGenerator.new()
 var calm: bool = false
 var sturdy: bool = false
 var onward: bool = false
+var practice: bool = false
+var practised: Dictionary[StringName, int] = {}
 var pad: bool = false
 var station: StringName = &""
 var way: int = 0
@@ -72,6 +77,8 @@ func _run() -> void:
 			sturdy = true
 		elif arg == "--onward":
 			onward = true
+		elif arg == "--practice":
+			practice = true
 		elif arg == "--calm":
 			calm = true
 	Meta.state().redirect("user://monkey_meta.json")
@@ -120,6 +127,8 @@ func _one(run_seed: int, from: StringName) -> void:
 			Meta.state().mark_station(one.id, true)
 		KitMarch.chosen = KitMarch.fresh(story, way - 1)
 		from = story.stations[way - 1].map
+	if practice:
+		KitPractice.chosen = KitPractice.CROWD
 	paused = false
 	change_scene_to_file(KitMapLayout.scene_of(from))
 	await process_frame
@@ -146,10 +155,16 @@ func _one(run_seed: int, from: StringName) -> void:
 			_look(run)
 			if sturdy and not paused and run.hand != null:
 				_help_along(run)
+			if run.practice.on and not paused:
+				practised[run.practice.what] = practised.get(run.practice.what, 0) + 1
+			if practice and not paused and run.hand != null and int(clock) % ON_ONE == 0:
+				var next: StringName = KitPractice.ALL[rng.randi() % KitPractice.ALL.size()]
+				_note("practises on " + next)
+				(run.get_node(^"KitMenu") as KitMenu)._practise(next)
 	for action: StringName in held.keys():
 		_send(action, false)
 	held.clear()
-	print("seed %d: %d scenes, %d runs ended, maps %s" % [run_seed, starts, ends, maps])
+	print("seed %d: %d scenes, %d runs ended, maps %s%s" % [run_seed, starts, ends, maps, "" if practised.is_empty() else ", seconds of practice %s" % practised])
 
 
 # --- its hands -------------------------------------------------------------------
@@ -252,7 +267,7 @@ func _answer(run: KitRun, menu: KitMenu, pause: PauseMenu) -> void:
 			menu.press(which)
 		return
 	if pause.is_open:
-		var rows: Array[StringName] = [&"go_on", &"go_on", &"go_on", &"settings", &"controller", &"said", &"talk"]
+		var rows: Array[StringName] = [&"go_on", &"go_on", &"go_on", &"settings", &"controller", &"said", &"talk", &"practice", &"back_to"]
 		if rng.randf() < 0.06:
 			rows = [&"start_over"]
 		var row: StringName = rows[rng.randi() % rows.size()]

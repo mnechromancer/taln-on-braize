@@ -88,8 +88,9 @@ static func is_met(id: StringName, all: bool) -> bool:
 
 ## Where it can be: here, or on the first of the maps that has one.
 static func map_for(id: StringName, here: KitMapLayout, maps: Array[StringName]) -> StringName:
+	# On some maps every Fortress is a round one, on most of them none is.
 	var fits := func(map: KitMapLayout) -> bool:
-		return map.goal == KitMapLayout.Goal.WELL and (id != WHEEL or map.roads.any(func(road: KitRoad) -> bool: return road.fort == KitFoeStone.WHEEL))
+		return map.goal == KitMapLayout.Goal.WELL and (id not in [FORT, WHEEL] or map.roads.any(func(road: KitRoad) -> bool: return (road.fort == KitFoeStone.WHEEL) == (id == WHEEL)))
 	if fits.call(here):
 		return here.id
 	for map in maps:

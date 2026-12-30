@@ -395,6 +395,8 @@ func make_clast(kind: StringName) -> void:
 ## how often they have stood up again.
 func full_health(stone: KitFoeStone) -> float:
 	var much: float = tuning.breaker_health if stone.is_breaker else tuning.outpost_health
+	if practice.on:
+		return much * practice.tuning.stones
 	much *= (tuning.everything_health if _everything else progress.stone_size()) * story.stones() * onward.tougher()
 	return much if story.is_on() else much * (layout.clast_times if stone.is_breaker else layout.fortress_times)
 
