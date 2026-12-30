@@ -17,6 +17,9 @@ var cost: float = 0.0
 var nearest: Vector3 = Vector3.ZERO
 ## He is told now.
 var warns: bool = false
+## They are at the Well, wherever he is: somebody has just got in and more are near, or
+## there are a lot of them. What he has to do is that then, not the Fortress (P2-117).
+var presses: bool = false
 ## Metres the Thunderclast has left to go, INF while it doesn't walk.
 var stone_left: float = INF
 var stone_is_near: bool = false
@@ -24,15 +27,20 @@ var stone_is_near: bool = false
 var _run: KitRun
 var _left: float = 0.0
 var _again: float = 0.0
+## Seconds since somebody got in.
+var _since_in: float = INF
 
 
 func _init(of: KitRun) -> void:
 	_run = of
+	_run.well_hit.connect(func(_amount: float) -> void: _since_in = 0.0)
 
 
 func reset() -> void:
 	cost = 0.0
 	warns = false
+	presses = false
+	_since_in = INF
 	stone_left = INF
 	stone_is_near = false
 	_left = 0.0
@@ -41,6 +49,7 @@ func reset() -> void:
 
 func tick(delta: float) -> void:
 	_again -= delta
+	_since_in += delta
 	_left -= delta
 	if _left > 0.0:
 		return
@@ -51,6 +60,8 @@ func tick(delta: float) -> void:
 	# On until it is over or he is nearly there, so it doesn't come and go.
 	var was: bool = warns
 	warns = _run.story.tells_of_well() and cost >= tuning.watch_cost * (0.5 if was else 1.0) and far > tuning.watch_far * (0.6 if was else 1.0)
+	presses = _run.story.tells_of_well() and (cost >= tuning.watch_crowd * (0.5 if presses else 1.0)
+			or _since_in < tuning.watch_since_in and cost >= tuning.watch_cost * 0.5)
 	if warns and not was and _again <= 0.0:
 		_again = tuning.watch_again
 		warned.emit()

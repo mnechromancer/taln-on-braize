@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.31 — 2026-12-30 (P2-117: what two strangers found at The Gates and on Three roads)
+
+Pictures of two bot runs, every 20 s, shown to two judges who know nothing of the game.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | While they are at the Well, "Get them away from the Well." with the Well's picture stands where "Break the Fortress." stood, and pulses red. That is so from the moment one gets in while more are near (what is near costs 5 or more), or once what is near costs 25. It is over when nobody got in for 4 s, or fewer than half are left. The Thunderclast on its last metres still comes first. Nothing of it where nothing warns him, where kits have no names, or on Roshar runs with a line of their own | `KitWatch.presses`, `KitRun.says_well`, `watch_crowd`, `watch_since_in` | The Well went dark under "Break the Fortress." |
+| 2 | No stories and no bets then either | `KitTalk.is_urgent` | |
+| 3 | What they tell each other, and a bet, stand below an elite's bar while there is one | `KitHud._put_talk` | They lay over the left one of two |
+| 4 | A menu over the run: what was just said over the middle goes while it is up | `KitHud._notification` | It stood behind the menu's title |
+| 5 | A Fortress or a Thunderclast that comes between the camera and him gets a hole of 1.1 m along that line, in pieces of 20 cm. Only then: a hole that is always there tears up stones that hide nothing | `KitLook.make_room`, `hides_him`, `him_room` in the shaders | He was gone behind a foot of the Fortress. The camera comes in for the middle of a stone, not for what sticks out of it |
+| 6 | Through the sight nothing of theirs is drawn within 6 m of the eye (2.5 m otherwise) | `eye_room_sight` | Aiming from under a Fortress was a picture of one stone |
+| 7 | "An eye opens. Shoot it", was "An eye opens" | `KitText.EYE_OPENS` | |
+| 8 | The end screen in free play without its four lines about kinds of ground. The log keeps them | `KitMenu`, `KitRun.by_ground` | Nobody asked what they were for, and they pushed the buttons down |
+
 ### v2.30 — 2026-12-30 (P2-116: Toa'uma bets that Taln can't)
 
 At his stations, from the second one on. Nothing of it is needed to Hold a station.

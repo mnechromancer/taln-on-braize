@@ -924,8 +924,11 @@ func _fit_talk() -> void:
 ## A call under the bars, where he looks. What they tell each other at the left: it
 ## can wait, and the fight is in the middle (P2-115).
 func _put_talk() -> void:
-	_talk.position = Vector2(roundf((_root.size.x - _talk.size.x) * 0.5), _top_column.position.y + _top_column.size.y + 6.0) if _talk_calls \
-			else STORY_AT + Vector2.DOWN * (_bet.size.y + 6.0 if _bet.visible else 0.0)
+	var under: float = _top_column.position.y + _top_column.size.y + 6.0
+	# An elite's bar is as wide as what it says, and there can be two of them (P2-117).
+	_bet.position = Vector2(STORY_AT.x, maxf(STORY_AT.y, under) if _elites.any(func(bar: Dictionary) -> bool: return (bar.cell as Control).visible) else STORY_AT.y)
+	_talk.position = Vector2(roundf((_root.size.x - _talk.size.x) * 0.5), under) if _talk_calls \
+			else _bet.position + Vector2.DOWN * (_bet.size.y + 6.0 if _bet.visible else 0.0)
 
 
 ## Taln looks like what he has given up.
@@ -994,6 +997,13 @@ func _pop(text: String, at: Vector3) -> void:
 
 # --- every frame -----------------------------------------------------------------
 
+## A menu comes up over it: what was just said would stand behind its title (P2-117).
+func _notification(what: int) -> void:
+	if _line and what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]:
+		_line.visible = what == NOTIFICATION_UNPAUSED
+		_warning.visible = what == NOTIFICATION_UNPAUSED and _warning_left > 0.0
+
+
 func _process(delta: float) -> void:
 	if run.hand == null or run.last_look or (run.first_look and run.first_look.covers()):
 		visible = false
@@ -1001,7 +1011,7 @@ func _process(delta: float) -> void:
 	visible = true
 	var dt: float = KitClock.real_delta(delta)
 	_aim.text = KitText.with_buttons(run.aim_text())
-	_aim_icon.shown = &"fortress" if run.breaker.is_shut else run.breaker.icon()
+	_aim_icon.shown = KitMenu.GOAL_ICONS[run.layout.goal] if run.says_well() else (&"fortress" if run.breaker.is_shut else run.breaker.icon())
 	_show_well()
 	for stone in run.outposts:
 		_show_stone(_bars[run.layout.roads[stone.road].id], stone)
@@ -1180,7 +1190,7 @@ func _show_well() -> void:
 	# Whoever got in shows for a moment, also where nobody warns him.
 	var lit: float = beat * 0.8 if now else _well_lost.fresh()
 	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), lit)
-	_aim.add_theme_color_override(&"font_color", TEXT.lerp(KitLook.foe_crack(), 0.35 + 0.65 * beat) if run.watch.stone_is_near else TEXT)
+	_aim.add_theme_color_override(&"font_color", TEXT.lerp(KitLook.foe_crack(), 0.35 + 0.65 * beat) if run.watch.stone_is_near or run.says_well() else TEXT)
 
 
 ## His Health comes back by itself, and while it does it says so.

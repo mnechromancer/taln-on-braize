@@ -313,6 +313,9 @@ func _process(delta: float) -> void:
 	# Where he is, and how much of what he raised in front of the camera is left out: none in a far view.
 	var him: Vector3 = run.taln().get_global_transform_interpolated().origin
 	_push(&"kit_him", Vector4(him.x, him.y, him.z, 0.0 if run.is_looking() else 1.0 - smoothstep(0.0, 0.3, run.camera().far_share)))
+	KitLook.through_sight = run.camera().sight_share
+	KitLook.eye = run.camera().view_camera().global_position
+	KitLook.him = him
 	if _dressed == null:
 		return
 	marks.close(delta, tuning.strike_seconds)

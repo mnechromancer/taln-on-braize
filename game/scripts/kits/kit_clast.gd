@@ -37,6 +37,8 @@ var _clock: float = 0.0
 var _turned: float = 0.0
 var _look := Vector2.ZERO
 var _wind: float = 0.0
+## How wide what stands in the way is, metres from its middle (KitFoeStone).
+var wide: float = 0.0
 var _threw: float = 9.0
 var _recoil: float = 0.0
 var _walks: float = 0.0
@@ -89,6 +91,7 @@ func set_up(of_it: KitClastTuning) -> void:
 	for look: ShaderMaterial in [stone_look, crack_look]:
 		look.set_shader_parameter("raised_by_him", tuning.cut_high)
 		look.set_shader_parameter("eye_room", KitLook.sides.eye_room)
+		look.set_shader_parameter("him_room", 0.0)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -189,6 +192,7 @@ func come_apart(rng: RandomNumberGenerator) -> void:
 func _process(delta: float) -> void:
 	if tuning == null:
 		return
+	KitLook.make_room([stone_look, crack_look], global_position, wide, delta)
 	_clock += delta
 	if not _rubble.pieces.is_empty():
 		_fall(delta)

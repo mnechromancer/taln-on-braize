@@ -751,7 +751,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		else:
 			facts.add_child(MenuLook.fact(one[0], one[1]))
 	big.visible = big.get_child_count() > 0
-	for line in ground_lines() + next_lines(outcome):
+	for line in next_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
 	_stays()
 	if run.story.is_past():
@@ -1005,24 +1005,7 @@ func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 	var lines: Array[String] = []
 	for one in end_facts():
 		lines.append(one[1])
-	return lines + ground_lines() + next_lines(outcome)
-
-
-## How he did on each kind of ground, where a map has more than one. In free play:
-## that is where he tries his kits out, at a station it is only four lines more.
-func ground_lines() -> Array[String]:
-	var lines: Array[String] = []
-	if run.story.is_on():
-		return lines
-	var on: Dictionary[StringName, KitRun.OnGround] = run.on_ground()
-	if on.size() < 2:
-		return lines
-	for kind in on:
-		var one: KitRun.OnGround = on[kind]
-		if one.seconds >= 10.0:
-			lines.append(KitText.END_GROUND % [KitText.GROUNDS[kind][0], int(one.seconds) / 60, int(one.seconds) % 60,
-					roundi(one.kills * 60.0 / one.seconds), roundi(one.hurt * 60.0 / one.seconds)])
-	return lines
+	return lines + next_lines(outcome)
 
 
 func option_texts() -> Array[String]:

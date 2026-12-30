@@ -23,6 +23,8 @@ func _run() -> void:
 	await _check_ways_out()
 	await _check_left()
 	await _check_words()
+	await _check_under_elites()
+	await _check_behind_menu()
 
 
 func _begin(kit: StringName = &"meteor", everything: bool = true) -> void:
@@ -341,3 +343,36 @@ func _shade() -> float:
 		if one is TextureRect and (one as TextureRect).texture is GradientTexture2D:
 			return ((one as TextureRect).texture as GradientTexture2D).gradient.sample(0.55).a
 	return 0.0
+
+
+## Two elites have a bar as wide as what they say at the left (P2-117).
+func _check_under_elites() -> void:
+	await _begin()
+	run.story.spoke.emit(KitTalkText.TALN, "No. That was the other one.")
+	hud._talk_calls = false
+	await _ticks(3)
+	_check("Elites: without one a story stands at its place", hud._talk.position == KitHud.STORY_AT, "%s" % hud._talk.position)
+	for kind: String in ["duelist", "porter"]:
+		run.foes.send(load("res://data/swarm/kits/kit_%s.tres" % kind), taln.global_position + Vector3(12.0, 0.0, -20.0))
+	await _ticks(6)
+	await process_frame
+	var cells: Array[Rect2] = []
+	for bar: Dictionary in hud._elites:
+		if (bar.cell as Control).visible:
+			cells.append((bar.cell as Control).get_global_rect())
+	_check("Elites: with two it stands clear of their bars", cells.size() == 2 and hud._talk.visible
+			and cells.all(func(cell: Rect2) -> bool: return not cell.intersects(hud._talk.get_global_rect())), "%s, the talk %s" % [cells, hud._talk.get_global_rect()])
+
+
+## A menu comes up over the HUD: what was just said isn't behind its title.
+func _check_behind_menu() -> void:
+	await _begin()
+	run.say("The left road is open.")
+	await _ticks(2)
+	var before: bool = hud._line.visible
+	paused = true
+	await process_frame
+	var during: bool = hud._line.visible
+	paused = false
+	await process_frame
+	_check("Menu: the line in the middle goes while one is up, and comes back", before and not during and hud._line.visible, "%s, %s, %s" % [before, during, hud._line.visible])

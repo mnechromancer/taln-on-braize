@@ -1044,19 +1044,6 @@ func _count_ground(delta: float) -> void:
 	_counted_health = health
 
 
-## by_ground, all his kits together.
-func on_ground() -> Dictionary[StringName, OnGround]:
-	var out: Dictionary[StringName, OnGround] = {}
-	for key in by_ground:
-		var kind := StringName(key.get_slice(".", 0))
-		if not out.has(kind):
-			out[kind] = OnGround.new()
-		out[kind].seconds += by_ground[key].seconds
-		out[kind].kills += by_ground[key].kills
-		out[kind].hurt += by_ground[key].hurt
-	return out
-
-
 ## Everybody on the map.
 func everyone() -> PackedInt32Array:
 	var middle: Vector2 = map_rect.get_center()
@@ -1465,8 +1452,16 @@ func goal_stone() -> KitFoeStone:
 	return story.past.goal(best) if story.past else best
 
 
+## They are at the Well, and that comes before whatever else he is after (P2-117).
+func says_well() -> bool:
+	return watch.presses and not watch.stone_is_near and not story.has_rule(KitStation.Rule.NAMES) \
+			and not (story.past and story.past.aim_text() != "")
+
+
 ## What he should do now, for the HUD.
 func aim_text() -> String:
+	if says_well():
+		return KitText.of_well(KitText.AIM_WELL, layout)
 	if story.march and story.march.aim_text() != "":
 		return story.march.aim_text()
 	if story.past and story.past.aim_text() != "":

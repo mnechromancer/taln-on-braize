@@ -143,6 +143,7 @@
 | P2-114: Seven loud, rambling talks with a picture each (spec v2.28) | Feature | 🔶 In Progress — built, blind-tested, run on Linux; **your Mac next** |
 | P2-115: What two more strangers found at The Muster and Where He Kept the Count: stories at the left, who hit him, stones right before the eye, a shorter end screen (spec v2.29) | Feature | 🔶 In Progress — built, run on Linux; **your Mac next** |
 | P2-116: Toa'uma bets that Taln can't: eight things to try in a run, he shouts when Taln does them, a stone goes into the pot when he doesn't (spec v2.30) | Feature | 🔶 In Progress — built, blind-tested, run on Linux; **your Mac next** |
+| P2-117: What two strangers found at The Gates and on Three roads: the Well comes first while they are at it, stories off the elites' bars, a hole in whatever hides him (spec v2.31) | Fix | 🔶 In Progress — built, checked on Linux; **your Mac next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

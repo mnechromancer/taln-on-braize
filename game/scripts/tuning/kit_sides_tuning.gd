@@ -24,6 +24,14 @@ extends Resource
 @export_range(0.0, 1.0) var foe_line: float = 0.45
 ## Nothing of their big ones is drawn nearer the eye than this.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var eye_room: float = 0.0
+## The same while he looks through the sight: he may stand right under one.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var eye_room_sight: float = 0.0
+## While one of them hides him: nothing of it nearer than that to the line from the eye
+## to him (P2-117). It hides him while that line comes so near to its own width, and the
+## hole opens and closes so fast.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var him_room: float = 0.0
+@export_range(0.0, 3.0, 0.05, "suffix:m") var him_beside: float = 0.4
+@export_range(0.5, 40.0, 0.5, "suffix:m/s") var him_opens: float = 8.0
 
 @export_group("His")
 ## How wide his own rings on the ground are drawn. Theirs have teeth and are wider.

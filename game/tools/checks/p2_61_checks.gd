@@ -19,6 +19,7 @@ func _run() -> void:
 	await _check_pointer()
 	await _check_call()
 	await _check_silence()
+	await _check_presses()
 
 
 func _begin() -> void:
@@ -151,3 +152,32 @@ func _check_silence() -> void:
 	_check("Two stations say nothing: the one without warning and the one where nobody counts", silent.size() == 2
 			and tuning.stations.filter(func(one: KitStation) -> bool: return one.id in silent).all(func(one: KitStation) -> bool:
 				return one.rule in [KitStation.Rule.WARNING, KitStation.Rule.COUNT]), "%s say it, %s don't" % [says, silent])
+
+
+## They are at the Well, wherever he is: that is what he has to do then (P2-117).
+func _check_presses() -> void:
+	await _begin()
+	var tuning: KitRunTuning = run.tuning
+	var well: String = KitText.of_well(KitText.AIM_WELL, run.layout)
+	taln.reset_body(run.well_at() + Vector3(0.0, 0.0, 9.0))
+	_come(run.walker, 6, 16.0)
+	await _ticks(20)
+	_check("At the Well: a few on their way to him change nothing", not run.watch.presses and run.aim_text() != well and run.watch.cost >= tuning.watch_cost * 0.5, "%.1f" % run.watch.cost)
+	run.well_hit.emit(tuning.well_cost)
+	await _ticks(20)
+	await process_frame
+	_check("Somebody got in and more are near: that is what he does now", run.says_well() and run.aim_text() == well and hud._aim.text == well and not run.watch.warns, run.aim_text())
+	_check("With the Well's picture before it", hud._aim_icon.shown == KitMenu.GOAL_ICONS[run.layout.goal], "%s" % hud._aim_icon.shown)
+	await _seconds(tuning.watch_since_in + 0.5)
+	_check("Nobody after that: back to what it was", not run.says_well() and run.aim_text() != well, run.aim_text())
+	_come(run.brute, 3, 20.0)
+	await _ticks(20)
+	_check("A lot of them: before the first one is in", run.says_well(), "%.1f" % run.watch.cost)
+	swarm.clear_all()
+	await _ticks(20)
+	_check("All gone: over", not run.says_well(), "")
+	await _begin()
+	run.story.begin(load("res://data/map/kits/stations/stair.tres"))
+	_come(run.brute, 3, 20.0)
+	await _ticks(20)
+	_check("On the Stair he is told nothing of the kind", not run.says_well(), "")

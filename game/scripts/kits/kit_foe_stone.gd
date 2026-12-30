@@ -150,6 +150,7 @@ func be(to: StringName) -> void:
 func _wear(to: StringName) -> void:
 	kind = to
 	clast = KitClast.of(to)
+	clast.wide = clast.tuning.radius if clast.tuning.radius > 0.0 else _own_size.x
 	_dressed = clast
 	for i in eyes.size():
 		_lids.append(clast.add_eye(clast.tuning.eyes[i], clast.tuning.eyes_on[i], EYE_WIDE))

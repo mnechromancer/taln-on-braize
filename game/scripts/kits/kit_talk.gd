@@ -309,7 +309,7 @@ func is_quiet() -> bool:
 
 ## No time for stories: the Thunderclast walks, or they are nearly in the Well.
 func is_urgent() -> bool:
-	return run.breaker_walks or run.watch.warns
+	return run.breaker_walks or run.watch.warns or run.watch.presses
 
 
 ## What they say just now is something he needs to hear.

@@ -140,6 +140,8 @@ const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Bre
 const AIM_OUTPOSTS_LEFT := "%d Fortresses to go: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
+## While they are at it.
+const AIM_WELL := "Get them away from the Well."
 ## On the whole way (P2-81): one of them is enough, and at its end his wall.
 const MARCH_AIM_ANY := "Break one Fortress. Any of them."
 const MARCH_AIM_WALL := "Go to your wall."
@@ -547,7 +549,7 @@ const FAR := "%d m"
 const ILL := "%d ill"
 const STONE := "%d stone"
 const MOTES := "%d motes   %d of %d"
-const EYE_OPENS := "An eye opens"
+const EYE_OPENS := "An eye opens. Shoot it"
 const NO_STONE := "You need %d stone"
 const UNDER_IT := "%d under it"
 const MORE_STONE := "+%d stone"
@@ -664,8 +666,6 @@ const HOLD_FOR: Dictionary[int, String] = {
 	3: "Hold the Well, and you get three kits in the run after.",
 	4: "Hold the Well, and you get all four kits in the run after.",
 }
-## The ground, seconds there, how many a minute, damage a minute.
-const END_GROUND := "%s: %d:%02d there, %d down and %d damage a minute"
 const AGAIN := "Go again"
 const QUIT := "Quit"
 

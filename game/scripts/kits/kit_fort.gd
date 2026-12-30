@@ -46,6 +46,7 @@ func set_up(of: KitFortTuning, kind: int) -> void:
 	light_look = KitLook.glow(KitLook.foe_light(), KitLook.foe_light().lerp(Color.WHITE, 0.5))
 	for look: ShaderMaterial in [stone_look, crack_look, light_look]:
 		look.set_shader_parameter("eye_room", KitLook.sides.eye_room)
+		look.set_shader_parameter("him_room", 0.0)
 	var model: Node3D = _model(kind).instantiate()
 	add_child(model)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -118,6 +119,7 @@ func come_apart(rng: RandomNumberGenerator) -> void:
 func _process(delta: float) -> void:
 	if tuning == null:
 		return
+	KitLook.make_room([stone_look, crack_look, light_look], global_position, KitFoeStone.FORT_RADIUS * global_basis.x.length(), delta)
 	_clock += delta
 	_shake = maxf(0.0, _shake - delta * tuning.still_again)
 	_worn = move_toward(_worn, 1.0 - share, delta * 0.8)
