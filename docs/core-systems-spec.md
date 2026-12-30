@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.13 — 2026-12-30 (P2-99: who is he talking to)
+
+All that somebody hears in one run of each of the nine stations, written down as one text (the kit bot's `--talk`), went to blind judges as a whole for the first time. Reading them that way showed something no check of single lines had: Taln gives orders to people who aren't there. He is alone on Braize but for Toa'uma, who sits in a pot on his back and goes where he goes.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Fourteen calls and remarks changed: "Quick, get over there", "Everyone back!", "Get back to the Well" are Toa'uma's now, or gone. On Roshar, where there are people, they stay | `KitTalkText.BOOK`: `bark.opens`, `rises`, `well_low`, `ram_*`, `hand_*`, `kit_bearer`, `kit_duelist`, `quiet`, `left.soldier`, `muster.begin` | Whom does he mean? |
+
+Judged (Sonnet, one judge a text). Each text alone, by a person or by an AI: 2 of our 9 called AI, 1 of 9 by people. That test alone says little: of four texts written by a model with the same brief and none of our rules it caught two. So in pairs, one of each, "which is the AI's?": of ours it found 3 of 9, of the four others all 4. Haiku says a person wrote it to all of them. The changed exchanges in single form (v51): 5 of 18, people's 12 of 54.
+
 ### v2.12 — 2026-12-30 (P2-98: the second three)
 
 The same first run, filmed again after v2.11, went to three new judges. All three knew the goal from picture 4 (the first three: picture 15), why the run was over, how Health comes back and what the small map shows. What was still dark: what speed is for, whose ring is whose, whether the Thunderclast can still be hurt once it is up, that it takes the whole Well in one step, and which of them the bar "Duelist" is about. PROPOSAL: all of it, until he has played it.

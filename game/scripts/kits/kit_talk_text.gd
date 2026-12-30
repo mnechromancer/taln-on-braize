@@ -1373,7 +1373,7 @@ U: On stairs. You were below, and they went over you.
 # muster.begin
 T: They won't last here. Get them up, and get some more up behind them.
 U: How long do they have?
-T: Not long. Long enough to hit something.
+T: I never counted.
 
 U: One of them asked me something.
 T: What did he want?
@@ -1944,7 +1944,8 @@ T: Did you see where she went, the old one?
 U: Behind rock. She found some.
 
 # bark.opens
-T: It's down. Quick, get over there.
+T: It's down.
+U: Yes! Run!
 
 U: It's on its knees! Go now, what do you wait for?
 
@@ -1958,7 +1959,7 @@ T: I'm going!
 T: Is it down?
 U: It's down! Go!
 
-T: Get round the side of it while it can't turn.
+U: Go round to side! It can't turn now!
 
 U: Hit it where it's red!
 
@@ -1973,7 +1974,7 @@ T: It's getting up again.
 
 U: It's up. It goes to Well, it doesn't look at you.
 
-T: Get back to the Well. Quick as you can.
+U: Back to Well! Quick as you can!
 
 U: You had all that time, and now look.
 
@@ -2085,7 +2086,7 @@ U: You go ask.
 
 U: Don't stand where it looks!
 
-T: It's one of the running ones. Keep to the side of it.
+U: It's running one again. Stay at side of it.
 
 # bark.ram_rises
 T: It's off down the road. Come on.
@@ -2122,11 +2123,12 @@ U: You! It looks at you!
 # bark.ram_stuck
 U: It's stuck! Hit it!
 
-T: It's got its head in the ground. Go on.
+T: It's got its head in the ground.
+U: I see that. Hit it!
 
 U: Look, it can't get out. Go!
 
-T: Behind it, quick.
+U: Go behind it, quick!
 
 U: All eyes are open! All of them!
 
@@ -2162,7 +2164,7 @@ U: Any way!
 
 U: Nine. I counted twice.
 
-T: Don't stand on it.
+U: Don't stand on it.
 
 # bark.hand_rises
 T: It's gone down again. Where's it headed?
@@ -2207,7 +2209,8 @@ U: That one, near you!
 
 U: It's shut! Hit it!
 
-T: It's got hold of nothing. Go on, quick.
+T: What's it got hold of?
+U: Nothing! Go!
 
 U: It caught only dirt. Ha!
 
@@ -2222,7 +2225,9 @@ T: Your lid's off.
 U: Put it on, put it on.
 
 U: What was that?
-T: It hit something. Go on.
+T: It hit something.
+U: What did it hit?
+T: Does it matter?
 
 # bark.hand_open
 U: Do they always open like that?
@@ -2258,7 +2263,7 @@ U: You fell on me.
 U: Well is going out!
 T: I can see that.
 
-T: Everyone back! Leave that, get back to the Well!
+U: Leave that! Leave all of it! Go to Well!
 
 U: Look at Well! Taln! Look at it!
 
@@ -2270,7 +2275,8 @@ T: I'm coming, I'm coming.
 T: How bad is it?
 U: Bad!
 
-T: Who's on the Well? Get them off it!
+T: Who's on the Well?
+U: Everybody!
 
 # bark.at_well
 U: They're going to Well.
@@ -2306,8 +2312,6 @@ U: You have something in your hair.
 T: What is it?
 U: Part of somebody.
 
-T: Drink something, if there's anything left.
-
 U: How many was that?
 T: Don't start.
 
@@ -2335,7 +2339,7 @@ T: I can't get this open.
 U: Use teeth.
 
 # bark.kit_bearer
-T: You won't get through that slab. Go round him.
+U: You won't get through slab. Go round him.
 
 U: Don't hit it in front! Go behind it!
 
@@ -2345,7 +2349,8 @@ T: Not yet, not yet. Let it get in with the others first.
 U: That one goes off when you hit it, so hit it over there, not here.
 
 # bark.kit_duelist
-T: This one's for me. Keep out of the way.
+T: This one's for me, then.
+U: Look at his feet.
 
 U: He'll jump. When he jumps, move.
 
@@ -2625,8 +2630,8 @@ U: It's yours! Go on.
 T: How long have they been like that?
 U: Since you went.
 
-T: Go on, get them up.
-U: Me? They don't listen to me.
+T: Were they facing that way before?
+U: I don't know. I was facing this way.
 
 T: I thought there were more of them.
 U: There were more.
