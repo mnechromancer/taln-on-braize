@@ -97,6 +97,9 @@ var left_there: Dictionary[StringName, Dictionary] = {}
 ## And the maps he has had his first look at.
 var lights_out: Dictionary[StringName, int] = {}
 var looked_at: Array[StringName] = []
+## The best moment of each station and each place on the whole way (P2-139, KitMoment):
+## numbers and names only. The pictures are files of their own beside this one.
+var moments: Dictionary[StringName, Dictionary] = {}
 ## Where a light went out (1) or came back (-1) since they last said something about it.
 var light_news: Dictionary[StringName, int] = {}
 ## What Toa'uma bet him (P2-116, KitBets): the stones in the pot for what he didn't
@@ -363,6 +366,15 @@ func leave(map: StringName, what: Dictionary) -> void:
 	_changed()
 
 
+## The best moment under this name (KitMoment.kept_as); empty takes it away.
+func keep_moment(id: StringName, what: Dictionary) -> void:
+	if what.is_empty():
+		moments.erase(id)
+	else:
+		moments[id] = what
+	_changed()
+
+
 ## A light goes out behind a map, or comes back. False where there is none to.
 func turn_light(map: StringName, goes_out: bool, most: int) -> bool:
 	var now: int = lights_out.get(map, 0)
@@ -484,6 +496,7 @@ func wipe() -> void:
 	kit_runs_held = 0
 	kit_hints.clear()
 	_forget_story()
+	moments.clear()
 	talk_much = 0
 	_changed()
 
@@ -501,6 +514,7 @@ func load_state() -> void:
 	kit_runs_held = 0
 	kit_hints.clear()
 	_forget_story()
+	moments.clear()
 	talk_much = 0
 	if FileAccess.file_exists(path):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -570,6 +584,9 @@ func load_state() -> void:
 			var lights: Dictionary = d.get("lights_out", {})
 			for map: String in lights:
 				lights_out[StringName(map)] = int(lights[map])
+			var films: Dictionary = d.get("moments", {})
+			for id: String in films:
+				moments[StringName(id)] = films[id]
 			var news: Dictionary = d.get("light_news", {})
 			for map: String in news:
 				light_news[StringName(map)] = int(news[map])
@@ -641,6 +658,7 @@ func save() -> void:
 		"march_best": march_best,
 		"left_there": _named(left_there),
 		"lights_out": _named(lights_out),
+		"moments": _named(moments),
 		"light_news": _named(light_news),
 		"looked_at": looked_at.map(func(map: StringName) -> String: return String(map)),
 		"pot_stones": pot_stones,

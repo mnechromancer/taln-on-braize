@@ -609,40 +609,44 @@
    112,
    144
   ],
-  "roshar": [
+  "moments": [
    128,
    144
   ],
-  "storm": [
+  "roshar": [
    144,
    144
   ],
-  "town": [
+  "storm": [
    160,
    144
   ],
-  "copies": [
+  "town": [
    176,
    144
   ],
-  "ferry": [
+  "copies": [
    192,
    144
   ],
-  "water": [
+  "ferry": [
    208,
    144
   ],
-  "auntie": [
+  "water": [
    224,
    144
   ],
-  "lake": [
+  "auntie": [
    240,
    144
   ],
-  "fish": [
+  "lake": [
    0,
+   160
+  ],
+  "fish": [
+   16,
    160
   ]
  },

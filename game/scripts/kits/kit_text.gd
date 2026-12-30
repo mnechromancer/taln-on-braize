@@ -734,6 +734,14 @@ const END_MOST: Dictionary[StringName, String] = {
 	&"crush": "%d under a wall",
 	&"sick": "%d burst at once",
 }
+## Under the film of his best moment (P2-139), and where nobody counts.
+const MOMENT_FORT := "A Fortress comes down"
+const MOMENTS := "Your best moments"
+const MOMENT_UNCOUNTED: Dictionary[StringName, String] = {
+	&"crowd": "In one landing",
+	&"crush": "Under a wall",
+	&"sick": "All of them at once",
+}
 const END_BET_DONE := "You did what Toa'uma bet you can't"
 const END_BET_FIRST := ["You missed Toa'uma's bet. %d stone in his pot", "You missed Toa'uma's bets. %d stones in his pot"]
 const END_BET_STONES := ["You missed Toa'uma's bet. %d stones in his pot now", "You missed %d of Toa'uma's bets. %d stones in his pot now"]

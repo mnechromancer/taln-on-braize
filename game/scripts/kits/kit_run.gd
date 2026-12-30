@@ -131,6 +131,8 @@ var speed: KitSpeed
 var remains: KitRemains
 ## What blows take off him (P2-134).
 var wear: KitWear
+## The best blow of this run, filmed (P2-139).
+var moment: KitMoment
 ## What hangs under the map (P2-112).
 var roots: KitRoots
 ## Whether a light behind the map went out with this run (1), or came back (-1).
@@ -263,6 +265,9 @@ func _ready() -> void:
 		gates.set_up(self)
 	wear = KitWear.new(self)
 	add_child(wear)
+	moment = KitMoment.new(self)
+	add_child(moment)
+	moment.set_up()
 	figures.set_up(self)
 	if layout.tally_wide > 0.0:
 		tally = KitTally.new(self)
@@ -1440,6 +1445,7 @@ func _end(how: Cycle.Outcome) -> void:
 	_turn_a_light(how == Cycle.Outcome.HELD)
 	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
 	noticed.finish(how == Cycle.Outcome.HELD)
+	moment.finish()
 	if hand:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)

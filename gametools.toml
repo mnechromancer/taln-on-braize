@@ -1509,6 +1509,28 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_139]
+script = "game/tools/checks/p2_139_checks.gd"
+about = "the best moment of a run on the four-kit run: filmed while it happens, which one it is, playing beside the end screen, kept for each station, the wall with all of them, the whole way's own"
+watch = [
+    "game/scripts/kits/kit_moment.gd",
+    "game/scripts/tuning/kit_moment_tuning.gd",
+    "game/data/tuning/kits/kit_moment_tuning.tres",
+    "game/scripts/ui/kit_moment_*.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/render/pixel_view.gd",
+    "game/art/sprites/icons.json",
+    "game/data/map/kits/stations/*.tres",
+]
+
 [suites.p2_136]
 script = "game/tools/checks/p2_136_checks.gd"
 about = "what each of his buttons does, in the pause: the kits he has, what they know, the keys as he set them, not at the station without names, that it fits, a page that has the screen to itself"

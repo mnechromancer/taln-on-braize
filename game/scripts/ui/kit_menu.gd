@@ -10,7 +10,7 @@ const WIDTH := 540.0
 ## A row where there are two beside each other.
 const MAP_WIDTH := 400.0
 ## The screens on which the music is what he remembers.
-const HIS: Array[StringName] = [&"story", &"again", &"also", &"over", &"memory", &"return"]
+const HIS: Array[StringName] = [&"moments", &"story", &"again", &"also", &"over", &"memory", &"return"]
 const SHADE := 0.55
 ## Presses don't count for this long, so a held button picks nothing.
 const HOLD := 0.35
@@ -36,8 +36,13 @@ const FIRST_KIT := 2
 const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"lake"]
 ## A line for a best of his that he has beaten (KitNoticed).
 const BEST_ICONS: Dictionary[StringName, StringName] = {&"crowd": &"meteor", &"crush": &"earth.right", &"sick": &"burst"}
+## How wide each film on the wall is: half of what it was taken at.
+const WALL_WIDE := 240.0
+const WAY_WIDE := 208.0
+## Between the film of his best moment and the edge of its plate.
+const FILM_EDGE := 12.0
 ## Screens whose last row goes back.
-const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try"]
+const GO_BACK: Array[StringName] = [&"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try"]
 ## Pixels between two rows.
 const APART := 10
 const TALK_APART := 2
@@ -306,7 +311,8 @@ func ask_story() -> void:
 		path.follow(_rows[-1], station.id)
 	if back and open.is_empty() and not KitMarch.TUNING.on:
 		_row(KitText.AGAIN_ROW, KitText.AGAIN_LINE, MenuLook.TEXT, ask_again, &"tally")
-	if back or open.is_empty() or story.tuning.try_on or run.pause_menu.said.has_any():
+	var films: bool = has_moments(story.tuning.stations)
+	if back or open.is_empty() or story.tuning.try_on or films or run.pause_menu.said.has_any():
 		_two_columns((WIDTH - APART) * 0.5)
 	if open.is_empty():
 		_row(KitText.STORY_AGAIN, KitText.STORY_AGAIN_ROW, MenuLook.DIM, ask_over, &"again")
@@ -316,8 +322,38 @@ func ask_story() -> void:
 		_row(KitText.TRY_ROW, "", MenuLook.DIM, ask_try, &"story")
 	if run.pause_menu.said.has_any():
 		_row(KitText.SAID_TITLE, "", MenuLook.TEXT, _said, &"said")
+	if films:
+		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(story.tuning.stations, 3, ask_story), &"moments")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
+
+
+## The best moment of each of these, on one wall. from: the screen it goes back to.
+func ask_moments(of: Array[KitStation], in_a_row: int, from: Callable) -> void:
+	_open(&"moments", KitText.MOMENTS, "")
+	_column.add_child(KitMomentWall.new(_places_of(of), in_a_row, WALL_WIDE))
+	_row(KitText.BACK, "", MenuLook.DIM, from, &"back")
+	_rows[0].grab_focus()
+
+
+func _places_of(of: Array[KitStation], on_the_way: bool = false) -> Array[Dictionary]:
+	var all: Array[Dictionary] = []
+	for i in of.size():
+		var words: Dictionary = KitText.station(of[i].id)
+		all.append({"id": KitMoment.way_name(i) if on_the_way else of[i].id, "name": words.name, "icon": words.icon})
+	return all
+
+
+## What a film shows.
+static func words_for(kind: StringName, many: int, uncounted: bool) -> String:
+	if kind == KitMoment.FORT:
+		return KitText.MOMENT_FORT
+	return KitText.MOMENT_UNCOUNTED[kind] if uncounted else KitText.END_MOST[kind] % many
+
+
+## Whether there is a film of one of these.
+static func has_moments(of: Array[KitStation]) -> bool:
+	return of.any(func(one: KitStation) -> bool: return Meta.state().moments.has(one.id))
 
 
 ## All of it from the beginning? What he has goes with it, so it asks.
@@ -560,7 +596,12 @@ func _begin_march(way: KitMarch.State) -> void:
 func _march_ended(held: bool) -> void:
 	var way: KitMarch.State = run.story.march.state
 	_open(&"end", KitText.MARCH_DONE if held else KitText.CLOSED, "" if held else KitText.MARCH_LEFT % _called(way.at))
-	_column.add_child(MarchPath.new(way, run.story.tuning, TILES_WIDTH))
+	# All nine of them, each as it was.
+	var wall: bool = held and not way.only_try and KitMoment.tuning.on and Meta.state().moments.has(KitMoment.way_name(0))
+	if wall:
+		_column.add_child(KitMomentWall.new(_places_of(run.story.tuning.stations, true), 3, WAY_WIDE))
+	else:
+		_column.add_child(MarchPath.new(way, run.story.tuning, TILES_WIDTH))
 	if not held:
 		_talk(run.story.talk.last_words(false))
 	var facts := HBoxContainer.new()
@@ -591,6 +632,8 @@ func ask_past() -> void:
 		var best: float = Meta.state().past_best.get(station.id, 0.0)
 		if best > 0.0:
 			MenuLook.tag(_rows[-1], KitText.PAST_SO_FAR % KitText.past_best(station.id, best), KitIcons.image(&"tally", 1), MenuLook.TEXT)
+	if has_moments(run.story.tuning.past):
+		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(run.story.tuning.past, 3, ask_past), &"moments")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
 	_rows[0].grab_focus()
 
@@ -745,6 +788,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	var title: String = run.story.past.title() if run.story.past else ""
 	# What the run had to say is said: the screen is this one's.
 	(run.get_node(^"KitHud") as KitHud).visible = false
+	run.moment.keep()
 	if run.story.march:
 		var on_he_goes: bool = outcome == Cycle.Outcome.HELD and not run.story.march.is_done()
 		if on_he_goes:
@@ -795,7 +839,25 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_fit(facts)
+	_play_moment()
 	_rows[0].grab_focus()
+
+
+## His best moment in this run goes on over and over at the right, the column goes to the
+## left edge for it (P2-139).
+func _play_moment() -> void:
+	var film: KitMoment.Film = run.moment.film
+	if film == null:
+		return
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override(&"separation", APART)
+	all.add_child(KitMomentView.new(film, film.cell.x))
+	all.add_child(MenuLook.fact(KitMoment.ICONS[film.kind], moment_text(film)))
+	_put_beside(all, Control.SIZE_SHRINK_END, FILM_EDGE)
+
+
+func moment_text(film: KitMoment.Film) -> String:
+	return words_for(film.kind, film.many, run.story.has_rule(KitStation.Rule.COUNT))
 
 
 ## What would push the rows off the screen goes, the least of it first.
@@ -988,17 +1050,27 @@ func _talk(piece: Array) -> void:
 ## The column goes to the left edge for it.
 func _talk_beside(piece: Array) -> void:
 	_clear_beside()
-	if piece.is_empty():
-		return
+	if not piece.is_empty():
+		_put_beside(_said_lines(piece, BESIDE_WIDE), Control.SIZE_SHRINK_BEGIN)
+
+
+## On a plate at the right, at the top or at the bottom of the screen.
+func _put_beside(what: Control, high: Control.SizeFlags, edge: float = -1.0) -> void:
+	_clear_beside()
 	(_column.get_parent() as Control).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_beside_it = MarginContainer.new()
 	_beside_it.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_beside_it.add_theme_constant_override(&"margin_top", MenuLook.SIDE)
+	_beside_it.add_theme_constant_override(&"margin_bottom", MenuLook.SIDE)
 	_beside_it.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_beside_it.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_beside_it.size_flags_vertical = high
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override(&"panel", _column.get_parent().get_theme_stylebox(&"panel"))
-	plate.add_child(_said_lines(piece, BESIDE_WIDE))
+	var look := _column.get_parent().get_theme_stylebox(&"panel") as StyleBoxFlat
+	if edge >= 0.0:
+		look = look.duplicate()
+		look.set_content_margin_all(edge)
+	plate.add_theme_stylebox_override(&"panel", look)
+	plate.add_child(what)
 	_beside_it.add_child(plate)
 	_column.get_parent().get_parent().add_child(_beside_it)
 

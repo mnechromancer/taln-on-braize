@@ -1944,6 +1944,18 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.53 — 2026-12-30 (P2-139: the best moment of a run, once more)
+
+The end screen was a list of numbers. Thirty of them under one landing was one line in it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The best moment of a run is filmed while it happens and goes on beside the end screen**, over and over, a third slower than it was. Which one: the landing with the most of them under it (six at least), the wall that crushed the most (five; each worth a fifth more), the sick ones that went off together (eight; each worth a fifth less), or a Fortress coming down where nothing beat nine | `KitMoment`, `KitMomentView`, `kit_moment_tuning.tres` | "Ambitious and out-of-the-box is the goal … a well-balanced visual UI that's not all text" (2026-12-29). My idea, not ruled |
+| 2 | Fifteen times a second a piece of the picture around him is laid on a sheet of twenty-four, on the graphics card. A better blow lets it go on for 0.6 s, then that sheet is kept and the other one is used. One pixel of the film is one of the picture, in a big window two by two | `KitMoment` | No picture comes back from the card while he plays |
+| 3 | **"Your best moments" on the stations screen**: a wall with the best one of each of the nine, all of them going on at once, the ones he hasn't got in the dark. Another one for the five on Roshar. A better one takes its place, Held or not | `KitMomentWall`, `MetaState.moments`, `<file>_moments/<station>.webp` | What he did at a place was a name with a mark. Now it is a picture of him there |
+| 4 | **At the end of the whole way the nine of that way** stand where the path stood | `KitMenu._march_ended` | All of it at one look |
+| 5 | Nothing of a tester's try is kept, nothing of free play. Beginning the story again leaves the wall as it is. Where nobody counts there is no number | `KitMoment.kept_as` | |
+
 ### v2.52 — 2026-12-30 (P2-138: pressed once instead of held)
 
 Under the map he can stay as long as he likes, and with the sight he looks for his mark for seconds. Both took a finger that stays down, on Shift and on L1.

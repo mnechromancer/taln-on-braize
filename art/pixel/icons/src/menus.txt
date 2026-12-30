@@ -493,3 +493,18 @@ BBBBBWBBWBBBBB
 .BBBBBB..HHH..
 ..BBBB........
 ..............
+@ moments
+..............
+BBBBBBBBBBBBBB
+BkkkkkkkkkkSkB
+BkkkkkkkkkOOkB
+BkkkkkkkkOkOkB
+BkkkkkkkOkkkkB
+BkkkkkkOkkkkkB
+BkkVkkOkkkVkkB
+BkVVkOOOkVVVkB
+BkkVOOYOOkVkkB
+BGGGGOOOGGGGGB
+BGGGGGGGGGGGGB
+BBBBBBBBBBBBBB
+..............
