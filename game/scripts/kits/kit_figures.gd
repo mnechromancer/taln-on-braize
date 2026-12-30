@@ -21,6 +21,9 @@ const BEHIND: Shader = preload("res://shaders/kit_card_behind.gdshader")
 const WHERE: Array[StringName] = [&"pictures", &"grain", &"see_through", &"see_through_high", &"line_gone", &"thins_over", &"him_gone", &"lift_step", &"foe_inks"]
 ## One of his with its shield up before somebody (KitRanks).
 static var brace_pose: PackedFloat32Array = FigurePoses.pose(Vector2(0.55, -0.45), Vector2(-0.6, -0.2), Vector2(1.2, 1.2), Vector2(0.45, 0.45), 0.05, 0.0, 0.2, -0.07)
+## How one of them ducks before it leaps, and how it is in the air.
+static var DUCKS: PackedFloat32Array = FigurePoses.pose(Vector2(1.15, 0.5), Vector2(-1.7, -1.5), Vector2(-0.6, -0.6), Vector2(0.5, 0.5), 0.35, 0.2, 0.45, -0.38)
+static var LEAPS: PackedFloat32Array = FigurePoses.pose(Vector2(1.0, -0.5), Vector2(-1.4, -0.8), Vector2(2.4, 2.4), Vector2(0.3, 0.3), 0.0, 0.8, 0.25)
 const BREATHS := 8
 const BLOWS := 8
 
@@ -283,6 +286,11 @@ func body_of(serial: int, called: StringName) -> StringName:
 
 ## Who walks behind a slab keeps its arms on it; an elite also crouches, leaps
 ## and is left open (SwarmServer.set_enemy_pose).
+func _his_plate() -> Dictionary[String, Color]:
+	var palette: Palette = KitLook.PALETTE
+	return {"Env_HisPlate": palette.color(&"bone"), "Sig_HisStrap": palette.color(&"stoneward_dark"), "Sig_HisLight": palette.color(&"agony_light")}
+
+
 func _read_trades() -> void:
 	var stand: PackedFloat32Array = FigurePoses.pose(Vector2.ZERO, Vector2(-0.05, -0.05), Vector2.ZERO, Vector2(0.1, 0.1))
 	var limp: PackedFloat32Array = FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75)
@@ -294,10 +302,11 @@ func _read_trades() -> void:
 
 	var cut: PackedFloat32Array = FigurePoses.pose(Vector2(0.7, -0.5), Vector2(-0.4, -0.2), Vector2(1.7, 0.3), Vector2(0.2, 0.4), 0.0, 0.3, 0.35)
 	_foe(&"kit_duelist", "KitDuelist", FigurePoses.Gait.new(0.7, 0.35, 0.22), stand, cut, limp, TRADES)
-	_poses(&"kit_duelist",
-			FigurePoses.pose(Vector2(1.15, 0.5), Vector2(-1.7, -1.5), Vector2(-0.6, -0.6), Vector2(0.5, 0.5), 0.35, 0.2, 0.45, -0.38),
-			FigurePoses.pose(Vector2(1.0, -0.5), Vector2(-1.4, -0.8), Vector2(2.4, 2.4), Vector2(0.3, 0.3), 0.0, 0.8, 0.25),
-			FigurePoses.pose(Vector2(1.0, -0.3), Vector2(-1.3, -0.9), Vector2(0.55, 0.45), Vector2(0.1, 0.1), 0.5, 0.3, 0.85, -0.25))
+	# The same with one of his plates on (KitThief): that one keeps its colours.
+	_foe(&"kit_duelist_plate", "KitDuelistPlate", FigurePoses.Gait.new(0.7, 0.35, 0.22), stand, cut, limp, TRADES, 0, _his_plate())
+	for called: StringName in [&"kit_duelist", &"kit_duelist_plate"]:
+		_poses(called, DUCKS, LEAPS,
+				FigurePoses.pose(Vector2(1.0, -0.3), Vector2(-1.3, -0.9), Vector2(0.55, 0.45), Vector2(0.1, 0.1), 0.5, 0.3, 0.85, -0.25))
 
 	var heavy := FigurePoses.Gait.new(0.5, 0.4, 0.05)
 	var claws: PackedFloat32Array = FigurePoses.pose(Vector2(0.4, -0.35), Vector2(-0.3, -0.15), Vector2(1.9, 1.5), Vector2(0.4, 0.5), 0.0, 0.0, 0.3)
@@ -306,6 +315,8 @@ func _read_trades() -> void:
 		var tint: Color = KitLook.kit_color(kit)
 		var tints: Dictionary[String, Color] = {"Env_Bone_62": tint.darkened(0.3), "Env_Bone_74": tint.darkened(0.12)}
 		_foe(StringName("kit_student_%s" % kit), "KitStudent", heavy, stand, claws, limp, TRADES, 0, tints)
+		_foe(StringName("kit_student_plate_%s" % kit), "KitStudentPlate", heavy, stand, claws, limp, TRADES, 0, tints.merged(_his_plate()))
+	_foe(&"kit_student_plate", "KitStudentPlate", heavy, stand, claws, limp, TRADES, 0, _his_plate())
 
 	# As big as the army's giant, so its pixels are too.
 	_foe(&"kit_porter", "KitPorter", FigurePoses.Gait.new(0.32, 0.0), held, held, held, TRADES, 1)

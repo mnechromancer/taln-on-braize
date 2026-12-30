@@ -51,6 +51,11 @@ const ROUND_STUCK := &"bark.round_stuck"
 const ON_IT := &"bark.up_on_it"
 ## More of them come than before, since the last runs went well (KitAnswer).
 const GREW := &"grew"
+## One of them has a plate of his (KitThief): it takes it, comes back with it, is down, or has got away.
+const THIEF_TOOK := &"thief.took"
+const THIEF_BACK := &"thief.back"
+const THIEF_DOWN := &"thief.down"
+const THIEF_AWAY := &"thief.away"
 ## The crowd stands round him, one of them has jumped at him, and some have left the road for him (KitMinds).
 const ROUND := &"round"
 const JUMPED := &"jumped"
@@ -587,7 +592,7 @@ func _say_next() -> void:
 # --- saying it -------------------------------------------------------------------
 
 func _say(name: StringName, index: int, from: int) -> void:
-	var piece: Array = _filled(KitTalkText.pieces(name)[index]) if String(name).begins_with(BET + ".") else KitTalkText.pieces(name)[index]
+	var piece: Array = _filled(KitTalkText.pieces(name)[index]) if String(name).begins_with(BET + ".") or String(name).begins_with("thief.") else KitTalkText.pieces(name)[index]
 	_name = name
 	_index = index
 	_lead = 0
@@ -767,6 +772,9 @@ func last_words(held: bool) -> Array:
 		for of_it: StringName in [STONE_TROD, STONE_IN] if _has_legs() else [STONE_IN]:
 			if has_fresh(of_it):
 				return _show(of_it)
+	if run.thief.got_away and run.thief.keeps() and has_fresh(THIEF_AWAY):
+		fills["name"] = KitText.THIEVES[run.thief.called]
+		return _show(THIEF_AWAY)
 	# What this run was like, if it was like no other.
 	var was: StringName = run.noticed.pool()
 	if was != &"":
@@ -779,7 +787,7 @@ func last_words(held: bool) -> Array:
 func _show(pool: StringName) -> Array:
 	var index: int = pick(pool)
 	shown.emit(pool, index)
-	return _filled(KitTalkText.pieces(pool)[index]) if pool.begins_with("was.") else KitTalkText.pieces(pool)[index]
+	return _filled(KitTalkText.pieces(pool)[index]) if pool.begins_with("was.") or pool.begins_with("thief.") else KitTalkText.pieces(pool)[index]
 
 
 # --- memories --------------------------------------------------------------------

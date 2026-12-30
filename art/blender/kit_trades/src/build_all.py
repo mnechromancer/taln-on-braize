@@ -1,5 +1,6 @@
 # Blender 5.2. Builds the four-kit run's enemies with a trade (P2-49) and exports game/art/models/kit_trades.glb: one
-# object each, KitShield (and KitShieldBare, once its slab is gone), KitLamp, KitDuelist, KitStudent and KitPorter.
+# object each, KitShield (and KitShieldBare, once its slab is gone), KitLamp, KitDuelist, KitStudent and KitPorter,
+# and the duelist and the student with one of Taln's plates tied on (KitDuelistPlate, KitStudentPlate; P2-163).
 #
 # Empty like kit_foes: a soul with no body, plates held in the air by the light inside. These remember a trade as well,
 # and carry what they need for it. Invented for this game: no type of Fused from the books (Art Direction, IP boundary).
@@ -88,11 +89,40 @@ def lamp():
     return f
 
 
-def duelist():
+def his(f, y, z, wide, side, at, size):
+    """One of Taln's plates on it, tied on with his leather, and still warm in the cracks (P2-163): the breast at that
+    height and that far out, and one over a shoulder, big enough to be told from behind."""
+    f.on("body")
+    f.hull("his", [(a * wide, y + b * wide, z + c * wide) for a, b, c in
+                   ((-0.95, 0.62, 0.25), (0.55, 0.70, 0.10), (0.80, 0.10, 0.12), (0.10, -0.62, -0.05), (-0.80, -0.35, 0.18),
+                    (-0.20, 0.40, -0.32), (0.10, -0.10, -0.38))], 0.003)
+    f.strip("hislight", [(-0.50 * wide, y + 0.48 * wide, z - 0.22 * wide), (-0.08 * wide, y + 0.16 * wide, z - 0.44 * wide),
+                         (0.04 * wide, y - 0.12 * wide, z - 0.46 * wide), (0.36 * wide, y - 0.24 * wide, z - 0.22 * wide)],
+            0.05 * size, 0.03, (0, 0, -1))
+    # Over the shoulder, down the back and round under the other arm.
+    f.strip("hisstrap", [(-0.62 * wide, y + 0.5 * wide, z), (-0.80 * wide, y + 0.95 * wide, z * 0.2), (-0.35 * wide, y + 0.55 * wide, -z * 1.05),
+                         (0.55 * wide, y - 0.25 * wide, -z * 1.05), (0.98 * wide, y - 0.35 * wide, z * 0.2), (0.62 * wide, y - 0.1 * wide, z)],
+            0.085 * size, 0.03, (0, 0, -1))
+    x, h, d = at
+    f.on("arm" + side)
+    f.hull("his", [(x + a * size, h + b * size, d + c * size) for a, b, c in
+                   ((0.10, 0.20, -0.16), (0.10, 0.20, 0.16), (-0.16, 0.16, -0.19), (-0.16, 0.16, 0.19), (-0.27, -0.10, -0.15),
+                    (-0.27, -0.10, 0.15), (-0.22, -0.25, 0.0), (-0.04, 0.27, 0.0))], 0.003)
+    f.strip("hislight", [(x - 0.06 * size, h + 0.25 * size, d + 0.13 * size), (x - 0.21 * size, h + 0.12 * size, d + 0.04 * size),
+                         (x - 0.29 * size, h - 0.04 * size, d + 0.09 * size)], 0.05 * size, 0.03, (-1, 0.4, 0))
+    f.strip("hislight", [(x - 0.06 * size, h + 0.25 * size, d - 0.10 * size), (x - 0.22 * size, h + 0.10 * size, d - 0.13 * size),
+                         (x - 0.27 * size, h - 0.12 * size, d - 0.06 * size)], 0.05 * size, 0.03, (-1, 0.4, 0))
+
+
+def duelist(plate=False):
     """Everything it had went into two blades and the legs to bring them."""
-    f = Figure("KitDuelist", DUELIST, 65)
+    f = Figure("KitDuelistPlate" if plate else "KitDuelist", DUELIST, 65)
     visage(f, (0, 2.08, -0.10), 1.25, 1.2, 1.5)
-    f.spike("shell", (0, 2.24, -0.08), (0, 2.62, 0.36), 0.075, (0, 0.14, -0.02))
+    # The one that has been through something: half of its crest is gone.
+    if plate:
+        f.tube("shell", [(0, 2.24, -0.08, 0.075), (0, 2.42, 0.02, 0.062), (0.01, 2.50, 0.08, 0.05)], 4)
+    else:
+        f.spike("shell", (0, 2.24, -0.08), (0, 2.62, 0.36), 0.075, (0, 0.14, -0.02))
     f.on("body")
     front = [(1.92, 0.30, 0.17, 0, -0.02), (1.66, 0.25, 0.20, 0, -0.05), (1.44, 0.12, 0.13, 0, -0.02)]
     cup(f, front, -1.1, -0.12, 3)
@@ -118,15 +148,19 @@ def duelist():
                                    (0.46, 0.92, -0.98), (0.47, 1.16, -0.92), (0.44, 0.92, -1.64))), 0.002)
         f.strip("gold", [(k * 0.47, 1.20, -0.46), (k * 0.465, 1.05, -1.0), (k * 0.445, 0.94, -1.5)], [0.03, 0.03, 0.01], 0.09,
                 (k, 0, 0))
+    if plate:
+        his(f, 1.72, -0.24, 0.30, "L", (-0.42, 1.95, -0.02), 1.15)
     return f
 
 
-def student():
+def student(plate=False):
     """It watches how he does it. Its scales shut in the colour of whatever struck it most."""
-    f = Figure("KitStudent", STUDENT, 66)
+    f = Figure("KitStudentPlate" if plate else "KitStudent", STUDENT, 66)
     visage(f, (0, 2.22, -0.16), 1.6)
     for i in range(5):
         a = (i - 2) * 0.52
+        if plate and i == 3:
+            continue
         f.hull("gold" if i == 2 else "shell",
                [(math.sin(a + d) * r, y, 0.12 - math.cos(a + d) * r * 0.35) for d, r, y in
                 ((-0.16, 0.22, 2.34), (0.16, 0.22, 2.34), (-0.14, 0.42, 2.62), (0.14, 0.42, 2.62),
@@ -155,6 +189,8 @@ def student():
         f.hull("scale2", mirrored(k, ((0.56, 1.42, -0.02), (0.82, 1.40, -0.08), (0.82, 1.10, -0.30), (0.52, 1.12, -0.36),
                                       (0.66, 0.96, -0.46), (0.72, 1.30, -0.36))))
         claw(f, (k * 0.61, 0.96, -0.42), k, 1.6)
+    if plate:
+        his(f, 1.72, -0.44, 0.42, "L", (-0.58, 2.10, -0.02), 1.5)
     return f
 
 
@@ -207,12 +243,16 @@ inks = {
     "hide": material("ground_base"),
     "gold": material("stoneward_light"),
     "eye": (material("threat", glow=3.0), (1.0, 0.0, 0.0)),
+    # Names of their own: the game shows these in his colours and not in theirs (KitFigures).
+    "his": material("bone", name="Env_HisPlate"),
+    "hisstrap": material("stoneward_dark", name="Sig_HisStrap"),
+    "hislight": (material("agony_light", glow=3.0, name="Sig_HisLight"), (1.0, 0.0, 0.0)),
     "ghost": (material("threat", glow=0.5, shade=0.85), (0.0, 1.0, 0.0)),
 }
-for figure in (shield(), shield(False), lamp(), duelist(), student(), porter()):
+for figure in (shield(), shield(False), lamp(), duelist(), duelist(True), student(), student(True), porter()):
     figure_object(figure, inks, faces_z=True)
 save_and_export("kit_trades", budget=1500, each=True)
 # Side by side for the picture only: in the file each stands on the origin.
-for name, x in (("KitLamp", -3.4), ("KitShield", -2.2), ("KitShieldBare", -0.9), ("KitDuelist", 0.5), ("KitStudent", 2.3), ("KitPorter", 5.2)):
+for name, x in (("KitLamp", -3.4), ("KitShield", -2.2), ("KitShieldBare", -0.9), ("KitDuelist", 0.5), ("KitDuelistPlate", 1.9), ("KitStudent", 3.4), ("KitStudentPlate", 5.1), ("KitPorter", 7.9)):
     bpy.data.objects[name].location.x = x
-preview("kit_trades", "kit_trades_front", location=(0.6, -13.0, 3.2), target=(1.0, 0, 1.7), light_at=(1.0, -6.0, 5.0), lens=36)
+preview("kit_trades", "kit_trades_front", location=(2.2, -15.5, 3.2), target=(2.4, 0, 1.6), light_at=(2.2, -6.0, 5.0), lens=36)

@@ -13,6 +13,8 @@ extends Node
 ## He sees one of a kind for the first time in this run.
 signal met(kind: StringName)
 signal elite_fell(kind: StringName, seconds: float)
+## An elite isn't there any more, whoever did it or nobody.
+signal gone(foe: Foe, rewarded: bool)
 signal shut(kit: StringName)
 signal tipped
 
@@ -53,6 +55,9 @@ class Foe:
 	## What went past its plates since the last tick.
 	var past: float = 0.0
 	var opened: bool = false
+	## It has one of his plates on (KitThief), and how soon it leaps again, times what others take.
+	var wears: bool = false
+	var hurry: float = 1.0
 
 @export var tuning: KitFoesTuning = preload("res://data/tuning/kits/kit_foes_tuning.tres")
 
@@ -184,6 +189,28 @@ func toll_of(type: SwarmType) -> float:
 	return tuning.tolls.get(type.id, 0.0) if type else 0.0
 
 
+func is_there(foe: Foe) -> bool:
+	return _is_there(foe)
+
+
+## He knows this kind before he has seen one on this run.
+func knows(foe: Foe) -> void:
+	_met[foe.type.id] = true
+
+
+## The body one of them has: another with his plate on.
+func body_of(foe: Foe) -> StringName:
+	return StringName(String(foe.type.figure) + "_plate") if foe.wears else foe.type.figure
+
+
+## Shows it as it is now.
+func dress(foe: Foe) -> void:
+	var body: StringName = body_of(foe)
+	if foe.shut != &"":
+		body = StringName("%s_%s" % [body, foe.shut])
+	swarm.set_enemy_figure(foe.slot, body if body != foe.type.figure else &"")
+
+
 func _is_there(foe: Foe) -> bool:
 	return swarm.is_enemy_alive(foe.slot) and swarm.get_enemy_serial(foe.slot) == foe.serial
 
@@ -257,21 +284,22 @@ func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
 		_light_fuse(at)
 	if not ELITES.has(id):
 		return
-	var gone: Foe = null
+	var it: Foe = null
 	for foe in _foes:
-		if foe.type.id == id and not _is_there(foe) and (gone == null or foe.at.distance_to(at) < gone.at.distance_to(at)):
-			gone = foe
-	if gone == null:
+		if foe.type.id == id and not _is_there(foe) and (it == null or foe.at.distance_to(at) < it.at.distance_to(at)):
+			it = foe
+	if it == null:
 		return
-	_unmark(gone)
-	_foes.erase(gone)
+	_unmark(it)
+	_foes.erase(it)
+	gone.emit(it, rewarded)
 	if not rewarded:
 		return
-	if gone.type == PORTER:
-		_let_out(at, Vector3.BACK, gone.inside, 1.5)
+	if it.type == PORTER:
+		_let_out(at, Vector3.BACK, it.inside, 1.5)
 	run.sounds.play(&"elite_fell", at)
 	run.fx.puff(at + Vector3.UP, 30, KitLook.elite_gold(), 9.0, 0.3, 1.0)
-	elite_fell.emit(id, gone.age)
+	elite_fell.emit(id, it.age)
 
 
 # --- the lamplighter -------------------------------------------------------------
@@ -357,7 +385,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 		Act.STUCK:
 			if foe.time >= tuning.stuck:
 				swarm.set_enemy_hurt_mult(foe.slot, 1.0)
-				foe.cool = tuning.leap_every
+				foe.cool = tuning.leap_every * foe.hurry
 				_do(foe, Act.WALK)
 
 
@@ -398,7 +426,7 @@ func _run_student(foe: Foe, delta: float) -> void:
 		foe.shut = &""
 		swarm.forget_enemy_taken(foe.slot)
 		swarm.set_enemy_dull(foe.slot, 0, 1.0)
-		swarm.set_enemy_figure(foe.slot, &"")
+		dress(foe)
 		run.sounds.play(&"opens", foe.at)
 		return
 	for kit: StringName in Kit.STRIKERS:
@@ -408,7 +436,7 @@ func _run_student(foe: Foe, delta: float) -> void:
 		foe.shut_left = tuning.shut_seconds
 		swarm.forget_enemy_taken(foe.slot)
 		swarm.set_enemy_dull(foe.slot, Kit.STRIKERS[kit], tuning.shut_share)
-		swarm.set_enemy_figure(foe.slot, StringName("%s_%s" % [foe.type.figure, kit]))
+		dress(foe)
 		run.fx.ring(foe.at, foe.type.radius * 2.5, KitLook.kit_color(kit), 0.4)
 		run.sounds.play(&"shuts", foe.at)
 		shut.emit(kit)

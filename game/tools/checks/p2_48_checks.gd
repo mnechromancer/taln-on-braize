@@ -83,7 +83,10 @@ func _check_figures() -> void:
 		for i in node.mesh.get_surface_count():
 			var material: BaseMaterial3D = node.mesh.surface_get_material(i)
 			if KitLook.worn(material.albedo_color, 1.0 if material.emission_enabled else 0.0, KitLook.Whose.THEIRS).is_equal_approx(KitLook.elite_gold()):
-				gilded.append(String(node.name))
+				# With one of his plates on it is still the same one.
+				var kind: String = String(node.name).trim_suffix("Plate")
+				if not kind in gilded:
+					gilded.append(kind)
 	trades.free()
 	gilded.sort()
 	_check("Figures: the three elites wear Rayse's gold, and nobody else of theirs", ",".join(gilded) == "KitDuelist,KitPorter,KitStudent", "%s" % [gilded])

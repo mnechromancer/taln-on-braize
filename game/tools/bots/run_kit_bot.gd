@@ -21,6 +21,7 @@ extends SceneTree
 ## --told: prints when each new thing came.
 ## --pace: prints how long nothing went on round him (KitPace).
 ## --hurt: prints how hurt Taln was: the least Health he had, how long he had less than half, and what took it.
+## --thief=kit_duelist|kit_student: one that got away with a plate of his on the run before is out there (P2-163).
 ## --noticed: prints what stood out in the run, what was counted, and what they talked about at its end (P2-118).
 ## --bets: prints what Toa'uma bet, how it went, and the best of each thing he bets about (P2-116).
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
@@ -50,7 +51,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
-		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "ranks": "res://data/tuning/kits/kit_ranks_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres", "noticed": "res://data/tuning/kits/kit_noticed_tuning.tres", "minds": "res://data/tuning/kits/kit_minds_tuning.tres",
+		"remains": "res://data/tuning/kits/kit_remains_tuning.tres", "ranks": "res://data/tuning/kits/kit_ranks_tuning.tres", "knack": "res://data/tuning/kits/kit_knack_tuning.tres", "bets": "res://data/tuning/kits/kit_bets_tuning.tres", "noticed": "res://data/tuning/kits/kit_noticed_tuning.tres", "minds": "res://data/tuning/kits/kit_minds_tuning.tres", "thief": "res://data/tuning/kits/kit_thief_tuning.tres",
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
@@ -79,6 +80,7 @@ var told: bool = false
 var bets: bool = false
 var tells_noticed: bool = false
 var tells_hurt: bool = false
+var thief_kind: StringName = &""
 var talk: bool = false
 var whole_story: bool = false
 var keeps: bool = false
@@ -194,6 +196,8 @@ func _run() -> void:
 			tells_noticed = true
 		elif arg == "--hurt":
 			tells_hurt = true
+		elif arg.begins_with("--thief="):
+			thief_kind = StringName(arg.get_slice("=", 1))
 		elif arg == "--talk":
 			talk = true
 		elif arg == "--story":
@@ -395,6 +399,8 @@ func _set_number(what: String) -> void:
 
 
 func _one(first: StringName, run_seed: int) -> void:
+	if thief_kind != &"" and Meta.state().thief.is_empty():
+		Meta.state().thief = {"kind": String(thief_kind), "name": KitThief.tuning.names[thief_kind][0], "times": 1}
 	var cycle: Cycle = Cycle.director()
 	cycle.next_seed = run_seed
 	var run: KitRun = (load(KitMapLayout.scene_of(map)) as PackedScene).instantiate()
@@ -611,6 +617,10 @@ func _one(first: StringName, run_seed: int) -> void:
 				hurt.by.values().reduce(func(sum: float, one: float) -> float: return sum + one, 0.0) * 60.0 / maxf(cycle.play_time, 1.0),
 				", ".join(by.slice(0, 6).map(func(id: StringName) -> String: return "%s %d" % [id, hurt.by[id]]))])
 		print("      minds: %d jumped, %d hit him, %d times some came for him" % [run.minds.jumps, run.minds.hits, run.minds.packs])
+		var thief: KitThief = run.thief
+		if thief.has_taken or thief.called != &"" or not thief.told().is_empty():
+			print("      thief: %s, %s; %s" % [KitText.THIEVES.get(thief.called, "not here yet"), "took a plate on this run" if thief.has_taken else "came with one",
+					"away with it" if thief.got_away else "he has it back" if thief.has_given else "neither"])
 		var his: SummonKit = run.summon()
 		if his.raised > 0:
 			print("      army: %d called, %d fell, %d stood before him or the Well, %d mended by a lantern, %d stepped aside" % [

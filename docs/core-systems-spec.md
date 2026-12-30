@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.74 — 2026-12-30 (P2-163: one of them takes a plate of his)
+
+Nothing an enemy did went from one run into the next. "Progression is the second priority" (Jamison, 2026-12-29) and "ambitious and out-of-the-box": so one of them can get away with something of his, and he can go and get it back. My idea, not ruled. The Art Direction keeps scars and wear off the next run for Taln himself; what goes on here is on the enemy.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **It takes one.** The first Duelist or Student whose blow takes 8 or more off him tears a plate off: it flies over in 0.55 s, he goes on in the next worn body (v2.48), and it wears the plate on its chest and one shoulder, in his colors. One theft a run | `KitThief`, `kit_thief_tuning.tres`; `KitDuelistPlate`, `KitStudentPlate` in `kit_trades` | The two elites that come for him |
+| 2 | **It has a name**, after one of the men he told Toa'uma about (the recruits): Harran, Edrin, Mott for a Duelist, Dob, Harl, Mett for a Student, never the one before. Over its head, in its bar and in what he is told, with a plate beside it. Where nothing has a name it is "It" | `KitText.THIEVES`, `KitEliteMarks` | He has to know which one |
+| 3 | **Brought down, it gives it back**: all his Health, a whole body again, and a blow takes a fifth less until he goes down. Also if it falls while the plate is still on its way | `KitThief._put_on`, icon `plate` beside his heart | Worth going after |
+| 4 | **Still there at the end, it gets away.** On a run he Holds it is the only one that doesn't burst: it leaps off over the stones. The end screen says so | `KitThief.finish`, `END_THIEF` | |
+| 5 | **It comes back on the next run**, with the fourth wave (a Student once he has two kits), the same name, his plate on, 35 % more Health for each run it got out of (three count), and leaps again after 0.7 of the time. Nobody else takes one while it is out there | `MetaState.thief` | |
+| 6 | None of it in practice, on Roshar and on the quiet end of the whole way. Where he tries a station nothing is kept | `KitThief.is_on`, `keeps` | |
+| 7 | 28 pieces in `thief.took`, `back`, `down`, `away` | `KitTalkText` | Blind test v175: 17, 15 and 45. With the question worded another way the same judge says 58 to 68 for ours and 6 to 22 for people's |
+| 8 | Measured with the bot, 12 runs each on the same maps and seeds: without it 11 Held, he takes 74 a minute; with it 12 Held, 71 a minute, a plate taken in 8 of the 12 and back in all 8; begun with one still out there 12 Held, 94 a minute, down five times instead of once, and it got away in one of the 12 | `run_kit_bot.gd --hurt --thief=kit_duelist` | |
+
 ### v2.73 — 2026-12-30 (P2-162: his army looks after itself)
 
 The other half of "smarten the bots further" (Jamison, 2026-12-26). His soldiers went for whoever was nearest, six at the same one, and stayed there until they fell. None of what is new goes against him: whom he has placed stays where he placed them, whoever he hit is still the one they all go for, and with another kit in his hand nobody steps into what he looks at (v1.65).

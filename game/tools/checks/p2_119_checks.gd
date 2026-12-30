@@ -126,6 +126,8 @@ func _check_nowhere() -> void:
 	_check("Whoever only tries a station gets nothing", (await _ends()).is_empty(), "")
 	await _fresh(&"meteor", false)
 	menu = run.get_node(^"KitMenu")
+	# He stands on the ground from the start, so he hasn't landed yet.
+	run.meteor().fastest = 12.0
 	run._end(Cycle.Outcome.HELD)
 	_check("Free play has its own line about the next run", menu.end_gains().is_empty(), "")
 	_check("And how fast his landing was, best or not", menu.end_facts().any(func(one: Array) -> bool: return one[0] == &"fast"), "")

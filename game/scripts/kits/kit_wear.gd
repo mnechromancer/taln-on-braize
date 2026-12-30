@@ -56,6 +56,14 @@ func put_on(so_far: float = 0.0) -> void:
 	_show_him()
 
 
+## Somebody tears one off him and keeps it (KitThief): he goes on with less, and nothing lies around.
+func takes_one() -> void:
+	if is_on() and step < tuning.after.size():
+		took = maxf(took, tuning.after[step])
+		step += 1
+		_show_him()
+
+
 func clear() -> void:
 	_rubble.put_back()
 	for piece: Dictionary in lying:

@@ -5,6 +5,7 @@ extends Control
 ## is shut to, crossed out. And Taln's own face over him while the camera is so far
 ## off that he is a few squares (P2-109). An elite has its name there too for the
 ## first seconds he sees it, and so has one of a kind he is just being told of (P2-124).
+## The one with a plate of his has that plate on its other side, and always its name (P2-163).
 
 const RADIUS := 12.0
 ## How far over its head, in metres.
@@ -41,7 +42,7 @@ func _process(delta: float) -> void:
 		var full: Array[Rect2] = hud.taken + hud.speed_boxes()
 		_see_him(cam, whole, full)
 		for foe in run.foes.elites():
-			if _see(foe, cam, whole, full, _named.get(foe.serial, 0.0) < NAMED):
+			if _see(foe, cam, whole, full, foe.wears or _named.get(foe.serial, 0.0) < NAMED):
 				_named[foe.serial] = _named.get(foe.serial, 0.0) + KitClock.real_delta(delta)
 		# He is being told of a kind: this is one of them.
 		var told: StringName = hud.card_about()
@@ -60,13 +61,13 @@ func _see(foe: KitFoes.Foe, cam: Camera3D, whole: Rect2, full: Array[Rect2], by_
 	var box := Rect2(cam.unproject_position(over) - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0)
 	if not whole.encloses(box):
 		return false
-	var words: String = KitText.FOES[foe.type.id][0] if by_name and hud.names_things() else ""
+	var words: String = hud.name_of(foe) if by_name else ""
 	if words != "":
 		var wide: float = maxf(_wide(words), RADIUS * 2.0)
 		box = Rect2(box.get_center().x - wide * 0.5, box.position.y - NAME_HIGH, wide, box.size.y + NAME_HIGH)
 	box.position = HudRoom.clear(box, full, whole)
 	full.append(box)
-	_there.append([Vector2(box.get_center().x, box.end.y - RADIUS).round(), foe.type.id, foe.shut, words, box])
+	_there.append([Vector2(box.get_center().x, box.end.y - RADIUS).round(), foe.type.id, foe.shut, words, box, foe.wears])
 	return true
 
 
@@ -130,6 +131,12 @@ func _draw() -> void:
 			draw_string(MenuLook.SLAB, where, one[3], HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, whose)
 		if one[2] != &"":
 			_shut_to(one[0] + Vector2.RIGHT * RADIUS * 2.2, one[2])
+		if one[5]:
+			var plate: Texture2D = KitIcons.texture(&"plate")
+			var at: Vector2 = one[0] + Vector2.LEFT * RADIUS * 2.2
+			draw_circle(at, RADIUS, Color("0b0b0e", 0.72))
+			draw_arc(at, RADIUS, 0.0, TAU, 28, KitLook.kit_color(&"meteor"), EDGE)
+			draw_texture(plate, (at - plate.get_size() * 0.5).round())
 
 
 ## The kit it is shut to beside it, in a gray ring and crossed out.

@@ -105,6 +105,10 @@ var goes_on: bool = false
 ## How many runs went well by now, one after the other (KitAnswer): more of them
 ## come. Under 0: fewer, since the Well closed.
 var goes_well: int = 0
+## The one of them that got away with a plate of his (P2-163, KitThief): {kind, name, times}, or
+## empty. thief_last is what the last one was called.
+var thief: Dictionary = {}
+var thief_last: StringName = &""
 var longest: Dictionary[StringName, Dictionary] = {}
 var looked_at: Array[StringName] = []
 ## The best moment of each station and each place on the whole way (P2-139, KitMoment):
@@ -264,6 +268,13 @@ func was_as_fast(id: StringName, seconds: float) -> bool:
 	practice_best[id] = seconds
 	_changed()
 	return before > 0.0
+
+
+## Whoever has one of his plates now, or nobody, and what the last one was called.
+func set_thief(whoever: Dictionary, last: StringName) -> void:
+	thief = whoever
+	thief_last = last
+	_changed()
 
 
 func set_goes_well(steps: int) -> void:
@@ -509,6 +520,8 @@ func _forget_story() -> void:
 	lights_out.clear()
 	goes_on = false
 	goes_well = 0
+	thief = {}
+	thief_last = &""
 	longest.clear()
 	looked_at.clear()
 	light_news.clear()
@@ -642,6 +655,8 @@ func load_state() -> void:
 			left_there[StringName(map)] = left[map]
 		goes_on = bool(d.get("goes_on", false))
 		goes_well = int(d.get("goes_well", 0))
+		thief = d.get("thief", {})
+		thief_last = StringName(d.get("thief_last", ""))
 		var far: Dictionary = d.get("longest", {})
 		for map: String in far:
 			longest[StringName(map)] = {"fell": int(far[map].get("fell", 0)), "seconds": float(far[map].get("seconds", 0.0))}
@@ -698,6 +713,9 @@ func _forget_unknown() -> void:
 	for id: StringName in talk_told.keys():
 		if not is_told_of.call(id):
 			talk_told.erase(id)
+	# JSON knows no whole numbers.
+	thief = {"kind": String(thief.kind), "name": String(thief.name), "times": int(thief.get("times", 1))} \
+			if KitFoes.ELITES.has(StringName(thief.get("kind", ""))) and KitText.THIEVES.has(StringName(thief.get("name", ""))) else {}
 	if not is_told_of.call(talk_topic):
 		talk_topic = &""
 		talk_line = 0
@@ -750,6 +768,8 @@ func save() -> void:
 		"lights_out": _named(lights_out),
 		"goes_on": goes_on,
 		"goes_well": goes_well,
+		"thief": thief,
+		"thief_last": String(thief_last),
 		"longest": _named(longest),
 		"moments": _named(moments),
 		"light_news": _named(light_news),

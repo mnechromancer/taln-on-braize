@@ -1889,6 +1889,32 @@ watch = [
     "game/tools/checks/p2_161_checks.gd",
 ]
 
+[suites.p2_163]
+script = "game/tools/checks/p2_163_checks.gd"
+about = "an elite that takes one of Taln's plates: which do, how it looks and what it is called, what he gets when it is down, that it gets away at the end of a run and comes back on the next one tougher, what is kept, where there is none of it"
+watch = [
+    "game/scripts/kits/kit_thief.gd",
+    "game/scripts/tuning/kit_thief_tuning.gd",
+    "game/data/tuning/kits/kit_thief_tuning.tres",
+    "game/scripts/kits/kit_foes.gd",
+    "game/data/tuning/kits/kit_foes_tuning.tres",
+    "game/scripts/kits/kit_wear.gd",
+    "game/data/tuning/kits/kit_wear_tuning.tres",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/taln/health.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/art/models/kit_trades.glb",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_163_checks.gd",
+]
+
 [suites.p2_162]
 script = "game/tools/checks/p2_162_checks.gd"
 about = "how the army of the four-kit run thinks: they share out whom they go for, a shield stands between him and a big one or before the Well, the badly hurt go to a lantern and come back, slings throw where no stone is on its way, one steps out from under a stone, and whom he has placed stays"

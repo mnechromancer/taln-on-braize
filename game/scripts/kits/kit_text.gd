@@ -110,6 +110,22 @@ const STATE_SHUT := "knows this kit. {switch}"
 const STATE_SHUT_WAIT := "can't be hurt with this one now"
 const STATE_STUCK := "is stuck. Hit it now"
 const STATE_TIPPED := "is on its side. Hit it now"
+## An elite with one of his plates (KitThief): what Toa'uma calls it, after
+## men Taln has told him about (the talk "recruits"), and what it is where nothing has a name.
+const THIEVES: Dictionary[StringName, String] = {
+	&"harran": "Harran", &"edrin": "Edrin", &"mott": "Mott",
+	&"dob": "Dob", &"harl": "Harl", &"mett": "Mett",
+}
+const THIEF := "It"
+const THIEF_TOOK := "%s has one of your plates. Get it back"
+const THIEF_BACK := "%s is back, with your plate on"
+const PLATE_BACK := "You have your plate back"
+const PLATE_CARD := ["One of your plates", "Bring it down and you get the plate back, with all your Health. If it gets away, it comes back on your next run with the plate on."]
+const PLATED_CARD := ["Your plate is back", "You wear it over the new one. Until you go down, a blow takes a fifth less."]
+const END_THIEF := "%s got away with your plate"
+const END_PLATE := "You took your plate back from %s"
+const HERE_THIEF := "%s has one of your plates"
+const HERE_THIEF_WAITS := "%s still has your plate, and comes back"
 const WON := "Better minions"
 ## The game has made the picture easier to draw.
 const PLAINER := ["Bigger pixels", "It was slow before. Settings, Picture puts them back."]

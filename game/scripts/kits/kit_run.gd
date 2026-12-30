@@ -153,6 +153,8 @@ var practice: KitPractice
 var clears_away: bool = false
 ## What blows take off him (P2-134).
 var wear: KitWear
+## Whoever of them has one of his plates (P2-163).
+var thief: KitThief
 ## The best blow of this run, filmed (P2-139).
 var moment: KitMoment
 var feel: KitFeel
@@ -323,6 +325,8 @@ func _ready() -> void:
 		gates.set_up(self)
 	wear = KitWear.new(self)
 	add_child(wear)
+	thief = KitThief.new(self)
+	add_child(thief)
 	feel = KitFeel.new(self)
 	add_child(KitAims.new(self))
 	moment = KitMoment.new(self)
@@ -498,6 +502,7 @@ func reset_for_cycle() -> void:
 	shots.clear_all()
 	taln().reset_body(taln().home)
 	wear.clear()
+	thief.clear()
 	camera().recenter()
 
 
@@ -1030,6 +1035,7 @@ func _send_waves(delta: float) -> void:
 		if as_wave >= tuning.brutes_both_from:
 			_ring(brute, 1, other + Vector3.FORWARD * 2.0, 0.0)
 	foes.send_wave(as_wave, there, other, _tougher())
+	thief.send_wave(other, _tougher())
 	_send_guards()
 	wave_sent.emit(wave)
 	if answer.says_at(wave):
@@ -1702,6 +1708,7 @@ func _end(how: Cycle.Outcome) -> void:
 	_turn_a_light(how == Cycle.Outcome.HELD)
 	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
 	noticed.finish(how == Cycle.Outcome.HELD)
+	thief.finish(how == Cycle.Outcome.HELD)
 	moment.finish()
 	if hand:
 		hand.let_go()

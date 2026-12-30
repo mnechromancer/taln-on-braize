@@ -170,7 +170,7 @@ func _check_book() -> void:
 	known.append_array(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
-		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone", "wear"] or KitTalk.REMARKS.has(name) or KitTalk.PARTS.has(name) or MOMENTS.has(parts[-1])))
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone", "wear"] or name in [KitTalk.THIEF_TOOK, KitTalk.THIEF_BACK, KitTalk.THIEF_DOWN, KitTalk.THIEF_AWAY] or KitTalk.REMARKS.has(name) or KitTalk.PARTS.has(name) or MOMENTS.has(parts[-1])))
 	var pieces: int = 0
 	for name in book:
 		pieces += book[name].size()

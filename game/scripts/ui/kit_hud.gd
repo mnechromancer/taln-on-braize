@@ -107,6 +107,8 @@ var _aim_icon: KitIcon
 var _bars: Dictionary[StringName, Dictionary] = {}
 var _health: Dictionary
 var _heart: KitIcon
+## He wears the plate that he took back (KitThief).
+var _plate: KitIcon
 var _how_long: ColorRect
 ## Seconds of his heart.
 var _beats: float = 0.0
@@ -349,6 +351,9 @@ func set_up() -> void:
 			_told_won = true
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
+	run.thief.took.connect(func(_foe: KitFoes.Foe) -> void: _tell_plate(&"plate", KitText.PLATE_CARD))
+	run.thief.came.connect(func(_foe: KitFoes.Foe) -> void: _tell_plate(&"plate", KitText.PLATE_CARD))
+	run.thief.gave_back.connect(func() -> void: _tell_plate(&"plated", KitText.PLATED_CARD))
 	run.practice.came.connect(func(id: StringName) -> void:
 		if run.practice.many == 0:
 			_cards.clear()
@@ -587,6 +592,10 @@ func _build_top() -> void:
 		for one: Control in [bar.lock, bar.to]:
 			cell.add_child(one)
 			one.visible = false
+		bar["plate"] = KitIcons.image(&"plate", 2)
+		cell.add_child(bar.plate)
+		cell.move_child(bar.plate, 1)
+		(bar.plate as Control).visible = false
 		_elites.append(bar)
 	_root.add_child(_build_talk())
 	_bet = KitBetChip.new()
@@ -714,6 +723,9 @@ func _build_bottom() -> void:
 	column.add_child(_health_row)
 	_heart = KitIcons.image(&"health", 1)
 	health.add_child(_heart)
+	_plate = KitIcons.image(&"plate", 1)
+	_plate.visible = false
+	health.add_child(_plate)
 	_health = _bar(Vector2(HEALTH_WIDE, 18.0), KitLook.PALETTE.color(&"agony_dark"))
 	(_health.back as ColorRect).color = LOST
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1041,6 +1053,11 @@ func card(title: String, line: String, color: Color, ability: StringName = &"", 
 	_cards.append([title, line, color, ability, icon])
 
 
+func _tell_plate(hint: StringName, words: Array) -> void:
+	if Meta.state().know_kit_hint(hint):
+		card(words[0], words[1], KitLook.kit_color(&"meteor"), &"", &"plate")
+
+
 ## Something he has to know this moment: before all the others. The one that is up
 ## comes again, unless he has had the time for it.
 func card_now(title: String, line: String, color: Color, icon: StringName) -> void:
@@ -1064,6 +1081,14 @@ func _say_what_is_plainer() -> void:
 ## At one station nothing has its name, only its picture.
 func names_things() -> bool:
 	return not run.story.has_rule(KitStation.Rule.NAMES)
+
+
+## What one of them is called: the one with a plate of his has a name of its own.
+func name_of(foe: KitFoes.Foe) -> String:
+	if not names_things():
+		return ""
+	var own: String = run.thief.name_of(foe) if foe.wears else ""
+	return own if own != "" else KitText.FOES[foe.type.id][0]
 
 
 ## Told of one kind once, on a card; later its name is enough.
@@ -1331,6 +1356,7 @@ func _heart_beat() -> float:
 func _show_mending(share: float) -> void:
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
 	_mends.visible = run.taln().is_mending()
+	_plate.visible = run.thief.is_plated
 	_heart.modulate = Color.WHITE
 	if _mends.visible:
 		_heart.modulate = Color.WHITE.lerp(_mends.color, beat)
@@ -1408,7 +1434,8 @@ func _show_elites() -> void:
 		_fill(bar, there[i].hp / there[i].most)
 		var state: String = run.foes.state_text(there[i])
 		(bar.icon as KitIcon).shown = there[i].type.id
-		(bar.name as Label).text = KitText.FOES[there[i].type.id][0] if names_things() else ""
+		(bar.name as Label).text = name_of(there[i])
+		(bar.plate as Control).visible = there[i].wears
 		(bar.does as Label).text = KitText.with_buttons(state if names_things() else KitText.state_alone(state))
 		(bar.does as Label).visible = not state.is_empty()
 		var shut: StringName = there[i].shut

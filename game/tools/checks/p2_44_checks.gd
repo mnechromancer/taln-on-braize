@@ -7,7 +7,8 @@ extends "res://tools/checks/p2_41_base.gd"
 
 const FOES: Array[StringName] = [&"kit_walker", &"kit_runner", &"kit_slinger", &"kit_brute"]
 ## The Student four times more, one for each kit, and the bearer without its plate (P2-49).
-const TRADES := 10
+## The enemies with a trade and the elites, and six bodies more for one with a plate of his (P2-163).
+const TRADES := 16
 const ARMY: Array[StringName] = [&"shield", &"hound", &"sling", &"bull", &"lantern", &"giant", &"guard", &"warden"]
 const FOE_BUDGET := 1500
 const ARMY_BUDGET := 3000
@@ -51,6 +52,9 @@ func _check_models() -> void:
 			for i in node.mesh.get_surface_count():
 				many += (node.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 				var material: BaseMaterial3D = node.mesh.surface_get_material(i)
+				# A plate of his on one of them keeps his light (P2-163).
+				if material.resource_name == "Sig_HisLight":
+					continue
 				var red: bool = _is(material.albedo_color, &"threat")
 				if (spec[2] == &"threat") != (red if material.emission_enabled else spec[2] == &"threat"):
 					faults.append("%s %s" % [node.name, material.resource_name])

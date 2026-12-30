@@ -3110,6 +3110,81 @@ T: I'd sooner they came at me than went past, if I'm honest.
 
 U: They know which one is you now. Before, they ran past you to Well, hundred of them, nobody looked.
 
+# thief.took
+U: {name} has it! That one, with your plate, I call him {name}!
+T: Don't call it that.
+
+U: He pulled and I felt it in handle. {name} has your plate, he goes back now, behind others.
+
+T: He's had that off me. I was looking at the other one.
+U: That was {name}.
+
+U: Hey! That is his! {name} has it, he is putting it on.
+T: Where's he gone?
+
+T: That was on properly, that was, I did that one up myself this morning, and I went round twice because of the wet.
+
+U: Your plate goes that way. {name} has it, and there are some small ones in front of him.
+
+T: Has he got the strap as well?
+U: {name}? I can't see from here. You have to turn.
+
+U: You go wrong way! Other way, by stone! {name} has it, not that one!
+
+T: Oi.
+U: It is {name}. He has it on already.
+
+# thief.back
+U: {name} came back, and he still has it on.
+T: Has he. Where?
+
+T: That's my plate. That's the one from before, with the dent by the buckle. Has he had it on the whole time?
+U: {name}? I don't know, I don't see him in between.
+
+U: {name} is with this lot. Third from left, or he was, they moved.
+
+T: He's done the buckles up wrong. It's upside down on him, that's the bit that goes under your arm.
+
+U: {name} is here. He is behind those two. I think he is behind them, or there is one more like him.
+
+T: Is that {name}?
+U: I think it is {name}. He has something on.
+
+U: That is {name}, he took it before. By rock. No, your other side.
+
+# thief.down
+T: There. Give it here.
+
+T: It stinks of him.
+
+U: {name} is down. Take plate, take it, before you go off again.
+
+T: That's a new dent, that's not mine, and he's had the strap through the wrong side.
+
+T: Right, so that goes on top, and that one goes round there.
+U: Behind you there is one.
+T: I've seen him.
+
+U: You have two on now.
+T: Two what?
+U: Plates.
+
+# thief.away
+U: {name} went off over rocks with your plate.
+T: I saw.
+
+T: I'll have another one on when I wake up, it's not that. They never sit right, though, not for the first few days, it's always a bit up here.
+
+U: He jumped over that big stone with plate on. I don't know if you can jump over that.
+
+T: Did you see which way he went?
+U: {name}? Up. Then I don't know, I am in pot.
+
+T: Wasn't he here just now? I thought he was over by that fallen one.
+U: {name}? He was, yes.
+
+T: I don't like him having it.
+
 # before_him
 U: That one with big shield has gone round to your right and you didn't tell him.
 T: I never tell them. They just go.

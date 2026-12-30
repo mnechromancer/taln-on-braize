@@ -301,6 +301,9 @@ func _show_here() -> void:
 		into.add_theme_constant_override(&"h_separation", 18)
 		into.add_theme_constant_override(&"v_separation", 5)
 		_here.add_child(into)
+	var thief: String = (station as KitRun).thief.told()
+	if not thief.is_empty():
+		_here.add_child(_thing(&"plate", "", thief))
 	for one in more:
 		into.add_child(_thing(KitText.STATIONS[one.id].icon, KitText.TAKES[one.id], KitText.ALSO[one.id][1] if more.size() < HERE_LINES else ""))
 

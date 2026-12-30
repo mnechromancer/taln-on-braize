@@ -1316,6 +1316,10 @@ func end_facts() -> Array[Array]:
 		var line: String = KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % left
 		facts.append([GOAL_ICONS[run.layout.goal], line] if run.story.past else [GOAL_ICONS[run.layout.goal], line, "%d%%" % left, KitText.BIG_WELL])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
+	if run.thief.got_away and run.thief.keeps():
+		facts.append([&"plate", KitText.END_THIEF % run.thief.who()])
+	elif run.thief.has_given:
+		facts.append([&"plate", KitText.END_PLATE % (run.thief.who() if run.thief.who() != KitText.THIEF else "it")])
 	if run.bets.done > 0:
 		facts.append([&"bet", KitText.END_BET_DONE])
 	if run.bets.stones > 0:

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="KitThiefTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_thief_tuning.gd" id="1_thief"]
+
+[resource]
+script = ExtResource("1_thief")
+on = true
+names = Dictionary[StringName, PackedStringArray]({
+&"kit_duelist": PackedStringArray("harran", "edrin", "mott"),
+&"kit_student": PackedStringArray("dob", "harl", "mett")
+})
+least = 8.0
+flies = 0.55
+flies_high = 2.2
+takes = 0.8
+with_wave = 4
+tougher_each = 0.35
+times_most = 3
+hurry = 0.7
+ducks = 0.45
+leaps_far = 26.0
+leaps_high = 9.0
+leaps_for = 1.1
