@@ -389,13 +389,13 @@ func on_leap(at: Vector3) -> void:
 	run.fx.puff(at + Vector3.UP, 12, color(), 4.0)
 
 
-func husk_bursts(at: Vector3) -> void:
+func husk_bursts(at: Vector3, radius: float = tuning.husk_radius) -> void:
 	var ill: int = 0
-	for slot: int in near(at, tuning.husk_radius):
+	for slot: int in near(at, radius):
 		if swarm.infect_enemy(slot, 1):
 			ill += 1
 		swarm.stagger(slot, tuning.husk_stagger)
-	run.fx.ring(at, tuning.husk_radius, color(), 0.35)
+	run.fx.ring(at, radius, color(), 0.35)
 	run.fx.puff(at + Vector3.UP, 18, color(), 8.0)
 	run.sounds.play(&"husk", at)
 	if ill > 0:

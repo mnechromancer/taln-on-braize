@@ -108,6 +108,8 @@ var story: KitStory
 var music: KitMusic
 ## Whether the picture comes fast enough (P2-89).
 var speed: KitSpeed
+## What he left on this map before (P2-94).
+var remains: KitRemains
 ## The ways through a wall, on a map that has them.
 var gates: KitGates
 ## His marks on a wall, on a map that has it.
@@ -231,6 +233,8 @@ func _ready() -> void:
 	speed.name = "KitSpeed"
 	add_child(speed)
 	speed.stepped.connect(_draw_as_set)
+	remains = KitRemains.new(self)
+	add_child(remains)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override
@@ -271,6 +275,7 @@ func begin(first: StringName, everything: bool = false) -> void:
 	for stone in all_stones():
 		stone.set_up(stone.max_hp * tougher * (1.0 if stone.is_breaker or story.is_on() else layout.fortress_times), stone.is_shut)
 	take_kit(kit(first))
+	remains.lay_out()
 	# Down from the whole map to behind his shoulder.
 	camera().show_all()
 	camera().set_view(KitCamera.View.BEHIND)
@@ -692,6 +697,7 @@ func _physics_process(delta: float) -> void:
 	_walk_guards()
 	foes.tick(delta)
 	story.tick(delta)
+	remains.tick(delta)
 	if gates:
 		gates.tick(delta)
 	_watch_well()
@@ -1285,6 +1291,7 @@ func _end(how: Cycle.Outcome) -> void:
 	if over:
 		return
 	over = true
+	remains.keep()
 	if hand:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)

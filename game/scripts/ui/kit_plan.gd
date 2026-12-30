@@ -55,8 +55,40 @@ func _draw() -> void:
 			_square(pillar, 2.0, STONE)
 	for gate in layout.gates:
 		draw_rect(_box(Rect2(gate - layout.gate_size * 0.5, layout.gate_size)), KitLook.foe_crack())
+	_draw_what_he_left()
 	var foe: Color = KitLook.foe_light()
 	for road in layout.roads:
 		_square(road.outpost, 5.0, foe)
 	_square(layout.breaker, 7.0, foe, false)
 	_square(layout.well, 5.0, KitLook.PALETTE.color(&"honor"))
+
+
+## What he left there (P2-94), as it is kept.
+func _draw_what_he_left() -> void:
+	if not KitRemains.tuning.on or layout.goal != KitMapLayout.Goal.WELL:
+		return
+	var there: Dictionary = Meta.state().left_there.get(layout.id, {})
+	var spot := func(place: Array) -> Vector2: return _at(Vector2(float(place[0]), float(place[1])))
+	for heap: Dictionary in there.get("heaps", []):
+		draw_left(self, KitRemains.HEAP, [spot.call(heap.at)])
+	for wall: Dictionary in there.get("walls", []):
+		draw_left(self, KitRemains.WALL, (wall.at as Array).map(spot))
+	for soldier: Dictionary in there.get("soldiers", []):
+		draw_left(self, KitRemains.SOLDIER, [spot.call(soldier.at)])
+	for pair: Array in [["cairn", KitRemains.CAIRN], ["bush", KitRemains.BUSH]]:
+		if there.has(pair[0]):
+			draw_left(self, pair[1], [spot.call(there[pair[0]])])
+
+
+## One thing he left, on this or on the map in a run: open where his own of the
+## kind are full.
+static func draw_left(on: CanvasItem, what: StringName, places: Array) -> void:
+	var color: Color = KitLook.kit_color(KitRemains.KIT_OF[what])
+	match what:
+		KitRemains.WALL:
+			on.draw_line(places[0], places[-1], color.darkened(0.2), 2.0)
+		KitRemains.HEAP:
+			var at: Vector2 = (places[0] as Vector2).round()
+			on.draw_colored_polygon(PackedVector2Array([at + Vector2(-3.0, 2.0), at + Vector2(0.0, -3.0), at + Vector2(3.0, 2.0)]), KitLook.PALETTE.color(&"bone").darkened(0.35))
+		_:
+			on.draw_rect(Rect2((places[0] as Vector2).round() - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), color, false, 1.0)

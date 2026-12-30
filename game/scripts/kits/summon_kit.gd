@@ -189,6 +189,18 @@ func wake(one: Dictionary, by: KitUnit) -> void:
 	run.fx.streak(by.global_position + Vector3.UP * 2.0, (one.at as Vector3) + Vector3.UP * 0.5, color(), 0.08, 0.4)
 
 
+func has_room(sort: StringName) -> bool:
+	return taken() - 0.01 + place_of(sort) <= room()
+
+
+## One he left here on an earlier run (KitRemains) gets up.
+func stand_again(sort: StringName, at: Vector3, hp_share: float) -> KitUnit:
+	var unit: KitUnit = _stand(sort, at, hp_share)
+	unit.face = camera.yaw
+	run.sounds.play(&"getup", at)
+	return unit
+
+
 # --- his buttons -----------------------------------------------------------------
 
 func press(button: StringName) -> void:

@@ -535,6 +535,14 @@ func set_cairn(at: Vector3) -> bool:
 	return true
 
 
+## One he left here on an earlier run (KitRemains) is as good as a new one, until
+## he sets that.
+func find_cairn(old: KitCairn) -> void:
+	if owned and not (_cairn and is_instance_valid(_cairn)):
+		_cairn = old
+		old.light()
+
+
 func _shatter() -> void:
 	var at: Vector3 = _cairn.global_position
 	_cairn.crumble(false)

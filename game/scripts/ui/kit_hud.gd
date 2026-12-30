@@ -1088,6 +1088,9 @@ class KitMap:
 				draw_rect(Rect2(corner, at(one.global_position + one.size * 0.5) - corner), stone)
 		if run.story.past:
 			run.story.past.draw_on(self, at)
+		for one in run.remains.things:
+			if run.story.shows(one.at):
+				KitPlan.draw_left(self, one.what, one.places.map(at) if one.what == KitRemains.WALL else [at(one.at)])
 		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
 		if run.watch.warns:
 			var beat: float = fposmod(Time.get_ticks_msec() * 0.0012, 1.0)

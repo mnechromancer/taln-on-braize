@@ -6,7 +6,8 @@ extends Node
 ## (P2-10), the gates a breaker has revealed (P2-23) and the skills Taln
 ## has owned (P2-24), how many four-kit runs he has Held (P2-43), and his
 ## story's stations and the count of its runs (P2-51), with what has been told
-## there and the memories he has given up (P2-54); optional
+## there, the memories he has given up (P2-54) and what he left on each map
+## (P2-94); optional
 ## keys, so older files still load. Saved to user://meta.json as versioned JSON
 ## on every change, so quitting mid-cycle loses nothing already banked.
 ##
@@ -79,6 +80,9 @@ var march_third: Dictionary = {}
 var march_far: int = 0
 var march_times: int = 0
 var march_best: float = 0.0
+## What he left on each map of Braize (P2-94, KitRemains), by KitMapLayout.id:
+## numbers and names only, as the file has them.
+var left_there: Dictionary[StringName, Dictionary] = {}
 
 
 ## The MetaState autoload.
@@ -285,6 +289,15 @@ func end_march(seconds: float) -> void:
 	_changed()
 
 
+## What is on a map after a run there. Empty: nothing.
+func leave(map: StringName, what: Dictionary) -> void:
+	if what.is_empty():
+		left_there.erase(map)
+	else:
+		left_there[map] = what
+	_changed()
+
+
 ## His story from the first station, with no marks.
 func begin_story_again() -> void:
 	_forget_story()
@@ -309,6 +322,7 @@ func _forget_story() -> void:
 	march_far = 0
 	march_times = 0
 	march_best = 0.0
+	left_there.clear()
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -408,6 +422,9 @@ func load_state() -> void:
 			march_far = int(d.get("march_far", 0))
 			march_times = int(d.get("march_times", 0))
 			march_best = float(d.get("march_best", 0.0))
+			var left: Dictionary = d.get("left_there", {})
+			for map: String in left:
+				left_there[StringName(map)] = left[map]
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -452,6 +469,7 @@ func save() -> void:
 		"march_far": march_far,
 		"march_times": march_times,
 		"march_best": march_best,
+		"left_there": _named(left_there),
 	}, "\t"))
 
 

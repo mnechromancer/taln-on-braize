@@ -484,6 +484,7 @@ const NO_TOWER := "Look at a tower"
 const NO_ROOM := "No room there"
 const WALL_WHOLE := "That wall is whole"
 const MEND := "{right}   Mend it   %d stone"
+const RAISE_AGAIN := "{right}   Raise it again   %d stone"
 const NO_MOTES := "You need %d motes"
 const ARMY_FULL := "Your army is full"
 const NOBODY := "You have nobody to send"
@@ -516,6 +517,26 @@ const WHEEL: Dictionary[StringName, String] = {
 }
 const TOWER_FELL := "They broke a tower of yours"
 
+## What he left on a map (P2-94), when he first comes near it with the kit it is for.
+const REMAINS_USE: Dictionary[StringName, String] = {
+	&"wall": "Your old wall. {right} on it raises it again, for half the stone",
+	&"cairn": "Your old Cairn. Land on it and it throws you on",
+	&"soldier": "Your soldiers from last time. Go near and they get up",
+	&"bush": "It grew where you went down. They go for it, and it bursts",
+	&"heap": "What is left of the Thunderclast. You find stone in it",
+}
+## And on the end screen: one of a kind, and more.
+const STAYS := "Still here when you come back"
+## Where he picks a map: what of his is there.
+const YOURS := "Yours there:"
+const STAYS_SHORT: Dictionary[StringName, Array] = {
+	&"wall": ["a wall", "%d walls"], &"cairn": ["your Cairn", "%d Cairns"], &"soldier": ["a soldier", "%d soldiers"],
+	&"bush": ["a bush", "%d bushes"], &"heap": ["a Thunderclast", "%d Thunderclasts"],
+}
+const STAYS_WHAT: Dictionary[StringName, Array] = {
+	&"wall": ["a wall", "%d walls"], &"cairn": ["your Cairn", "%d Cairns"], &"soldier": ["a soldier", "%d soldiers"],
+	&"bush": ["a bush", "%d bushes"], &"heap": ["the stones of a Thunderclast", "the stones of %d Thunderclasts"],
+}
 const HELD := "The Well stands"
 const CLOSED := "The Well is dark"
 const END_TIME := "%d:%02d"

@@ -15,7 +15,9 @@ extends RefCounted
 ## and "way.end1" to "way.end6" at his wall, all on the whole way (KitMarch); "other", when somebody
 ## else has Toa'uma's voice (he is kind, and his grammar is right); "past.<call>",
 ## a call as it is on Roshar, where there is no Well, and what only happens there
-## (a storm, a copy of him leaping, a boat: KitTalk.there).
+## (a storm, a copy of him leaping, a boat: KitTalk.there); "left.<what>", what he
+## left here last time (KitRemains), with "_far" once he has given up so much that
+## he doesn't know it is his.
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
@@ -2404,6 +2406,170 @@ T: I did. I said hang on.
 
 T: What did I land on?
 U: Big one. There were little ones under him.
+
+# left.wall
+T: I put that too far over last time.
+U: I said this. Last time I said it.
+T: Did you?
+
+U: Somebody was at your wall.
+T: They've had all the good stones off it.
+
+U: You leave your walls everywhere.
+T: Where am I supposed to leave them?
+
+# left.wall_far
+T: Somebody's built a wall here.
+U: You did.
+T: No, I'd have gone further over.
+
+T: Whose is this?
+U: Yours!
+T: They've got the bottom course right, anyway.
+
+U: There is your wall.
+T: What wall?
+U: That. In front of you.
+
+T: Is this all right to stand behind?
+U: You built it.
+T: I'm asking you is it all right.
+
+U: Your wall is falling down.
+T: Which one's mine?
+U: Short one, there.
+
+# left.cairn
+T: There's my heap, look.
+U: Something sat on it.
+
+U: One has come off top.
+T: I'll see to it later.
+U: You won't.
+
+T: I could use that.
+U: For what?
+T: To come down on.
+
+U: Your stones are here still. I thought they take them.
+T: What would they want with them?
+
+# left.cairn_far
+T: Is there somebody under that?
+U: No. You put it there to jump on.
+T: Did I?
+
+T: Are we allowed on that?
+U: It's yours! Go on.
+
+# left.soldier
+T: How long have they been like that?
+U: Since you went.
+
+T: Go on, get them up.
+U: Me? They don't listen to me.
+
+T: I thought there were more of them.
+U: There were more.
+
+U: I think one of them is asleep.
+T: They don't sleep.
+U: Well, look at him.
+
+T: Up you get, come on.
+U: You have to go nearer.
+
+# left.soldier_far
+T: There's some people over there on their knees.
+U: They're your soldiers.
+T: What are they doing down there?
+U: You said wait.
+
+T: There's men sitting over there.
+U: Then go and get them.
+T: They're not mine.
+U: They are yours!
+
+T: Don't go too near. They could be anybody's.
+U: They're ours!
+
+T: Do we know those people?
+U: Yes, yes. They were here last time.
+
+# left.bush
+U: It's same place where you were lying.
+T: I don't want to hear about it.
+
+U: What did you do, plant it?
+T: I didn't do anything. I was on my back.
+
+T: That's got bigger.
+U: It was not there at all before.
+
+U: Come away from that.
+T: I'm nowhere near it.
+
+# left.bush_far
+T: What's that growing there?
+U: That's where you went down.
+T: Is it?
+
+T: Can you eat those?
+U: No!
+T: I was only asking.
+
+# left.heap
+U: That's its head!
+T: Don't shout. Is it moving?
+U: No. It's only head.
+
+T: Nobody's cleared that up.
+U: Who should clear it up?
+
+T: I thought it was bigger.
+U: It was standing up.
+
+T: Can we get over the top of that?
+U: Not with me on your back.
+
+U: You said they come for this one.
+T: I never said that.
+U: You stood there and said it.
+
+T: Is that the one from before?
+U: Some of it.
+
+# left.heap_hand
+T: Is that a finger?
+U: One of them.
+
+U: That is thumb.
+T: You can't tell that from here.
+U: It's thumb.
+
+# left.heaps
+T: They just leave them lying about.
+U: You leave them lying about!
+
+T: You can't get through here any more.
+U: Go round.
+
+U: There's more of them than last time.
+T: Did we do that?
+
+# left.heap_far
+T: Where did they get all this stone from?
+U: That was walking around, all that. You hit it.
+
+T: What did that?
+U: You did.
+T: What, that?
+
+T: Somebody had a job with that one.
+U: Three days you say your back hurts from it.
+
+T: Was there always a rock there?
+U: No.
 """
 
 

@@ -7,6 +7,10 @@ const RADIUS := 0.8
 const HEIGHT := 1.7
 
 var body: StaticBody3D
+## Left from an earlier run (KitRemains): they don't care for it, and it stands
+## until he uses it or sets a new one.
+var is_old: bool = false
+var _ring: MeshInstance3D
 
 
 func _init() -> void:
@@ -24,9 +28,19 @@ func _ready() -> void:
 	shape.position.y = HEIGHT * 0.5
 	body.add_child(shape)
 	add_child(body)
+	_ring = KitLook.ring(0.95, KitLook.kit_color(&"meteor"), 0.5, Vector3.UP * 0.05)
+	_ring.scale = Vector3(2.6, 1.0, 2.6)
+	add_child(_ring)
+	if is_old:
+		_ring.visible = false
+		add_child(KitRemains.piece(&"Cairn"))
+		return
 	var material: ShaderMaterial = KitLook.stone(KitLook.PALETTE.color(&"bone"), KitLook.kit_color(&"meteor"))
 	for i in 3:
 		add_child(KitLook.part(KitLook.box(Vector3(1.3 - i * 0.35, 0.5, 1.2 - i * 0.3)), material,
 				Vector3.UP * (0.25 + i * 0.5), Vector3(0.0, i * 0.7, 0.0)))
-	add_child(KitLook.ring(0.95, KitLook.kit_color(&"meteor"), 0.5, Vector3.UP * 0.05))
-	(get_child(get_child_count() - 1) as Node3D).scale = Vector3(2.6, 1.0, 2.6)
+
+
+## He has Meteor: an old one is of use to him.
+func light() -> void:
+	_ring.visible = true

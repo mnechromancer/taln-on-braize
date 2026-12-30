@@ -9,7 +9,7 @@ extends RefCounted
 ## Events: kit_begin, came (a kit, an ability or a step), first_use, pick_due,
 ## hand, auto, wave, spell, combo (the first of each), outpost_fell,
 ## road_won, met (a new kind of enemy), elite_fell, student_shut, breaker_opened, breaker_rose, went_down,
-## came_back, and at a station fell_through and gate (P2-51). Every snapshot also says
+## came_back, left_used (something he had left there before, P2-94), and at a station fell_through and gate (P2-51). Every snapshot also says
 ## where he is, the kit in his hand, the Well, Braize's stones, what he and his
 ## kits did since the last one (uses) and the frames; the summary has the sums.
 
@@ -77,6 +77,7 @@ func _init(run: KitRun, write: Callable, listen: Callable) -> void:
 		_write.call({"ev": "talk", "id": what, "piece": index}))
 	listen.call(run.story.talk.stopped, func(what: StringName, index: int, line: int) -> void:
 		_write.call({"ev": "talk_stopped", "id": what, "piece": index, "line": line}))
+	listen.call(run.remains.used, func(what: StringName) -> void: _write.call({"ev": "left_used", "id": what, "hand": _hand}))
 	if run.gates:
 		listen.call(run.gates.shut, func(index: int) -> void: _write.call({"ev": "gate", "shut": index}))
 	listen.call(run.progress.hinted, func(text: String) -> void: _write.call({"ev": "hint", "text": text}))

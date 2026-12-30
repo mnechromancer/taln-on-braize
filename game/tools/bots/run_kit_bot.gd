@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--story] [--keeps] [--left[=<runs>]] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|foes|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -25,6 +25,9 @@ extends SceneTree
 ## --story: plays his story from the first station to the last it has, going again where the Well
 ##   went dark, with everything kept from run to run; he gives up a memory whenever he can
 ##   (--keeps: never).
+## --left: what he leaves on a map stays for the next run (P2-94): each seed plays
+##   so many runs in a row there (3), and says what he found and used. Without it
+##   every run begins on an empty map.
 ## --grounds: prints how each kit did on each kind of ground.
 ## --set: a what-if for this run only; map: the layout, after --map. Nothing is saved.
 
@@ -36,6 +39,7 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"meteor": "res://data/tuning/kits/kit_meteor_tuning.tres", "plague": "res://data/tuning/kits/kit_plague_tuning.tres",
 		"earth": "res://data/tuning/kits/kit_earth_tuning.tres", "summon": "res://data/tuning/kits/kit_summon_tuning.tres",
 		"pillar": "res://data/tuning/kits/kit_pillar_tuning.tres",
+		"remains": "res://data/tuning/kits/kit_remains_tuning.tres",
 		"charge": "res://data/tuning/kits/kit_charge_tuning.tres",
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
@@ -62,6 +66,8 @@ var told: bool = false
 var talk: bool = false
 var whole_story: bool = false
 var keeps: bool = false
+## How many runs in a row on one map, with what he left in the one before.
+var in_a_row: int = 1
 ## Runs at one station before the bot gives up on it.
 const MOST_RUNS := 5
 var grounds: bool = false
@@ -154,6 +160,8 @@ func _run() -> void:
 			way_from = maxi(1, int(value)) if arg.contains("=") else 1
 		elif arg == "--keeps":
 			keeps = true
+		elif arg.begins_with("--left"):
+			in_a_row = maxi(1, int(value)) if arg.contains("=") else 3
 		elif arg.begins_with("--set="):
 			_set_number(arg.trim_prefix("--set="))
 	var meta: MetaState = Meta.state()
@@ -180,7 +188,10 @@ func _run() -> void:
 					break
 				meta.stations_held.append(before.id)
 			if alsos.is_empty():
-				await _one(one.kit, run_seed)
+				for i in in_a_row:
+					# The same station again, as if he hadn't Held it.
+					meta.stations_held.erase(one.id)
+					await _one(one.kit, run_seed * 100 + i if in_a_row > 1 else run_seed)
 			for other in alsos:
 				if other == one or other.rule in KitStory.ONLY_THERE \
 						or (one.rule in KitStory.THE_SAME and other.rule in KitStory.THE_SAME):
@@ -194,7 +205,8 @@ func _run() -> void:
 		for run_seed in seeds:
 			meta.wipe()
 			meta.kit_runs_held = held_before
-			await _one(first, run_seed)
+			for i in in_a_row:
+				await _one(first, run_seed * 100 + i if in_a_row > 1 else run_seed)
 	meta.wipe()
 	if hears:
 		_print_heard()
@@ -337,6 +349,9 @@ func _one(first: StringName, run_seed: int) -> void:
 			music[part] = music.get(part, 0.0) + run.music.level(part)
 	if hears:
 		physics_frame.connect(listen)
+	var found: Array[String] = []
+	var used: Array[String] = []
+	run.remains.used.connect(func(what: StringName) -> void: used.append(what))
 	var spoken: Array[String] = []
 	run.story.talk.began.connect(func(what: StringName, index: int) -> void: spoken.append("%d %s %d" % [cycle.play_time, what, index]))
 	run.story.talk.stopped.connect(func(what: StringName, _index: int, line: int) -> void: spoken.append("%d stopped %s at line %d" % [cycle.play_time, what, line]))
@@ -375,6 +390,8 @@ func _one(first: StringName, run_seed: int) -> void:
 		failed += 1
 		run.queue_free()
 		return
+
+	found.assign(run.remains.things.map(func(one: KitRemains.Thing) -> String: return one.what))
 
 	var watch := KitManners.new()
 	run.add_child(watch)
@@ -424,6 +441,8 @@ func _one(first: StringName, run_seed: int) -> void:
 		print("      %s %d times: got him %d, ended %s" % [run.habit.called(), run.habit.runs, run.habit.over_him, run.habit.ends])
 	if run.story.past:
 		print("      ", ", ".join(run.story.past.facts().map(func(fact: Array) -> String: return fact[1])))
+	if in_a_row > 1:
+		print("      found there: %s; used: %s" % [", ".join(found), ", ".join(used)])
 	if grounds:
 		for key in run.by_ground:
 			var one: KitRun.OnGround = run.by_ground[key]

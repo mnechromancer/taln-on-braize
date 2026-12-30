@@ -1944,6 +1944,25 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.08 — 2026-12-30 (P2-94: what he left)
+
+Every run on a map began as if nobody had ever been there, though it is the same ground and the same Taln for thousands of years. What he leaves on a map of Braize is there now the next time he plays that map, one kind for each kit. It is worn, it is little, and it is his. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | At the end of a run, Held or Closed, the map keeps: his last two walls of three blocks or more, his last Cairn, up to three soldiers who fell in this run or stood at its end, the place where he last went down, and the last three Thunderclasts he broke. What he finds and doesn't use stays. What he uses is gone, and what he makes new takes its place | `KitRemains.keep`, `kit_remains_tuning.tres`, `MetaState.left_there` | A map he knows should know him |
+| 2 | **Earthshaper:** his old wall is a row of stumps, nothing anybody bumps into. A tap on Right on it raises it again for half the stone (`wall_share`), every block of it at once | `EarthKit.raise_again` | A wall for half the price, where he once thought it was worth one |
+| 3 | **Meteor:** his old Cairn, slipped. They don't go for it. He comes down on it and it bursts and throws him on, as his own does | `KitCairn.is_old` | One throw for nothing at the start |
+| 4 | **Summoner:** his soldiers wait on one knee, gray. He comes within 4 m and they get up with 0.7 of their Health, for nothing, as long as he has room for them | `SummonKit.stand_again` | The first soldiers cost no motes |
+| 5 | **Plaguebringer:** where he last went down something has grown, thorns with three pods. They go for it, and it bursts among them like a husk of 5 m | `KitBush` | Where he was at his worst something helps him |
+| 6 | The stones of a Thunderclast lie beside the road it came down on, each of the three out of its own model, cold. They are solid: he and they go round. Earthshaper finds 6 stone in a heap, once a run | `KitHeap`, `KitRemains.HEAPS` | One sees how often he has been here |
+| 7 | Each of it works only with its kit, and only once he has that kit in this run | `KIT_OF` | A kit that comes late finds something waiting |
+| 8 | He is told what a kind is for the first time he comes near one, once ever. The small map and the plans in the menu mark it, under the plans a row of icons says what of his is on the map he looks at, and so does the end screen ("Still here when you come back") | `KitText.REMAINS_USE`, `STAYS`, `KitPlan`, `KitMenu._yours_there` | He should want to go back to one |
+| 9 | They say something about it, twice a run at most: 42 short exchanges. Once he has given up three memories (`far_given`) he doesn't know it is his, and Toa'uma tells him | `left.*` in the book | What memory costs him shows on the ground, not only in talk |
+| 10 | Not on Roshar, not on a station he only tries, and gone when his story begins anew. A file from before it is read as it was | `is_here`, `_forget_story` | |
+
+The lines before they went in: 21 of 51 of the first draft were called AI by seventeen Sonnet judges, 10 of 153 by people. The worst twenty written anew, with twelve of the others: 6 of 33 against 5 of 99, and those six are out.
+
 ### v2.07 — 2026-12-29 (P2-93: a look at every station)
 
 The bot played every station and every run on Roshar, and 36 pictures of each were looked at.

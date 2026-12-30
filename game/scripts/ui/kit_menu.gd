@@ -349,7 +349,7 @@ func ask_again() -> void:
 ## And what he does without there, on top of what it takes from him anyway.
 func ask_also(station: KitStation, only_try: bool = false) -> void:
 	var words: Dictionary = KitText.station(station.id)
-	_open(&"also", KitText.ALSO_TITLE % words.name, words.rule)
+	_open(&"also", KitText.ALSO_TITLE % words.name, words.rule + (left_line(station.map) if not only_try else ""))
 	_two_columns(MAP_WIDTH)
 	var done: Array = Meta.state().stations_again.get(station.id, []) if not only_try else []
 	var first: int = -1
@@ -592,6 +592,7 @@ func ask_map() -> void:
 			here = _rows.size()
 		var plan := KitPlan.new(KitMapLayout.of(map), PLAN)
 		_tile(KitText.MAPS[map][0], KitText.MAPS[map][1], MenuLook.HONOR if map == run.layout.id else MenuLook.TEXT, _go_to.bind(map), plan, MAP_HIGH)
+	_yours_there(maps())
 	_into = _column
 	_row(KitText.BACK, "", MenuLook.DIM, ask_start, &"back")
 	_rows[here].grab_focus()
@@ -672,6 +673,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		facts.add_child(MenuLook.fact(one[0], one[1]))
 	for line in ground_lines() + next_lines(outcome):
 		_column.add_child(MenuLook.label(line, 17, MenuLook.TEXT))
+	_stays()
 	if run.story.is_past():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
@@ -690,6 +692,78 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _start_over, &"again")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()
+
+
+## What he leaves on this map for the next time (P2-94).
+func _stays() -> void:
+	var what: Array[Array] = stays_facts()
+	if what.is_empty():
+		return
+	_column.add_child(MenuLook.label(KitText.STAYS, 15, MenuLook.DIM))
+	var all := HFlowContainer.new()
+	all.custom_minimum_size.x = WIDTH
+	all.add_theme_constant_override(&"h_separation", 26)
+	all.add_theme_constant_override(&"v_separation", 8)
+	_column.add_child(all)
+	for one in what:
+		all.add_child(MenuLook.fact(one[0], one[1]))
+
+
+## Under the maps, a row for the one he looks at: what of his is there. No row
+## where he has left nothing anywhere.
+func _yours_there(on: Array[StringName]) -> void:
+	if on.all(func(map: StringName) -> bool: return left_on(map).is_empty()):
+		return
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 14)
+	# As high with nothing in it, or the rows under it would jump.
+	row.custom_minimum_size.y = 26.0
+	_column.add_child(row)
+	for i in on.size():
+		var show_it := func() -> void:
+			for old in row.get_children():
+				row.remove_child(old)
+				old.queue_free()
+			var what: Array[Array] = left_on(on[i])
+			if not what.is_empty():
+				row.add_child(MenuLook.label(KitText.YOURS, 15, MenuLook.DIM))
+			for one in what:
+				row.add_child(MenuLook.fact(one[0], one[2]))
+		_rows[i].focus_entered.connect(show_it)
+		_rows[i].mouse_entered.connect(show_it)
+
+
+## The same in a line. Empty where there is nothing.
+static func left_line(map: StringName) -> String:
+	var what: Array[Array] = left_on(map)
+	return "" if what.is_empty() else "\n%s %s" % [KitText.YOURS, ", ".join(what.map(func(one: Array) -> String: return one[2]))]
+
+
+## At the end of a run, the same. Nothing after a run that leaves nothing.
+func stays_facts() -> Array[Array]:
+	var out: Array[Array] = []
+	if not run.remains.is_here() or run.story.is_trying:
+		return out
+	return left_on(run.layout.id)
+
+
+## What of his is on this map: [icon, words, fewer words] for each kind.
+static func left_on(map: StringName) -> Array[Array]:
+	var out: Array[Array] = []
+	if not KitRemains.tuning.on:
+		return out
+	var there: Dictionary = Meta.state().left_there.get(map, {})
+	var clast: StringName = (there.heaps as Array)[-1].clast if there.has("heaps") else &""
+	for one: Array in [[KitRemains.WALL, &"earth.right", there.get("walls", [])], [KitRemains.CAIRN, &"cairn", [1] if there.has("cairn") else []],
+			[KitRemains.SOLDIER, &"summon", there.get("soldiers", [])], [KitRemains.BUSH, &"plague", [1] if there.has("bush") else []],
+			[KitRemains.HEAP, KitFoeStone.ICONS[clast], there.get("heaps", [])]]:
+		var many: int = (one[2] as Array).size()
+		if many > 0:
+			var words: Array = KitText.STAYS_WHAT[one[0]]
+			var few: Array = KitText.STAYS_SHORT[one[0]]
+			out.append([one[1], words[0] if many == 1 else words[1] % many, few[0] if many == 1 else few[1] % many])
+	return out
 
 
 ## After a station he Held for the first time he may give something up, and after

@@ -66,6 +66,11 @@ func _on_loosened(fortress: KitFoeStone) -> void:
 	_pick_up(tuning.stone_per_ninth, fortress.middle())
 
 
+## There was some in what he left here (KitRemains).
+func find_stone(much: float, at: Vector3) -> void:
+	_pick_up(much, at)
+
+
 ## Stone that has come down somewhere: so much of it is his for walls.
 func _pick_up(much: float, at: Vector3) -> void:
 	if owned and much > 0.0:
@@ -97,10 +102,13 @@ func release(button: StringName) -> void:
 			if _from != null:
 				var places: Array[Vector3] = _planned()
 				var stands: KitWall = _to_mend(places)
+				var old: KitRemains.Thing = null if stands else _to_raise_again()
 				_from = null
 				run.fx.hide_places()
 				if stands:
 					mend_wall(stands)
+				elif old:
+					raise_again(old)
 				elif stone < 1.0:
 					run.say(KitText.NO_STONE % 1)
 				elif raise_wall(places) == null:
@@ -138,7 +146,10 @@ func _in_hand(_delta: float) -> void:
 			places.clear()
 			for block: KitBlock in stands.blocks:
 				places.append(block.global_position)
-		run.fx.show_places(places if stands else places.slice(0, int(stone)), tuning.block_radius, color())
+		var old: KitRemains.Thing = null if stands else _to_raise_again()
+		if old:
+			places = old.places
+		run.fx.show_places(places if stands or old else places.slice(0, int(stone)), tuning.block_radius, color())
 	elif _moves and is_instance_valid(_moves):
 		run.fx.show_places([_aim()] as Array[Vector3], _moves.def.radius, color())
 
@@ -194,11 +205,12 @@ func _planned() -> Array[Vector3]:
 	return across(at, camera.yaw, tuning.wall_blocks)
 
 
-func raise_wall(places: Array[Vector3]) -> KitWall:
-	var n: int = mini(places.size(), int(stone))
+## each: how much stone one of its blocks costs.
+func raise_wall(places: Array[Vector3], each: float = 1.0) -> KitWall:
+	var n: int = mini(places.size(), int(stone / each))
 	if n <= 0 or not taln.is_up():
 		return null
-	stone -= n
+	stone -= n * each
 	blocks_raised += n
 	var wall := KitWall.new()
 	wall.run = run
@@ -233,6 +245,31 @@ func _wall_he_means() -> KitWall:
 				if is_instance_valid(block) and Vector2(block.global_position.x - at.x, block.global_position.z - at.z).length() < tuning.mend_find:
 					return wall
 	return null
+
+
+## A wall he left here on an earlier run, if a tap is for that.
+func _to_raise_again() -> KitRemains.Thing:
+	if _from != null and (_from as Vector3).distance_to(_aim()) > 2.0:
+		return null
+	for at: Vector3 in [camera.aim_point(tuning.wall_range if camera.view == KitCamera.View.BEHIND else tuning.wall_range_under), _aim()] as Array[Vector3]:
+		var old: KitRemains.Thing = run.remains.wall_at(at)
+		if old:
+			return old
+	return null
+
+
+## It comes up where it stood, whole.
+func raise_again(old: KitRemains.Thing) -> bool:
+	var cost: int = run.remains.cost_of(old)
+	if stone < cost:
+		run.say(KitText.NO_STONE % cost)
+		return false
+	var wall: KitWall = raise_wall(old.places, float(cost) / old.places.size())
+	if wall == null:
+		return false
+	run.remains.take_wall(old)
+	used.emit(RIGHT, false)
+	return true
 
 
 ## A tap on a worn wall of his is for that one, and so is one where nothing
@@ -513,6 +550,9 @@ func hint_text() -> String:
 	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find) if knows(TOWER) else null
 	if seam == null:
 		var stands: KitWall = _wall_he_means()
-		return KitText.MEND % ceili(stands.missing()) if stands and stands.missing() >= tuning.mend_from else ""
+		if stands and stands.missing() >= tuning.mend_from:
+			return KitText.MEND % ceili(stands.missing())
+		var old: KitRemains.Thing = _to_raise_again()
+		return KitText.RAISE_AGAIN % run.remains.cost_of(old) if old else ""
 	var cost: String = KitText.STONE % TOWERS[seam.kind].cost
 	return "{q}   %s" % cost if run.story.has_rule(KitStation.Rule.NAMES) else "{q}   %s   %s" % [KitText.TOWER_NAMES[seam.kind], cost]

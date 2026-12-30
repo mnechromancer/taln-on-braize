@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="KitRemainsTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_remains_tuning.gd" id="1_remains"]
+
+[resource]
+script = ExtResource("1_remains")
+on = true
+off_start = 3.0
+off_well = 12.0
+walls_most = 2
+wall_least = 3
+wall_share = 0.5
+wall_find = 1.6
+soldiers_most = 3
+wake_near = 4.0
+wake_seconds = 0.7
+wake_share = 0.7
+bush_pull = 9.0
+bush_radius = 5.0
+bush_size = 1.35
+heaps_most = 3
+heap_radius = 2.1
+heap_height = 2.6
+heap_off_road = 5.0
+heap_apart = 9.0
+heap_off_stones = 9.0
+heap_stone = 6.0
+heap_near = 4.5
+talk_near = 8.0
+talks_most = 2
+far_given = 3

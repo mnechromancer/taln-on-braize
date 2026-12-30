@@ -159,17 +159,18 @@ func call_out(name: StringName) -> bool:
 ## Something happened that he can do without a word about: they say so if it is
 ## worth it, nobody has said anything of the kind for a while, and there is
 ## nothing he needs to hear. In one run none of it twice, and none of it back on
-## Roshar, where Toa'uma never was.
-func remark(name: StringName, is_worth_it: bool) -> void:
+## Roshar, where Toa'uma never was. Whether they do.
+func remark(name: StringName, is_worth_it: bool) -> bool:
 	if not is_worth_it or not story.is_on() or story.is_past() or run.over or _much() != Much.ALL:
-		return
+		return false
 	if _since_remark < tuning.remark_gap or _since_call < tuning.call_gap or not _due.is_empty():
-		return
+		return false
 	if _said_there.get(name, 0) >= mini(KitTalkText.pieces(name).size(), tuning.remarks_most):
-		return
+		return false
 	_said_there[name] = _said_there.get(name, 0) + 1
 	_since_remark = 0.0
 	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})
+	return true
 
 
 ## Something that happens over and over on one of the Roshar runs: they have so
