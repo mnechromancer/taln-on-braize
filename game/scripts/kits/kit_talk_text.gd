@@ -49,10 +49,12 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
 	&"shout": {"from": 0, "at": &"shelf"},
+	&"strap": {"from": 0},
 	&"day": {"from": 0, "at": &"watch", "tells": TALN, "word": "Going up."},
 	&"left": {"from": 1},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
 	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 4},
+	&"palm": {"from": 1},
 	&"body": {"from": 1},
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
 	&"crack": {"from": 1},
@@ -65,6 +67,7 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
 	&"who": {"from": 2},
 	&"eels": {"from": 2, "at": &"descent", "tells": TALN, "word": "Eels."},
+	&"sole": {"from": 2},
 	&"guess": {"from": 2},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
 	&"thistle": {"from": 3, "at": &"muster", "tells": TALN, "word": "Thistles."},
@@ -496,6 +499,54 @@ U: I said other one.
 T: The last time they got up there it took us eleven years to get them back down, and there was one we never found.
 U: Which one?
 T: I don't know, do I? We never found him.
+
+# strap
+U: It's slipping.
+T: The strap?
+U: All of it. I'm going down on this side.
+
+T: Is that better?
+U: It's too tight now.
+T: It has to be tight or it'll slip again.
+
+U: You can't tie it like that. It comes off when you jump.
+T: I'll put another turn on it.
+
+U: Can you put me more to back?
+T: I can't reach you there.
+
+T: That should do it. Tell me if it goes again.
+U: It's already going.
+
+# palm
+U: What is with your hand?
+T: I can't close it all the way.
+U: Then use other one.
+
+T: Can you see if there's something in it? At the back, here.
+U: There is something black.
+T: Right. Look away, then.
+
+T: I got it out.
+U: What is it?
+T: Just a bit of stone.
+
+U: Is it better?
+T: It's a bit better.
+
+# sole
+T: There's something in my boot.
+U: Take it off, then.
+T: Not here.
+
+U: Why do you walk like this?
+T: It's rubbing.
+
+T: I'll have to do it without the sock.
+U: You'll get it wet.
+
+U: You left sock there.
+T: I know. It was finished.
 
 # left
 U: When I say left, which left do you think I say?

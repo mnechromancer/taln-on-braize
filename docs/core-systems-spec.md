@@ -1944,6 +1944,12 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.35 — 2026-12-30 (P2-121: talk about right now)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Three short talks between fights that are about nothing but the moment: the strap slips, there is something in his hand, something in his boot. Thirteen pieces, two or three lines each, no story in them | `strap`, `palm`, `sole` in `KitTalkText`, their names and pictures | 240 more lines out of the book were judged blind, the ones about before were picked out most ("a neat little story with an odd detail"). Of 67 new ones about the moment these got past nearly everyone. They push nothing out: the talks that aren't memories take turns |
+
 ### v2.34 — 2026-12-30 (P2-120: a line round what stands in the dark)
 
 | # | Change | Where | Why |

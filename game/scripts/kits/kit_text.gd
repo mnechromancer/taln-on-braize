@@ -447,6 +447,9 @@ const SAID_GONE := "He doesn't know this any more. Toa'uma does"
 const TALKS: Dictionary[StringName, Array] = {
 	&"day": ["One day off", &"well"],
 	&"left": ["Whose left", &"left"],
+	&"strap": ["The strap", &"strap"],
+	&"palm": ["His hand", &"palm"],
+	&"sole": ["His boot", &"sole"],
 	&"pot": ["His grandmother's pot", &"pot"],
 	&"cousin": ["Toa'uma's cousin", &"cousin"],
 	&"count": ["The marks on the wall", &"tally"],
