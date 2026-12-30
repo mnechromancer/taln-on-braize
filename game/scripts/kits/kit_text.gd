@@ -587,6 +587,22 @@ const TALKS: Dictionary[StringName, Array] = {
 	&"thistle": ["The cook and his thistles", &"thistle"],
 	&"mouthful": ["A bet with Tam", &"mouthful"],
 	&"chicken": ["Not the chicken", &"chicken"],
+	&"behind": ["Who was behind him", &"warning"],
+	&"thanks": ["Saying thank you", &"thanks"],
+	&"laugh": ["One fell over by himself", &"fell"],
+	&"right": ["Left or right", &"left"],
+	&"quiet": ["Too quiet", &"quiet"],
+	&"wound": ["His back", &"health"],
+	&"scared": ["Toa'uma is scared", &"scared"],
+	&"bump": ["Toa'uma hits the wall", &"bump"],
+	&"eat": ["Something to eat", &"bread"],
+	&"sleep": ["He should sleep", &"sleep"],
+	&"climb": ["Climbing Toa'uma", &"hill"],
+	&"stop": ["Stopping for an hour", &"wait"],
+	&"out": ["Getting out of the pot", &"way_out"],
+	&"home": ["Where the nine are now", &"nine"],
+	&"dream": ["His dream", &"dream"],
+	&"after": ["What they would do after", &"returns"],
 }
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {

@@ -302,7 +302,7 @@ func tick(delta: float) -> void:
 	_tick_due(delta)
 	if is_talking():
 		_left -= delta
-		if _is_talk() and (is_urgent() or _cuts < tuning.cuts_most and _near() >= tuning.stops_at):
+		if _is_talk() and (is_urgent() or _cuts < (tuning.runs_cuts if runs_on(_name) else tuning.cuts_most) and _near() >= tuning.stops_at):
 			stop()
 		elif _left <= 0.0:
 			_next_line()
@@ -486,6 +486,11 @@ static func _is_memory(id: StringName) -> bool:
 	return KitTalkText.TOPICS[id].has("memory") and not is_known(id)
 
 
+## One whole conversation in one piece (P2-164, spec v2.75).
+static func runs_on(id: StringName) -> bool:
+	return KitTalkText.TOPICS.get(id, {}).get("runs", false)
+
+
 static func _is_past(id: StringName) -> bool:
 	return KitTalkText.TOPICS.get(id, {}).get("past", false)
 
@@ -616,8 +621,11 @@ func _say(name: StringName, index: int, from: int) -> void:
 	_next_line()
 
 
-## Where they go on: at the teller's own last line, or from the beginning.
+## Where they go on: at the teller's own last line, or from the beginning. A whole
+## conversation goes on a line or two before the place where it was cut.
 func _back_to(name: StringName, piece: Array, from: int) -> int:
+	if runs_on(name):
+		return maxi(from - tuning.runs_back, 0)
 	var teller: StringName = KitTalkText.TOPICS[name].get("tells", &"")
 	for i in range(mini(from, piece.size() - 1), 0, -1):
 		if piece[i][0] == teller:
@@ -749,11 +757,13 @@ func tell_a_piece() -> Array:
 		return []
 	var state: Meta = Meta.state()
 	var was_cut: bool = state.talk_line > 0 and state.talk_topic == id
-	if was_cut:
-		for other in open_talks():
-			if other != id:
-				id = other
-				break
+	if was_cut or runs_on(id):
+		var others: Array = open_talks().filter(func(other: StringName) -> bool: return other != id and not runs_on(other))
+		if not others.is_empty():
+			id = others[0]
+	# A whole conversation is too long for a screen.
+	if runs_on(id):
+		return []
 	var index: int = state.talk_told.get(id, 0)
 	if was_cut and id != state.talk_topic:
 		state.tell_beside(id, index + 1)

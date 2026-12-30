@@ -190,6 +190,7 @@
 | P2-161: The crowd stands round him, one of them jumps, some leave the road for him (spec v2.72) | Medium | 🔶 In Progress — built and checked |
 | P2-162: His army shares out whom it goes for, shields step before him, the hurt go to a lantern (spec v2.73) | Medium | 🔶 In Progress — built and checked |
 | P2-163: An elite that hits him takes one of his plates, gets away with it and comes back on the next run (spec v2.74) | Medium | 🔶 In Progress — built and checked |
+| P2-164: Sixteen whole conversations that run on until a fight cuts them, and 45 pieces written flatter (spec v2.75) | Medium | 🔶 In Progress — built and checked |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

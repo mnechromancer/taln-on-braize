@@ -41,6 +41,10 @@ extends Resource
 ## A talk that was cut short goes on at the next line within so long. Later the one
 ## who tells it asks where he was, and says his last line again.
 @export_range(0.0, 300.0, 1.0, "suffix:s") var goes_on: float = 0.0
+## A whole conversation (a talk that "runs") may be cut this often, and later than
+## that it goes on so many lines before the place.
+@export_range(1, 50, 1) var runs_cuts: int = 1
+@export_range(0, 10, 1) var runs_back: int = 0
 
 @export_group("What happens to him")
 ## Between two remarks about it, and how often in a run about the same thing.

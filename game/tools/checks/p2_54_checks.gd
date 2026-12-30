@@ -31,6 +31,7 @@ func _run() -> void:
 	await _check_much()
 	await _check_menu()
 	await _check_cut()
+	await _check_runs()
 	await _check_more()
 	await _check_memories()
 	tuning.part_first = part_first
@@ -132,7 +133,10 @@ func _check_book() -> void:
 	var faults: Array[String] = []
 	for id: StringName in KitTalkText.TOPICS:
 		var about: Dictionary = KitTalkText.TOPICS[id]
-		if KitTalkText.pieces(id).size() < 2:
+		if about.get("runs", false):
+			if KitTalkText.pieces(id).size() != 1 or KitTalkText.pieces(id)[0].size() < 10:
+				faults.append("%s isn't one whole conversation" % id)
+		elif KitTalkText.pieces(id).size() < 2:
 			faults.append("%s has nothing to tell" % id)
 		if about.has("memory") and KitTalkText.pieces(StringName("after." + id)).is_empty():
 			faults.append("nobody tells him about %s afterwards" % id)
@@ -579,6 +583,50 @@ func _check_cut() -> void:
 
 ## He comes to some stations many times (P2-80): once their own is used up they
 ## say something that is right anywhere, and nothing twice before all of it.
+## A whole conversation (P2-164): it goes on until something cuts it, wherever that is.
+func _check_runs() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	var id: StringName = &"thanks"
+	var piece: Array = KitTalkText.pieces(id)[0]
+	var whole: Array = range(piece.size()).map(func(i: int) -> String: return _line(id, 0, i))
+	talk.stop()
+	talk._name = &""
+	talk._due.clear()
+	said.clear()
+	_quiet(taln.home)
+	talk._say(id, 0, 0)
+	meta.talk_topic = id
+	await _until(func() -> bool: return said.size() >= 5, 40.0)
+	_check("Whole talk: line after line, more than any piece has", said.slice(0, 5) == whole.slice(0, 5), str(said))
+	for i in tuning.stops_at + 2:
+		_put(run.walker, taln.global_position + Vector3(cos(i) * 9.0, 0, sin(i) * 9.0), false)
+	await _ticks(3)
+	var at: int = meta.talk_line
+	_check("Whole talk: whoever comes cuts it where it is", not talk.is_talking() and at >= 5 and not meta.talk_told.has(id), "line %d" % at)
+	_quiet(taln.home)
+	var lines: int = said.size()
+	await _until(func() -> bool: return said.size() > lines, 30.0)
+	_check("Whole talk: soon after they go on with the next line, not with another talk", said[-1] == whole[at] and talk._name == id, "%s, not %s" % [said[-1], whole[at]])
+	talk.stop()
+	at = meta.talk_line
+	talk._stopped_at = -INF
+	lines = said.size()
+	await _until(func() -> bool: return said.size() >= lines + 2, 40.0)
+	_check("Whole talk: much later somebody says that he goes on, and they are at it %d lines before" % tuning.runs_back,
+			KitTalkText.AGAIN[piece[at - tuning.runs_back][0]].has(said[lines].get_slice(": ", 1)) and said[lines + 1] == whole[at - tuning.runs_back], str(said.slice(lines)))
+	talk._cuts = tuning.cuts_most
+	for i in tuning.stops_at + 2:
+		_put(run.walker, taln.global_position + Vector3(cos(i) * 9.0, 0, sin(i) * 9.0), false)
+	await _ticks(3)
+	_check("Whole talk: it may be cut more often than a piece", not talk.is_talking() and tuning.runs_cuts > tuning.cuts_most, "")
+	var shown: Array = talk.tell_a_piece()
+	_check("Whole talk: between two runs there is a piece of another one", not shown.is_empty() and shown.size() < 6 and meta.talk_topic != id or meta.talk_line > 0, "%s, %s" % [shown, meta.talk_topic])
+	_check("Whole talk: which doesn't take its place", meta.talk_line == 0 or meta.talk_topic == id, "%s at %d" % [meta.talk_topic, meta.talk_line])
+	meta.wipe()
+
+
 func _check_more() -> void:
 	meta.wipe()
 	await _at(&"gates")

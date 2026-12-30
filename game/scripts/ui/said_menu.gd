@@ -7,10 +7,10 @@ extends SettingsPage
 ## From the pause and from the stations screen.
 
 const RUN := &"run"
-const BESIDE := 6
-const TILE := Vector2(66.0, 60.0)
+const BESIDE := 8
+const TILE := Vector2(66.0, 52.0)
 const APART := 6
-const PANE := Vector2(600.0, 520.0)
+const PANE := Vector2(560.0, 520.0)
 const BAR_HIGH := 4.0
 const LINE_SIZE := 17
 const GONE_LINE := ". . ."

@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.75 — 2026-12-30 (P2-164: talks that run on until something cuts them)
+
+"Especially on dialogue. I want you to run tests until the smaller models can't tell if it's AI or not" (Jamison, 2026-12-29). A harder test was made: ten of our pieces and ten by people on a sheet, numbered, and the judge says which ones a model wrote. Beside Hemingway and Remarque, Sonnet took 27 of 30 of ours and none of theirs. Written flatter, 20 of 30. Written as whole conversations and cut anywhere, 4 to 10 of 30. The same conversations cut into closed little pieces: 23 of 30. So the closed piece is what gives it away. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A talk may run on** (`runs`): one conversation of 13 to 22 lines about something one of them wants, in one piece. It goes on for as long as it is quiet. Whoever comes cuts it at whatever line it is, up to five times (a piece: twice) | `KitTalkText.TOPICS`, `KitTalk`, `runs_cuts` | The fight cuts it, not whoever wrote it |
+| 2 | **Picked up where it was cut**: within 45 s at the next line. Later than that somebody says that he goes on, and they are at it two lines before, not at the beginning | `KitTalk._back_to`, `runs_back` | Twenty lines aren't said twice |
+| 3 | Never on the screen between two runs: there a piece of another talk is shown, and the one that was cut keeps its place | `KitTalk.tell_a_piece` | Too long for it |
+| 4 | **Sixteen of them**: who was behind him, saying thank you, one who fell over by himself, left or right, too quiet, his back, Toa'uma scared, Toa'uma hitting the wall, something to eat, sleep, climbing him, stopping for an hour, getting out of the pot, where the nine are, his dream, what they would do after | `KitTalkText`, four new icons, names in `KitText.TALKS` | |
+| 5 | 45 older pieces written flatter: no turn at the end | `KitTalkText` | The ones the judge was surest of |
+| 6 | The page of what they have said has eight tiles in a row instead of six | `SaidMenu` | 53 talks |
+| 7 | Haiku can't tell: beside a fantasy game of 1997 it takes 1 of 20 of the older pieces for a model's, and 4 of 20 by people. Sonnet can: 39 of 40 of the older ones, 21 to 28 of 30 written the new way, none by people | blind tests v177 to v192 | Nothing here says that nobody can tell |
+
 ### v2.74 — 2026-12-30 (P2-163: one of them takes a plate of his)
 
 Nothing an enemy did went from one run into the next. "Progression is the second priority" (Jamison, 2026-12-29) and "ambitious and out-of-the-box": so one of them can get away with something of his, and he can go and get it back. My idea, not ruled. The Art Direction keeps scars and wear off the next run for Taln himself; what goes on here is on the enemy.

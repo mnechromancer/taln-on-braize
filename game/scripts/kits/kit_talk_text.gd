@@ -48,27 +48,41 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 ##   enough: so many pieces are enough for that. The rest stays untold until he
 ##     knows it again, and "after.<memory>" may say nothing of it.
 ##   past: told back on Roshar (P2-57) and nowhere else.
+##   runs: one whole conversation in one piece (P2-164, spec v2.75). It goes on for as
+##     long as it is quiet, and whatever happens cuts it wherever it is: so nothing
+##     in it is a last line, and it isn't in the pieces between two runs.
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
 	&"shout": {"from": 0, "at": &"shelf"},
+	&"behind": {"from": 0, "runs": true},
+	&"thanks": {"from": 0, "runs": true},
 	&"strap": {"from": 0},
 	&"day": {"from": 0, "at": &"watch", "tells": TALN, "word": "Going up."},
 	&"left": {"from": 1},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
 	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 4},
+	&"laugh": {"from": 1, "runs": true},
 	&"palm": {"from": 1},
+	&"quiet": {"from": 1, "runs": true},
 	&"body": {"from": 1},
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
+	&"right": {"from": 1, "runs": true},
+	&"wound": {"from": 1, "runs": true},
 	&"crack": {"from": 1},
 	&"door": {"from": 1, "at": &"gates", "tells": TALN, "word": "Harl's foot."},
 	&"hill": {"from": 1, "tells": TOAUMA, "word": "Shovels."},
 	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
+	&"scared": {"from": 2, "runs": true},
+	&"eat": {"from": 2, "runs": true},
 	&"knock": {"from": 2},
 	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 3},
 	&"mouthful": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Boot in his mouth."},
 	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
+	&"bump": {"from": 2, "runs": true},
 	&"who": {"from": 2},
 	&"eels": {"from": 2, "at": &"descent", "tells": TALN, "word": "Eels."},
+	&"sleep": {"from": 3, "runs": true},
+	&"climb": {"from": 3, "runs": true},
 	&"sole": {"from": 2},
 	&"guess": {"from": 2},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
@@ -77,11 +91,16 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"song": {"from": 4, "memory": "His grandmother's song", "kit": &"plague"},
 	&"rain": {"from": 4, "tells": TALN, "word": "Rain.", "memory": "Jezrien in the rain", "kit": &"summon"},
 	&"woman": {"from": 4, "at": &"parting"},
+	&"stop": {"from": 4, "runs": true},
+	&"out": {"from": 4, "runs": true},
 	&"keep": {"from": 4},
 	&"pot": {"from": 4, "tells": TALN, "word": "Your grandmother."},
 	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
+	&"home": {"from": 5, "runs": true},
+	&"dream": {"from": 5, "runs": true},
 	&"tooth": {"from": 5},
 	&"chicken": {"from": 5},
+	&"after": {"from": 6, "runs": true},
 	&"nine": {"from": 6, "at": &"stair"},
 	&"name": {"from": 7, "memory": "His name", "kit": &"all"},
 	&"eleven": {"at": &"eleven", "past": true, "tells": TALN, "word": "Crab."},
@@ -253,13 +272,13 @@ U: From Kalak.
 T: Oh, that one.
 
 U: And where is it now, this sword?
-T: It's in a river. By where the old ferry was. You could see it for a bit, when it was dry.
+T: In a river.
 
 T: Kalak kept asking to see the sword. He wanted to look at the edge.
 U: And what did you say?
 T: I said I'd left it with the horses.
 
-T: In the end I told Kalak the sword'd been stolen. He said who by, and I hadn't thought of that.
+T: So I told Kalak it'd been stolen, and then he wanted to know who by.
 
 T: Kalak put a lock on my door after the sword went. He came round with his tools and he wouldn't hear of it, he was there till it got dark.
 
@@ -379,7 +398,7 @@ U: I don't know. How can I know?
 
 # oath
 U: When you took oath, what did you say to him, to Honor?
-T: I said all right.
+T: I don't know. Yes, I suppose.
 
 T: My grandmother wouldn't have Honor's name in the house. There was nothing left where she came from.
 U: He did this?
@@ -571,10 +590,9 @@ T: Can I do anything?
 U: You can walk slower.
 
 # shout
-U: Look at this one! What is he for? He has arm like wet branch! Go home!
+U: Look at this one! Go home! Go home, you!
 T: He can't hear you.
 U: He looked!
-T: He looked at me, I've just hit him.
 
 U: And you, with face! Yes! Who gave you this? Give it back!
 T: Which one are you shouting at?
@@ -613,13 +631,12 @@ T: What do you mean, with ear?
 U: One! He had one! Are you listening or are you kicking that fellow?
 
 # door
-T: I got bitten on the eye once. Right on the lid! I was carrying one end of a door.
-U: Did you put down door?
-T: I put it down on Harl, yes.
+T: I got bitten on the eye once, on the lid here. I was carrying a door.
+U: You dropped it?
+T: I dropped it on Harl.
 
-U: What was it that bites on eye?
-T: I don't know, some beetle. They were living in the door! Nobody'd told us! You don't look, do you, somebody gives you a door and you carry it.
-U: I'd look.
+U: What was it that bit you?
+T: Some sort of beetle. The door was full of them. I couldn't see out of it for about a week.
 
 T: Harl wouldn't speak to me after that door. He'd a foot like a loaf. He used to get it out and show it to people.
 U: He showed me.
@@ -718,7 +735,6 @@ T: Haliki, all right.
 # other
 O: The road's clear on the left. You could sit down for a bit.
 T: Could I?
-U: Could you what? Who are you talking to?
 
 O: Nobody would blame you, you know.
 T: For what?
@@ -750,11 +766,12 @@ U: Who said I'm tired?
 U: You don't remember horse? Your horse! Gray one! You talked about her whole day, I know her better than my own cousin!
 T: I never had a horse.
 
-T: Did I use to have a dog? I keep putting my hand down here, like that, at about this height.
-U: It was horse, and she was up here, and you put your hand up.
+T: Did I have a dog?
+U: No. You had horse.
 
-U: Gray horse, she bit two captains and priest, and you fed her every morning with your hand flat, like this, and you tell me you don't know any horse.
-T: No. It sounds like somebody who knew what he was doing.
+U: That gray horse, every morning you went to her first. Before you ate.
+T: What gray horse?
+U: Yours!
 
 # after.nale
 T: Who was it put my name down for this?
@@ -785,8 +802,8 @@ U: You had thirty-six.
 T: Thirty-six what?
 U: Soldiers! With wrong names!
 
-U: First you had thirty-six, and then you had thirty-five, because one was only somebody's brother who came with his lunch, and you shouted at him whole day.
-T: He must've thought I was off my head.
+U: You had thirty-six, and then one went home on first day.
+T: When was this?
 
 # after.bread
 U: Ash made bread for all of you, and it was black.
@@ -1738,7 +1755,8 @@ T: I don't know. That one there keeps walking into me, so he might think I'm som
 
 # quiet_field.fortress
 T: How many have we got left?
-U: Four, and one who sits.
+U: Four.
+T: Is that all?
 
 T: Get them back in a line.
 U: You tell them. They don't listen to me.
@@ -1762,9 +1780,9 @@ U: I saw some. I thought it was same ones as before.
 T: I was looking at the wrong lot. I'd got that one line lovely and straight, and behind it they just came down the road.
 
 # parting.begin
-T: Careful, half of them aren't there.
-U: What do you mean, not there? I see them.
-T: I see them as well. I went up to one just now and said mind out, and it was only, well, it was nobody.
+U: Some of them aren't there. You go right through.
+T: Which ones?
+U: I don't know. Hit them.
 
 U: That's Kalak!
 T: It isn't. Don't look at him.
@@ -1910,8 +1928,7 @@ U: Big one. It sits there. You hit it, it gets up, and then you hit it more.
 
 # stair.held
 T: What's this place called?
-U: It isn't called anything.
-T: No, I know, but what do we call it?
+U: I don't know.
 
 U: You did whole thing with your left hand, because other one had wrong thing in it and you didn't want to put it down.
 
@@ -1975,6 +1992,302 @@ U: I thought it was still good.
 
 U: It's dark. I can't see your wall, I can't see you, I only hear you scratching.
 T: I'm nearly done. This bit's hard, it always goes off to one side here.
+
+# behind
+U: Why did you go after that one?
+T: Which one?
+U: That fat one, with rocks. You ran right past Well.
+T: He was going to throw.
+U: So let him throw! There were twenty of them behind you.
+T: I didn't see them.
+U: I told you. I was shouting.
+T: I heard you shouting. I didn't hear what.
+U: I said behind you!
+T: All right. Next time I'll look.
+U: Next time they're in Well already, and we do it all again.
+T: I said all right.
+U: I'm only telling you.
+T: I know. You've told me.
+U: Are you angry now?
+T: No. I'm tired.
+U: Then sit down for one minute.
+T: I can't, there's more coming.
+U: Where?
+T: There's always more coming.
+
+# thanks
+U: You never say thank you.
+T: What for?
+U: For shouting! I shout whole day, behind you, on left, look out. And what do I get?
+T: Thank you, Toa'uma.
+U: No, now it's too late. Now I had to ask.
+T: What do you want me to do, then?
+U: Say it when I do it!
+T: I'm a bit busy when you do it.
+U: It's one word!
+T: Two.
+U: You see? This is what I mean. You are rude man.
+T: I'm sorry. I'm glad you're here. I mean it.
+U: Really?
+T: Yes, really. I'd have gone mad by now.
+U: Well. Good.
+
+# scared
+U: I'm scared, Taln.
+T: What of?
+U: Of them! What do you think? There's so many this time.
+T: There's always a lot of them.
+U: No, this is more. When they all come I can't even see ground!
+T: Don't look, then.
+U: How can I not look? I'm hanging on you, I have to look where you look.
+T: We'll be all right. We did it last time, didn't we?
+U: Last time you fell down!
+T: And then I got up again.
+U: Please don't fall down this time.
+T: I'll do my best.
+U: Promise me.
+T: I can't promise you that, Toa'uma. I'll try, all right? I'll really try.
+U: All right. Go, then. Quickly, before I think about it.
+
+# wound
+T: Can you see my back from there?
+U: Some of it.
+T: Is it still bleeding?
+U: I don't think so. Turn round. Little bit, yes, at bottom.
+T: Does it look bad?
+U: I don't know. It's red.
+T: It doesn't hurt much.
+U: Then why do you ask me?
+T: Because I can't see it.
+U: Put something on it.
+T: I haven't got anything. I used it on my arm.
+U: Take it off arm, then.
+T: The arm's worse.
+U: Show me arm. No, I can't see, it's too dark.
+T: Never mind. It'll do.
+U: You should wash it.
+T: What with?
+
+# right
+U: You should go left next time.
+T: Why left?
+U: Because there's nobody on left!
+T: That's why I go right. That's where they are.
+U: You're crazy! You want to go where they are?
+T: Somebody has to.
+U: Then go, go, what do I care. I'm only one in pot.
+T: Are you finished?
+U: No! I'm not finished! I think this is stupid!
+T: You think everything's stupid.
+U: Not everything. Only you.
+T: Well, thank you very much.
+U: You're welcome.
+
+# laugh
+U: Why are you laughing?
+T: I'm not.
+U: You are! I can feel it, everything shakes in here.
+T: It's nothing. That one fell over by himself.
+U: Which one?
+T: Back there. He was running at me and he just fell over. I didn't even touch him.
+U: I didn't see it! Why didn't you tell me?
+T: I was busy.
+U: What did he do then?
+T: He got up and looked round to see if anybody saw.
+U: No! He didn't.
+T: He did, I swear.
+U: Next time something is funny you tell me at once, do you hear? Nothing is ever funny here.
+T: I'll tell you. I promise.
+
+# bump
+U: You hit me on wall again.
+T: I'm sorry. Are you all right?
+U: No! It hurts!
+T: It can't hurt. You're a stone.
+U: I'm not stone. I'm in stone!
+T: All right. Where does it hurt?
+U: Everywhere!
+T: I'll be more careful.
+U: You said this before.
+T: I do try, Toa'uma. There isn't always room.
+U: So jump other way! Jump forward, not back.
+T: I can't always choose.
+U: Who chooses, then?
+T: Whoever's hitting me, mostly.
+U: Then hit him first.
+T: That's what I'm trying to do.
+
+# quiet
+U: Say something.
+T: What?
+U: Anything. It's too quiet.
+T: I can't think of anything.
+U: You talk whole day and now you can't think of anything?
+T: You talk all day. I just answer.
+U: So answer.
+T: Answer what?
+U: I don't know. How are you?
+T: I'm all right. My arm hurts. How are you?
+U: I'm bored.
+T: They'll be back in a minute.
+U: I don't want them back. I only said I'm bored.
+T: Well, what do you want, then?
+U: I want that you say something!
+
+# eat
+T: I'd like something to eat.
+U: You don't need to eat here.
+T: I know I don't. I'd still like it.
+U: What would you eat?
+T: Bread. I don't mind. Anything hot.
+U: I never ate anything.
+T: Never?
+U: I was hill. What would I eat?
+T: I don't know. What did you do all day, then?
+U: I was hill.
+T: Yes, but what did you do?
+U: I looked. People came up, and goats, and they went down again.
+T: Did you like it?
+U: I didn't think about it. I like it now, when I think about it.
+T: I'm sorry they took you out of it.
+U: You didn't do it.
+T: No, but I'm sorry.
+
+# climb
+U: You know how big I was?
+T: You've told me, yes.
+U: I was very, very big.
+T: I'm sure you were.
+U: You don't believe me!
+T: I do. You were a hill. Hills are big.
+U: Not all hills. Some hills are nothing, you walk over them and you don't even notice. People got tired on me! They had to sit down!
+T: I bet I could have climbed you.
+U: You? With your leg? Never.
+T: My leg was fine then.
+U: I'd like to see that. You'd be crying before you got to trees.
+T: I didn't know you had trees.
+U: Of course I had trees! What do you think I was, desert?
+T: All right, all right. I only asked.
+
+# sleep
+U: You should sleep now.
+T: Not yet.
+U: It's quiet. When do you want to sleep, when they come?
+T: I'll sleep in a bit.
+U: You said that before.
+T: When did I say that?
+U: Before. At last place.
+T: I did sleep at the last place.
+U: You sat down. I was listening. You didn't sleep.
+T: Well, I closed my eyes.
+U: I can call you if they come.
+T: You were asleep yourself last time.
+U: I wasn't asleep. I was quiet.
+T: All right. Wake me if you hear anything.
+U: Yes.
+T: Anything at all. Not only the big ones.
+U: Yes, yes. Lie down.
+T: I'm fine sitting.
+U: You will fall over.
+T: I won't.
+
+# out
+U: I want to get out of here.
+T: Out of the pot?
+U: Yes.
+T: I can't do that. I've told you.
+U: Did you try?
+T: Yes. Twice, when you first came.
+U: You could try again.
+T: If I break the stone I don't know what happens to you.
+U: Maybe I get out.
+T: Maybe. And maybe that's the end of you.
+U: You don't know that.
+T: No, I don't. That's why I'm not doing it.
+U: It's not your stone.
+T: It isn't yours either.
+U: I'm in it!
+T: I know you are. I'm sorry. I don't know what else to do.
+U: Don't be sorry. I was only asking.
+T: Do you want to be put down for a bit? I could put you on the wall there.
+U: No. Carry me.
+
+# after
+T: What would you do if you got out of here?
+U: I'd go home.
+T: And then what?
+U: Nothing. I'd sit there. What would you do?
+T: I'd have a bath.
+U: And after bath?
+T: I'd go and see the others. See how they are.
+U: They would be surprised.
+T: I expect so. Some of them might not want to see me.
+U: Why not?
+T: Well, what would they say?
+U: They'd say thank you!
+T: I don't want them to say thank you. I'd like to sit down and have something to eat with them.
+U: And me? I'm there on my hill and nobody comes?
+T: I'd come up and see you.
+U: You promise?
+T: Yes. If you tell me where it is.
+U: I told you where it is! You never listen.
+T: Tell me again, then.
+U: It's two days from sea. There is river, and after river it's me.
+
+# home
+U: Where are they now, other nine?
+T: I don't know.
+U: But what do you think?
+T: At home, I should think.
+U: Which home?
+T: I don't know, Toa'uma. Wherever they like.
+U: Are they all right?
+T: I think so. They ought to be.
+U: And they know you're here?
+T: Yes. They know.
+U: Did they say something to you, before?
+T: No. I was down here already.
+U: Then how do you know they stayed?
+T: Because nobody else is here.
+U: And you're not angry.
+T: No.
+U: I would be angry.
+T: I know you would.
+U: I'd be very angry!
+T: Keep your voice down.
+
+# dream
+T: I had a dream just now.
+U: You slept? When did you sleep?
+T: Only for a minute. I was at home and everybody was there.
+U: Who's everybody?
+T: My mother, my uncle. All of them. They were having supper.
+U: And you?
+T: I was standing at the door, and nobody told me to come in.
+U: Why not? That's not nice of them.
+T: I don't think they knew me.
+U: Of course they knew you! You're their son!
+T: It was only a dream.
+U: I don't like this dream. You should have different one.
+T: I'll see what I can do.
+
+# stop
+U: Why do we do this?
+T: Do what?
+U: This. We stand here and we hit them, and then more come.
+T: Because if I don't, they go up there.
+U: And if you stop for one hour?
+T: They'd all be through in an hour.
+U: How do you know?
+T: I've seen how fast they go.
+U: Half of hour, then.
+T: No.
+U: You need to stop some time. You can't do this for always.
+T: I know I can't.
+U: So when?
+T: I don't know, Toa'uma. Not today.
+U: You said this yesterday.
+T: Did I? Well, not today either.
 
 # eleven
 T: That's the hill with the hut on it.
@@ -2476,8 +2789,8 @@ U: Where do you think? To Well!
 U: Taln, it looks at me. It got up, and it looked round, there's you, there's all of them, and it looks at me.
 
 # bark.stone_near
-T: It's got about thirty paces left.
-U: So stop counting!
+T: It's nearly there.
+U: Then go! Go!
 
 U: Hit it now! Not after, now!
 
@@ -2581,7 +2894,7 @@ U: You said this last time.
 T: Did I?
 
 # bark.ram_opens
-T: That one's not kneeling, is it? It's sort of got its back end up. My brother had a dog did that.
+T: That one's not kneeling like the other one did.
 U: Don't stand before it!
 
 U: This one runs. Don't stand before it.
@@ -2654,10 +2967,11 @@ U: I'm in pot. I hit my head on lid.
 U: Put another one there! Same place!
 
 # bark.hand_opens
-T: What is that? That wasn't there when we came, I'd have put my bag on it.
+T: What's that? That wasn't there before.
+U: Don't stand on it!
 
 T: There's more of it under the ground.
-U: How much more? I don't want to know. Is it under us?
+U: Is it under us?
 
 U: Go round it!
 T: Which way round?
@@ -3013,7 +3327,7 @@ T: Do they ever stop?
 U: I watch whole time, and I thought one time that they stopped, and it was you, you were running same way.
 
 T: How do you get in there?
-U: You wait until big one is past, and there's one with crack, and after him you go. Not now. Not now. Now! No, now it's too late.
+U: Wait until big one is past. Not now. Not now. Now!
 
 T: Can we leave that one?
 U: No! It sits on road!
@@ -3049,7 +3363,7 @@ U: Go under. You're leaking.
 T: In a minute.
 U: Now!
 
-T: I'll have to sit down soon. Just for a bit, just till it stops running in my eye.
+T: I'll have to sit down in a minute. I can't see out of this eye.
 
 U: Leave them. Taln. Leave them!
 
@@ -3066,7 +3380,8 @@ U: This one is too big. He can't get through between those two, look, now he's s
 U: Does it know who we are?
 T: I should think so. It looked at me when it got up, and it sort of leaned.
 
-U: It's as big as I was. No. It's as big as my one side was, that side with stones, where nobody went.
+U: That is bigger than you!
+T: It's meant to be.
 
 T: You've got to say it to them twice, that's what I've found. The first time they just look at you.
 
@@ -3320,8 +3635,8 @@ T: All right.
 
 # bet.crowd
 U: You won't get {n} in one go.
-T: I've had {best} in one go before now, and that was with a bad foot.
-U: {best} isn't {n}.
+T: I've had {best}.
+U: I said {n}.
 
 U: {n}. One landing.
 T: Where am I supposed to find {n} standing together?
@@ -3382,16 +3697,17 @@ U: So it goes where they are. {n} of them, I mean, in one go. You never get {n}.
 U: Last time you pushed it, it went past them like cart, and they stood there and looked after it. So. {n}.
 
 # bet.giant
-U: Your stone boys never stand still long enough for big one. I say you don't get big one up.
+U: Your stone boys never stand still. I say you don't get big one up.
+T: They will.
 
 U: Can they still do big one? All of them in one?
 T: If they're close enough together, yes.
 U: I haven't seen it in long time. I don't think they can.
 
 # bet.elite
-U: There's another big one coming, there's always another.
-T: Probably.
-U: You get {n} seconds for it. Then I want stone.
+U: There's another big one coming.
+T: I see him.
+U: {n} seconds. If he is still up then, I want stone.
 
 T: What was wrong with how I did the last one? It was {last} seconds.
 U: You went round it, and round it, and you hit it on that part that's all stone. {n}, next time.
@@ -3403,11 +3719,12 @@ U: Next one, {n} seconds. I'm sitting here with nothing to do, you know.
 # bet.clean
 U: Something hit pot again.
 T: Sorry.
-U: {n} seconds in there without me getting knocked. Bet you can't.
+U: Can you do {n} seconds without?
+T: Probably.
 
-U: Go in there, in middle of them, and nothing hits you for {n} seconds. I'd be surprised.
+U: {n} seconds in there, and nothing hits you. You can't do that.
 
-U: They hit you, you go sideways, I hit wall. They hit you, you go other way, I hit other wall. {n} seconds without, I want to see that.
+U: They hit you and I hit wall in here, every time. {n} seconds, and nobody hits you, or I get stone.
 
 # bet.done
 T: Well?
@@ -3458,18 +3775,19 @@ U: Ears. MOVE.
 U: NOBODY ASKED YOU. OUT.
 
 # bet.not
-U: That's stone you owe me. Nice one, not flat one, flat ones go under everything and I never find them again.
+U: That's stone you owe me.
+T: All right. Not now.
 
 U: Time. That's stone for me.
 
 U: I get stone. That one, by your foot. No, other foot.
 
-T: Does it have to be one from here? They're all sharp, these. There were some good round ones by the water, before.
-U: Where else would you get one?
+T: Does it have to be one from here? They're all sharp.
+U: Yes. Put it in.
 
-U: Time's gone. That one there, that's stone I want.
-T: That's half a wall.
-U: Small piece of it, then.
+U: Time's gone. You owe me stone.
+T: Which one do you want?
+U: That one, by wall.
 
 T: How many have you got in there now?
 U: {pot}.
@@ -3527,7 +3845,8 @@ T: They were all round me. I had my back to somebody whatever I did.
 T: You get one off your leg and there's one on your arm, and by the time you've done the arm it's the leg again.
 
 # was.clean
-U: Nobody touched you. I looked. There was one at side, I thought now, now he does it, and then he went to look for his shoe or something.
+U: Nobody touched you! I looked whole time.
+T: That one at the side nearly did.
 
 T: I'm not even tired.
 U: Good. Carry me on other side for bit. This side is worn.
@@ -3702,7 +4021,7 @@ U: When two of them come, take jumping one first. Other one only carries.
 T: You can't look at two of them. I tried it, I looked at one and then I looked at the other one, and then I was on my back.
 
 # was.fort
-U: Look up sometimes. They were throwing at you from up there, and you were looking at your feet.
+U: Look up sometimes. They threw at you from up there whole time.
 
 U: You hit it and it dropped piece on you, and you hit it and it dropped piece on you, and I said, Taln, stand somewhere else.
 T: It's the only place you can reach it from.
@@ -3714,8 +4033,8 @@ T: I don't know. I used to think they all came from the one place, but they don'
 T: They never say anything. You'd think one of those big ones would, they've got the face for it.
 
 # bet.pot
-T: What do you do with them all, the stones? You must be up to your neck in there.
-U: I lie on them. Big one goes under here, and that one from Shelf is behind, it's good for back.
+T: What do you want all those stones for?
+U: I want them.
 
 T: The strap's cutting into me.
 U: It's seven stones.
@@ -3798,7 +4117,7 @@ T: You see a heap like that and you think, well, somebody took a lot of trouble 
 U: You had time. It was before lunch.
 
 # left.soldier
-T: How long have they been like that? They'll have no feeling in that knee.
+T: How long have they been like that?
 
 T: Were they facing that way before?
 U: I don't know.
@@ -3906,10 +4225,10 @@ U: You. Three days you said your back hurts from it, and you lay on ground and s
 T: Was there always a rock there? I came round here in the dark once and I walked right into something, and I never found out what.
 
 # wear.1
-T: That's the one with the wrong holes in it. I did mean to get that changed. I asked him twice, and both times he'd gone for his dinner.
+T: That one never fitted. I kept meaning to get it changed.
 
-U: Something went off you just now, on pot side. It hit stone, and then it hit another stone.
-T: Two bits of the shoulder, I think. There's one left up there, but it's only on by the one buckle and I can't get at that with this hand.
+U: Something came off you. On my side.
+T: That's the shoulder. It's all right, there's still one bit on.
 
 T: My leg's cold.
 
@@ -3954,8 +4273,8 @@ T: It goes straight.
 T: It's upside down, all of it. You could fall off that and you'd fall up. No, you wouldn't. I don't know what you'd do.
 
 # land.view
-T: How many of those is it? I got eight, and then I did it from the other end and I got eight.
-U: One is behind other one. Go little bit to left.
+T: How many of those are there?
+U: Nine. One is behind.
 
 T: I don't want to fight under those.
 U: Fortress is on this side.
@@ -3982,8 +4301,7 @@ T: It'd take you a day to walk through that, and there'd be somebody at the othe
 T: It's the wind.
 U: What wind? There's no wind here, there wasn't any since we came. It moved by itself, and you looked at your foot.
 
-T: There's three spokes out of that wheel. You couldn't mend that, you'd have to have the whole rim off.
-U: Two. That one is only bent.
+T: You couldn't mend that wheel. The rim's gone on that side.
 
 U: I look at it, it stands. I look at you, I look at it again, and I think it was more to left.
 T: It's a wheel, it's stuck in the ground.
@@ -3997,8 +4315,8 @@ U: There is mountain like that at home, same color. I don't talk to him.
 T: My uncle did a pair of trousers like that once. You could see which side he'd started on.
 
 # land.descent
-T: It's just lights.
-U: You said that about town with bells also, and then we had to go back down all those stairs and say sorry.
+T: What are all those lights?
+U: I don't know. They're far down.
 
 T: Is that where we came down? I don't remember it being that far. I remember a rope.
 U: That was other side. And it had no rope, you were holding on to somebody's belt.
@@ -4029,7 +4347,7 @@ U: I can see it from here.
 T: Whoever did that was all right for the first few, and then I think he had to go somewhere, and he let the boy finish it.
 
 # land.count
-T: You couldn't reach that with a ladder. You'd have to get somebody to let you down from the top, on a rope, and there isn't any rope.
+T: You'd never get up there. Not even with a ladder.
 
 U: Did you make those, up there, when I slept?
 T: No. Mine are down by the Well, and they're only about that long.
@@ -4095,9 +4413,9 @@ U: I also counted, and I also have nine, and I started from other side.
 U: Now there's nothing up there. I looked at them so long, and I had one I liked, and it's gone also.
 
 # part.duty
-T: I'm leaving that side alone. It's Chana's.
+T: I'll stay over on this side. Chana's got that one.
 U: Chana isn't here.
-T: No, but she'll want it when she is. She always comes in on that side, and she won't thank me if I'm standing in it.
+T: I know that. I'll stay on this side.
 
 T: Two of the big ones, and one I thought was down and then it wasn't. And I didn't see where the last lot came up from. Ishar'll ask me that.
 
@@ -4109,15 +4427,13 @@ T: You'll have to back me up about that one. The size of it. Kalak'll say I'm ma
 T: If they get here and I'm down the far end, you shout. Anything. Shout Taln.
 
 # part.alone
-U: You go round that place every time. You walk, you walk, then you go round, and there is nothing there.
+U: You go round that place every time. There is nothing there.
 T: That's Chana's bit.
 
 U: You didn't say today how many it was.
-T: Say it to who?
-U: To Ishar. You always say it to Ishar after.
-T: He can ask me when I see him.
+T: No. I'll do it later.
 
-T: I've been working it out. If I sleep when it's quiet, and I only go over that side when I can hear something, I can get round all of it. It's a bit of a run, some of it.
+T: If I sleep when it's quiet, and stay up this end the rest of the time, I can manage it by myself. I think so.
 
 T: You can just say left. I know I've been saying Chana's.
 
@@ -4153,9 +4469,9 @@ U: Who had?
 # part.over
 T: Nine of the copper and one of tin. And weigh it, don't go by the look of it.
 
-T: Twenty steps off from the river, and lower down than where you drink. And somebody's got to fill it in after, or it's not worth digging.
+T: You dig them below the camp, never above it. I've seen it done above.
 
-T: Start them on spears. They'll all want a sword, everybody does, they've seen one somewhere. Give them a spear each and stand them next to somebody.
+T: Start them on spears. They'll ask you for swords. Don't let them have swords, not for the first month.
 
 U: I know all of it now, spears, and copper, and where they dig. I could do it, if I had hands.
 

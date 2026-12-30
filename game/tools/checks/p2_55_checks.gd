@@ -230,6 +230,9 @@ func _check_beside(menu: KitMenu) -> void:
 	var before: Vector2i = root.size
 	root.size = Vector2i(1280, 720)
 	for topic: StringName in KitTalkText.TOPICS:
+		# A whole conversation is never on a screen (KitTalk.tell_a_piece).
+		if KitTalk.runs_on(topic):
+			continue
 		for piece: Array in KitTalkText.pieces(topic):
 			menu._talk_beside(piece)
 			await process_frame
