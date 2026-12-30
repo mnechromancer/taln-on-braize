@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.25 — 2026-12-30 (P2-111: what two strangers at The Quiet Field didn't understand)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever gets into the Well shows on its bar: what they took stays violet for 0.45 s, and its picture turns that color with it. At The Quiet Field too, where nobody warns him beforehand | `KitLost`, also for his Health; `KitHud._show_well` | The Well went dark there and both strangers hadn't seen it lose anything |
+| 2 | The Quiet Field says before the run that nobody warns him about the Well, and that his map does show who is near him | `KitText.STATIONS`, `ALSO` | "You can't see them on the map", and there they were on the map |
+| 3 | The bar over his kits counts down to the quiet spell: "2 more waves, then quiet", "Last wave, then quiet". Where it never gets quiet it says which wave it is | `KitProgress.share_text` | "Wave 1 of 3", "Wave 2 of 3", "Wave 1 of 3": it looked like it started again and again |
+| 4 | The small map has a dark of 0.92 under it, before 0.72 | `KitHud.DARK_MAP` | Soldiers, walls and the Fortress showed through, brighter than its marks |
+| 5 | Through the Plaguebringer's sight a quarter of the haze is left | `haze_sight` in `kit_place_tuning.tres` | From so low the whole ground was one pale grey, with those he aims at in it |
+
 ### v2.24 — 2026-12-30 (P2-110: the program's own picture, and what two listeners and two more strangers found)
 
 | # | Change | Where | Why |

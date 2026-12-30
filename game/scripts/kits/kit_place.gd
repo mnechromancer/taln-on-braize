@@ -317,6 +317,7 @@ func _process(delta: float) -> void:
 		return
 	marks.close(delta, tuning.strike_seconds)
 	_show_fallen()
+	(_haze.material as ShaderMaterial).set_shader_parameter("thick", tuning.haze * (land.haze if land else 1.0) * lerpf(1.0, tuning.haze_sight, run.camera().sight_share))
 	# F2 takes the pixels off, here as in every station.
 	_push(&"kit_texel", texel if light == KitPlaceTuning.Light.CRACKS and (_picture == null or _picture.pixel_on) else 0.0)
 	_push(&"kit_finer", _picture.finer() if _picture else 1.0)

@@ -31,6 +31,17 @@ func _check_shipped() -> void:
 	var env: Environment = (run.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	_check("Look: haze, glow and dark corners are on", env.volumetric_fog_enabled and env.glow_enabled and env.ssao_enabled,
 			"%s %s %s" % [env.volumetric_fog_enabled, env.glow_enabled, env.ssao_enabled])
+	# Close over the ground it would hide whom he aims at (P2-111).
+	var haze: ShaderMaterial = place._haze.material
+	var share: float = run.camera().sight_share
+	run.camera().sight_share = 0.0
+	place._process(0.0)
+	var thick: float = haze.get_shader_parameter("thick")
+	run.camera().sight_share = 1.0
+	place._process(0.0)
+	var through: float = haze.get_shader_parameter("thick")
+	run.camera().sight_share = share
+	_check("Look: through the sight there is little of the haze left", thick > 0.0 and through < thick * 0.4, "%.3f of %.3f" % [through, thick])
 
 
 func _red(index: int) -> Vector4:

@@ -19,6 +19,8 @@ const NAME := Color("aaa395")
 const DARK := Color("0b0b0e", 0.72)
 ## Behind what they say: a bright sky must not come through between small letters.
 const DARK_TALK := Color("0b0b0e", 0.8)
+## Under the small map, whose marks are small: what stands behind it doesn't show.
+const DARK_MAP := Color("0b0b0e", 0.92)
 ## Behind a line over the middle, which has an outline as well.
 const DARK_LINE := Color("0b0b0e", 0.5)
 const TRACK := Color("0b0b0e", 0.85)
@@ -46,16 +48,13 @@ const NEXT_WIDE := 90.0
 const HEALTH_WIDE := 330.0
 ## How much of a name is left while its ability isn't ready.
 const NOT_READY := 0.75
-## Where his Health was, and what a blow has just taken off it: how long that
-## stays, and how fast it goes then (shares a second).
+## Where his Health was.
 const LOST := Color("4a453d")
-const STRUCK_STAYS := 0.45
 ## A blow shows red at the edges (P2-109): at least so much of it, all of it at
 ## so much Health at once, and gone after so many seconds.
 const HURT_LEAST := 0.3
 const HURT_FULL := 60.0
 const HURT_STAYS := 0.9
-const STRUCK_GOES := 0.9
 ## How much of its end shines while it comes back, and when he is told that it does.
 const MENDS_WIDE := 4.0
 const HEALTH_LOW := 0.7
@@ -97,9 +96,9 @@ var _heart: KitIcon
 ## The end of his Health that comes back just now.
 var _mends: ColorRect
 ## What the last blow took off it, how much of the bar that reaches, and how long it still stays.
-var _struck_off: ColorRect
-var _was_at: float = 1.0
-var _struck_left: float = 0.0
+var _struck_off: KitLost
+## The same for the Well.
+var _well_lost: KitLost
 var _light: Dictionary
 var _light_text: Label
 var _light_plate: Control
@@ -502,6 +501,8 @@ func _build_top() -> void:
 	_risk.color = KitLook.foe_crack()
 	_risk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(_bars[&"well"].back as Control).add_child(_risk)
+	_well_lost = KitLost.new(_bars[&"well"], KitLook.foe_light())
+	run.well_hit.connect(func(_amount: float) -> void: _well_lost.strike())
 	_past = _bar(Vector2(200.0, 9.0), KitLook.PALETTE.color(&"day_low"))
 	var past: Control = _with_icon(_past, &"storm", "", TEXT, 15)
 	past.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -650,10 +651,7 @@ func _build_bottom() -> void:
 	(_health.back as ColorRect).color = LOST
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.add_child(_health.back)
-	_struck_off = ColorRect.new()
-	_struck_off.color = KitLook.PALETTE.color(&"honor")
-	_struck_off.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	(_health.back as Control).add_child(_struck_off)
+	_struck_off = KitLost.new(_health, KitLook.PALETTE.color(&"honor"))
 	_mends = ColorRect.new()
 	_mends.color = KitLook.PALETTE.color(&"honor")
 	_mends.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -964,9 +962,10 @@ func _process(delta: float) -> void:
 	_fill(_health, health.current / run.taln().tuning.max_health)
 	if health.current < _last_health - 0.5:
 		_hurt_much = minf(1.0, _hurt_much + HURT_LEAST + (_last_health - health.current) / HURT_FULL)
-		_struck_left = STRUCK_STAYS
+		_struck_off.strike()
 	_last_health = health.current
-	_show_struck_off(health.current / run.taln().tuning.max_health, dt)
+	_struck_off.follow(health.current / run.taln().tuning.max_health, dt)
+	_well_lost.follow(run.well_health / run.tuning.well_health, dt)
 	_show_mending(health.current / run.taln().tuning.max_health)
 	_hurt_much = move_toward(_hurt_much, 0.0, dt / HURT_STAYS)
 	_hurt.visible = _hurt_much > 0.0
@@ -1124,7 +1123,9 @@ func _show_well() -> void:
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01)
 	var now: bool = run.watch.warns or run.watch.stone_is_near
 	_risk.color.a = 0.45 + 0.55 * beat if now else 0.75
-	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), beat * 0.8) if now else Color.WHITE
+	# Whoever got in shows for a moment, also where nobody warns him.
+	var lit: float = beat * 0.8 if now else _well_lost.fresh()
+	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), lit)
 	_aim.add_theme_color_override(&"font_color", TEXT.lerp(KitLook.foe_crack(), 0.35 + 0.65 * beat) if run.watch.stone_is_near else TEXT)
 
 
@@ -1140,18 +1141,6 @@ func _show_mending(share: float) -> void:
 		_mends.color.a = 0.4 + 0.6 * beat
 	if share < HEALTH_LOW and run.taln().is_up() and Meta.state().know_kit_hint(&"health"):
 		card(KitText.HEALTH_CARD[0], KitText.HEALTH_CARD[1] % roundi(run.taln().body.mend_delay), KitLook.PALETTE.color(&"bone"), &"", &"health")
-
-
-## What a blow has just taken off his Health stays pale for a moment, so he sees
-## how much it was.
-func _show_struck_off(share: float, dt: float) -> void:
-	_struck_left -= dt
-	if _struck_left <= 0.0:
-		_was_at = move_toward(_was_at, share, dt * STRUCK_GOES)
-	_was_at = maxf(_was_at, share)
-	_struck_off.visible = _was_at > share + 0.001
-	_struck_off.position = Vector2(2.0 + _health.wide * clampf(share, 0.0, 1.0), 2.0)
-	_struck_off.size = Vector2(_health.wide * (_was_at - clampf(share, 0.0, 1.0)), (_health.fill as ColorRect).size.y)
 
 
 func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
@@ -1496,7 +1485,7 @@ class KitMap:
 	func _draw() -> void:
 		if run.hand == null:
 			return
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.72))
+		draw_rect(Rect2(Vector2.ZERO, size), DARK_MAP)
 		# From high up what is behind it is as black as it is.
 		draw_rect(Rect2(Vector2.ZERO, size), Color(DIM, 0.35), false, 1.0)
 		_draw_roads()

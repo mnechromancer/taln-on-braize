@@ -83,9 +83,20 @@ func _check_health() -> void:
 	var first: float = hud._struck_off.size.x
 	_check("Health: a blow leaves pale what it took, right where it was", hud._struck_off.visible and absf(first - hud._health.wide * 0.3) < 3.0
 			and absf(hud._struck_off.position.x - 2.0 - (hud._health.fill as ColorRect).size.x) < 1.5, "%.0f of %.0f" % [first, hud._health.wide])
-	await _seconds(KitHud.STRUCK_STAYS + 0.3 / KitHud.STRUCK_GOES + 0.2)
+	await _seconds(KitLost.STAYS + 0.3 / KitLost.GOES + 0.2)
 	await process_frame
 	_check("Health: and then it goes", not hud._struck_off.visible, "%.0f" % hud._struck_off.size.x)
+	# The Well's too (P2-111), whether somebody warns him or not.
+	var icon: KitIcon = hud._bars[&"well"].icon
+	var before: bool = hud._well_lost.visible or icon.modulate != Color.WHITE
+	run._hurt_well(run.tuning.well_health * 0.2)
+	await process_frame
+	await process_frame
+	_check("Well: whoever got in shows on its bar for a moment", not before and hud._well_lost.visible and icon.modulate != Color.WHITE
+			and absf(hud._well_lost.size.x - hud._bars[&"well"].wide * 0.2) < 3.0, "%.0f of %.0f" % [hud._well_lost.size.x, hud._bars[&"well"].wide])
+	await _seconds(KitLost.STAYS + 0.2 / KitLost.GOES + 0.2)
+	await process_frame
+	_check("Well: and then it goes", not hud._well_lost.visible and icon.modulate == Color.WHITE, str(icon.modulate))
 
 
 func _check_gauge() -> void:

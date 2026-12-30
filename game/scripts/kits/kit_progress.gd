@@ -167,7 +167,10 @@ func share_text() -> String:
 		KitRunTuning.Comes.BETWEEN_WAVES:
 			if in_spell() and not run.story.has_rule(KitStation.Rule.SLEEP):
 				return KitText.SPELL
-			return KitText.WAVE_OF % [maxi(_wave_of_set(), 1), tuning.set_waves]
+			if run.story.has_rule(KitStation.Rule.SLEEP):
+				return KitText.WAVE_NOW % maxi(run.wave, 1)
+			var more: int = tuning.set_waves - maxi(_wave_of_set(), 1)
+			return KitText.counted(KitText.WAVES_LEFT % more) if more > 0 else KitText.LAST_WAVE
 		KitRunTuning.Comes.WHEN_ASKED:
 			return KitText.ASK_NOW if light >= cost() else KitText.LIGHT
 	return KitText.LIGHT

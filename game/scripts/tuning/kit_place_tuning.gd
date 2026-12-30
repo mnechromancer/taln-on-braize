@@ -99,6 +99,8 @@ enum Under { OPEN, ICE }
 @export_range(0.1, 20.0, 0.1, "suffix:m") var haze_height: float = 1.6
 @export_range(0.0, 20.0, 0.05) var haze_glow: float = 0.0
 @export_range(8.0, 200.0, 1.0, "suffix:m") var haze_length: float = 64.0
+## How much of it is left while he looks through the sight, close over the ground.
+@export_range(0.0, 1.0, 0.01) var haze_sight: float = 1.0
 ## How bright a crack is over white, and the glow round what is bright.
 @export_range(1.0, 8.0, 0.05) var crack_power: float = 1.0
 @export_range(0.0, 4.0, 0.01) var glow: float = 0.0

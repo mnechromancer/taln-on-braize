@@ -229,7 +229,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"warning",
 		"name": "The Quiet Field",
 		"kit": "\"I trained soldiers for years. Farm boys, mostly.\"",
-		"rule": "They come from any side, and you can't see them on the map.",
+		"rule": "They come from any side. Your map only shows who is near, and nobody warns you about the Well.",
 	},
 	&"parting": {
 		"icon": &"not_there",
@@ -267,7 +267,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 const ALSO: Dictionary[StringName, Array] = {
 	&"shelf": ["Your footing", "You fall through if you stand where you just landed."],
 	&"watch": ["Sleep", "You get no quiet between the waves."],
-	&"quiet_field": ["Your map", "It doesn't show who's coming until they're near you."],
+	&"quiet_field": ["Your map", "It only shows who is near, and nobody warns you about the Well."],
 	&"parting": ["Being sure", "Half of them aren't there. Those have no shadow."],
 	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
 	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. They cost half the motes."],
@@ -498,7 +498,10 @@ const KNACK_OFFER_LINE := "You pick how you do something with it."
 const YOUR_WAYS := "Your ways"
 const LIGHT := "Next ability"
 const SPELL := "A quiet spell"
-const WAVE_OF := "Wave %d of %d"
+const WAVES_LEFT := "%d more waves, then quiet"
+const LAST_WAVE := "Last wave, then quiet"
+## Where it never gets quiet.
+const WAVE_NOW := "Wave %d"
 const ASK_NOW := "Press {f}"
 const ASK_LATER := "Not enough light yet"
 const ALL_KNOWN := "You have everything"
@@ -717,7 +720,8 @@ static func talk_icon(id: StringName) -> StringName:
 
 ## What there may be only one of.
 const ONE: Dictionary[String, String] = {
-	"motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket"}
+	"motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
+	"more waves": "more wave"}
 
 
 ## "1 motes" is one mote: a line with its numbers in it, put right.

@@ -233,7 +233,7 @@ func _check_watch() -> void:
 	run.wave_sent.emit(run.wave)
 	await _seconds(run.tuning.spell_after + 0.5)
 	_check("Watch: what a quiet spell would bring comes all the same", run.plague().known.has(&"spores"), str(run.plague().known))
-	_check("Watch: nothing calls it a quiet spell", run.progress.share_text() != KitText.SPELL, run.progress.share_text())
+	_check("Watch: nothing calls it a quiet spell", run.progress.share_text() == KitText.WAVE_NOW % run.tuning.set_waves, run.progress.share_text())
 	var alone: int = run.owned_kits().size()
 	said.clear()
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)

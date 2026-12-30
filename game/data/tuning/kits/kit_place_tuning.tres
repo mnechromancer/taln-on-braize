@@ -40,6 +40,7 @@ haze = 0.09
 haze_height = 1.6
 haze_glow = 1.5
 haze_length = 72.0
+haze_sight = 0.25
 crack_power = 1.0
 glow = 0.5
 glow_from = 0.55
