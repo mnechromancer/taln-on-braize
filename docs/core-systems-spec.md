@@ -1944,6 +1944,15 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.14 — 2026-12-30 (P2-100: where that came from)
+
+The screen went red when somebody got him and said nothing about where from. Both rounds of strangers pointed at it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A blow at him leaves a red arc round him for 1.1 s, on the side it came from: thin for a bite, thick for a slam. Bites from one side are one arc. One from right under him is a whole ring | `KitBlows` | He turns to it, or away |
+| 2 | Whoever strikes him says from where: a thrown stone from whoever threw it, a slam from the Thunderclast, not from where it came down | `KitTaln.take_blow`, `struck`; `KitRun.hurt_around` | |
+
 ### v2.13 — 2026-12-30 (P2-99: who is he talking to)
 
 All that somebody hears in one run of each of the nine stations, written down as one text (the kit bot's `--talk`), went to blind judges as a whole for the first time. Reading them that way showed something no check of single lines had: Taln gives orders to people who aren't there. He is alone on Braize but for Toa'uma, who sits in a pot on his back and goes where he goes.

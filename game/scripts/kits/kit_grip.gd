@@ -305,7 +305,7 @@ func _gets_him(at: Vector3) -> bool:
 			or him.health.is_invulnerable():
 		return false
 	over_him += 1
-	him.health.damage(tuning.damage, Damage.Type.KINETIC)
+	him.take_blow(tuning.damage, at)
 	him.launch(_out(there, at) * tuning.throws_out + Vector3.UP * tuning.throws_up)
 	_run.shake(0.6)
 	_run.sounds.play(&"runs_over", there)

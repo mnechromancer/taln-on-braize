@@ -125,6 +125,7 @@ var _told_won: bool = false
 ## Elites he has met: a bar each, for the nearest ones.
 var _elites: Array[Dictionary] = []
 var _elite_marks: KitEliteMarks
+var _blows: KitBlows
 ## What a run on Roshar has a line for (KitPast.shown).
 var _past: Dictionary = {}
 ## The bars at the top, and under them, on the whole way, which place he is at
@@ -156,6 +157,10 @@ func _ready() -> void:
 	_cross.run = run
 	_root.add_child(_cross)
 	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_blows = KitBlows.new()
+	_blows.run = run
+	_root.add_child(_blows)
+	_blows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_elite_marks = KitEliteMarks.new()
 	_elite_marks.run = run
 	_elite_marks.hud = self
@@ -198,6 +203,7 @@ func _ready() -> void:
 func set_up() -> void:
 	run.said.connect(say)
 	run.popped.connect(_pop)
+	_blows.set_up()
 	run.combo_done.connect(_on_combo)
 	run.progress.hinted.connect(func(text: String) -> void: card("", text, TEXT, &"", &"hand"))
 	run.progress.learned.connect(func(kit: Kit, ability: StringName) -> void:

@@ -349,7 +349,7 @@ func _meets_him(him: KitTaln, at: Vector3, which: int) -> void:
 func _strike_him(amount: float, throws: Vector3, shake: float) -> void:
 	var him: KitTaln = _run.taln()
 	over_him += 1
-	him.health.damage(amount, Damage.Type.KINETIC)
+	him.take_blow(amount, stone.global_position)
 	him.launch(throws)
 	_run.shake(shake)
 	_run.sounds.play(&"runs_over", him.global_position)

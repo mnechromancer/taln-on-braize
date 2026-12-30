@@ -1420,6 +1420,24 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_100]
+script = "game/tools/checks/p2_100_checks.gd"
+about = "where a blow at him came from on the four-kit run: who says from where, the red arc round him on that side, many bites from one side, one from right under him"
+watch = [
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_grip.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_wheel.gd",
+    "game/scripts/ui/kit_blows.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/tools/checks/p2_100_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "src/swarm/",
+]
+
 [suites.p2_97]
 script = "game/tools/checks/p2_97_checks.gd"
 about = "what somebody new didn't understand on the four-kit run: the Well's card and the order of the first ones, how far the Thunderclast has left to go and how that looks, who got in on the end screen, his Health that comes back, the names of his ways out, pictures on the small map, no stories while it is urgent and calls with an edge, their last words about the Thunderclast, ground that breaks, the stations screen the first time, the cards for speed, rings and the Thunderclast on its way, an elite's picture over its head"

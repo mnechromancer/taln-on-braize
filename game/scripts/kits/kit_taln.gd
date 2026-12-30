@@ -32,6 +32,8 @@ signal went_under
 signal rose(hits: int)
 signal went_down
 signal came_back
+## Somebody or something got him, from that place.
+signal struck(amount: float, from: Vector3)
 
 ## Where he is told to run: flat, no longer than 1.
 var wish: Vector3 = Vector3.ZERO
@@ -81,6 +83,14 @@ func _ready() -> void:
 	home = global_position
 	health.damaged.connect(func(_amount: float, _type: Damage.Type) -> void: since_hurt = 0.0)
 	health.depleted.connect(_go_down)
+
+
+## A blow at him from that place: whoever strikes him says where from, and the HUD
+## shows him (KitBlows).
+func take_blow(amount: float, from: Vector3, type: Damage.Type = Damage.Type.KINETIC) -> void:
+	var took: float = health.damage(amount, type)
+	if took > 0.0:
+		struck.emit(took, from)
 
 
 ## His speed over the ground, and all of it.

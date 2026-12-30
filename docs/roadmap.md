@@ -126,6 +126,7 @@
 | P2-97: What somebody new didn't understand in a first run, from three judges who saw pictures of one: the Well and how near the Thunderclast is to it, his Health, falling through, the small map. Start and end screen beside the place (his words of 2026-12-29: "we still want those basic loops and QoL/UI to be tight tight tight"; my idea, spec v2.11) | Feature | 🔶 In Progress — built, checks pass, stills looked at; **your Mac or PC next** |
 | P2-98: What the second three didn't understand: what speed is for, whose ring is whose, the Thunderclast on its way, which elite a bar is about (my idea, spec v2.12) | Feature | 🔶 In Progress — built, checks pass, stills looked at; **your Mac or PC next** |
 | P2-99: Taln orders nobody about who isn't there; everything said in a run judged as one text (spec v2.13) | Feature | 🔶 In Progress — built, checks pass, blind-tested; **his word on the lines next** |
+| P2-100: A red arc round him on the side a blow came from (my idea, spec v2.14) | Feature | 🔶 In Progress — built, checks pass, stills looked at; **your Mac or PC next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*
