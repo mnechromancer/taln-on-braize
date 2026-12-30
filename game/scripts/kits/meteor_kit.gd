@@ -9,6 +9,9 @@ extends Kit
 ## go to land where he has put the ring. Held as he hits a stone, he hangs
 ## there and picks the way out. Q: the Cairn.
 
+## He came down, or off a stone, and went on with what he had.
+signal kept_speed
+
 const CAIRN := &"cairn"
 
 @export var tuning: KitMeteorTuning = preload("res://data/tuning/kits/kit_meteor_tuning.tres")
@@ -136,6 +139,7 @@ func _begin_wind() -> void:
 		_counted = true
 		_add_to_chain()
 		run.say(KitText.IN_TIME % _landed_speed)
+		kept_speed.emit()
 	wound = 0.0
 	had = _landed_speed if clean else taln.speed()
 
@@ -379,7 +383,8 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 	run.shake(clampf(speed / 70.0, 0.1, 0.5))
 	run.sounds.play(&"bank", at, 0.55 + minf(0.45, speed / 60.0), KitSounds.up(chain - 1))
 	if chain > 1:
-		run.say(KitText.IN_A_ROW % chain)
+		run.say(KitText.IN_A_ROW % [chain, taln.whole_speed()])
+		kept_speed.emit()
 	if _cairn and is_instance_valid(_cairn) and stone == _cairn.body:
 		_shatter()
 	if _down and in_hand:
@@ -489,6 +494,7 @@ func _land(speed: float, _fall: float) -> void:
 	if early:
 		_add_to_chain()
 		run.say(KitText.IN_TIME % speed)
+		kept_speed.emit()
 		wound = 0.0
 		had = minf(taln.body.top_speed, speed)
 	else:

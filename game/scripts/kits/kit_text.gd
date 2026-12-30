@@ -140,8 +140,8 @@ const MARCH_AIM_WALL := "Go to your wall."
 const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_GOES_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
-const AIM_WALKS := "It walks. Stop it before the Well."
-const AIM_WALKS_LEFT := "It walks. Stop it.  %d m to the Well"
+const AIM_WALKS := "Bring it down before the Well."
+const AIM_WALKS_LEFT := "Bring it down.  %d m to the Well"
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
 		&"first": "first", &"second": "second", &"third": "third"}
@@ -178,7 +178,13 @@ const WELL := "Well"
 const HEALTH := "Health"
 ## The first thing he is told, ever: what it is all about.
 const WELL_CARD := ["The Well", "It's behind you. They all want to get in. If it goes dark, the run is over."]
-## The first time he is badly hurt.
+## The first time the Thunderclast goes for the Well.
+const WALKS_CARD := ["It goes for the Well", "If it gets there the run is over, however full the Well is. You can still hurt it."]
+## The first time one of their marks is under him.
+const RINGS_CARD := ["Get out of that ring", "Rings with teeth are theirs, and something comes down in them. Rings without teeth are yours."]
+## The first time he keeps his speed as Meteor.
+const SPEED_CARD := ["In one go", "Throw yourself on as you land and you keep your speed. Twice as fast hits four times as hard."]
+## The first time he is hurt.
 const HEALTH_CARD := ["Your Health", "Stay away from them for %d seconds and it comes back. Faster under the map."]
 
 ## Taln's story, by KitStation.id (P2-51). icon and name; kit: how he comes by
@@ -488,7 +494,7 @@ const HINT_SWITCH := "{switch}. The other one goes on by itself."
 const HINT_AUTO := "{auto}: you tell a kit to go on by itself, or to wait."
 
 const IN_TIME := "You keep your speed   %d m/s"
-const IN_A_ROW := "%d times without stopping"
+const IN_A_ROW := "%d in one go   %d m/s"
 ## His two ways out, under any kit, and what the leap is in the air.
 const WAYS_OUT: Dictionary[StringName, String] = {&"leap": "Leap", &"drop": "Drop", &"under": "Under"}
 ## Under the first look at a place.

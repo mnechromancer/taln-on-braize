@@ -40,7 +40,9 @@ const TALK_WIDE := 520.0
 const HEALTH_WIDE := 260.0
 ## How much of its end shines while it comes back, and when he is told that it does.
 const MENDS_WIDE := 4.0
-const HEALTH_LOW := 0.4
+const HEALTH_LOW := 0.7
+## So far outside one of their marks he is told what it is.
+const RING_NEAR := 1.5
 const CARD_WIDE := 288.0
 ## How a card comes in from the side, so he sees that one is there.
 const CARD_COMES := 0.2
@@ -108,6 +110,8 @@ var _card_left: float = 0.0
 ## What the card is about, if he can press it, and how long it is up.
 var _card_for: StringName = &""
 var _card_up: float = 0.0
+## The one that is up, to show it again.
+var _shown: Array = []
 ## Cards that wait: [name, line, color, ability, icon].
 var _cards: Array[Array] = []
 var _pops: Array[Dictionary] = []
@@ -120,6 +124,7 @@ var _told_clear: bool = false
 var _told_won: bool = false
 ## Elites he has met: a bar each, for the nearest ones.
 var _elites: Array[Dictionary] = []
+var _elite_marks: KitEliteMarks
 ## What a run on Roshar has a line for (KitPast.shown).
 var _past: Dictionary = {}
 ## The bars at the top, and under them, on the whole way, which place he is at
@@ -151,6 +156,11 @@ func _ready() -> void:
 	_cross.run = run
 	_root.add_child(_cross)
 	_cross.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_elite_marks = KitEliteMarks.new()
+	_elite_marks.run = run
+	_elite_marks.hud = self
+	_root.add_child(_elite_marks)
+	_elite_marks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mark = KitGoalMark.new()
 	_mark.run = run
 	_mark.hud = self
@@ -214,11 +224,16 @@ func set_up() -> void:
 		if run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"well"):
 			card(KitText.WELL_CARD[0], KitText.WELL_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"well")
 		# The one he begins with, the first time he ever has it.
-		if Meta.state().know_kit_hint(StringName("kit." + first)):
+		var teaches: bool = Meta.state().know_kit_hint(StringName("kit." + first))
+		var second: int = _cards.size() + 1
+		if teaches:
 			_introduce(run.kit(first))
 		if run.story.is_on():
 			var words: Dictionary = KitText.station(run.story.station.id)
 			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon)
+			if teaches:
+				# After the first button, since he meets it as soon as he has used that.
+				_cards.insert(second, _cards.pop_back())
 			if run.story.march:
 				_card_of_way(run.story.march.state)
 			if run.story.is_again():
@@ -232,6 +247,16 @@ func set_up() -> void:
 			_told_won = true
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
+	run.shots.marked.connect(_on_marked)
+	run.meteor().kept_speed.connect(func() -> void:
+		if Meta.state().know_kit_hint(&"speed"):
+			card(KitText.SPEED_CARD[0], KitText.SPEED_CARD[1], run.meteor().color(), &"", &"fast"))
+	run.breaker_rose.connect(func() -> void:
+		if run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"walks"):
+			card_now(KitText.WALKS_CARD[0], KitText.WALKS_CARD[1], KitLook.foe_crack(), run.breaker.icon()))
+	run.story.talk.began.connect(func(_name: StringName, _index: int) -> void:
+		# What was said before belongs to something else.
+		_spoken.text = "")
 	run.breaker_opened.connect(func() -> void: say(KitText.NAMELESS_OPENED if run.story.has_rule(KitStation.Rule.NAMES) else KitText.BREAKER_OPENED))
 
 
@@ -725,6 +750,16 @@ func card(title: String, line: String, color: Color, ability: StringName = &"", 
 	_cards.append([title, line, color, ability, icon])
 
 
+## Something he has to know this moment: before all the others. The one that is up
+## comes again, unless he has had the time for it.
+func card_now(title: String, line: String, color: Color, icon: StringName) -> void:
+	if _card.visible and not _shown.is_empty() and (_card_waits() or _card_up < TEACH_LEAST):
+		_cards.push_front(_shown)
+	_cards.push_front([title, line, color, &"", icon])
+	_card.visible = false
+	_card_left = 0.0
+
+
 ## Once for the pixels and once for the glow, as long as the game is open.
 func _say_what_is_plainer() -> void:
 	var glow: bool = not PlaySettings.is_fine()
@@ -817,6 +852,7 @@ func _process(delta: float) -> void:
 		_card.visible = not _cards.is_empty()
 		if _card.visible:
 			var next: Array = _cards.pop_front()
+			_shown = next
 			_card_name.text = KitText.with_buttons(next[0])
 			_card_name.visible = not (next[0] as String).is_empty()
 			_card_name.add_theme_color_override(&"font_color", next[2])
@@ -838,6 +874,15 @@ func _process(delta: float) -> void:
 		_card.position = _root.size - _card.size - Vector2(16.0 - CARD_FROM * (1.0 - there), 14.0)
 	_see_what_is_taken()
 	_show_pops(dt)
+
+
+## The first time he stands in one of their marks he is told whose it is.
+func _on_marked(at: Vector3, radius: float) -> void:
+	var me: Vector3 = run.taln().global_position
+	if run.over or not run.taln().in_reach() or Vector2(me.x - at.x, me.z - at.z).length() > radius + RING_NEAR:
+		return
+	if Meta.state().know_kit_hint(&"rings"):
+		card_now(KitText.RINGS_CARD[0], KitText.RINGS_CARD[1], KitLook.foe_light(), &"warning")
 
 
 func _see_what_is_taken() -> void:
@@ -1040,7 +1085,7 @@ func _show_kits() -> void:
 func _show_pops(dt: float) -> void:
 	var cam: Camera3D = run.camera().view_camera()
 	# Each keeps out of the ones before it as well.
-	var full: Array[Rect2] = taken.duplicate()
+	var full: Array[Rect2] = taken + _elite_marks.boxes()
 	for mark: KitPointer in [_mark, _pointer]:
 		if mark.is_visible_in_tree():
 			full.append(mark.box())
@@ -1141,7 +1186,7 @@ class KitMap:
 	func _draw() -> void:
 		if run.hand == null:
 			return
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.55))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.72))
 		_draw_roads()
 		var stone := Color(KitLook.PALETTE.color(&"ground_mid"), 0.9)
 		for one: KitStone in run.get_node(^"Map").get_children():
@@ -1167,7 +1212,7 @@ class KitMap:
 		for slot: int in run.everyone():
 			var there: Vector3 = swarm.get_enemy_position(slot)
 			if run.story.shows(there):
-				draw_rect(Rect2(at(there) - Vector2.ONE, Vector2(2.0, 2.0)), threat)
+				draw_rect(Rect2((at(there) - Vector2.ONE).floor(), Vector2(3.0, 3.0)), threat)
 		if run.gates:
 			_draw_gates()
 		for foe in run.foes.elites():

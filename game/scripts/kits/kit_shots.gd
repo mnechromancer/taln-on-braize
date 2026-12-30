@@ -7,6 +7,8 @@ extends Node3D
 const GRAVITY := 22.0
 const MOST := 96
 
+## Something of theirs is about to come down there.
+signal marked(at: Vector3, radius: float)
 ## One came down here.
 signal came_down(look: StringName, at: Vector3, radius: float)
 
@@ -45,6 +47,7 @@ func mark(at: Vector3, radius: float) -> Node3D:
 	node.scale = Vector3(radius, 1.0, radius)
 	node.visible = true
 	node.reset_physics_interpolation()
+	marked.emit(at, radius)
 	return node
 
 

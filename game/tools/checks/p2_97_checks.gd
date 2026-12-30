@@ -28,6 +28,12 @@ func _run() -> void:
 	await _check_last_words()
 	await _check_hole()
 	await _check_stations_screen()
+	await _check_speed_card()
+	await _check_rings_card()
+	await _check_walks_card()
+	await _check_order()
+	await _check_what_was_said()
+	await _check_elite_marks()
 	print("\nMANUAL  A first run at The Shelf from the start screen to the end screen, in a window.")
 
 
@@ -212,7 +218,7 @@ func _check_health() -> void:
 	meta.know_kit_hint(&"well")
 	await process_frame
 	_check("Health: whole, nothing shines", not hud._mends.visible and not taln.is_mending(), "")
-	taln.health.damage(taln.health.current * 0.4, Damage.Type.KINETIC)
+	taln.health.damage(taln.health.current * (1.0 - KitHud.HEALTH_LOW) * 0.5, Damage.Type.KINETIC)
 	await _ticks(4)
 	await process_frame
 	_check("Health: just struck, nothing comes back", not taln.is_mending() and not hud._mends.visible and not _titles().has(KitText.HEALTH_CARD[0]), "%.0f" % taln.health.current)
@@ -355,3 +361,111 @@ func _check_stations_screen() -> void:
 	_check("Stations: with a mark on his wall it says so", says.call(KitText.marks(2)) and not says.call(KitText.STORY_FIRST), "")
 	menu._shut()
 	paused = false
+
+
+# --- the second round (P2-98, spec v2.12) ----------------------------------------
+
+func _card_up() -> String:
+	return hud._card_name.text if hud._card.visible else ""
+
+
+func _check_speed_card() -> void:
+	meta.wipe()
+	meta.kit_hints.assign([&"well", &"kit.meteor"])
+	await _begin()
+	taln.reset_body(Vector3(0.0, 0.0, -20.0))
+	await _ticks(6)
+	_check("Speed: nothing is said of it before he has kept any", _card_up().is_empty(), _card_up())
+	run.meteor().kept_speed.emit()
+	await _ticks(3)
+	_check("Speed: the first time he keeps his speed a card says what it is for", _card_up() == KitText.SPEED_CARD[0], _card_up())
+	var kit: MeteorKit = run.meteor()
+	_check("Speed: and what it says is so", is_equal_approx(kit.damage_at(40.0), kit.damage_at(20.0) * 4.0), "%.0f, %.0f" % [kit.damage_at(20.0), kit.damage_at(40.0)])
+	kit.kept_speed.emit()
+	await _ticks(3)
+	_check("Speed: once", not hud._cards.any(func(one: Array) -> bool: return one[0] == KitText.SPEED_CARD[0]), "")
+
+
+func _check_rings_card() -> void:
+	meta.wipe()
+	await _begin(false)
+	await _seconds(KitHud.CARD_SECONDS + 1.0)
+	var before: String = _card_up()
+	run.shots.mark_for(taln.global_position + Vector3(20.0, 0.0, 0.0), 4.0, 0.5)
+	await _ticks(3)
+	_check("Rings: one that he isn't in is no matter", _card_up() == before, _card_up())
+	run.shots.mark_for(taln.global_position + Vector3(1.0, 0.0, 0.0), 4.0, 0.5)
+	await _ticks(3)
+	_check("Rings: in one of theirs he is told at once, before anything else", _card_up() == KitText.RINGS_CARD[0], _card_up())
+	await _seconds(KitHud.CARD_SECONDS + 0.4)
+	_check("Rings: then the card he still needed is there again", before.contains(KitText.of(&"meteor", &"right")[0]) and _card_up() == before, "%s, %s" % [before, _card_up()])
+	run.shots.mark_for(taln.global_position, 4.0, 0.5)
+	await _ticks(3)
+	_check("Rings: once", _card_up() == before, _card_up())
+
+
+func _check_walks_card() -> void:
+	meta.wipe()
+	await _begin()
+	run.breaker.is_shut = false
+	run._rise()
+	await _ticks(3)
+	_check("Walks: the first time the Thunderclast goes for the Well he is told what that means", _card_up() == KitText.WALKS_CARD[0], _card_up())
+	await _begin()
+	run.breaker.is_shut = false
+	run._rise()
+	await _ticks(3)
+	_check("Walks: once", not _titles().has(KitText.WALKS_CARD[0]), "%s" % [_titles()])
+
+
+## What a station takes comes after his first button: he meets it as soon as he has used that.
+func _check_order() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	var titles: Array = _titles()
+	var names: Array = [KitText.WELL_CARD[0], KitText.of(&"meteor", &"right")[0], KitText.station(&"shelf").name, KitText.of(&"meteor", &"left")[0]]
+	var right: bool = titles.size() >= 4
+	for i in mini(4, titles.size()):
+		right = right and (titles[i] as String).contains(names[i])
+	_check("Order: the Well, Throw, what The Shelf takes, his weapon", right, "%s" % [titles])
+
+
+## The small line over what somebody says is only ever of the same talk.
+func _check_what_was_said() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	hud._speaker.text = "Taln"
+	hud._spoken.text = "Something from before"
+	hud._spoken_left = 2.0
+	talk.began.emit(&"bark.rises", 0)
+	run.story.spoke.emit(KitTalkText.TALN, "It's getting up again.")
+	_check("Before: nothing of another talk stands over a call", hud._before.text.is_empty(), hud._before.text)
+	run.story.spoke.emit(KitTalkText.TOAUMA, "It goes to Well!")
+	_check("Before: the line before of the same one does", hud._before.text.contains("getting up"), hud._before.text)
+
+
+func _check_elite_marks() -> void:
+	await _begin()
+	var marks: KitEliteMarks = hud._elite_marks
+	await _ticks(4)
+	await process_frame
+	_check("Elites: nobody there, no picture", marks._there.is_empty(), "")
+	var type: SwarmType = load("res://data/swarm/kits/kit_duelist.tres")
+	var ahead: Vector3 = KitTaln.way(camera.yaw)
+	var foe: KitFoes.Foe = run.foes.send(type, taln.global_position + ahead * 14.0)
+	swarm.slow_enemy(foe.slot, 0.0, 999.0)
+	await _ticks(10)
+	await process_frame
+	await process_frame
+	_check("Elites: whoever has a bar has the same picture over the head", marks._there.size() == 1 and marks._there[0][1] == &"kit_duelist", "%d" % marks._there.size())
+	if marks._there.is_empty():
+		return
+	var box: Rect2 = marks.boxes()[0]
+	var over: Vector2 = camera.view_camera().unproject_position(foe.at + Vector3.UP * (type.body_height + KitEliteMarks.OVER))
+	_check("Elites: it stands over it, or beside whatever is in its way", (box.get_center().distance_to(over) < 3.0 or hud.taken.any(func(other: Rect2) -> bool: return other.has_point(over)))
+			and not hud.taken.any(func(other: Rect2) -> bool: return other.intersects(box)), "%s, %s" % [box.get_center(), over])
+	camera.yaw += PI
+	await _ticks(20)
+	await process_frame
+	_check("Elites: behind him there is none", marks._there.is_empty(), "")

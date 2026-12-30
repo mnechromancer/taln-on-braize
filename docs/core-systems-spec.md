@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.12 — 2026-12-30 (P2-98: the second three)
+
+The same first run, filmed again after v2.11, went to three new judges. All three knew the goal from picture 4 (the first three: picture 15), why the run was over, how Health comes back and what the small map shows. What was still dark: what speed is for, whose ring is whose, whether the Thunderclast can still be hurt once it is up, that it takes the whole Well in one step, and which of them the bar "Duelist" is about. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The first time he keeps his speed a card says what for: twice as fast hits four times as hard. The line over the middle says "7 in one go   34 m/s" | `KitText.SPEED_CARD`, `IN_A_ROW`, `MeteorKit.kept_speed` | "7 times without stopping" of what? |
+| 2 | The first time one of their marks is under him, or within 1.5 m, he is told whose it is: rings with teeth are theirs | `KitText.RINGS_CARD`, `KitShots.marked` | Four kinds of rings and no word about any |
+| 3 | The first time the Thunderclast goes for the Well a card says that the run is over if it gets there, however full the Well is, and that it can still be hurt. What he is to do says "Bring it down", not "Stop it" | `KitText.WALKS_CARD`, `AIM_WALKS_LEFT` | |
+| 4 | Those two cards come at once, before any others. The one they push away comes again, if he still needs it | `KitHud.card_now` | |
+| 5 | What a station takes comes on the second card, after his first button | `KitHud.set_up` | He fell through before he was told that he would |
+| 6 | Over each elite that has a bar at the top stands the same picture in a gold ring, clear of the HUD | `KitEliteMarks` | |
+| 7 | The card about his Health comes at 70%, not 40% | `KitHud.HEALTH_LOW` | It came when it was nearly too late |
+| 8 | The small line over what somebody says is only ever from the same talk | `KitHud`, `KitTalk.began` | "No, no, she was the company's" stood over "It's getting up again" |
+| 9 | The small map is darker behind and its enemies are three pixels wide, not two | `KitHud.KitMap` | |
+
 ### v2.11 — 2026-12-30 (P2-97: what somebody new didn't understand)
 
 Eighteen pictures of a first run at The Shelf, from the start screen to the end screen, went to three judges who knew nothing of the game. All three were lost at the same places. The worst was the Well: they saw it at picture 15, nobody had said that it counts, the Thunderclast walked into it without a word, and the end screen talked about small ones who had got past him. Then his Health, which dropped and came back for no reason they could see, then falling through the ground, which looked like going under it, and the dots on the small map. PROPOSAL: all of it, until he has played it.

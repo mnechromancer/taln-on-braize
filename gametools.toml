@@ -1422,13 +1422,15 @@ watch = [
 
 [suites.p2_97]
 script = "game/tools/checks/p2_97_checks.gd"
-about = "what somebody new didn't understand on the four-kit run: the Well's card and the order of the first ones, how far the Thunderclast has left to go and how that looks, who got in on the end screen, his Health that comes back, the names of his ways out, pictures on the small map, no stories while it is urgent and calls with an edge, their last words about the Thunderclast, ground that breaks, the stations screen the first time"
+about = "what somebody new didn't understand on the four-kit run: the Well's card and the order of the first ones, how far the Thunderclast has left to go and how that looks, who got in on the end screen, his Health that comes back, the names of his ways out, pictures on the small map, no stories while it is urgent and calls with an edge, their last words about the Thunderclast, ground that breaks, the stations screen the first time, the cards for speed, rings and the Thunderclast on its way, an elite's picture over its head"
 watch = [
     "game/art/sprites/icons.png",
     "game/data/map/kits/",
     "game/data/tuning/kits/",
     "game/scripts/kits/kit.gd",
+    "game/scripts/kits/kit_foes.gd",
     "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_shots.gd",
     "game/scripts/kits/kit_story.gd",
     "game/scripts/kits/kit_talk.gd",
     "game/scripts/kits/kit_talk_text.gd",
@@ -1438,6 +1440,7 @@ watch = [
     "game/scripts/kits/meteor_kit.gd",
     "game/scripts/meta/meta_state.gd",
     "game/scripts/tuning/kit_run_tuning.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
     "game/scripts/ui/kit_hud.gd",
     "game/scripts/ui/kit_icons.gd",
     "game/scripts/ui/kit_menu.gd",
