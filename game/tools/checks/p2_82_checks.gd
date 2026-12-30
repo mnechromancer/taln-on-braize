@@ -76,6 +76,17 @@ func _check_pops() -> void:
 	var one: Label = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
 	_check("Pops: where nothing is they stand at their place", one.visible and absf(one.get_global_rect().get_center().x - 640.0) < 6.0
 			and absf(one.get_global_rect().get_center().y - 400.0) < 20.0, "%s" % one.get_global_rect().get_center())
+	var map: Rect2 = hud._map.get_global_rect()
+	run.popped.emit("12", _under(map.position + Vector2(20.0, 70.0)))
+	await _ticks(1)
+	await process_frame
+	one = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
+	_check("Pops: beside the small map, not on it", one.visible and not one.get_global_rect().intersects(map), "%s, the map %s" % [one.get_global_rect(), map])
+	run.popped.emit("9", _under(Vector2(640.0, 2.0)))
+	await _ticks(1)
+	await process_frame
+	one = hud._pops[posmod(hud._next_pop - 1, KitHud.POPS)].label
+	_check("Pops: half off the screen there is none", not one.visible, "%s" % one.get_global_rect())
 
 
 func _check_mark() -> void:

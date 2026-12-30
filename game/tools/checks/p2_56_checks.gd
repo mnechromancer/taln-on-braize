@@ -74,6 +74,16 @@ func _check_parting() -> void:
 	var ghosts: int = _count_of(KitStory.NOT_THERE)
 	_check("Parting: half of a wave isn't there, and looks the same", ghosts == 10 and _count_of(run.walker.id) == 10
 			and run.story._ghost_types[run.walker.id].figure == run.walker.figure, "%d of 20" % ghosts)
+	# They look the same, but for the ground under them.
+	taln.reset_body(Vector3(0, 0, -56))
+	await _ticks(3)
+	var place: KitPlace = run.find_children("*", "KitPlace", true, false)[0]
+	place._show_shades()
+	var dark := func(at: Vector3) -> bool: return place.shaded.any(func(one: Vector3) -> bool: return Vector2(one.x - at.x, one.z - at.z).length() < 0.05)
+	var right: bool = place.shaded.size() > 5
+	for slot: int in run.everyone():
+		right = right and dark.call(swarm.get_enemy_position(slot)) != (swarm.get_enemy_type(slot).id == KitStory.NOT_THERE)
+	_check("Parting: whoever isn't there has no shadow, everybody else does", right, "%d shadows" % place.shaded.size())
 	var kills: int = run.kills
 	var motes: float = summon.motes
 	var popped: Array[String] = []
@@ -95,6 +105,12 @@ func _check_parting() -> void:
 		swarm.spawn(run.story._ghost_types[run.walker.id], run.well_at() + Vector3(i * 0.4 - 1.0, 0, 1.0), 1.0, 1.0)
 	await _ticks(20)
 	_check("Parting: they do nothing to the Well", is_equal_approx(run.well_health, full) and swarm.get_alive_count() == 0, "%.1f" % (full - run.well_health))
+	taln.reset_body(OPEN)
+	for i in 6:
+		_put(run.walker if i % 2 == 0 else run.story._ghost_types[run.walker.id], OPEN + Vector3(i * 2.0 - 5.0, 0, -9.0))
+	place._show_steps()
+	_check("Parting: from below he sees the steps of those who are there", place._steps.visible_instance_count == 2 + 3, "%d steps" % place._steps.visible_instance_count)
+	swarm.clear_all()
 	run._ring(run.walker, 20, Vector3(0, 0, -60), 6.0)
 	await _ticks(2)
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)

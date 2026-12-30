@@ -257,7 +257,7 @@ func is_urgent() -> bool:
 
 ## What they say just now is something he needs to hear.
 func is_call() -> bool:
-	return String(_name).begins_with("bark.") and not is_remark(_name)
+	return String(_name).begins_with("bark.") and _name != SMALL and not is_remark(_name)
 
 
 ## Something he doesn't have to hear: a call cuts it short.

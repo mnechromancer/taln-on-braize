@@ -222,7 +222,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"not_there",
 		"name": "The Parting",
 		"kit": "Four of them can become a giant now, and you can call a bull.",
-		"rule": "Half of them aren't there. You find out when you hit them.",
+		"rule": "Half of them aren't there. Those have no shadow, and from below you don't see their steps.",
 	},
 	&"descent": {
 		"icon": &"dark",
@@ -255,7 +255,7 @@ const ALSO: Dictionary[StringName, Array] = {
 	&"shelf": ["Your footing", "You fall through if you stand where you just landed."],
 	&"watch": ["Sleep", "You get no quiet between the waves."],
 	&"quiet_field": ["Your map", "It doesn't show who's coming until they're near you."],
-	&"parting": ["Being sure", "Half of them aren't there."],
+	&"parting": ["Being sure", "Half of them aren't there. Those have no shadow."],
 	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
 	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. They cost half the motes."],
 	&"stair": ["Names", "You don't know what your kits are called, and they change without you."],
@@ -448,7 +448,7 @@ const ANOTHER_ONE := "another one"
 const NAMELESS_FELL := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
-const KIT_BACK := "You have it back. It goes on by itself. {switch}."
+const KIT_BACK := "You have it back, and it fights by itself. {switch}."
 const FELL_THROUGH := "You fell through. You come up by yourself"
 const GO_ON := "Go on"
 const TO_START := "Back to the start screen"
@@ -491,8 +491,8 @@ const HINT_UNDER := "{under}, held: you go under the map. Nobody can touch you t
 const HINT_CLEAR := "Hold {under} along this road, and you go under it twice as fast now."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
 const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
-const HINT_SWITCH := "{switch}. The one you put away goes on by itself."
-const HINT_AUTO := "{auto}: that kit stops and waits for you. Again, and it goes on by itself."
+const HINT_SWITCH := "{switch}. The one you put away fights by itself."
+const HINT_AUTO := "Your other kits fight by themselves. To stop one, or set it going again: {auto}."
 
 const IN_TIME := "You keep your speed   %d m/s"
 const IN_A_ROW := "%d in one go   %d m/s"
@@ -537,13 +537,13 @@ const HABITS: Dictionary[StringName, Dictionary] = {
 		&"rose": "It goes for the Well",
 		&"marks": "It runs down the purple lane. Get out of it",
 		&"again": "Stand behind a pillar and it gets stuck in it",
-		&"stuck": "It's stuck. Hit it now",
+		&"stuck": "The Thunderclast is stuck. Hit it now",
 	},
 	&"hand": {
 		&"rose": "It goes for the Well",
 		&"marks": "It comes after you under the ground. Get out of the purple ring",
 		&"again": "Hold {under} in its ring. Let go once it has closed, and you break it open",
-		&"stuck": "It's stuck. Hit it now",
+		&"stuck": "The Thunderclast is stuck. Hit it now",
 	},
 }
 ## The Fortress whose nine stones go round it (KitWheel).

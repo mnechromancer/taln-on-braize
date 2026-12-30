@@ -628,7 +628,7 @@ func _build_specks() -> void:
 	add_child(_specks)
 
 
-## Where everybody treads, from under the ice.
+## Where everybody treads, from under the ice. Whoever isn't there leaves no steps.
 func _show_steps() -> void:
 	var count: int = 0
 	var him: KitTaln = run.taln()
@@ -650,6 +650,8 @@ func _show_steps() -> void:
 		if there.y > 0.6:
 			continue
 		var type: SwarmType = swarm.get_enemy_type(slot)
+		if type and type.id == KitStory.NOT_THERE:
+			continue
 		var wide: float = tuning.step_foe * (type.radius / 0.42 if type else 1.0)
 		count = _step(count, there, wide, ill if swarm.is_enemy_infected(slot) else foe)
 	_steps.visible_instance_count = count
@@ -666,6 +668,9 @@ func _show_shades() -> void:
 	var swarm: SwarmServer = run.swarm()
 	for slot: int in swarm.indices_in_radius(him.global_position, tuning.shade_reach):
 		var type: SwarmType = swarm.get_enemy_type(slot)
+		# That is how he can tell who isn't there (spec v2.18).
+		if type and type.id == KitStory.NOT_THERE:
+			continue
 		# These never leave the ground.
 		var there: Vector3 = swarm.get_enemy_position(slot)
 		_shade(there, there.y, (type.radius if type else 0.42) * tuning.shade_others)

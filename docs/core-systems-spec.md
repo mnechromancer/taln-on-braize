@@ -1944,6 +1944,18 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.18 — 2026-12-30 (P2-104: how to tell who isn't there)
+
+Two new strangers got 19 pictures of the same station after v2.17. They saw the eye, named the four kits and noticed who wasn't there. Both asked how to tell them apart before hitting them. There was no way: "You find out when you hit them."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever isn't there has no shadow. From under the map he leaves no steps either, which is where it is plain to see | `KitPlace._show_shades`, `_show_steps`, `KitText.STATIONS`, `ALSO` | A thing to look for, and a use for going under. My idea, not ruled |
+| 2 | "Your other kits fight by themselves. To stop one, or set it going again: 1 to 4." | `KitText.HINT_AUTO`, `HINT_SWITCH`, `KIT_BACK` | The words of v2.17 were hard to follow too |
+| 3 | "The Thunderclast is stuck", not "It" | `KitText.HABITS` | With a Duelist there nobody knew which |
+| 4 | Small talk has no gold edge. That is for what he needs to hear | `KitTalk.is_call` | "Sit down a minute" had one |
+| 5 | A number that would be half off the screen isn't shown | `KitHud._show_pops` | |
+
 ### v2.17 — 2026-12-30 (P2-103: what strangers didn't understand in his fifth run)
 
 Three strangers (Sonnet) got 17 pictures of a run at The Parting, with all four kits by its end. They were asked what goes on, what they would do and what they don't understand.

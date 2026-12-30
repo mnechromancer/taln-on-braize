@@ -1134,6 +1134,9 @@ func _show_pops(dt: float) -> void:
 			if _root.get_global_rect().encloses(Rect2(on, label.size)):
 				on = HudRoom.clear(Rect2(on, label.size), full, _root.get_global_rect())
 				full.append(Rect2(on, label.size))
+			else:
+				# Half a number says nothing.
+				label.visible = false
 			label.position = on
 			label.modulate.a = clampf(one.left * 3.0, 0.0, 1.0)
 
