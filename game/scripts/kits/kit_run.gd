@@ -312,7 +312,7 @@ func begin(first: StringName, everything: bool = false) -> void:
 	var tougher: float = tuning.everything_health if everything else progress.stone_size()
 	tougher *= story.stones()
 	for stone in all_stones():
-		stone.set_up(stone.max_hp * tougher * (1.0 if stone.is_breaker or story.is_on() else layout.fortress_times), stone.is_shut)
+		stone.set_up(stone.max_hp * tougher * (1.0 if story.is_on() else (layout.clast_times if stone.is_breaker else layout.fortress_times)), stone.is_shut)
 	take_kit(kit(first))
 	remains.lay_out()
 	if camera().lifted_share > 0.0:

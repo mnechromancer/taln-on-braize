@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_one_kit()
 	await _check_menu()
 	await _check_ground()
+	await _check_round()
 
 
 func _layout(map: StringName) -> KitMapLayout:
@@ -196,7 +197,7 @@ func _check_menu() -> void:
 	for i in 10:
 		await process_frame
 	_check("Menu: he can pick a map, and comes back to the kits", start.size() == 9 and start[KitMenu.FIRST_KIT + 4].ends_with("Map: Long view") \
-			and maps.size() == 8 and maps[-1].ends_with(KitText.BACK) and menu.maps().size() == 7 and menu.asks == &"start", ", ".join(maps))
+			and maps.size() == 9 and maps[-1].ends_with(KitText.BACK) and menu.maps().size() == 8 and menu.asks == &"start", ", ".join(maps))
 	paused = false
 
 
@@ -220,3 +221,33 @@ func _check_ground() -> void:
 	_check("Ground: seconds, who fell and what he lost are counted where he stands",
 			run.by_ground.size() == 1 and here != null and absf(here.seconds - 1.5) < 0.2 and here.kills == 1 and here.hurt > 15.0,
 			"" if here == null else "%.1f s, %d, %.0f" % [here.seconds, here.kills, here.hurt])
+
+
+## The Well in the middle, a Fortress on three sides (P2-123).
+func _check_round() -> void:
+	scene = KitMapLayout.scene_of(&"round")
+	await _fresh(&"meteor", true)
+	var layout: KitMapLayout = run.layout
+	var well: Vector3 = run.well_at()
+	var turned: Array[float] = []
+	var sides: Array[int] = []
+	for stone in run.outposts:
+		var to: Vector3 = (well - stone.global_position).normalized()
+		turned.append(snappedf(rad_to_deg(stone.global_basis.z.angle_to(to)), 0.1))
+		sides.append(posmod(roundi(atan2(-to.x, -to.z) / (PI * 0.5)), 4))
+	sides.sort()
+	_check("All round: each of the three Fortresses has a side of its own and looks at the Well", turned.max() < 1.0 and sides[0] != sides[1] and sides[1] != sides[2], "%s, %s" % [turned, sides])
+	var straight: KitMapLayout = _layout(&"three")
+	_check("Elsewhere they look down the map", not straight.faces_well and not _layout(&"two").faces_well, "")
+	var faults: Array[String] = []
+	for road in layout.roads:
+		var line: PackedVector2Array = road.to_outpost(layout.well)
+		var middle: Vector2 = line[line.size() - 2].lerp(line[-1], 0.5)
+		if line[0] != layout.well or line[-1] != road.outpost or line.size() < 4 or line.size() > road.points.size():
+			faults.append("%s has %d" % [road.id, line.size()])
+		if road.off(KitMapLayout.on_ground(road.outpost), well) > 0.1 or road.off(KitMapLayout.on_ground(middle), well) > 0.1 or road.off(KitMapLayout.on_ground(road.points[-1]), well) < 20.0:
+			faults.append("%s doesn't end at its Fortress" % road.id)
+	_check("The way under a road goes as far as its Fortress, whichever way that lies", faults.is_empty(), "%s" % [faults])
+	_check("Its Thunderclast has less Health, since they keep him from it", is_equal_approx(run.breaker.max_hp, run.tuning.breaker_health * run.tuning.everything_health * layout.clast_times) and layout.clast_times < 1.0 and straight.clast_times == 1.0,
+			"%.0f of %.0f" % [run.breaker.max_hp, run.tuning.breaker_health])
+	_check("The words for the third side", KitText.fell("back", true) == "The Fortress at the back is down." or KitText.fell("back", true).contains("at the back"), KitText.fell("back", true))

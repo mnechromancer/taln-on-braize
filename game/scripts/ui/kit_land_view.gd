@@ -46,8 +46,11 @@ static func is_press(event: InputEvent) -> bool:
 ## way up from him it is. `aside`: how far it has turned to make room for a menu.
 func _place(share: float, lift: float, aside: float = 0.0) -> void:
 	var tuning: KitLandmarkTuning = KitLandmark.TUNING
-	var from := Vector3(_run.map_rect.get_center().x, tuning.look_from.y, _run.map_rect.position.y + tuning.look_from.x - tuning.look_moves * share)
-	_look(_run, _land, from, aside)
+	if _land.is_round():
+		_look_round(share, aside)
+	else:
+		var from := Vector3(_run.map_rect.get_center().x, tuning.look_from.y, _run.map_rect.position.y + tuning.look_from.x - tuning.look_moves * share)
+		_look(_run, _land.looks_at(), from, aside)
 	_run.camera().lifted_over = tuning.look_over
 	_run.camera().lifted_share = lift
 	_run.camera().sinks_in = 0.0
@@ -56,14 +59,31 @@ func _place(share: float, lift: float, aside: float = 0.0) -> void:
 ## The start screen's picture: him from behind, and what stands beyond the map.
 static func show_title(run: KitRun, land: KitLandmark) -> void:
 	run.camera().recenter()
-	_look(run, land, run.taln().global_position + KitLandmark.TUNING.title_from, 1.0)
+	_look(run, land.looks_at(), run.taln().global_position + KitLandmark.TUNING.title_from, 1.0)
 	run.camera().lifted_over = 0.0
 	run.camera().lifted_share = 1.0
 
 
-static func _look(run: KitRun, land: KitLandmark, from: Vector3, aside: float) -> void:
+## One that goes round the map is looked at from over its middle.
+func _look_round(share: float, aside: float) -> void:
 	var tuning: KitLandmarkTuning = KitLandmark.TUNING
-	var at: Vector3 = land.global_position + Vector3(0.0, tuning.look_at_height * land.scale.y, 0.0)
+	var middle := Vector3(_land.global_position.x, 0.0, _land.global_position.z)
+	var to: Vector3 = (_land.looks_at(_light()) - middle).rotated(Vector3.UP, deg_to_rad(_turned(share)))
+	var out := Vector3(to.x, 0.0, to.z).normalized()
+	_look(_run, middle + to, middle - out * tuning.round_from.x + Vector3.UP * tuning.round_from.y, aside)
+
+
+## Which of its lights that is, and how far round from there (degrees) the camera still looks.
+func _light() -> int:
+	return 0
+
+
+func _turned(_share: float) -> float:
+	return 0.0
+
+
+static func _look(run: KitRun, at: Vector3, from: Vector3, aside: float) -> void:
+	var tuning: KitLandmarkTuning = KitLandmark.TUNING
 	var size: Vector2 = run.get_viewport().get_visible_rect().size
 	var camera: KitCamera = run.camera()
 	var wide: float = tan(deg_to_rad(camera.view_camera().fov) / 2.0) * size.x / maxf(size.y, 1.0)

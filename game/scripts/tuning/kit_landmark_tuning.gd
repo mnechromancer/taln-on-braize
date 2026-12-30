@@ -29,6 +29,11 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var look_over: float = 0.0
 ## At what height of it.
 @export_range(0.0, 80.0, 0.5, "suffix:m") var look_at_height: float = 0.0
+## One that goes round the map: from how far behind the middle, how high, how far
+## round the camera turns before it looks up the map, and how long that takes.
+@export var round_from: Vector2 = Vector2.ZERO
+@export_range(0.0, 360.0, 1.0, "suffix:°") var round_turns: float = 0.0
+@export_range(0.1, 12.0, 0.1, "suffix:s") var round_seconds: float = 1.0
 
 @export_group("Beside a menu")
 ## The start screen's picture: from where behind him (right, up, back), and how

@@ -64,7 +64,8 @@ func _draw() -> void:
 	_square(layout.well, 5.0, KitLook.PALETTE.color(&"honor"))
 
 
-## The nine lights behind it (P2-96), at its far end: those that are out are dark.
+## The nine lights behind it (P2-96), at its far end, or round it where they go
+## round: those that are out are dark.
 func _draw_lights() -> void:
 	if layout.land == null or layout.land.landmark == &"":
 		return
@@ -72,7 +73,11 @@ func _draw_lights() -> void:
 	var from: float = roundf(size.x * 0.5 - KitLandmark.LIGHTS * 2.0 + 1.0)
 	for i in KitLandmark.LIGHTS:
 		var burns: bool = i >= out
-		draw_rect(Rect2(from + i * 4.0, 2.0, 2.0, 3.0), KitLook.PALETTE.color(&"honor" if burns else &"sky"))
+		var at := Vector2(from + i * 4.0, 2.0)
+		if layout.land.landmark_round:
+			var turned: float = TAU * (i * 4 % KitLandmark.LIGHTS) / KitLandmark.LIGHTS
+			at = (size * 0.5 + Vector2(sin(turned), -cos(turned)) * (size * 0.5 - Vector2(3.0, 3.0))).round() - Vector2(1.0, 1.0)
+		draw_rect(Rect2(at, Vector2(2.0, 3.0)), KitLook.PALETTE.color(&"honor" if burns else &"sky"))
 
 
 ## What he left there (P2-94), as it is kept.

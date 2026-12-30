@@ -6,7 +6,7 @@ extends "res://tools/build_graybox_station.gd"
 ## shared wiring and takes out what the four kits replace. Rerunning it
 ## overwrites manual edits to that scene.
 ##
-## Run: Godot_v4.8-stable_win64_console.exe --headless --path game --script res://tools/build_kit_run.gd -- [--map=two|three|stones|view|gaps|field|gates]
+## Run: Godot_v4.8-stable_win64_console.exe --headless --path game --script res://tools/build_kit_run.gd -- [--map=two|three|round|stones|view|gaps|field|gates|...]
 ## Play: Godot_v4.8-stable_win64.exe --path game res://scenes/kit_run.tscn (the others: kit_run_<map>.tscn)
 
 const LAYOUTS := "res://data/map/kits/%s.tres"
@@ -163,7 +163,10 @@ func _add_extras() -> void:
 	var stones: Node3D = _group("FoeStones")
 	for i in layout.roads.size():
 		var road: KitRoad = layout.roads[i]
-		_add_foe_stone(stones, String(road.id).capitalize(), KitText.OUTPOST, i, road.outpost, OUTPOST)
+		var stone: Node = _add_foe_stone(stones, String(road.id).capitalize(), KitText.OUTPOST, i, road.outpost, OUTPOST)
+		if layout.faces_well:
+			var to: Vector2 = layout.well - road.outpost
+			stone.set("rotation", Vector3(0.0, atan2(to.x, to.y), 0.0))
 	_add_foe_stone(stones, "Breaker", KitText.BREAKER, KitFoeStone.NO_ROAD, layout.breaker, BREAKER)
 	var well: Node = _scripted(Node3D.new(), "KitWell", "res://scripts/kits/kit_well.gd", _root)
 	well.set("position", KitMapLayout.on_ground(layout.well))
@@ -191,7 +194,7 @@ func _add_extras() -> void:
 		screen.set("run", _root)
 
 
-func _add_foe_stone(stones: Node, called: String, shown_as: String, road: int, at: Vector2, size: Array) -> void:
+func _add_foe_stone(stones: Node, called: String, shown_as: String, road: int, at: Vector2, size: Array) -> Node:
 	var stone: Node = _scripted(AnimatableBody3D.new(), called, "res://scripts/kits/kit_foe_stone.gd", stones)
 	stone.set("display_name", shown_as)
 	stone.set("road", road)
@@ -202,3 +205,4 @@ func _add_foe_stone(stones: Node, called: String, shown_as: String, road: int, a
 	eyes.assign(size[2])
 	stone.set("eyes", eyes)
 	stone.set("is_breaker", road == KitFoeStone.NO_ROAD)
+	return stone

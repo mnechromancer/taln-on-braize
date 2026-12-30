@@ -16,6 +16,9 @@ var out: int = 0
 
 ## A light's own materials, stone and light, from the first to go to the last.
 var _parts: Array[Array] = []
+## Where each of those is (its light's middle, in the landmark's own frame), and whether it goes round the map.
+var _places: Array[Vector3] = []
+var _round: bool = false
 var _clock: float = 0.0
 ## Which one is on its way out (or back, below 0), and how long ago it began.
 var _going: int = -1
@@ -28,12 +31,15 @@ func _init(land: KitLand, map: Rect2) -> void:
 	position = Vector3(map.get_center().x + land.landmark_at.x, 0.0, map.position.y - land.landmark_at.y)
 	rotation.y = deg_to_rad(land.landmark_turn)
 	scale = Vector3.ONE * land.landmark_size
+	_round = land.landmark_round
 	var from: Node = MODEL.instantiate()
 	_add(from.find_child(land.landmark, true, false) as MeshInstance3D)
 	for i in LIGHTS:
 		# They don't go in a row: the place counts wrong.
 		var which: int = i * 4 % LIGHTS + 1
-		_parts.append(_add(from.find_child("%s_%d" % [land.landmark, which], true, false) as MeshInstance3D))
+		var part := from.find_child("%s_%d" % [land.landmark, which], true, false) as MeshInstance3D
+		_parts.append(_add(part))
+		_places.append(part.mesh.get_aabb().get_center())
 	from.free()
 	show_out(0)
 
@@ -85,8 +91,20 @@ func turn_one(back: bool) -> bool:
 
 ## Whether it is in this camera's view, so near its middle. 1 is right there.
 func is_seen_by(camera: Camera3D, near: float) -> bool:
-	var to: Vector3 = global_position + Vector3.UP * TUNING.look_at_height * scale.y - camera.global_position
+	var to: Vector3 = looks_at() - camera.global_position
 	return to.normalized().dot(-camera.global_basis.z) >= near
+
+
+## Whether it stands round him on all sides.
+func is_round() -> bool:
+	return _round
+
+
+## The place on it that is looked at. One that goes round the map has as many as
+## it has lights, from the first to go to the last; the first is up the map.
+func looks_at(which: int = 0) -> Vector3:
+	var high: Vector3 = Vector3.UP * TUNING.look_at_height * scale.y
+	return global_transform * Vector3(_places[which].x, 0.0, _places[which].z) + high if _round else global_position + high
 
 
 ## Which one is on its way now, or -1.

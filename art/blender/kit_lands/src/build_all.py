@@ -97,7 +97,7 @@ class Piece(Part):  # noqa: F821
         return self
 
 
-# --- the ten --------------------------------------------------------------------------
+# --- the eleven --------------------------------------------------------------------------
 
 def stones():
     """The Shelf: a piece of the ground as big as a hill, stood on its side with its columns still on it."""
@@ -353,7 +353,59 @@ def gaps():
         piece.done()
 
 
-ALL = {"stones": stones, "view": view, "gates": gates, "field": field, "two": two, "descent": descent, "three": three, "stair": stair, "count": count, "gaps": gaps}
+def round_():
+    """No station's: what a well would be lined with, if somebody had dug one as wide as a town. It goes round the whole
+    map, which lies at the bottom of it: its origin is the map's middle, not its own foot like the others'."""
+    body = Piece("round")
+    inner, courses, course = 121.0, (7, 5, 8, 5, 6, 8, 4, 7, 6), 9.4
+
+    def put(a, r, y=0.0):
+        return V((SIN(a) * r, y, -COS(a) * r))
+
+    def stone(piece, a, r, y, wide, high, deep, tone, lean=0.0):
+        """One of its blocks: eight corners, so that so many of them cost little."""
+        turned = Matrix.Rotation(-a, 4, "Y") @ Matrix.Rotation(lean, 4, "X")  # noqa: F821
+        corners = [V((sx * wide * 0.5, sy * high * 0.5, sz * deep * 0.5)) * RNG.uniform(0.955, 1.0) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+        points = [piece.m.bm.verts.new(put(a, r, y) + turned @ c) for c in corners]
+        made = bmesh.ops.convex_hull(piece.m.bm, input=points)  # noqa: F821
+        piece.m._tag([f for f in made["geom"] if isinstance(f, bmesh.types.BMFace) and f.is_valid], STONE, piece._tone(tone))  # noqa: F821
+
+    # What fell in between them, and dust over its foot.
+    for k in range(9):
+        a = math.radians(20.0 + 40.0 * k)
+        for n in range(4):
+            wide = 7.0 + (k * 4 + n * 5) % 9
+            body.rock(put(a + RNG.uniform(-0.075, 0.075), inner - 7.0 - n * 3.2, wide * 0.18), (wide, wide * 0.7, wide * 0.9), 0.78, turn(RNG.uniform(-20, 20), RNG.uniform(0, 180), 0), n=11)
+    body.done()
+    for k in range(9):
+        piece = Piece("round", k + 1)
+        middle = math.radians(40.0 * k)
+        across = math.radians(5.6)
+        top = courses[k]
+        laid = set()
+        for row in range(top):
+            back = row * 0.9
+            for n in range(6):
+                # Every other row is moved by half a stone, and there are fewer of them the higher it goes.
+                a = middle + (n - 2.5 + (0.24 if row % 2 else -0.24)) * across
+                off = abs(n - 2.5)
+                gone = off > 2.0 and row >= top - 3 + (k + n) % 2 or off > 1.0 and row >= top - 1 or off < 2.0 and (row * 7 + n * 4 + k) % 19 == 0 and row > 1
+                # Nothing at the ends lies on nothing.
+                if gone or off > 1.0 and row and (row - 1, n) not in laid:
+                    continue
+                laid.add((row, n))
+                stone(piece, a, inner + 4.5 + back + RNG.uniform(-0.7, 0.9), course * (row + 0.5) - 1.0, 11.6, course * 0.985, 9.0, 0.84 + 0.06 * ((row * 2 + n) % 4))
+        # Where the water ran down, once. It steps aside at every other row.
+        for row in range(top - 1):
+            a = middle + (0.012 if row % 2 else -0.012)
+            low, high = put(a, inner - 1.2 + row * 0.9, course * row), put(a, inner - 1.2 + row * 0.9, course * (row + 1) - 0.8)
+            piece.light(low, high, 2.6 - 0.12 * row, 1.6)
+            for s in (-1.0, 1.0):
+                stone(piece, a + s * 0.026, inner - 1.6 + row * 0.9, course * (row + 0.5) - 1.0, 2.4, course * 0.96, 3.4, 1.0)
+        piece.done()
+
+
+ALL = {"stones": stones, "view": view, "gates": gates, "field": field, "two": two, "descent": descent, "three": three, "stair": stair, "count": count, "gaps": gaps, "round": round_}
 reset()  # noqa: F821
 STONE = material("ground_mid", name="Land_Stone")  # noqa: F821
 LIGHT = material("well_glow", glow=1.0, name="Land_Light")  # noqa: F821

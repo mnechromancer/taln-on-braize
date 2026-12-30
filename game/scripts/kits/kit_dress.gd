@@ -284,6 +284,12 @@ static func pillar_of(rock: KitLand.Rock, foot: Vector3, radius: float, height: 
 				var off: float = radius * 0.62 if i > 0 else 0.0
 				list.append(Column.new(foot + Vector3(cos(turned), 0.0, sin(turned)) * off, radius * (0.32 if i > 0 else 0.62), height * [1.0, 0.86, 0.38, 0.7, 0.52, 0.94][i],
 						rng.randf() * TAU, Vector2(-sin(turned), cos(turned)) * (0.05 if i > 0 else 0.0), rng.randf_range(0.85, 1.1)))
+		KitLand.Rock.LINING:
+			# Drums, one on another, and no two quite in line.
+			for i in 5:
+				var turned: float = foot.x + i * 2.4
+				list.append(Column.new(foot + Vector3(cos(turned) * 0.09, height * (0.2 * i + 0.012), sin(turned) * 0.09) * Vector3(radius, 1.0, radius),
+						radius * (0.97 - 0.09 * (i % 2)), height * 0.188, turned, Vector2.ZERO, rng.randf_range(0.82, 1.1)))
 		_:
 			return pillar(foot, radius, height, rng)
 	return list
@@ -291,12 +297,12 @@ static func pillar_of(rock: KitLand.Rock, foot: Vector3, radius: float, height: 
 
 ## High ground: columns as everywhere, or slabs on their edges, side by side. None is higher than its block.
 static func ledge_of(rock: KitLand.Rock, middle: Vector3, size: Vector3, height: float, rng: RandomNumberGenerator) -> Array[Column]:
-	if rock not in [KitLand.Rock.FINS, KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.STROKES]:
+	if rock not in [KitLand.Rock.FINS, KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.STROKES, KitLand.Rock.LINING]:
 		return ledge(middle, size, height, rng)
 	var list: Array[Column] = []
 	var along_x: bool = size.x >= size.z
 	var long: float = maxf(size.x, size.z)
-	var wide: float = {KitLand.Rock.FINS: 1.5, KitLand.Rock.STROKES: 1.1}.get(rock, 3.4)
+	var wide: float = {KitLand.Rock.FINS: 1.5, KitLand.Rock.STROKES: 1.1, KitLand.Rock.LINING: 5.2}.get(rock, 3.4)
 	var count: int = maxi(2, roundi(long / wide))
 	for i in count:
 		var at: float = long * ((i + 0.5) / count - 0.5)
@@ -396,6 +402,20 @@ static func edge_of(rock: KitLand.Rock, from: Vector3, to: Vector3, out: Vector3
 					continue
 				list.append(block(at, Vector3(0.78, 4.6 + 0.3 * (n * 4 % 9) * 0.6, 1.1), facing + rng.randf_range(-0.06, 0.06), _toward(along, rng.randf_range(-0.04, 0.04), facing), rng.randf_range(0.76, 1.0)))
 				gone += 1.35
+		KitLand.Rock.LINING:
+			# Two rows of what it was lined with, laid as walls are. Some have fallen in, some are gone.
+			var count: int = every.call(4.6)
+			for row in 3:
+				for i in count:
+					var at: Vector3 = from.lerp(to, (i + (0.5 if row % 2 == 0 else 0.98)) / count)
+					var n: int = i * 7 + row * 5
+					if row > 0 and n % 9 in [1, 4, 5]:
+						continue
+					var tips: float = 0.16 if row == 2 and n % 9 == 7 else 0.0
+					list.append(block(at + out * (2.3 + row * 0.5) + Vector3.UP * row * 1.62, Vector3(long / count - 0.1, 1.58, 2.6), facing + rng.randf_range(-0.03, 0.03),
+							_toward(-out, tips, facing), rng.randf_range(0.76, 1.02)))
+				# And behind them the ground that fell in on it.
+				list.append(block(from.lerp(to, rng.randf()) + out * (6.4 + row * 2.2), Vector3(5.0, 2.0 + row, 4.4), rng.randf() * TAU, _toward(out, rng.randf_range(0.1, 0.4), 0.0), rng.randf_range(0.6, 0.8)))
 		_:
 			return edge(from, to, out, rng)
 	return list
@@ -404,6 +424,9 @@ static func edge_of(rock: KitLand.Rock, from: Vector3, to: Vector3, out: Vector3
 ## Far off on both sides, as the map's own stones are. A landmark stands behind it.
 static func far_of(rock: KitLand.Rock, map: Rect2) -> Array[Column]:
 	var list: Array[Column] = []
+	if rock == KitLand.Rock.LINING:
+		# That one goes all the way round (KitLand.landmark_round).
+		return list
 	var n: int = 0
 	var z: float = map.end.y + 20.0
 	while z > map.position.y - 46.0:

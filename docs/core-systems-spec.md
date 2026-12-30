@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.37 — 2026-12-30 (P2-123: the Well in the middle)
+
+Every map so far was a road, or two or three, up to the Thunderclast with the Well at his back. "All round" is a map for one run with another shape. His words of 2026-12-29: "Ambitious and out-of-the-box is the goal". Proposed, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A map of 152 by 152 m with the Well in the middle, a Fortress on the left, on the right and at the back, and the Thunderclast up the map. Four walls stand round the Well like a pinwheel, 3 m high, with a way through at each corner | `data/map/kits/round.tres`, `scenes/kit_run_round.tscn` | He has to turn round. On every other map all of them come from in front |
+| 2 | A wave comes from two of the three sides, from one until he has three kits. Once a Fortress is down nobody comes from its side any more: those come past the Thunderclast, as they do everywhere | `wave_from_far` | It gets quieter behind him, side by side, and the end is up the map again |
+| 3 | Each side is another kit's ground: pillars on the left, gaps on the right, shelves with a long view at the back, open ground up the map. The Fortress at the back is the one whose stones go round it | the layout's stretches | He picks the side that suits his kit first |
+| 4 | The Fortresses look at the Well (`faces_well`), and the Thunderclast have 0.7 of their Health (`fortress_times`, `clast_times`) | `KitMapLayout`, `tools/build_kit_run.gd` | The waves keep him away from both |
+| 5 | The way under a road to its Fortress is found for any direction (`KitRoad.to_outpost`) | `KitRun.is_way_clear`, the small map | It took roads for going up the map |
+| 6 | The place lies at the bottom of something: the lining of a well as wide as a town, 121 m from the middle, in nine pieces up to 75 m high with a light each. Its stones are drums, its ground goes round in rings, and its edge is laid like a wall (`Rock.LINING`) | `KitLand`, `KitDress`, `art/blender/kit_lands` | Every map of Braize has a look of its own (v2.10), and here he looks every way |
+| 7 | The first look turns once round the whole place in 5.5 s, past all three Fortresses, and ends up the map. The last look goes to the light that goes out, wherever that is. On the plan in the menu the nine lights are round it | `KitLandView`, `KitLandmark.looks_at`, `KitPlan` | One picture of one side would show him a third of it |
+
+With good hands the bot Held it in 6 of 7 runs, each kit first, in 266 to 381 s, with 13 to 91 % in the Well. The seventh had the Thunderclast in the Well, so it has a little less Health since (0.8, now 0.7). Before row 2, with a Fortress's side still open after it fell, it was 4 of 16, whatever we changed in how many there were and how strong. "Three roads" with the same hands: 3 of 3, 93 to 100 %. This one is the hardest of the maps with more than one road.
+
 ### v2.36 — 2026-12-30 (P2-122: what a button would do, and what two strangers didn't see)
 
 Two whole runs in pictures, The Gates (28) and The Unlettered Stair (38), looked at by us and by two judges who had not seen the game.

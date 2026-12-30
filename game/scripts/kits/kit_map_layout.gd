@@ -22,6 +22,8 @@ enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 @export var breaker: Vector2 = Vector2.ZERO
 ## From left to right, as he looks from the Well. A stone's and a guard's road is a place in this list.
 @export var roads: Array[KitRoad] = []
+## The Well is in the middle, so each Fortress is turned to face it. Elsewhere they all look down the map.
+@export var faces_well: bool = false
 
 @export_group("What stands there")
 @export var pillars: PackedVector2Array = []
@@ -80,6 +82,8 @@ enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 @export_range(1.0, 5.0, 0.25) var guards_times: float = 1.0
 ## Its Fortresses have this many times the Health they have elsewhere. A station has `stones` instead.
 @export_range(0.1, 5.0, 0.05) var fortress_times: float = 1.0
+## And its Thunderclast, where the waves keep him away from it.
+@export_range(0.1, 5.0, 0.05) var clast_times: float = 1.0
 ## The breaker walks this many times as fast as KitRunTuning says.
 @export_range(0.1, 10.0, 0.05) var walk_pace: float = 1.0
 ## Under a road whose outpost is down he goes this many times as fast, so near

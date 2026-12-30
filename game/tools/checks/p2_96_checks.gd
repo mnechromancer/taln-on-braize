@@ -25,7 +25,8 @@ func _run() -> void:
 	await _check_last_look()
 	await _check_beside()
 	await _check_talk()
-	print("\nMANUAL  All ten maps from the start and from halfway, the first look at each, and a light going out.")
+	await _check_round()
+	print("\nMANUAL  All eleven maps from the start and from halfway, the first look at each, and a light going out.")
 
 
 func _layouts() -> Array[KitMapLayout]:
@@ -437,3 +438,50 @@ func _look(yaw: float, seconds: float) -> void:
 		run.story.talk._since_call = 1.0e6
 		run.story.talk._gap = 1.0e6
 		await _ticks(30)
+
+
+## What goes round a whole map (P2-123, spec v2.37): the first look turns with it, the last one goes to the light it is about.
+func _check_round() -> void:
+	meta.wipe()
+	scene = KitMapLayout.scene_of(&"round")
+	await _fresh(&"meteor")
+	var land: KitLandmark = run.landmark()
+	var map: Rect2 = run.map_rect
+	var sides: Array[float] = []
+	var over: Array[int] = []
+	for i in KitLandmark.LIGHTS:
+		var at: Vector3 = land.looks_at(i)
+		sides.append(fposmod(rad_to_deg(atan2(at.x, -at.z)), 360.0))
+		if map.grow(8.0).has_point(Vector2(at.x, at.z)):
+			over.append(i)
+	sides.sort()
+	var widest: float = 0.0
+	for i in sides.size():
+		widest = maxf(widest, fposmod(sides[(i + 1) % sides.size()] - sides[i], 360.0))
+	_check("All round: its nine lights stand on every side, and none on the map", land.is_round() and widest < 60.0 and over.is_empty(), "%.0f degrees at most, %s" % [widest, over])
+	KitLandView.on = true
+	run.show_place()
+	var turned: float = 0.0
+	var before: Vector3 = -camera.lifted.basis.z
+	for i in roundi(tuning.round_seconds * 60.0) - 4:
+		await process_frame
+		var now: Vector3 = -camera.lifted.basis.z
+		turned += rad_to_deg(before.angle_to(now))
+		before = now
+	_check("The first look turns with it and ends up the map", run.is_looking() and turned > tuning.round_turns * 0.7 and land.is_seen_by(camera.view_camera(), 0.97), "%.0f degrees" % turned)
+	await _frames(tuning.down_seconds + 0.6)
+	var seen: Array[bool] = []
+	for held: bool in [true, true, false]:
+		KitLandView.on = false
+		run.begin(&"meteor", true)
+		await _ticks(3)
+		var which: int = land.out if held else land.out - 1
+		KitLandView.on = true
+		run._end(Cycle.Outcome.HELD if held else Cycle.Outcome.CLOSED)
+		await _frames(tuning.last_waits + tuning.up_seconds + 0.3)
+		var to: Vector3 = land.looks_at(which) - camera.view_camera().global_position
+		seen.append(land.turning() == which and to.normalized().dot(-camera.view_camera().global_basis.z) > 0.98)
+		await _frames(tuning.last_seconds + 0.6)
+		(run.get_node(^"KitMenu") as KitMenu)._shut()
+	_check("The last look goes to the light that goes out, or comes back, wherever that is", not seen.has(false) and land.out == 1, "%s, %d out" % [seen, land.out])
+	KitLandView.on = false

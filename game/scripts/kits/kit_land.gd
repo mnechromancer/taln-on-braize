@@ -11,7 +11,7 @@ extends Resource
 ## SEAM: the net, and one wide one from end to end.
 enum Cracks { NET, ROWS, RINGS, SEAM }
 ## What stands round the map, what its pillars are and how its high ground is laid.
-enum Rock { COLUMNS, NEEDLES, FINS, STUBS, HALVES, TERRACES, STAIRS, RANKS, STROKES }
+enum Rock { COLUMNS, NEEDLES, FINS, STUBS, HALVES, TERRACES, STAIRS, RANKS, STROKES, LINING }
 
 @export_group("The ground")
 @export var cracks: Cracks = Cracks.NET
@@ -49,3 +49,5 @@ enum Rock { COLUMNS, NEEDLES, FINS, STUBS, HALVES, TERRACES, STAIRS, RANKS, STRO
 @export var landmark_at: Vector2 = Vector2(0.0, 60.0)
 @export_range(0.1, 4.0, 0.05) var landmark_size: float = 1.0
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var landmark_turn: float = 0.0
+## It goes round the whole map (P2-123): the camera looks at it from over the middle.
+@export var landmark_round: bool = false

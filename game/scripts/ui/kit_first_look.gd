@@ -50,9 +50,9 @@ func covers() -> bool:
 func _process(delta: float) -> void:
 	_clock += KitClock.real_delta(delta)
 	if not is_over:
-		if _clock >= KitLandmark.TUNING.look_seconds:
+		if _clock >= _seconds():
 			end()
-		_show(minf(_clock / KitLandmark.TUNING.look_seconds, 1.0) if not is_over else 1.0)
+		_show(minf(_clock / _seconds(), 1.0) if not is_over else 1.0)
 		return
 	var down: float = _clock / KitLandmark.TUNING.down_seconds
 	_run.camera().lifted_share = maxf(0.0, 1.0 - down)
@@ -62,6 +62,15 @@ func _process(delta: float) -> void:
 	if down >= 1.0:
 		_run.first_look = null
 		queue_free()
+
+
+func _seconds() -> float:
+	return KitLandmark.TUNING.round_seconds if _land.is_round() else KitLandmark.TUNING.look_seconds
+
+
+## All the way round, and then up the map.
+func _turned(share: float) -> float:
+	return KitLandmark.TUNING.round_turns * (1.0 - smoothstep(0.0, 0.92, share))
 
 
 func _show(share: float) -> void:

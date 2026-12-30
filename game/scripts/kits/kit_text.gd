@@ -152,7 +152,7 @@ const AIM_WALKS := "Bring it down before it gets to the Well."
 const AIM_WALKS_LEFT := "Bring it down.  %d m to the Well"
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
-		&"first": "first", &"second": "second", &"third": "third"}
+		&"first": "first", &"second": "second", &"third": "third", &"back": "back"}
 ## The kinds of ground, by the kit each was made for: its name, and what it is.
 const GROUNDS: Dictionary[StringName, Array] = {
 	&"meteor": ["Stones", "Pillars to bring down on them, and high rocks to throw yourself from."],
@@ -164,6 +164,7 @@ const GROUNDS: Dictionary[StringName, Array] = {
 const MAPS: Dictionary[StringName, Array] = {
 	&"two": ["Two roads", "A Fortress on each. The ground is the same on both."],
 	&"three": ["Three roads", "A Fortress on each, and all four kinds of ground."],
+	&"round": ["All round", "The Well is in the middle. Break a Fortress and nobody comes from that side."],
 	&"stones": ["Stones", "One kit. Ground for Meteor."],
 	&"view": ["Long view", "One kit. Ground for Plaguebringer."],
 	&"gaps": ["Gaps", "One kit. Ground for Earthshaper."],
@@ -582,7 +583,7 @@ const NOT_NOW := "Not down here"
 const OUTPOST_FELL := "The Fortress%s is down"
 const NAMELESS_FELL := "The one%s is down"
 ## "The right one is down" was good news to somebody (P2-122).
-const FELL_WHERE: Dictionary[String, String] = {"left": " on the left", "right": " on the right", "middle": " in the middle"}
+const FELL_WHERE: Dictionary[String, String] = {"left": " on the left", "right": " on the right", "middle": " in the middle", "back": " at the back"}
 const BREAKER_OPENED := "You can hurt the Thunderclast now"
 const BREAKER_ROSE := "It goes for the Well"
 ## What he is told about a Thunderclast that doesn't throw: when it gets up, the

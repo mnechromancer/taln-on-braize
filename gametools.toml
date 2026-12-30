@@ -978,7 +978,7 @@ watch = [
 
 [suites.p2_47]
 script = "game/tools/checks/p2_47_checks.gd"
-about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground"
+about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground, the Well in the middle and a Fortress on three sides"
 watch = [
     "game/data/map/kits/",
     "game/scripts/kits/",

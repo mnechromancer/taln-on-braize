@@ -1,6 +1,6 @@
 # kit_lands
 
-What stands far behind each map of Braize (P2-96): ten ruins too big for anybody, and nobody knows what they were. Our
+What stands far behind each map of Braize (P2-96): eleven ruins too big for anybody, and nobody knows what they were. Our
 own shapes. Proposed 2026-12-30, not ruled.
 
 | | |
@@ -17,6 +17,10 @@ From the left: `stones` (a piece of the ground on its side), `view` (nine bent c
 other), `field` (a broken wheel), `two` (a mountain in two halves with nine stitches), `descent` (nine terraces),
 `three` (stones lined up in nine squares), `stair` (nine steps that stop), `count` (a wall with nine strokes), `gaps` (a
 fallen bridge).
+
+`round` (P2-123) isn't among them: it goes all the way round its map, 121 m from the middle, and is only seen from the
+inside. What a well would be lined with, if somebody had dug one as wide as a town, in nine pieces. Its origin is the
+map's middle, not its own foot.
 
 Each is a body, named as the map, and nine parts `<map>_1` to `<map>_9`, each with a light. Materials: `Land_Stone`,
 `Land_Light`. `COLOR_0`'s red is a stone's own shade, its blue how much of its part's light falls on it, so the stone

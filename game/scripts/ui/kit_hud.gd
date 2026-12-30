@@ -1701,9 +1701,7 @@ class KitMap:
 			var lit: bool = picks and _lit_left > 0.0 and i in run.wave_roads
 			draw_polyline(line, Color(KitLook.foe_light(), 0.45) if lit else Color(1.0, 1.0, 1.0, 0.09), ROAD)
 			if run.layout.under_pace > 1.0 and run._outpost_on(i).is_down:
-				var clear := PackedVector2Array([at(run.well_at())])
-				for point in road.points:
-					if point.y > road.outpost.y:
-						clear.append(at(KitMapLayout.on_ground(point)))
-				clear.append(at(KitMapLayout.on_ground(road.outpost)))
+				var clear := PackedVector2Array()
+				for point in road.to_outpost(Vector2(run.well_at().x, run.well_at().z)):
+					clear.append(at(KitMapLayout.on_ground(point)))
 				draw_polyline(clear, Color(KitLook.PALETTE.color(&"honor"), 0.4), 2.0)

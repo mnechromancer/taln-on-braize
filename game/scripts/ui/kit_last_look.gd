@@ -11,10 +11,13 @@ const LINE_BIG := 2
 var is_over: bool = false
 
 var _turns: bool = false
+## Which light this is about, as KitLandmark counts them.
+var _which: int = 0
 
 
 func _ready() -> void:
 	name = "LastLook"
+	_which = clampi(_land.out - (1 if _run.light_turned < 0 else 0), 0, KitLandmark.LIGHTS - 1)
 	_build(KitText.light_line(_run.light_turned > 0, Meta.state().lights_out.get(_run.layout.id, 0)) if _run.light_turned != 0 else "", LINE_BIG)
 	_dim(0.0, 0.0)
 
@@ -23,6 +26,10 @@ func _input(event: InputEvent) -> void:
 	if not is_over and is_press(event) and _clock >= _up_at():
 		_clock = maxf(_clock, _aside_at())
 		get_viewport().set_input_as_handled()
+
+
+func _light() -> int:
+	return _which
 
 
 func _up_at() -> float:
