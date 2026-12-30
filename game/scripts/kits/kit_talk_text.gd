@@ -2759,6 +2759,29 @@ T: Has he been touching me?
 U: Who?
 T: The one with the sling. Look what he's throwing.
 
+# roots.fort
+U: It goes all way down, that.
+T: Don't look, then.
+U: You're one who tips pot!
+
+U: I had roots.
+T: You had trees.
+U: They were my trees!
+
+# roots.falls
+T: One of them's come off.
+U: Where did it go?
+T: Down.
+
+# roots.well
+U: That's Well, there, with strings on.
+T: I can see it.
+U: You were going other way!
+
+# roots.five
+U: How many has it got left?
+T: Four. No, there's one round the back. Five.
+
 # left.wall
 T: I put that too far over last time.
 U: I said this. Last time I said it.

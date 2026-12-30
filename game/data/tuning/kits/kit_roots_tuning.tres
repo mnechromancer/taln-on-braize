@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="KitRootsTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_roots_tuning.gd" id="1_roots"]
+
+[resource]
+script = ExtResource("1_roots")
+on = true
+breaker_size = 1.7
+sinks = 7.0
+turns = 0.5
+gone_at = 60.0
+grows = 0.8
+sway = 0.04
+sway_speed = 0.9
+dims = 0.93
+goes_out = 1.2
+sees = 34.0
+looks = 0.5
+just_fell = 1.5
+widens = 0.0024
+shakes = 0.03
+dark = 0.35
+lit = 0.9
+clear = 1.7

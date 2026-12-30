@@ -119,6 +119,8 @@ var music: KitMusic
 var speed: KitSpeed
 ## What he left on this map before (P2-94).
 var remains: KitRemains
+## What hangs under the map (P2-112).
+var roots: KitRoots
 ## Whether a light behind the map went out with this run (1), or came back (-1).
 var light_turned: int = 0
 ## Whether he came down faster in this run than in any before.
@@ -260,6 +262,8 @@ func _ready() -> void:
 	speed.stepped.connect(_draw_as_set)
 	remains = KitRemains.new(self)
 	add_child(remains)
+	roots = KitRoots.new(self)
+	add_child(roots)
 	($KitHud as KitHud).set_up()
 	($KitMenu as KitMenu).set_up()
 	Cycle.director().scene_override = scene_file_path if get_tree().current_scene == self else Cycle.director().scene_override

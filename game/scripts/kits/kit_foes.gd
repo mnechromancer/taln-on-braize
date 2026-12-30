@@ -396,8 +396,10 @@ func _run_student(foe: Foe, delta: float) -> void:
 		swarm.set_enemy_figure(foe.slot, StringName("%s_%s" % [foe.type.figure, kit]))
 		run.fx.ring(foe.at, foe.type.radius * 2.5, KitLook.kit_color(kit), 0.4)
 		run.sounds.play(&"shuts", foe.at)
-		run.say((KitText.SHUT_TO_HAND if run.hand.id == kit and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.SHUT_TO) % run.called(kit))
 		shut.emit(kit)
+		# Its own line says it too, so one more voice is enough.
+		if not run.story.talk.will_say(StringName("bark." + STUDENT.id)):
+			run.say((KitText.SHUT_TO_HAND if run.hand.id == kit and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.SHUT_TO) % run.called(kit))
 		return
 
 

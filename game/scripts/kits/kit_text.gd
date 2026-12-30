@@ -324,7 +324,7 @@ const PAST: Dictionary[StringName, Dictionary] = {
 		"icon": &"storm",
 		"name": "Eleven Years",
 		"kit": "\"The long one. About the sixth year, I think.\"",
-		"rule": "Storms come from the east. Get behind something, or jump.",
+		"rule": "Storms come from the east. Where the ground gets stripes you're out of them, or up in the air.",
 	},
 	&"night": {
 		"icon": &"copies",
@@ -358,7 +358,7 @@ const PAST_WELL: Dictionary[StringName, String] = {
 	&"pass": "People",
 	&"lake": "Huts",
 }
-const STORM_COMES := "A storm is coming"
+const STORM_COMES := "A storm is coming. Stand on the stripes"
 const STORM_OVER := "It's over. Everything is ready again"
 const STORM_IN := "Storm in %d"
 const STORM_NOW := "Storm"

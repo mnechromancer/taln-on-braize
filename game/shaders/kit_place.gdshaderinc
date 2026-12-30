@@ -113,3 +113,10 @@ bool kit_hides_him(vec3 eye, vec2 stands, vec3 at, float high, float foot) {
 	float cut = mix(foot, high * 1.5, max(over, 1.0 - kit_him.w));
 	return ahead < far - 0.9 && beside < 2.6 + 0.9 * max(ahead, 0.0) && at.y > cut;
 }
+
+// Whether this place is so near to the line from the eye to him that it would hide him: for what hangs under the map.
+bool kit_before_him(vec3 eye, vec3 at, float clear) {
+	vec3 to_him = kit_him.xyz + vec3(0.0, 0.8, 0.0) - eye;
+	float along = clamp(dot(at - eye, to_him) / max(dot(to_him, to_him), 0.01), 0.0, 1.0);
+	return along < 0.97 && distance(at, eye + to_him * along) < clear;
+}

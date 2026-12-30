@@ -47,7 +47,7 @@ const ROUND_INSIDE := &"bark.round_inside"
 const ROUND_STUCK := &"bark.round_stuck"
 const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE]
 ## These are remarks too, by how their pools begin.
-const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light"]
+const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots"]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -201,6 +201,11 @@ func call_out(name: StringName) -> bool:
 	_last_call[name] = _clock
 	_due.append({"name": name, "left": tuning.call_after, "waits": tuning.call_waits})
 	return true
+
+
+## Whether one of them is about to say that.
+func will_say(name: StringName) -> bool:
+	return _due.any(func(one: Dictionary) -> bool: return one.name == name)
 
 
 ## Something happened that he can do without a word about: they say so if it is

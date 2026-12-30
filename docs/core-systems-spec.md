@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.26 — 2026-12-30 (P2-112: what hangs under the map)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Under each Fortress hang nine roots of its stone, 5 to 10 m down into the dark, and one lets go and sinks with each of its nine stones. Seen only from under the map, and nobody runs into them | `KitRoots`, `kit_roots_tuning.tres`, `art/blender/kit_roots` | Both strangers at The Quiet Field were lost in pictures from under the map: nothing down there said where he was or what stood over him |
+| 2 | Under the Thunderclast hang nine more while it kneels. They let go one after another, by its time or by its Health, whichever is nearer to its getting up, and when the last one goes it gets up. The next to go shakes | `KitRoots.keeps_it` | From above nobody sees how long it will still kneel |
+| 3 | Under the Well hang nine strands of light, up to 21 m long. One goes out for each ninth of it that is gone, and grows down again when it comes back | `KitRoots.stays` | He sees from down there where the Well is and how it stands |
+| 4 | Nothing of any of them is drawn within 1.7 m of the line from the eye to him | `kit_before_him` in `kit_place.gdshaderinc`, `clear` | He goes right through under a Fortress |
+| 5 | Down there one of them may say something about it: about a Fortress's, about one that has just let go, about the Well's, and about the Thunderclast's when five are left. Remarks, so rare. Six pieces written, five not taken for a model's | `KitRoots.says_of`, `roots.*` in the book | A thing nobody mentions looks like decoration |
+| 6 | Eleven Years: the warning says "A storm is coming. Stand on the stripes", and the card before the run that the ground gets stripes where he is out of it | `KitText.STORM_COMES`, `PAST` | A stranger saw the stripes and took them for a fault, or for where it strikes |
+
 ### v2.25 — 2026-12-30 (P2-111: what two strangers at The Quiet Field didn't understand)
 
 | # | Change | Where | Why |

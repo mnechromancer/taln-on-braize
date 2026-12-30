@@ -52,6 +52,8 @@ uniform vec4 map_in = vec4(0.0);
 // only its foot is drawn, unless the camera looks over it.
 uniform float raised_by_him = 0.0;
 uniform float foot_high = 0.3;
+// Higher than 0: it hangs under the map, and nothing of it is drawn so near before him (KitRoots).
+uniform float clear = 0.0;
 // Where the middle of a piece is that has its origin somewhere else: by that it is in the way or not.
 instance uniform vec3 own_middle = vec3(0.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
@@ -119,6 +121,10 @@ vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
 	vec3 seep = mix(kit_seep_at(world_at.xz), to_screen(ember), struck.b * 0.7);
 	float open = kit_open(world_at.xz) + struck.r * 1.4;
 	float edge = pow(1.0 - clamp(dot(facing, view), 0.0, 1.0), 2.6);
+	if (under && clear > 0.0) {
+		// What hangs in the dark gets what comes down through the ice, less the deeper it is.
+		return (c * (0.34 + 0.5 * abs(facing.x) + 0.3 * max(facing.y, 0.0)) + kit_seep_at(world_at.xz) * edge * 0.3) * (0.25 + 1.25 * exp(world_at.y * 0.16));
+	}
 	if (under) {
 		return c * (0.12 + 0.34 * max(-facing.y, 0.0) + 0.2 * abs(facing.x)) + c * ours * 0.3;
 	}
@@ -202,6 +208,9 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 void fragment() {
 	ROUGHNESS = 1.0;
 	if (raised_by_him > 0.0 && kit_him.w > 0.0 && kit_hides_him(CAMERA_POSITION_WORLD, stands, world_pos, raised_by_him, foot_high)) {
+		discard;
+	}
+	if (clear > 0.0 && kit_before_him(CAMERA_POSITION_WORLD, world_pos, clear)) {
 		discard;
 	}
 	if (map_in.z > map_in.x) {
