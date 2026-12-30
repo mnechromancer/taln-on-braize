@@ -24,6 +24,7 @@ well_low = 0.35
 goes_on = 45.0
 runs_cuts = 5
 runs_back = 2
+wholes = 1
 remark_gap = 30.0
 remarks_most = 2
 pillar_least = 6

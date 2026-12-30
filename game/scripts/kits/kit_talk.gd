@@ -95,6 +95,8 @@ var _said: int = 0
 var _lead: int = 0
 ## How often this piece was cut short in this run.
 var _cuts: int = 0
+## Whole conversations they have had in this run.
+var _wholes: int = 0
 ## When a talk was cut short last.
 var _stopped_at: float = -INF
 ## Remarks that are used up and would have been said in this run.
@@ -192,6 +194,7 @@ func reset() -> void:
 	_name = &""
 	_quiet = 0.0
 	_cuts = 0
+	_wholes = 0
 	makes_room = false
 	_gap = tuning.gap
 	_since_call = INF
@@ -452,12 +455,15 @@ func topic() -> StringName:
 ## those of before only until it is begun (P2-134, spec v2.48). Then the one of them
 ## that is nearest to being told far enough: he needs that to give it up. The other
 ## kind takes turns (P2-114, spec v2.28): so many pieces, and it is behind those
-## they haven't told as many of.
+## they haven't told as many of. One whole conversation in each run comes before
+## all of those, but after the station's own has begun (P2-164).
 func open_talks() -> Array[StringName]:
 	var state: Meta = Meta.state()
 	var ids: Array = KitTalkText.TOPICS.keys()
 	var kinds: Dictionary[bool, Array] = {true: [], false: []}
 	var place: Dictionary[StringName, int] = {}
+	var new_here: bool = story.is_on() and ids.any(func(id: StringName) -> bool:
+		return KitTalkText.TOPICS[id].get("at", &"") == story.station.id and state.talk_told.get(id, 0) == 0 and not _is_memory(id))
 	for i in ids.size():
 		var id: StringName = ids[i]
 		var about: Dictionary = KitTalkText.TOPICS[id]
@@ -469,7 +475,11 @@ func open_talks() -> Array[StringName]:
 		var turn: int = 1 + floori(float(told) / tuning.turn)
 		if is_memory:
 			turn = _enough(id) - told if told > 0 else NOT_BEGUN
-		place[id] = i + ids.size() * (-1 if is_own and not (is_memory and told > 0) else turn)
+		if is_own and not (is_memory and told > 0):
+			turn = -1
+		elif runs_on(id) and _wholes < tuning.wholes:
+			turn = 0 if new_here else -2
+		place[id] = i + ids.size() * turn
 		kinds[is_memory].append(id)
 	for all: Array in kinds.values():
 		all.sort_custom(func(a: StringName, b: StringName) -> bool: return place[a] < place[b])
@@ -666,6 +676,7 @@ func _finish() -> void:
 	if _is_talk():
 		Meta.state().tell(_name, _index + 1)
 		_cuts = 0
+		_wholes += int(runs_on(_name))
 	_name = &""
 	_gap = tuning.gap
 

@@ -1954,9 +1954,10 @@ Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, b
 | 2 | **Picked up where it was cut**: within 45 s at the next line. Later than that somebody says that he goes on, and they are at it two lines before, not at the beginning | `KitTalk._back_to`, `runs_back` | Twenty lines aren't said twice |
 | 3 | Never on the screen between two runs: there a piece of another talk is shown, and the one that was cut keeps its place | `KitTalk.tell_a_piece` | Too long for it |
 | 4 | **Sixteen of them**: who was behind him, saying thank you, one who fell over by himself, left or right, too quiet, his back, Toa'uma scared, Toa'uma hitting the wall, something to eat, sleep, climbing him, stopping for an hour, getting out of the pot, where the nine are, his dream, what they would do after | `KitTalkText`, four new icons, names in `KitText.TALKS` | |
-| 5 | 45 older pieces written flatter: no turn at the end | `KitTalkText` | The ones the judge was surest of |
-| 6 | The page of what they have said has eight tiles in a row instead of six | `SaidMenu` | 53 talks |
-| 7 | Haiku can't tell: beside a fantasy game of 1997 it takes 1 of 20 of the older pieces for a model's, and 4 of 20 by people. Sonnet can: 39 of 40 of the older ones, 21 to 28 of 30 written the new way, none by people | blind tests v177 to v192 | Nothing here says that nobody can tell |
+| 5 | One of them in each run comes before the other talks, once the station's own has begun | `KitTalk.open_talks`, `wholes` | With 170 to 300 s a run there is time for two or three talks |
+| 6 | 45 older pieces written flatter: no turn at the end | `KitTalkText` | The ones the judge was surest of |
+| 7 | The page of what they have said has eight tiles in a row instead of six | `SaidMenu` | 53 talks |
+| 8 | Haiku can't tell: beside a fantasy game of 1997 it takes 1 of 20 of the older pieces for a model's, and 4 of 20 by people. Sonnet can: 39 of 40 of the older ones, 21 to 28 of 30 written the new way, none by people | blind tests v177 to v192 | Nothing here says that nobody can tell |
 
 ### v2.74 — 2026-12-30 (P2-163: one of them takes a plate of his)
 

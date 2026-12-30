@@ -45,6 +45,8 @@ extends Resource
 ## that it goes on so many lines before the place.
 @export_range(1, 50, 1) var runs_cuts: int = 1
 @export_range(0, 10, 1) var runs_back: int = 0
+## So many of them in a run come before the other talks.
+@export_range(0, 9, 1) var wholes: int = 0
 
 @export_group("What happens to him")
 ## Between two remarks about it, and how often in a run about the same thing.

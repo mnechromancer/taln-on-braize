@@ -20,6 +20,8 @@ func _run() -> void:
 	# How he is by now comes in between (P2-133); it has its own check at the end.
 	var part_first: int = tuning.part_first
 	tuning.part_first = 1000
+	# Which talk is next is looked at without the whole one of each run (_check_runs).
+	tuning.wholes = 0
 	_check_book()
 	_check_voices()
 	_check_kept()
@@ -624,6 +626,21 @@ func _check_runs() -> void:
 	var shown: Array = talk.tell_a_piece()
 	_check("Whole talk: between two runs there is a piece of another one", not shown.is_empty() and shown.size() < 6 and meta.talk_topic != id or meta.talk_line > 0, "%s, %s" % [shown, meta.talk_topic])
 	_check("Whole talk: which doesn't take its place", meta.talk_line == 0 or meta.talk_topic == id, "%s at %d" % [meta.talk_topic, meta.talk_line])
+	meta.wipe()
+	talk.reset()
+	tuning.wholes = 1
+	var first: Array = talk.open_talks()
+	meta.tell(&"shout", 1)
+	var then: Array = talk.open_talks()
+	talk._wholes = 1
+	_check("Whole talk: one in each run, once the station's own has begun", first.has(&"shout") and then.any(KitTalk.runs_on) and not talk.open_talks().any(KitTalk.runs_on),
+			"%s, %s, %s" % [first, then, talk.open_talks()])
+	talk._wholes = 0
+	talk._say(id, 0, 0)
+	while talk.is_talking():
+		talk._next_line()
+	_check("Whole talk: once told it counts for this run", talk._wholes == 1 and KitTalk.is_told(id), "%d" % talk._wholes)
+	tuning.wholes = 0
 	meta.wipe()
 
 
