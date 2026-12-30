@@ -108,7 +108,20 @@ func _clear_of_hud() -> Vector2:
 	var at: Vector2 = place()
 	if hud == null:
 		return at
-	return HudRoom.clear(Rect2(at - ROOM, ROOM * 2.0), hud.taken, Rect2(Vector2.ZERO, size)) + ROOM
+	# At his side it isn't over him either: there it would say that it is where he stands.
+	var taken: Array[Rect2] = hud.taken if is_in_view() else hud.taken + ([_him()] as Array[Rect2])
+	return HudRoom.clear(Rect2(at - ROOM, ROOM * 2.0), taken, Rect2(Vector2.ZERO, size)) + ROOM
+
+
+## What he takes up in the picture.
+func _him() -> Rect2:
+	var cam: Camera3D = run.camera().view_camera()
+	var feet: Vector3 = run.taln().global_position
+	if cam.is_position_behind(feet):
+		return Rect2()
+	var low: Vector2 = cam.unproject_position(feet)
+	var high: float = low.y - cam.unproject_position(feet + Vector3.UP * run.taln().tuning.capsule_height).y
+	return Rect2(low.x - high * 0.4, low.y - high, high * 0.8, high)
 
 
 ## What it takes up on the screen.

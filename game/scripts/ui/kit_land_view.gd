@@ -48,6 +48,7 @@ func _place(share: float, lift: float, aside: float = 0.0) -> void:
 	var tuning: KitLandmarkTuning = KitLandmark.TUNING
 	var from := Vector3(_run.map_rect.get_center().x, tuning.look_from.y, _run.map_rect.position.y + tuning.look_from.x - tuning.look_moves * share)
 	_look(_run, _land, from, aside)
+	_run.camera().lifted_over = tuning.look_over
 	_run.camera().lifted_share = lift
 	_run.camera().sinks_in = 0.0
 
@@ -56,6 +57,7 @@ func _place(share: float, lift: float, aside: float = 0.0) -> void:
 static func show_title(run: KitRun, land: KitLandmark) -> void:
 	run.camera().recenter()
 	_look(run, land, run.taln().global_position + KitLandmark.TUNING.title_from, 1.0)
+	run.camera().lifted_over = 0.0
 	run.camera().lifted_share = 1.0
 
 

@@ -21,6 +21,7 @@ func _run() -> void:
 	await _check_run_ends()
 	await _check_nowhere_else()
 	await _check_first_look()
+	await _check_way_down()
 	await _check_last_look()
 	await _check_beside()
 	await _check_talk()
@@ -226,6 +227,43 @@ func _check_first_look() -> void:
 	await _frames(tuning.look_seconds + tuning.down_seconds + 0.4)
 	_check("Without a button it ends by itself", run.first_look == null and not run.is_looking() and camera.lifted_share == 0.0, "%.1f s" % (tuning.look_seconds + tuning.down_seconds))
 	KitLandView.on = false
+
+
+## On its way down to him the camera flew through stone on eight maps of ten (P2-110).
+func _check_way_down() -> void:
+	var through: Array[String] = []
+	for id: StringName in KitText.MAPS:
+		meta.wipe()
+		if is_instance_valid(run):
+			run.queue_free()
+			await process_frame
+		run = (load(KitMapLayout.scene_of(id)) as PackedScene).instantiate()
+		root.add_child(run)
+		for i in 4:
+			await process_frame
+		if run.landmark() == null:
+			continue
+		(run.get_node(^"KitMenu") as KitMenu)._shut()
+		run.begin(&"meteor")
+		KitLandView.on = true
+		run.show_place()
+		await _ticks(2)
+		var ball := SphereShape3D.new()
+		ball.radius = 0.6
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = ball
+		query.exclude = [run.taln().get_rid()]
+		run.first_look.end()
+		var hits: int = 0
+		while is_instance_valid(run.first_look):
+			await process_frame
+			query.transform.origin = run.camera().view_camera().global_position
+			hits += int(not run.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty())
+		if hits > 0:
+			through.append("%s %d" % [id, hits])
+		KitLandView.on = false
+	_check("The camera comes down over what stands there, on every map", through.is_empty(), "%s" % [through])
+	await _fresh()
 
 
 func _check_last_look() -> void:

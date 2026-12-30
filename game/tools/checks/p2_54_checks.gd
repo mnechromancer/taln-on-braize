@@ -27,6 +27,7 @@ func _run() -> void:
 	await _check_asides()
 	await _check_much()
 	await _check_menu()
+	await _check_cut()
 	await _check_more()
 	await _check_memories()
 	print("")
@@ -480,6 +481,39 @@ func _check_menu() -> void:
 	_check("Screens: a piece of the horse before the next run, and the same if he looks again", menu.asks == &"story" and meta.talk_told.get(&"horse") == told + 1
 			and first.contains(KitTalkText.pieces(&"horse")[told][0][1]) and _screen(menu) == first, first)
 	paused = false
+
+
+## Cut short in a run, on the screen after it comes a piece of the other talk, and in
+## the next run they go on where they were and nobody says a line again as if it were
+## new (P2-110).
+func _check_cut() -> void:
+	run.queue_free()
+	await process_frame
+	meta.wipe()
+	meta.know_kit_hint(&"walks")
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	talk._say(&"horse", 1, 0)
+	meta.talk_topic = &"horse"
+	meta.talk_told[&"horse"] = 1
+	talk.stop()
+	var line: int = meta.talk_line
+	var piece: Array = talk.tell_a_piece()
+	_check("Cut: on the screen it's a piece of the other one", line == 1 and not KitTalkText.pieces(&"horse").has(piece) and not piece.is_empty()
+			and meta.talk_topic == &"horse" and meta.talk_line == 1 and meta.talk_told[&"horse"] == 1, str(piece))
+	await _at(&"shelf")
+	talk = run.story.talk
+	talk.heard.clear()
+	talk._say(&"horse", 1, meta.talk_line)
+	_check("Cut: in the next run he asks where he was", talk.heard[0][0][1] == KitTalkText.WHERE_WAS_I, str(talk.heard))
+	talk.stop()
+	talk.heard.clear()
+	talk._cuts = 5
+	talk._stopped_at = -INF
+	talk._say(&"crack", 0, 2)
+	var first: String = talk.heard[0][0][1]
+	_check("Cut: whoever says it again says so", (KitTalkText.AGAIN[KitTalkText.TALN] + KitTalkText.AGAIN[KitTalkText.TOAUMA]).has(first), first)
+	talk.stop()
 
 
 ## He comes to some stations many times (P2-80): once their own is used up they

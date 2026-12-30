@@ -50,6 +50,9 @@ var pad_cursor: Vector2 = Vector2.ZERO
 ## Where it is taken to at the end of the whole way (KitMarch), and how far it is there.
 var lifted: Transform3D
 var lifted_share: float = 0.0
+## Half way there it is this much of the whole way higher than the straight line,
+## over what stands on the map (P2-110).
+var lifted_over: float = 0.0
 ## It comes back down from there by itself, in so many seconds. 0: it doesn't.
 var sinks_in: float = 0.0
 
@@ -435,7 +438,8 @@ func _frame_him(dt: float) -> void:
 		sinks_in = sinks_in if lifted_share > 0.0 else 0.0
 	if lifted_share > 0.0:
 		var up: float = smoothstep(0.0, 1.0, lifted_share)
-		placed.origin = placed.origin.lerp(lifted.origin, up)
+		var over: float = sin(PI * up) * lifted_over * placed.origin.distance_to(lifted.origin)
+		placed.origin = placed.origin.lerp(lifted.origin, up) + Vector3.UP * over
 		placed.basis = Basis(placed.basis.get_rotation_quaternion().slerp(lifted.basis.get_rotation_quaternion(), up))
 	global_position = _at
 	_camera.global_transform = placed

@@ -44,6 +44,7 @@ walk_speed = 5.2
 tread_damage = 12.0
 sit_damage = 14.0
 tower_stone_mult = 4.0
+fell_told = 2
 wardens_most = 24
 rise_mend_radius = 5.0
 rise_mend_block = 30.0

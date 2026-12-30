@@ -68,6 +68,8 @@ extends Resource
 @export_range(0.0, 10000.0, 0.01) var sit_damage: float = 0.0
 ## Towers against Braize's stones.
 @export_range(0.0, 20.0, 0.01) var tower_stone_mult: float = 0.0
+## How often in a run he is told in words that they broke one.
+@export_range(0, 20) var fell_told: int = 0
 
 @export_group("What falls gets up")
 ## Stones of what they broke fight on for a while.

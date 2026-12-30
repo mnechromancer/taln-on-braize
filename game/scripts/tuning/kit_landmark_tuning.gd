@@ -24,6 +24,9 @@ extends Resource
 ## From where: before the map's far end, how high, and how far it goes on in that time.
 @export var look_from: Vector2 = Vector2.ZERO
 @export_range(0.0, 60.0, 0.5, "suffix:m") var look_moves: float = 0.0
+## The way down to him and up from him goes over what stands on the map: this much
+## of the whole way higher in the middle.
+@export_range(0.0, 1.0, 0.01) var look_over: float = 0.0
 ## At what height of it.
 @export_range(0.0, 80.0, 0.5, "suffix:m") var look_at_height: float = 0.0
 

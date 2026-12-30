@@ -268,6 +268,12 @@ func tell(talk: StringName, pieces: int) -> void:
 	_changed()
 
 
+## The same for a talk they aren't at: where they were cut short in the other stays.
+func tell_beside(talk: StringName, pieces: int) -> void:
+	talk_told[talk] = pieces
+	_changed()
+
+
 ## They were cut short in the talk they are at, after so many lines.
 func stop_telling(lines: int) -> void:
 	talk_line = lines

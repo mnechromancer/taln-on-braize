@@ -1944,11 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
-### v2.24 — 2026-12-30 (P2-110: the program's own picture)
+### v2.24 — 2026-12-30 (P2-110: the program's own picture, and what two listeners and two more strangers found)
 
 | # | Change | Where | Why |
 |---|---|---|---|
 | 1 | The Mac app, the Windows program and the window have Taln's face for a picture, and while the engine starts it stands there with his name in the game's letters | `config/icon` and `boot_splash/*` in `project.godot`, `art/pixel/app`, `modify_resources` in `tools/mac/export_mac.sh` | The first thing a player saw was the engine's logo, twice: in the Dock and in the window |
+| 2 | On its way down to him after the first look, and up from him at the end, the camera goes over what stands on the map: in the middle 0.13 of the whole way higher than the straight line | `KitCamera.lifted_over`, `KitLandmarkTuning.look_over` | It flew through stone on five maps of ten; at The Gates half the picture was one violet wall |
+| 3 | A piece cut short in a run is gone on with in the next one, by "Where was I?", and what stands on the screen between them is a piece of the other talk. Whoever says a line again says so first ("What I was going to say.", "I was talking.") | `KitTalk.tell_a_piece`, `_again`, `MetaState.tell_beside`, `KitTalkText.AGAIN` | Two listeners read nine stations each. Both heard the same words twice within a minute and took it for a fault |
+| 4 | Eight pieces name what they are about in their first words: Honor, the nine, the first lot, the starter. All eight blind among forty by people: none was taken for a model's | `KitTalkText` | "To him!", "Your nine", "this tied round her here": neither listener knew who or what |
+| 5 | They broke a tower of his: he is told in words twice a run, then the small map and the sound tell him | `fell_told` in `kit_earth_tuning.tres` | Five times in one run across the middle of the picture, with nothing he could do about it |
+| 6 | The mark of a goal behind him keeps off himself, at his side | `KitPointer._him` | At The Gates it stood on his own feet |
+| 7 | "Student knows this kit. Take another", "No wall close in front of you", "No room for it there", "9 of the sick burst" | `KitText` | "Student take another kit" and "9 of the ill burst" read like faults; there was a wall in front of him, only too far off to push |
 
 ### v2.23 — 2026-12-30 (P2-109: what the next two strangers saw, and talks about right now)
 

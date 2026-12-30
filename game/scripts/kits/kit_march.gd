@@ -401,6 +401,7 @@ func _lift_picture(delta: float) -> void:
 	var down: float = deg_to_rad(TUNING.lift_pitch)
 	var from: Vector3 = run.taln().global_position + Vector3(0.0, TUNING.lift_up, TUNING.lift_back)
 	camera.lifted = Transform3D(Basis.looking_at(Vector3(0.0, sin(down), -cos(down))), from)
+	camera.lifted_over = 0.0
 	camera.lifted_share = minf(1.0, camera.lifted_share + KitClock.real_delta(delta) / TUNING.lift_for)
 
 

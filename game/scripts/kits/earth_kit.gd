@@ -30,6 +30,8 @@ var blocks_raised: int = 0
 var crushed: int = 0
 
 var _spikes_left: float = 0.0
+## Towers of his that they broke in this run.
+var _fell: int = 0
 ## Where the line starts while the right button is down.
 var _from: Variant = null
 var _moves: KitTower
@@ -422,7 +424,10 @@ func _on_tower_gone(structure: Structure, by_swarm: bool) -> void:
 		tower.seam.tower = null
 	if not by_swarm:
 		return
-	run.say(KitText.TOWER_FELL % run.from_him(tower.global_position))
+	# Then he knows, and the small map and the sound are enough.
+	_fell += 1
+	if _fell <= tuning.fell_told:
+		run.say(KitText.TOWER_FELL % run.from_him(tower.global_position))
 	tower_broke.emit(tower.global_position)
 	run.fx.puff(tower.global_position + Vector3.UP * 2.0, 30, color(), 9.0, 0.35)
 	run.sounds.play(&"tower_fell", tower.global_position)

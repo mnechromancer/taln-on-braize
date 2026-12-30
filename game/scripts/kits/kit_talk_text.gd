@@ -72,6 +72,11 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 }
 ## Said by whoever tells it, before he goes on.
 const WHERE_WAS_I := "Where was I?"
+## Said before a line that was heard before, by whoever says it again.
+const AGAIN: Dictionary[StringName, Array] = {
+	TALN: ["What I was going to say.", "Anyway."],
+	TOAUMA: ["I was talking.", "I say it again."],
+}
 
 ## Told again, a pool gives another piece each time; a talk is told once.
 const BOOK := """
@@ -133,7 +138,7 @@ T: He didn't know.
 U: What is it that you feed, in here with me?
 T: It's a sort of starter. Like you'd have for bread, only you don't bake it. My grandmother brought it over with her.
 
-T: They could only take what they'd got on. So she had two dresses on and this tied round her here.
+T: My grandmother's lot could only take what they'd got on. So she had two dresses on, and the starter tied round her here.
 U: How old was she?
 T: Sixty. Sixty-odd.
 
@@ -184,7 +189,7 @@ U: You also!
 # recruits
 T: The first lot I ever had was thirty-six. Somebody'd given me a list, but he'd written it down how it sounded.
 
-T: I'd say, feet, and they'd all look down at their feet.
+T: I'd shout, feet, at that first lot, and they'd all look down at their feet.
 U: Why?
 T: I don't know why!
 
@@ -388,7 +393,7 @@ T: I used to scratch one in every time they stood me up again. On the wall, abou
 U: What with?
 T: A stone.
 
-U: And then you lost your place.
+U: And then you lost your place on wall.
 T: I couldn't find the wall. I knew it was on the left as you came up from the water.
 
 U: I know how many it is.
@@ -403,9 +408,7 @@ U: Why there? There were many before.
 T: I wasn't doing anything before.
 
 # nine
-U: You talk like they went to get water.
-T: Who?
-U: Your nine.
+U: You talk of your nine like they went to get water.
 T: Well, how do you want me to talk?
 
 T: Vedel wanted to build a house. She'd picked the place and everything.
@@ -425,12 +428,12 @@ T: The others.
 U: I don't know. How can I know?
 
 # oath
-U: What did you say to him?
-T: Who?
-U: To him! When you took oath.
+U: What did you say to Honor?
+T: When?
+U: When you took oath!
 T: I said all right.
 
-T: My grandmother wouldn't have his name in the house. There was nothing left where she came from.
+T: My grandmother wouldn't have Honor's name in the house. There was nothing left where she came from.
 U: He did this?
 T: She said he did.
 
@@ -2149,7 +2152,7 @@ U: It's up. It goes to Well, it doesn't look at you.
 
 U: Back to Well! Quick as you can!
 
-U: You had all that time, and now look.
+U: It was on its knees this whole time, and now look!
 
 U: It has one foot up.
 T: Yes, all right.
@@ -2663,8 +2666,8 @@ T: Go on, then. Go on!
 U: It doesn't hear you.
 T: It's going, look.
 
-U: It's too big.
-T: Well, I wanted it big.
+U: This one is too big.
+T: I wanted a big one.
 
 U: Does it know who we are?
 T: I should think so.
@@ -2967,8 +2970,8 @@ T: There's three spokes out of that.
 U: Two. That one is only bent.
 
 # land.two
-U: What are those for, in middle?
-T: To keep it together, I suppose.
+U: Who sewed this mountain?
+T: I don't know. It's not very straight.
 
 U: There is mountain like that at home.
 T: In two halves?

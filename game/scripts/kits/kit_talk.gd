@@ -526,7 +526,11 @@ func _say(name: StringName, index: int, from: int) -> void:
 		picks_up = piece[from - 1]
 	elif from > 0:
 		# Asked once where he was, he remembers it the next time.
-		_lines = (_lead_in(KitTalkText.TOPICS[name]) if _cuts <= 1 else []) + piece.slice(_back_to(name, piece, from))
+		var back: int = _back_to(name, piece, from)
+		var lead: Array = _lead_in(KitTalkText.TOPICS[name]) if _cuts <= 1 else []
+		if lead.is_empty() and back < from:
+			lead = _again(piece[back][0])
+		_lines = lead + piece.slice(back)
 	_said = piece.size() - (_lines.size() - _lead)
 	heard.append([])
 	began.emit(name, index)
@@ -548,6 +552,12 @@ func _lead_in(about: Dictionary) -> Array:
 	_lead = 2
 	var other: StringName = KitTalkText.TOAUMA if about.tells == KitTalkText.TALN else KitTalkText.TALN
 	return [[about.tells, KitTalkText.WHERE_WAS_I], [other, about.word]]
+
+
+## So that nobody says the same thing twice as if it were new.
+func _again(who: StringName) -> Array:
+	_lead = 1
+	return [[who, KitTalkText.AGAIN[who][_turn % KitTalkText.AGAIN[who].size()]]]
 
 
 func _next_line() -> void:
@@ -599,7 +609,9 @@ func stop() -> void:
 # --- between runs ----------------------------------------------------------------
 
 ## The next piece of the talk they are at, whole, for a screen where he can
-## take his time. Empty: nothing left. It counts as told.
+## take his time. Empty: nothing left. It counts as told. Was one cut short, it's a
+## piece of the other: he has just heard how that one began, and they go on with it
+## in the next run.
 func tell_a_piece() -> Array:
 	if _much() != Much.ALL:
 		return []
@@ -607,9 +619,18 @@ func tell_a_piece() -> Array:
 	if id == &"":
 		return []
 	var state: Meta = Meta.state()
+	var was_cut: bool = state.talk_line > 0 and state.talk_topic == id
+	if was_cut:
+		for other in open_talks():
+			if other != id:
+				id = other
+				break
 	var index: int = state.talk_told.get(id, 0)
-	state.talk_topic = id
-	state.tell(id, index + 1)
+	if was_cut and id != state.talk_topic:
+		state.tell_beside(id, index + 1)
+	else:
+		state.talk_topic = id
+		state.tell(id, index + 1)
 	shown.emit(id, index)
 	return KitTalkText.pieces(id)[index]
 

@@ -96,6 +96,10 @@ binary_format/embed_pck=false
 debug/export_console_wrapper=0
 texture_format/s3tc_bptc=true
 application/modify_resources=true
+application/file_version="0.1.0.0"
+application/product_version="0.1.0.0"
+application/product_name="Taln"
+application/file_description="Taln"
 E
 # The first pass makes the class cache, the second imports with it.
 "$GODOT" --headless --editor --quit --path . > import.log 2>&1 || true
