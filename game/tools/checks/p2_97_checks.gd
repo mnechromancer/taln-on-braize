@@ -1,0 +1,357 @@
+extends "res://tools/checks/p2_41_base.gd"
+## P2-97 (spec v2.11): what three strangers didn't understand in pictures of a
+## first run: that the Well is what counts and how near the Thunderclast is to
+## it, that his Health comes back, his two ways out, what the small map shows,
+## which of what they say he needs to hear, where the ground breaks, and who got
+## in when the Well is dark. The start and the end screen beside the place are in
+## p2_96.
+##
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/checks/p2_97_checks.gd
+
+const STATIONS := "res://data/map/kits/stations/%s.tres"
+
+var hud: KitHud
+var near: int = 0
+var talks: Array[StringName] = []
+
+
+func _run() -> void:
+	_check_words()
+	await _check_first_cards()
+	await _check_thunderclast_near()
+	await _check_near_on_screen()
+	await _check_who_got_in()
+	await _check_health()
+	await _check_ways_out()
+	await _check_map()
+	await _check_talk()
+	await _check_last_words()
+	await _check_hole()
+	await _check_stations_screen()
+	print("\nMANUAL  A first run at The Shelf from the start screen to the end screen, in a window.")
+
+
+func _begin(everything: bool = true) -> void:
+	await _fresh(&"meteor", everything)
+	_listen()
+
+
+func _at(id: StringName) -> void:
+	var station: KitStation = load(STATIONS % id)
+	paused = false
+	if is_instance_valid(run):
+		run.queue_free()
+		await process_frame
+	run = (load(KitMapLayout.scene_of(station.map)) as PackedScene).instantiate()
+	root.add_child(run)
+	hands = run.hands
+	hands.by_player = false
+	taln = run.taln()
+	swarm = run.swarm()
+	camera = run.camera()
+	Cycle.director().next_seed = 97
+	await process_frame
+	(run.get_node(^"KitMenu") as KitMenu)._shut()
+	run.story.begin(station)
+	await _ticks(6)
+	_quiet(taln.home)
+	_listen()
+	run.story.talk.began.connect(func(what: StringName, _index: int) -> void: talks.append(what))
+
+
+func _listen() -> void:
+	hud = run.get_node(^"KitHud")
+	root.size = Vector2i(1280, 720)
+	near = 0
+	talks.clear()
+	run.watch.stone_came_near.connect(func() -> void: near += 1)
+
+
+## The Thunderclast walks, so many metres before the Well, and doesn't get on.
+func _walks_at(left: float) -> void:
+	run.breaker.is_shut = false
+	if not run.breaker_walks:
+		run._rise()
+	run.breaker.global_position = run.well_at() + Vector3(0.0, 0.0, -(left + KitRun.STONE_IN))
+
+
+## What is on a card now, and what comes after it.
+func _titles() -> Array:
+	return ([hud._card_name.text] if hud._card.visible else []) + hud._cards.map(func(one: Array) -> String: return one[0])
+
+
+func _icon_of(facts: Array[Array], text: String) -> StringName:
+	for one in facts:
+		if one[1] == text:
+			return one[0]
+	return &""
+
+
+func _check_words() -> void:
+	var missing: Array[StringName] = []
+	for icon: StringName in [&"they", &"shut", &"health", &"well", &"leap", &"drop", &"under"]:
+		if not KitIcons.has(icon):
+			missing.append(icon)
+	_check("Words: there is a picture for each of these", missing.is_empty(), "%s" % [missing])
+	_check("Words: each of his ways out has a name", [&"leap", &"drop", &"under"].all(func(way: StringName) -> bool: return not KitText.WAYS_OUT.get(way, "").is_empty()), "%s" % KitText.WAYS_OUT)
+	var few: Array[StringName] = []
+	for pool: StringName in [KitTalk.STONE_NEAR, KitTalk.HAND_NEAR, KitTalk.STONE_TROD, KitTalk.STONE_IN]:
+		if KitTalkText.pieces(pool).size() < 3:
+			few.append(pool)
+	_check("Words: they have something to say about the Thunderclast at the Well", few.is_empty(), "%s" % [few])
+	var legs: Array = (KitTalkText.pieces(KitTalk.HAND_NEAR) + KitTalkText.pieces(KitTalk.STONE_IN)).filter(func(piece: Array) -> bool:
+		return piece.any(func(line: Array) -> bool:
+			var text: String = (line[1] as String).to_lower()
+			return ["leg", "foot", "step", "trod", "walk"].any(func(word: String) -> bool: return text.contains(word))))
+	_check("Words: nobody speaks of legs where it has none", legs.is_empty(), "%s" % [legs])
+
+
+## The first card of all is the Well, then the button that he plays Meteor by.
+func _check_first_cards() -> void:
+	meta.wipe()
+	await _begin(false)
+	var titles: Array = _titles()
+	_check("Cards: the first card he ever sees is about the Well", titles.size() >= 3 and titles[0] == KitText.WELL_CARD[0], "%s" % [titles])
+	_check("Cards: then Meteor's Throw, then his weapon", titles.size() >= 3 and (titles[1] as String).contains(KitText.of(&"meteor", &"right")[0])
+			and (titles[2] as String).contains(KitText.of(&"meteor", &"left")[0]), "%s" % [titles])
+	await _begin(false)
+	_check("Cards: the Well's comes once", not _titles().has(KitText.WELL_CARD[0]), "%s" % [_titles()])
+	meta.wipe()
+	await _fresh(&"plague", false)
+	_listen()
+	titles = _titles()
+	_check("Cards: another kit begins with its first button", titles.size() >= 3 and titles[0] == KitText.WELL_CARD[0] and (titles[1] as String).contains(KitText.of(&"plague", &"left")[0]), "%s" % [titles])
+	meta.wipe()
+	await _at(&"count")
+	_check("Cards: where nobody counts there is none about the Well", not _titles().has(KitText.WELL_CARD[0]), "")
+
+
+func _check_thunderclast_near() -> void:
+	meta.wipe()
+	await _begin()
+	taln.reset_body(run.well_at() + Vector3(0.0, 0.0, -90.0))
+	await _ticks(20)
+	_check("Near: while it doesn't walk nobody counts its way", is_inf(run.watch.stone_left) and not run.watch.stone_is_near, "")
+	var least: float = run.tuning.watch_stone
+	_walks_at(least + 12.0)
+	await _ticks(20)
+	_check("Near: it walks, and what it has left to go is counted", absf(run.watch.stone_left - least - 12.0) < 2.0 and near == 0 and not run.watch.stone_is_near, "%.1f m" % run.watch.stone_left)
+	_check("Near: what he is to do says how far", run.aim_text() == KitText.AIM_WALKS_LEFT % ceili(run.watch.stone_left), run.aim_text())
+	_walks_at(least - 5.0)
+	await _ticks(20)
+	_check("Near: with little left he is told, once", near == 1 and run.watch.stone_is_near, "%d" % near)
+	_check("Near: it would take all of the Well, and it is where he has to go", run.watch.cost == run.tuning.well_health and run.watch.nearest.distance_to(run.breaker.global_position) < 2.0, "%.0f" % run.watch.cost)
+	await _ticks(60)
+	_check("Near: not again while it is", near == 1, "%d" % near)
+	taln.reset_body(run.well_at() + Vector3(0.0, 0.0, -4.0))
+	await _ticks(20)
+	_check("Near: also where he stands beside it", run.watch.stone_is_near, "")
+	run.breaker.is_down = true
+	await _ticks(20)
+	_check("Near: it is down, and it is over", is_inf(run.watch.stone_left) and not run.watch.stone_is_near and run.watch.cost == 0.0, "%.0f" % run.watch.cost)
+	await _at(&"count")
+	_walks_at(least - 5.0)
+	await _ticks(20)
+	_check("Near: where nobody counts he isn't told", not run.watch.stone_is_near and near == 0 and run.aim_text() != KitText.AIM_WALKS_LEFT % ceili(run.watch.stone_left), run.aim_text())
+
+
+func _check_near_on_screen() -> void:
+	await _begin()
+	await process_frame
+	var plain: Color = hud._aim.get_theme_color(&"font_color")
+	_check("Screen: nothing blinks before", plain == KitHud.TEXT and (hud._bars[&"well"].icon as KitIcon).modulate == Color.WHITE, "")
+	_walks_at(run.tuning.watch_stone - 8.0)
+	await _ticks(20)
+	var red: bool = false
+	var beats: bool = false
+	for i in 40:
+		await process_frame
+		red = red or hud._aim.get_theme_color(&"font_color").r > hud._aim.get_theme_color(&"font_color").b + 0.2
+		beats = beats or (hud._bars[&"well"].icon as KitIcon).modulate != Color.WHITE
+	_check("Screen: with the Thunderclast near the Well, what he is to do is red and the Well's picture beats", red and beats, "")
+	var bar: Dictionary = hud._bars[&"well"]
+	_check("Screen: all of the Well's bar is about to go", hud._risk.visible and absf(hud._risk.size.x - bar.wide) < 1.0, "%.0f of %.0f" % [hud._risk.size.x, bar.wide])
+	await _begin()
+	await process_frame
+	var locks: Array = hud._bars.values().filter(func(one: Dictionary) -> bool: return one.has("lock") and (one.lock as Control).visible)
+	_check("Screen: whoever can't be hurt yet has a lock at the name", locks.size() == run.all_stones().filter(func(stone: KitFoeStone) -> bool: return stone.is_shut).size() and not locks.is_empty(), "%d" % locks.size())
+
+
+## The end screen says who made it dark.
+func _check_who_got_in() -> void:
+	var menu: KitMenu
+	await _begin()
+	menu = run.get_node(^"KitMenu")
+	_walks_at(-1.0)
+	run.breaker_at_well()
+	await _ticks(2)
+	var facts: Array[Array] = menu.end_facts()
+	_check("End: the Thunderclast got in, and it says so with its picture", run.stone_got_in and _icon_of(facts, KitText.END_STONE_IN) == run.breaker.icon(), "%s" % [facts])
+	var well: Array = facts.filter(func(one: Array) -> bool: return (one[1] as String).begins_with("Well at"))
+	_check("End: nobody says that the Well is at nothing", well.is_empty(), "%s" % [well])
+	await _begin()
+	menu = run.get_node(^"KitMenu")
+	run.well_health = run.toll_of(run.walker) * 2.5
+	for i in 3:
+		swarm.spawn(run.walker, run.well_at() + Vector3(1.0 + i * 0.6, 0.0, 0.0), 1.0, 1.0)
+	await _ticks(8)
+	facts = menu.end_facts()
+	_check("End: they got in one by one, and it says how many", run.well_health <= 0.0 and not run.stone_got_in and _icon_of(facts, KitText.END_GOT_IN % 3) == &"they", "%s" % [facts])
+	await _begin()
+	menu = run.get_node(^"KitMenu")
+	run._end(Cycle.Outcome.HELD)
+	facts = menu.end_facts()
+	_check("End: a run he Holds says how much of the Well there is and nothing of the kind", facts.any(func(one: Array) -> bool: return (one[1] as String).begins_with("Well at"))
+			and not facts.any(func(one: Array) -> bool: return one[0] == &"they"), "%s" % [facts])
+	paused = false
+
+
+func _check_health() -> void:
+	meta.wipe()
+	await _begin()
+	meta.know_kit_hint(&"well")
+	await process_frame
+	_check("Health: whole, nothing shines", not hud._mends.visible and not taln.is_mending(), "")
+	taln.health.damage(taln.health.current * 0.4, Damage.Type.KINETIC)
+	await _ticks(4)
+	await process_frame
+	_check("Health: just struck, nothing comes back", not taln.is_mending() and not hud._mends.visible and not _titles().has(KitText.HEALTH_CARD[0]), "%.0f" % taln.health.current)
+	await _seconds(taln.body.mend_delay + 0.3)
+	await process_frame
+	_check("Health: it comes back, and its end shines while it does", taln.is_mending() and hud._mends.visible
+			and absf(hud._mends.position.x + hud._mends.size.x - 2.0 - (hud._health.fill as ColorRect).size.x) < 1.5, "%.1f" % hud._mends.position.x)
+	taln.health.damage(taln.health.current - taln.health.tuning.max_health * (KitHud.HEALTH_LOW - 0.1), Damage.Type.KINETIC)
+	await _ticks(2)
+	await process_frame
+	await process_frame
+	var shown: Array = _titles().filter(func(title: String) -> bool: return title == KitText.HEALTH_CARD[0])
+	_check("Health: the first time little is left a card says how it comes back", shown.size() == 1, "%s" % [_titles()])
+	await _begin()
+	taln.health.damage(taln.health.current * 0.8, Damage.Type.KINETIC)
+	await _ticks(4)
+	await process_frame
+	_check("Health: once and never again", not _titles().has(KitText.HEALTH_CARD[0]), "")
+
+
+func _check_ways_out() -> void:
+	await _begin()
+	await _ticks(2)
+	await process_frame
+	var names: Array = [&"space", &"under"].map(func(button: StringName) -> String: return (hud._ways_out[button].name as Label).text)
+	_check("Ways out: on the ground they are called Leap and Under", names == [KitText.WAYS_OUT[&"leap"], KitText.WAYS_OUT[&"under"]], "%s" % [names])
+	taln.launch(Vector3(0.0, 16.0, 0.0))
+	await _ticks(14)
+	await process_frame
+	_check("Ways out: in the air the first one is Drop", (hud._ways_out[&"space"].name as Label).text == KitText.WAYS_OUT[(hud._ways_out[&"space"].icon as KitIcon).shown], (hud._ways_out[&"space"].name as Label).text)
+	await _at(&"stair")
+	await process_frame
+	_check("Ways out: where nothing has a name, neither has this", not (hud._ways_out[&"space"].name as Label).visible, "")
+
+
+## The small map shows the same pictures as the bars.
+func _check_map() -> void:
+	await _begin()
+	var map: Control = hud._map
+	var half: Vector2 = KitIcons.texture(run.breaker.icon()).get_size() * 0.5
+	var out: Array[String] = []
+	for stone in run.all_stones():
+		if not KitIcons.has(stone.icon()):
+			out.append(String(stone.icon()))
+	_check("Map: the Well and every Fortress have a picture there", out.is_empty() and KitIcons.has(KitMenu.GOAL_ICONS[run.layout.goal]) and half.x * 4.0 < map.size.x, "%s" % [out])
+
+
+func _check_talk() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	for i in 1200:
+		if not talk.is_busy():
+			break
+		await _ticks(1)
+	talks.clear()
+	_check("Talk: nothing presses, so there is time for stories", not talk.is_urgent(), "")
+	talk._gap = 0.0
+	for i in 1200:
+		if talk.is_talking() and talk._is_talk():
+			break
+		await _ticks(1)
+	var told: bool = talk.is_talking() and talk._is_talk()
+	await process_frame
+	_check("Talk: a story has no edge", told and not talk.is_call() and hud._talk_style.border_width_left == 0, "%s" % [talks])
+	_walks_at(run.tuning.watch_stone + 40.0)
+	await _ticks(4)
+	_check("Talk: the Thunderclast walks, and the story stops there", talk.is_urgent() and not (talk.is_talking() and talk._is_talk()), "")
+	talks.clear()
+	talk._gap = 0.0
+	await _seconds(12.0)
+	_check("Talk: and no other one begins", not talks.any(func(what: StringName) -> bool: return KitTalkText.TOPICS.has(what)), "%s" % [talks])
+	talks.clear()
+	_walks_at(run.tuning.watch_stone - 6.0)
+	for i in 240:
+		_walks_at(run.tuning.watch_stone - 6.0)
+		if talks.has(KitTalk.STONE_NEAR):
+			break
+		await _ticks(1)
+	await process_frame
+	_check("Talk: near the Well one of them says so", talks.has(KitTalk.STONE_NEAR), "%s" % [talks])
+	_check("Talk: and that has an edge", talk.is_call() and hud._talk_style.border_width_left > 0, "")
+	_check("Talk: what he can do without isn't such a call", KitTalk.is_remark(KitTalk.PILLAR) and not KitTalk.is_remark(KitTalk.STONE_NEAR) and not KitTalk.is_remark(KitTalk.HAND_NEAR), "")
+
+
+func _check_last_words() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	run.stone_got_in = true
+	var words: Array = run.story.talk.last_words(false)
+	_check("Last words: the Thunderclast got in, and they talk about that", KitTalkText.pieces(KitTalk.STONE_TROD).has(words), "%s" % [words])
+	for i in KitTalkText.pieces(KitTalk.STONE_TROD).size() - 1:
+		run.story.talk.last_words(false)
+	words = run.story.talk.last_words(false)
+	_check("Last words: that used up, there is more of it", KitTalkText.pieces(KitTalk.STONE_IN).has(words), "%s" % [words])
+	for i in KitTalkText.pieces(KitTalk.STONE_IN).size() - 1:
+		run.story.talk.last_words(false)
+	words = run.story.talk.last_words(false)
+	_check("Last words: and then the station's own", KitTalkText.pieces(&"shelf.closed").has(words), "%s" % [words])
+	meta.wipe()
+	await _at(&"shelf")
+	run.stone_got_in = false
+	words = run.story.talk.last_words(false)
+	_check("Last words: somebody else got in, the station's own at once", KitTalkText.pieces(&"shelf.closed").has(words), "%s" % [words])
+	await _at(&"stair")
+	run.stone_got_in = true
+	words = run.story.talk.last_words(false)
+	_check("Last words: the one from below didn't tread on anything", run.clast_kind() == &"hand" and KitTalkText.pieces(KitTalk.STONE_IN).has(words), "%s" % [words])
+
+
+## Ground that breaks under him looks like the ground, and breaks before he falls.
+func _check_hole() -> void:
+	await _at(&"shelf")
+	run.story._on_landed_hard(taln.global_position + Vector3(9.0, 0.0, 0.0), 30.0, 0)
+	_check("Hole: there is one where he came down", run.story.holes.size() == 1, "%d" % run.story.holes.size())
+	if run.story.holes.is_empty():
+		return
+	var look: ShaderMaterial = run.story.holes[0].ring.material_override
+	_check("Hole: none of their light is on it", look.get_shader_parameter("color") != KitLook.foe_light() and look.get_shader_parameter("broken") == 0.0, "%s" % look.get_shader_parameter("color"))
+	await _seconds(run.story.station.hole_grace * 0.5)
+	var half: float = look.get_shader_parameter("broken")
+	await _seconds(run.story.station.hole_grace * 0.5)
+	_check("Hole: it cracks until he falls through", half > 0.3 and half < 0.7 and float(look.get_shader_parameter("broken")) > 0.9, "%.2f, %.2f" % [half, look.get_shader_parameter("broken")])
+
+
+## Nobody new is shown stones and marks that he can't know anything about.
+func _check_stations_screen() -> void:
+	meta.wipe()
+	await _begin()
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	menu.ask_story()
+	await process_frame
+	var stones: Callable = func() -> bool: return not menu._column.find_children("*", "", true, false).filter(func(one: Node) -> bool: return one is MemoryStones).is_empty()
+	var says: Callable = func(text: String) -> bool: return menu._column.find_children("*", "Label", true, false).any(func(one: Node) -> bool: return (one as Label).text == text)
+	_check("Stations: the first time there are no stones and no marks, but a line about what this is", not stones.call() and says.call(KitText.STORY_FIRST) and not says.call(KitText.marks(0)), "")
+	menu._shut()
+	meta.station_marks = 2
+	menu.ask_story()
+	await process_frame
+	_check("Stations: with a mark on his wall it says so", says.call(KitText.marks(2)) and not says.call(KitText.STORY_FIRST), "")
+	menu._shut()
+	paused = false

@@ -22,6 +22,7 @@ func _run() -> void:
 	await _check_nowhere_else()
 	await _check_first_look()
 	await _check_last_look()
+	await _check_beside()
 	await _check_talk()
 	print("\nMANUAL  All ten maps from the start and from halfway, the first look at each, and a light going out.")
 
@@ -256,16 +257,80 @@ func _check_last_look() -> void:
 	run._end(Cycle.Outcome.HELD)
 	await _frames(tuning.last_waits + tuning.up_seconds + 0.1)
 	_press(_key(KEY_E))
-	await _frames(0.1)
-	_check("Once it is up a button brings the end screen", ended[0], "")
+	await _frames(tuning.beside_seconds + 0.1)
+	_check("Once it is up a button brings the end screen, and it turns aside for it", ended[0], "")
 	(run.get_node(^"KitMenu") as KitMenu)._shut()
 	run.begin(&"meteor", true)
 	await _ticks(3)
 	_check("Begun again the camera is his", run.last_look == null and camera.lifted_share == 0.0 and (run.get_node(^"KitHud") as KitHud).visible, "%.2f" % camera.lifted_share)
 	meta.lights_out[run.layout.id] = 0
+	var burn: int = _lit().count(1.0)
 	run._end(Cycle.Outcome.CLOSED)
-	_check("Where no light turns it doesn't go up", run.last_look == null, "")
+	_check("Where no light turns it goes up all the same, without a word", run.last_look != null and run.light_turned == 0 and run.last_look._line.text.is_empty(), "")
+	await _frames(tuning.last_waits + tuning.up_seconds + tuning.last_seconds)
+	_check("And no light goes out there", _lit().count(1.0) == burn, "%d of %d" % [_lit().count(1.0), burn])
 	KitLandView.on = false
+
+
+## Where the middle of what stands behind the map is on the screen, 0 to 1 from the left.
+func _across() -> float:
+	var eye: Camera3D = camera.view_camera()
+	return eye.unproject_position(run.landmark().global_position + Vector3.UP * tuning.look_at_height * run.landmark().scale.y).x / eye.get_viewport().get_visible_rect().size.x
+
+
+## A menu stands at the left edge and the place beside it, with nothing over it.
+func _stands_beside(menu: KitMenu) -> bool:
+	var box: Rect2 = (menu._column.get_parent() as Control).get_global_rect()
+	return is_equal_approx(box.position.x, MenuLook.SIDE) and menu._cover.color.a == 0.0 and _across() * menu._cover.size.x > box.end.x
+
+
+## The start screen and the end screen beside the place (P2-97, spec v2.11).
+func _check_beside() -> void:
+	meta.wipe()
+	var size: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	await _fresh()
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	KitLandView.on = true
+	run.queue_free()
+	await process_frame
+	var hidden: Array[String] = []
+	for map: String in ["two", "three", "stones", "view", "gaps", "field", "gates", "descent", "stair", "count"]:
+		run = (load(KitMapLayout.scene_of(StringName(map))) as PackedScene).instantiate()
+		root.add_child(run)
+		menu = run.get_node(^"KitMenu")
+		camera = run.camera()
+		await _frames(0.4)
+		var eye: Camera3D = camera.view_camera()
+		var him: float = eye.unproject_position(run.taln().global_position + Vector3.UP).x
+		if menu.asks != &"start" or not _stands_beside(menu) or him < (menu._column.get_parent() as Control).get_global_rect().end.x or him > menu._cover.size.x * 0.95:
+			hidden.append("%s %.2f" % [map, _across()])
+		if map != "count":
+			paused = false
+			run.queue_free()
+			await process_frame
+	_check("On every map the start screen stands beside him and what is behind the map", hidden.is_empty(), "%s" % [hidden])
+	menu.ask_story()
+	await _frames(0.1)
+	_check("So does the next page, however wide it is", _stands_beside(menu), "")
+	menu._shut()
+	meta.look_at_land(run.layout.id)
+	run.begin(&"meteor", true)
+	run.show_place()
+	await _frames(tuning.title_seconds * 0.5)
+	_check("From there the camera goes straight on to him", camera.lifted_share > 0.05 and camera.lifted_share < 0.95 and camera.far_share == 0.0, "%.2f" % camera.lifted_share)
+	await _frames(tuning.title_seconds * 0.5 + 0.1)
+	_check("And is his", camera.lifted_share == 0.0 and camera.sinks_in == 0.0, "%.2f" % camera.lifted_share)
+	menu.ask_next(run.kits)
+	await _frames(0.1)
+	_check("What he is asked in a run stands in the middle", absf((menu._column.get_parent() as Control).get_global_rect().get_center().x - menu._cover.size.x * 0.5) < 1.0 and is_equal_approx(menu._cover.color.a, KitMenu.SHADE), "")
+	menu._shut()
+	run._end(Cycle.Outcome.HELD)
+	await _frames(tuning.last_waits + tuning.up_seconds + tuning.last_seconds + 0.4)
+	_check("When the run is over the end screen stands beside its lights", menu.asks != &"" and _stands_beside(menu), "%s %.2f" % [menu.asks, _across()])
+	root.size = size
+	KitLandView.on = false
+	paused = false
 
 
 func _check_talk() -> void:

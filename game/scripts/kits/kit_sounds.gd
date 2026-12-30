@@ -347,6 +347,7 @@ func set_up(of: KitRun) -> void:
 			play(&"clay", gone.global_position))
 	run.combo_done.connect(func(_id: StringName, at: Vector3, _first: bool) -> void: play(&"pair", at))
 	run.watch.warned.connect(tell.bind(&"warns"))
+	run.watch.stone_came_near.connect(tell.bind(&"warns"))
 	run.breaker_opened.connect(func() -> void: play_later(tuning.roars_after, &"roars", run.breaker.global_position, 1.0, 1.15))
 	run.progress.learned.connect(func(_kit: Kit, _ability: StringName) -> void: tell(&"gift"))
 	run.progress.took.connect(func(_kit: Kit) -> void: tell(&"gift"))

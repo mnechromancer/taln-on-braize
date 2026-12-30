@@ -27,6 +27,16 @@ extends Resource
 ## At what height of it.
 @export_range(0.0, 80.0, 0.5, "suffix:m") var look_at_height: float = 0.0
 
+@export_group("Beside a menu")
+## The start screen's picture: from where behind him (right, up, back), and how
+## long the way down to him is once he begins.
+@export var title_from: Vector3 = Vector3.ZERO
+@export_range(0.1, 5.0, 0.1, "suffix:s") var title_seconds: float = 1.0
+## Where it stands beside a menu, from the picture's middle (0) to its right edge (1),
+## and how long the camera takes to turn there after the last look.
+@export_range(0.0, 1.0, 0.01) var beside: float = 0.0
+@export_range(0.1, 5.0, 0.1, "suffix:s") var beside_seconds: float = 1.0
+
 @export_group("The last look")
 ## When a run is over: how long he sees them fall, how long the way up is, how long he looks.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var last_waits: float = 0.0

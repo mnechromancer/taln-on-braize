@@ -10,10 +10,18 @@ const NAME_SIZE := 46
 ## He can do things again; the camera is still on its way down.
 var is_over: bool = false
 
+## In the dark under the picture: that he needn't wait.
+var _begins: Label
+
 
 func _ready() -> void:
 	name = "FirstLook"
 	_build(KitText.station(_run.story.station.id).name if _run.story.is_on() else KitText.MAPS[_run.layout.id][0], NAME_SIZE)
+	_begins = MenuLook.label(KitText.ANY_BUTTON, 15, MenuLook.DIM)
+	_begins.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_begins.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_begins.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_begins)
 	_run.sounds.tell(&"first_look")
 	_show(0.0)
 
@@ -41,6 +49,7 @@ func _process(delta: float) -> void:
 	_run.camera().lifted_share = maxf(0.0, 1.0 - down)
 	var dark: float = clampf(1.0 - down * 2.0, 0.0, 1.0)
 	_dim(dark, dark)
+	_begins.modulate.a = dark
 	if down >= 1.0:
 		_run.first_look = null
 		queue_free()
@@ -50,3 +59,6 @@ func _show(share: float) -> void:
 	_place(share, 1.0)
 	var dark: float = smoothstep(0.0, 0.12, share)
 	_dim(dark, dark)
+	_begins.offset_top = -roundf(get_viewport().get_visible_rect().size.y * BAR * 0.5)
+	_begins.offset_bottom = _begins.offset_top
+	_begins.modulate.a = dark

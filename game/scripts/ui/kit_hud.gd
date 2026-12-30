@@ -38,6 +38,9 @@ const BAR_WIDE := 130.0
 const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
 const HEALTH_WIDE := 260.0
+## How much of its end shines while it comes back, and when he is told that it does.
+const MENDS_WIDE := 4.0
+const HEALTH_LOW := 0.4
 const CARD_WIDE := 288.0
 ## How a card comes in from the side, so he sees that one is there.
 const CARD_COMES := 0.2
@@ -64,8 +67,12 @@ var _aim: Label
 var _aim_icon: KitIcon
 var _bars: Dictionary[StringName, Dictionary] = {}
 var _health: Dictionary
+var _heart: KitIcon
+## The end of his Health that comes back just now.
+var _mends: ColorRect
 var _light: Dictionary
 var _light_text: Label
+var _light_plate: Control
 var _slots: Dictionary[StringName, Dictionary] = {}
 var _ways_out: Dictionary[StringName, Dictionary] = {}
 var _kits: Array[Dictionary] = []
@@ -85,6 +92,7 @@ var _line_left: float = 0.0
 ## What Taln or Toa'uma says at a station: his face, what he says, and what
 ## was said before it.
 var _talk: PanelContainer
+var _talk_style: StyleBoxFlat
 var _face: KitIcon
 var _speaker: Label
 var _spoken: Label
@@ -203,6 +211,8 @@ func set_up() -> void:
 			if not by_itself:
 				(_used.get_or_add(kit.id, []) as Array).append(ability))
 	run.began.connect(func(first: StringName, _everything: bool) -> void:
+		if run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"well"):
+			card(KitText.WELL_CARD[0], KitText.WELL_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"well")
 		# The one he begins with, the first time he ever has it.
 		if Meta.state().know_kit_hint(StringName("kit." + first)):
 			_introduce(run.kit(first))
@@ -245,7 +255,10 @@ func _card_of_way(way: KitMarch.State) -> void:
 ## button glows.
 func _introduce(kit: Kit) -> void:
 	_used.erase(kit.id)
-	for ability: StringName in ([&"left", &"right"] as Array[StringName]) + kit.from_the_start:
+	var both: Array[StringName] = [&"left", &"right"]
+	if kit.shown_first == &"right":
+		both.reverse()
+	for ability: StringName in both + kit.from_the_start:
 		var words: Array = KitText.of(kit.id, ability)
 		_cards.append([_title(kit.keys.get(ability, ability), words[0]), words[1], kit.color(), &"", KitIcons.ability(kit.id, ability), kit.id, ability])
 
@@ -448,7 +461,14 @@ func _with_icon(bar: Dictionary, icon: StringName, caption: String, color: Color
 	words.add_theme_constant_override(&"separation", 1)
 	cell.add_child(words)
 	bar["name"] = _text(caption, size, color)
-	words.add_child(bar.name)
+	bar["lock"] = KitIcons.image(&"shut", 1)
+	(bar.lock as Control).visible = false
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override(&"separation", 6)
+	top.add_child(bar.name)
+	top.add_child(bar.lock)
+	words.add_child(top)
 	words.add_child(bar.back)
 	bar["cell"] = cell
 	return cell
@@ -463,7 +483,9 @@ func _build_talk() -> Control:
 	style.bg_color = DARK_TALK
 	style.set_content_margin_all(6.0)
 	style.content_margin_right = 16.0
+	style.border_color = KitLook.elite_gold()
 	_talk.add_theme_stylebox_override(&"panel", style)
+	_talk_style = style
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 12)
@@ -512,10 +534,15 @@ func _build_bottom() -> void:
 	_health_row = _backed(health, 8.0, 2.0)
 	_health_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_health_row)
-	health.add_child(KitIcons.image(&"health", 2))
+	_heart = KitIcons.image(&"health", 2)
+	health.add_child(_heart)
 	_health = _bar(Vector2(HEALTH_WIDE, 14.0), KitLook.PALETTE.color(&"bone"))
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.add_child(_health.back)
+	_mends = ColorRect.new()
+	_mends.color = KitLook.PALETTE.color(&"honor")
+	_mends.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(_health.back as Control).add_child(_mends)
 	for button: StringName in [&"space", &"under"]:
 		health.add_child(_build_way_out(button))
 
@@ -530,9 +557,16 @@ func _build_way_out(button: StringName) -> Control:
 	row.add_child(room)
 	var icon: KitIcon = KitIcons.image(&"leap" if button == &"space" else &"under", 2)
 	room.add_child(icon)
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override(&"separation", -4)
+	row.add_child(words)
+	var called := _text("", 13, TEXT)
+	words.add_child(called)
 	var key := _text("", 13, DIM)
-	row.add_child(key)
-	_ways_out[button] = {"box": row, "room": room, "icon": icon, "key": key, "no": 0.0}
+	words.add_child(key)
+	_ways_out[button] = {"box": row, "room": room, "icon": icon, "name": called, "key": key, "no": 0.0}
 	return row
 
 
@@ -587,9 +621,9 @@ func _build_kits() -> void:
 	_light = _bar(Vector2(130.0, 8.0), KitLook.PALETTE.color(&"honor"))
 	(_light.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	light.add_child(_light.back)
-	var plate: PanelContainer = _backed(light, 10.0, 2.0)
-	plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	column.add_child(plate)
+	_light_plate = _backed(light, 10.0, 2.0)
+	_light_plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_light_plate)
 
 
 func _build_slot(button: StringName) -> Control:
@@ -666,7 +700,11 @@ func _on_spoke(who: StringName, text: String) -> void:
 	# The line before stays over it, for whoever was looking elsewhere.
 	_before.text = "%s:  %s" % [_speaker.text, _spoken.text] if _spoken_left > -LINE_KEPT and not _spoken.text.is_empty() else ""
 	_before.visible = not _before.text.is_empty()
+	# What he needs to hear has an edge that stories don't have.
+	var is_call: bool = run.story.talk.is_call()
+	_talk_style.border_width_left = 5 if is_call else 0
 	_speaker.text = KitText.SPEAKERS[who]
+	_speaker.add_theme_color_override(&"font_color", KitLook.elite_gold() if is_call else NAME)
 	_face.shown = face_of(who)
 	_spoken.text = text
 	_spoken.add_theme_color_override(&"font_color", TEXT if who == KitTalkText.TALN else KitLook.PALETTE.color(&"honor"))
@@ -747,12 +785,13 @@ func _process(delta: float) -> void:
 	if health.current < _last_health - 0.5:
 		_hurt.color.a = minf(0.35, _hurt.color.a + (_last_health - health.current) / 120.0)
 	_last_health = health.current
+	_show_mending(health.current / run.taln().tuning.max_health)
 	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
 	_show_slots(dt)
 	_show_ways_out(dt)
 	_show_kits()
 	_light_text.text = KitText.with_buttons(run.progress.share_text())
-	(_light.back as Control).visible = not run.progress.has_everything()
+	_light_plate.visible = not run.progress.has_everything()
 	_fill(_light, run.progress.share())
 	_hint.text = KitText.with_buttons(run.hand.hint_text())
 	_line_left -= dt
@@ -828,8 +867,24 @@ func _show_well() -> void:
 	_risk.position = Vector2(2.0 + bar.wide * (share - gone), 2.0)
 	_risk.size = Vector2(bar.wide * gone, (bar.fill as ColorRect).size.y)
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01)
-	_risk.color.a = 0.45 + 0.55 * beat if run.watch.warns else 0.75
-	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), beat * 0.8) if run.watch.warns else Color.WHITE
+	var now: bool = run.watch.warns or run.watch.stone_is_near
+	_risk.color.a = 0.45 + 0.55 * beat if now else 0.75
+	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), beat * 0.8) if now else Color.WHITE
+	_aim.add_theme_color_override(&"font_color", TEXT.lerp(KitLook.foe_crack(), 0.35 + 0.65 * beat) if run.watch.stone_is_near else TEXT)
+
+
+## His Health comes back by itself, and while it does it says so.
+func _show_mending(share: float) -> void:
+	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
+	_mends.visible = run.taln().is_mending()
+	_heart.modulate = Color.WHITE.lerp(_mends.color, beat) if _mends.visible else Color.WHITE
+	if _mends.visible:
+		var wide: float = minf(MENDS_WIDE, _health.wide * share)
+		_mends.position = Vector2(2.0 + _health.wide * share - wide, 2.0)
+		_mends.size = Vector2(wide, (_health.fill as ColorRect).size.y)
+		_mends.color.a = 0.4 + 0.6 * beat
+	if share < HEALTH_LOW and run.taln().is_up() and Meta.state().know_kit_hint(&"health"):
+		card(KitText.HEALTH_CARD[0], KitText.HEALTH_CARD[1] % roundi(run.taln().body.mend_delay), KitLook.PALETTE.color(&"bone"), &"", &"health")
 
 
 func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
@@ -839,7 +894,7 @@ func _show_stone(bar: Dictionary, stone: KitFoeStone) -> void:
 	(bar.icon as KitIcon).shown = stone.icon()
 	(bar.icon as KitIcon).share = 1.0
 	(bar.icon as KitIcon).modulate.a = 0.45 if shut else 1.0
-	(bar.name as Label).text = "%s   %s" % [bar.caption, KitText.SHUT] if shut else bar.caption
+	(bar.lock as Control).visible = shut
 	(bar.cell as CanvasItem).modulate.a = 0.3 if stone.is_down else 1.0
 
 
@@ -940,7 +995,10 @@ func _show_ways_out(dt: float) -> void:
 		else:
 			icon.share = 1.0 - taln.under_left / taln.body.under_cooldown
 		(one.key as Label).text = KitText.button(button, true)
-		(one.key as Label).modulate.a = 1.0 if icon.share >= 1.0 else 0.5
+		(one.name as Label).text = KitText.WAYS_OUT[icon.shown]
+		(one.name as Label).visible = not run.story.has_rule(KitStation.Rule.NAMES)
+		for label: Label in [one.name, one.key]:
+			label.modulate.a = 1.0 if icon.share >= 1.0 else 0.5
 		var aside: int = roundi(_shaken(one, dt))
 		(one.room as MarginContainer).add_theme_constant_override(&"margin_left", int(NO_FAR) + aside)
 		(one.room as MarginContainer).add_theme_constant_override(&"margin_right", int(NO_FAR) - aside)
@@ -1097,16 +1155,14 @@ class KitMap:
 		for one in run.remains.things:
 			if run.story.shows(one.at):
 				KitPlan.draw_left(self, one.what, one.places.map(at) if one.what == KitRemains.WALL else [at(one.at)])
-		draw_circle(at(run.well_at()), 5.0, KitLook.PALETTE.color(&"honor"))
-		if run.watch.warns:
+		_picture(KitMenu.GOAL_ICONS[run.layout.goal], at(run.well_at()))
+		if run.watch.warns or run.watch.stone_is_near:
 			var beat: float = fposmod(Time.get_ticks_msec() * 0.0012, 1.0)
-			draw_arc(at(run.well_at()), 6.0 + 12.0 * beat, 0.0, TAU, 24, Color(KitLook.foe_light(), 1.0 - beat), 2.0)
+			draw_arc(at(run.well_at()), 8.0 + 12.0 * beat, 0.0, TAU, 24, Color(KitLook.foe_light(), 1.0 - beat), 2.0)
 		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():
 			if not foe.is_down:
-				var there: Vector2 = at(foe.global_position)
-				var half: float = 6.0 if foe.is_breaker else 4.0
-				draw_rect(Rect2(there - Vector2(half, half), Vector2(half, half) * 2.0), threat, not foe.is_shut, -1.0 if not foe.is_shut else 1.5)
+				_picture(foe.icon(), at(foe.global_position), 0.45 if foe.is_shut else 1.0)
 		var swarm: SwarmServer = run.swarm()
 		for slot: int in run.everyone():
 			var there: Vector3 = swarm.get_enemy_position(slot)
@@ -1129,6 +1185,14 @@ class KitMap:
 		var side := Vector2(-ahead.y, ahead.x)
 		draw_colored_polygon(PackedVector2Array([me + ahead * 7.0, me - ahead * 4.0 + side * 4.5, me - ahead * 4.0 - side * 4.5]),
 				Color.WHITE)
+
+	## The same picture as at its bar, dark behind it, and never cut off at the edge.
+	func _picture(icon: StringName, where: Vector2, alpha: float = 1.0) -> void:
+		var picture: Texture2D = KitIcons.texture(icon)
+		var half: Vector2 = picture.get_size() * 0.5
+		var middle: Vector2 = where.clamp(half, size - half)
+		draw_circle(middle, half.x, Color(0.0, 0.0, 0.0, 0.6))
+		draw_texture(picture, (middle - half).round(), Color(1.0, 1.0, 1.0, alpha))
 
 	## The way that is shut, and the one that will be.
 	func _draw_gates() -> void:

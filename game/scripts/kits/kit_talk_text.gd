@@ -1992,6 +1992,88 @@ U: Where do you think? To Well!
 U: Taln, it looks at me.
 T: It's not looking at you.
 
+# bark.stone_near
+T: It's got about thirty paces left.
+U: So stop counting!
+
+U: Hit it now! Not after, now!
+
+T: Somebody get in front of it.
+U: Who? There's only you.
+
+U: Leave little ones! It's nearly there!
+T: They're on my leg.
+
+T: Legs. Go for the legs.
+U: Which one?
+T: Any of them!
+
+U: I count its steps. You want to know how many?
+T: No.
+
+T: Is that the Well it's looking at?
+U: What else?
+
+U: Two more steps and it's in.
+T: Ten, more like.
+
+T: It'll have to slow down for the ditch.
+U: What ditch?
+
+# bark.hand_near
+U: It's nearly at Well!
+T: How near?
+U: Near! Near!
+
+T: How's it got that far?
+U: You let it!
+
+U: It's going in! Taln, it's going in!
+T: It's not in yet.
+
+# stone.trod
+T: It trod right in the middle of it.
+U: I saw. I was on your back.
+
+U: You hit it in same leg all time.
+T: That was the bad one.
+U: Well, it walked on it.
+
+U: It didn't even stop. It put foot in and stood there.
+
+T: I was round the back of it.
+U: Why were you at back?
+T: That's where I came down.
+
+U: It's sitting in Well now.
+T: Let it sit.
+
+# stone.closed
+T: I thought it'd go down.
+U: It was nearly down.
+T: Well, it wasn't.
+
+U: You should have gone in front.
+T: And done what?
+U: I don't know. Stand there.
+
+T: How long was it up for?
+U: Long. You had time.
+
+U: One more hit.
+T: You don't know that.
+U: One! I felt it in stone.
+
+U: I shouted. Did you hear me?
+T: I heard you. I was up in the air.
+
+T: What did it want to come this way for?
+U: It always comes this way.
+
+T: Next time we leave the little ones alone and get on it sooner.
+U: You said this last time.
+T: Did I?
+
 # bark.ram_opens
 T: That one's not kneeling. Is it getting up?
 U: It's up! It has four legs, this one.

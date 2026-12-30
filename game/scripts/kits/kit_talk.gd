@@ -19,8 +19,14 @@ signal stopped(name: StringName, index: int, line: int)
 const TUNING: KitTalkTuning = preload("res://data/tuning/kits/kit_talk_tuning.tres")
 ## The elites' and the trades' own calls are "bark." and their id.
 const DOWN := &"bark.down"
+## What they say at the end when the Thunderclast got into the Well: the first
+## only of one with legs.
+const STONE_TROD := &"stone.trod"
+const STONE_IN := &"stone.closed"
 const WELL_LOW := &"bark.well_low"
 const AT_WELL := &"bark.at_well"
+const STONE_NEAR := &"bark.stone_near"
+const HAND_NEAR := &"bark.hand_near"
 const SMALL := &"bark.quiet"
 ## Things that happen to him while he fights. They say something about one of
 ## them now and then, never in place of a call that he needs.
@@ -95,7 +101,10 @@ func _init(of: KitStory) -> void:
 			if wheel.sees_him():
 				call_out(ROUND_STUCK))
 	run.taln().came_back.connect(call_out.bind(DOWN))
-	run.watch.warned.connect(call_out.bind(AT_WELL))
+	run.watch.warned.connect(func() -> void:
+		if not run.watch.stone_is_near:
+			call_out(AT_WELL))
+	run.watch.stone_came_near.connect(func() -> void: call_out(STONE_NEAR if _has_legs() else HAND_NEAR))
 	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
 	for kit in run.kits:
 		kit.did.connect(func(knack: StringName) -> void: remark(StringName("knack." + knack), true))
@@ -106,6 +115,11 @@ func _init(of: KitStory) -> void:
 	run.taln().health.damaged.connect(func(_amount: float, _type: Damage.Type) -> void:
 		remark(HURT, run.taln().is_up() and run.taln().health.current < run.taln().health.tuning.max_health * tuning.hurt_low))
 	run.summon().bound.connect(remark.bind(GIANT, true))
+
+
+## Whether this run's Thunderclast walks to the Well or goes there underground.
+func _has_legs() -> bool:
+	return run.clast_kind() != &"hand"
 
 
 ## The pool about this run's Thunderclast: when it can be hurt (&"opens"), goes for
@@ -199,11 +213,11 @@ func tick(delta: float) -> void:
 	_tick_due(delta)
 	if is_talking():
 		_left -= delta
-		if _is_talk() and _cuts < tuning.cuts_most and _near() >= tuning.stops_at:
+		if _is_talk() and (is_urgent() or _cuts < tuning.cuts_most and _near() >= tuning.stops_at):
 			stop()
 		elif _left <= 0.0:
 			_next_line()
-	elif _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL and not story.is_quiet():
+	elif not is_urgent() and _due.is_empty() and _gap <= 0.0 and _quiet >= tuning.quiet_for and _much() == Much.ALL and not story.is_quiet():
 		_say_next()
 
 
@@ -234,6 +248,16 @@ func _see_the_place() -> void:
 func is_quiet() -> bool:
 	var body: KitTaln = run.taln()
 	return body.is_up() and body.since_hurt >= tuning.unhurt_for and _near() <= tuning.few
+
+
+## No time for stories: the Thunderclast walks, or they are nearly in the Well.
+func is_urgent() -> bool:
+	return run.breaker_walks or run.watch.warns
+
+
+## What they say just now is something he needs to hear.
+func is_call() -> bool:
+	return String(_name).begins_with("bark.") and not is_remark(_name)
 
 
 ## Something he doesn't have to hear: a call cuts it short.
@@ -492,9 +516,14 @@ func tell_a_piece() -> Array:
 	return KitTalkText.pieces(id)[index]
 
 
-## What they say once it is over.
+## What they say once it is over. Whoever talks of those who got past them is
+## wrong when it was the Thunderclast.
 func last_words(held: bool) -> Array:
 	var pool := StringName("%s.%s" % ["way" if story.march else String(story.station.id), "held" if held else "closed"])
+	if not held and run.stone_got_in and not story.is_past():
+		for of_it: StringName in [STONE_TROD, STONE_IN] if _has_legs() else [STONE_IN]:
+			if _has_fresh(of_it):
+				return KitTalkText.pieces(of_it)[pick(of_it)]
 	if KitTalkText.pieces(pool).is_empty():
 		return []
 	pool = _or_more(pool)

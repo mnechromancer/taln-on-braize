@@ -41,6 +41,8 @@ var order: Array[StringName] = []
 var keys: Dictionary[StringName, StringName] = {}
 ## Those of them it has from the start, beside its own two buttons.
 var from_the_start: Array[StringName] = []
+## Which of its two buttons somebody new is told of first.
+var shown_first: StringName = &"left"
 var known: Dictionary[StringName, bool] = {}
 var cooldowns: Dictionary[StringName, float] = {}
 var full_cooldowns: Dictionary[StringName, float] = {}

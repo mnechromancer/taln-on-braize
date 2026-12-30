@@ -96,6 +96,11 @@ func is_up() -> bool:
 	return state != State.DOWN
 
 
+## His Health comes back just now.
+func is_mending() -> bool:
+	return health.current < tuning.max_health - 0.01 and (state == State.UNDER or (state != State.DOWN and since_hurt > body.mend_delay))
+
+
 ## On the map where they can see him, not under it and not down.
 func in_reach() -> bool:
 	return state == State.GROUND or state == State.AIR

@@ -43,14 +43,29 @@ static func is_press(event: InputEvent) -> bool:
 
 
 ## Where the camera looks at it from, this far through. `lift`: how much of the
-## way up from him it is.
-func _place(share: float, lift: float) -> void:
+## way up from him it is. `aside`: how far it has turned to make room for a menu.
+func _place(share: float, lift: float, aside: float = 0.0) -> void:
 	var tuning: KitLandmarkTuning = KitLandmark.TUNING
-	var at: Vector3 = _land.global_position + Vector3(0.0, tuning.look_at_height * _land.scale.y, 0.0)
 	var from := Vector3(_run.map_rect.get_center().x, tuning.look_from.y, _run.map_rect.position.y + tuning.look_from.x - tuning.look_moves * share)
-	var camera: KitCamera = _run.camera()
-	camera.lifted = Transform3D(Basis.looking_at(at - from), from)
-	camera.lifted_share = lift
+	_look(_run, _land, from, aside)
+	_run.camera().lifted_share = lift
+	_run.camera().sinks_in = 0.0
+
+
+## The start screen's picture: him from behind, and what stands beyond the map.
+static func show_title(run: KitRun, land: KitLandmark) -> void:
+	run.camera().recenter()
+	_look(run, land, run.taln().global_position + KitLandmark.TUNING.title_from, 1.0)
+	run.camera().lifted_share = 1.0
+
+
+static func _look(run: KitRun, land: KitLandmark, from: Vector3, aside: float) -> void:
+	var tuning: KitLandmarkTuning = KitLandmark.TUNING
+	var at: Vector3 = land.global_position + Vector3(0.0, tuning.look_at_height * land.scale.y, 0.0)
+	var size: Vector2 = run.get_viewport().get_visible_rect().size
+	var camera: KitCamera = run.camera()
+	var wide: float = tan(deg_to_rad(camera.view_camera().fov) / 2.0) * size.x / maxf(size.y, 1.0)
+	camera.lifted = Transform3D(Basis(Vector3.UP, atan(wide * tuning.beside) * aside) * Basis.looking_at(at - from), from)
 
 
 func _dim(bars: float, line: float) -> void:

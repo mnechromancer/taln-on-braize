@@ -381,9 +381,11 @@ func _on_landed_hard(at: Vector3, _speed: float, _hits: int) -> void:
 		_close(holes[0])
 	var hole := Hole.new()
 	hole.at = Vector3(at.x, 0.0, at.z)
-	hole.ring = KitLook.ring(0.9, KitLook.foe_light(), 0.8)
-	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("teeth", 0.3)
-	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("dark", Color(KitLook.PALETTE.color(&"void_dark"), 1.0))
+	# The floor's own color: it is none of theirs, and their marks look like this else.
+	hole.ring = KitLook.ring(0.94, KitLook.PALETTE.color(&"bone"), 0.8)
+	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("teeth", 0.5)
+	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("broken", 0.0)
+	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("dark", Color(KitLook.PALETTE.color(&"sky"), 1.0))
 	# Its own mesh reaches to the middle, so all of it can be dark.
 	hole.ring.mesh = KitLook.ring_mesh(0.0)
 	run.fx.add_child(hole.ring)
@@ -410,6 +412,7 @@ func _tick_holes(delta: float) -> void:
 		hole.since += delta
 		var left: float = from.hole_seconds - hole.since
 		(hole.ring.material_override as ShaderMaterial).set_shader_parameter("left", clampf(left, 0.0, 1.0))
+		(hole.ring.material_override as ShaderMaterial).set_shader_parameter("broken", hole.since / from.hole_grace)
 		if left <= 0.0:
 			_close(hole)
 		elif hole.since > from.hole_grace and body.state == KitTaln.State.GROUND and body.global_position.y < 1.0 \

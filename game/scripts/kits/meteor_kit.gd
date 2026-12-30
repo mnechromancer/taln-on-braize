@@ -56,6 +56,8 @@ var _falls: Array[Array] = []
 func _set_up() -> void:
 	id = &"meteor"
 	order = [CAIRN]
+	# He begins far off from everybody, and it is what gets him there.
+	shown_first = &"right"
 	keys = {CAIRN: &"q"}
 	taln.meets = _meet
 	taln.lands = _land

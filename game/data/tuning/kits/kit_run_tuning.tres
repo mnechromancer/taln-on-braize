@@ -30,6 +30,7 @@ watch_range = 30.0
 watch_cost = 10.0
 watch_far = 40.0
 watch_again = 20.0
+watch_stone = 30.0
 big_mass = 5.0
 guards = 2
 guards_most = 6

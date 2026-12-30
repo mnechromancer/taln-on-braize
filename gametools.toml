@@ -1420,6 +1420,32 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_97]
+script = "game/tools/checks/p2_97_checks.gd"
+about = "what somebody new didn't understand on the four-kit run: the Well's card and the order of the first ones, how far the Thunderclast has left to go and how that looks, who got in on the end screen, his Health that comes back, the names of his ways out, pictures on the small map, no stories while it is urgent and calls with an edge, their last words about the Thunderclast, ground that breaks, the stations screen the first time"
+watch = [
+    "game/art/sprites/icons.png",
+    "game/data/map/kits/",
+    "game/data/tuning/kits/",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_watch.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/tuning/kit_run_tuning.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_icons.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/shaders/kit_ring.gdshader",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_97_checks.gd",
+]
+
 [suites.p2_96]
 script = "game/tools/checks/p2_96_checks.gd"
 about = "every map of Braize with a look of its own and something behind it with nine lights: each map's land and landmark, a light that goes out for a run he Holds and comes back when the Well closes, the file, not on Roshar, the first look at a place, the last look up when a run is over, the end screen, what they say about it"

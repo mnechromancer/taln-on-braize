@@ -103,8 +103,16 @@ func _open(what: StringName, title: String, line: String) -> void:
 	if not line.is_empty():
 		_column.add_child(MenuLook.label(line, 16, MenuLook.TEXT))
 	_cover.visible = true
+	_stand(run.landmark() != null and run.camera().lifted_share >= 1.0 and not run.story.is_quiet())
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## At the left edge, with nothing over the picture, where the camera shows what
+## stands behind the map beside it (KitLandView). Anywhere else in the middle.
+func _stand(at_side: bool) -> void:
+	_cover.color.a = 0.0 if at_side else SHADE
+	(_column.get_parent() as Control).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if at_side else Control.SIZE_SHRINK_CENTER
 
 
 func _row(text: String, line: String, color: Color, answer: Callable, icon: StringName) -> void:
@@ -192,7 +200,10 @@ func _shut() -> void:
 
 
 func ask_start() -> void:
-	run.camera().show_all()
+	if run.landmark():
+		KitLandView.show_title(run, run.landmark())
+	else:
+		run.camera().show_all()
 	# The map gets drawn behind the menu before the game stands still.
 	for i in SHOWN_FIRST:
 		await get_tree().process_frame
@@ -259,8 +270,13 @@ func ask_story() -> void:
 	var story: KitStory = run.story
 	var open: Array[KitStation] = story.open_stations()
 	_open(&"story", KitText.STORY, "")
-	_stones(true)
-	_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
+	# Somebody new has neither a note nor a mark yet, and can't know what they are.
+	if run.music.remembered().slice(0, KitText.STATIONS.size()).has(true):
+		_stones(true)
+	if Meta.state().station_marks > 0:
+		_column.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
+	else:
+		_column.add_child(MenuLook.label(KitText.STORY_FIRST, 16, MenuLook.TEXT))
 	_column.add_child(StoryPath.new(story, WIDTH))
 	_memories()
 	_ways()
@@ -891,13 +907,18 @@ func _talk(piece: Array) -> void:
 func end_facts() -> Array[Array]:
 	var seconds: int = int(Cycle.director().play_time)
 	var facts: Array[Array] = []
+	var dark: bool = run.well_health <= 0.0
 	if run.story.past:
 		facts.append_array(run.story.past.facts())
-	elif run.story.is_on():
+	elif dark and run.stone_got_in:
+		facts.append([run.breaker.icon(), KitText.END_NAMELESS_IN if run.story.has_rule(KitStation.Rule.NAMES) else KitText.END_STONE_IN])
+	elif dark and not run.story.has_rule(KitStation.Rule.COUNT):
+		facts.append([&"they", KitText.END_GOT_IN % run.got_in])
+	if run.story.is_on() and not run.story.past:
 		facts.append([&"tally", KitText.marks(Meta.state().station_marks)])
 	facts.append([&"time", KitText.END_TIME % [seconds / 60, seconds % 60]])
 	facts.append([&"fell", KitText.END_KILLS % run.kills])
-	if not run.story.has_rule(KitStation.Rule.COUNT):
+	if not run.story.has_rule(KitStation.Rule.COUNT) and (not dark or run.story.past):
 		facts.append([GOAL_ICONS[run.layout.goal], KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % roundi(run.well_health / run.tuning.well_health * 100.0)])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
 	if run.light_turned != 0:

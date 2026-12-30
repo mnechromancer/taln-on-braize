@@ -41,6 +41,8 @@ signal began(first: StringName, everything: bool)
 const WALL_LAYER := 1
 ## From here on he is up high.
 const HIGH := 2.5
+## So near the Thunderclast is in the Well.
+const STONE_IN := 7.0
 
 ## His seconds on a kind of ground, whoever fell meanwhile, and what he lost.
 class OnGround:
@@ -140,6 +142,10 @@ var _units: Array[KitUnit] = []
 ## step later, and nobody costs it twice.
 var _arrived: Dictionary[int, int] = {}
 var _end_left: float = -1.0
+## How it ended, once the Well is dark: the Thunderclast walked into it, or else
+## so many of them got in one by one.
+var stone_got_in: bool = false
+var got_in: int = 0
 var _counted_kills: int = 0
 var _counted_health: float = 0.0
 
@@ -282,9 +288,14 @@ func begin(first: StringName, everything: bool = false) -> void:
 		stone.set_up(stone.max_hp * tougher * (1.0 if stone.is_breaker or story.is_on() else layout.fortress_times), stone.is_shut)
 	take_kit(kit(first))
 	remains.lay_out()
-	# Down from the whole map to behind his shoulder.
-	camera().show_all()
-	camera().set_view(KitCamera.View.BEHIND)
+	if camera().lifted_share > 0.0:
+		# From the start screen's picture on to him.
+		camera().recenter()
+		camera().sinks_in = KitLandmark.TUNING.title_seconds
+	else:
+		# Down from the whole map to behind his shoulder.
+		camera().show_all()
+		camera().set_view(KitCamera.View.BEHIND)
 	began.emit(first, everything)
 
 
@@ -317,6 +328,8 @@ func reset_for_cycle() -> void:
 	if habit:
 		habit.reset()
 	over = false
+	stone_got_in = false
+	got_in = 0
 	light_turned = 0
 	if last_look:
 		last_look.free()
@@ -925,6 +938,7 @@ func _watch_well() -> void:
 			_swarm.set_enemy_lifetime(slot, 0.001)
 			continue
 		cost += toll_of(type)
+		got_in += 1
 		if story.past:
 			story.past.got_in(type)
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
@@ -1231,7 +1245,8 @@ func _walk_breaker(delta: float) -> void:
 ## If it is there, the Well goes dark.
 func breaker_at_well() -> void:
 	var at: Vector3 = breaker.global_position
-	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < 7.0 and not (story.past and story.past.breaker_came()):
+	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < STONE_IN and not (story.past and story.past.breaker_came()):
+		stone_got_in = true
 		_hurt_well(well_health)
 
 
@@ -1340,19 +1355,21 @@ func _end(how: Cycle.Outcome) -> void:
 ## nothing is kept, and not on Roshar.
 func _turn_a_light(held: bool) -> void:
 	light_turned = 0
-	if landmark() == null or story.is_trying or story.is_past():
+	if landmark() == null or story.is_past():
 		return
-	if Meta.state().turn_light(layout.id, held, KitLandmark.LIGHTS):
+	if not story.is_trying and Meta.state().turn_light(layout.id, held, KitLandmark.LIGHTS):
 		light_turned = 1 if held else -1
-		if KitLandView.on and not story.is_quiet():
-			last_look = KitLastLook.new(self, landmark())
-			add_child(last_look)
-		else:
-			turn_the_light()
+	if KitLandView.on and not story.is_quiet():
+		last_look = KitLastLook.new(self, landmark())
+		add_child(last_look)
+	elif light_turned != 0:
+		turn_the_light()
 
 
 ## It goes out now (or comes back), where he can see it.
 func turn_the_light() -> void:
+	if light_turned == 0:
+		return
 	landmark().turn_one(light_turned < 0)
 	sounds.play_later(KitLandmark.TUNING.waits, &"light_out" if light_turned > 0 else &"light_back", null)
 
@@ -1388,7 +1405,7 @@ func aim_text() -> String:
 	if story.has_rule(KitStation.Rule.NAMES):
 		return KitText.NAMELESS[_nameless_aim()]
 	if breaker_walks:
-		return KitText.AIM_WALKS
+		return KitText.AIM_WALKS if is_inf(watch.stone_left) or not story.tells_of_well() else KitText.AIM_WALKS_LEFT % ceili(watch.stone_left)
 	if not breaker.is_shut:
 		if kneels_left() <= tuning.kneels_told and not story.has_rule(KitStation.Rule.COUNT):
 			return (KitText.AIM_GOES_SOON if habit else KitText.AIM_BREAKER_SOON) % ceili(kneels_left())

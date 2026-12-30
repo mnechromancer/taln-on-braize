@@ -231,9 +231,10 @@ func _check_swarm() -> void:
 	_check("His legs go by the metre: %d poses in %.1f m" % [figures.tuning.beats, run.walker.stride], went > 0.8
 			and drawn <= most * 3 and drawn >= 6, "%d new pictures in %.1f m" % [drawn, went])
 	_check_cores()
-	# Nothing is drawn for whoever is behind the eye.
+	# Nothing is drawn for whoever is behind the eye. He has breathed once before,
+	# so that no picture of his own is new meanwhile.
 	swarm.clear_all()
-	await _ticks(2)
+	await _seconds(2.5)
 	var eye: Camera3D = camera.view_camera()
 	var behind: Vector3 = eye.global_position + eye.global_basis.z * 15.0
 	_put(run.walker, Vector3(behind.x, 0.0, behind.z), false)

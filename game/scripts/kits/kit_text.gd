@@ -23,7 +23,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"summon": ["Bolt", "Your army goes for whoever you hit."],
 }
 const RIGHT: Dictionary[StringName, Array] = {
-	&"meteor": ["Throw", "Tap to leap. Hold to see the whole map and place the landing."],
+	&"meteor": ["Throw", "You throw yourself. Tap: straight ahead. Hold: you see the whole map and pick where you land."],
 	&"plague": ["Sight", "Hold to look far off. Wait a moment and the thorn goes through them all."],
 	&"earth": ["Wall", "Tap for a wall where you look. Hold and look along to draw a longer one."],
 	&"summon": ["Send", "They go where you look. Hold and look along, and they stand in a line."],
@@ -141,6 +141,7 @@ const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_GOES_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
 const AIM_WALKS := "It walks. Stop it before the Well."
+const AIM_WALKS_LEFT := "It walks. Stop it.  %d m to the Well"
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
 		&"first": "first", &"second": "second", &"third": "third"}
@@ -175,7 +176,10 @@ const OUTPOST := "Fortress"
 const BREAKER := "Thunderclast"
 const WELL := "Well"
 const HEALTH := "Health"
-const SHUT := "shut"
+## The first thing he is told, ever: what it is all about.
+const WELL_CARD := ["The Well", "It's behind you. They all want to get in. If it goes dark, the run is over."]
+## The first time he is badly hurt.
+const HEALTH_CARD := ["Your Health", "Stay away from them for %d seconds and it comes back. Faster under the map."]
 
 ## Taln's story, by KitStation.id (P2-51). icon and name; kit: how he comes by
 ## it; rule: what he does without there. What they say there is KitTalkText's.
@@ -384,6 +388,7 @@ const LAKE_TITLE := "They have %d baskets of fish."
 const END_LAKE := "%d baskets of fish, %d people gone"
 const END_HOLES := "%d went down with the water"
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
+const STORY_FIRST := "Nine places on Braize, one a run. You are here:"
 const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
 const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
@@ -437,7 +442,7 @@ const NAMELESS_FELL := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back. It goes on by itself until you take it."
-const FELL_THROUGH := "You fell through"
+const FELL_THROUGH := "You fell through. You come up by yourself"
 const GO_ON := "Go on"
 const TO_START := "Back to the start screen"
 const BACK := "Back"
@@ -482,8 +487,12 @@ const HINT_OVER := "{over}: you see it all from above. {over} again to come back
 const HINT_SWITCH := "{switch}. The other one goes on by itself."
 const HINT_AUTO := "{auto}: you tell a kit to go on by itself, or to wait."
 
-const IN_TIME := "In time   %d m/s"
-const IN_A_ROW := "%d in a row"
+const IN_TIME := "You keep your speed   %d m/s"
+const IN_A_ROW := "%d times without stopping"
+## His two ways out, under any kit, and what the leap is in the air.
+const WAYS_OUT: Dictionary[StringName, String] = {&"leap": "Leap", &"drop": "Drop", &"under": "Under"}
+## Under the first look at a place.
+const ANY_BUTTON := "Any button to begin"
 const STRUCK := "%d struck"
 const SPEED := "%d m/s"
 const CRUSHED := "%d crushed"
@@ -559,8 +568,12 @@ const STAYS_WHAT: Dictionary[StringName, Array] = {
 const HELD := "The Well stands"
 const CLOSED := "The Well is dark"
 const END_TIME := "%d:%02d"
-const END_KILLS := "%d down"
+const END_KILLS := "%d of them down"
 const END_WELL := "Well at %d%%"
+## Who got in, when it is dark.
+const END_STONE_IN := "The Thunderclast got into the Well"
+const END_NAMELESS_IN := "The big one got into the Well"
+const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
 const LIGHT_OUT := "You put out a light. %d left"
 const LIGHT_LAST := "You put out the last light"

@@ -15,6 +15,10 @@ uniform float teeth = 0.0;
 // Metres it is wide at most, 0 as wide as inner says.
 uniform float thick = 0.0;
 uniform vec4 dark : source_color = vec4(0.0);
+// Ground that gives way (P2-97): how far its cracks have come from the middle,
+// 0 to 1, and from 1 on it is open. Below 0 it is no such thing.
+uniform float broken = -1.0;
+const float CRACKS = 7.0;
 
 varying vec3 world_pos;
 varying flat vec3 middle;
@@ -48,7 +52,15 @@ void fragment() {
 	if (r > 1.0 || (left < 1.0 && texel_number(floor(at / max(square, 0.03)) + 300.0) > left * 1.3)) {
 		discard;
 	}
-	if (r < from) {
+	if (broken >= 0.0 && broken < 1.0) {
+		float turn = atan(off.y, off.x) / 6.28318 * CRACKS + 0.32 * sin(r * 7.0 + middle.x) + 0.14 * sin(r * 17.0 + middle.z);
+		float away = abs(fract(turn) - 0.5) * 6.28318 / CRACKS * r * least;
+		if (r > broken || away > max(square * 0.55, 0.05)) {
+			discard;
+		}
+		ALBEDO = color.rgb;
+		ALPHA = color.a;
+	} else if (r < from) {
 		if (dark.a <= 0.0) {
 			discard;
 		}

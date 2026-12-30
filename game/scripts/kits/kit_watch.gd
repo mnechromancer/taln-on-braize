@@ -3,8 +3,11 @@ extends RefCounted
 ## Who is about to get into the Well (P2-61, spec v1.76): what it would cost if
 ## everybody near it got in, and whether he has to be told, because he is too
 ## far away to see it. The HUD shows both; Toa'uma says so (KitTalk).
+## Once the Thunderclast walks it is one of them, and takes all of it (P2-97).
 
 signal warned
+## The Thunderclast has little left to go.
+signal stone_came_near
 
 const EVERY := 0.2
 
@@ -14,6 +17,9 @@ var cost: float = 0.0
 var nearest: Vector3 = Vector3.ZERO
 ## He is told now.
 var warns: bool = false
+## Metres the Thunderclast has left to go, INF while it doesn't walk.
+var stone_left: float = INF
+var stone_is_near: bool = false
 
 var _run: KitRun
 var _left: float = 0.0
@@ -27,6 +33,8 @@ func _init(of: KitRun) -> void:
 func reset() -> void:
 	cost = 0.0
 	warns = false
+	stone_left = INF
+	stone_is_near = false
 	_left = 0.0
 	_again = 0.0
 
@@ -48,6 +56,19 @@ func tick(delta: float) -> void:
 		warned.emit()
 
 
+func _see_the_stone(well: Vector3) -> void:
+	var stone: KitFoeStone = _run.breaker
+	var at: Vector3 = stone.global_position
+	stone_left = maxf(0.0, Vector2(at.x - well.x, at.z - well.z).length() - KitRun.STONE_IN) if _run.breaker_walks and not stone.is_down else INF
+	var was: bool = stone_is_near
+	stone_is_near = stone_left < _run.tuning.watch_stone and _run.story.tells_of_well()
+	if stone_is_near:
+		cost = _run.tuning.well_health
+		nearest = at
+	if stone_is_near and not was:
+		stone_came_near.emit()
+
+
 func _count() -> void:
 	var swarm: SwarmServer = _run.swarm()
 	var well: Vector3 = _run.well_at()
@@ -65,3 +86,4 @@ func _count() -> void:
 		if off < least:
 			least = off
 			nearest = at
+	_see_the_stone(well)

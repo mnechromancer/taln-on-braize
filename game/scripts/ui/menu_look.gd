@@ -13,6 +13,8 @@ const SAID := Color("d8d2c4")
 const WAITS := Color("4a473f")
 const ROW_HIGH := 42.0
 const MARGIN := 14.0
+## How far a panel keeps from the screen's left and right edges.
+const SIDE := 40
 const ICON_MARGIN := 54.0
 ## The line under a row's text: its size, and how far down in the row it is.
 const LINE_SIZE := 15
@@ -35,7 +37,9 @@ static func panel(on: CanvasLayer, shade: float) -> VBoxContainer:
 	cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	on.add_child(cover)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
+	var center := MarginContainer.new()
+	for side: StringName in [&"margin_left", &"margin_right"]:
+		center.add_theme_constant_override(side, SIDE)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -44,6 +48,8 @@ static func panel(on: CanvasLayer, shade: float) -> VBoxContainer:
 	style.bg_color = PANEL
 	style.set_content_margin_all(28.0)
 	box.add_theme_stylebox_override(&"panel", style)
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	center.add_child(box)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 12)

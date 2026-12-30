@@ -233,7 +233,7 @@ func _check_shared() -> void:
 
 func _check_camera() -> void:
 	await _fresh(&"meteor", true)
-	await _seconds(0.6)
+	await _seconds(KitLandmark.TUNING.title_seconds + 0.1)
 	var cam: Camera3D = camera.view_camera()
 	var off: Vector3 = cam.global_position - taln.global_position
 	_check("Camera: over his shoulder, in perspective", cam.projection == Camera3D.PROJECTION_PERSPECTIVE and off.z > 2.5 and off.z < 6.0 and off.y > 1.0 and off.y < 4.0,

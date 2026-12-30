@@ -1944,6 +1944,28 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.11 — 2026-12-30 (P2-97: what somebody new didn't understand)
+
+Eighteen pictures of a first run at The Shelf, from the start screen to the end screen, went to three judges who knew nothing of the game. All three were lost at the same places. The worst was the Well: they saw it at picture 15, nobody had said that it counts, the Thunderclast walked into it without a word, and the end screen talked about small ones who had got past him. Then his Health, which dropped and came back for no reason they could see, then falling through the ground, which looked like going under it, and the dots on the small map. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The first card he ever sees is the Well: what it is, where it is, and that the run is over when it goes dark. Once for each player | `KitText.WELL_CARD`, `KitHud.set_up` | Nobody knew what he was there for |
+| 2 | Once the Thunderclast walks, what he is to do says how many metres it has left to the Well. With less than 30 (`watch_stone`) those words blink red, the Well's picture beats, all of its bar shows as about to go, the small map has a ring there, a warning sounds and one of them calls, also where he stands beside it. Not where nobody counts | `KitWatch.stone_left`, `stone_is_near`, `stone_came_near` | It cost him the run without a warning |
+| 3 | When the Well is dark the end screen says first who got in: the Thunderclast, or how many of them one by one. "Well at 0%" is gone | `KitRun.stone_got_in`, `got_in`, `KitMenu.end_facts`, icon `they` | He blamed the wrong ones |
+| 4 | They talk about that too: 9 short calls while it comes near on legs, 3 for the one that comes underground, 5 and 7 pieces for afterwards | `bark.stone_near`, `bark.hand_near`, `stone.trod`, `stone.closed` in the book | |
+| 5 | While his Health comes back its end shines and the heart beats. The first time he is under 40% of it a card says how to get it back | `KitTaln.is_mending`, `KitHud._show_mending`, `KitText.HEALTH_CARD` | |
+| 6 | His two ways out have their names beside the button: Leap (Drop in the air), Under | `KitText.WAYS_OUT` | They took falling through for going under |
+| 7 | Where the ground breaks under him at The Shelf the ring is the ground's own color, it cracks until he falls, and there is sky in it. The words say that he comes up by himself | `KitStory`, `kit_ring.gdshader` (`broken`), `KitText.FELL_THROUGH` | It looked like one of their marks |
+| 8 | The small map shows the Well, the Fortresses and the Thunderclast with the pictures of their bars. Whoever can't be hurt yet has a lock at the name instead of the word "shut" | `KitHud.KitMap._picture`, `lock` | |
+| 9 | No stories while the Thunderclast walks or somebody is about to get in, and one that is being told stops. What he needs to hear has a gold edge | `KitTalk.is_urgent`, `is_call` | They talked about a horse while it walked into the Well |
+| 10 | Meteor begins with the card for Throw, then the one for his weapon | `Kit.shown_first` | It is how he plays Meteor |
+| 11 | Plainer words: "You keep your speed", "times without stopping", "of them down". The light's bar goes once there is nothing left to come | `KitText`, `KitHud` | |
+| 12 | The stations screen says what it is the first time, and shows no stones and no marks before he has one | `KitMenu.ask_story` | |
+| 13 | The start screen shows him from behind with what stands beyond the map, and stands at the left of it. From there the camera goes straight on to him in 0.9 s. When a run is over the camera goes up every time, also where no light turns, and turns aside for the end screen. What he is asked in a run stays in the middle | `KitLandView.show_title`, `KitMenu._stand`, `KitLastLook`, `title_*`, `beside*` in `kit_landmark_tuning.tres` | A box stood over the only thing worth looking at |
+
+The lines: 24 written, eight judges (Sonnet, one sheet each, three of ours beside nine by people). One of the 24 called AI, none of the 72 by people. They called nearly everything human, so this says that ours don't stand out among people's, not that they can tell. One word was changed after that (yards to paces).
+
 ### v2.10 — 2026-12-30 (P2-96: each place its own)
 
 All ten maps of Braize were the same columns on the same net of cracks, with the same black hills behind them. He knew where he was by the walls. Now each has ground, stones and air of its own, and something behind it that no other map has. That has nine lights, and they say how often he has Held there. PROPOSAL: all of it, until he has played it. No color is new: places differ by ground, landform and pattern, as the Art Direction says.
