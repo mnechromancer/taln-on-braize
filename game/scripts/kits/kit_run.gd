@@ -1348,7 +1348,7 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 		node.remove_from_group(StationGround.WALL_BLOCK_GROUP)
 	var here: Vector3 = stone.global_position - _ground.global_position
 	_ground.rebuild_region.call_deferred(Rect2(here.x - 4.0, here.z - 4.0, 8.0, 8.0))
-	say(KitText.NAMELESS_FELL if story.has_rule(KitStation.Rule.NAMES) else (KitText.OUTPOST_FELL % side_of(stone)).replace("  ", " "))
+	say(_nameless_fell(side_of(stone)) if story.has_rule(KitStation.Rule.NAMES) else (KitText.OUTPOST_FELL % side_of(stone)).replace("  ", " "))
 	outpost_fell.emit(stone)
 	if not foes.tuning.won.is_empty():
 		_send_won(stone.road)
@@ -1457,6 +1457,21 @@ func called(kit: StringName) -> String:
 	if not story.has_rule(KitStation.Rule.NAMES):
 		return KitText.NAMES[kit]
 	return KitText.THIS_ONE if hand and hand.id == kit else KitText.ANOTHER_ONE
+
+
+func _nameless_fell(side: String) -> String:
+	return KitText.NAMELESS_FELL_ONLY if side.is_empty() else KitText.NAMELESS_FELL % side
+
+
+## Where something is from him, in a word he can turn by.
+func from_him(at: Vector3) -> String:
+	var to: Vector3 = at - taln().global_position
+	var ahead: Vector3 = KitTaln.way(camera().yaw)
+	var on: float = to.dot(ahead)
+	var beside: float = to.dot(Vector3(-ahead.z, 0.0, ahead.x))
+	if absf(on) >= absf(beside):
+		return KitText.FROM_HIM[&"ahead" if on > 0.0 else &"behind"]
+	return KitText.FROM_HIM[&"right" if beside > 0.0 else &"left"]
 
 
 ## The same where nothing has a name. He may do without names on any map.

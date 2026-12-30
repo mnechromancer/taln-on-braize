@@ -421,6 +421,14 @@ func _check_earth() -> void:
 	hands.release(&"r")
 	await _seconds(3.0)
 	_check("Earthshaper: R held gets a tower up, and it walks there", tower.global_position.z > was.z + 7.0, "%.1f m" % tower.global_position.distance_to(was))
+	taln.reset_body(run.open_near(tower.global_position + Vector3(0, 0, 9)))
+	_look_at(taln.global_position + Vector3(0, 0, 20))
+	await _ticks(2)
+	tower.crumble(true)
+	await _ticks(2)
+	var screen: KitHud = run.get_node(^"KitHud")
+	_check("Earthshaper: he is told on which side they broke it, and the small map crosses it out",
+			screen._line.text == KitText.TOWER_FELL % KitText.FROM_HIM[&"behind"] and screen._map._broken.size() == 1, screen._line.text)
 
 	# What they break of his gets up.
 	_quiet()

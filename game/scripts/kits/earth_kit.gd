@@ -9,6 +9,9 @@ extends Kit
 ## under the map too. Q: the tower a lit seam gives. E: the wall he faces
 ## slides until it meets stone. R, held: a tower gets up and walks.
 
+## The swarm broke a tower of his, there.
+signal tower_broke(at: Vector3)
+
 const TOWER := &"tower"
 const PUSH := &"push"
 const WALK := &"walk"
@@ -419,7 +422,8 @@ func _on_tower_gone(structure: Structure, by_swarm: bool) -> void:
 		tower.seam.tower = null
 	if not by_swarm:
 		return
-	run.say(KitText.TOWER_FELL)
+	run.say(KitText.TOWER_FELL % run.from_him(tower.global_position))
+	tower_broke.emit(tower.global_position)
 	run.fx.puff(tower.global_position + Vector3.UP * 2.0, 30, color(), 9.0, 0.35)
 	run.sounds.play(&"tower_fell", tower.global_position)
 	for i in 3:

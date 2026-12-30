@@ -48,7 +48,7 @@ const ABILITIES: Dictionary[StringName, Array] = {
 const BUTTONS: Dictionary[StringName, String] = {
 	&"left": "Left button", &"right": "Right button", &"q": "Q", &"e": "E", &"r": "R", &"f": "F",
 	&"space": "Space", &"under": "Shift", &"over": "Tab",
-	&"switch": "Scroll to change kits", &"auto": "1 to 4",
+	&"switch": "Scroll to change kits", &"auto": "1\u00a0to\u00a04",
 }
 const SWITCH_BY := "%s and %s change kits"
 ## On a controller, by KitPad.maker().
@@ -76,7 +76,7 @@ const TOWER_NAMES: Dictionary[StringName, String] = {
 }
 
 const COMBOS: Dictionary[StringName, Array] = {
-	&"bank": ["Bank shot", "You came off your own wall. You go faster, and the wall flies the other way."],
+	&"bank": ["Bank shot", "You bounced off your own wall. You're faster now, and the wall flies on the way you were going."],
 	&"breach": ["Breach", "You dropped into the ground and came up with all of it."],
 	&"splash": ["Splash", "You landed on the sick, and they all burst."],
 	&"falling": ["Falling shot", "You looked down the sight in the air. Time slows, and every thorn is full."],
@@ -85,9 +85,9 @@ const COMBOS: Dictionary[StringName, Array] = {
 	&"foul": ["Foul stones", "You put spores on a tower. Its stones make them ill now."],
 	&"perch": ["Perch", "You draw twice as fast on top of a tower."],
 	&"carry": ["Carriers", "Your hound bit a sick one and made the next one ill."],
-	&"lit": ["In the light", "Shoot whoever stands near your lantern, and it counts as the eye."],
+	&"lit": ["In the light", "One of yours carries a lantern. Shoot whoever stands in its light, and it counts as the eye."],
 	&"rampart": ["Rampart", "Your slings throw farther beside a wall."],
-	&"mason": ["Mason", "Your lantern mends your walls and towers."],
+	&"mason": ["Mason", "One of yours carries a lantern, and mends your walls and towers."],
 }
 
 ## The enemies with a trade, and the elites (P2-49), by id: its name, and what
@@ -99,9 +99,16 @@ const FOES: Dictionary[StringName, Array] = {
 	&"kit_student": ["Student", "Hit it long enough with one kit, and it shuts to that kit. Then change kits."],
 	&"kit_porter": ["Porter", "You do little to it from above. Hold {under}, go beneath it, and come up."],
 }
+## Where he can't change them himself.
+const STUDENT_WAIT := "Hit it long enough with one kit, and it shuts to that kit. Leave it until you have another one."
 const SHUT_TO := "It has learned %s"
+## The same about the kit in his hand.
+const SHUT_TO_HAND := "It has learned %s. Take another kit"
 const TIPPED := "You tipped it over"
-const STATE_SHUT := "shut to %s"
+## Beside the picture of the kit it is shut to, while that one is in his hand.
+const STATE_SHUT := "take another kit"
+## The same where he can't.
+const STATE_SHUT_WAIT := "leave it for now"
 const STATE_STUCK := "stuck"
 const STATE_TIPPED := "tipped over"
 const WON := "Better minions"
@@ -240,7 +247,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 		"icon": &"nameless",
 		"name": "The Unlettered Stair",
 		"kit": "You have all four from the start.",
-		"rule": "You don't know what they're called here, and they change without you.",
+		"rule": "Nothing has a name here, and you can't pick your kit. Every half minute you have another one in your hand.",
 	},
 	&"count": {
 		"icon": &"tally",
@@ -258,7 +265,7 @@ const ALSO: Dictionary[StringName, Array] = {
 	&"parting": ["Being sure", "Half of them aren't there. Those have no shadow."],
 	&"descent": ["Daylight", "You see what is near you, near the Well or near a lantern."],
 	&"muster": ["Soldiers who last", "Whoever you call falls within seconds. They cost half the motes."],
-	&"stair": ["Names", "You don't know what your kits are called, and they change without you."],
+	&"stair": ["Names", "Nothing has a name. You can't pick your kit, it changes by itself."],
 	&"count": ["Word of the Well", "Nobody can tell you how it stands, or the Thunderclast."],
 }
 const AGAIN_ROW := "Go back to one"
@@ -445,7 +452,10 @@ const NAMELESS: Dictionary[StringName, String] = {
 ## And what they are called there.
 const THIS_ONE := "this one"
 const ANOTHER_ONE := "another one"
-const NAMELESS_FELL := "It's down"
+## Before the kit that comes into his hand by itself.
+const NEXT_UP := "Next"
+const NAMELESS_FELL := "The %s one is down"
+const NAMELESS_FELL_ONLY := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back, and it fights by itself. {switch}."
@@ -487,7 +497,7 @@ const IN_HAND := "in hand"
 const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
-const HINT_UNDER := "{under}, held: you go under the map. Nobody can touch you there. Below a stone, you come up on top of it."
+const HINT_UNDER := "Hold {under} and you go down through the ground. Nobody can touch you there. Let go under a stone, and you stand on top of it."
 const HINT_CLEAR := "Hold {under} along this road, and you go under it twice as fast now."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
 const HINT_OVER := "{over}: you see it all from above. {over} again to come back."
@@ -552,7 +562,11 @@ const WHEEL: Dictionary[StringName, String] = {
 	&"out": "The stones fly out. Get in close, or far away",
 	&"stuck": "They're stuck. Go in and hit it",
 }
-const TOWER_FELL := "They broke a tower of yours"
+const TOWER_FELL := "They broke a tower of yours %s"
+## Where something is, from him.
+const FROM_HIM: Dictionary[StringName, String] = {
+	&"ahead": "ahead of you", &"behind": "behind you", &"left": "on your left", &"right": "on your right",
+}
 
 ## What he left on a map (P2-94), when he first comes near it with the kit it is for.
 const REMAINS_USE: Dictionary[StringName, String] = {

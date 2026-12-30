@@ -88,7 +88,7 @@ func _check_names() -> void:
 			KitPad.on = on
 			if KitText.with_buttons(text).contains("{"):
 				left.append(text)
-	_check("Names: a hint names the key, or the controller's button", keys.begins_with("Shift") and pads.begins_with("LB") and left.is_empty(), "%s | %s %s" % [keys, pads, left])
+	_check("Names: a hint names the key, or the controller's button", keys.begins_with("Hold Shift") and pads.begins_with("Hold LB") and left.is_empty(), "%s | %s %s" % [keys, pads, left])
 
 
 # --- buttons ---------------------------------------------------------------------

@@ -1,7 +1,8 @@
 class_name KitEliteMarks
 extends Control
 ## Which of them a bar at the top belongs to (P2-98): the same picture over the
-## elite itself, in a gold ring, as long as it has a bar there.
+## elite itself, in a gold ring, as long as it has a bar there. Beside it the kit it
+## is shut to, crossed out.
 
 const RADIUS := 12.0
 ## How far over its head, in metres.
@@ -34,7 +35,7 @@ func _process(_delta: float) -> void:
 				continue
 			box.position = HudRoom.clear(box, full, whole)
 			full.append(box)
-			_there.append([box.get_center().round(), foe.type.id])
+			_there.append([box.get_center().round(), foe.type.id, foe.shut])
 	queue_redraw()
 
 
@@ -52,3 +53,15 @@ func _draw() -> void:
 		draw_circle(one[0], RADIUS, Color("0b0b0e", 0.72))
 		draw_arc(one[0], RADIUS, 0.0, TAU, 28, KitLook.elite_gold(), EDGE)
 		draw_texture(picture, (one[0] - picture.get_size() * 0.5).round())
+		if one[2] != &"":
+			_shut_to(one[0] + Vector2.RIGHT * RADIUS * 2.2, one[2])
+
+
+## The kit it is shut to beside it, in a gray ring and crossed out.
+func _shut_to(at: Vector2, kit: StringName) -> void:
+	var picture: Texture2D = KitIcons.texture(kit)
+	draw_circle(at, RADIUS, Color("0b0b0e", 0.72))
+	draw_texture(picture, (at - picture.get_size() * 0.5).round(), Color(1.0, 1.0, 1.0, 0.6))
+	draw_arc(at, RADIUS, 0.0, TAU, 28, KitLook.elite_gold(), EDGE)
+	var across := Vector2(1.0, -1.0).normalized() * RADIUS
+	draw_line(at - across, at + across, KitLook.elite_gold(), EDGE)

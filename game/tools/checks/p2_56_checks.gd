@@ -217,14 +217,19 @@ func _check_stair() -> void:
 	story.kit_left = story.station.kit_warning - 0.05
 	await _ticks(3)
 	var next: Kit = story.next_kit
-	_check("Stair: he sees which comes next before it does", next != null and next != run.hand, String(next.id) if next else "")
+	_check("Stair: he sees which comes next before it does", next != null and next != run.hand and hud._next_up.visible and (hud._next_bar.icon as KitIcon).shown == next.id,
+			String(next.id) if next else "")
 	hands.press(&"left")
 	story.kit_left = 0.05
 	await _ticks(10)
 	var waited: bool = run.hand == had
 	hands.release(&"left")
 	await _ticks(3)
-	_check("Stair: it comes when he lets go", waited and run.hand == next and story.next_kit == null and story.kit_left > 1.0, "")
+	_check("Stair: it comes when he lets go", waited and run.hand == next and story.next_kit == null and story.kit_left > 1.0 and not hud._next_up.visible, "")
+	hud.say("")
+	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
+	await _ticks(3)
+	_check("Stair: which one is down, without its name", hud._line.text == KitText.NAMELESS_FELL % run.side_of(run.outposts[0]), hud._line.text)
 
 
 func _check_count() -> void:

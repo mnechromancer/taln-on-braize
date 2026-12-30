@@ -396,7 +396,7 @@ func _run_student(foe: Foe, delta: float) -> void:
 		swarm.set_enemy_figure(foe.slot, StringName("%s_%s" % [foe.type.figure, kit]))
 		run.fx.ring(foe.at, foe.type.radius * 2.5, KitLook.kit_color(kit), 0.4)
 		run.sounds.play(&"shuts", foe.at)
-		run.say(KitText.SHUT_TO % run.called(kit))
+		run.say((KitText.SHUT_TO_HAND if run.hand.id == kit and not run.story.has_rule(KitStation.Rule.NAMES) else KitText.SHUT_TO) % run.called(kit))
 		shut.emit(kit)
 		return
 
@@ -508,10 +508,13 @@ func _let_out(at: Vector3, toward: Vector3, n: int, stunned: float) -> void:
 
 # --- small ones ------------------------------------------------------------------
 
-## What the HUD writes beside an elite's name, or nothing.
+## What the HUD writes beside an elite's name, or nothing. The kit it is shut to is a
+## picture there.
 func state_text(foe: Foe) -> String:
 	if foe.shut != &"":
-		return KitText.STATE_SHUT % run.called(foe.shut)
+		if run.hand == null or run.hand.id != foe.shut:
+			return ""
+		return KitText.STATE_SHUT_WAIT if run.story.has_rule(KitStation.Rule.NAMES) else KitText.STATE_SHUT
 	match foe.act:
 		Act.STUCK:
 			return KitText.STATE_STUCK

@@ -105,7 +105,14 @@ func _init(of: KitStory) -> void:
 		if not run.watch.stone_is_near:
 			call_out(AT_WELL))
 	run.watch.stone_came_near.connect(func() -> void: call_out(STONE_NEAR if _has_legs() else HAND_NEAR))
-	run.foes.met.connect(func(kind: StringName) -> void: call_out(StringName("bark." + kind)))
+	# About the Student there is nothing to say before it knows what he does, and
+	# then only if he can take another kit.
+	run.foes.met.connect(func(kind: StringName) -> void:
+		if kind != KitFoes.STUDENT.id:
+			call_out(StringName("bark." + kind)))
+	run.foes.shut.connect(func(kit: StringName) -> void:
+		if run.hand.id == kit and not story.has_rule(KitStation.Rule.NAMES):
+			call_out(StringName("bark." + KitFoes.STUDENT.id)))
 	for kit in run.kits:
 		kit.did.connect(func(knack: StringName) -> void: remark(StringName("knack." + knack), true))
 	run.pillars.settled.connect(func(hits: int) -> void: remark(PILLAR, hits >= tuning.pillar_least))

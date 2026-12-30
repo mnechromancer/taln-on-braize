@@ -253,6 +253,17 @@ func _check_calls() -> void:
 	run.foes.met.emit(&"kit_duelist")
 	await _seconds(tuning.call_after + 0.2)
 	_check("Calls: later there is another", talks[-1] == "bark.kit_duelist 0", str(talks))
+	# The Student: not when it comes, only once it knows the kit in his hand.
+	var before: int = talks.size()
+	run.story.talk._since_call = 99.0
+	run.foes.met.emit(&"kit_student")
+	run.foes.shut.emit(&"summon" if run.hand.id != &"summon" else &"earth")
+	await _seconds(tuning.call_after + 0.5)
+	var silent: bool = talks.size() == before
+	run.foes.shut.emit(run.hand.id)
+	await _until(func() -> bool: return talks[-1].begins_with("bark.kit_student"), 8.0)
+	_check("Calls: about the Student once it has learned what is in his hand", silent and talks[-1].begins_with("bark.kit_student"), str(talks.slice(before)))
+	await _seconds(tuning.call_gap)
 	run.story.talk.stop()
 	run.story.talk._since_call = INF
 	run.well_health = run.tuning.well_health * (tuning.well_low - 0.02)

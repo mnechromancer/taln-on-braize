@@ -37,6 +37,8 @@ const ELITES := 2
 const BAR_WIDE := 130.0
 const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
+const TALK_STEP := 130.0
+const NEXT_WIDE := 90.0
 const HEALTH_WIDE := 260.0
 ## How much of its end shines while it comes back, and when he is told that it does.
 const MENDS_WIDE := 4.0
@@ -125,6 +127,8 @@ var _told_clear: bool = false
 var _told_won: bool = false
 ## Elites he has met: a bar each, for the nearest ones.
 var _elites: Array[Dictionary] = []
+var _next_up: Control
+var _next_bar: Dictionary = {}
 var _elite_marks: KitEliteMarks
 var _blows: KitBlows
 ## What a run on Roshar has a line for (KitPast.shown).
@@ -228,6 +232,7 @@ func set_up() -> void:
 		var one: Dictionary = _ways_out[button] if _ways_out.has(button) else _slots[button]
 		one.no = NO_SECONDS
 		one["refused"] = true)
+	run.earth().tower_broke.connect(_map.cross_out)
 	for kit in run.kits:
 		kit.used.connect(func(ability: StringName, by_itself: bool) -> void:
 			if not by_itself:
@@ -465,6 +470,15 @@ func _build_top() -> void:
 		var cell: Control = _with_icon(bar, &"kit_duelist", "", TEXT, 15)
 		cell.visible = false
 		those.add_child(cell)
+		# The kit it is shut to beside the lock, and what he can do about it.
+		bar["does"] = _text("", 15, TEXT)
+		(bar.name as Control).add_sibling(bar.does)
+		(bar.lock as Control).queue_free()
+		bar["lock"] = KitIcons.image(&"shut", 2)
+		bar["to"] = KitIcons.image(&"meteor", 2)
+		for one: Control in [bar.lock, bar.to]:
+			cell.add_child(one)
+			one.visible = false
 		_elites.append(bar)
 	column.add_child(_build_talk())
 	_line = _text("", 24, TEXT)
@@ -556,6 +570,7 @@ func _build_bottom() -> void:
 	column.offset_bottom = -14.0
 	_bottom = column
 
+	column.add_child(_build_next_up())
 	var slots := HBoxContainer.new()
 	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slots.add_theme_constant_override(&"separation", 6)
@@ -582,6 +597,34 @@ func _build_bottom() -> void:
 	(_health.back as Control).add_child(_mends)
 	for button: StringName in [&"space", &"under"]:
 		health.add_child(_build_way_out(button))
+
+
+## The kit that comes into his hand by itself, over the buttons it changes.
+func _build_next_up() -> Control:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 8)
+	row.add_child(_text(KitText.NEXT_UP, 15, TEXT))
+	var icon: KitIcon = KitIcons.image(&"meteor", 2)
+	row.add_child(icon)
+	_next_bar = _bar(Vector2(NEXT_WIDE, 8.0), TEXT)
+	_next_bar["icon"] = icon
+	(_next_bar.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_next_bar.back)
+	_next_up = _backed(row, 10.0, 3.0)
+	_next_up.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_next_up.visible = false
+	return _next_up
+
+
+func _show_next_up() -> void:
+	var next: Kit = run.story.next_kit
+	_next_up.visible = next != null and run.story.has_rule(KitStation.Rule.NAMES)
+	if not _next_up.visible:
+		return
+	(_next_bar.icon as KitIcon).shown = next.id
+	(_next_bar.fill as ColorRect).color = next.color()
+	_fill(_next_bar, run.story.kit_left / run.story.by(KitStation.Rule.NAMES).kit_warning)
 
 
 ## Out of there: his leap and the way under the map, whatever kit he has.
@@ -721,7 +764,10 @@ func _build_kit() -> Control:
 	words.add_child(steps)
 	var state: KitIcon = KitIcons.image(&"auto", 1)
 	words.add_child(state)
-	_kits.append({"box": box, "style": style, "icon": icon, "name": name_label, "count": count, "knack": knack, "harder": harder, "steps": steps, "state": state})
+	var lock: KitIcon = KitIcons.image(&"shut", 1)
+	lock.visible = false
+	words.add_child(lock)
+	_kits.append({"lock": lock, "box": box, "style": style, "icon": icon, "name": name_label, "count": count, "knack": knack, "harder": harder, "steps": steps, "state": state})
 	return box
 
 
@@ -746,6 +792,21 @@ func _on_spoke(who: StringName, text: String) -> void:
 	_spoken.text = text
 	_spoken.add_theme_color_override(&"font_color", TEXT if who == KitTalkText.TALN else KitLook.PALETTE.color(&"honor"))
 	_spoken_left = run.story.talk.tuning.seconds(text) + 0.4
+	_fit_talk()
+
+
+## As wide as what they say, in steps, so that it covers no more than it has to
+## and doesn't change with every line.
+func _fit_talk() -> void:
+	var wide: float = 0.0
+	for label: Label in [_before, _speaker, _spoken]:
+		if label != _before or _before.visible:
+			wide = maxf(wide, label.get_theme_font(&"font").get_string_size(
+					label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size(&"font_size")).x + 2.0)
+	wide = minf(TALK_WIDE, ceilf(wide / TALK_STEP) * TALK_STEP)
+	for label: Label in [_before, _speaker, _spoken]:
+		label.custom_minimum_size.x = wide
+	_talk.reset_size()
 
 
 ## Taln looks like what he has given up.
@@ -785,6 +846,8 @@ func _say_what_is_plainer() -> void:
 ## Told of one kind once, on a card; later its name is enough.
 func _on_met(kind: StringName) -> void:
 	var words: Array = KitText.FOES[kind]
+	if kind == KitFoes.STUDENT.id and run.story.has_rule(KitStation.Rule.NAMES):
+		words = [words[0], KitText.STUDENT_WAIT]
 	if Meta.state().know_kit_hint(kind):
 		card(words[0], words[1], KitLook.elite_gold() if KitFoes.ELITES.has(kind) else KitLook.foe_light(), &"", kind)
 	else:
@@ -826,6 +889,7 @@ func _process(delta: float) -> void:
 	_show_stone(_bars[&"breaker"], run.breaker)
 	_leave_out()
 	_show_elites()
+	_show_next_up()
 	_show_past()
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
@@ -890,9 +954,13 @@ func _process(delta: float) -> void:
 
 
 ## The card that comes next. One about a button of a kit he hasn't in his hand
-## waits until he has. -1: none.
+## waits until he has, and what two kits did together until nobody calls him.
+## -1: none.
 func _next_card() -> int:
+	var called: bool = _spoken_left > 0.0 and run.story.talk.is_call()
 	for i in _cards.size():
+		if called and _cards[i][4] == &"combo":
+			continue
 		if _cards[i].size() <= 5 or _cards[i][5] == run.hand.id:
 			return i
 	return -1
@@ -1021,8 +1089,14 @@ func _show_elites() -> void:
 		_fill(bar, there[i].hp / there[i].most)
 		var state: String = run.foes.state_text(there[i])
 		(bar.icon as KitIcon).shown = there[i].type.id
-		var called: String = KitText.FOES[there[i].type.id][0]
-		(bar.name as Label).text = called if state.is_empty() else "%s   %s" % [called, state]
+		(bar.name as Label).text = KitText.FOES[there[i].type.id][0]
+		(bar.does as Label).text = state
+		(bar.does as Label).visible = not state.is_empty()
+		var shut: StringName = there[i].shut
+		(bar.lock as Control).visible = shut != &""
+		(bar.to as Control).visible = shut != &""
+		if shut != &"":
+			(bar.to as KitIcon).shown = shut
 
 
 func _show_slots(dt: float) -> void:
@@ -1110,6 +1184,7 @@ func _show_kits() -> void:
 		(cell.harder as Control).visible = kit.step > 0
 		(cell.steps as Label).visible = kit.step > 1
 		(cell.steps as Label).text = str(kit.step)
+		(cell.lock as Control).visible = run.foes.elites().any(func(foe: KitFoes.Foe) -> bool: return foe.shut == kit.id)
 		(cell.state as KitIcon).visible = not kit.in_hand
 		(cell.state as KitIcon).shown = &"auto" if kit.auto_on else &"wait"
 
@@ -1194,8 +1269,11 @@ class KitMap:
 	## Seconds the roads of a new wave are lit.
 	const LIT := 5.0
 	const EVERY := 0.1
+	## How long a tower they broke is crossed out where it stood.
+	const CROSSED := 6.0
 
 	var run: KitRun
+	var _broken: Array[Array] = []
 	var _left: float = 0.0
 	var _wave: int = 0
 	var _lit_left: float = 0.0
@@ -1204,7 +1282,11 @@ class KitMap:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _process(delta: float) -> void:
-		_left -= KitClock.real_delta(delta)
+		var dt: float = KitClock.real_delta(delta)
+		for one in _broken:
+			one[1] -= dt
+		_broken.assign(_broken.filter(func(one: Array) -> bool: return one[1] > 0.0))
+		_left -= dt
 		if _left <= 0.0:
 			_left = EVERY
 			queue_redraw()
@@ -1214,6 +1296,9 @@ class KitMap:
 		var wide: float = minf(TALL * map.size.x / map.size.y, WIDE)
 		return Vector2(wide, wide * map.size.y / map.size.x)
 
+	func cross_out(where: Vector3) -> void:
+		_broken.append([where, CROSSED])
+
 	func at(where: Vector3) -> Vector2:
 		var share: Vector2 = (Vector2(where.x, where.z) - run.map_rect.position) / run.map_rect.size
 		return share * size
@@ -1221,7 +1306,7 @@ class KitMap:
 	func _draw() -> void:
 		if run.hand == null:
 			return
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.72))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.88))
 		_draw_roads()
 		var stone := Color(KitLook.PALETTE.color(&"ground_mid"), 0.9)
 		for one: KitStone in run.get_node(^"Map").get_children():
@@ -1241,8 +1326,9 @@ class KitMap:
 			draw_arc(at(run.well_at()), 8.0 + 12.0 * beat, 0.0, TAU, 24, Color(KitLook.foe_light(), 1.0 - beat), 2.0)
 		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():
-			if not foe.is_down:
-				_picture(foe.icon(), at(foe.global_position), 0.45 if foe.is_shut else 1.0)
+			_picture(foe.icon(), at(foe.global_position), 0.45 if foe.is_shut or foe.is_down else 1.0)
+			if foe.is_down:
+				_cross(at(foe.global_position), 5.0, KitLook.PALETTE.color(&"honor"))
 		var swarm: SwarmServer = run.swarm()
 		for slot: int in run.everyone():
 			var there: Vector3 = swarm.get_enemy_position(slot)
@@ -1259,12 +1345,22 @@ class KitMap:
 		for unit in run.units():
 			draw_rect(Rect2(at(unit.global_position) - Vector2(1.5, 1.5), Vector2(3.0, 3.0)),
 					KitLook.PALETTE.color(&"honor") if unit.on_road else KitLook.kit_color(&"summon"))
+		for one in _broken:
+			_cross(at(one[0]), 4.0, threat)
 		var me: Vector2 = at(run.taln().global_position)
 		var look: Vector3 = KitTaln.way(run.camera().yaw)
 		var ahead := Vector2(look.x, look.z)
 		var side := Vector2(-ahead.y, ahead.x)
-		draw_colored_polygon(PackedVector2Array([me + ahead * 7.0, me - ahead * 4.0 + side * 4.5, me - ahead * 4.0 - side * 4.5]),
-				Color.WHITE)
+		# In his own color on black: white is his army.
+		var him := PackedVector2Array([me + ahead * 8.0, me - ahead * 5.0 + side * 5.5, me - ahead * 2.5, me - ahead * 5.0 - side * 5.5])
+		draw_polyline(him + PackedVector2Array([him[0], him[1]]), Color("0b0b0e"), 4.0)
+		draw_colored_polygon(him, KitLook.kit_color(&"meteor"))
+
+	func _cross(where: Vector2, wide: float, color: Color) -> void:
+		for way: Vector2 in [Vector2(1.0, 1.0), Vector2(1.0, -1.0)]:
+			draw_line(where - way * wide, where + way * wide, Color("0b0b0e"), 4.0)
+		for way: Vector2 in [Vector2(1.0, 1.0), Vector2(1.0, -1.0)]:
+			draw_line(where - way * wide, where + way * wide, color, 2.0)
 
 	## The same picture as at its bar, dark behind it, and never cut off at the edge.
 	func _picture(icon: StringName, where: Vector2, alpha: float = 1.0) -> void:
@@ -1285,8 +1381,6 @@ class KitMap:
 	## Where there are more roads than a wave takes, the ones it took; and those he is fast under.
 	func _draw_roads() -> void:
 		var picks: bool = run.layout.roads_a_wave < run.layout.roads.size()
-		if not picks and run.layout.under_pace <= 1.0:
-			return
 		_lit_left -= EVERY
 		if run.wave != _wave:
 			_wave = run.wave

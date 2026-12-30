@@ -1944,6 +1944,23 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.19 — 2026-12-30 (P2-105: what strangers didn't understand where nothing has a name)
+
+Two strangers got 19 pictures of a run at The Unlettered Stair. One was told to be a player in the seventh station, the other somebody who reviews screens for a living. Both put "Student   shut to this one" first: they didn't know what it means or what to do.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The kit the Student is shut to is a picture with a lock beside its bar, crossed out over its head, and a lock in that kit's row. While it is the one in his hand, "take another kit". Where he can't, "leave it for now" | `KitHud._show_elites`, `_show_kits`, `KitEliteMarks`, `KitFoes.state_text` | Works without a name as well |
+| 2 | "It knows that one now. Do something else." comes once the Student has learned what is in his hand. It came as the Student did, before it knew anything, and also where he can't change kits | `KitTalk` | A mistake since v1.69, found in the pictures |
+| 3 | The kit that comes next by itself stands over his buttons for the 3 s before, with a bar that runs out | `KitHud._show_next_up` | A row that blinked in the corner told nobody |
+| 4 | "Nothing has a name here, and you can't pick your kit. Every half minute you have another one in your hand." | `KitText.STATIONS`, `ALSO` | "They change without you" could mean that the others fight by themselves |
+| 5 | The small map: roads on every map, Taln in his orange with a black edge, a broken Fortress stays there crossed out, a tower they broke is crossed out for 6 s, and less of what is behind it comes through | `KitHud.KitMap` | "A grey slab with dots", drawn over whoever stood there |
+| 6 | "They broke a tower of yours behind you" (ahead of you, on your left, on your right) | `KitRun.from_him` | It didn't say where |
+| 7 | "The left one is down" where nothing has a name | `KitText.NAMELESS_FELL` | |
+| 8 | What they say stands on a plate as wide as the words, in steps of 130 | `KitHud._fit_talk` | It covered the top of a Fortress for four words |
+| 9 | What two kits did together the first time waits for its card until nobody calls him | `KitHud._next_card` | A card, a call and a line at once |
+| 10 | Plainer: his way under the map, a wall he bounced off, who carries the lantern | `KitText.HINT_UNDER`, `COMBOS` | Nobody knew about a lantern |
+
 ### v2.18 — 2026-12-30 (P2-104: how to tell who isn't there)
 
 Two new strangers got 19 pictures of the same station after v2.17. They saw the eye, named the four kits and noticed who wasn't there. Both asked how to tell them apart before hitting them. There was no way: "You find out when you hit them."
