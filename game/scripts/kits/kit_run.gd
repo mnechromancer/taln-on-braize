@@ -1101,13 +1101,13 @@ func _outposts_throw(delta: float) -> void:
 		var to: Vector3 = list[rng.randi() % list.size()].global_position
 		to.y = 0.0
 		throw_stone(stone.global_position + Vector3.UP * stone.height, to, tuning.outpost_stone_radius,
-				tuning.outpost_stone_damage, tuning.outpost_stone_damage)
+				tuning.outpost_stone_damage, tuning.outpost_stone_damage, stone.icon())
 
 
-func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_others: float) -> void:
+func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_others: float, by: StringName = &"they") -> void:
 	sounds.play(&"hurl", from)
 	shots.toss(&"stone", from, to, radius, func(at: Vector3) -> void:
-		hurt_around(at, radius, at_taln, at_others, from)
+		hurt_around(at, radius, at_taln, at_others, from, by)
 		fx.puff(at + Vector3.UP * 0.2, 8, KitLook.foe_light(), 6.0, 0.2, 0.5)
 		sounds.play(&"lands", at), true)
 
@@ -1136,11 +1136,11 @@ func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amo
 
 
 ## A blow of theirs on the ground: Taln, and everything of his in it. Where it came
-## from, if somebody threw it.
-func hurt_around(at: Vector3, radius: float, at_taln: float, at_others: float, from: Vector3 = Vector3.INF) -> void:
+## from, if somebody threw it. by: whose picture he sees where it hit him (KitBlows).
+func hurt_around(at: Vector3, radius: float, at_taln: float, at_others: float, from: Vector3 = Vector3.INF, by: StringName = &"") -> void:
 	var me: Vector3 = _taln.global_position
 	if taln().in_reach() and me.y < 2.5 and Vector2(me.x - at.x, me.z - at.z).length() < radius + 0.3:
-		taln().take_blow(at_taln, from if from.is_finite() else at)
+		taln().take_blow(at_taln, from if from.is_finite() else at, Damage.Type.KINETIC, by)
 		shake(0.3)
 	for one in _targets(at, radius + 1.0, true):
 		if one is Structure and one.global_position.distance_to(at) < radius + (one as Structure).body_radius:
@@ -1151,7 +1151,8 @@ func hurt_around(at: Vector3, radius: float, at_taln: float, at_others: float, f
 func _on_taln_contacted(damage: float, type: int) -> void:
 	var me: Vector3 = _taln.global_position
 	var slot: int = _swarm.find_nearest_index(me, 4.0)
-	taln().take_blow(damage, _swarm.get_enemy_position(slot) if slot >= 0 else me, type as Damage.Type)
+	var foe: KitFoes.Foe = foes.foe_in(slot) if slot >= 0 else null
+	taln().take_blow(damage, _swarm.get_enemy_position(slot) if slot >= 0 else me, type as Damage.Type, foe.type.id if foe else &"they")
 
 
 func _on_enemy_threw(from: Vector3, to: Vector3) -> void:
@@ -1166,7 +1167,7 @@ func _run_slams(delta: float) -> void:
 			still.append(slam)
 			continue
 		var at: Vector3 = slam.at
-		hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage, breaker.global_position)
+		hurt_around(at, tuning.slam_radius, tuning.slam_damage, tuning.slam_ally_damage, breaker.global_position, breaker.icon())
 		fx.ring(at, tuning.slam_radius * 1.15, KitLook.foe_light(), 0.35)
 		fx.puff(at + Vector3.UP * 0.3, 34, KitLook.foe_light(), 11.0, 0.3)
 		sounds.play(&"slams", at)

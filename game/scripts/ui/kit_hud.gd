@@ -45,6 +45,9 @@ const ELITES := 2
 const BAR_WIDE := 130.0
 const BAR_NARROW := 84.0
 const TALK_WIDE := 520.0
+## A story stands at the left, clear of the fight: how wide at most, and where.
+const STORY_WIDE := 320.0
+const STORY_AT := Vector2(16.0, 92.0)
 const TALK_STEP := 130.0
 const NEXT_WIDE := 90.0
 const NEXT_BESIDE := 12.0
@@ -130,6 +133,8 @@ var _warning_left: float = 0.0
 ## What Taln or Toa'uma says at a station: his face, what he says, and what
 ## was said before it.
 var _talk: PanelContainer
+## What he has to hear: under the bars, in the middle.
+var _talk_calls: bool = false
 var _talk_style: StyleBoxFlat
 var _face: KitIcon
 var _speaker: Label
@@ -172,6 +177,7 @@ var _past: Dictionary = {}
 ## The bars at the top, and under them, on the whole way, which place he is at
 ## and a small picture for each thing he does without.
 var _top_row: Control
+var _top_column: Control
 var _bottom: Control
 var _health_row: Control
 static var _told_plainer: Array[String] = []
@@ -474,6 +480,7 @@ func _build_top() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.position.y = 14.0
+	_top_column = column
 	var aim := HBoxContainer.new()
 	aim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aim.add_theme_constant_override(&"separation", 8)
@@ -537,7 +544,7 @@ func _build_top() -> void:
 			cell.add_child(one)
 			one.visible = false
 		_elites.append(bar)
-	column.add_child(_build_talk())
+	_root.add_child(_build_talk())
 	_line = MenuLook.in_slab(_text("", 24, TEXT))
 	_line.add_theme_stylebox_override(&"normal", _dark(DARK_LINE, 12.0, 1.0))
 	_line.add_theme_constant_override(&"outline_size", 9)
@@ -587,7 +594,6 @@ func _with_icon(bar: Dictionary, icon: StringName, caption: String, color: Color
 func _build_talk() -> Control:
 	_talk = PanelContainer.new()
 	_talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_talk.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var style := StyleBoxFlat.new()
 	style.bg_color = DARK_TALK
 	style.set_content_margin_all(6.0)
@@ -878,6 +884,7 @@ func _on_spoke(who: StringName, text: String) -> void:
 	_before.visible = not _before.text.is_empty()
 	# What he needs to hear has an edge that stories don't have.
 	var is_call: bool = run.story.talk.is_call()
+	_talk_calls = is_call
 	_talk_style.border_width_left = 5 if is_call else 0
 	_speaker.text = KitText.SPEAKERS[who]
 	_speaker.add_theme_color_override(&"font_color", KitLook.elite_gold() if is_call else NAME)
@@ -896,10 +903,17 @@ func _fit_talk() -> void:
 		if label != _before or _before.visible:
 			wide = maxf(wide, label.get_theme_font(&"font").get_string_size(
 					label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size(&"font_size")).x + 2.0)
-	wide = minf(TALK_WIDE, ceilf(wide / TALK_STEP) * TALK_STEP)
+	wide = minf(TALK_WIDE if _talk_calls else STORY_WIDE, ceilf(wide / TALK_STEP) * TALK_STEP)
 	for label: Label in [_before, _speaker, _spoken]:
 		label.custom_minimum_size.x = wide
 	_talk.reset_size()
+	_put_talk()
+
+
+## A call under the bars, where he looks. What they tell each other at the left: it
+## can wait, and the fight is in the middle (P2-115).
+func _put_talk() -> void:
+	_talk.position = Vector2(roundf((_root.size.x - _talk.size.x) * 0.5), _top_column.position.y + _top_column.size.y + 6.0) if _talk_calls else STORY_AT
 
 
 ## Taln looks like what he has given up.
@@ -1008,12 +1022,13 @@ func _process(delta: float) -> void:
 	_line.modulate.a = clampf(_line_left * 4.0, 0.0, 1.0)
 	_spoken_left -= dt
 	_talk.visible = _spoken_left > 0.0
+	_put_talk()
 	_talk.modulate.a = clampf(_spoken_left * 2.0, 0.0, 1.0)
 	# Under what they say, however many lines that has.
 	var middle: float = _root.size.y * 0.5
 	# From below he is in the upper half himself.
 	var home: float = LINE_BELOW if run.taln().state == KitTaln.State.UNDER else _line_home
-	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible else home
+	var least: float = _talk.get_global_rect().end.y - _root.global_position.y + 8.0 - middle if _talk.visible and _talk_calls else home
 	_warning_left -= dt
 	_warning.visible = _warning_left > 0.0
 	if _warning.visible:

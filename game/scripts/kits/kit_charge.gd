@@ -289,7 +289,7 @@ func _meets_him(at: Vector3) -> bool:
 	if him.health.is_invulnerable():
 		return false
 	over_him += 1
-	him.take_blow(tuning.damage, there - way * 4.0)
+	him.take_blow(tuning.damage, there - way * 4.0, Damage.Type.KINETIC, _run.breaker.icon())
 	him.launch(_aside(there, at) * tuning.throws_aside + way * tuning.throws_aside * 0.5 + Vector3.UP * tuning.throws_up)
 	_run.shake(0.6)
 	_run.sounds.play(&"runs_over", there)

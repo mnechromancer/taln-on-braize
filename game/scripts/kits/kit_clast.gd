@@ -88,6 +88,7 @@ func set_up(of_it: KitClastTuning) -> void:
 	# An arm between the eye and him isn't drawn (P2-109): only its middle keeps the camera off.
 	for look: ShaderMaterial in [stone_look, crack_look]:
 		look.set_shader_parameter("raised_by_him", tuning.cut_high)
+		look.set_shader_parameter("eye_room", KitLook.sides.eye_room)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

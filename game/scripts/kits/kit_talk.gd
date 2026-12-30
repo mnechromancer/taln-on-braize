@@ -402,32 +402,36 @@ func topic() -> StringName:
 	return next
 
 
-## The talks they are at: the station's own first, then those they have begun, then
-## the next ones in order. Of two, one is something he remembers and can give up, the
+## The talks they are at. Of two, one is something he remembers and can give up, the
 ## other isn't (P2-109, spec v2.23): so there is something about right now in every
-## run, and something of before.
+## run, and something of before. Of each kind the station's own comes first. Then the
+## one of before that they have begun: he needs it told to give it up. The other kind
+## takes turns (P2-114, spec v2.28): so many pieces, and it is behind those they
+## haven't told as many of.
 func open_talks() -> Array[StringName]:
 	var state: Meta = Meta.state()
-	var own: Array[StringName] = []
-	var begun: Array[StringName] = []
-	var more: Array[StringName] = []
-	for id: StringName in KitTalkText.TOPICS:
+	var ids: Array = KitTalkText.TOPICS.keys()
+	var kinds: Dictionary[bool, Array] = {true: [], false: []}
+	var place: Dictionary[StringName, int] = {}
+	for i in ids.size():
+		var id: StringName = ids[i]
 		var about: Dictionary = KitTalkText.TOPICS[id]
-		if not is_left(id) or _is_past(id):
+		var is_own: bool = story.is_on() and about.get("at", &"") == story.station.id
+		var told: int = state.talk_told.get(id, 0)
+		if not is_left(id) or _is_past(id) or not (is_own or told > 0 or about.from <= state.stations_held.size()):
 			continue
-		if story.is_on() and about.get("at", &"") == story.station.id:
-			own.append(id)
-		elif state.talk_told.get(id, 0) > 0:
-			begun.append(id)
-		elif about.from <= state.stations_held.size():
-			more.append(id)
-	var all: Array[StringName] = own + begun + more
-	if tuning.at_once >= 2 and all.size() > 2 and _is_memory(all[0]) == _is_memory(all[1]):
-		for i in range(2, all.size()):
-			if _is_memory(all[i]) != _is_memory(all[0]):
-				all.insert(1, all.pop_at(i))
-				break
-	return all.slice(0, tuning.at_once)
+		var is_memory: bool = _is_memory(id)
+		var turn: int = (0 if told > 0 else 1) if is_memory else 1 + floori(float(told) / tuning.turn)
+		place[id] = i + ids.size() * (-1 if is_own else turn)
+		kinds[is_memory].append(id)
+	for all: Array in kinds.values():
+		all.sort_custom(func(a: StringName, b: StringName) -> bool: return place[a] < place[b])
+	var out: Array[StringName] = []
+	while out.size() < tuning.at_once and not (kinds[true].is_empty() and kinds[false].is_empty()):
+		for kind: bool in [true, false]:
+			if out.size() < tuning.at_once and not kinds[kind].is_empty():
+				out.append(kinds[kind].pop_front())
+	return out
 
 
 ## He can still give it up, and hasn't told enough of it for that.

@@ -48,3 +48,4 @@ point = 1.1
 bobs = 0.12
 leans = 0.1
 shakes = 0.04
+eye_room = 6.0

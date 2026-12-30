@@ -44,6 +44,8 @@ func set_up(of: KitFortTuning, kind: int) -> void:
 	stone_look.set_shader_parameter("rim", tuning.rim)
 	crack_look = KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45))
 	light_look = KitLook.glow(KitLook.foe_light(), KitLook.foe_light().lerp(Color.WHITE, 0.5))
+	for look: ShaderMaterial in [stone_look, crack_look, light_look]:
+		look.set_shader_parameter("eye_room", KitLook.sides.eye_room)
 	var model: Node3D = _model(kind).instantiate()
 	add_child(model)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):

@@ -189,12 +189,12 @@ func _check_talk() -> void:
 	_check("Talk: at the last line they have told it, whoever comes", not talk.is_talking() and meta.talk_told.get(&"horse") == 1 and meta.talk_line == 0, str(meta.talk_told))
 	var after: StringName = talk.topic()
 	meta.talk_topic = after
-	_check("Talk: the next piece is out of another one, and the one after that about the horse again", after == &"day" and talk.topic() == &"horse", "%s, %s" % [after, talk.topic()])
-	meta.talk_told = {&"horse": 3, &"day": 1}
+	_check("Talk: the next piece is out of another one, and the one after that about the horse again", after == &"shout" and talk.topic() == &"horse", "%s, %s" % [after, talk.topic()])
+	meta.talk_told = {&"horse": 3, &"shout": 1}
 	meta.talk_topic = &"horse"
-	_check("Talk: two at once and no more", talk.topic() == &"day" and talk.open_talks() == ([&"horse", &"day"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	_check("Talk: two at once and no more", talk.topic() == &"shout" and talk.open_talks() == ([&"horse", &"shout"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 3
-	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"shout" and talk.open_talks() == ([&"horse", &"day", &"shout"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"roof" and talk.open_talks() == ([&"horse", &"shout", &"roof"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 2
 	meta.talk_told = {&"horse": 1}
 	meta.talk_topic = after
@@ -252,7 +252,7 @@ func _check_next_run() -> void:
 		meta.tell(&"horse", KitTalkText.pieces(&"horse").size())
 	meta.stations_held.assign([&"shelf"])
 	await _at(&"watch")
-	_check("Next run: at the Long Watch they talk about who is in the pot", run.story.talk.topic() == &"body", run.story.talk.topic())
+	_check("Next run: at the Long Watch they talk about going up", run.story.talk.open_talks().has(&"day"), str(run.story.talk.open_talks()))
 	for id: StringName in KitTalkText.TOPICS:
 		meta.tell(id, KitTalkText.pieces(id).size())
 	_check("Next run: with everything told there is no talk", run.story.talk.topic() == &"", "")

@@ -190,7 +190,13 @@ func _check_faces() -> void:
 	hud._line_left = 1.0
 	for f in 4:
 		await process_frame
+	_check("Talk: a story stands at the left, clear of the middle (P2-115)", hud._talk.visible and hud._talk.get_global_rect().end.x < 440.0, "%s of %s" % [hud._talk.get_global_rect(), hud._root.size])
+	hud._talk_calls = true
+	hud._fit_talk()
+	for f in 4:
+		await process_frame
 	var talk: Rect2 = hud._talk.get_global_rect()
+	_check("Talk: what he has to hear in the middle", absf(talk.get_center().x - hud._root.size.x * 0.5) < 2.0, str(talk))
 	_check("Talk: a line over the middle goes under what they say, however long that is", not talk.intersects(hud._line.get_global_rect())
 			and hud._line.get_global_rect().position.y - talk.end.y < 40.0, "%s, %s" % [talk, hud._line.get_global_rect()])
 

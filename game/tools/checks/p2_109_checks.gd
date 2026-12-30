@@ -227,6 +227,26 @@ func _check_talks() -> void:
 			if kinds.has(true) and kinds.has(false) and KitTalk._is_memory(open[0]) == KitTalk._is_memory(open[1]):
 				bad.append("%d held, %s" % [held, open])
 	_check("Talks: of the two they are at one is something he can give up, the other isn't", bad.is_empty(), "%d: %s" % [bad.size(), ", ".join(bad).left(300)])
+	# The other kind, all of it, a piece at a time (P2-114).
+	bad.clear()
+	meta.talk_told = {}
+	meta.stations_held.assign(run.story.tuning.stations.map(func(one: KitStation) -> StringName: return one.id))
+	for id: StringName in KitTalkText.memories():
+		meta.talk_told[id] = KitTalkText.pieces(id).size()
+	var rest: Array = all.filter(func(id: StringName) -> bool: return not KitTalkText.TOPICS[id].has("memory"))
+	var order: Array[StringName] = []
+	var turn: int = talk.tuning.turn
+	while not talk.open_talks().is_empty() and order.size() < 200:
+		var now: StringName = talk.open_talks()[0]
+		order.append(now)
+		var told: int = meta.talk_told.get(now, 0)
+		var least: int = rest.filter(KitTalk.is_left).map(func(id: StringName) -> int: return meta.talk_told.get(id, 0) / turn).min()
+		if told / turn > least and KitTalkText.TOPICS[now].get("at", &"") != run.story.station.id:
+			bad.append("%s %d" % [now, told])
+		meta.talk_told[now] = told + 1
+	var many: int = rest.map(func(id: StringName) -> int: return KitTalkText.pieces(id).size()).reduce(func(a: int, b: int) -> int: return a + b)
+	_check("Talks: so many pieces of one, then it is another one's turn, until all of it is told", bad.is_empty() and turn > 1 and order.size() == many, "%d of %d, %s" % [order.size(), many, ", ".join(bad).left(300)])
+	_check("Talks: first what belongs to this station", KitTalkText.TOPICS[order[0]].get("at", &"") == run.story.station.id, str(order.slice(0, 3)))
 	meta.wipe()
 
 

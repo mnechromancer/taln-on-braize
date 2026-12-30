@@ -54,6 +54,8 @@ uniform float raised_by_him = 0.0;
 uniform float foot_high = 0.3;
 // Higher than 0: it hangs under the map, and nothing of it is drawn so near before him (KitRoots).
 uniform float clear = 0.0;
+// So near the eye (metres) nothing of it is drawn: the big ones of theirs (P2-115).
+uniform float eye_room = 0.0;
 // Where the middle of a piece is that has its origin somewhere else: by that it is in the way or not.
 instance uniform vec3 own_middle = vec3(0.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
@@ -211,6 +213,9 @@ void fragment() {
 		discard;
 	}
 	if (clear > 0.0 && kit_before_him(CAMERA_POSITION_WORLD, world_pos, clear)) {
+		discard;
+	}
+	if (eye_room > 0.0 && kit_at_the_eye(CAMERA_POSITION_WORLD, world_pos, eye_room)) {
 		discard;
 	}
 	if (map_in.z > map_in.x) {

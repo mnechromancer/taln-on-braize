@@ -22,6 +22,8 @@ extends Resource
 @export var foe_elite: StringName = &"rayse_gold"
 ## The line round each of them: how much of their light is in it.
 @export_range(0.0, 1.0) var foe_line: float = 0.45
+## Nothing of their big ones is drawn nearer the eye than this.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var eye_room: float = 0.0
 
 @export_group("His")
 ## How wide his own rings on the ground are drawn. Theirs have teeth and are wider.

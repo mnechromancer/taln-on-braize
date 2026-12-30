@@ -346,10 +346,15 @@ func _meets_him(him: KitTaln, at: Vector3, which: int) -> void:
 	_strike_him(tuning.damage, _aside(there) * tuning.throws + Vector3.UP * tuning.throws_up, 0.35)
 
 
+## How far he looks through the sight, 0 to 1 (KitRound).
+func sight() -> float:
+	return _run.camera().sight_share
+
+
 func _strike_him(amount: float, throws: Vector3, shake: float) -> void:
 	var him: KitTaln = _run.taln()
 	over_him += 1
-	him.take_blow(amount, stone.global_position)
+	him.take_blow(amount, stone.global_position, Damage.Type.KINETIC, stone.icon())
 	him.launch(throws)
 	_run.shake(shake)
 	_run.sounds.play(&"runs_over", him.global_position)

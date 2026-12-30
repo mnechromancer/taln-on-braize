@@ -16,6 +16,7 @@ foe_elite = &"rayse_gold"
 foe_line = 0.45
 own_ring = 0.18
 army_light = &"honor"
+eye_room = 2.5
 army_stone = &"bone"
 army_tint = 0.25
 army_shade = 0.85

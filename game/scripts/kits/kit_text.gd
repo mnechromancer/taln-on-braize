@@ -626,9 +626,9 @@ const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
-const LIGHT_OUT := "That light up there is out. %d left"
+const LIGHT_OUT := "That light up there is out. %d of 9 left"
 const LIGHT_LAST := "You put out the last light"
-const LIGHT_BACK := "One light is back. %d now"
+const LIGHT_BACK := "One light is back. %d of 9 now"
 ## The Well closed at a station: the next time there.
 const END_FEWER := "Fewer of them come the next time"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]

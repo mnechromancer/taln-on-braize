@@ -66,6 +66,8 @@ extends Resource
 ## So many talks they are at at once, and go from one to another. 1: they stay with one
 ## until it is told.
 @export_range(1, 9, 1) var at_once: int = 1
+## So many pieces of a talk he can't give up, then it is another one's turn.
+@export_range(1, 20, 1) var turn: int = 1
 ## Every so many pieces is something small instead.
 @export_range(1, 50, 1) var small_every: int = 1
 ## With a memory given up, every so many pieces is about it.

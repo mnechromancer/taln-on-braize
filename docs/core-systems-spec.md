@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.29 — 2026-12-30 (P2-115: what two more strangers found at The Muster and Where He Kept the Count)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | What they tell each other stands at the left, under the bars and no wider than 320 pixels of words. What he has to hear stays in the middle, with its gold edge | `KitHud._put_talk`, `STORY_AT`, `STORY_WIDE` | "Story chatter and warnings stack over the action" |
+| 2 | A blow of 7 and more has the picture of whoever it came from beside its red arc | `KitTaln.take_blow(…, by)`, `struck_by`, `KitBlows._show` | Both lost Health and didn't know to what. The arc says only where from |
+| 3 | Nothing of a Fortress or a Thunderclast is drawn nearer the eye than 2.5 m, nothing of the turning Fortress's stones nearer than 6 m while he looks through the sight | `eye_room` in `kit_stone.gdshader`, `kit_glow.gdshader`, `kit_sides_tuning.tres` and `kit_wheel_tuning.tres` | One picture was the inside of a stone and nothing else |
+| 4 | A giant of his is only a line from 1.5 of his heights off, was 1.2 | `see_through_high` | He filled a third of the picture |
+| 5 | No lines about the kinds of ground on the end screen of a station. Free play keeps them | `KitMenu.ground_lines` | Four lines both would skip, and "Quit" didn't fit under them |
+| 6 | "That light up there is out. 8 of 9 left" | `KitText.LIGHT_OUT` | 8 of what? |
+
 ### v2.28 — 2026-12-30 (P2-114: seven loud talks)
 
 | # | Change | Where | Why |
@@ -1951,6 +1962,8 @@ Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, b
 | 1 | Seven new talks, 28 pieces: what Toa'uma shouts at them, one end of a door, who came to look at Toa'uma, a barrel of eels, the cook and his thistles, a bet with Tam, not the chicken. None of them is a memory he can give up | `KitTalkText`, `KitText.TALKS` | Judged alone, quiet talks written for this were called a model's 19 times in 26, these 6 times in 16, talk by people 5 times in 16. And they are the first ones that are funny out loud |
 | 2 | Seven icons for them | `story.txt` | Each talk has its picture in "What they've said" |
 | 3 | "What they've said" has six pictures beside each other instead of five | `SaidMenu.BESIDE` | With 37 talks it was 760 pixels tall |
+| 4 | Every station has one talk that isn't a memory: shouting at The Shelf, going up at The Long Watch, a door at The Gates, a bet at The Quiet Field, the woman at The Parting, eels at Ninefold Descent, thistles at The Muster, the nine and the wall as before. The others take turns, four pieces each | `KitTalkText.TOPICS`, `KitTalk.open_talks`, `turn` in `kit_talk_tuning.tres` | In three stories the bot played nobody ever got to a new one: "Is it the pot you're in" alone has ten pieces and stood before them |
+| 5 | Why he is down here at all is the second piece about going up, was the fourth | `KitTalkText`, `day` | It is what somebody new wants to know |
 
 ### v2.27 — 2026-12-30 (P2-113: what three strangers didn't understand at The Long Watch, Ninefold Descent and The Unlettered Stair)
 

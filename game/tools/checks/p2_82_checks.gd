@@ -141,10 +141,12 @@ func _check_mark() -> void:
 	taln.reset_body(goal.global_position + Vector3(4.0, 0.0, 60.0))
 	_look_at(goal.global_position)
 	run.story.spoke.emit(KitTalkText.TALN, LONG)
+	var ahead: float = camera.yaw
 	# Down until the place over the Fortress is behind what he says.
 	var on: bool = false
-	for i in 60:
-		camera.pitch = deg_to_rad(4.0 - i * 0.8)
+	for i in 160:
+		camera.yaw = ahead - deg_to_rad(20.0 + 6.0 * (i / 32))
+		camera.pitch = deg_to_rad(4.0 - (i % 32) * 1.5)
 		await _ticks(1)
 		await process_frame
 		if mark.visible and mark.is_in_view() and hud._talk.get_global_rect().has_point(mark.place()):

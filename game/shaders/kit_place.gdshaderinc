@@ -120,3 +120,8 @@ bool kit_before_him(vec3 eye, vec3 at, float clear) {
 	float along = clamp(dot(at - eye, to_him) / max(dot(to_him, to_him), 0.01), 0.0, 1.0);
 	return along < 0.97 && distance(at, eye + to_him * along) < clear;
 }
+
+// Whether this place is so near the eye that it would be all there is to see. In pieces of 20 cm, so that its edge is broken.
+bool kit_at_the_eye(vec3 eye, vec3 at, float room) {
+	return distance(floor(at / 0.2 + 0.5) * 0.2, eye) < room;
+}

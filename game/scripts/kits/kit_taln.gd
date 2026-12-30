@@ -34,6 +34,8 @@ signal went_down
 signal came_back
 ## Somebody or something got him, from that place.
 signal struck(amount: float, from: Vector3)
+## Whose it was, by its picture; empty where nobody says.
+var struck_by: StringName = &""
 
 ## Where he is told to run: flat, no longer than 1.
 var wish: Vector3 = Vector3.ZERO
@@ -86,10 +88,11 @@ func _ready() -> void:
 
 
 ## A blow at him from that place: whoever strikes him says where from, and the HUD
-## shows him (KitBlows).
-func take_blow(amount: float, from: Vector3, type: Damage.Type = Damage.Type.KINETIC) -> void:
+## shows him (KitBlows), with whose picture, if it is more than a bite.
+func take_blow(amount: float, from: Vector3, type: Damage.Type = Damage.Type.KINETIC, by: StringName = &"") -> void:
 	var took: float = health.damage(amount, type)
 	if took > 0.0:
+		struck_by = by
 		struck.emit(took, from)
 
 

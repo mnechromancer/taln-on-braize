@@ -72,3 +72,5 @@ extends Resource
 @export_range(0.0, 2.0, 0.01, "suffix:m") var bobs: float = 0.0
 @export_range(0.0, 1.0, 0.01) var leans: float = 0.0
 @export_range(0.0, 1.0, 0.01) var shakes: float = 0.0
+## Through the sight nothing of them is drawn nearer the eye than this.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var eye_room: float = 0.0

@@ -102,6 +102,18 @@ func _check_who_says() -> void:
 	run._slams.append({"at": Vector3(_here().x, 0.0, _here().z), "left": 0.01})
 	await _ticks(4)
 	_check("a slam from the Thunderclast", froms.size() == 1 and froms[0].distance_to(run.breaker.global_position) < 0.1, str(froms))
+	_check("and its picture is beside the arc", blows.blows.any(func(one: Dictionary) -> bool: return one.by == run.breaker.icon()) and KitIcons.has(run.breaker.icon()), str(blows.blows))
+	# Everybody who can hit him has one (P2-115).
+	var none: Array[String] = []
+	for name: StringName in [&"they", KitFoes.LAMP.id, KitFoes.STUDENT.id, &"kit_duelist", &"kit_bearer", &"kit_porter", &"fortress", &"fortress_round"] + Array(KitFoeStone.ICONS.values()):
+		if not KitIcons.has(name):
+			none.append(name)
+	_check("whoever can hit him has a picture", none.is_empty(), ", ".join(none))
+	blows.blows.clear()
+	taln.health.refill()
+	await _open_again()
+	taln.take_blow(KitBlows.SHOWS - 1.0, _here() + EAST, Damage.Type.KINETIC, &"they")
+	_check("a bite has none", blows.blows.size() == 1 and blows.blows[0].by == &"", str(blows.blows))
 
 
 func _check_bites() -> void:

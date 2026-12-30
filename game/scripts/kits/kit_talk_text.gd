@@ -32,7 +32,8 @@ const OTHER := &"other"
 const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:": OTHER}
 
 ## The talks, in the order they come up.
-##   from: stations he has Held by then.   at: told there first.
+##   from: stations he has Held by then.   at: told there first. Each station has one
+##     he can't give up, some have one he can as well.
 ##   tells, word: who asks where he was when they go on, and what the other says.
 ##   memory, kit: he can give it up once it is told, and that kit gets it.
 ##   enough: so many pieces are enough for that. The rest stays untold until he
@@ -40,35 +41,35 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 ##   past: told back on Roshar (P2-57) and nowhere else.
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
-	&"day": {"from": 0, "tells": TALN, "word": "Going up."},
-	&"shout": {"from": 0},
-	&"left": {"from": 0},
+	&"shout": {"from": 0, "at": &"shelf"},
+	&"day": {"from": 0, "at": &"watch", "tells": TALN, "word": "Going up."},
+	&"left": {"from": 1},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
-	&"body": {"from": 1, "at": &"watch"},
 	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 4},
-	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
+	&"body": {"from": 1},
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
 	&"crack": {"from": 1},
-	&"door": {"from": 1, "tells": TALN, "word": "Harl's foot."},
+	&"door": {"from": 1, "at": &"gates", "tells": TALN, "word": "Harl's foot."},
+	&"hill": {"from": 1, "tells": TOAUMA, "word": "Shovels."},
+	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
 	&"knock": {"from": 2},
-	&"who": {"from": 2},
-	&"hill": {"from": 2, "tells": TOAUMA, "word": "Shovels."},
-	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
-	&"guess": {"from": 2},
-	&"eels": {"from": 2, "tells": TALN, "word": "Eels."},
 	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 3},
+	&"mouthful": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Boot in his mouth."},
+	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
+	&"who": {"from": 2},
+	&"eels": {"from": 2, "at": &"descent", "tells": TALN, "word": "Eels."},
+	&"guess": {"from": 2},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
+	&"thistle": {"from": 3, "at": &"muster", "tells": TALN, "word": "Thistles."},
 	&"boots": {"from": 3, "tells": TALN, "word": "Boots.", "memory": "The boots", "kit": &"summon"},
-	&"thistle": {"from": 3, "tells": TALN, "word": "Thistles."},
 	&"song": {"from": 4, "memory": "His grandmother's song", "kit": &"plague"},
 	&"rain": {"from": 4, "tells": TALN, "word": "Rain.", "memory": "Jezrien in the rain", "kit": &"summon"},
 	&"woman": {"from": 4, "at": &"parting"},
-	&"pot": {"from": 4, "at": &"descent", "tells": TALN, "word": "Your grandmother."},
-	&"mouthful": {"from": 4, "tells": TALN, "word": "Boot in his mouth."},
 	&"keep": {"from": 4},
+	&"pot": {"from": 4, "tells": TALN, "word": "Your grandmother."},
+	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
 	&"tooth": {"from": 5},
 	&"chicken": {"from": 5},
-	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
 	&"nine": {"from": 6, "at": &"stair"},
 	&"name": {"from": 7, "memory": "His name", "kit": &"all"},
 	&"eleven": {"at": &"eleven", "past": true, "tells": TALN, "word": "Crab."},
@@ -468,14 +469,6 @@ U: We could go up for one day.
 T: Up where?
 U: Home! One day, and then we come back.
 
-T: They go in at the Well and they come up in somebody's field. They came up all round a man once who was cutting his hay.
-U: With scythe?
-T: I suppose so. I wasn't there.
-
-U: Put stone on Well, and then we go.
-T: I did put a stone on it, and they had it off again by the morning. You picked it.
-U: I said other one.
-
 T: There's got to be one of the ten of us down here or they all go up, that's all it is.
 U: I am down here.
 T: You're not one of the ten.
@@ -484,6 +477,14 @@ U: So one of others can sit here, for one day.
 T: They've gone home.
 U: Then tell them to come back.
 T: How?
+
+T: They go in at the Well and they come up in somebody's field. They came up all round a man once who was cutting his hay.
+U: With scythe?
+T: I suppose so. I wasn't there.
+
+U: Put stone on Well, and then we go.
+T: I did put a stone on it, and they had it off again by the morning. You picked it.
+U: I said other one.
 
 T: The last time they got up there it took us eleven years to get them back down, and there was one we never found.
 U: Which one?

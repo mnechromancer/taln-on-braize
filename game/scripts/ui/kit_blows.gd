@@ -2,7 +2,8 @@ class_name KitBlows
 extends Control
 ## Where a blow at him came from (P2-100): a red arc round him on the side it
 ## came from, for a moment. One that came from straight above or below him is a
-## whole ring. The arcs of many small bites from one side are one arc.
+## whole ring. The arcs of many small bites from one side are one arc. A blow that
+## is more than a bite has the picture of whoever it came from beside its arc.
 
 ## Round his middle on the screen, in pixels: lying down, so that what comes from
 ## behind him stays over his buttons.
@@ -19,11 +20,16 @@ const ONE_SIDE := 0.6
 ## Nearer than this, in metres, and it has no side.
 const RIGHT_HERE := 0.7
 const MOST := 5
+## From how much on he is shown who it was, how far out beyond the arc, and how
+## many times the picture's own pixels.
+const SHOWS := 7.0
+const OUT := 30.0
+const TIMES := 2.0
 const STEPS := 14
 
 var run: KitRun
 
-## Each blow: from (a place), here (it has no side), amount, left.
+## Each blow: from (a place), here (it has no side), amount, left, by (a picture or none).
 var blows: Array[Dictionary] = []
 
 
@@ -37,13 +43,16 @@ func set_up() -> void:
 
 func _on_struck(amount: float, from: Vector3) -> void:
 	var here: bool = _flat(from).length() < RIGHT_HERE
+	var by: StringName = run.taln().struck_by if amount >= SHOWS and KitIcons.has(run.taln().struck_by) else &""
 	for one: Dictionary in blows:
 		if one.here == here and (here or absf(angle_difference(side_of(one.from), side_of(from))) < ONE_SIDE):
 			one.from = from
 			one.amount = minf(BIG, one.amount * one.left / STAYS + amount)
 			one.left = STAYS
+			if by != &"":
+				one.by = by
 			return
-	blows.append({"from": from, "here": here, "amount": minf(BIG, amount), "left": STAYS})
+	blows.append({"from": from, "here": here, "amount": minf(BIG, amount), "left": STAYS, "by": by})
 	if blows.size() > MOST:
 		blows.pop_front()
 
@@ -91,6 +100,7 @@ func _draw() -> void:
 			for i in 49:
 				whole.append(at + Vector2.from_angle(TAU * i / 48.0) * RING)
 			draw_polyline(whole, red, thick * 0.6)
+			_show(one, at + Vector2.UP * (RING.y + OUT), red.a)
 			continue
 		var side: float = side_of(one.from)
 		# Thick in its middle, a point at both ends.
@@ -104,3 +114,17 @@ func _draw() -> void:
 		back.reverse()
 		out.append_array(back)
 		draw_colored_polygon(out, red)
+		var on_it := Vector2.from_angle(side)
+		_show(one, at + on_it * RING + on_it * (thick + OUT), red.a)
+
+
+## Whoever it was, on something dark, in whole pixels.
+func _show(one: Dictionary, at: Vector2, much: float) -> void:
+	if one.by == &"":
+		return
+	var picture: AtlasTexture = KitIcons.texture(one.by)
+	var wide: Vector2 = picture.region.size * TIMES
+	var to := Rect2((at - wide * 0.5).round(), wide)
+	draw_rect(to.grow(4.0), Color(MenuLook.PANEL, 0.8 * much))
+	draw_rect(to.grow(4.0), Color(KitLook.foe_crack(), much), false, 2.0)
+	draw_texture_rect(picture, to, false, Color(1.0, 1.0, 1.0, much))

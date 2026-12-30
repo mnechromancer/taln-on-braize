@@ -295,7 +295,7 @@ func _burn(delta: float) -> void:
 		run.fx.ring(at, tuning.boom_radius, KitLook.foe_light(), 0.35)
 		run.fx.puff(at + Vector3.UP, 26, KitLook.foe_light(), 10.0, 0.25)
 		run.sounds.play(&"boom", at)
-		run.hurt_around(at, tuning.boom_radius, tuning.boom_taln, tuning.boom_others)
+		run.hurt_around(at, tuning.boom_radius, tuning.boom_taln, tuning.boom_others, at, LAMP.id)
 		swarm.set_striker(0)
 		swarm.blast(at, tuning.boom_radius, tuning.boom_foes, Damage.Type.KINETIC, 9.0, 6.0, 3.0)
 
@@ -333,7 +333,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 			if swarm.is_enemy_leaping(foe.slot):
 				return
 			_unmark(foe)
-			run.hurt_around(foe.at, tuning.leap_radius, tuning.leap_taln, tuning.leap_others)
+			run.hurt_around(foe.at, tuning.leap_radius, tuning.leap_taln, tuning.leap_others, foe.at, foe.type.id)
 			run.fx.ring(foe.at, tuning.leap_radius, KitLook.foe_light(), 0.3)
 			run.fx.puff(foe.at + Vector3.UP * 0.2, 18, KitLook.PALETTE.color(&"bone"), 7.0)
 			run.sounds.play(&"comes_down", foe.at)

@@ -999,9 +999,12 @@ func end_lines(outcome: Cycle.Outcome) -> Array[String]:
 	return lines + ground_lines() + next_lines(outcome)
 
 
-## How he did on each kind of ground, where a map has more than one.
+## How he did on each kind of ground, where a map has more than one. In free play:
+## that is where he tries his kits out, at a station it is only four lines more.
 func ground_lines() -> Array[String]:
 	var lines: Array[String] = []
+	if run.story.is_on():
+		return lines
 	var on: Dictionary[StringName, KitRun.OnGround] = run.on_ground()
 	if on.size() < 2:
 		return lines

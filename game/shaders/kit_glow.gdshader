@@ -28,6 +28,8 @@ uniform float sway_from = 0.0;
 uniform float dims = 1.0;
 // How much wider it is drawn for each metre it is off: a thin thing far off would be nothing but its outline.
 uniform float widens = 0.0;
+// So near the eye (metres) nothing of it is drawn: the big ones of theirs (P2-115).
+uniform float eye_room = 0.0;
 // Where the middle of a piece is that has its origin somewhere else: by that it is in the way or not.
 instance uniform vec3 own_middle = vec3(0.0);
 
@@ -52,6 +54,9 @@ void fragment() {
 		discard;
 	}
 	if (clear > 0.0 && kit_before_him(CAMERA_POSITION_WORLD, world_pos, clear)) {
+		discard;
+	}
+	if (eye_room > 0.0 && kit_at_the_eye(CAMERA_POSITION_WORLD, world_pos, eye_room)) {
 		discard;
 	}
 	vec3 out_of = normalize(cross(dFdy(own_pos), dFdx(own_pos)));

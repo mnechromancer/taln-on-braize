@@ -44,6 +44,11 @@ func _process(delta: float) -> void:
 	if ring_look:
 		ring_look.set_shader_parameter("veins", stone_look.get_shader_parameter("veins"))
 		ring_crack.set_shader_parameter("lit", crack_look.get_shader_parameter("lit"))
+		# One that goes past right before the sight would be all there is to see.
+		if wheel:
+			var room: float = lerpf(KitLook.sides.eye_room, KitWheel.tuning.eye_room, wheel.sight())
+			ring_look.set_shader_parameter("eye_room", room)
+			ring_crack.set_shader_parameter("eye_room", room)
 
 
 func flash(much: float) -> void:
