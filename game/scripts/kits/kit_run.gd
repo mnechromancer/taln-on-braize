@@ -1510,7 +1510,9 @@ func aim_text() -> String:
 	if story.has_rule(KitStation.Rule.NAMES):
 		return KitText.NAMELESS[_nameless_aim()]
 	if breaker_walks:
-		var aim: String = KitText.AIM_WALKS if is_inf(watch.stone_left) or not story.tells_of_well() else KitText.AIM_WALKS_LEFT % ceili(watch.stone_left)
+		var aim: String = KitText.AIM_WALKS_NEAR if watch.stone_is_near else KitText.AIM_WALKS
+		if story.tells_of_well() and not is_inf(watch.stone_left):
+			aim = KitText.AIM_WALKS_LEFT % ceili(watch.stone_left)
 		return KitText.of_well(aim, layout)
 	if not breaker.is_shut:
 		if kneels_left() <= tuning.kneels_told and not story.has_rule(KitStation.Rule.COUNT):
@@ -1547,7 +1549,7 @@ func from_him(at: Vector3) -> String:
 ## The same where nothing has a name. He may do without names on any map.
 func _nameless_aim() -> StringName:
 	if breaker_walks:
-		return &"walks"
+		return &"near" if watch.stone_is_near else &"walks"
 	if not breaker.is_shut:
 		return &"breaker"
 	var left: int = outposts.reduce(func(sum: int, s: KitFoeStone) -> int: return sum if s.is_down else sum + 1, 0)

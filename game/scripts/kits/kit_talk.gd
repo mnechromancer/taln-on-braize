@@ -50,6 +50,11 @@ const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM
 const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light", "roots"]
 ## What they say about a bet (KitBets): the screen shows it too, so a call cuts it short.
 const BET := "bet"
+## How he is by now: the four movements of the Narrative Bible (§2.3), by how many
+## stations he has Held (KitTalkTuning.part_from). He thinks the others are coming,
+## he doesn't any more, he speaks of himself as of somebody else, and last he says
+## things over to nobody. Whoever knows the books knows them before he does.
+const PARTS: Array[StringName] = [&"part.duty", &"part.alone", &"part.flat", &"part.over"]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -88,6 +93,8 @@ var _said_there: Dictionary[StringName, int] = {}
 var _clock: float = 0.0
 var _turn: int = 0
 var _well_told: bool = false
+## How many pieces about how he is by now there were in this run.
+var _parts: int = 0
 var _place_said: bool = false
 ## What he has heard in this run, piece by piece, as pieces are.
 var heard: Array = []
@@ -171,6 +178,7 @@ func reset() -> void:
 	_clock = 0.0
 	_well_told = false
 	_place_said = false
+	_parts = 0
 	heard.clear()
 
 
@@ -481,6 +489,19 @@ static func told_of(id: StringName) -> Array:
 	return out
 
 
+## The pool about how he is by now, at his stations only: on the whole way he has
+## pools of his own for that. Each piece is said once, but what he says over begins
+## again once he has said all of it.
+func part() -> StringName:
+	if not story.is_on() or story.is_past() or story.march:
+		return &""
+	var held: int = Meta.state().stations_held.size()
+	var at: int = tuning.part_from.rfind_custom(func(from: int) -> bool: return held >= from)
+	if at < 0 or not (at == PARTS.size() - 1 or has_fresh(PARTS[at])):
+		return &""
+	return PARTS[at]
+
+
 ## Every so many pieces something else than the talk they are at.
 func _aside() -> StringName:
 	if story.is_past():
@@ -497,6 +518,10 @@ func _aside() -> StringName:
 		var gone := StringName("after." + given[i])
 		if not KitTalkText.pieces(gone).is_empty() and (state.talk_used.get(gone, []) as Array).is_empty():
 			return gone
+	if _turn >= tuning.part_first + _parts * tuning.part_every:
+		var now: StringName = part()
+		if now != &"":
+			return now
 	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and has_fresh(&"after.far"):
 		return &"after.far"
 	if (state.stations_held.size() >= tuning.other_held or given.size() >= tuning.other_given) \
@@ -518,6 +543,8 @@ func _say_next() -> void:
 	# Cut short, they go on with that first.
 	var pool: StringName = _aside() if state.talk_line == 0 else &""
 	if pool != &"":
+		if pool in PARTS:
+			_parts += 1
 		_say(pool, pick(pool), 0)
 		return
 	var id: StringName = topic()

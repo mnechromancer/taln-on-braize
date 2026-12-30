@@ -27,6 +27,8 @@ extends RefCounted
 ## {best} the most Taln ever did, {last} his last one in this run, {hits} the same
 ## where it is how many he struck, {pot} the stones. Without that number yet, a
 ## piece that says it waits;
+## "part.<movement>", how he is by now (KitTalk.PARTS, P2-133): these come one after
+## the other, in the order they stand here, so put a new one where it belongs;
 ## "was.<what>", what stood out in the run that is just over, on its end screen
 ## (KitNoticed): {n} is how many of them, where it is about that.
 ##
@@ -1478,6 +1480,9 @@ U: It's not eggs.
 U: You said that already. You said it by steps, and you said it at last place, and now you say it to me like it's new.
 T: What did I say?
 
+T: Uma. Nine of the copper.
+U: Yes, yes. And one of tin, and weigh it. I have all of it, you said it whole night.
+
 # way.closed
 U: You should have turned round. I said it, I said turn round, turn round, and you said yes, yes, and you hit that one who was already lying down.
 
@@ -2750,7 +2755,7 @@ U: Nine. I counted twice.
 U: Don't stand on it.
 
 # bark.hand_rises
-T: It's gone down again. Where's it headed?
+T: It's gone back under. Where's it headed?
 U: To Well! Under road!
 
 T: That's not towards us.
@@ -3037,7 +3042,7 @@ T: They all do that, have you seen, they get to about there and then they slow d
 T: I'm not asleep. I'm just doing one eye and then the other one.
 
 # bark.kit_bearer
-U: You won't get through slab. Go round him.
+U: You won't get through that stone he has in front. Go round him.
 
 U: Don't hit it in front! Go behind it!
 
@@ -4051,6 +4056,127 @@ U: I also counted, and I also have nine, and I started from other side.
 U: Now there's nothing up there. I looked at them so long, and I had one I liked, and it's gone also.
 T: Which one did you like?
 U: Fat one.
+
+# part.duty
+T: I'm leaving that side alone. It's Chana's.
+U: Chana isn't here.
+T: No, but she'll want it when she is. She always comes in on that side, and she won't thank me if I'm standing in it.
+
+T: Two of the big ones, and one I thought was down and then it wasn't. And I didn't see where the last lot came up from.
+U: Who are you telling?
+T: Ishar. He'll want it in order, so I'm trying to get it in order.
+
+U: How long do they take, usually?
+T: Who, the others?
+U: Yes.
+T: It's never the same. I'd been here ages once before Vedel turned up, and I'd been round the whole place, and she said had I not seen her stick.
+
+T: You'll have to back me up about that one. The size of it. Kalak'll say I'm making it up.
+
+T: If they get here and I'm down the far end, you shout.
+U: What do I shout?
+T: I don't know, anything. Shout Taln.
+
+# part.alone
+U: You go round that place every time.
+T: What place?
+U: There! You walk, you walk, then you go round, and there is nothing there.
+T: That's Chana's bit.
+
+U: You didn't say today how many it was.
+T: Say it to who?
+U: To Ishar. You always say it to Ishar after.
+T: He can ask me when I see him.
+
+T: I've been working it out. If I sleep when it's quiet, and I only go over that side when I can hear something, I can get round all of it. It's a bit of a run, some of it.
+U: Until when?
+T: Well, for now.
+
+T: You can just say left. I know I've been saying Chana's.
+
+T: If it was one of them that got held up, all right. But Kalak can't stay in one place for five minutes, I'd have seen Kalak by now.
+U: Maybe he is stuck.
+T: What, all nine of them?
+U: It's big, this place.
+
+T: I did that side as well today. It's not any worse than this side. It's a bit steeper.
+
+# part.flat
+T: Left one, then that one, then back here. Left one, then that one, then back.
+U: You did left one already.
+T: Then that one.
+
+U: Before, when they hit you, you shouted. I always knew from it how bad it is.
+T: What did I shout?
+U: Nothing. It was only shouting.
+
+T: His foot's wrong. He's putting it down on the side.
+U: Whose foot?
+T: That one.
+U: That is your foot.
+T: Well, it wants looking at.
+
+U: You slept. You walked whole time and you hit two of them, and you were asleep, I called you and called you.
+T: Did any get in?
+
+T: Nobody goes in the Well. That's all it is, there isn't anything else to it. You stand here and nobody goes in.
+
+U: Your hand is open on back side.
+T: Does it shut?
+U: How do I know if it shuts? It's your hand!
+T: It shuts.
+
+U: You didn't eat again.
+T: He had something before.
+U: Who had?
+
+# part.over
+T: Nine of the copper and one of tin. And weigh it, don't go by the look of it.
+U: What copper?
+T: What?
+
+T: Twenty steps off from the river, and lower down than where you drink. And somebody's got to fill it in after, or it's not worth digging.
+
+T: Start them on spears. They'll all want a sword, everybody does, they've seen one somewhere. Give them a spear each and stand them next to somebody.
+
+U: Who do you tell this to?
+T: Tell what?
+U: With spears.
+T: I didn't say anything about spears.
+
+T: Not if the mould's wet. It'll go off in your face. You put it by the fire the night before, and then nobody's to touch it, not even to look.
+
+U: You say it when you sleep also. With copper.
+T: What do I say?
+U: Nine of it, and one of other one. And then you say it again.
+
+T: Half the time they won't have fire. You have to sit down with them and start from there, and it'll be raining, and they'll all want to have a go.
+U: Who will?
+T: What? Is somebody coming?
+
+T: Get it in even if it's green. It doesn't matter, green's all right. Get it in, and get it up the hill, and then you can sit down.
+
+U: Nine of copper.
+T: And one of tin.
+U: And after?
+T: After what?
+
+T: Get your shoulder in behind the next man's. No, behind it. And don't look down, you'll only see feet.
+
+T: Somebody's got to go round and tell them. And all the villages, not just the ones on the road.
+U: Tell them what?
+T: Give me a minute.
+
+U: Today you had shields first and then copper. Yesterday copper was first.
+T: Did I do the wells?
+
+T: Show them how you sew it up. It's the same as a sack, really, only it's wet, and he'll be shouting. Vedel can do it. If Vedel's there she can do it.
+
+T: And you tell them it's coming. You say that first, before the copper or anything. You go up to whoever it is and that's the first thing you say.
+U: What is coming?
+T: I don't know, I've only got up to there.
+
+T: There was more of it than that. There was a whole bit about wells.
 """
 
 

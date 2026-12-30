@@ -61,12 +61,35 @@ func _check_quiet() -> void:
 	await _fresh(&"meteor", true)
 	run.pause_menu.open()
 	_check("Free play: nobody talks, so there is no row for it", not run.pause_menu.row_texts().has(KitText.SAID_TITLE), "")
+	_check("Free play: and nothing is different here", not run.pause_menu._here.visible, "")
 	run.pause_menu.close()
 	meta.wipe()
 	await _at(&"shelf")
 	pause.open()
 	_check("Station: no row before anybody has said anything", not pause.row_texts().has(KitText.SAID_TITLE), "")
+	_check("Station: beside the rows, where he is and what is different here", _here_says([KitText.STATIONS[&"shelf"].name, KitText.TAKES[&"shelf"], KitText.STATIONS[&"shelf"].rule]), "")
 	pause.close()
+	var way: KitMarch.State = KitMarch.fresh(run.story.tuning, 8)
+	run.story.begin(run.story.tuning.stations[8], false, null, way)
+	pause.open()
+	await process_frame
+	await process_frame
+	var all: Array = way.without.map(func(id: StringName) -> String: return KitText.TAKES[id])
+	var high: float = (pause._cover.get_child(0).get_child(0) as Control).size.y
+	_check("Whole way: everything he goes without, once, and it fits", _here_says(all) and _here_says([KitText.HERE_WAY % 9]) and all.size() >= 7 and high <= 720.0
+			and _labels(pause._here).filter(func(l: Label) -> bool: return l.text == KitText.TAKES[&"count"]).size() == 1, "%d of them, %.0f high" % [all.size(), high])
+	pause.close()
+
+
+func _labels(under: Node) -> Array[Label]:
+	var out: Array[Label] = []
+	out.assign(under.find_children("*", "Label", true, false))
+	return out
+
+
+func _here_says(words: Array) -> bool:
+	var there: Array = _labels(pause._here).map(func(l: Label) -> String: return l.text)
+	return pause._here.visible and words.all(func(one: String) -> bool: return there.has(one))
 
 
 func _check_run() -> void:

@@ -131,6 +131,18 @@ func _check_spells() -> void:
 	await _let_run(3.0, false)
 	_check("Spells: with many of them on him it waits, but not past %.0f s" % tuning.spell_latest, waited and _came().size() == 1, _told())
 
+	# Nor while they are getting into the Well (P2-133).
+	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.ALL_FOUR, 0, &"plague")
+	run.wave = tuning.set_waves
+	swarm.clear_all()
+	progress._since_wave = tuning.spell_after + 1.0
+	run.watch.presses = true
+	progress._look_for_spell()
+	var at_well: bool = progress.in_spell()
+	run.watch.presses = false
+	progress._look_for_spell()
+	_check("Spells: with them at the Well it waits too", not at_well and progress.in_spell(), "")
+
 	# The first sets are smaller than the later ones.
 	var early: float = progress.wave_size(1)
 	_check("Spells: the first set is the smallest", early < progress.wave_size(4) and progress.wave_size(4) < progress.wave_size(7)

@@ -393,6 +393,13 @@ func tells_of_well() -> bool:
 	return not has_rule(KitStation.Rule.COUNT) and not has_rule(KitStation.Rule.WARNING) and (past == null or past.can_be_saved())
 
 
+## Whether he is told that the Thunderclast has got close to the Well. He is also
+## where nobody counts, without a number. On the whole way he is at any place: one Well
+## has to do for all nine (P2-133).
+func tells_of_stone() -> bool:
+	return (march != null or not has_rule(KitStation.Rule.WARNING)) and (past == null or past.can_be_saved())
+
+
 ## Whether his map shows somebody who stands here.
 func shows(at: Vector3) -> bool:
 	if dark:

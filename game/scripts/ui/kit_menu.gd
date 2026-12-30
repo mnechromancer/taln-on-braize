@@ -576,7 +576,7 @@ func _march_ended(held: bool) -> void:
 		_row(KitText.MARCH_ROW, "", MenuLook.TEXT, ask_march_try, &"march")
 	else:
 		_third_row(null)
-		_row(KitText.MARCH_BEGIN % _called(0), "", MenuLook.TEXT, _go_to_march.bind(KitMarch.fresh(run.story.tuning)), &"march")
+		_row(KitText.MARCH_BEGIN % _called(0), KitText.MARCH_AGAIN_LINE, MenuLook.TEXT, _go_to_march.bind(KitMarch.fresh(run.story.tuning)), &"march")
 	_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_rows[0].grab_focus()

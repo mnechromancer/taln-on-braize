@@ -193,12 +193,30 @@ func _check_thunderclast_near() -> void:
 	await _at(&"count")
 	_walks_at(least - 5.0)
 	await _ticks(20)
-	_check("Near: where nobody counts he isn't told", not run.watch.stone_is_near and near == 0 and run.aim_text() != KitText.AIM_WALKS_LEFT % ceili(run.watch.stone_left), run.aim_text())
+	_check("Near: where nobody counts he is told, and not how far", run.watch.stone_is_near and near == 1 and run.aim_text() == KitText.AIM_WALKS_NEAR, run.aim_text())
+	await _at(&"quiet_field")
+	_walks_at(least - 5.0)
+	await _ticks(20)
+	_check("Near: where nothing warns him he isn't", not run.watch.stone_is_near and near == 0 and run.aim_text() == KitText.AIM_WALKS, run.aim_text())
+	var way := KitMarch.new(run.story, KitMarch.fresh(run.story.tuning, 3))
+	run.story.march = way
+	_check("Near: on the whole way he is told there too", run.story.tells_of_stone() and not run.story.tells_of_well(), "")
+	run.story.march = null
+	way.free()
 
 
 func _check_near_on_screen() -> void:
 	await _begin()
 	await process_frame
+	var name_of: Label = hud._bars[&"well"].name
+	var before: String = name_of.text
+	run.well_health = run.tuning.well_health * 0.12
+	await process_frame
+	_check("Screen: with little of the Well left it says how much, in red", before == KitText.WELL and name_of.text == KitText.WELL_LOW % 12
+			and name_of.get_theme_color(&"font_color").r > name_of.get_theme_color(&"font_color").b + 0.2, "%s, %s" % [before, name_of.text])
+	run.well_health = run.tuning.well_health
+	await process_frame
+	_check("Screen: and with more of it only its name", name_of.text == KitText.WELL, name_of.text)
 	var plain: Color = hud._aim.get_theme_color(&"font_color")
 	_check("Screen: nothing blinks before", plain == KitHud.TEXT and (hud._bars[&"well"].icon as KitIcon).modulate == Color.WHITE, "")
 	_walks_at(run.tuning.watch_stone - 8.0)

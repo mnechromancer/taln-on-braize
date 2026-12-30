@@ -81,6 +81,13 @@ extends Resource
 @export_range(1, 50, 1) var far_every: int = 1
 @export_range(0, 20, 1) var far_given: int = 0
 
+@export_group("How he is by now")
+## Each of the four movements (KitTalk.PARTS) begins with so many stations Held.
+@export var part_from: Array[int] = []
+## The first piece about it is this many pieces into a run, the next so many later.
+@export_range(1, 50, 1) var part_first: int = 1
+@export_range(1, 50, 1) var part_every: int = 1
+
 @export_group("Memories")
 ## After a station he Held for the first time he may give one up. Off: he can't.
 @export var memories_on: bool = true

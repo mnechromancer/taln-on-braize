@@ -1944,6 +1944,20 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.47 — 2026-12-30 (P2-133: how he is by now, and three more strangers)
+
+Narrative Bible §2.3 has four movements: duty, realization, instrumentality, erosion. On the whole way they were there from the seventh place on. At the nine stations most of what a player hears (calls, remarks, stories) was the same at the first and at the last.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **How he is by now**: 33 pieces in four pools that come in the order they are written, one from the second quiet moment of a run on, then one after every four. With 0, 2, 4 and 6 stations Held the next pool begins. He leaves a side clear for Chana and wants to tell Ishar in order. Then he stops doing both, and works out how he gets round by himself. Then he sleeps while he walks and speaks of his own foot as somebody's. Last he says things over to nobody, out of order: nine of copper and one of tin, spears first, how far from the river. Toa'uma knows them by heart before he does | `KitTalk.PARTS`, `part`, `part_from`, `part_first`, `part_every`; `part.*` in the book | §2.3: "The player recognizes them before he does." None of it is canon text. Blind round 155, three sheets of fourteen: 14, 16 and 18 of 100 for a model |
+| 2 | The last of them begins again once all of it is said. On the whole way there is one piece of it, and on Roshar none | the same, `way.deep` | It is what he says over |
+| 3 | **The pause says where he is and what he goes without there**, with the pictures the HUD has: a line for each, or on the whole way with more than three of them only the name of each | `PauseMenu._show_here` | The third stranger at the ninth place of the whole way: eight pictures of 16 pixels, "none of them explained" |
+| 4 | Where nobody counts he is told now that the Thunderclast has got close to the Well, without a number: "It's nearly at the Well. Stop it", and Toa'uma calls. On the whole way at every place. At The Quiet Field nobody warns him, as before | `KitStory.tells_of_stone`, `KitWatch`, `KitText.AIM_WALKS_NEAR` | A quarter of an hour ended while Toa'uma told him how to get past the stones of a Fortress |
+| 5 | With less than 35 of 100 left the Well's bar says how much, in red | `KitHud._show_well`, `KitText.WELL_LOW` | "A tiny stub without a number": the run was over and he had looked at the Thunderclast's metres |
+| 6 | Nothing asks him to pick something while they are getting into the Well: a quiet spell begins once they aren't, or after 28 s as before | `KitProgress._look_for_spell` | A card with two ways to throw himself came up in the middle of it |
+| 7 | "3 sick" for "3 of theirs ill", and sick everywhere. "You keep your speed, 2 in a row". "6 of them burst". "Can't be hurt with this one now". "You won't get through that stone he has in front". "From The Shelf" says that it is all nine once more | `KitText`, the book | Of whom? Two of what? Leave what? |
+
 ### v2.46 — 2026-12-30 (P2-132: talk that isn't all one shape)
 
 What a player hears in a whole run was 34 of 100 for a model (blind round 140), with people's games at 16. The reason each time: "every exchange equally clipped, deadpan, neatly capped".

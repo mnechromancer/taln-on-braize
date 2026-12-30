@@ -18,7 +18,7 @@ const KIT_LINES: Dictionary[StringName, String] = {
 ## [name, line] by ability; &"left" and &"right" by kit.
 const LEFT: Dictionary[StringName, Array] = {
 	&"meteor": ["Strike", "A blow in front of you. Harder the faster you go."],
-	&"plague": ["Thorn", "A shot. In the body it makes them ill, in the eye it kills."],
+	&"plague": ["Thorn", "A shot. In the body it makes them sick, in the eye it kills."],
 	&"earth": ["Spikes", "Stone comes up in a short row in front of you."],
 	&"summon": ["Bolt", "Your army goes for whoever you hit."],
 }
@@ -30,8 +30,8 @@ const RIGHT: Dictionary[StringName, Array] = {
 }
 const ABILITIES: Dictionary[StringName, Array] = {
 	&"cairn": ["Cairn", "A stone they crowd round. Land on it and it throws you on."],
-	&"spores": ["Spores", "A cloud where you look. Whoever walks in falls ill and slows down."],
-	&"burst": ["Burst", "Everyone who is ill bursts."],
+	&"spores": ["Spores", "A cloud where you look. Whoever walks in falls sick and slows down."],
+	&"burst": ["Burst", "Everyone who is sick bursts."],
 	&"push": ["Push", "The wall in front of you slides until it meets stone. Push one into a Fortress to hurt it."],
 	&"tower": ["Tower", "Raise a tower on a lit seam. Each seam has its own kind."],
 	&"walk": ["Walk", "Hold on one of your towers. Look where you want it, let go. The tower gets up and walks there."],
@@ -82,9 +82,9 @@ const COMBOS: Dictionary[StringName, Array] = {
 	&"falling": ["Falling shot", "You looked down the sight in the air. Time slows, and every thorn is full."],
 	&"spring": ["Springboard", "You landed on one of your own, and it threw you on."],
 	&"pack": ["Pack", "Your hounds ran to where you landed."],
-	&"foul": ["Foul stones", "You put spores on a tower. Whoever its stones hit falls ill."],
+	&"foul": ["Foul stones", "You put spores on a tower. Whoever its stones hit falls sick."],
 	&"perch": ["Perch", "You draw twice as fast on top of a tower."],
-	&"carry": ["Carriers", "Your hound bit a sick one and made the next one ill."],
+	&"carry": ["Carriers", "Your hound bit a sick one and made the next one sick."],
 	&"lit": ["In the light", "One of your soldiers has a lantern. A thorn anywhere on whoever stands in its light is as good as in the eye."],
 	&"rampart": ["Rampart", "Your slings throw farther beside a wall."],
 	&"mason": ["Mason", "One of yours carries a lantern, and mends your walls and towers."],
@@ -107,7 +107,7 @@ const TIPPED := "You tipped it over"
 ## They go on from its name; where it has none, `state_alone` makes a sentence of its own.
 const STATE_SHUT := "knows this kit. {switch}"
 ## The same where he can't.
-const STATE_SHUT_WAIT := "knows this one. Leave it for now"
+const STATE_SHUT_WAIT := "can't be hurt with this one now"
 const STATE_STUCK := "is stuck. Hit it now"
 const STATE_TIPPED := "is on its side. Hit it now"
 const WON := "Better minions"
@@ -142,6 +142,8 @@ const AIM_OUTPOSTS_LEFT := "%d Fortresses to go: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
 const AIM_BREAKER := "Bring the Thunderclast down."
 ## While they are at it.
+## Over its bar once little of it is left.
+const WELL_LOW := "Well  %d%%"
 const AIM_WELL := "Get them away from the Well."
 ## On the whole way (P2-81): one of them is enough, and at its end his wall.
 const MARCH_AIM_ANY := "Break one Fortress. Any of them."
@@ -150,6 +152,8 @@ const MARCH_AIM_MARK := "Put a mark up:  {f}"
 const AIM_BREAKER_SOON := "Bring the Thunderclast down. It gets up in %d s."
 const AIM_GOES_SOON := "Bring the Thunderclast down. It goes for the Well in %d s."
 const AIM_WALKS := "Bring it down before it gets to the Well."
+## Close to it, where nobody can say how close.
+const AIM_WALKS_NEAR := "It's nearly at the Well. Stop it."
 const AIM_WALKS_LEFT := "Bring it down. It has %d m left to the Well."
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
@@ -291,6 +295,8 @@ const TAKES: Dictionary[StringName, String] = {
 	&"parting": "Half of them aren't there", &"descent": "No daylight", &"muster": "Soldiers fall in seconds",
 	&"stair": "No names, no picking", &"count": "Nobody counts",
 }
+## In the pause, over what he goes without.
+const HERE_WAY := "The whole way, %d of 9"
 const ALSO_TITLE := "%s, and without what?"
 const ALSO_NOTE := "%s\nPick one more thing to go without."
 const ALSO_NOTE_BACK := "%s\nPick one more thing to go without. Hold the Well, and a memory comes back to you."
@@ -307,6 +313,7 @@ const MARCH_LINE := "All nine in a row. After each you go without one more thing
 const MARCH_ABOUT := "At each place you break one Fortress, or the Thunderclast. You have one Well for all nine, and it gets a little back in between. After each place you pick one thing to go without until the end, and which kit hits a third harder for it. It takes about a quarter of an hour, and you can stop after any place."
 const MARCH_BEGIN := "From %s"
 const MARCH_ON := "Go on to %s"
+const MARCH_AGAIN_LINE := "All nine once more, with a full Well."
 const MARCH_ANEW := "Again from %s"
 const MARCH_ANEW_LINE := "With what you'd given up by then."
 const MARCH_OVER_LINE := "The way you're on is gone then."
@@ -489,6 +496,7 @@ const NAMELESS: Dictionary[StringName, String] = {
 	&"others": "Break the other two.",
 	&"breaker": "Bring that one down.",
 	&"walks": "It walks. Stop it.",
+	&"near": "It's nearly at the Well. Stop it.",
 }
 ## And what they are called there.
 const THIS_ONE := "this one"
@@ -516,11 +524,11 @@ const KNACKS: Dictionary[StringName, Array] = {
 	&"twice": ["Twice", "Your Cairn takes two landings before it bursts."],
 	&"ahead": ["Straight on", "Land fast and you throw a whole line of them. Your walls slide."],
 	&"clouds": ["Clouds", "Whoever bursts leaves a small cloud behind."],
-	&"gaze": ["In the eye", "Hit an eye with a full thorn, and everyone near falls ill."],
+	&"gaze": ["In the eye", "Hit an eye with a full thorn, and everyone near falls sick."],
 	&"returns": ["There and back", "A wall you push comes back to where it stood."],
 	&"rubble": ["Loose stone", "When they break a stone of your wall, it falls on them."],
 	&"last": ["Last blow", "Whoever of yours falls strikes everyone round him once more."],
-	&"sick": ["Sick stones", "Your bolts and your slings make them ill."],
+	&"sick": ["Sick stones", "Your bolts and your slings make them sick."],
 }
 const KNACK_TITLE := "%s, another way"
 const KNACK_LINE := "Pick one for this run."
@@ -553,7 +561,7 @@ const HINT_SWITCH := "{switch}. The one you put away fights by itself."
 const HINT_AUTO := "Your other kits fight by themselves. To stop one, or set it going again: {auto}."
 
 const IN_TIME := "You keep your speed"
-const IN_A_ROW := "%d in one go"
+const IN_A_ROW := "You keep your speed, %d in a row"
 ## His two ways out, under any kit, and what the leap is in the air.
 const WAYS_OUT: Dictionary[StringName, String] = {&"leap": "Leap", &"drop": "Drop", &"under": "Under", &"up": "Up"}
 ## Under the first look at a place.
@@ -565,12 +573,12 @@ const SPEED := "%d"
 const SPEED_TOLD := "%d m/s"
 const CHAIN := "×%d"
 const CRUSHED := "%d crushed"
-const BURST := "%d burst in one go"
-const FELL_ILL := "%d fell ill"
+const BURST := "%d of them burst"
+const FELL_ILL := "%d fell sick"
 ## Struck at The Parting, and nobody was there.
 const NOT_THERE := "%d not there"
 const FAR := "%d m"
-const ILL := "%d of theirs ill"
+const ILL := "%d sick"
 const STONE := "%d stone"
 const MOTES := "%d motes   %d of %d"
 const EYE_OPENS := "An eye opens %s. Shoot it"
@@ -587,7 +595,7 @@ const RAISE_AGAIN := "{right}   Raise it again   %d stone"
 const NO_MOTES := "You need %d motes"
 const ARMY_FULL := "Your army is full"
 const NOBODY := "You have nobody to send"
-const NONE_ILL := "Nobody is ill yet"
+const NONE_ILL := "Nobody is sick yet"
 const GIANT_NEEDS := "Four or more, close together"
 const NOT_NOW := "Not down here"
 const OUTPOST_FELL := "The Fortress%s is down"

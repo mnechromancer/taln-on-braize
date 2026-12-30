@@ -15,6 +15,11 @@ signal closed
 
 const WIDTH := 360.0
 const SHADE := 0.45
+## What is different here, beside the rows, at his stations and on Roshar (P2-133).
+const HERE_WIDTH := 400.0
+## With more than so many things there is only what each takes, or it is too high.
+const HERE_LINES := 4
+const HERE_APART := 28
 const ICONS: Dictionary[StringName, StringName] = {
 	&"go_on": &"go_on", &"report": &"report", &"settings": &"settings", &"controller": &"controller", &"talk": &"talk", &"said": &"said",
 	&"start_over": &"again", &"quit": &"quit",
@@ -42,6 +47,7 @@ var pending: bool = false
 
 var _cover: ColorRect
 var _rows: Dictionary[StringName, Button] = {}
+var _here: VBoxContainer
 ## The row that waits for its second press, and for how long yet.
 var _armed: StringName = &""
 var _armed_left: float = 0.0
@@ -158,6 +164,7 @@ func open() -> void:
 	_rows[&"talk"].visible = station is KitRun and (station as KitRun).story.is_on()
 	_rows[&"said"].visible = _rows[&"talk"].visible and said.has_any()
 	_show_talk()
+	_show_here()
 	UiSounds.play(&"ui_press", self)
 	_cover.visible = true
 	get_tree().paused = true
@@ -217,6 +224,48 @@ func _show_talk() -> void:
 	MenuLook.set_icon(_rows[&"talk"], TALK_ICONS[Meta.state().talk_much])
 
 
+## Where he is, and everything he goes without there: on the whole way that is a lot
+## to keep in mind, and the HUD has only small pictures of it.
+func _show_here() -> void:
+	for old: Node in _here.get_children():
+		_here.remove_child(old)
+		old.queue_free()
+	var story: KitStory = (station as KitRun).story if station is KitRun else null
+	_here.visible = story != null and story.is_on()
+	if not _here.visible:
+		return
+	var about: Dictionary = KitText.station(story.station.id)
+	_here.add_child(MenuLook.title(about.name, 2, MenuLook.HONOR))
+	if story.march:
+		_here.add_child(MenuLook.label(KitText.HERE_WAY % (story.march.state.at + 1), 15, MenuLook.TEXT))
+	_here.add_child(_thing(about.icon, "" if story.is_past() else KitText.TAKES[story.station.id], about.rule))
+	var more: Array[KitStation] = story.without.filter(func(one: KitStation) -> bool: return one != story.station)
+	for one in more:
+		_here.add_child(_thing(KitText.STATIONS[one.id].icon, KitText.TAKES[one.id], KitText.ALSO[one.id][1] if more.size() < HERE_LINES else ""))
+
+
+func _thing(icon: StringName, called: String, line: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	var picture: KitIcon = KitIcons.image(icon, 2)
+	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(picture)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override(&"separation", 0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	if not called.is_empty():
+		words.add_child(MenuLook.label(called, 16, MenuLook.SAID))
+	if line.is_empty():
+		row.add_child(words)
+		return row
+	var about: Label = MenuLook.label(line, 14, MenuLook.TEXT)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.custom_minimum_size.x = HERE_WIDTH - picture.custom_minimum_size.x - 12.0
+	words.add_child(about)
+	row.add_child(words)
+	return row
+
+
 ## What the rows say, in order (for checks).
 func row_texts() -> Array[String]:
 	var texts: Array[String] = []
@@ -237,13 +286,23 @@ func _build() -> void:
 	var column: VBoxContainer = MenuLook.panel(self, SHADE)
 	_cover = MenuLook.cover_of(column)
 	column.add_child(MenuLook.title(UiText.PAUSE_TITLE, 2, MenuLook.HONOR))
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override(&"separation", HERE_APART)
+	column.add_child(both)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override(&"separation", 12)
+	both.add_child(rows)
+	_here = VBoxContainer.new()
+	_here.add_theme_constant_override(&"separation", 9)
+	both.add_child(_here)
 	for id: StringName in UiText.PAUSE_ROWS:
 		var row: Button = MenuLook.button(UiText.PAUSE_ROWS[id], WIDTH, ICONS[id])
 		row.pressed.connect(press.bind(id))
-		column.add_child(row)
+		rows.add_child(row)
 		_rows[id] = row
 	_rows[&"settings"].visible = false
 	_rows[&"controller"].visible = false
 	_rows[&"talk"].visible = false
 	_rows[&"said"].visible = false
+	_here.visible = false
 	column.add_child(MenuLook.label(UiText.PAUSE_HINT, 13, MenuLook.TEXT))

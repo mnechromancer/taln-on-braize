@@ -223,6 +223,9 @@ func in_spell() -> bool:
 func _look_for_spell() -> void:
 	if _in_spell or not _in_sets() or _wave_of_set() != tuning.set_waves or _since_wave < tuning.spell_after:
 		return
+	# Nobody asks him anything while they are getting into the Well (P2-133).
+	if run.watch.presses and _since_wave < tuning.spell_latest:
+		return
 	# Without a quiet spell he still gets what it would have brought.
 	_in_spell = run.story.has_rule(KitStation.Rule.SLEEP) or _since_wave >= tuning.spell_latest \
 			or run.swarm().query_count_in_radius(run.taln().global_position, tuning.spell_near) < tuning.spell_few

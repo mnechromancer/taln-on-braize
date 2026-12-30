@@ -91,7 +91,6 @@ const LONG_WAIT := 1.0
 ## What was said last is still shown with a line that comes this soon after it.
 const LINE_KEPT := 1.0
 ## Things he does without are drawn this faint.
-const GONE := Color(0.72, 0.72, 0.72)
 ## How long a button that isn't ready shakes when he presses it, how far, how fast.
 const NO_SECONDS := 0.28
 const NO_FAR := 3.0
@@ -367,7 +366,6 @@ func _card_of_way(way: KitMarch.State) -> void:
 	_without.add_child(_text(KitText.MARCH_LEG % (way.at + 1), 15, TEXT))
 	for id in way.without:
 		var icon: KitIcon = KitIcons.image(KitText.STATIONS[id].icon, 1)
-		icon.modulate = GONE
 		_without.add_child(icon)
 	if not way.without.is_empty():
 		var newest: StringName = way.without[-1]
@@ -1281,6 +1279,11 @@ func _show_well() -> void:
 	# Whoever got in shows for a moment, also where nobody warns him.
 	var lit: float = beat * 0.8 if now else _well_lost.fresh()
 	(bar.icon as KitIcon).modulate = Color.WHITE.lerp(KitLook.foe_light(), lit)
+	# A little of it left is hard to see in a bar: then it says so (P2-133).
+	var low: bool = run.story.tells_of_well() and share < run.story.talk.tuning.well_low and run.layout.goal == KitMapLayout.Goal.WELL
+	var called: Label = bar.name
+	called.text = KitText.WELL_LOW % ceili(share * 100.0) if low else String(bar.caption)
+	called.add_theme_color_override(&"font_color", KitLook.foe_crack().lerp(TEXT, 0.35 * beat) if low else NAME)
 	_aim.add_theme_color_override(&"font_color", TEXT.lerp(KitLook.foe_crack(), 0.35 + 0.65 * beat) if run.watch.stone_is_near or run.says_well() else TEXT)
 
 

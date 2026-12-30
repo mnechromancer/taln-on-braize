@@ -17,6 +17,9 @@ var talks: Array[String] = []
 
 
 func _run() -> void:
+	# How he is by now comes in between (P2-133); it has its own check at the end.
+	var part_first: int = tuning.part_first
+	tuning.part_first = 1000
 	_check_book()
 	_check_voices()
 	_check_kept()
@@ -30,12 +33,13 @@ func _run() -> void:
 	await _check_cut()
 	await _check_more()
 	await _check_memories()
+	tuning.part_first = part_first
+	await _check_parts()
 	print("")
 	print("MANUAL  Whether the lines can be read in a fight, and whether it is too much or too little.")
 
 
-func _at(id: StringName) -> void:
-	var station: KitStation = story_tuning.station(id)
+func _at(id: StringName, station: KitStation = story_tuning.station(id)) -> void:
 	paused = false
 	Engine.time_scale = 1.0
 	if is_instance_valid(run):
@@ -74,6 +78,54 @@ func _until(what: Callable, most: float) -> bool:
 
 
 # --- the words -------------------------------------------------------------------
+
+## The four movements of the Narrative Bible, by how many stations he has Held.
+func _check_parts() -> void:
+	meta.wipe()
+	await _at(&"shelf")
+	var talk: KitTalk = run.story.talk
+	var got: Array[StringName] = []
+	for held in story_tuning.stations.size() + 1:
+		meta.stations_held.assign(story_tuning.stations.slice(0, held).map(func(one: KitStation) -> StringName: return one.id))
+		if not got.has(talk.part()):
+			got.append(talk.part())
+	_check("How he is: one after the other, as he Holds more of them", got == KitTalk.PARTS, str(got))
+	_check("How he is: each has enough for its runs", KitTalk.PARTS.all(func(pool: StringName) -> bool: return KitTalkText.pieces(pool).size() >= 5), "")
+	meta.stations_held.clear()
+	var at: Array[int] = _parts_of(talk)
+	_check("How he is: not the first thing in a run, then every so often", at == [tuning.part_first, tuning.part_first + tuning.part_every, tuning.part_first + 2 * tuning.part_every], str(at))
+	_check("How he is: in the order they are written, on from there in the next run", (meta.talk_used[&"part.duty"] as Array).map(func(i: Variant) -> int: return int(i)) == [0, 1, 2], str(meta.talk_used))
+	talk.reset()
+	talk._turn = 0
+	at = _parts_of(talk)
+	_check("How he is: all said, there is none until he is another", at.size() == KitTalkText.pieces(&"part.duty").size() - 3 and talk.part() == &"", str(at))
+	meta.stations_held.assign(story_tuning.stations.map(func(one: KitStation) -> StringName: return one.id))
+	meta.talk_used[&"part.over"] = range(KitTalkText.pieces(&"part.over").size())
+	talk.reset()
+	talk._turn = 0
+	at = _parts_of(talk)
+	_check("How he is: what he says over begins again", at.size() == 3 and (meta.talk_used[&"part.over"] as Array).slice(-3).map(func(i: Variant) -> int: return int(i)) == [0, 1, 2], "%s, %s" % [at, meta.talk_used[&"part.over"]])
+	var way := KitMarch.new(run.story, KitMarch.fresh(story_tuning, 0))
+	run.story.march = way
+	_check("How he is: on the whole way it is that one's to say", talk.part() == &"", "")
+	run.story.march = null
+	way.free()
+	await _at(story_tuning.past[0].id, story_tuning.past[0])
+	_check("How he is: nothing of it on Roshar, where it was before all this", run.story.talk.part() == &"" and run.story.talk._aside() == &"", "")
+
+
+## The pieces of a run, by their number, that were about how he is.
+func _parts_of(talk: KitTalk) -> Array[int]:
+	var out: Array[int] = []
+	for i in 12:
+		meta.talk_line = 0
+		talk._say_next()
+		if talk._name in KitTalk.PARTS:
+			out.append(talk._turn)
+		talk._name = &""
+		talk._lines.clear()
+	return out
+
 
 func _check_book() -> void:
 	var book: Dictionary[StringName, Array] = KitTalkText.book()
@@ -118,7 +170,7 @@ func _check_book() -> void:
 	known.append_array(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
-		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone"] or MOMENTS.has(parts[-1])))
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone"] or KitTalk.PARTS.has(name) or MOMENTS.has(parts[-1])))
 	var pieces: int = 0
 	for name in book:
 		pieces += book[name].size()

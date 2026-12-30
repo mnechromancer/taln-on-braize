@@ -72,7 +72,7 @@ func _see_the_stone(well: Vector3) -> void:
 	var at: Vector3 = stone.global_position
 	stone_left = maxf(0.0, Vector2(at.x - well.x, at.z - well.z).length() - KitRun.STONE_IN) if _run.breaker_walks and not stone.is_down else INF
 	var was: bool = stone_is_near
-	stone_is_near = stone_left < _run.tuning.watch_stone and _run.story.tells_of_well()
+	stone_is_near = stone_left < _run.tuning.watch_stone and _run.story.tells_of_stone()
 	if stone_is_near:
 		cost = _run.tuning.well_health
 		nearest = at
