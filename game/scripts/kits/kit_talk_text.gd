@@ -41,6 +41,7 @@ const LETTERS: Dictionary[String, StringName] = {"T:": TALN, "U:": TOAUMA, "O:":
 const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"horse": {"from": 0, "at": &"shelf", "tells": TALN, "word": "Horse.", "memory": "The gray horse", "kit": &"meteor", "enough": 4},
 	&"day": {"from": 0, "tells": TALN, "word": "Going up."},
+	&"shout": {"from": 0},
 	&"left": {"from": 0},
 	&"roof": {"from": 0, "tells": TALN, "word": "Roof.", "memory": "The roofs", "kit": &"meteor"},
 	&"body": {"from": 1, "at": &"watch"},
@@ -48,19 +49,25 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
 	&"crack": {"from": 1},
+	&"door": {"from": 1, "tells": TALN, "word": "Harl's foot."},
 	&"knock": {"from": 2},
 	&"who": {"from": 2},
+	&"hill": {"from": 2, "tells": TOAUMA, "word": "Shovels."},
 	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
 	&"guess": {"from": 2},
+	&"eels": {"from": 2, "tells": TALN, "word": "Eels."},
 	&"recruits": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Soldiers.", "memory": "The first thirty-six", "kit": &"summon", "enough": 3},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
 	&"boots": {"from": 3, "tells": TALN, "word": "Boots.", "memory": "The boots", "kit": &"summon"},
+	&"thistle": {"from": 3, "tells": TALN, "word": "Thistles."},
 	&"song": {"from": 4, "memory": "His grandmother's song", "kit": &"plague"},
 	&"rain": {"from": 4, "tells": TALN, "word": "Rain.", "memory": "Jezrien in the rain", "kit": &"summon"},
 	&"woman": {"from": 4, "at": &"parting"},
 	&"pot": {"from": 4, "at": &"descent", "tells": TALN, "word": "Your grandmother."},
+	&"mouthful": {"from": 4, "tells": TALN, "word": "Boot in his mouth."},
 	&"keep": {"from": 4},
 	&"tooth": {"from": 5},
+	&"chicken": {"from": 5},
 	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
 	&"nine": {"from": 6, "at": &"stair"},
 	&"name": {"from": 7, "memory": "His name", "kit": &"all"},
@@ -607,6 +614,143 @@ T: Does it hurt, being in there?
 U: It's small.
 T: Can I do anything?
 U: You can walk slower.
+
+# shout
+U: Look at this one! What is he for? He has arm like wet branch! Go home!
+T: He can't hear you.
+U: He looked!
+T: He looked at me, I've just hit him.
+
+U: And you, with face! Yes! Who gave you this? Give it back!
+T: Which one are you shouting at?
+U: All of them. I go from left to right.
+
+T: You don't have to shout in my ear.
+U: Where else do I shout? This is where my pot is!
+T: Well, shout the other way.
+U: There is nobody other way!
+
+U: You shout at one.
+T: I'm no good at it.
+U: Do it! That one, with knees!
+T: Er. You've got, um. He has got big knees, hasn't he?
+U: That was terrible.
+
+# hill
+U: I was biggest hill from here to sea! People came to look at me with food!
+T: You said there was a bigger one.
+U: That was ridge! Ridge isn't hill, ridge is only long!
+
+T: What did they do, then, when they'd come and looked at you?
+U: They sat. They ate egg. They said "what wind!" and went home.
+T: Did you do the wind?
+U: I did some of it.
+
+U: One time king came to me. He wanted me lower, so he could see his one house from his other house.
+T: What did you do?
+U: I was hill! What does hill do? I stood there! He had forty men with shovels!
+T: And?
+U: They made hole.
+
+T: Which king was it, with the shovels?
+U: Small one, with ear.
+T: What do you mean, with ear?
+U: One! He had one! Are you listening or are you kicking that fellow?
+
+# door
+T: I got bitten on the eye once. Right on the lid! I was carrying one end of a door.
+U: Did you put down door?
+T: I put it down on Harl, yes.
+
+U: What was it that bites on eye?
+T: I don't know, some beetle. They were living in the door! Nobody'd told us! You don't look, do you, somebody gives you a door and you carry it.
+U: I'd look.
+
+T: Harl wouldn't speak to me after that door. He'd a foot like a loaf. He used to get it out and show it to people.
+U: He showed me.
+T: You weren't there!
+U: Somebody showed me foot!
+
+T: If I get hold of whoever tied this strap I'll make him eat it. Look at that! That's four knots!
+U: You tied it.
+T: I never tie it like that!
+
+# eels
+T: First day off I get, I'm going to get a barrel and some eels, and I'm going to stand at the bottom of that road by the bridge and shout "eels."
+U: You hate eel.
+T: I don't have to eat them, do I?
+
+T: My uncle did it, with the eels. He'd got four barrels by the end, and a hat. People used to come from right over the other side of the river just to shout at him.
+U: Why?
+T: Well, they weren't eels, were they!
+
+U: What were they, in barrels of your uncle, if not eel?
+T: I don't know! He'd never say! He'd go "they're long and they're wet, what more do you want?"
+
+U: When you do eels, I want to stand in front.
+T: Of what?
+U: Of eel shop! I shout and you do eels. Eels! Fat eels! You see? They'd all come!
+T: They're all coming now.
+U: Eels!
+
+# thistle
+T: There was this cook, Marrow, and he'd got it into his head you could eat thistles. All of it, roots and everything. He did them in a pot this big.
+U: Can you?
+T: No!
+
+T: So we're all up on the wall being sick, from these thistles, and this officer comes along, lovely boots, and he says who's in charge here. And nobody was!
+U: You were.
+T: I was being sick as well!
+
+U: And cook, with thistles? What did they do to him?
+T: Nothing! They had him do it again for the other lot. He said we hadn't had the right sort of thistle.
+T: He went on about it for weeks, he'd come up to you with one in his hand and go "now feel that."
+
+T: I've had worse than the thistles, mind. I had a horse once, that was worse.
+U: You ate horse?
+T: I didn't know it was a horse! It was in a pie!
+
+# mouthful
+T: I had a bet on with Tam that he couldn't get a whole boot in his mouth.
+U: Why?
+T: I don't know, it was raining.
+U: And could he?
+T: He got it in all right.
+
+T: We had to cut the boot off Tam in the end. And it wasn't even his! He'd picked up the sergeant's.
+T: So there's Tam with half a boot sticking out of his face and the sergeant going up and down the line in one sock, shouting.
+
+U: Who got money, for boot in mouth?
+T: What money?
+U: From bet!
+T: Oh. It wasn't for money, it was for who did the latrine.
+U: So who did latrine?
+T: We all did, once he'd found out about the boot.
+
+U: One man sat on me and took off boots and went in water, and he never saw them again.
+T: What did you do with them?
+U: I had them! They were mine! I had whole tree full of boots!
+
+# chicken
+U: You shouted in sleep again. You said "not chicken."
+T: I never.
+U: Twice!
+T: What chicken?
+U: I don't know what chicken! I'm asking you what chicken!
+
+T: I haven't slept since we got here.
+U: You slept standing up. You leaned on that big one until he fell over.
+T: I was pushing him!
+U: You snored!
+T: That's how I breathe when I'm pushing!
+
+T: There was a chicken, now you say it. At my aunt's. It used to wait behind the door for you. I've still got a mark, look. Well, you can't see it, it's round the back.
+U: I'm round back! I've seen it! I thought it was from spear!
+
+U: You stand here with all these and you're afraid of chicken.
+T: You never met it!
+U: I'd sit on it.
+T: You'd have to catch it first.
 
 # name
 U: What does it mean, Taln?

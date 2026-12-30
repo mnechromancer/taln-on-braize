@@ -1944,6 +1944,14 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.28 — 2026-12-30 (P2-114: seven loud talks)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Seven new talks, 28 pieces: what Toa'uma shouts at them, one end of a door, who came to look at Toa'uma, a barrel of eels, the cook and his thistles, a bet with Tam, not the chicken. None of them is a memory he can give up | `KitTalkText`, `KitText.TALKS` | Judged alone, quiet talks written for this were called a model's 19 times in 26, these 6 times in 16, talk by people 5 times in 16. And they are the first ones that are funny out loud |
+| 2 | Seven icons for them | `story.txt` | Each talk has its picture in "What they've said" |
+| 3 | "What they've said" has six pictures beside each other instead of five | `SaidMenu.BESIDE` | With 37 talks it was 760 pixels tall |
+
 ### v2.27 — 2026-12-30 (P2-113: what three strangers didn't understand at The Long Watch, Ninefold Descent and The Unlettered Stair)
 
 Three judges who don't know the game looked at 21 to 35 pictures of a bot's run each.

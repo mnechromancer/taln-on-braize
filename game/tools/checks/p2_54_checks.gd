@@ -194,7 +194,7 @@ func _check_talk() -> void:
 	meta.talk_topic = &"horse"
 	_check("Talk: two at once and no more", talk.topic() == &"day" and talk.open_talks() == ([&"horse", &"day"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 3
-	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"left" and talk.open_talks() == ([&"horse", &"day", &"left"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
+	_check("Talk: with three, of the others it is the one they told least of", talk.topic() == &"shout" and talk.open_talks() == ([&"horse", &"day", &"shout"] as Array[StringName]), "%s of %s" % [talk.topic(), talk.open_talks()])
 	talk.tuning.at_once = 2
 	meta.talk_told = {&"horse": 1}
 	meta.talk_topic = after

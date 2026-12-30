@@ -7,7 +7,7 @@ extends SettingsPage
 ## From the pause and from the stations screen.
 
 const RUN := &"run"
-const BESIDE := 5
+const BESIDE := 6
 const TILE := Vector2(66.0, 60.0)
 const APART := 6
 const PANE := Vector2(600.0, 520.0)

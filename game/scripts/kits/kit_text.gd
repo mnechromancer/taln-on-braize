@@ -448,6 +448,13 @@ const TALKS: Dictionary[StringName, Array] = {
 	&"crack": ["The crack in the pot", &"crack"],
 	&"knock": ["Somebody knocks", &"knock"],
 	&"keep": ["Who keeps watch", &"keep"],
+	&"shout": ["What Toa'uma shouts at them", &"shout"],
+	&"hill": ["Who came to look at Toa'uma", &"hill"],
+	&"door": ["One end of a door", &"door"],
+	&"eels": ["A barrel of eels", &"eels"],
+	&"thistle": ["The cook and his thistles", &"thistle"],
+	&"mouthful": ["A bet with Tam", &"mouthful"],
+	&"chicken": ["Not the chicken", &"chicken"],
 }
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {
