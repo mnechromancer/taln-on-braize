@@ -323,6 +323,27 @@ func _check_kept() -> void:
 	_check("Kept: every third place he can begin again from, with no less than this in the Well", int(meta.march_third.get("at", -1)) == 3
 			and is_equal_approx(float(meta.march_third.well), march.third_well) and is_equal_approx(float(meta.march.well), 0.2), "%s" % [meta.march_third])
 	await _on(way)
+	await _ticks(100)
+	run.well_health = run.tuning.well_health * 0.15
+	await _seconds(KitMarch.KEEPS_EVERY + 0.5)
+	var old: KitRun = run
+	run.pause_menu.open()
+	run.pause_menu.press(&"start_over")
+	run.pause_menu.press(&"start_over")
+	for i in 300:
+		await process_frame
+		if current_scene is KitRun and current_scene != old and (current_scene as KitRun).hand:
+			break
+	run = current_scene as KitRun
+	_adopt()
+	await _ticks(3)
+	_check("Kept: started over from the pause, he is at the same place, without the same, and the Well is no fuller for it (P2-154)", run.story.march != null and run.story.march.state.at == 3
+			and Array(run.story.march.state.without) == Array(way.without) and absf(run.well_health / run.tuning.well_health - 0.15) < 0.02 and menu.asks == &"",
+			"at %d, %.2f of the Well" % [run.story.march.state.at if run.story.march else -1, run.well_health / run.tuning.well_health])
+	unload_current_scene()
+	run = null
+	await process_frame
+	await _on(way)
 	run._end(Cycle.Outcome.CLOSED)
 	await _until_screen(&"end")
 	_check("Kept: with the Well dark the way is over, from its third he can go again", meta.march.is_empty() and int(meta.march_third.at) == 3 and menu.option_texts()[0].contains(KitText.STATIONS[&"quiet_field"].name)

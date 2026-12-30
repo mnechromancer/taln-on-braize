@@ -827,6 +827,7 @@ func go_again() -> void:
 		return
 	else:
 		_same = [run.began_with, run.has_everything()]
+	Cycle.director().scene_override = KitMapLayout.scene_of(run.layout.id)
 	_start_over()
 
 
