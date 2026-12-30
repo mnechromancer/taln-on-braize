@@ -323,7 +323,7 @@ func _check_said() -> void:
 		bets.ask(KitBets.kind_of(KitBets.CROWD))
 		await _until(func() -> bool: return bets._said, 25.0)
 		early.append_array(said)
-	_check("Said: then the best he had, and his last", early.has("taln: I've had thirteen.") and early.has("taln: How many was that, nine?"), str(early))
+	_check("Said: then the best he had, and his last", early.any(func(line: String) -> bool: return line.begins_with("taln: I've had thirteen")) and early.has("taln: How many was that, nine?"), str(early))
 	heard.clear()
 	bets.state = KitBets.State.WAITS
 	bets.ask(KitBets.kind_of(KitBets.CROWD))

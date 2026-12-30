@@ -1944,6 +1944,19 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.46 — 2026-12-30 (P2-132: talk that isn't all one shape)
+
+What a player hears in a whole run was 34 of 100 for a model (blind round 140), with people's games at 16. The reason each time: "every exchange equally clipped, deadpan, neatly capped".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | About 340 of the 1,200 pieces written again in place: calls that aren't urgent, remarks, what he finds again, memories, the whole way, bets, lights, lands, and 62 pieces of the stories. A long line second or in the middle, two of them talking past each other, one line alone, a plain dull answer. Urgent calls stay short | `KitTalkText.BOOK` | On their own (rounds 143 to 146, 150, 151): 19 of 24 sheets got 8 to 30 of 100, five 55 to 68. Those were full of "and, and then" up to an odd last detail, so 28 pieces were made plainer |
+| 2 | One of them only asking back ("What hat?") in 146 pieces instead of 246 | the same | The strict judges named that rhythm most |
+| 3 | "Begin the story again" says on its row what it clears | `KitText.STORY_AGAIN_ROW` | A stranger only found out on the next screen |
+| 4 | "2 waves, then quiet" | `KitText` | "A break for whom?" |
+
+Measured after it, two whole stories by the bot, calls included (round 147): 12, 18, 18, 18, 18, 22, 22 and 45 of 100, none of eight over 50. People's games: 8, 12, 12. **Side by side with a game by people it is still found**, 11 of 15 times (rounds 148, 149), 6 of 7 (152) and, with every name taken off, 7 of 7 (153). The reason there: ours is polished and even, the other has slips and loose jokes.
+
 ### v2.45 — 2026-12-30 (P2-131: the screens between two runs, and The Pass)
 
 A stranger got the pictures of all fourteen screens between two runs, in the order somebody comes to them, and said for each what they would press and why.

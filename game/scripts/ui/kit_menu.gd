@@ -309,7 +309,7 @@ func ask_story() -> void:
 	if back or open.is_empty() or story.tuning.try_on or run.pause_menu.said.has_any():
 		_two_columns((WIDTH - APART) * 0.5)
 	if open.is_empty():
-		_row(KitText.STORY_AGAIN, "", MenuLook.DIM, ask_over, &"again")
+		_row(KitText.STORY_AGAIN, KitText.STORY_AGAIN_ROW, MenuLook.DIM, ask_over, &"again")
 	if back and (KitMarch.TUNING.on or not open.is_empty()):
 		_row(KitText.AGAIN_ROW, "", MenuLook.TEXT, ask_again, &"tally")
 	if story.tuning.try_on:

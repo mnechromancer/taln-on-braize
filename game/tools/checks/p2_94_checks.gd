@@ -420,8 +420,11 @@ func _check_talk() -> void:
 	for place in places:
 		for i in 20:
 			_quiet_but_what_he_left(place)
-			run.story.talk._since_remark = 1.0e6
+			# The gap between two of them is left out, but not the time one takes to say.
+			run.story.talk._since_remark = 0.0 if run.story.talk.is_talking() else 1.0e6
 			run.story.talk._since_call = 1.0e6
+			# No story in between: a remark doesn't break into one.
+			run.story.talk._gap = 1.0e6
 			await _seconds(0.5)
 	var about: Array = talks.filter(func(what: String) -> bool: return what.begins_with("left."))
 	_check("They say something about what he comes to, about two of it at most", about.size() == tuning.talks_most, str(talks))

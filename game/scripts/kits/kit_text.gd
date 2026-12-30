@@ -426,7 +426,8 @@ const END_MARKS := ["", "One mark on your wall", "%d marks on your wall"]
 const STORY_MARKS := ["You haven't made a mark on your wall yet.", "You've made one mark on your wall.", "You've made %d marks on your wall."]
 const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
-const STORY_AGAIN_LINE := "You go back to the first station. Your marks are gone then, and so is what you've Held."
+const STORY_AGAIN_ROW := "Clears your nine stations. You're asked first."
+const STORY_AGAIN_LINE := "You go back to the first station. What you've Held is gone then, your marks too, and whatever your kits got for it."
 const STORY_KEEP := "No, keep them"
 ## He gives up a memory for a kit's strength (P2-54).
 const GIVE_TITLE := "You can give up a memory"
@@ -530,9 +531,9 @@ const KNACK_OFFER := "%s, one of two ways"
 const KNACK_OFFER_LINE := "You pick how you do something with it."
 const YOUR_WAYS := "Your ways"
 const LIGHT := "Next ability"
-const SPELL := "A break. Nobody comes"
-const WAVES_LEFT := "%d waves, then a break"
-const LAST_WAVE := "Last wave, then a break"
+const SPELL := "Quiet. Nobody comes"
+const WAVES_LEFT := "%d waves, then quiet"
+const LAST_WAVE := "Last wave, then quiet"
 ## Where it never gets quiet.
 const WAVE_NOW := "Wave %d"
 const ASK_NOW := "Press {f}"
