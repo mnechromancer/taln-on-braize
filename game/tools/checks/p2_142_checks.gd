@@ -169,6 +169,20 @@ func _check_him() -> void:
 	var off: float = own.distance_to(stone.to_local(taln.global_position))
 	_check("Him: on top of a stone he goes round with it", off < 0.5 and taln.state == KitTaln.State.GROUND and taln.global_position.y > stone.height - 0.2, "%.2f m off, %.1f high" % [off, taln.global_position.y])
 	# Before the end of one.
+	var told: Array[String] = []
+	var over: Array[String] = []
+	run.warned.connect(func(text: String) -> void: told.append(text))
+	run.settled.connect(func(text: String) -> void: over.append(text))
+	turns.warn(inner)
+	await _ticks(10)
+	_check("Him: out of the way he is told nothing", told.is_empty(), str(told))
+	_quiet(_place(inner, inner.comes[0]))
+	await _ticks(10)
+	_check("Him: where a stone comes in he is told, once", told == [KitText.RING_COMES] and over.is_empty(), str(told))
+	_quiet(_place(inner, inner.comes[0]) * 0.6)
+	await _ticks(10)
+	_check("Him: and no longer once he is out", told.size() == 1 and over.has(KitText.RING_COMES), str(over))
+	await _seconds(KitTurns.tuning.warns + KitTurns.tuning.seconds + 0.3)
 	_quiet(_place(inner, inner.open_places()[0]))
 	var flew: Array[bool] = [false]
 	taln.left_ground.connect(func(_speed: float) -> void: flew[0] = true, CONNECT_ONE_SHOT)

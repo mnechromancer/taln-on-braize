@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.57 — 2026-12-30 (P2-143: what two strangers didn't get on Turning walls)
+
+Two judges who know nothing about the game looked at eight pictures of a run on the new map.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **He is told while he stands where a stone comes in**: "A stone comes in here. Get out of the gap", in the place where warnings stand, once each time a ring goes. It goes away as soon as he is out | `KitTurns._tell_him`, `KitText.RING_COMES` | Asked how they would know that a ring is about to go, both said they didn't. It shakes, but he looks at whoever comes through |
+| 2 | The card says what a ring does: a stone comes into each gap, strikes any of them in there, and throws him. And a ring he takes: "The outer ring is yours. It goes when they stand in a gap" | `KitText.TURNS_CARD`, `RINGS` | "It gets whoever does", "it turns on them now": crushed, pushed, turned against? |
+| 3 | **The camera goes through a Fortress and the Thunderclast at his back** as it does through Auntie (v2.43): they get a hole he is seen through. It stays 4.4 m behind him there, before it was 2.6 m at a Fortress and less than 2 m between the Thunderclast's legs | `KitCamera.opens_up` | "My own character's giant back covers the lower left and the kit list" |
+
 ### v2.56 — 2026-12-30 (P2-142: Turning walls, a map whose walls go round)
 
 A free-play map, my idea after his "further model/map work" and "ambitious and out-of-the-box". Not ruled.

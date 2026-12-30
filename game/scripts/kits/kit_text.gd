@@ -187,11 +187,13 @@ const MAPS: Dictionary[StringName, Array] = {
 }
 ## When its Fortress is down, by KitRing.id.
 const RINGS: Dictionary[StringName, String] = {
-	&"outer": "You took the outer ring. It turns on them now.",
-	&"inner": "You took the inner ring. It turns on them now.",
+	&"outer": "The outer ring is yours. It goes when they stand in a gap.",
+	&"inner": "The inner ring is yours. It goes when they stand in a gap.",
 }
 ## The first time one of them is about to go on.
-const TURNS_CARD := ["The ring turns", "The gaps go with it. Don't stand in one when it goes, and it gets whoever does. The Fortresses turn the rings until you break them."]
+const TURNS_CARD := ["The ring turns", "A stone comes into each gap. It strikes any of them in there, and it throws you. The Fortresses turn the rings until you break them."]
+## He stands where a stone comes in.
+const RING_COMES := "A stone comes in here. Get out of the gap"
 const RING_CAUGHT := "The ring caught %d"
 const MAP_ROW := "Map: %s"
 const MAP_TITLE := "Pick a map"

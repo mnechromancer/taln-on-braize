@@ -49,6 +49,9 @@ class Ring:
 	var going: float = -1.0
 	var steps: int = 0
 	var done: int = 0
+	## The places a stone comes into this time, and whether he has been told so.
+	var comes: Array[int] = []
+	var told: bool = false
 	## Its Fortress is down: it goes when that is good for him.
 	var his: bool = false
 	## Seconds until it may go again for him.
@@ -172,6 +175,8 @@ func reset() -> void:
 		ring.his = false
 		ring.look.set_shader_parameter("vein", KitLook.foe_light())
 		ring.met.clear()
+		ring.comes.clear()
+		ring.told = false
 		_hide_marks(ring)
 		for number in ring.def.places:
 			var stands: bool = not number in ring.def.open
@@ -199,6 +204,7 @@ func tick(delta: float) -> void:
 			_go(ring, delta)
 		elif ring.his:
 			_go_for_him(ring, delta)
+		_tell_him(ring)
 		_light(ring, delta)
 	if not _again.is_empty() and not _ground.is_physics_processing():
 		_ground.rebuild_region(_again.pop_front())
@@ -226,8 +232,11 @@ func warn(ring: Ring) -> void:
 	ring.left = tuning.his_warns if ring.his else tuning.warns
 	ring.steps = 1 if ring.his else ring.def.steps
 	_hide_marks(ring)
+	ring.comes.clear()
+	ring.told = false
 	for step in ring.steps:
 		for place in ring.shut_next(step * ring.def.way):
+			ring.comes.append(place)
 			var mark: MeshInstance3D = _mark(KitLook.PALETTE.color(&"honor") if ring.his else KitLook.foe_light())
 			var out: Vector2 = KitRing.out(ring.def.bearing(place)) * ring.def.radius
 			mark.position = ring.node.position + Vector3(out.x, 0.05, out.y)
@@ -251,12 +260,29 @@ func _go_for_him(ring: Ring, delta: float) -> void:
 		for slot: int in swarm.indices_in_radius(gap.origin, half.length()):
 			var own: Vector3 = gap.affine_inverse() * swarm.get_enemy_position(slot)
 			many += int(absf(own.x) < half.x and absf(own.z) < half.y and swarm.get_enemy_type(slot).id != KitStory.NOT_THERE)
-		var him: Vector3 = gap.affine_inverse() * run.taln().global_position
-		if absf(him.x) < half.x + 1.0 and absf(him.z) < half.y + 1.0 and run.taln().in_reach():
+		if _has_him(ring, place):
 			return
 	if many >= tuning.his_many:
 		ring.rests = tuning.his_rest
 		warn(ring)
+
+
+## He stands in this place of the ring, or right before it.
+func _has_him(ring: Ring, place: int) -> bool:
+	var own: Vector3 = ring.stops[place].global_transform.affine_inverse() * run.taln().global_position
+	return absf(own.x) < ring.def.long() * 0.5 + 1.0 and absf(own.z) < ring.def.thick * 0.5 + 2.0 and own.y < ring.def.high and run.taln().in_reach()
+
+
+## He is told while he stands where a stone comes in, once each time it goes.
+func _tell_him(ring: Ring) -> void:
+	var is_in: bool = (ring.left >= 0.0 or ring.is_going()) and ring.comes.any(func(place: int) -> bool: return _has_him(ring, place))
+	if is_in and not ring.told and ring.left >= 0.0:
+		ring.told = true
+		run.warn(KitText.RING_COMES)
+	elif not is_in and ring.told:
+		ring.told = false
+		ring.comes.clear()
+		run.settle(KitText.RING_COMES)
 
 
 func _mark(color: Color) -> MeshInstance3D:

@@ -570,3 +570,16 @@ func _check_at_a_wall() -> void:
 	var eye: Vector3 = camera.view_camera().global_position - taln.global_position
 	_check("Rock behind him: the camera is near, and higher", Vector2(eye.x, eye.z).length() < 2.5 and eye.y > free + 0.2,
 			"%.1f m off, %.1f high, was %.1f, at %s" % [Vector2(eye.x, eye.z).length(), eye.y, free, rock])
+	# One of theirs behind him gets a hole instead.
+	for stone: KitFoeStone in [run.outposts[0], run.breaker]:
+		taln.reset_body(stone.global_position * Vector3(1, 0, 1) + way * (stone.radius + 1.2))
+		camera.yaw = KitTaln.bearing_of(way)
+		camera.pitch = 0.0
+		await _ticks(90)
+		eye = camera.view_camera().global_position - taln.global_position
+		_check("%s behind him: the camera stays where it is" % stone.name, Vector2(eye.x, eye.z).length() > 4.0, "%.1f m off" % Vector2(eye.x, eye.z).length())
+		# In front of him it is what he aims at.
+		camera.yaw = KitTaln.bearing_of(-way)
+		await _ticks(30)
+		var to: Vector3 = camera.aim_point()
+		_check("%s in front of him: he aims at it" % stone.name, Vector2(to.x - stone.global_position.x, to.z - stone.global_position.z).length() < stone.radius + 0.5, "at %.1v, it is at %.1v" % [to, stone.global_position])
