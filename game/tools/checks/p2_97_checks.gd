@@ -119,13 +119,13 @@ func _check_words() -> void:
 func _check_warnings() -> void:
 	await _begin()
 	run.warn(KitText.BREAKER_ROSE)
-	run.say(KitText.IN_TIME % 20)
+	run.say(KitText.IN_TIME)
 	await _ticks(3)
 	await process_frame
 	await process_frame
 	var plate: Rect2 = hud._warning.get_global_rect()
 	_check("Warnings: it stays there while something else is said, and that is said under it", hud._warning.visible and hud._warning_text.text == KitText.BREAKER_ROSE
-			and hud._line.text == KitText.IN_TIME % 20 and hud._line.get_global_rect().position.y >= plate.end.y, "%s, %s" % [plate, hud._line.get_global_rect()])
+			and hud._line.text == KitText.IN_TIME and hud._line.get_global_rect().position.y >= plate.end.y, "%s, %s" % [plate, hud._line.get_global_rect()])
 	_check("Warnings: it is in the middle, and nothing that pops up in the world goes over it", absf(plate.get_center().x - hud._root.get_global_rect().get_center().x) < 2.0 and hud.taken.has(plate), "%s" % plate)
 	run.story.spoke.emit(KitTalkText.TOAUMA, "It gets up.")
 	await _ticks(3)

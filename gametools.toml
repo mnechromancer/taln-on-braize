@@ -1441,6 +1441,28 @@ watch = [
     "game/tools/checks/p2_108_checks.gd",
 ]
 
+[suites.p2_109]
+script = "game/tools/checks/p2_109_checks.gd"
+about = "the four-kit run: who gets between Taln and the eye, his face over him from far off, a blow red at the edges, what to do about a Duelist, his speed in one place, one voice about a Thunderclast that gets up, the hole, two talks of two kinds"
+watch = [
+    "game/data/tuning/kits/kit_figure_tuning.tres",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/tuning/kit_figure_tuning.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/shaders/kit_card.gdshader",
+    "game/shaders/kit_hurt.gdshader",
+    "game/shaders/kit_ring.gdshader",
+    "game/tools/checks/p2_109_checks.gd",
+]
+
 [suites.p2_100]
 script = "game/tools/checks/p2_100_checks.gd"
 about = "where a blow at him came from on the four-kit run: who says from where, the red arc round him on that side, many bites from one side, one from right under him"

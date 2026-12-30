@@ -39,6 +39,10 @@ extends Resource
 @export_range(0.0, 10.0, 0.1, "suffix:m") var him_gone: float = 0.0
 
 @export_group("Taln")
+## Whoever stands between him and the eye, at most so far before him, he is drawn over. 0: nobody.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var ahead_most: float = 0.0
+## And no farther to the side of that line than this.
+@export_range(0.1, 5.0, 0.1, "suffix:m") var ahead_wide: float = 1.0
 ## On Roshar he looks as he did then: no scars, whole plate, a cloak. Off: the same everywhere.
 @export var before: bool = false
 ## Under the map: how much brighter he is than the others down there, and how much of his own color the line round him has.

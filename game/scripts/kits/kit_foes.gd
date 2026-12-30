@@ -517,7 +517,8 @@ func state_text(foe: Foe) -> String:
 		return KitText.STATE_SHUT_WAIT if run.story.has_rule(KitStation.Rule.NAMES) else KitText.STATE_SHUT
 	match foe.act:
 		Act.STUCK:
-			return KitText.STATE_STUCK
+			# While the big one is nearly there nothing sends him somewhere else.
+			return KitText.STATE_STUCK if not run.watch.stone_is_near else ""
 		Act.TIPPED:
 			return KitText.STATE_TIPPED
 	return ""

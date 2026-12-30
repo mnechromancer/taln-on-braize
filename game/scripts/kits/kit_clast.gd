@@ -85,10 +85,14 @@ func set_up(of_it: KitClastTuning) -> void:
 	stone_look.set_shader_parameter("vein", KitLook.foe_crack())
 	stone_look.set_shader_parameter("rim", tuning.rim)
 	crack_look = KitLook.glow(KitLook.foe_crack(), KitLook.foe_crack().lerp(Color.WHITE, 0.45))
+	# An arm between the eye and him isn't drawn (P2-109): only its middle keeps the camera off.
+	for look: ShaderMaterial in [stone_look, crack_look]:
+		look.set_shader_parameter("raised_by_him", tuning.cut_high)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parts[part.name] = part
+		part.set_instance_shader_parameter(&"own_middle", part.mesh.get_aabb().get_center())
 		rest[part.name] = part.position
 		for i in part.mesh.get_surface_count():
 			var is_stone: bool = StringName(part.mesh.surface_get_material(i).resource_name) == STONE

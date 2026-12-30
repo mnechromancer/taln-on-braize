@@ -99,8 +99,34 @@ func _process(_delta: float) -> void:
 	var half: float = tan(deg_to_rad(eye.fov) * 0.5)
 	# A pixel of theirs doubles where the ground's does.
 	pictures.look(eye.global_position, seen.y / (_view.finer() if _view else 1.0) / (2.0 * half))
+	material.set_shader_parameter("him_ahead", ahead_of(eye.global_position))
 	# As far to the side as the picture's corners.
 	pictures.set_sight(-eye.global_basis.z, cos(atan(half * Vector2(seen.x / seen.y, 1.0).length())))
+
+
+## How far before him the nearest to the eye of those stands who are between the two,
+## and a little more: so much nearer he is drawn (P2-109). A brute that got behind him
+## hid him, and he had no way to see what he did.
+func ahead_of(eye: Vector3) -> float:
+	var him: Vector3 = run.taln().global_position + Vector3.UP
+	var most: float = minf(tuning.ahead_most, him.distance_to(eye) - 0.5)
+	if most <= 0.0 or eye.y < 0.0:
+		return 0.0
+	var way: Vector3 = him.direction_to(eye)
+	var swarm: SwarmServer = run.swarm()
+	var found: float = 0.0
+	for slot: int in swarm.indices_in_radius(him - Vector3.UP, most):
+		found = maxf(found, _before(swarm.get_enemy_position(slot), him, way))
+	for unit in run.units():
+		found = maxf(found, _before(unit.global_position, him, way))
+	return minf(found + 1.0, most) if found > 0.0 else 0.0
+
+
+## How far along the way to the eye somebody stands, or 0 where he hides nothing.
+func _before(foot: Vector3, him: Vector3, way: Vector3) -> float:
+	var off: Vector3 = foot + Vector3.UP - him
+	var along: float = off.dot(way)
+	return along if along > 0.1 and (off - way * along).length() < tuning.ahead_wide else 0.0
 
 
 ## A card for one of the army, or null while everybody is drawn as before.

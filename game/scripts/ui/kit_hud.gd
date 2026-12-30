@@ -44,10 +44,17 @@ const TALK_WIDE := 520.0
 const TALK_STEP := 130.0
 const NEXT_WIDE := 90.0
 const HEALTH_WIDE := 330.0
+## How much of a name is left while its ability isn't ready.
+const NOT_READY := 0.75
 ## Where his Health was, and what a blow has just taken off it: how long that
 ## stays, and how fast it goes then (shares a second).
 const LOST := Color("4a453d")
 const STRUCK_STAYS := 0.45
+## A blow shows red at the edges (P2-109): at least so much of it, all of it at
+## so much Health at once, and gone after so many seconds.
+const HURT_LEAST := 0.3
+const HURT_FULL := 60.0
+const HURT_STAYS := 0.9
 const STRUCK_GOES := 0.9
 ## How much of its end shines while it comes back, and when he is told that it does.
 const MENDS_WIDE := 4.0
@@ -143,6 +150,9 @@ var _cards: Array[Array] = []
 var _pops: Array[Dictionary] = []
 var _next_pop: int = 0
 var _hurt: ColorRect
+var _hurt_look: ShaderMaterial
+## How much of a blow still shows at the edges, 0 to 1.
+var _hurt_much: float = 0.0
 var _last_health: float = 0.0
 ## He knows how the way under a road gets fast.
 var _told_clear: bool = false
@@ -177,7 +187,10 @@ func _ready() -> void:
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hurt = ColorRect.new()
-	_hurt.color = Color(KitLook.foe_crack(), 0.0)
+	_hurt_look = ShaderMaterial.new()
+	_hurt_look.shader = preload("res://shaders/kit_hurt.gdshader")
+	_hurt_look.set_shader_parameter("color", KitLook.foe_crack())
+	_hurt.material = _hurt_look
 	_hurt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hurt)
 	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -633,7 +646,7 @@ func _build_bottom() -> void:
 	column.add_child(_health_row)
 	_heart = KitIcons.image(&"health", 1)
 	health.add_child(_heart)
-	_health = _bar(Vector2(HEALTH_WIDE, 14.0), KitLook.PALETTE.color(&"agony_dark"))
+	_health = _bar(Vector2(HEALTH_WIDE, 18.0), KitLook.PALETTE.color(&"agony_dark"))
 	(_health.back as ColorRect).color = LOST
 	(_health.back as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.add_child(_health.back)
@@ -950,12 +963,15 @@ func _process(delta: float) -> void:
 	var health: Health = run.taln().health
 	_fill(_health, health.current / run.taln().tuning.max_health)
 	if health.current < _last_health - 0.5:
-		_hurt.color.a = minf(0.35, _hurt.color.a + (_last_health - health.current) / 120.0)
+		_hurt_much = minf(1.0, _hurt_much + HURT_LEAST + (_last_health - health.current) / HURT_FULL)
 		_struck_left = STRUCK_STAYS
 	_last_health = health.current
 	_show_struck_off(health.current / run.taln().tuning.max_health, dt)
 	_show_mending(health.current / run.taln().tuning.max_health)
-	_hurt.color.a = move_toward(_hurt.color.a, 0.0, dt * 0.6)
+	_hurt_much = move_toward(_hurt_much, 0.0, dt / HURT_STAYS)
+	_hurt.visible = _hurt_much > 0.0
+	_hurt_look.set_shader_parameter("much", _hurt_much)
+	_hurt_look.set_shader_parameter("screen", _root.size)
 	_show_slots(dt)
 	_show_ways_out(dt)
 	_show_kits()
@@ -1225,7 +1241,7 @@ func _show_slots(dt: float) -> void:
 			slot.lit = READY_SECONDS
 		slot.waited = 0.0 if ready else slot.waited + dt
 		slot.lit = maxf(0.0, slot.lit - dt)
-		(slot.name as Label).modulate.a = 1.0 if ready else 0.6
+		(slot.name as Label).modulate.a = 1.0 if ready else NOT_READY
 		slot.refused = slot.refused and run.hands.held(button)
 		var lit: float = 0.35 if run.hands.held(button) and not slot.refused else 0.5 * slot.lit / READY_SECONDS
 		# The one a card is about, until he has used it.
@@ -1254,7 +1270,7 @@ func _show_ways_out(dt: float) -> void:
 		_show_key(one, button)
 		(one.name as Label).text = KitText.WAYS_OUT[icon.shown]
 		(one.name as Label).visible = not run.story.has_rule(KitStation.Rule.NAMES)
-		(one.name as Label).modulate.a = 1.0 if icon.share >= 1.0 else 0.6
+		(one.name as Label).modulate.a = 1.0 if icon.share >= 1.0 else NOT_READY
 		var style: StyleBoxFlat = one.style
 		style.border_color = Color(DIM, 1.0 if icon.share >= 1.0 else 0.4)
 		var aside: float = _shaken(one, dt)
@@ -1415,12 +1431,16 @@ class KitCross:
 			draw_line(at + way * (GAUGE - 6.0), at + way * (GAUGE + 6.0), Color(TEXT if past else DIM, _shown), 2.0)
 		if _kept_left > 0.0 and run.meteor().chain > 1:
 			var there: float = clampf(_kept_left * 3.0, 0.0, 1.0) * _shown
-			var picture: Texture2D = KitIcons.texture(&"fast")
-			draw_texture(picture, at + Vector2(GAUGE + 14.0, -picture.get_height() * 0.5), Color(1.0, 1.0, 1.0, there))
-			var words := str(run.meteor().chain)
-			var where := at + Vector2(GAUGE + 18.0 + picture.get_width(), MenuLook.SLAB_EM * 0.75)
-			draw_string_outline(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, 5, Color(0.0, 0.0, 0.0, 0.8 * there))
-			draw_string(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, Color(TEXT, there))
+			_write(KitText.CHAIN % run.meteor().chain, at + Vector2(GAUGE + 14.0, MenuLook.SLAB_EM * 0.75), there)
+		# How fast, in the gap below, and nowhere else.
+		var words := KitText.SPEED % roundi(speed)
+		var wide: float = MenuLook.SLAB.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2).x
+		_write(words, at + Vector2(-wide * 0.5, GAUGE + MenuLook.SLAB_EM), _shown)
+
+	func _write(words: String, where: Vector2, there: float) -> void:
+		where = where.round()
+		draw_string_outline(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, 5, Color(0.0, 0.0, 0.0, 0.8 * there))
+		draw_string(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, Color(TEXT, there))
 
 	## The controller's own over the map, where the mouse would have its arrow.
 	func _draw_cursor(at: Vector2) -> void:
@@ -1477,6 +1497,8 @@ class KitMap:
 		if run.hand == null:
 			return
 		draw_rect(Rect2(Vector2.ZERO, size), Color("0b0b0e", 0.72))
+		# From high up what is behind it is as black as it is.
+		draw_rect(Rect2(Vector2.ZERO, size), Color(DIM, 0.35), false, 1.0)
 		_draw_roads()
 		var stone := Color(KitLook.PALETTE.color(&"ground_mid"), 0.9)
 		for one: KitStone in run.get_node(^"Map").get_children():

@@ -91,7 +91,12 @@ func _init(of: KitStory) -> void:
 	story = of
 	run = of.run
 	run.breaker_opened.connect(func() -> void: call_out(about_it(&"opens")))
-	run.breaker_rose.connect(func() -> void: call_out(about_it(&"rises")))
+	run.breaker_rose.connect(func() -> void:
+		# The first time a card says what it means that it gets up. One of them is enough.
+		if Meta.state().kit_hints.has(&"walks"):
+			call_out(about_it(&"rises"))
+		else:
+			hush())
 	run.habit_marked.connect(func(for_him: bool) -> void:
 		if for_him:
 			call_out(about_it(&"runs")))
@@ -185,7 +190,7 @@ func call_out(name: StringName) -> bool:
 	if not story.is_on() or run.over or _much() == Much.NOTHING or KitTalkText.pieces(name).is_empty():
 		return false
 	# What to do about one of them he is told so many ways, each once. Then he knows.
-	if String(name).begins_with("bark.kit_") and not _has_fresh(name):
+	if String(name).begins_with("bark.kit_") and not has_fresh(name):
 		return false
 	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
 		return false
@@ -211,7 +216,7 @@ func remark(name: StringName, is_worth_it: bool) -> bool:
 	if _said_there.get(name, 0) >= mini(KitTalkText.pieces(name).size(), tuning.remarks_most):
 		return false
 	# Word for word again is worse than nothing, and he doesn't need this.
-	if not _has_fresh(name) and not _rested(name):
+	if not has_fresh(name) and not _rested(name):
 		return false
 	_said_there[name] = _said_there.get(name, 0) + 1
 	_since_remark = 0.0
@@ -276,11 +281,11 @@ func _see_the_place() -> void:
 	var has_news: bool = state.light_news.has(id)
 	if has_news:
 		pool = &"light.back" if state.light_news[id] < 0 else (&"light.last" if land.out == KitLandmark.LIGHTS else &"light.out")
-	if _has_fresh(pool) and remark(pool, true):
+	if has_fresh(pool) and remark(pool, true):
 		_place_said = true
 		if has_news:
 			state.light_said(id)
-	elif has_news and not _has_fresh(pool):
+	elif has_news and not has_fresh(pool):
 		state.light_said(id)
 
 
@@ -356,9 +361,9 @@ static func pick(pool: StringName) -> int:
 ## he comes to some stations many times. Both used up, they begin again.
 func _or_more(pool: StringName) -> StringName:
 	var more := StringName("more." + String(pool).get_slice(".", 1))
-	if story.is_past() or KitTalkText.pieces(more).is_empty() or _has_fresh(pool):
+	if story.is_past() or KitTalkText.pieces(more).is_empty() or has_fresh(pool):
 		return pool
-	if _has_fresh(more):
+	if has_fresh(more):
 		return more
 	for one: StringName in [pool, more]:
 		var used: Array = Meta.state().talk_used.get(one, [])
@@ -366,7 +371,7 @@ func _or_more(pool: StringName) -> StringName:
 	return pool
 
 
-static func _has_fresh(pool: StringName) -> bool:
+static func has_fresh(pool: StringName) -> bool:
 	return (Meta.state().talk_used.get(pool, []) as Array).size() < KitTalkText.pieces(pool).size()
 
 
@@ -393,7 +398,9 @@ func topic() -> StringName:
 
 
 ## The talks they are at: the station's own first, then those they have begun, then
-## the next ones in order.
+## the next ones in order. Of two, one is something he remembers and can give up, the
+## other isn't (P2-109, spec v2.23): so there is something about right now in every
+## run, and something of before.
 func open_talks() -> Array[StringName]:
 	var state: Meta = Meta.state()
 	var own: Array[StringName] = []
@@ -409,7 +416,18 @@ func open_talks() -> Array[StringName]:
 			begun.append(id)
 		elif about.from <= state.stations_held.size():
 			more.append(id)
-	return (own + begun + more).slice(0, tuning.at_once)
+	var all: Array[StringName] = own + begun + more
+	if tuning.at_once >= 2 and all.size() > 2 and _is_memory(all[0]) == _is_memory(all[1]):
+		for i in range(2, all.size()):
+			if _is_memory(all[i]) != _is_memory(all[0]):
+				all.insert(1, all.pop_at(i))
+				break
+	return all.slice(0, tuning.at_once)
+
+
+## He can still give it up, and hasn't told enough of it for that.
+static func _is_memory(id: StringName) -> bool:
+	return KitTalkText.TOPICS[id].has("memory") and not is_known(id)
 
 
 static func _is_past(id: StringName) -> bool:
@@ -450,7 +468,7 @@ func _aside() -> StringName:
 	# What has come back to him is the first thing he talks about.
 	for id in state.memories_back:
 		var pool := StringName("back." + id)
-		if not KitTalkText.pieces(pool).is_empty() and _has_fresh(pool):
+		if not KitTalkText.pieces(pool).is_empty() and has_fresh(pool):
 			return pool
 	var given: Array[StringName] = state.forgotten()
 	# So is what he has just given up: he has to miss it in the very next run.
@@ -458,15 +476,15 @@ func _aside() -> StringName:
 		var gone := StringName("after." + given[i])
 		if not KitTalkText.pieces(gone).is_empty() and (state.talk_used.get(gone, []) as Array).is_empty():
 			return gone
-	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and _has_fresh(&"after.far"):
+	if given.size() >= tuning.far_given and _turn % tuning.far_every == 0 and has_fresh(&"after.far"):
 		return &"after.far"
 	if (state.stations_held.size() >= tuning.other_held or given.size() >= tuning.other_given) \
-			and _turn % tuning.other_every == 0 and _has_fresh(&"other"):
+			and _turn % tuning.other_every == 0 and has_fresh(&"other"):
 		return &"other"
 	if not given.is_empty() and _turn % tuning.after_every == 0:
 		for i in range(given.size() - 1, -1, -1):
 			var pool := StringName("after." + given[i])
-			if _has_fresh(pool):
+			if has_fresh(pool):
 				return pool
 	if _turn % tuning.small_every == 0:
 		return SMALL
@@ -602,7 +620,7 @@ func last_words(held: bool) -> Array:
 	var pool := StringName("%s.%s" % ["way" if story.march else String(story.station.id), "held" if held else "closed"])
 	if not held and run.stone_got_in and not story.is_past():
 		for of_it: StringName in [STONE_TROD, STONE_IN] if _has_legs() else [STONE_IN]:
-			if _has_fresh(of_it):
+			if has_fresh(of_it):
 				return _show(of_it)
 	if KitTalkText.pieces(pool).is_empty():
 		return []

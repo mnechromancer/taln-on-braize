@@ -279,10 +279,18 @@ func _travel(delta: float) -> void:
 			velocity.y = minf(velocity.y, 0.0)
 		else:
 			_meet(Vector3(normal.x, 0.0, normal.z).normalized(), hit.get_collider())
+			# On an edge too steep to stand on he slides off. He hung there before, for good,
+			# and fell faster and faster without falling (P2-109).
+			if state == State.AIR:
+				velocity = _off_edge(velocity, normal)
 		if state == State.DOWN or state == State.UNDER:
 			return
 	if bounds.has_area():
 		_keep_in()
+
+
+static func _off_edge(going: Vector3, normal: Vector3) -> Vector3:
+	return going - normal * minf(going.dot(normal), 0.0)
 
 
 ## Whoever is told may set velocity itself; otherwise he loses what went into the stone.
@@ -510,6 +518,8 @@ func foresee(start: Vector3, bounces: Callable = Callable(), most: int = 140) ->
 					going -= flat * going.dot(flat)
 			elif normal.y < 0.0:
 				going.y = minf(going.y, 0.0)
+			if absf(normal.y) <= STANDABLE:
+				going = _off_edge(going, normal)
 		else:
 			at.origin += motion
 			if bounds.has_area() and not bounds.has_point(Vector2(at.origin.x, at.origin.z)):

@@ -24,6 +24,8 @@ extends Resource
 @export_range(0.0, 1.0) var foe_line: float = 0.45
 
 @export_group("His")
+## How wide his own rings on the ground are drawn. Theirs have teeth and are wider.
+@export_range(0.02, 1.0, 0.01, "suffix:m") var own_ring: float = 0.2
 ## The army's light, and its stone.
 @export var army_light: StringName = &"honor"
 @export var army_stone: StringName = &"bone"

@@ -19,6 +19,8 @@ uniform float left = 1.0;
 // Higher than 0: it goes with a stone that is cut down to its foot where it stands in his way (kit_stone).
 uniform float raised_by_him = 0.0;
 uniform float foot_high = 0.3;
+// Where the middle of a piece is that has its origin somewhere else: by that it is in the way or not.
+instance uniform vec3 own_middle = vec3(0.0);
 
 varying vec3 own_pos;
 varying vec3 world_pos;
@@ -26,7 +28,7 @@ varying vec2 stands;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	stands = MODEL_MATRIX[3].xz;
+	stands = (MODEL_MATRIX * vec4(own_middle, 1.0)).xz;
 	own_pos = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 }
 

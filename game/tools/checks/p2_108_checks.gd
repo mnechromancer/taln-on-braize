@@ -110,7 +110,7 @@ func _check_gauge() -> void:
 	meteor._kept_times = 0
 	for i in 6:
 		meteor.chain = i + 1
-		meteor._kept(KitText.IN_A_ROW % [i + 1, 20])
+		meteor._kept(KitText.IN_A_ROW % (i + 1))
 	await process_frame
 	_check("Gauge: that he goes on with all of it is said a few times in a run, after that it is only shown", said.size() == meteor.tuning.kept_said and cross._kept_left > 0.0, "%d" % said.size())
 	hands.take(run.plague())

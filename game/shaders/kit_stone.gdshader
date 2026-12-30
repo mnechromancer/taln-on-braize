@@ -52,6 +52,8 @@ uniform vec4 map_in = vec4(0.0);
 // only its foot is drawn, unless the camera looks over it.
 uniform float raised_by_him = 0.0;
 uniform float foot_high = 0.3;
+// Where the middle of a piece is that has its origin somewhere else: by that it is in the way or not.
+instance uniform vec3 own_middle = vec3(0.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
 // By day: what grows, and what the rain leaves on everything.
 uniform vec3 grass : source_color = vec3(0.13, 0.18, 0.05);
@@ -76,7 +78,7 @@ void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 long = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	own_pos = VERTEX * long;
-	stands = MODEL_MATRIX[3].xz;
+	stands = (MODEL_MATRIX * vec4(own_middle, 1.0)).xz;
 	own_x = MODEL_MATRIX[0].xyz / long.x;
 	own_y = MODEL_MATRIX[1].xyz / long.y;
 	own_z = MODEL_MATRIX[2].xyz / long.z;

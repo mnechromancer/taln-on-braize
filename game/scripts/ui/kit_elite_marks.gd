@@ -2,18 +2,24 @@ class_name KitEliteMarks
 extends Control
 ## Which of them a bar at the top belongs to (P2-98): the same picture over the
 ## elite itself, in a gold ring, as long as it has a bar there. Beside it the kit it
-## is shut to, crossed out.
+## is shut to, crossed out. And Taln's own face over him while the camera is so far
+## off that he is a few squares (P2-109).
 
 const RADIUS := 12.0
 ## How far over its head, in metres.
 const OVER := 1.0
 const EDGE := 2.0
+## From so far off (metres) he can't be found without it.
+const HIM_FAR := 24.0
+const HIM_RADIUS := 17.0
 
 var run: KitRun
 var hud: KitHud
 
 ## Where each stands on the screen now, and its picture.
 var _there: Array[Array] = []
+## Where his own is, or nothing.
+var _him := Rect2()
 
 
 func _ready() -> void:
@@ -22,10 +28,12 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_there.clear()
+	_him = Rect2()
 	if run.hand != null and not run.over:
 		var cam: Camera3D = run.camera().view_camera()
 		var whole := Rect2(Vector2.ZERO, size)
 		var full: Array[Rect2] = hud.taken.duplicate()
+		_see_him(cam, whole, full)
 		for foe in run.foes.elites():
 			var over: Vector3 = foe.at + Vector3.UP * (foe.type.body_height + OVER)
 			if cam.is_position_behind(over) or not run.story.shows(foe.at):
@@ -39,15 +47,41 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+func _see_him(cam: Camera3D, whole: Rect2, full: Array[Rect2]) -> void:
+	var at: Vector3 = run.taln().global_position + Vector3.UP * 2.0
+	if run.is_looking() or cam.global_position.distance_to(at) < HIM_FAR or cam.is_position_behind(at):
+		return
+	# Over him, so that what he does stays to be seen.
+	var box := Rect2(cam.unproject_position(at) - Vector2(1.0, 2.0) * HIM_RADIUS - Vector2(0.0, 6.0), Vector2.ONE * HIM_RADIUS * 2.0)
+	if whole.encloses(box):
+		_him = box
+		full.append(box)
+
+
+func is_him_shown() -> bool:
+	return _him.has_area()
+
+
 ## What they take up on the screen.
 func boxes() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for one in _there:
 		out.append(Rect2(one[0] - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0))
+	if is_him_shown():
+		out.append(_him)
 	return out
 
 
 func _draw() -> void:
+	if is_him_shown():
+		var own: Color = KitLook.kit_color(&"meteor")
+		var middle: Vector2 = _him.get_center().round()
+		var foot := Vector2(middle.x, _him.end.y)
+		draw_colored_polygon(PackedVector2Array([foot + Vector2(-6.0, -2.0), foot + Vector2(6.0, -2.0), foot + Vector2(0.0, 7.0)]), own)
+		draw_circle(middle, HIM_RADIUS, Color("0b0b0e", 0.85))
+		draw_arc(middle, HIM_RADIUS, 0.0, TAU, 32, own, EDGE)
+		var face: Texture2D = KitIcons.texture(KitHud.face_of(KitTalkText.TALN))
+		draw_texture(face, middle - (face.get_size() * 0.5).floor())
 	for one in _there:
 		var picture: Texture2D = KitIcons.texture(one[1])
 		draw_circle(one[0], RADIUS, Color("0b0b0e", 0.72))

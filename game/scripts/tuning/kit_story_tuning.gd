@@ -22,6 +22,13 @@ extends Resource
 @export_range(0.1, 10.0, 0.05) var again_crowd: float = 1.0
 @export_range(0.1, 10.0, 0.05) var again_stones: float = 1.0
 
+@export_group("The Well closed there")
+## Each time in a row that it closes at a station so many times as many of them
+## come the next time, with as much Health for what is made of stone (P2-109),
+## but never less than closed_least. 1: always the same.
+@export_range(0.5, 1.0, 0.01) var closed_eases: float = 1.0
+@export_range(0.1, 1.0, 0.01) var closed_least: float = 1.0
+
 @export_group("What they say")
 ## After he begins, and after the Fortress falls.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var begin_after: float = 0.0

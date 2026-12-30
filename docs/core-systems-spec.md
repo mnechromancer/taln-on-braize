@@ -1944,6 +1944,26 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.23 — 2026-12-30 (P2-109: what the next two strangers saw, and talks about right now)
+
+Two more judges got 22 pictures of a first run after v2.22. Neither minds where the buttons are any more. What came first now: rings on rings, a red screen, one of his own soldiers over him, a yellow row that says "Duelist stuck", two numbers for his speed, and "It gets up" from three sides at once.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Ground that is open is a hole: black right to a broken edge, and nothing regular about it. His own ring is a line of 0.18 m however wide it gets. What is wide and has teeth is theirs | `kit_ring.gdshader`, `own_ring` in `kit_sides_tuning.tres` | Rings on rings were the first thing both named |
+| 2 | A blow is red at the edges of the picture, in its squares, farther in the harder it was, and gone in 0.9 s. Nothing over the middle | `kit_hurt.gdshader`, `KitHud._hurt_much` | Red over all of it drowned the picture |
+| 3 | Whoever gets between him and the eye, theirs or his, at most 7 m before him: he is drawn before them. His card is where it was, only its depth is nearer | `KitFigures.ahead_of`, `him_ahead` in `kit_card.gdshader`, `ahead_most`, `ahead_wide` | His own bull stood over him |
+| 4 | From more than 24 m off his face stands over him in a ring of his color, and the small map has an edge | `KitEliteMarks._see_him`, `KitMap` | In the picture from high up neither of them found him |
+| 5 | A Duelist's row says "is stuck. Hit it now" | `KitText.STATE_STUCK` | Neither knew what the row wants of him |
+| 6 | How fast he is stands in the gap of the gauge and nowhere else, how many in one go beside it as "×2". The lines about it have no number any more | `KitCross._draw_gauge`, `KitText.SPEED`, `CHAIN` | Two numbers for one thing |
+| 7 | When a Thunderclast gets up for the first time a card says what that means and Toa'uma says nothing. From then on he does | `KitTalk` | The same three words three times in one second |
+| 8 | His Health is 18 pixels high, was 14. A name whose ability isn't ready stays easier to make out. "You fell through and hurt yourself", "That light up there is out", "on your wall" | `KitHud`, `KitText` | A thin bar, faint words. Falling through could have been damage or something he can do |
+| 9 | Of the two talks they are at one is something he can still give up, the other isn't | `KitTalk.open_talks`, `_is_memory` | In nine stations played in a row he had one to three memories to give up. |
+| 10 | Three talks about what goes on right now: there is a crack in the pot (from his second station on), somebody knocks under the ice (third), whose turn it is to keep watch (fifth). Four more small ones | `KitTalkText`, `KitText.TALKS`, three icons | All they had was about before. Told that one of two pages is a person's and one a model's, Sonnet picks ours in 43 of 50 pairs, whatever the pages are about. Piece by piece among twenty by people a sheet it is less sure: of 64 pieces written for these talks it took 40 for a model's, and only the ones it didn't are in |
+| 11 | Taln slides off an edge too steep to stand on, whatever it belongs to, and the line that shows where he will come down knows it | `KitTaln._off_edge` | Coming down on the rim of a pillar, a Fortress or a Thunderclast he hung there for good, unless he steered away: in the pictures of this very run his gauge said 223 and half a minute later 729 |
+| 12 | What is left of a Fortress, and an arm of a Thunderclast, isn't drawn where it lies between the eye and him, piece by piece | `KitFort._cut_for_him`, `cut_high`, `stumps_high`, `own_middle` in `kit_stone.gdshader` | Once a Fortress is down nothing keeps the camera out of it: half the picture was stone and he was behind it |
+| 13 | Each time in a row the Well closes at a station a tenth fewer of them come there the next time and what is made of stone has a tenth less Health, never under seven tenths. He is told on the end screen, and Toa'uma counts them. Not on the whole way, not on Roshar, not when trying a station | `closed_eases`, `closed_least`, `KitStory.eases`, `MetaState.stations_closed`, `KitText.END_FEWER`, `# fewer.begin` | Somebody with slow hands (the bot answers 0.8 s late) Held his first station in 6 of 8 runs. The other two would have had the same station again, as hard. With a tenth fewer he Held it in 8 of 8, the same eight |
+
 ### v2.22 — 2026-12-30 (P2-108: what two strangers saw in pictures of a first run)
 
 Two judges who had never heard of the game got 22 pictures of a first run at The Shelf, one of them as a player, one as somebody who reviews screens. Both put the same thing first: the buttons and his Health stood where he lands. After that came the view from under the ice (he is a dark spot), a gray Health bar that looks switched off, "speed" that nobody shows, a crosshair one can't find, and a stock font over a picture made of pixels.

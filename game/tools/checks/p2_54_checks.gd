@@ -462,8 +462,13 @@ func _end(held: bool) -> KitMenu:
 
 
 func _check_menu() -> void:
+	# The one before would begin a talk in the empty file.
+	run.queue_free()
+	await process_frame
 	meta.wipe()
 	KitMenu._told_at = 0
+	# Else its card, the first time it gets up, cuts off what they tell.
+	meta.know_kit_hint(&"walks")
 	await _at(&"shelf")
 	var menu: KitMenu = await _end(true)
 	var end: String = _screen(menu)

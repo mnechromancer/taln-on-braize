@@ -149,7 +149,7 @@ func _begin_wind() -> void:
 	if clean:
 		_counted = true
 		_add_to_chain()
-		_kept(KitText.IN_TIME % _landed_speed)
+		_kept(KitText.IN_TIME)
 	wound = 0.0
 	had = _landed_speed if clean else taln.speed()
 
@@ -393,7 +393,7 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 	run.shake(clampf(speed / 70.0, 0.1, 0.5))
 	run.sounds.play(&"bank", at, 0.55 + minf(0.45, speed / 60.0), KitSounds.up(chain - 1))
 	if chain > 1:
-		_kept(KitText.IN_A_ROW % [chain, taln.whole_speed()])
+		_kept(KitText.IN_A_ROW % chain)
 	if _cairn and is_instance_valid(_cairn) and stone == _cairn.body:
 		_shatter()
 	if _down and in_hand:
@@ -502,7 +502,7 @@ func _land(speed: float, _fall: float) -> void:
 	thrown = false
 	if early:
 		_add_to_chain()
-		_kept(KitText.IN_TIME % speed)
+		_kept(KitText.IN_TIME)
 		wound = 0.0
 		had = minf(taln.body.top_speed, speed)
 	else:
@@ -652,8 +652,3 @@ func on_left(at: Vector3) -> void:
 			and by_itself(CAIRN, set_cairn.bind(at)):
 		_auto_cairn_left = tuning.cairn_cooldown
 		used.emit(CAIRN, true)
-
-
-func count_text() -> String:
-	# How fast he is matters while he throws himself.
-	return KitText.SPEED % taln.whole_speed() if in_hand else ""

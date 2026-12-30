@@ -53,6 +53,8 @@ var fastest_landing: float = 0.0
 ## What else he did without at a station he had Held before, and Held it again
 ## (P2-76): the stations he knew that from.
 var stations_again: Dictionary[StringName, Array] = {}
+## How many times in a row the Well closed at a station (P2-109).
+var stations_closed: Dictionary[StringName, int] = {}
 ## Desolations before Braize that he has played (KitStation.id), and the best of
 ## each: seconds, or how many got over (P2-57).
 var past_best: Dictionary[StringName, float] = {}
@@ -243,6 +245,14 @@ func mark_station(id: StringName, held: bool, also: StringName = &"") -> void:
 	_changed()
 
 
+## Before mark_station, which writes it down: whether the Well closed there again.
+func count_closed(id: StringName, held: bool) -> void:
+	if held:
+		stations_closed.erase(id)
+	else:
+		stations_closed[id] = stations_closed.get(id, 0) + 1
+
+
 ## How a run on Roshar went. more: a bigger number is better there.
 func mark_past(id: StringName, held: bool, number: float, more: bool = false) -> void:
 	if held:
@@ -377,6 +387,7 @@ func _forget_story() -> void:
 	memories_given.clear()
 	memories_due = 0
 	stations_again.clear()
+	stations_closed.clear()
 	memories_back.clear()
 	memories_back_due = 0
 	knacks.clear()
@@ -486,6 +497,9 @@ func load_state() -> void:
 			var again: Dictionary = d.get("stations_again", {})
 			for id: String in again:
 				stations_again[StringName(id)] = (again[id] as Array).map(func(one: Variant) -> StringName: return StringName(one))
+			var closed: Dictionary = d.get("stations_closed", {})
+			for id: String in closed:
+				stations_closed[StringName(id)] = int(closed[id])
 			for memory: Variant in d.get("memories_back", []):
 				memories_back.append(StringName(memory))
 			memories_back_due = int(d.get("memories_back_due", 0))
@@ -549,6 +563,7 @@ func save() -> void:
 		"memories_given": memories_given.map(func(m: StringName) -> String: return String(m)),
 		"memories_due": memories_due,
 		"stations_again": _named(stations_again),
+		"stations_closed": _named(stations_closed),
 		"memories_back": memories_back.map(func(m: StringName) -> String: return String(m)),
 		"memories_back_due": memories_back_due,
 		"knacks": _named(knacks),

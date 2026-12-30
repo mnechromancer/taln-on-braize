@@ -109,7 +109,7 @@ const TIPPED := "You tipped it over"
 const STATE_SHUT := "take another kit"
 ## The same where he can't.
 const STATE_SHUT_WAIT := "leave it for now"
-const STATE_STUCK := "stuck"
+const STATE_STUCK := "is stuck. Hit it now"
 const STATE_TIPPED := "tipped over"
 const WON := "Better minions"
 ## The game has made the picture easier to draw.
@@ -408,7 +408,7 @@ const END_LAKE := "%d baskets of fish, %d people gone"
 const END_HOLES := "%d went down with the water"
 const SPEAKERS: Dictionary[StringName, String] = {&"taln": "Taln", &"toauma": "Toa'uma", &"other": "Toa'uma"}
 const STORY_FIRST := "Nine places on Braize, one a run. You are here:"
-const STORY_MARKS := ["You haven't made a mark yet.", "You've made one mark.", "You've made %d marks."]
+const STORY_MARKS := ["You haven't made a mark on your wall yet.", "You've made one mark on your wall.", "You've made %d marks on your wall."]
 const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_LINE := "You go back to the first station. Your marks are gone then, and so is what you've Held."
@@ -445,6 +445,9 @@ const TALKS: Dictionary[StringName, Array] = {
 	&"body": ["When Toa'uma was big", &"body"],
 	&"nine": ["The nine", &"nine"],
 	&"who": ["Who is who", &"who"],
+	&"crack": ["The crack in the pot", &"crack"],
+	&"knock": ["Somebody knocks", &"knock"],
+	&"keep": ["Who keeps watch", &"keep"],
 }
 ## Where his kits have no names: what he should do now (KitRun.aim_text).
 const NAMELESS: Dictionary[StringName, String] = {
@@ -467,7 +470,7 @@ const NAMELESS_FELL_ONLY := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 const NOT_BY_HIM := "It doesn't come when you ask"
 const KIT_BACK := "You have it back, and it fights by itself. {switch}."
-const FELL_THROUGH := "You fell through. {space}, and you're up"
+const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
 const GO_ON := "Go on"
 const TO_START := "Back to the start screen"
 const BACK := "Back"
@@ -512,14 +515,16 @@ const HINT_OVER := "{over}: you see it all from above. {over} again to come back
 const HINT_SWITCH := "{switch}. The one you put away fights by itself."
 const HINT_AUTO := "Your other kits fight by themselves. To stop one, or set it going again: {auto}."
 
-const IN_TIME := "You keep your speed   %d m/s"
-const IN_A_ROW := "%d in one go   %d m/s"
+const IN_TIME := "You keep your speed"
+const IN_A_ROW := "%d in one go"
 ## His two ways out, under any kit, and what the leap is in the air.
 const WAYS_OUT: Dictionary[StringName, String] = {&"leap": "Leap", &"drop": "Drop", &"under": "Under", &"up": "Up"}
 ## Under the first look at a place.
 const ANY_BUTTON := "Any button to begin"
 const STRUCK := "%d struck"
-const SPEED := "%d m/s"
+## At the gauge round his mark: how fast he is, and how many he has done in one go.
+const SPEED := "%d"
+const CHAIN := "×%d"
 const CRUSHED := "%d crushed"
 const BURST := "%d of the ill burst"
 const FELL_ILL := "%d fell ill"
@@ -606,9 +611,11 @@ const END_STONE_IN := "The Thunderclast got into the Well"
 const END_NAMELESS_IN := "The big one got into the Well"
 const END_GOT_IN := "%d of them got into the Well"
 ## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
-const LIGHT_OUT := "You put out a light. %d left"
+const LIGHT_OUT := "That light up there is out. %d left"
 const LIGHT_LAST := "You put out the last light"
 const LIGHT_BACK := "One light is back. %d now"
+## The Well closed at a station: the next time there.
+const END_FEWER := "Fewer of them come the next time"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
 const END_COMBOS := "%d of 12 things two kits do together"
 const END_FASTEST := "Your fastest landing: %d m/s"

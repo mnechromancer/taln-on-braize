@@ -16,9 +16,15 @@ uniform float teeth = 0.0;
 uniform float thick = 0.0;
 uniform vec4 dark : source_color = vec4(0.0);
 // Ground that gives way (P2-97): how far its cracks have come from the middle,
-// 0 to 1, and from 1 on it is open. Below 0 it is no such thing.
+// 0 to 1, and from 1 on it is open. Below 0 it is no such thing. Open it is a
+// hole with a broken edge, nothing regular (P2-109): teeth are theirs.
 uniform float broken = -1.0;
 const float CRACKS = 7.0;
+const float SHARDS = 9.0;
+
+float shard(float number, vec3 at) {
+	return texel_number(vec2(mod(number, SHARDS) * 13.0 + 5.0, floor(at.x * 2.0) + floor(at.z * 3.0)));
+}
 
 varying vec3 world_pos;
 varying flat vec3 middle;
@@ -44,7 +50,16 @@ void fragment() {
 	// Never thinner than a square, or far off it comes and goes.
 	float least = max(min(wide.x, wide.y), 0.01);
 	float from = min(thick > 0.0 ? max(inner, 1.0 - thick / least) : inner, 1.0 - square / least);
-	if (teeth > 0.0) {
+	if (broken >= 1.0) {
+		// Straight from one corner of what broke off to the next.
+		float turn = (atan(off.y, off.x) / 6.28318 + 0.5) * SHARDS;
+		float edge = mix(shard(floor(turn), middle), shard(floor(turn) + 1.0, middle), fract(turn));
+		float out_to = 1.0 - 0.3 * edge;
+		if (r > out_to) {
+			discard;
+		}
+		from = min(out_to - square * 1.5 / least, out_to - 0.06 / least);
+	} else if (teeth > 0.0) {
 		float round_it = floor(least * 4.5) + 7.0;
 		float tooth = abs(fract(atan(off.y, off.x) / 6.28318 * round_it) * 2.0 - 1.0);
 		from -= teeth * tooth / max(least, 0.5);
@@ -65,7 +80,7 @@ void fragment() {
 			discard;
 		}
 		ALBEDO = dark.rgb;
-		ALPHA = dark.a * smoothstep(0.0, 1.0, r);
+		ALPHA = dark.a * (broken >= 1.0 ? 1.0 : smoothstep(0.0, 1.0, r));
 	} else {
 		ALBEDO = color.rgb;
 		ALPHA = color.a;

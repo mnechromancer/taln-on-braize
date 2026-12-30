@@ -6,6 +6,8 @@ extends Resource
 
 ## Off: the blocks and posts of before (KitDress.outpost).
 @export var on: bool = true
+## What is left of it between the eye and him isn't drawn where his line of sight goes lower than this (P2-109).
+@export_range(0.0, 20.0, 0.1, "suffix:m") var stumps_high: float = 6.0
 @export_group("One of its nine comes down")
 ## Seconds until it lies there, and how far from the Fortress's edge.
 @export var comes_down: float = 0.72

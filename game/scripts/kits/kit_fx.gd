@@ -50,6 +50,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i in RINGS:
 		var look: ShaderMaterial = KitLook.ring_look(RING_INNER, Color.WHITE)
+		look.set_shader_parameter("thick", KitLook.sides.own_ring)
 		var ring := KitLook.part(KitLook.ring_mesh(RING_INNER), look)
 		ring.visible = false
 		add_child(ring)
@@ -73,6 +74,8 @@ func _ready() -> void:
 	_dots_node.top_level = true
 	add_child(_dots_node)
 	_mark_material = KitLook.ring_look(0.88, Color.WHITE, 0.9)
+	# However far he reaches it is a line: what is wide and has teeth is theirs.
+	_mark_material.set_shader_parameter("thick", KitLook.sides.own_ring)
 	_mark = KitLook.part(KitLook.ring_mesh(0.88), _mark_material)
 	_mark.top_level = true
 	_mark.visible = false

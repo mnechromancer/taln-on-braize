@@ -964,6 +964,8 @@ func end_facts() -> Array[Array]:
 		facts.append([&"they", KitText.END_GOT_IN % run.got_in])
 	if run.story.is_on() and not run.story.past:
 		facts.append([&"tally", KitText.marks(Meta.state().station_marks)])
+		if dark and not run.story.march and not run.story.is_trying and run.story.eases(run.story.station.id) < run.story.eased:
+			facts.append([&"they", KitText.END_FEWER])
 	var time: String = KitText.END_TIME % [seconds / 60, seconds % 60]
 	facts.append([&"time", time] if run.story.past else [&"time", time, time, KitText.BIG_TIME])
 	facts.append([&"fell", KitText.END_KILLS % run.kills] if run.story.past else [&"fell", KitText.END_KILLS % run.kills, str(run.kills), KitText.BIG_KILLS])

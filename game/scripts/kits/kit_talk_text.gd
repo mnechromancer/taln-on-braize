@@ -47,6 +47,8 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"sword": {"from": 1, "at": &"gates", "tells": TALN, "word": "Sword.", "memory": "Kalak's sword", "kit": &"earth", "enough": 4},
 	&"cousin": {"from": 1, "tells": TOAUMA, "word": "Your cousin."},
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
+	&"crack": {"from": 1},
+	&"knock": {"from": 2},
 	&"who": {"from": 2},
 	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
 	&"guess": {"from": 2},
@@ -57,6 +59,7 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"rain": {"from": 4, "tells": TALN, "word": "Rain.", "memory": "Jezrien in the rain", "kit": &"summon"},
 	&"woman": {"from": 4, "at": &"parting"},
 	&"pot": {"from": 4, "at": &"descent", "tells": TALN, "word": "Your grandmother."},
+	&"keep": {"from": 4},
 	&"tooth": {"from": 5},
 	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
 	&"nine": {"from": 6, "at": &"stair"},
@@ -281,6 +284,80 @@ T: Kalak. He came round with his tools.
 T: He knew about the sword the whole time, Kalak. Chana had told him.
 U: So why did he put lock?
 T: I never asked him.
+
+# crack
+U: Something is wet.
+T: What is?
+U: In here. I am sitting in wet.
+T: Hold on, let me look. Oh. There's a crack in it.
+U: In pot?
+T: Down by the bottom, on the left side. It's not very long.
+
+U: This crack is because you jump.
+T: It's not because I jump. I've been jumping for years.
+U: Yes! For years! And now there is crack!
+
+T: I could put some mud in that crack.
+U: What mud? There is no mud here.
+T: Well, ash then, if I wet it first.
+U: With what do you wet it?
+T: What do you think?
+U: No. You will not do that.
+
+T: I've put some ash in the crack. Don't touch it for a bit, it's wet.
+U: How long?
+T: I don't know. Till tomorrow.
+
+T: Do you want to go on the front for a bit? The crack might dry out.
+U: Can you fight like this?
+T: I can try it.
+
+T: I picked up some of that black stuff, off the big one that came down. It goes soft if you warm it up.
+U: What is it for?
+T: Your crack.
+
+T: Is it dry in there now?
+U: Yes.
+T: Good. Let me know if it isn't.
+
+# knock
+U: Somebody is knocking under floor.
+T: Where?
+U: Not here. Back by that tall one, with top off.
+
+U: It's knocking now.
+T: I can't hear it.
+U: Stand still.
+T: I can't, they're right behind me.
+
+T: I think I heard that knocking.
+U: How many?
+T: Four, I think. Four and then a gap.
+U: Before, it was three.
+
+T: Have you heard that knocking any more?
+U: No. Not since that Fortress came down.
+T: Maybe that's what it was, then.
+
+# keep
+T: You could take a turn at keeping watch, you know.
+U: I always watch.
+T: I called you three times and you didn't say anything.
+
+U: Wake up. Wake up!
+T: What is it?
+U: They're coming! I don't know how many. Get up!
+
+T: There's nothing there.
+U: There was.
+T: Where?
+U: By that stone. It was as big as you.
+T: I think it was that stone.
+
+T: I'll watch the first half and you can watch the second, if you like.
+U: How do I know when it's half?
+T: I'll tell you.
+U: Then you are awake also.
 
 # who
 U: Which one is Chana?
@@ -699,6 +776,18 @@ U: You ask me? I came later.
 T: I think I owe somebody some money.
 U: Five. For boots.
 T: I haven't got any boots.
+
+# fewer.begin
+U: There aren't so many of them as last time.
+T: Good.
+
+T: Is that all of them?
+U: Some stayed home.
+T: Where's home?
+
+U: Not so many came this time.
+T: No.
+U: What is wrong with them?
 
 # again.begin
 U: This is same place.
@@ -2384,6 +2473,22 @@ U: Back! Back! They're nearly in it!
 T: Which side?
 
 # bark.quiet
+U: Hey! You with no neck!
+T: Which one?
+U: By that stone.
+
+U: Porridge is back.
+T: Who?
+U: Big one, on left. He was here before.
+
+U: Nobody could climb me. Nobody!
+T: What about that goat?
+U: This was very good goat.
+
+T: What's that noise?
+U: I am singing.
+T: Oh. I thought it was one of them.
+
 T: Sit down a minute, if you want.
 U: I'm sitting.
 

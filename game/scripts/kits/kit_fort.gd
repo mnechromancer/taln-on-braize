@@ -50,6 +50,7 @@ func set_up(of: KitFortTuning, kind: int) -> void:
 		var part := node as MeshInstance3D
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parts[part.name] = part
+		part.set_instance_shader_parameter(&"own_middle", part.mesh.get_aabb().get_center())
 		rest[part.name] = part.transform
 		for i in part.mesh.get_surface_count():
 			var made_of := StringName(part.mesh.surface_get_material(i).resource_name)
@@ -73,6 +74,7 @@ func reset() -> void:
 		parts[called].transform = rest[called]
 		parts[called].visible = true
 	light_look.set_shader_parameter("lit", 1.0)
+	_cut_for_him(0.0)
 	set_process(true)
 
 
@@ -92,11 +94,19 @@ func flash(much: float) -> void:
 	stone_look.set_shader_parameter("base", _base.lerp(Color.WHITE, much * 0.6))
 
 
+## Down, nothing of it keeps the camera off any more: what lies between the eye and
+## him isn't drawn then (P2-109), as with his own walls.
+func _cut_for_him(high: float) -> void:
+	for look: ShaderMaterial in [stone_look, crack_look, light_look]:
+		look.set_shader_parameter("raised_by_him", high)
+
+
 ## Nothing holds it up any more. The stumps stay where they are.
 func come_apart(rng: RandomNumberGenerator) -> void:
 	if _down_for >= 0.0:
 		return
 	_down_for = 0.0
+	_cut_for_him(tuning.stumps_high)
 	parts[&"Core"].visible = false
 	for called: StringName in parts:
 		if called != &"Core" and called != &"Stumps" and not _loose.has(called):

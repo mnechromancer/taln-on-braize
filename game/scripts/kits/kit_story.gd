@@ -49,6 +49,8 @@ var also: KitStation
 var without: Array[KitStation] = []
 ## The whole way (P2-81), where this run is part of it; null elsewhere.
 var march: KitMarch
+## So many times as many of them, since the Well closed here before.
+var eased: float = 1.0
 var is_trying: bool = false
 var holes: Array[Hole] = []
 ## Where the last wave came from, on a station with places of its own.
@@ -220,7 +222,7 @@ func crowd() -> float:
 		return 1.0
 	if march:
 		return station.crowd * march.crowd()
-	return station.crowd * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else 1.0)
+	return station.crowd * eased * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else 1.0)
 
 
 func tougher() -> float:
@@ -230,7 +232,7 @@ func tougher() -> float:
 func stones() -> float:
 	if march:
 		return station.stones * march.stones()
-	return station.stones * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
+	return station.stones * eased * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
 
 
 # --- a run -----------------------------------------------------------------------
@@ -249,6 +251,7 @@ func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, 
 		for id in way.without:
 			without.append(tuning.station(id))
 	is_trying = only_try and not tuning.past.has(at)
+	eased = eases(at.id) if not march and not is_trying and not tuning.past.has(at) else 1.0
 	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
@@ -268,7 +271,12 @@ func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, 
 		add_child(watchers)
 	if march:
 		march.begin()
-	talk.moment(march.first_words() if march else &"again.begin" if is_again() else StringName(at.id + ".begin"), tuning.begin_after)
+	talk.moment(march.first_words() if march else &"fewer.begin" if eased < 1.0 and talk.has_fresh(&"fewer.begin") else &"again.begin" if is_again() else StringName(at.id + ".begin"), tuning.begin_after)
+
+
+## How many of them come there now, against the first time.
+func eases(id: StringName) -> float:
+	return maxf(pow(tuning.closed_eases, Meta.state().stations_closed.get(id, 0)), tuning.closed_least)
 
 
 func reset() -> void:
@@ -279,6 +287,7 @@ func reset() -> void:
 		march.queue_free()
 		march = null
 	is_trying = false
+	eased = 1.0
 	wave_place = -1
 	_fallen_left = -1.0
 	_gift_left = -1.0
@@ -344,6 +353,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		talk.stop()
 	elif station:
 		talk.stop()
+		Meta.state().count_closed(station.id, outcome == Cycle.Outcome.HELD)
 		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD, also.id if also else &"")
 
 
@@ -383,7 +393,6 @@ func _on_landed_hard(at: Vector3, _speed: float, _hits: int) -> void:
 	hole.at = Vector3(at.x, 0.0, at.z)
 	# The floor's own color: it is none of theirs, and their marks look like this else.
 	hole.ring = KitLook.ring(0.94, KitLook.PALETTE.color(&"bone"), 0.8)
-	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("teeth", 0.5)
 	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("broken", 0.0)
 	(hole.ring.material_override as ShaderMaterial).set_shader_parameter("dark", Color(KitLook.PALETTE.color(&"sky"), 1.0))
 	# Its own mesh reaches to the middle, so all of it can be dark.

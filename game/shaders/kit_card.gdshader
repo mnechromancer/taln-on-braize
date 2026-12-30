@@ -30,6 +30,8 @@ uniform float see_through_high = 0.0;
 uniform float line_gone = 0.0;
 // Taln this near the eye isn't drawn at all: the camera goes through him on its way into the sight.
 uniform float him_gone = 0.0;
+// Taln is drawn as if he stood so many metres nearer: before whoever is between him and the eye (P2-109).
+uniform float him_ahead = 0.0;
 // Over so many metres they go texel by texel: half of somebody is only noise.
 uniform float thins_over = 0.4;
 // The pictures are drawn from heights this many degrees apart.
@@ -141,7 +143,10 @@ void fragment() {
 	float forward = (is_line ? ahead - 1.0 : here.a) - 128.0;
 	float high = (float(t.y) + 0.5) * big;
 	vec3 at = corner + right * (float(t.x) + 0.5) * big + upward * high + toward * (forward * deep * leans_in.y + (above + high) * leans_in.x);
-	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
+	bool is_him = !is_folk && ink > float(army_inks) + 0.5;
+	vec3 to_eye = CAMERA_POSITION_WORLD - at;
+	float nearer = is_him ? clamp(him_ahead / max(length(to_eye), 0.01), 0.0, 0.8) : 0.0;
+	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + to_eye * nearer, 1.0);
 	DEPTH = clip.z / clip.w;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	// The outline pass knows a card by this and leaves it its own line.
@@ -150,7 +155,7 @@ void fragment() {
 	vec3 facing_card = vec3(leans, sqrt(max(1.0 - dot(leans, leans), 0.0)));
 	NORMAL = is_line ? vec3(0.0, 0.0, 1.0) : facing_card;
 	ALBEDO = vec3(0.0);
-	bool is_him_below = !is_folk && ink > float(army_inks) + 0.5 && CAMERA_POSITION_WORLD.y < 0.0;
+	bool is_him_below = is_him && CAMERA_POSITION_WORLD.y < 0.0;
 	if (is_line && is_him_below) {
 		EMISSION = him_below_line;
 	} else if (is_line) {
