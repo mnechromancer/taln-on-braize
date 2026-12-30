@@ -802,7 +802,7 @@ func _line_of(title: String, all: Array[Array], color: Color) -> void:
 	there.add_theme_constant_override(&"v_separation", 8)
 	_column.add_child(there)
 	for one in all:
-		there.add_child(MenuLook.fact(one[0], one[1], one[2] if one.size() > 2 else color))
+		there.add_child(MenuLook.fact(one[0], one[1], one[2] if one.size() > 2 and one[2] is Color else color))
 
 
 ## What he is asked once he goes on, and where he can go now.

@@ -1957,6 +1957,7 @@ Two judges who know nothing of the game saw pictures of a run back at a station 
 | 5 | On the whole way, with one thing left to give up: "You go on without this." What he gets for it: "hits a third harder" | `MARCH_ASK_ONE`, `MARCH_THING` | It asked a question with one answer |
 | 6 | Specks in the wind are never wider than 4 pixels of 720 | `kit_speck.gdshader` | Close by they were gray blocks, "they look like glitches" |
 | 7 | The Earthshaper's R is "Walk" ("The tower gets up and walks there"), was "Get up". "16 of them ill", was "16 ill". "You put out a light up there. 8 of 9 left". "Go back to a station", was "Go back to one" | `KitText` | |
+| 8 | The ring that says where the Fortress is asks for the room he takes up in the picture also from under the map, where his head can be below his feet | `KitPointer._him` | It was a box of less than nothing, and the log filled with it |
 
 ### v2.32 — 2026-12-30 (P2-118: they talk about what stood out in the run)
 

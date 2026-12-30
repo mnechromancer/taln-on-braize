@@ -170,6 +170,18 @@ func _check_mark() -> void:
 			if mark.visible and mark.box().intersects(box):
 				bad.append("%d° %s" % [i * 15, box])
 	_check("Mark: whichever way he looks, on nothing else of the HUD", bad.is_empty(), ", ".join(bad))
+	# With the camera straight over him, or under him, his head isn't above his feet in the picture.
+	var least: float = INF
+	for i in 24:
+		camera.pitch = deg_to_rad(-88.0 + i * 7.5)
+		await _ticks(1)
+		await process_frame
+		least = minf(least, mark._him().size.y)
+	camera.set_physics_process(false)
+	camera.view_camera().rotation_degrees = Vector3(20.0, 0.0, 180.0)
+	least = minf(least, mark._him().size.y)
+	camera.set_physics_process(true)
+	_check("Mark: what he takes up is never less than nothing", least >= 0.0, "%.1f" % least)
 
 
 func _check_fall() -> void:

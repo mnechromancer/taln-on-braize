@@ -121,7 +121,8 @@ func _him() -> Rect2:
 		return Rect2()
 	var low: Vector2 = cam.unproject_position(feet)
 	var high: float = low.y - cam.unproject_position(feet + Vector3.UP * run.taln().tuning.capsule_height).y
-	return Rect2(low.x - high * 0.4, low.y - high, high * 0.8, high)
+	# From under the map his head can be lower in the picture than his feet.
+	return Rect2(low.x - high * 0.4, low.y - high, high * 0.8, high).abs()
 
 
 ## What it takes up on the screen.

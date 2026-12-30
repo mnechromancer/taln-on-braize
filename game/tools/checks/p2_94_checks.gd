@@ -336,6 +336,8 @@ func _check_shown() -> void:
 	for label: Node in menu.find_children("*", "Label", true, false):
 		said += (label as Label).text + "|"
 	_check("And shows it", menu.asks == &"end" and said.contains(KitText.STAYS), said.left(160))
+	var dark: Array = menu.find_children("*", "Label", true, false).filter(func(one: Label) -> bool: return one.get_theme_color(&"font_color").get_luminance() < 0.15)
+	_check("And all of it can be read", dark.is_empty(), str(dark.map(func(one: Label) -> String: return one.text)))
 	menu._shut()
 	menu.ask_map()
 	await process_frame
