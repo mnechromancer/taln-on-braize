@@ -1944,6 +1944,12 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.24 — 2026-12-30 (P2-110: the program's own picture)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The Mac app, the Windows program and the window have Taln's face for a picture, and while the engine starts it stands there with his name in the game's letters | `config/icon` and `boot_splash/*` in `project.godot`, `art/pixel/app`, `modify_resources` in `tools/mac/export_mac.sh` | The first thing a player saw was the engine's logo, twice: in the Dock and in the window |
+
 ### v2.23 — 2026-12-30 (P2-109: what the next two strangers saw, and talks about right now)
 
 Two more judges got 22 pictures of a first run after v2.22. Neither minds where the buttons are any more. What came first now: rings on rings, a red screen, one of his own soldiers over him, a yellow row that says "Duelist stuck", two numbers for his speed, and "It gets up" from three sides at once.

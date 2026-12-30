@@ -1011,6 +1011,9 @@ script = "game/tools/checks/p2_55_checks.gd"
 about = "the four-kit run's icons and faces: the sheet, a picture for everything that needs one, how an ability shows it isn't ready, who talks with which face, the menus' rows and height, his stations as a path"
 watch = [
     "game/art/sprites/icons.*",
+    "game/art/sprites/app_icon.png",
+    "game/art/sprites/splash.png",
+    "game/project.godot",
     "game/scripts/ui/",
     "game/scripts/kits/kit_text.gd",
     "game/scripts/kits/kit_story.gd",

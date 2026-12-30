@@ -136,6 +136,7 @@
 | P2-107: A talk for each station, nothing said word for word twice, who Toa'uma is, the stations screen with names (after two more listeners, spec v2.21) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
 | P2-108: His buttons and Health in one low strip, a gauge for how hard he hits, himself in the light under the map, three big numbers at the end, letters of the game's own (after two strangers at a first run, spec v2.22) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
 | P2-109: He is never hidden by whoever stands before him and has his face over him from far off, a hole looks like a hole, a blow is red only at the edges, one speed, one voice when a Thunderclast gets up; three talks about right now, always one he can give up, fewer of them after the Well closed (after two more strangers, spec v2.23) | Feature | 🔶 In Progress — built, checks pass; **your Mac or PC next** |
+| P2-110: The program's own picture in the Dock, on the desktop and while it starts (spec v2.24) | Feature | 🔶 In Progress — built, run on Linux and in Wine; **your Mac next** |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

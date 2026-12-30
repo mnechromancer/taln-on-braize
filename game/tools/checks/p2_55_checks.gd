@@ -14,6 +14,7 @@ var story_tuning: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning
 
 func _run() -> void:
 	_check_sheet()
+	_check_program()
 	_check_names()
 	_check_path()
 	await _check_hud()
@@ -45,6 +46,14 @@ func _check_sheet() -> void:
 		if not Rect2(Vector2.ZERO, sheet.get_size()).encloses(region) or sheet.get_region(Rect2i(region)).is_invisible():
 			empty.append(name)
 	_check("Sheet: a picture at every place it says there is one", empty.is_empty() and KitIcons.names().size() > 80, "%d icons, empty: %s" % [KitIcons.names().size(), empty])
+
+
+## Before it runs the program shows its own picture, not the engine's (P2-110).
+func _check_program() -> void:
+	var icon: Texture2D = load(ProjectSettings.get_setting("application/config/icon")) as Texture2D
+	var splash: Texture2D = load(ProjectSettings.get_setting("application/boot_splash/image")) as Texture2D
+	_check("Program: its own icon, big enough for a Mac, and its own first picture", icon != null and icon.get_size() == Vector2(1024, 1024) and splash != null
+			and splash.get_width() * 9 == splash.get_height() * 16 and not ProjectSettings.get_setting("application/boot_splash/use_filter"), str(icon))
 
 
 func _check_names() -> void:
