@@ -2305,6 +2305,14 @@ U: It doesn't stop! Taln! It doesn't stop!
 
 U: It has long legs! It's nearly there!
 
+# past.stone_there
+U: It's there! It's hitting it!
+T: I can see it's hitting it.
+
+T: Everybody out of there! Out the back!
+
+U: Leave little ones! Big one! Big one!
+
 # past.well_low
 U: You let too many by!
 T: I can see that.
@@ -2502,6 +2510,22 @@ T: How's it got that far?
 U: You let it!
 
 U: It's going in! Taln, it's going in!
+
+# bark.stone_there
+U: It's there! It's hitting it!
+T: I can see it's hitting it.
+
+T: What's it doing?
+U: It breaks Well! Come here and hit it!
+
+U: It's started on Well.
+T: I'm nearly, I'm coming, hang on.
+
+U: Leave little ones! Big one! Big one!
+
+U: How much can Well take?
+T: I don't know. It took three that time with the, when we had the ladders.
+U: So hurry!
 
 # stone.trod
 T: It trod right in the middle of it.

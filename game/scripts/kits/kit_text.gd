@@ -157,6 +157,10 @@ const AIM_WALKS := "Bring it down before it gets to the Well."
 ## Close to it, where nobody can say how close.
 const AIM_WALKS_NEAR := "It's nearly at the Well. Stop it."
 const AIM_WALKS_LEFT := "Bring it down. It has %d m left to the Well."
+## It stands there and strikes it (P2-145).
+const STONE_THERE := "It's at the Well"
+const AIM_THERE := "It's at the Well. Bring it down now."
+const AIM_WALKS_THERE := "Bring it down now. %d more blows and it's over."
 ## By KitRoad.id.
 const SIDES: Dictionary[StringName, String] = {&"left": "left", &"middle": "middle", &"right": "right", &"only": "",
 		&"first": "first", &"second": "second", &"third": "third", &"back": "back"}
@@ -231,6 +235,9 @@ const WELL_CARD := ["The Well", "It's behind you. They all want to get in. If it
 const WELL_STONE_CARD := ["The Well", "They got a ninth of it, so one of its nine stones is dark. It's on the side they came in on."]
 ## The first time the Thunderclast goes for the Well.
 const WALKS_CARD := ["Don't let it in", "If it gets to the Well the run is over, however full that is. You can still hurt it."]
+## The same where it has to strike the Well: so many blows, and what each takes.
+const WALKS_CARD_BLOWS := "At the Well it breaks %s of it with each blow. You can hurt it on the way there, and while it stands there."
+const BLOW_TAKES: Array[String] = ["", "all", "half", "a third", "a quarter", "a fifth"]
 ## The first time one of their marks is under him.
 const RINGS_CARD := ["Get out of that ring", "Rings with teeth are theirs, and something comes down in them. Rings without teeth are yours."]
 ## The first time he keeps his speed as Meteor.
@@ -540,6 +547,7 @@ const NAMELESS: Dictionary[StringName, String] = {
 	&"breaker": "Bring that one down.",
 	&"walks": "It walks. Stop it.",
 	&"near": "It's nearly at the Well. Stop it.",
+	&"there": "It's at the Well. Stop it now.",
 }
 ## And what they are called there.
 const THIS_ONE := "this one"
@@ -887,7 +895,12 @@ static func talk_icon(id: StringName) -> StringName:
 ## What there may be only one of.
 const ONE: Dictionary[String, String] = {
 	"waves": "wave", "motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
-	"more waves": "more wave", "stones": "stone"}
+	"more waves": "more wave", "stones": "stone", "more blows": "more blow"}
+
+
+## What it means that the Thunderclast walks, by how many of its blows make a Well dark.
+static func walks_card(blows: int) -> Array:
+	return WALKS_CARD if blows < 1 else [WALKS_CARD[0], WALKS_CARD_BLOWS % BLOW_TAKES[mini(blows, BLOW_TAKES.size() - 1)]]
 
 
 ## Which Fortress is down.

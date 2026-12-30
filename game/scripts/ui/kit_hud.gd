@@ -291,7 +291,7 @@ func set_up() -> void:
 			# Its bar runs already.
 			card_now(KitText.BET_CARD[0], KitText.BET_CARD[1], KitLook.PALETTE.color(&"honor"), &"bet"))
 	(run.get_node(^"KitWell") as KitWell).went_dark.connect(func(left: int) -> void:
-		if left > 0 and run.story.tells_of_well() and Meta.state().know_kit_hint(&"well_stone"):
+		if left > 0 and not run.strikes_well and run.story.tells_of_well() and Meta.state().know_kit_hint(&"well_stone"):
 			card_now(KitText.WELL_STONE_CARD[0], KitText.WELL_STONE_CARD[1], KitLook.PALETTE.color(&"honor"), &"well"))
 	if run.turns:
 		run.turns.started.connect(func(_ring: KitTurns.Ring) -> void:
@@ -355,7 +355,7 @@ func set_up() -> void:
 			card(KitText.SPEED_CARD[0], KitText.SPEED_CARD[1], run.meteor().color(), &"", &"fast"))
 	run.breaker_rose.connect(func() -> void:
 		if run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"walks"):
-			card_now(KitText.WALKS_CARD[0], KitText.WALKS_CARD[1], KitLook.foe_crack(), run.breaker.icon()))
+			card_now.callv(KitText.walks_card(run.tuning.stone_blows) + [KitLook.foe_crack(), run.breaker.icon()]))
 	run.story.talk.began.connect(func(_name: StringName, _index: int) -> void:
 		# What was said before belongs to something else.
 		_spoken.text = "")
@@ -1202,7 +1202,7 @@ func _process(delta: float) -> void:
 ## "It fights by itself until you take it", and he has taken it (P2-130). Or
 ## "Don't let it in", and it is down (P2-144).
 func _is_taken(one: Array) -> bool:
-	return not one.is_empty() and (one[1] == KitText.KIT_BACK and run.hand.id == one[4] or one[1] == KitText.WALKS_CARD[1] and run.breaker.is_down)
+	return not one.is_empty() and (one[1] == KitText.KIT_BACK and run.hand.id == one[4] or one[0] == KitText.WALKS_CARD[0] and run.breaker.is_down)
 
 
 ## The card that comes next. One about a button of a kit he hasn't in his hand

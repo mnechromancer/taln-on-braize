@@ -124,9 +124,9 @@ func _check_falls() -> void:
 	await _ticks(2)
 	var wave: int = 7
 	run.wave = wave
-	hud.card_now(KitText.WALKS_CARD[0], KitText.WALKS_CARD[1], Color.WHITE, &"clast")
+	hud.card_now(KitText.walks_card(3)[0], KitText.walks_card(3)[1], Color.WHITE, &"clast")
 	await _ticks(2)
-	var warned: bool = hud._card.visible and hud._card_line.text == KitText.WALKS_CARD[1]
+	var warned: bool = hud._card.visible and hud._card_line.text == KitText.walks_card(3)[1]
 	await _fell_all()
 	await _ticks(2)
 	_check("Falls: it isn't over, and nobody of theirs is left", not run.over and onward.fell == 1 and swarm.get_alive_count() == 0, "%d there" % swarm.get_alive_count())
@@ -138,7 +138,7 @@ func _check_falls() -> void:
 	_check("Falls: a quiet spell", run.progress.in_spell(), "")
 	_check("Falls: what he should do says so, and nothing is marked", run.aim_text() == KitText.AIM_RESTS and run.goal_stone() == null, run.aim_text())
 	await _seconds(tuning.well_back_in + 0.5)
-	_check("Falls: the card that says it can still be hurt is gone", warned and not (hud._card.visible and hud._card_line.text == KitText.WALKS_CARD[1]), hud._card_line.text)
+	_check("Falls: the card that says it can still be hurt is gone", warned and not (hud._card.visible and hud._card_line.text == KitText.walks_card(3)[1]), hud._card_line.text)
 	_check("Falls: some of the Well comes back, not all at once", absf(run.well_health - 50.0 - tuning.well_back * 100.0 / 9.0) < 0.01, "%.1f" % run.well_health)
 
 

@@ -107,6 +107,8 @@ func _wait(delta: float) -> void:
 # --- the lane ----------------------------------------------------------------------
 
 func _pick() -> bool:
+	if _run.strikes_well:
+		return false
 	var at: Vector3 = _run.breaker.global_position
 	if _run.breaker_walks:
 		_after = null

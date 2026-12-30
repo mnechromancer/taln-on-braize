@@ -174,6 +174,15 @@ func throw_now() -> void:
 	_threw = 0.0
 
 
+## It stands at the Well and draws back for a blow at that, 0 to 1 (P2-145).
+func winds_for_well(much: float) -> void:
+	wind_up(much)
+
+
+func strikes_well() -> void:
+	throw_now()
+
+
 ## The hand it throws with.
 func hand() -> Vector3:
 	return parts[&"HandR"].global_position

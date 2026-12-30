@@ -82,6 +82,16 @@ func hand() -> Vector3:
 	return global_transform * Vector3(0.0, 1.5, 0.0)
 
 
+func winds_for_well(_much: float) -> void:
+	shows = Shows.CROWN
+
+
+## It closes on it, and opens again before it does the next time.
+func strikes_well() -> void:
+	closes = 1.0
+	shows = Shows.FIST
+
+
 ## It has gone so far under the ground, and turned with it.
 func spins(far: float) -> void:
 	_spun = wrapf(_spun + far * _own().turns, -PI, PI)

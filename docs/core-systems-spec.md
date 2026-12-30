@@ -1944,6 +1944,26 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.59 — 2026-12-30 (P2-145: a Thunderclast at the Well has to strike it three times)
+
+My idea, not ruled: it changes how a run ends. `stone_blows = 0` in `kit_run_tuning.tres` takes it back.
+
+Found with the bot in somebody's very first free run (two kits). In three of six runs the Thunderclast walked into the Well with 653, 123 and 60 of its Health left, and the run was over at once with the Well at 93 to 100 %. A Well that he had kept whole for six minutes was worth nothing in the last second.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A Thunderclast that gets to the Well stays there and strikes it.** Each blow takes a third of a whole Well, three of its nine stones, the nearest first. The first comes after 2.4 seconds, the others 3.3 apart, so a whole Well gives him nine seconds more and one with a third of it left gives him two | `KitRun.breaker_at_well`, `_strike_well`, `stone_blows` and three more in `kit_run_tuning.tres` | What he kept of the Well is worth something at the end, and the last seconds are his to turn |
+| 2 | He can hurt it there like anywhere. It throws nothing at him meanwhile. If it comes down between two blows the run is Held | `KitRun._run_slams` | |
+| 3 | All three kinds do it with their own body: the first one's arm comes over, the one that runs puts its front into the Well and pulls it out again, the one from below closes round it. That one lies open for a while after it has come up (v2.00) and strikes only after that | `KitClast.winds_for_well`, `strikes_well`, `KitRam`, `KitGrasp` | He sees from afar what it is doing |
+| 4 | Nobody has to guess. As it gets there: "It's at the Well". At the top, in red: "Bring it down now. 2 more blows and it's over." On the Well's bar the part beats that the next blow takes, from the moment it is near. Where nobody counts there is no number, and where nothing warns him (v1.66) nothing does | `KitText.STONE_THERE`, `AIM_WALKS_THERE`, `KitWatch` | |
+| 5 | The card for the first time it walks: "At the Well it breaks a third of it with each blow. You can hurt it on the way there, and while it stands there." It said that the run is over as it gets there | `KitText.walks_card` | |
+| 6 | Five new shouts of Toa'uma's and Taln's, three on Roshar (blind round v165, eight of them on a sheet: Haiku 20 of 100 for a model's, Sonnet 57; three that sounded like one or weren't clear are out, two were changed) | `bark.stone_there`, `past.stone_there` | |
+| 7 | "The Thunderclast got into the Well" at the end, and what they say about it, only if one of its blows was the last | `KitRun.stone_got_in` | |
+
+Not on The Pass (v1.77), where it takes some of Auntie's people and stands for a while, as before. A town on Roshar takes three like the Well.
+
+Bot, somebody's very first free run (Two roads, two kits, hands of 0.45 s): Held 6 of 12, and 2 of the 6 same ones before it. One of the six was turned at the Well, with 110 of its Health left as it got there. The six that closed had it there with 300 to 700 left. With a tenth less Health on the stones 4 of 12, so that isn't what decides it, and it stays as it is.
+
 ### v2.58 — 2026-12-30 (P2-144: a run in free play that goes on until the Well closes)
 
 My idea, after his "progression is the second priority" and "ambitious and out-of-the-box". Not ruled. Every other run ends with its Thunderclast. This one asks how many.

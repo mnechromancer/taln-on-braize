@@ -30,6 +30,8 @@ signal breaker_rose
 signal habit_marked(for_him: bool)
 signal habit_ended(by: StringName)
 signal well_hit(amount: float)
+## The Thunderclast has got to the Well, and strikes it from now on.
+signal breaker_there
 ## Who joins the Well's guards on this road from now on, its outpost being down.
 signal road_won(road: int)
 ## Two kits did something together: the first time, and every time.
@@ -179,10 +181,14 @@ var _gone: int = 0
 var _gone_at: Vector3 = Vector3.ZERO
 var _gone_left: float = 0.0
 var _end_left: float = -1.0
-## How it ended, once the Well is dark: the Thunderclast walked into it, or else
-## so many of them got in one by one.
+## How it ended, once the Well is dark: a blow of the Thunderclast, or else so
+## many of them got in one by one.
 var stone_got_in: bool = false
 var got_in: int = 0
+## The Thunderclast stands at the Well and strikes it, and how often it has (P2-145).
+var strikes_well: bool = false
+var well_blows: int = 0
+var _next_blow: float = 0.0
 ## Where the last one of them came in.
 var got_in_at: Vector3 = Vector3.ZERO
 var _counted_kills: int = 0
@@ -403,6 +409,8 @@ func reset_for_cycle() -> void:
 		habit.reset()
 	over = false
 	stone_got_in = false
+	strikes_well = false
+	well_blows = 0
 	got_in = 0
 	light_turned = 0
 	if last_look:
@@ -830,7 +838,10 @@ func _physics_process(delta: float) -> void:
 	_run_slams(delta)
 	if breaker_walks and not breaker.is_down:
 		if habit == null or habit.is_free():
-			_walk_breaker(delta)
+			if strikes_well:
+				_strike_well(delta)
+			else:
+				_walk_breaker(delta)
 	elif breaker_kneels():
 		_open_for += delta
 		if kneels_left() <= 0.0:
@@ -1258,11 +1269,11 @@ func _run_slams(delta: float) -> void:
 		shake(clampf(1.2 - at.distance_to(_taln.global_position) / 40.0, 0.0, 0.7))
 	_slams = still
 	if breaker.clast:
-		breaker.clast.after = _taln.global_position if taln().in_reach() else null
+		breaker.clast.after = well_at() if strikes_well else _taln.global_position if taln().in_reach() else null
 	if habit:
 		habit.tick(delta)
 		return
-	if breaker.is_shut or breaker.is_down:
+	if breaker.is_shut or breaker.is_down or strikes_well:
 		return
 	_next_slam -= delta
 	if breaker.clast:
@@ -1402,13 +1413,58 @@ func _walk_breaker(delta: float) -> void:
 	breaker_at_well()
 
 
-## If it is there, the Well goes dark.
+## If it is there, it stays there and strikes the Well until one of the two is gone.
 func breaker_at_well() -> void:
 	var at: Vector3 = breaker.global_position
-	if Vector2(at.x - well_at().x, at.z - well_at().z).length() < STONE_IN and not (story.past and story.past.breaker_came()):
-		stone_got_in = true
-		got_in_at = breaker.global_position
-		_hurt_well(well_health)
+	if strikes_well or Vector2(at.x - well_at().x, at.z - well_at().z).length() >= STONE_IN or (story.past and story.past.breaker_came()):
+		return
+	if tuning.stone_blows == 0:
+		_struck_well(well_health)
+		return
+	strikes_well = true
+	_next_blow = tuning.stone_first_blow
+	sounds.tell(&"warns")
+	if story.tells_of_stone():
+		warn(KitText.of_well(KitText.STONE_THERE, layout))
+	breaker_there.emit()
+
+
+## What one of its blows takes off the Well: so many make a whole one dark.
+func stone_blow() -> float:
+	return well_health if tuning.stone_blows == 0 else ceilf(tuning.well_health / tuning.stone_blows)
+
+
+## How many of them the Well can still take.
+func blows_left() -> int:
+	return ceili(well_health / maxf(stone_blow(), 0.01))
+
+
+## It stands there: its arm goes back, and it comes down on the Well.
+func _strike_well(delta: float) -> void:
+	breaker.step(breaker.global_position, delta, -1.0)
+	push_him_out()
+	_next_blow -= delta
+	var winds: float = tuning.stone_winds
+	if _next_blow < winds and _next_blow + delta >= winds:
+		sounds.play_until(&"marks", well_at(), winds, KitSounds.MARK_LASTS)
+	if _next_blow > 0.0:
+		if _next_blow < winds:
+			breaker.clast.winds_for_well(1.0 - _next_blow / winds)
+		return
+	_next_blow += tuning.stone_every
+	well_blows += 1
+	breaker.clast.strikes_well()
+	fx.ring(well_at() + Vector3.UP * 0.2, STONE_IN, KitLook.foe_light(), 0.4)
+	fx.puff(well_at() + Vector3.UP * 0.4, 34, KitLook.foe_light(), 12.0, 0.32)
+	sounds.play(&"slams", well_at())
+	shake(clampf(1.1 - well_at().distance_to(_taln.global_position) / 60.0, 0.15, 0.7))
+	_struck_well(minf(stone_blow(), well_health))
+
+
+func _struck_well(amount: float) -> void:
+	got_in_at = breaker.global_position
+	stone_got_in = amount >= well_health
+	_hurt_well(amount)
 
 
 ## He doesn't stand in it when it has taken a step, or when one comes up.
@@ -1502,6 +1558,7 @@ func look_at_ground(stone: KitFoeStone) -> void:
 ## nobody comes.
 func _goes_on() -> void:
 	breaker_walks = false
+	strikes_well = false
 	_open_for = 0.0
 	breaker_way = Vector3.BACK
 	_walk_leg = 0
@@ -1625,7 +1682,9 @@ func aim_text() -> String:
 		return KitText.AIM_RESTS
 	if breaker_walks:
 		var aim: String = KitText.AIM_WALKS_NEAR if watch.stone_is_near else KitText.AIM_WALKS
-		if story.tells_of_well() and not is_inf(watch.stone_left):
+		if strikes_well and story.tells_of_stone():
+			aim = KitText.counted(KitText.AIM_WALKS_THERE % blows_left()) if story.tells_of_well() else KitText.AIM_THERE
+		elif story.tells_of_well() and not is_inf(watch.stone_left):
 			aim = KitText.AIM_WALKS_LEFT % ceili(watch.stone_left)
 		return KitText.of_well(aim, layout)
 	if not breaker.is_shut:
@@ -1663,7 +1722,7 @@ func from_him(at: Vector3) -> String:
 ## The same where nothing has a name. He may do without names on any map.
 func _nameless_aim() -> StringName:
 	if breaker_walks:
-		return &"near" if watch.stone_is_near else &"walks"
+		return &"walks" if not watch.stone_is_near else &"there" if strikes_well else &"near"
 	if not breaker.is_shut:
 		return &"breaker"
 	var left: int = outposts.reduce(func(sum: int, s: KitFoeStone) -> int: return sum if s.is_down else sum + 1, 0)

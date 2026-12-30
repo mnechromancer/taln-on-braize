@@ -74,7 +74,7 @@ func _see_the_stone(well: Vector3) -> void:
 	var was: bool = stone_is_near
 	stone_is_near = stone_left < _run.tuning.watch_stone and _run.story.tells_of_stone()
 	if stone_is_near:
-		cost = _run.tuning.well_health
+		cost += _run.stone_blow()
 		nearest = at
 	if stone_is_near and not was:
 		stone_came_near.emit()

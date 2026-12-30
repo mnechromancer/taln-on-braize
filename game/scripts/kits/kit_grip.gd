@@ -121,6 +121,8 @@ func tick(delta: float) -> void:
 # --- into the ground ---------------------------------------------------------------
 
 func _pick() -> bool:
+	if _run.strikes_well:
+		return false
 	var at: Vector3 = _run.breaker.global_position
 	_after = null
 	if _run.breaker_walks:

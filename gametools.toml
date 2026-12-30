@@ -1509,6 +1509,26 @@ watch = [
     "game/tools/checks/p2_41_base.gd",
 ]
 
+[suites.p2_145]
+script = "game/tools/checks/p2_145_checks.gd"
+about = "a Thunderclast at the Well strikes it: when its blows come and what each takes, him bringing it down between two of them, a Well with less in it, what he is told with and without numbers, all three kinds, a run that goes on, a town on Roshar, the way it was before"
+watch = [
+    "game/scripts/tuning/kit_run_tuning.gd",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_watch.gd",
+    "game/scripts/kits/kit_well.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_grasp.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_grip.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/past/kit_past.gd",
+    "game/scripts/ui/kit_hud.gd",
+]
+
 [suites.p2_144]
 script = "game/tools/checks/p2_144_checks.gd"
 about = "a run in free play that goes on until the Well closes: the choice on the start screen, the quiet after a Thunderclast, the Fortresses and the next one that come up again, him where they do, what grows, the end screen, his longest on each map, rings and turning Fortresses, none of it at his stations"

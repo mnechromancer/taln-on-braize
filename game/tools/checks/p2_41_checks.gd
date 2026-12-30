@@ -586,7 +586,13 @@ func _check_breaker() -> void:
 	breaker.step(Vector3(-6, 0, -6), 0.0)
 	run._walk_leg = -1
 	await _seconds(3.0)
-	_check("Breaker: at the Well it is over", run.over and Cycle.director().outcome == Cycle.Outcome.CLOSED, "")
+	_check("Breaker: at the Well it stands and strikes it", run.strikes_well and not run.over, "")
+	# Its Fortresses are down, so he is asked for another kit in between.
+	for tick in roundi((run.tuning.stone_first_blow + run.tuning.stone_every * run.tuning.stone_blows) * 60.0):
+		if paused and not run.over:
+			(run.get_node(^"KitMenu") as KitMenu)._shut()
+		await physics_frame
+	_check("Breaker: and then it is over", run.over and Cycle.director().outcome == Cycle.Outcome.CLOSED, "")
 
 
 func _check_ends() -> void:

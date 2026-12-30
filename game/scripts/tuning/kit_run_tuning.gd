@@ -91,6 +91,14 @@ extends Resource
 @export_range(0.0, 20.0, 0.05, "suffix:m/s") var walk_speed: float = 0.0
 ## What stands in its way while it walks loses this much a second.
 @export_range(0.0, 1000.0, 1.0, "suffix:/s") var tread_damage: float = 0.0
+## At the Well it strikes it: so many blows make a whole one dark (P2-145);
+## 0: it is dark as soon as it gets there.
+@export_range(0, 9, 1) var stone_blows: int = 0
+## The first one comes so long after it got there, each other one so long after
+## the last, and for so long before each it draws back.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var stone_first_blow: float = 0.0
+@export_range(0.1, 20.0, 0.1, "suffix:s") var stone_every: float = 1.0
+@export_range(0.1, 5.0, 0.1, "suffix:s") var stone_winds: float = 0.1
 
 @export_group("Slingers' stones")
 @export_range(0.0, 1000.0, 0.5) var sling_damage: float = 0.0

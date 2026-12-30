@@ -65,6 +65,18 @@ func scraped() -> bool:
 	return is_new
 
 
+func winds_for_well(much: float) -> void:
+	stuck = 0.0
+	wind_up(much)
+
+
+## Front first, and it stays in there until it draws back again.
+func strikes_well() -> void:
+	_wind = 0.0
+	stuck = 1.0
+	ran_in()
+
+
 ## It has run into something, or its front into the ground.
 func ran_in() -> void:
 	_hit = 0.0

@@ -103,11 +103,11 @@ func _check_words() -> void:
 	_check("Words: there is a picture for each of these", missing.is_empty(), "%s" % [missing])
 	_check("Words: each of his ways out has a name", [&"leap", &"drop", &"under"].all(func(way: StringName) -> bool: return not KitText.WAYS_OUT.get(way, "").is_empty()), "%s" % KitText.WAYS_OUT)
 	var few: Array[StringName] = []
-	for pool: StringName in [KitTalk.STONE_NEAR, KitTalk.HAND_NEAR, KitTalk.STONE_TROD, KitTalk.STONE_IN]:
+	for pool: StringName in [KitTalk.STONE_NEAR, KitTalk.HAND_NEAR, KitTalk.STONE_THERE, KitTalk.STONE_TROD, KitTalk.STONE_IN]:
 		if KitTalkText.pieces(pool).size() < 3:
 			few.append(pool)
 	_check("Words: they have something to say about the Thunderclast at the Well", few.is_empty(), "%s" % [few])
-	var legs: Array = (KitTalkText.pieces(KitTalk.HAND_NEAR) + KitTalkText.pieces(KitTalk.STONE_IN)).filter(func(piece: Array) -> bool:
+	var legs: Array = (KitTalkText.pieces(KitTalk.HAND_NEAR) + KitTalkText.pieces(KitTalk.STONE_THERE) + KitTalkText.pieces(KitTalk.STONE_IN)).filter(func(piece: Array) -> bool:
 		return piece.any(func(line: Array) -> bool:
 			var text: String = (line[1] as String).to_lower()
 			return ["leg", "foot", "step", "trod", "walk"].any(func(word: String) -> bool: return text.contains(word))))
@@ -181,7 +181,7 @@ func _check_thunderclast_near() -> void:
 	_walks_at(least - 5.0)
 	await _ticks(20)
 	_check("Near: with little left he is told, once", near == 1 and run.watch.stone_is_near, "%d" % near)
-	_check("Near: it would take all of the Well, and it is where he has to go", run.watch.cost == run.tuning.well_health and run.watch.nearest.distance_to(run.breaker.global_position) < 2.0, "%.0f" % run.watch.cost)
+	_check("Near: a blow of it would take a third of the Well, and it is where he has to go", run.watch.cost == run.stone_blow() and run.watch.nearest.distance_to(run.breaker.global_position) < 2.0, "%.0f" % run.watch.cost)
 	await _ticks(60)
 	_check("Near: not again while it is", near == 1, "%d" % near)
 	taln.reset_body(run.well_at() + Vector3(0.0, 0.0, -4.0))
@@ -229,7 +229,7 @@ func _check_near_on_screen() -> void:
 		beats = beats or (hud._bars[&"well"].icon as KitIcon).modulate != Color.WHITE
 	_check("Screen: with the Thunderclast near the Well, what he is to do is red and the Well's picture beats", red and beats, "")
 	var bar: Dictionary = hud._bars[&"well"]
-	_check("Screen: all of the Well's bar is about to go", hud._risk.visible and absf(hud._risk.size.x - bar.wide) < 1.0, "%.0f of %.0f" % [hud._risk.size.x, bar.wide])
+	_check("Screen: a blow's worth of the Well's bar is about to go", hud._risk.visible and absf(hud._risk.size.x - bar.wide * run.stone_blow() / run.tuning.well_health) < 1.0, "%.0f of %.0f" % [hud._risk.size.x, bar.wide])
 	await _begin()
 	await process_frame
 	var locks: Array = hud._bars.values().filter(func(one: Dictionary) -> bool: return one.has("lock") and (one.lock as Control).visible)
@@ -242,7 +242,9 @@ func _check_who_got_in() -> void:
 	await _begin()
 	menu = run.get_node(^"KitMenu")
 	_walks_at(-1.0)
+	run.well_health = run.stone_blow()
 	run.breaker_at_well()
+	await _seconds(run.tuning.stone_first_blow + 0.1)
 	await _ticks(2)
 	var facts: Array[Array] = menu.end_facts()
 	_check("End: the Thunderclast got in, and it says so with its picture", run.stone_got_in and _icon_of(facts, KitText.END_STONE_IN) == run.breaker.icon(), "%s" % [facts])

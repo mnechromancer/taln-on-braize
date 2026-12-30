@@ -29,6 +29,8 @@ const WELL_LOW := &"bark.well_low"
 const AT_WELL := &"bark.at_well"
 const STONE_NEAR := &"bark.stone_near"
 const HAND_NEAR := &"bark.hand_near"
+## It stands at the Well and strikes it.
+const STONE_THERE := &"bark.stone_there"
 const SMALL := &"bark.quiet"
 ## Things that happen to him while he fights. They say something about one of
 ## them now and then, never in place of a call that he needs.
@@ -133,6 +135,9 @@ func _init(of: KitStory) -> void:
 		if not run.watch.stone_is_near:
 			call_out(AT_WELL))
 	run.watch.stone_came_near.connect(func() -> void: call_out(STONE_NEAR if _has_legs() else HAND_NEAR))
+	run.breaker_there.connect(func() -> void:
+		if story.tells_of_stone():
+			call_out(STONE_THERE))
 	# About the Student there is nothing to say before it knows what he does, and
 	# then only if he can take another kit.
 	run.foes.met.connect(func(kind: StringName) -> void:
