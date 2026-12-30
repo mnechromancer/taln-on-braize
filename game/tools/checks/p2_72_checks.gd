@@ -19,6 +19,7 @@ func _run() -> void:
 	await _check_pages()
 	await _check_away()
 	await _check_view()
+	await _check_stays()
 	_check_size()
 	await _check_picture()
 	await _check_slow()
@@ -110,6 +111,85 @@ func _check_away() -> void:
 	await process_frame
 	_check("Away: the run stops when he goes to another window, once", not bot and stops and not pause.is_open and not paused, "%s" % [[bot, stops, pause.is_open]])
 	run.hands.by_player = false
+
+
+func _send(action: StringName, down: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = down
+	event.strength = 1.0 if down else 0.0
+	Input.parse_input_event(event)
+
+
+## A finger down and up again, as a player's.
+func _touch(action: StringName, ready: bool = true) -> void:
+	if ready:
+		taln.under_left = 0.0
+	_send(action, true)
+	await _ticks(3)
+	_send(action, false)
+	await _ticks(12)
+
+
+## Pressed once and pressed again to stop (P2-138): the way under the map and the sight.
+func _check_stays() -> void:
+	paused = false
+	hands.by_player = true
+	taln.health.set_invulnerable(&"checks", true)
+	await _until_down()
+	await _ticks(30)
+	await _touch(&"kit_under")
+	_check("Held: up again as soon as he lets go", taln.state != KitTaln.State.UNDER, "")
+	page.change(&"stays", 1)
+	await _until_down()
+	await _seconds(1.0)
+	await _touch(&"kit_under")
+	await _seconds(1.0)
+	var under: bool = taln.state == KitTaln.State.UNDER and camera.view == KitCamera.View.UNDER
+	await _touch(&"kit_under")
+	_check("Pressed once: he stays under the map until he presses again", under and taln.state != KitTaln.State.UNDER and not hands.held(&"under"), "%s" % under)
+	await _until_down()
+	await _seconds(1.0)
+	await _touch(&"kit_under")
+	under = taln.state == KitTaln.State.UNDER
+	await _touch(&"kit_space")
+	await _until_down()
+	await _seconds(1.0)
+	_check("Pressed once: up by the other button, he doesn't go down again", under and taln.state == KitTaln.State.GROUND and not hands.held(&"under"), "%s" % under)
+	await _touch(&"kit_under")
+	under = taln.state == KitTaln.State.UNDER
+	page.change(&"stays", 1)
+	await _ticks(4)
+	_check("Pressed once: set back while he is under, he comes up", under and taln.state != KitTaln.State.UNDER and not hands.held(&"under"), "%s" % under)
+	page.change(&"stays", 1)
+	await _until_down()
+	await _seconds(1.0)
+	await _touch(&"kit_under", false)
+	var early: bool = taln.under_left > 0.0 and not hands.held(&"under")
+	await _seconds(4.0)
+	_check("Pressed once: too early is forgotten, he doesn't go down seconds later", early and taln.state == KitTaln.State.GROUND, "%s" % early)
+	hands.take(run.plague())
+	await _touch(&"kit_right")
+	await _seconds(0.5)
+	var sees: bool = camera.sighted
+	await _touch(&"kit_right")
+	var stops: bool = not camera.sighted and is_equal_approx(taln.pace, 1.0)
+	await _touch(&"kit_right")
+	var again: bool = camera.sighted
+	await _touch(&"kit_under")
+	var gone: bool = not camera.sighted and taln.state == KitTaln.State.UNDER
+	await _touch(&"kit_under")
+	await _until_down()
+	await _seconds(1.0)
+	_check("Pressed once: the sight stays too, and ends where he goes under", sees and stops and again and gone and not hands.holds_any(), "%s" % [[sees, stops, again, gone, hands.holds_any()]])
+	_check("Pressed once: that is what he is told", KitText.with_buttons(KitText.HINT_UNDER).begins_with("Press ") and not KitText.with_buttons(KitText.WAYS[1][3]).contains("Hold"),
+			KitText.with_buttons(KitText.HINT_UNDER))
+	var font: Font = page._rows[&"stays"].get_theme_font(&"font")
+	_check("Its two words fit into their row", UiText.STAYS.all(func(word: String) -> bool: return font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 17).x < 172.0), "")
+	page.change(&"stays", 1)
+	_check("Held: and that again", KitText.with_buttons(KitText.HINT_UNDER).begins_with("Hold "), "")
+	hands.take(run.meteor())
+	hands.by_player = false
 
 
 func _check_view() -> void:

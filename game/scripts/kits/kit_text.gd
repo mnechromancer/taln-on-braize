@@ -561,6 +561,11 @@ const IN_HAND := "in hand"
 const AUTO_ON := "%s goes on by itself"
 const AUTO_OFF := "%s waits for you"
 
+## What a text about the way under the map says where he needn't hold its button (PlaySettings.stays).
+const PRESSED_ONCE: Dictionary[String, String] = {
+	"Hold {under}": "Press {under}", "hold {under}": "press {under}", "Hold it and": "Press it and",
+	"Let go under": "Press it again under", "then let go": "then press it again",
+}
 const HINT_UNDER := "Hold {under} and you go down through the ground. Nobody can touch you there. Let go under a stone, and you stand on top of it."
 const HINT_CLEAR := "Where a Fortress is gone, hold {under} and you go along that road under the ground twice as fast."
 const HINT_SPACE := "{space}: you leap out of there. In the air you drop."
@@ -786,6 +791,9 @@ static func button(id: StringName, short: bool = false) -> String:
 
 ## A text with its {buttons} by name.
 static func with_buttons(text: String) -> String:
+	if PlaySettings.stays and (text.contains("{under}") or text == WAYS[1][3]):
+		for held: String in PRESSED_ONCE:
+			text = text.replace(held, PRESSED_ONCE[held])
 	if not text.contains("{"):
 		return text
 	for id in BUTTONS:

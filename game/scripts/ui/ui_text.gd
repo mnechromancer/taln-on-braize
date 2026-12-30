@@ -293,6 +293,8 @@ const SETTINGS_SHAKE := "The view shakes"
 const SETTINGS_SHAKES: Array[String] = ["no", "a little", "yes"]
 const SETTINGS_MOUSE := "Mouse speed"
 const SETTINGS_UP := "Mouse forward"
+const SETTINGS_STAYS := "Under and sight"
+const STAYS: Array[String] = ["hold the button", "press once"]
 # The Sound page (spec v2.01)
 const SOUND_TITLE := "Sound"
 const SOUND_ALL := "All of it"

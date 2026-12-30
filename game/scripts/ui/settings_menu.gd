@@ -11,6 +11,7 @@ const LIST: Array[Array] = [
 	[&"controller", UiText.PAD_TITLE, &"controller"],
 	[&"mouse_speed", UiText.SETTINGS_MOUSE, &"mouse"],
 	[&"turned_round", UiText.SETTINGS_UP, &"up_down"],
+	[&"stays", UiText.SETTINGS_STAYS, &"under"],
 ]
 
 var picture: PictureMenu
@@ -67,6 +68,8 @@ func _value(id: StringName) -> Array:
 			return ["%.2f" % PlaySettings.mouse_speed, PadSettings.step_of(PlaySettings.MOUSE_SPEEDS, PlaySettings.mouse_speed), PlaySettings.MOUSE_SPEEDS.size()]
 		&"turned_round":
 			return [UiText.LOOK_DOWN if PlaySettings.turned_round else UiText.LOOK_UP, 0, 0]
+		&"stays":
+			return [UiText.STAYS[int(PlaySettings.stays)], 0, 0]
 	return []
 
 
@@ -88,6 +91,8 @@ func _turn(id: StringName, by: int) -> void:
 			PlaySettings.mouse_speed = step(PlaySettings.MOUSE_SPEEDS, PlaySettings.mouse_speed, by)
 		&"turned_round":
 			PlaySettings.turned_round = not PlaySettings.turned_round
+		&"stays":
+			PlaySettings.stays = not PlaySettings.stays
 	PlaySettings.save()
 	PlaySettings.apply(get_window())
 

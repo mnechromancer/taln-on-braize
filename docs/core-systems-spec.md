@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.52 — 2026-12-30 (P2-138: pressed once instead of held)
+
+Under the map he can stay as long as he likes, and with the sight he looks for his mark for seconds. Both took a finger that stays down, on Shift and on L1.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A row in the settings: "Under and sight: hold the button" or "press once".** With the second a press is enough, and one more ends it. The game comes with the first, as he ruled it on 2026-12-25 | `PlaySettings.stays`, `KitHands._stays` | "QoL/UI to be tight tight tight" (2026-12-29). A finger that stays down is what most often keeps somebody from a game |
+| 2 | Space brings him up from under the map for good. A leap or a stone ends the sight as before | the same | Else he would go down again where he lands |
+| 3 | A press while he can't go under yet is forgotten | the same | Up to four seconds later he no longer thinks of it |
+| 4 | What he is told says "Press" and "Press it again" then | `KitText.PRESSED_ONCE` | |
+
 ### v2.51 — 2026-12-30 (P2-137: a crowd of different ones, and up out of the ground at the end)
 
 Every walker was the same walker. A wave of thirty looked like one of them thirty times.

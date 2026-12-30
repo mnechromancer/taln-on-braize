@@ -78,6 +78,10 @@ func look_flat() -> Vector3:
 # --- buttons ---------------------------------------------------------------------
 
 func press(button: StringName) -> void:
+	if _stays(button) and can_act():
+		# Once more: that was it.
+		release(button)
+		return
 	if held(button) or not can_act():
 		return
 	_down[button] = true
@@ -168,6 +172,17 @@ func release(button: StringName) -> void:
 				run.hand.release(ability)
 
 
+## Whether it goes on with nobody's finger on it (PlaySettings.stays, P2-138). The sight ends
+## by itself too, where a leap or a stone ends it. A way under the map he can't take yet isn't
+## kept for later: he would go down when he no longer thinks of it.
+func _stays(button: StringName) -> bool:
+	if not PlaySettings.stays or not held(button):
+		return false
+	if button == &"under":
+		return run.taln().state == KitTaln.State.UNDER or (run.taln().under_left <= 0.0 and run.taln().state != KitTaln.State.DOWN)
+	return button == &"right" and run.hand == run.plague() and run.plague().sighted
+
+
 func can_act() -> bool:
 	return run and run.hand and not run.over and not run.is_looking() and not get_tree().paused
 
@@ -240,7 +255,10 @@ func _space() -> void:
 				_early = &"space"
 				_early_left = taln.body.press_early
 		KitTaln.State.UNDER:
-			come_up()
+			if _stays(&"under"):
+				release(&"under")
+			else:
+				come_up()
 
 
 ## on_purpose: he pressed for it, so he needn't be told how.
@@ -349,7 +367,7 @@ func _process(_delta: float) -> void:
 	camera.pan_wish = Vector2(_walk.x, -_walk.y) if camera.view == KitCamera.View.OVER else Vector2.ZERO
 	# Let go while a menu was up.
 	for button: StringName in _down.keys():
-		if not Input.is_action_pressed(ACTIONS[button]):
+		if not Input.is_action_pressed(ACTIONS[button]) and not _stays(button):
 			release(button)
 
 
@@ -378,7 +396,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			press(button)
 		elif event.is_action_released(ACTIONS[button]):
 			_pulled.erase(button)
-			release(button)
+			if not _stays(button):
+				release(button)
 
 
 ## It zooms down the sight, and with Ctrl over the map; else it changes kits.

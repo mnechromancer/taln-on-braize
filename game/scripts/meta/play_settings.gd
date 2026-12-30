@@ -41,6 +41,9 @@ static var voices: bool = true
 static var mouse_speed: float = 1.0
 ## Mouse forward looks down.
 static var turned_round: bool = false
+## The way under the map and the sight: pressed once, and once more to stop. Off: as long
+## as he holds the button.
+static var stays: bool = false
 static var view: float = 0.0
 static var shake: float = 1.0
 ## The keys he has changed: a code for each action (KeySettings).
@@ -70,6 +73,7 @@ static func read() -> void:
 	voices = true
 	mouse_speed = 1.0
 	turned_round = false
+	stays = false
 	view = 0.0
 	shake = 1.0
 	keys.clear()
@@ -88,6 +92,7 @@ static func read() -> void:
 	voices = bool(d.get("voices", voices))
 	mouse_speed = clampf(float(d.get("mouse_speed", mouse_speed)), MOUSE_SPEEDS[0], MOUSE_SPEEDS[-1])
 	turned_round = bool(d.get("turned_round", turned_round))
+	stays = bool(d.get("stays", stays))
 	view = clampf(float(d.get("view", view)), VIEWS[0], VIEWS[-1])
 	shake = clampf(float(d.get("shake", shake)), 0.0, 1.0)
 	var his: Variant = d.get("keys", {})
@@ -104,7 +109,7 @@ static func save() -> void:
 		return
 	file.store_string(JSON.stringify({
 		"full": full, "size": size, "fine": fine, "pixels": pixels, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
-		"turned_round": turned_round, "view": view, "shake": shake, "keys": keys,
+		"turned_round": turned_round, "stays": stays, "view": view, "shake": shake, "keys": keys,
 	}, "\t"))
 
 
