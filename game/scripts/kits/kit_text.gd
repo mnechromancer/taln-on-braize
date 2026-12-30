@@ -650,6 +650,12 @@ const BETS: Dictionary[StringName, String] = {
 const BET_CARD := ["Toa'uma bets you can't", "Do it before the bar runs out: he shouts, they all stagger, and every button is ready. Or a stone goes into his pot, and he shouts farther the next time."]
 const BET_DONE := "Done. He shouts once they are near"
 const BET_NOT := "A stone for his pot"
+## More than ever before (KitNoticed).
+const END_MOST: Dictionary[StringName, String] = {
+	&"crowd": "%d under one landing, your most yet",
+	&"crush": "%d under one wall, your most yet",
+	&"sick": "%d burst in one go, your most yet",
+}
 const END_BET_DONE := "You did what he bet you couldn't"
 const END_BET_STONES := ["One more stone in his pot. %d in there now", "%d more stones in his pot. %d in there now"]
 const POT_STONES := ["", "One stone in his pot", "%d stones in his pot"]
@@ -772,6 +778,13 @@ static func in_words(number: int) -> String:
 	if number >= 100:
 		return str(number)
 	return TENS[number / 10] + ("-" + NUMBERS[number % 10] if number % 10 > 0 else "")
+
+
+## The big round ones, as somebody says them who leaves out his articles.
+static func thousands(number: int) -> String:
+	var whole: int = number / 1000
+	var half: String = " and half" if number % 1000 == 500 else ""
+	return ("hundred" if whole == 100 else in_words(whole)) + half + " thousand"
 
 
 ## What he bets, with its number where it has one.

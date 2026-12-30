@@ -1444,6 +1444,27 @@ watch = [
     "game/tools/checks/p2_108_checks.gd",
 ]
 
+[suites.p2_118]
+script = "game/tools/checks/p2_118_checks.gd"
+about = "what they talk about after a run, if something in it was unlike his other runs: what counts for each, how far it has to stand out, where they never do, not the same twice, a best of his that he has beaten, what is kept"
+watch = [
+    "game/data/tuning/kits/kit_noticed_tuning.tres",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_noticed.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_watch.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/tuning/kit_noticed_tuning.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/checks/p2_118_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_116]
 script = "game/tools/checks/p2_116_checks.gd"
 about = "Toa'uma bets Taln can't do something: when and where he does, what counts for each of the eight, his shout, the stones in the pot, how many he asks for the next time, what they say, the chip, what is kept"

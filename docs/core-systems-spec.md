@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.32 — 2026-12-30 (P2-118: they talk about what stood out in the run)
+
+After a run at one of his stations they said the next piece of that station's own, however the run had gone. Now they talk about the run first, if something in it was unlike his others.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Twenty-four things can stand out. What happened to him: he went down three times and some got in, one kind of enemy took more than 45 % of what he lost or threw him down twice, hardly anything hit him. What he did: a landing on many at once, one kit in his hand for three quarters of the run, into stones, under the map. The Well: hardly any light left in it, or nearly all of it. The Thunderclast within 14 m of it. A run much longer or shorter than his others, many elites, a Duelist and a Porter at once, a station that closed twice, every 1,000, 2,500, 5,000 and so on he has broken in all | `KitNoticed` (`run.noticed`), `kit_noticed_tuning.tres` | "Progression is the second priority": what he does is remembered |
+| 2 | How many stones, how many times under, how big a landing, how many elites, how long and how much he took are measured against his own last runs (`usual`), from his fourth run on. Before that nobody knows what is unusual for him | `MetaState.usual`, `usual_runs`, `learn_usual` | A player who falls into stones all the time would hear about it after every run |
+| 3 | They talk about whatever stood out farthest, never the same thing twice in a row, and each piece once ever. Where nothing did, or all of it is said, the station's own piece comes as before. A station Held for the first time keeps its own words unless something stood out a lot (`first_time`) | `KitTalk.last_words` | What the station says at its first end belongs to the story |
+| 4 | Not on Roshar, not on the whole way, not where he kept the count | `KitNoticed.is_on` | They have words of their own, or nobody counts |
+| 5 | His best is kept: the most under one landing, one wall and one burst of the sick. Beaten, it is a line on the end screen with that picture. Nothing the first time | `MetaState.most_ever`, `KitMenu.end_facts` | |
+| 6 | What strikes him says who it is: a brute's blow and a slinger's stone have pictures of their own | `KitRun`, `kit_brute`, `kit_slinger` | They were "they" like everybody else |
+| 7 | Fifty new pieces for it. Each was judged alone among people's talk at least twice (ten rounds, v101 to v110) | `KitTalkText.BOOK`, `was.<what>` | On the last two rounds ours were called a model's 11 times of 76, people's 10 of 304. Better than before, not even |
+
+Three stories played by the bot with slow hands, 31 runs: something stood out in 25. In 24 he Held a station for the first time, and in 7 of those it stood out far enough to be talked about.
+
 ### v2.31 — 2026-12-30 (P2-117: what two strangers found at The Gates and on Three roads)
 
 Pictures of two bot runs, every 20 s, shown to two judges who know nothing of the game.

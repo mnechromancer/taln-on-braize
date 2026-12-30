@@ -90,10 +90,14 @@ func _ready() -> void:
 ## A blow at him from that place: whoever strikes him says where from, and the HUD
 ## shows him (KitBlows), with whose picture, if it is more than a bite.
 func take_blow(amount: float, from: Vector3, type: Damage.Type = Damage.Type.KINETIC, by: StringName = &"") -> void:
+	# Before the blow: it may throw him down, and then somebody asks whose it was.
+	var before: StringName = struck_by
+	struck_by = by
 	var took: float = health.damage(amount, type)
 	if took > 0.0:
-		struck_by = by
 		struck.emit(took, from)
+	else:
+		struck_by = before
 
 
 ## His speed over the ground, and all of it.

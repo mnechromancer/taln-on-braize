@@ -714,6 +714,10 @@ func last_words(held: bool) -> Array:
 		for of_it: StringName in [STONE_TROD, STONE_IN] if _has_legs() else [STONE_IN]:
 			if has_fresh(of_it):
 				return _show(of_it)
+	# What this run was like, if it was like no other.
+	var was: StringName = run.noticed.pool()
+	if was != &"":
+		return _show(was)
 	if KitTalkText.pieces(pool).is_empty():
 		return []
 	return _show(_or_more(pool))
@@ -722,7 +726,7 @@ func last_words(held: bool) -> Array:
 func _show(pool: StringName) -> Array:
 	var index: int = pick(pool)
 	shown.emit(pool, index)
-	return KitTalkText.pieces(pool)[index]
+	return _filled(KitTalkText.pieces(pool)[index]) if pool.begins_with("was.") else KitTalkText.pieces(pool)[index]
 
 
 # --- memories --------------------------------------------------------------------

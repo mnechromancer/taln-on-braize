@@ -26,7 +26,9 @@ extends RefCounted
 ## ".not" and ".pot", with so many stones in there (KitBets): {n} is how many he asks for,
 ## {best} the most Taln ever did, {last} his last one in this run, {hits} the same
 ## where it is how many he struck, {pot} the stones. Without that number yet, a
-## piece that says it waits.
+## piece that says it waits;
+## "was.<what>", what stood out in the run that is just over, on its end screen
+## (KitNoticed): {n} is how many of them, where it is about that.
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
@@ -3093,6 +3095,198 @@ U: Put it on top. Last one's poking me.
 
 T: Do I have to bend down for it now?
 U: Do it later. I'll remember.
+
+# was.down
+T: What did I miss, when I was down?
+U: Some went in. Small ones.
+
+U: You keep falling down. What is wrong with you?
+T: They keep hitting me.
+
+# was.duelist
+U: That jumping one goes for you and nobody else. When his ring comes, walk out of it.
+T: I know what to do. I was tired.
+
+T: I let that jumper get in behind me again.
+U: He's stuck for while after he lands. Hit him then.
+
+# was.brute
+U: That big one with fists. He swings, you walk into it. He swings other way, you walk into it.
+T: I was trying to get past him.
+
+T: Did you see how far I went when the big one hit me?
+U: I went also.
+
+# was.slinger
+T: I've still got grit in my teeth from those stones.
+U: Spit, then.
+T: I have been.
+
+U: They throw stones when you stop. Don't stop.
+T: I have to stop sometimes, to get my breath.
+
+# was.they
+U: You had your back to them.
+T: They were all round me. I had my back to somebody whatever I did.
+
+# was.clean
+U: Nobody touched you. I looked.
+T: One of them got the strap, here.
+U: Strap is all right.
+
+T: I'm not even tired.
+U: Good. Carry me on other side for bit. This side is worn.
+
+# was.close
+U: I don't want to do it like that again.
+T: No. Nor me.
+
+T: That was close, wasn't it?
+U: Too close. I said they were in there. I said it twice.
+
+T: How much was left in the Well, at the end?
+U: Bit at bottom. You could see stones through it.
+
+# was.whole
+T: I might have a wash in that.
+U: In Well?
+T: Just my feet.
+
+U: Look at Well. It's full up to edge.
+T: Don't lean out.
+
+# was.one_side
+T: They didn't get near it today.
+U: No. They came all on one side, that helps.
+
+# was.crowd
+U: That was {n} at one time. What did you do?
+T: I just came down on them.
+U: Do that again.
+
+# was.meteor
+U: I don't like it when you go up so high.
+T: You were a hill.
+U: Yes. I was on ground.
+
+T: I came down on my bad ankle.
+U: Which is bad one?
+T: The left.
+
+# was.plague
+T: My hands are all sticky.
+U: Wipe them somewhere else.
+
+U: You've got some of that on your neck.
+T: Where?
+U: Other side. Lower. Now it's on your hand.
+
+U: Some of them were walking about sick whole time, and you didn't do anything.
+T: You leave those. They give it to the others.
+
+# was.earth
+U: You made so many walls, I couldn't see anything.
+T: You could hear, though.
+
+T: I've got stone dust in my eyes.
+U: You put your face in it.
+
+T: That last wall came up crooked.
+U: Ground's crooked there. Put it further back.
+
+# was.summon
+U: Are they always so quiet?
+T: Who?
+U: Those men of yours.
+
+U: Your men stand in my way. I can't see what's coming.
+T: I'll put them over on the left.
+U: I'm on left.
+
+T: One of my men had a hat on. Did you see?
+U: No.
+T: It might have been his head.
+
+# was.near
+U: We should go to big one sooner. It walks slow at start.
+T: I wanted the small ones out of the way first.
+
+U: You could hear big one walking. Why didn't you go?
+T: I was busy here.
+U: It was very loud.
+
+# was.stones
+U: If you come at them from side, you slide off, and it doesn't hurt.
+T: I'm usually going too fast to pick.
+
+# was.under
+T: I've got something in my ear from down there.
+U: It's water.
+T: It's moving about.
+
+T: I hit my head on one of those roots.
+U: Which one?
+T: There's a lot of them.
+
+# was.long
+T: I need to sit down for a bit.
+U: Not there. It's wet.
+
+U: Are you walking like that because of foot?
+T: I'm walking like this because it's late.
+
+U: What was first thing we did here?
+T: The small ones, over by the wall.
+U: No. That was other day.
+
+T: My eyes hurt.
+U: Shut them.
+T: I'll fall asleep.
+
+# was.quick
+U: Already? I was going to sleep for this one.
+T: You can still sleep.
+
+T: Well, that was easy.
+U: Don't say that. You said that last time.
+
+U: You're sure that was all of them?
+T: I think so. I'll have a look round.
+
+# was.total
+T: How many's that now, do you know?
+U: {n}, about. I missed some at start.
+
+U: That's {n}. I counted some of them twice, maybe, you were jumping.
+T: It's near enough.
+
+U: Do you know how many you've broken now? {n}.
+T: Is that with yesterday?
+U: With yesterday, and before.
+
+# was.again
+U: Do you want to leave this one and do other one first?
+T: No. I'd only think about it.
+
+U: It was same as last time. They came in where you weren't.
+T: I was on the other side.
+U: Yes.
+
+# was.both
+U: That jumping one came, and that one with carrying pole, both at once.
+T: I know. I was in the middle of it.
+
+U: When two of them come, take jumping one first. Other one only carries.
+T: He carries them right in, though.
+U: He's slow.
+
+# was.fort
+U: Look up sometimes. They were throwing at you from up there, and you were looking at your feet.
+T: All right. I'll look up.
+
+# was.elites
+U: Who sends those big ones?
+T: I don't know. They were here before.
 
 # bet.pot
 T: What do you do with them all?

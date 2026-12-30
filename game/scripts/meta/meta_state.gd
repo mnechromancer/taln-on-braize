@@ -105,6 +105,15 @@ var pot_stones: int = 0
 var bets_done: int = 0
 var bet_next: Dictionary[StringName, int] = {}
 var bet_last: StringName = &""
+## What a run is measured against (P2-118, KitNoticed): the most he ever had under one
+## landing, one wall, and of the sick in one go; all of them he broke at his stations;
+## what a run of his is like (seconds, how often under the map, ...), out of so many;
+## and what they talked about after the last.
+var most_ever: Dictionary[StringName, int] = {}
+var broken_ever: int = 0
+var usual: Dictionary[StringName, float] = {}
+var usual_runs: int = 0
+var noticed_last: StringName = &""
 
 
 ## The MetaState autoload.
@@ -378,6 +387,15 @@ func end_bet(id: StringName, did_it: bool, next: int) -> void:
 	_changed()
 
 
+## A run was like this. The newest five count, more or less.
+func learn_usual(from_run: Dictionary[StringName, float]) -> void:
+	usual_runs += 1
+	for what in from_run:
+		var before: float = usual.get(what, 0.0)
+		usual[what] = before + (from_run[what] - before) / mini(usual_runs, 5)
+	_changed()
+
+
 ## They have said something about it.
 func light_said(map: StringName) -> void:
 	light_news.erase(map)
@@ -430,6 +448,11 @@ func _forget_story() -> void:
 	bets_done = 0
 	bet_next.clear()
 	bet_last = &""
+	most_ever.clear()
+	broken_ever = 0
+	usual.clear()
+	usual_runs = 0
+	noticed_last = &""
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -558,6 +581,15 @@ func load_state() -> void:
 			for bet: String in bets:
 				bet_next[StringName(bet)] = int(bets[bet])
 			bet_last = StringName(d.get("bet_last", ""))
+			var ever: Dictionary = d.get("most_ever", {})
+			for what: String in ever:
+				most_ever[StringName(what)] = int(ever[what])
+			broken_ever = int(d.get("broken_ever", 0))
+			var like: Dictionary = d.get("usual", {})
+			for what: String in like:
+				usual[StringName(what)] = float(like[what])
+			usual_runs = int(d.get("usual_runs", 0))
+			noticed_last = StringName(d.get("noticed_last", ""))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -615,6 +647,11 @@ func save() -> void:
 		"bets_done": bets_done,
 		"bet_next": _named(bet_next),
 		"bet_last": String(bet_last),
+		"most_ever": _named(most_ever),
+		"broken_ever": broken_ever,
+		"usual": _named(usual),
+		"usual_runs": usual_runs,
+		"noticed_last": String(noticed_last),
 	}, "\t"))
 
 

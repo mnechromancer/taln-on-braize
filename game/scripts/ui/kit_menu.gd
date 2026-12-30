@@ -32,6 +32,8 @@ const SHOWN_FIRST := 3
 const FIRST_KIT := 2
 ## What they go for on a map, by KitMapLayout.goal.
 const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"lake"]
+## A line for a best of his that he has beaten (KitNoticed).
+const BEST_ICONS: Dictionary[StringName, StringName] = {&"crowd": &"meteor", &"crush": &"earth.right", &"sick": &"burst"}
 ## Screens whose last row goes back.
 const GO_BACK: Array[StringName] = [&"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try"]
 ## Pixels between two rows.
@@ -987,6 +989,8 @@ func end_facts() -> Array[Array]:
 		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
 	if run.meteor().owned:
 		facts.append([&"fast", (KitText.END_FASTEST_YET if run.beat_fastest else KitText.END_FASTEST) % roundi(run.meteor().fastest)])
+	for what in run.noticed.beaten:
+		facts.append([BEST_ICONS[what], KitText.END_MOST[what] % run.noticed.beaten[what]])
 	if run.owned_kits().size() > 1:
 		facts.append([&"combo", KitText.END_COMBOS % run.combos.size()])
 	return facts

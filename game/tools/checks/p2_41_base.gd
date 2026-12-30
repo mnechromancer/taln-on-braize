@@ -29,6 +29,8 @@ func _initialize() -> void:
 	KitLandView.on = false
 	# Nobody bets anything but in p2_116: it would come in between.
 	KitBets.tuning.on = false
+	# After a run they talk about the station, but in p2_118.
+	KitNoticed.tuning.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 

@@ -119,6 +119,8 @@ var foes: KitFoes
 var story: KitStory
 ## What Toa'uma bets he can't do (P2-116).
 var bets: KitBets
+## What is unlike his other runs (P2-118).
+var noticed: KitNoticed
 ## What is played under it all (P2-87).
 var music: KitMusic
 ## Whether the picture comes fast enough (P2-89).
@@ -247,6 +249,7 @@ func _ready() -> void:
 	add_child(story)
 	story.set_up(self)
 	bets = KitBets.new(self)
+	noticed = KitNoticed.new(self)
 	if not layout.gates.is_empty():
 		# Which way is open changes the road, and the map's file is everybody's.
 		layout = layout.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -760,6 +763,7 @@ func _physics_process(delta: float) -> void:
 	foes.tick(delta)
 	story.tick(delta)
 	bets.tick(delta)
+	noticed.tick(delta)
 	remains.tick(delta)
 	if gates:
 		gates.tick(delta)
@@ -1146,11 +1150,16 @@ func _on_taln_contacted(damage: float, type: int) -> void:
 	var me: Vector3 = _taln.global_position
 	var slot: int = _swarm.find_nearest_index(me, 4.0)
 	var foe: KitFoes.Foe = foes.foe_in(slot) if slot >= 0 else null
-	taln().take_blow(damage, _swarm.get_enemy_position(slot) if slot >= 0 else me, type as Damage.Type, foe.type.id if foe else &"they")
+	var by: StringName = &"they"
+	if foe:
+		by = foe.type.id
+	elif slot >= 0 and _swarm.get_enemy_type(slot) == brute:
+		by = brute.id
+	taln().take_blow(damage, _swarm.get_enemy_position(slot) if slot >= 0 else me, type as Damage.Type, by)
 
 
 func _on_enemy_threw(from: Vector3, to: Vector3) -> void:
-	throw_stone(from + Vector3.UP * 1.6, Vector3(to.x, 0.0, to.z), tuning.sling_radius, tuning.sling_damage, tuning.sling_damage)
+	throw_stone(from + Vector3.UP * 1.6, Vector3(to.x, 0.0, to.z), tuning.sling_radius, tuning.sling_damage, tuning.sling_damage, slinger.id)
 
 
 func _run_slams(delta: float) -> void:
@@ -1396,6 +1405,7 @@ func _end(how: Cycle.Outcome) -> void:
 	remains.keep()
 	_turn_a_light(how == Cycle.Outcome.HELD)
 	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
+	noticed.finish(how == Cycle.Outcome.HELD)
 	if hand:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)

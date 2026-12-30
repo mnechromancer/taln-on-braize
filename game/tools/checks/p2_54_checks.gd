@@ -104,10 +104,17 @@ func _check_book() -> void:
 	for memory in KitTalkText.memories():
 		if KitTalkText.pieces(StringName("back." + memory)).is_empty():
 			faults.append("%s comes back without a word" % memory)
+	var noticed: Array[StringName] = KitNoticed.ALL.duplicate()
+	noticed.append_array(KitText.NAMES.keys())
+	for what in noticed:
+		if KitTalkText.pieces(KitNoticed.pool_of(what)).is_empty():
+			faults.append("nobody has a word about %s" % what)
 	_check("Book: every talk, station, call and memory has its words", faults.is_empty(), ", ".join(faults))
 	var known: Array[StringName] = [KitBets.FIRST, KitBets.DONE, KitBets.SHOUT, KitBets.NOT, KitBets.POT]
 	for bet in KitBets.tuning.bets:
 		known.append(StringName("bet." + bet.id))
+	for what in noticed:
+		known.append(KitNoticed.pool_of(what))
 	known.append_array(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
