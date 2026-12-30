@@ -1959,7 +1959,8 @@ Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, b
 | 7 | The page of what they have said has eight tiles in a row instead of six | `SaidMenu` | 53 talks |
 | 8 | Haiku can't tell: beside a fantasy game of 1997 it takes 1 of 20 of the older pieces for a model's, and 4 of 20 by people. Sonnet can: 39 of 40 of the older ones, 21 to 28 of 30 written the new way, none by people | blind tests v177 to v192 | Nothing here says that nobody can tell |
 | 9 | After what they say as a run begins they wait 2 s instead of 11 | `gap_after_begin` | A talk began just as the first of them came, and was cut after a line or two |
-| 10 | Heard as a player hears them, 14 pieces in a row out of 21 bot runs, Sonnet gives six sheets 10 to 40, 21 on average (0: by people, 100: by a model). Five lines that stood out are written again | `KitTalkText` | It was 24 before these, over twelve sheets, so hardly different |
+| 10 | Heard as a player hears them, 14 pieces in a row out of 39 bot runs, Sonnet gives twelve sheets 9 to 40, 20 on average (0: by people, 100: by a model); people's games got 6 to 22. Six lines that stood out are written again | `KitTalkText` | It was 24 before these, over twelve sheets, so not very different |
+| 11 | Cut for longer than `goes_on`, they go back to a line of four words or more | `KitTalk._back_to`, `runs_words` | "Two." says nothing to anybody who has fought for a minute |
 
 ### v2.74 — 2026-12-30 (P2-163: one of them takes a plate of his)
 

@@ -631,6 +631,15 @@ func _check_runs(after_begin: float) -> void:
 	_check("Whole talk: which doesn't take its place", meta.talk_line == 0 or meta.talk_topic == id, "%s at %d" % [meta.talk_topic, meta.talk_line])
 	meta.wipe()
 	talk.reset()
+	var short: Array[String] = []
+	for one: StringName in KitTalkText.TOPICS:
+		if KitTalk.runs_on(one):
+			var all: Array = KitTalkText.pieces(one)[0]
+			for from in range(1, all.size()):
+				var back: int = talk._back_to(one, all, from)
+				if back > maxi(from - tuning.runs_back, 0) or (back > 0 and (all[back][1] as String).split(" ").size() < 4):
+					short.append("%s %d: %s" % [one, from, all[back][1]])
+	_check("Whole talk: wherever it was cut, the line they go on with is one he can make something of", short.is_empty() and tuning.runs_words >= 4, ", ".join(short).left(300))
 	tuning.gap_after_begin = after_begin
 	for name: StringName in [&"shelf.begin", &"shelf.fortress"]:
 		talk._name = name

@@ -667,7 +667,11 @@ func _say(name: StringName, index: int, from: int) -> void:
 ## conversation goes on a line or two before the place where it was cut.
 func _back_to(name: StringName, piece: Array, from: int) -> int:
 	if runs_on(name):
-		return maxi(from - tuning.runs_back, 0)
+		var at: int = maxi(from - tuning.runs_back, 0)
+		# "Two." says nothing to anybody who has fought for a minute.
+		while at > 0 and (piece[at][1] as String).split(" ").size() < tuning.runs_words:
+			at -= 1
+		return at
 	var teller: StringName = KitTalkText.TOPICS[name].get("tells", &"")
 	for i in range(mini(from, piece.size() - 1), 0, -1):
 		if piece[i][0] == teller:

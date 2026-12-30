@@ -2030,7 +2030,7 @@ U: You see? This is what I mean. You are rude man.
 T: I'm sorry. What do you want, do I say it every time?
 U: Not every time. When it was close one.
 T: They're all close ones.
-U: Then every time!
+U: No. That one with bag, he was slow.
 T: All right. Thank you for that one before.
 U: Which one?
 T: On the left, with the arm.
