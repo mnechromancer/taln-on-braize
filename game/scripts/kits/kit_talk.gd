@@ -38,6 +38,8 @@ const ROUND_MEETS := &"bark.round_meets"
 const ROUND_INSIDE := &"bark.round_inside"
 const ROUND_STUCK := &"bark.round_stuck"
 const REMARKS: Array[StringName] = [PILLAR, PERCH, NINE, HURT, GIANT, CROWD, RAM_MET, HAND_MET, HAND_OPEN, ROUND_MEETS, ROUND_INSIDE]
+## These are remarks too, by how their pools begin.
+const REMARK_POOLS: Array[String] = ["left", "knack", "land", "light"]
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -66,6 +68,7 @@ var _said_there: Dictionary[StringName, int] = {}
 var _clock: float = 0.0
 var _turn: int = 0
 var _well_told: bool = false
+var _place_said: bool = false
 ## What he has heard in this run, piece by piece, as pieces are.
 var heard: Array = []
 
@@ -125,6 +128,7 @@ func reset() -> void:
 	_said_there.clear()
 	_clock = 0.0
 	_well_told = false
+	_place_said = false
 	heard.clear()
 
 
@@ -191,6 +195,7 @@ func tick(delta: float) -> void:
 	if not _well_told and not story.has_rule(KitStation.Rule.COUNT) and run.well_health < run.tuning.well_health * tuning.well_low:
 		_well_told = true
 		call_out(WELL_LOW)
+	_see_the_place()
 	_tick_due(delta)
 	if is_talking():
 		_left -= delta
@@ -202,10 +207,38 @@ func tick(delta: float) -> void:
 		_say_next()
 
 
+## Once a run, when it is quiet and he is looking that way: a light behind the map
+## that went out or came back since he was last here, or else what stands there.
+## Every piece only once.
+func _see_the_place() -> void:
+	if _place_said or _clock < tuning.place_after or not is_quiet():
+		return
+	var land: KitLandmark = run.landmark()
+	if land == null or not land.is_seen_by(run.camera().view_camera(), tuning.place_seen):
+		return
+	var state: Meta = Meta.state()
+	var id: StringName = run.layout.id
+	var pool := StringName("land." + id)
+	var has_news: bool = state.light_news.has(id)
+	if has_news:
+		pool = &"light.back" if state.light_news[id] < 0 else (&"light.last" if land.out == KitLandmark.LIGHTS else &"light.out")
+	if _has_fresh(pool) and remark(pool, true):
+		_place_said = true
+		if has_news:
+			state.light_said(id)
+	elif has_news and not _has_fresh(pool):
+		state.light_said(id)
+
+
 ## Nobody much is near him and nobody has touched him.
 func is_quiet() -> bool:
 	var body: KitTaln = run.taln()
 	return body.is_up() and body.since_hurt >= tuning.unhurt_for and _near() <= tuning.few
+
+
+## Something he doesn't have to hear: a call cuts it short.
+static func is_remark(name: StringName) -> bool:
+	return name in REMARKS or String(name).get_slice(".", 0) in REMARK_POOLS
 
 
 func _near() -> int:
@@ -226,7 +259,7 @@ func _tick_due(delta: float) -> void:
 		if one.left > 0.0:
 			continue
 		# A call or a moment waits for another, and a talk and a remark for both.
-		if is_talking() and not _is_talk() and (_name not in REMARKS or one.name in REMARKS):
+		if is_talking() and not _is_talk() and (not is_remark(_name) or is_remark(one.name)):
 			one.waits -= delta
 			if one.waits <= 0.0:
 				_due.erase(one)

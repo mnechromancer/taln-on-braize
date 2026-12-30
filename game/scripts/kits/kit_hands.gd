@@ -169,7 +169,7 @@ func release(button: StringName) -> void:
 
 
 func can_act() -> bool:
-	return run and run.hand and not run.over and not get_tree().paused
+	return run and run.hand and not run.over and not run.is_looking() and not get_tree().paused
 
 
 func change_kit(by: int) -> void:

@@ -31,6 +31,10 @@ var fine: bool
 ## Metres to a pixel of stone and ground.
 var texel: float
 var marks: KitMarks
+## What this map of Braize looks like and no other does (P2-96), or null.
+var land: KitLand
+## What stands far behind it, or null.
+var landmark: KitLandmark
 ## Every column on the map, and every one round it.
 var on_map: Array[KitDress.Column] = []
 var round_it: Array[KitDress.Column] = []
@@ -74,6 +78,8 @@ func _ready() -> void:
 	if run.layout.place:
 		tuning = run.layout.place
 	PlaySettings.read()
+	if not tuning.day and not OS.get_cmdline_user_args().has("--look=plain"):
+		land = run.layout.land
 	light = tuning.light
 	stones = tuning.stones
 	under = tuning.under
@@ -208,17 +214,24 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	_push(&"kit_day", 1.0 if lit and tuning.day else 0.0)
 	_push(&"kit_air", _by_air(palette.color(tuning.edge_role)))
 	var ground: ShaderMaterial = (run.get_node("StationGround") as StationGround).material as ShaderMaterial
-	for material: ShaderMaterial in [ground, _ice_material]:
+	for material: ShaderMaterial in [ground, _ice_material, _haze.material as ShaderMaterial]:
 		if material == null:
 			continue
 		material.set_shader_parameter("crack_cell", tuning.crack_cell)
 		material.set_shader_parameter("crack_least", tuning.crack_least)
 		material.set_shader_parameter("crack_most", tuning.crack_most)
+		if land:
+			_lay_slabs(material)
 	if ground:
 		ground.set_shader_parameter("ground_lift", tuning.ground_lift)
 		ground.set_shader_parameter("pool", tuning.pool)
 		ground.set_shader_parameter("ground_in", Vector4(run.map_rect.position.x, run.map_rect.position.y, run.map_rect.end.x, run.map_rect.end.y))
 		ground.set_shader_parameter("power", tuning.crack_power if fine else 1.0)
+		if land:
+			ground.set_shader_parameter("slabs", land.slabs)
+			ground.set_shader_parameter("ash", land.ash)
+			ground.set_shader_parameter("ash_way", Vector2(sin(deg_to_rad(land.ash_way)), cos(deg_to_rad(land.ash_way))))
+			ground.set_shader_parameter("ash_color", palette.color(&"bone"))
 		if tuning.day:
 			ground.set_shader_parameter("base", palette.color(tuning.ground_role))
 			ground.set_shader_parameter("albedo", palette.color(tuning.ground_lit_role))
@@ -250,6 +263,17 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	(run.get_node("Edges") as Node3D).visible = not built
 	for stone in run.all_stones():
 		stone.show_dressed(built)
+
+
+## The ground's cracks as they are on this map and no other, from above and from below.
+func _lay_slabs(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("crack_kind", land.cracks)
+	material.set_shader_parameter("crack_cell", land.crack_cell)
+	material.set_shader_parameter("crack_long", land.crack_long)
+	material.set_shader_parameter("crack_shift", land.crack_shift)
+	material.set_shader_parameter("crack_across", land.crack_across)
+	material.set_shader_parameter("crack_middle", land.crack_middle)
+	material.set_shader_parameter("crack_split", land.crack_split)
 
 
 func _show_fine(on: bool) -> void:
@@ -307,7 +331,7 @@ func _process(delta: float) -> void:
 		if _env:
 			var high: float = smoothstep(tuning.fog_low, tuning.fog_high, eye.y)
 			_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
-			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high) * _forgotten
+			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high) * _forgotten * (land.fog if land else 1.0)
 	for stone: KitFoeStone in _foe_lights:
 		_foe_lights[stone].visible = light == KitPlaceTuning.Light.CRACKS and not stone.is_down
 	_specks.global_position = Vector3(run.taln().global_position.x, 0.0, run.taln().global_position.z)
@@ -341,6 +365,7 @@ func _build_columns() -> void:
 	if tuning.day:
 		_build_rock(rng)
 		return
+	var rock: KitLand.Rock = land.rock if land else KitLand.Rock.COLUMNS
 	var material: ShaderMaterial = KitDress.stone_material()
 	var pillars: Array[KitDress.Column] = []
 	for node: Node in run.get_node("Map").get_children():
@@ -348,9 +373,9 @@ func _build_columns() -> void:
 		if stone == null:
 			continue
 		if stone.radius > 0.0:
-			_add_pillar(stone, KitDress.pillar(stone.global_position, stone.radius, stone.height, rng), pillars)
+			_add_pillar(stone, KitDress.pillar_of(rock, stone.global_position, stone.radius, stone.height, rng), pillars)
 		else:
-			_stand(KitDress.ledge(stone.global_position, stone.size, stone.height, rng), material, on_map)
+			_stand(KitDress.ledge_of(rock, stone.global_position, stone.size, stone.height, rng), material, on_map)
 	_pillar_columns = pillars
 	_pillars = _stand(pillars, material, on_map)
 	var map: Rect2 = run.map_rect
@@ -363,14 +388,20 @@ func _build_columns() -> void:
 		var b: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i + 1) / lengths)
 		for side: float in [-1.0, 1.0]:
 			var x: float = map.end.x if side > 0.0 else map.position.x
-			_stand(KitDress.edge(Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
+			_stand(KitDress.edge_of(rock, Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
 	for side: float in [-1.0, 1.0]:
 		if side > 0.0 and run.layout.goal in WATER_BEHIND:
 			# Open water there.
 			continue
 		var z: float = map.end.y if side > 0.0 else map.position.y
-		_stand(KitDress.edge(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
-	_stand(KitDress.far_off(map), material, round_it)
+		_stand(KitDress.edge_of(rock, Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+	if land == null or land.landmark == &"":
+		_stand(KitDress.far_off(map), material, round_it)
+		return
+	_stand(KitDress.far_of(rock, map), material, round_it)
+	landmark = KitLandmark.new(land, map)
+	_dressed.add_child(landmark)
+	landmark.show_out(Meta.state().lights_out.get(run.layout.id, 0))
 
 
 ## Roshar's: rock in layers, boulders round the map, flat hills far off, and what grows.
@@ -402,10 +433,20 @@ func _build_rock(rng: RandomNumberGenerator) -> void:
 		_dressed.add_child(KitDress.tufts(tuning.tufts, map, func(at: Vector3) -> bool: return not run.is_stone_at(at, 0.6), rng))
 
 
+## All of these where they stand, one draw for each shape there is among them.
 func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> MultiMeshInstance3D:
 	among.append_array(list)
-	var node: MultiMeshInstance3D = KitDress.columns(list, material)
-	_dressed.add_child(node)
+	var by_shape: Dictionary[KitDress.Shape, Array] = {}
+	for one in list:
+		if not by_shape.has(one.shape):
+			by_shape[one.shape] = [] as Array[KitDress.Column]
+		by_shape[one.shape].append(one)
+	if list.is_empty():
+		by_shape[KitDress.Shape.SHAFT] = [] as Array[KitDress.Column]
+	var node: MultiMeshInstance3D
+	for shape in by_shape:
+		node = KitDress.columns(by_shape[shape], material)
+		_dressed.add_child(node)
 	return node
 
 
@@ -471,7 +512,7 @@ func _around_the_map(tall: float) -> AABB:
 func _build_haze() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/kit_haze.gdshader")
-	material.set_shader_parameter("thick", tuning.haze)
+	material.set_shader_parameter("thick", tuning.haze * (land.haze if land else 1.0))
 	material.set_shader_parameter("tall", tuning.haze_height)
 	material.set_shader_parameter("glow", tuning.haze_glow)
 	material.set_shader_parameter("crack_cell", tuning.crack_cell)
@@ -545,13 +586,13 @@ func _build_shades() -> void:
 
 func _build_specks() -> void:
 	_specks = GPUParticles3D.new()
-	_specks.amount = maxi(tuning.specks, 1)
+	_specks.amount = maxi(roundi(tuning.specks * (land.specks if land else 1.0)), 1)
 	_specks.lifetime = tuning.speck_seconds
 	_specks.preprocess = tuning.speck_seconds
 	_specks.local_coords = false
 	# They start upwind, as high as they fall in the time they have.
 	var reach: float = tuning.speck_reach
-	var wind: Vector3 = tuning.speck_wind
+	var wind: Vector3 = land.wind if land else tuning.speck_wind
 	var way := ParticleProcessMaterial.new()
 	way.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	way.emission_box_extents = Vector3(reach, absf(wind.y) * tuning.speck_seconds * 0.5, reach)

@@ -6,15 +6,97 @@ extends RefCounted
 
 const SIDES := 9
 
+## What a column is: a shaft, a block, a splinter as wide as a shaft at its foot, or half of a shaft.
+enum Shape { SHAFT, BLOCK, SPIKE, HALF }
+
 
 ## A column's place: foot, radius, height, lean (radians), shade.
 class Column:
 	var at: Transform3D
 	var shade: float
+	var shape: Shape = Shape.SHAFT
 
 	func _init(foot: Vector3, radius: float, height: float, turned: float, lean: Vector2, tone: float) -> void:
 		at = Transform3D(Basis.from_euler(Vector3(lean.x, turned, lean.y)).scaled_local(Vector3(radius, height, radius)), foot)
 		shade = tone
+
+
+	## Another shape in the same place. wide, deep: these many times as much across and from front to back.
+	func as_a(what: Shape, wide: float = 1.0, deep: float = 1.0) -> Column:
+		shape = what
+		at.basis = at.basis.scaled_local(Vector3(wide, 1.0, deep))
+		return self
+
+
+static func mesh_of(shape: Shape) -> Mesh:
+	match shape:
+		Shape.BLOCK:
+			return _block()
+		Shape.SPIKE:
+			return _spike()
+		Shape.HALF:
+			return _half()
+	return shaft()
+
+
+## Two metres wide and deep, one high, on its foot, its upper edges worn.
+static func _block() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	const FOOT: Array[Vector3] = [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
+	const TOP: Array[Vector3] = [Vector3(-0.97, 1, -0.93), Vector3(0.95, 0.985, -0.96), Vector3(0.96, 1, 0.94), Vector3(-0.94, 0.98, 0.96)]
+	for k in 4:
+		var j: int = (k + 1) % 4
+		for at: Vector3 in [FOOT[k], FOOT[j], TOP[j], FOOT[k], TOP[j], TOP[k]]:
+			tool.add_vertex(at)
+	for at: Vector3 in [TOP[0], TOP[1], TOP[2], TOP[0], TOP[2], TOP[3]]:
+		tool.add_vertex(at)
+	tool.generate_normals()
+	return tool.commit()
+
+
+static func _spike() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	const ROUND := 6
+	var foot: PackedVector3Array = []
+	var waist: PackedVector3Array = []
+	for k in ROUND:
+		var out := Vector3(cos(TAU * k / ROUND), 0.0, sin(TAU * k / ROUND))
+		foot.append(out)
+		waist.append(out * (0.62 + 0.1 * (k % 2)) + Vector3.UP * (0.42 + 0.07 * (k % 3)))
+	var tip := Vector3(0.12, 1.0, -0.08)
+	for k in ROUND:
+		var j: int = (k + 1) % ROUND
+		for at: Vector3 in [foot[k], foot[j], waist[j], foot[k], waist[j], waist[k], waist[k], waist[j], tip]:
+			tool.add_vertex(at)
+	tool.generate_normals()
+	return tool.commit()
+
+
+## The half of a shaft on the side of +x, flat where the other half was.
+static func _half() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	const ROUND := 5
+	var foot: PackedVector3Array = []
+	var top: PackedVector3Array = []
+	for k in ROUND + 1:
+		var a: float = -PI * 0.5 + PI * k / ROUND
+		foot.append(Vector3(cos(a), 0.0, sin(a)))
+		top.append(Vector3(cos(a) * 0.96, 1.0 - 0.02 * (k * 2 % 3), sin(a) * 0.96))
+	for k in ROUND + 1:
+		var j: int = (k + 1) % (ROUND + 1)
+		for at: Vector3 in [foot[k], foot[j], top[j], foot[k], top[j], top[k]]:
+			tool.add_vertex(at)
+	for k in range(1, ROUND):
+		for at: Vector3 in [top[0], top[k], top[k + 1]]:
+			tool.add_vertex(at)
+	tool.generate_normals()
+	return tool.commit()
 
 
 static func shaft() -> ArrayMesh:
@@ -60,12 +142,12 @@ static func stone_material() -> ShaderMaterial:
 	return material
 
 
-## Many columns drawn at once.
+## Many columns of one shape drawn at once.
 static func columns(list: Array[Column], material: Material) -> MultiMeshInstance3D:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_colors = true
-	many.mesh = shaft()
+	many.mesh = shaft() if list.is_empty() else mesh_of(list[0].shape)
 	many.instance_count = list.size()
 	for i in list.size():
 		many.set_instance_transform(i, list[i].at)
@@ -164,6 +246,206 @@ static func outpost(radius: float, height: float, eye: Vector3, stone: Material,
 		hand.add_child(lean)
 		root.add_child(hand)
 	return root
+
+
+# --- one map of Braize and no other (KitLand, P2-96) -----------------------------------
+
+## A block on its foot, this wide, high and deep, turned (radians) and leaning.
+static func block(foot: Vector3, size: Vector3, turned: float, lean: Vector2, tone: float) -> Column:
+	return Column.new(foot, 1.0, size.y, turned, lean, tone).as_a(Shape.BLOCK, size.x * 0.5, size.z * 0.5)
+
+
+## A pillar as the stones of its map are. Shafts only: it can come down (KitFallen).
+static func pillar_of(rock: KitLand.Rock, foot: Vector3, radius: float, height: float, rng: RandomNumberGenerator) -> Array[Column]:
+	var list: Array[Column] = []
+	match rock:
+		KitLand.Rock.HALVES:
+			# Two that were one, and dark between them.
+			for side: float in [-1.0, 1.0]:
+				for i in 3:
+					var off := Vector3(side * radius * (0.56 if i == 0 else 0.48), 0.0, (i - 1) * radius * 0.56 if i > 0 else 0.0)
+					if i > 0:
+						off.z = radius * (0.5 if i == 1 else -0.5)
+					list.append(Column.new(foot + off, radius * (0.42 if i == 0 else 0.36), height * [1.0, 0.82, 0.66][i] * (1.0 if side > 0.0 else 0.93),
+							rng.randf() * TAU, Vector2(0.0, -side * 0.03), rng.randf_range(0.85, 1.08)))
+		KitLand.Rock.RANKS, KitLand.Rock.STROKES:
+			# Nine, side by side, and somebody could have put them there.
+			for i in 9:
+				var off := Vector3(i % 3 - 1, 0.0, i / 3 - 1) * radius * 0.52
+				list.append(Column.new(foot + off, radius * 0.3, height * (1.0 - 0.05 * (i * 4 % 9)), 0.2 * (i % 2), Vector2.ZERO, rng.randf_range(0.86, 1.08)))
+		KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.FINS:
+			# One in another, each higher.
+			for i in 4:
+				list.append(Column.new(foot + Vector3(rng.randf_range(-0.05, 0.05), 0.0, rng.randf_range(-0.05, 0.05)) * radius, radius * [0.98, 0.84, 0.7, 0.56][i],
+						height * [0.22, 0.46, 0.72, 1.0][i], 0.35 * i, Vector2.ZERO, rng.randf_range(0.86, 1.08)))
+		KitLand.Rock.NEEDLES:
+			for i in 6:
+				var turned: float = TAU * i / 5.0 + foot.x
+				var off: float = radius * 0.62 if i > 0 else 0.0
+				list.append(Column.new(foot + Vector3(cos(turned), 0.0, sin(turned)) * off, radius * (0.32 if i > 0 else 0.62), height * [1.0, 0.86, 0.38, 0.7, 0.52, 0.94][i],
+						rng.randf() * TAU, Vector2(-sin(turned), cos(turned)) * (0.05 if i > 0 else 0.0), rng.randf_range(0.85, 1.1)))
+		_:
+			return pillar(foot, radius, height, rng)
+	return list
+
+
+## High ground: columns as everywhere, or slabs on their edges, side by side. None is higher than its block.
+static func ledge_of(rock: KitLand.Rock, middle: Vector3, size: Vector3, height: float, rng: RandomNumberGenerator) -> Array[Column]:
+	if rock not in [KitLand.Rock.FINS, KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.STROKES]:
+		return ledge(middle, size, height, rng)
+	var list: Array[Column] = []
+	var along_x: bool = size.x >= size.z
+	var long: float = maxf(size.x, size.z)
+	var wide: float = {KitLand.Rock.FINS: 1.5, KitLand.Rock.STROKES: 1.1}.get(rock, 3.4)
+	var count: int = maxi(2, roundi(long / wide))
+	for i in count:
+		var at: float = long * ((i + 0.5) / count - 0.5)
+		var out: float = rng.randf_range(0.0, 0.16)
+		var each := Vector3(long / count - 0.05, height - rng.randf_range(0.0, 0.22), minf(size.x, size.z) - out)
+		var foot: Vector3 = middle + (Vector3(at, 0.0, 0.0) if along_x else Vector3(0.0, 0.0, at))
+		list.append(block(foot, each if along_x else Vector3(each.z, each.y, each.x), 0.0, Vector2.ZERO, rng.randf_range(0.8, 1.12)))
+	return list
+
+
+## Along the map's edge, from here to there; out points away from the map.
+static func edge_of(rock: KitLand.Rock, from: Vector3, to: Vector3, out: Vector3, rng: RandomNumberGenerator) -> Array[Column]:
+	var list: Array[Column] = []
+	var long: float = from.distance_to(to)
+	var along: Vector3 = (to - from).normalized()
+	var facing: float = atan2(-along.z, along.x)
+	var every: Callable = func(apart: float) -> int: return maxi(1, roundi(long / apart))
+	match rock:
+		KitLand.Rock.NEEDLES:
+			# Splinters that bend in over him.
+			for i in int(every.call(2.1)) + 1:
+				var at: Vector3 = from.lerp(to, float(i) / int(every.call(2.1)))
+				var turned: float = rng.randf() * TAU
+				list.append(Column.new(at + out * rng.randf_range(1.1, 1.8), rng.randf_range(0.7, 1.15), rng.randf_range(1.4, 4.0), turned,
+						_toward(-out, rng.randf_range(0.0, 0.2), turned), rng.randf_range(0.75, 1.0)).as_a(Shape.SPIKE))
+				if i % 2 == 0:
+					list.append(Column.new(at + out * rng.randf_range(4.2, 6.0), rng.randf_range(1.2, 2.0), 6.0 + pow(rng.randf(), 2.0) * 13.0, turned,
+							_toward(-out, rng.randf_range(0.12, 0.3), turned), rng.randf_range(0.6, 0.85)).as_a(Shape.SPIKE))
+		KitLand.Rock.FINS:
+			# Slabs on their edges, with their narrow sides to him.
+			for i in int(every.call(3.2)) + 1:
+				var at: Vector3 = from.lerp(to, float(i) / int(every.call(3.2)))
+				var tall: float = 2.2 + (i * 4 % 9) * 0.62
+				list.append(block(at + out * (3.0 + rng.randf() * 0.5), Vector3(0.75, tall, 4.2), facing + rng.randf_range(-0.05, 0.05),
+						_toward(along, rng.randf_range(-0.03, 0.06), facing), rng.randf_range(0.7, 0.95)))
+				list.append(block(at + along * 1.6 + out * 1.7, Vector3(2.5, rng.randf_range(0.5, 1.2), 1.0), facing, Vector2.ZERO, rng.randf_range(0.75, 1.0)))
+		KitLand.Rock.STUBS:
+			# Broken off low, row behind row, so he sees far.
+			for row in 5:
+				var apart: float = 2.0 + row * 0.35
+				for i in int(every.call(apart)) + 1:
+					if (i * 7 + row * 3) % 11 == 0:
+						continue
+					var at: Vector3 = from.lerp(to, clampf((i + 0.5 * (row % 2)) / int(every.call(apart)), 0.0, 1.0))
+					list.append(Column.new(at + out * (1.3 + row * 2.5), rng.randf_range(0.6, 0.85), maxf(0.35, 1.25 - row * 0.2) * rng.randf_range(0.7, 1.15), rng.randf() * TAU,
+							Vector2.ZERO, rng.randf_range(0.72, 1.0)))
+		KitLand.Rock.HALVES:
+			# Every one of them is two now.
+			for i in int(every.call(3.0)) + 1:
+				var at: Vector3 = from.lerp(to, float(i) / int(every.call(3.0)))
+				var turned: float = rng.randf() * TAU
+				var tall: float = rng.randf_range(1.6, 3.2)
+				for side: float in [0.0, PI]:
+					var off := Vector3(cos(turned + side), 0.0, -sin(turned + side))
+					list.append(Column.new(at + out * 1.9 + off * 0.24, 1.15, tall * rng.randf_range(0.72, 1.0), turned + side, _toward(off, rng.randf_range(0.02, 0.12), turned + side), rng.randf_range(0.75, 1.0)).as_a(Shape.HALF))
+				if i % 2 == 1:
+					tall = 4.0 + pow(rng.randf(), 1.5) * 8.0
+					for side: float in [0.0, PI]:
+						var off := Vector3(cos(turned + side), 0.0, -sin(turned + side))
+						list.append(Column.new(at + out * 5.0 + off * 0.5, 1.9, tall * rng.randf_range(0.7, 1.0), turned + side, _toward(off, rng.randf_range(0.03, 0.14), turned + side), rng.randf_range(0.6, 0.85)).as_a(Shape.HALF))
+		KitLand.Rock.TERRACES:
+			# Up on every side, a step as high as he is and more.
+			for row in 3:
+				var count: int = every.call(6.4 + row * 1.3)
+				for i in count:
+					var at: Vector3 = from.lerp(to, (i + 0.5) / count)
+					list.append(block(at + out * (2.4 + row * 3.3), Vector3(long / count + 0.1, [1.7, 4.1, 7.4][row] + rng.randf_range(-0.35, 0.35), 3.7), facing, Vector2.ZERO,
+							rng.randf_range(0.72, 0.98) - row * 0.06))
+		KitLand.Rock.STAIRS:
+			# Steps that go up for nine and begin again.
+			for i in int(every.call(2.7)) + 1:
+				var at: Vector3 = from.lerp(to, float(i) / int(every.call(2.7)))
+				var up: int = i % 9
+				list.append(block(at + out * 2.3, Vector3(2.75, 0.8 + up * 0.72, 2.6), facing, Vector2.ZERO, rng.randf_range(0.74, 1.0)))
+				list.append(block(at + out * 5.6, Vector3(2.8, 7.4 - up * 0.5, 3.6), facing, Vector2.ZERO, rng.randf_range(0.6, 0.82)))
+		KitLand.Rock.RANKS:
+			# Lined up. One of them is gone here and there.
+			for row in 4:
+				var count: int = every.call(2.5)
+				for i in count + 1:
+					if (i * 5 + row * 7) % 17 == 0:
+						continue
+					list.append(Column.new(from.lerp(to, float(i) / count) + out * (1.7 + row * 2.3), 0.52, 3.5 + 0.12 * (i * 4 % 9) + row * 0.7, facing,
+							_toward(along, 0.05, facing), rng.randf_range(0.8, 1.0) - row * 0.06))
+		KitLand.Rock.STROKES:
+			# Nine and one across, nine and one across.
+			var i: int = 0
+			var gone: float = 0.6
+			while gone < long:
+				var n: int = i % 10
+				i += 1
+				var at: Vector3 = from + along * gone + out * 1.9
+				if n == 9:
+					var back: Vector3 = at - along * 11.6 + out * 0.6
+					list.append(block(back + Vector3.UP * 0.4, Vector3(0.8, 11.4, 0.55), facing, _toward(along, 1.17, facing), rng.randf_range(0.85, 1.05)))
+					gone += 2.2
+					continue
+				list.append(block(at, Vector3(0.78, 4.6 + 0.3 * (n * 4 % 9) * 0.6, 1.1), facing + rng.randf_range(-0.06, 0.06), _toward(along, rng.randf_range(-0.04, 0.04), facing), rng.randf_range(0.76, 1.0)))
+				gone += 1.35
+		_:
+			return edge(from, to, out, rng)
+	return list
+
+
+## Far off on both sides, as the map's own stones are. A landmark stands behind it.
+static func far_of(rock: KitLand.Rock, map: Rect2) -> Array[Column]:
+	var list: Array[Column] = []
+	var n: int = 0
+	var z: float = map.end.y + 20.0
+	while z > map.position.y - 46.0:
+		for side: float in [-1.0, 1.0]:
+			var k: int = n % 9
+			n += 1
+			var at := Vector3(side * (map.end.x + 19.0 + (k * 5 % 9) * 2.8), 0.0, z + side * 4.0)
+			var tall: float = 13.0 + (k * 4 % 9) * 2.6
+			var into := Vector3(-side, 0.0, 0.0)
+			match rock:
+				KitLand.Rock.NEEDLES:
+					list.append(Column.new(at, 2.6 + k % 3 * 0.6, tall * 1.25, k, _toward(into, 0.14 + 0.02 * (k * 7 % 9), k), 0.66).as_a(Shape.SPIKE))
+				KitLand.Rock.FINS:
+					list.append(block(at, Vector3(12.0, tall, 1.8), 0.0, _toward(Vector3.FORWARD, (k * 7 % 9 - 4) * 0.012, 0.0), 0.66))
+				KitLand.Rock.STUBS:
+					if k % 3 == 0:
+						list.append(Column.new(at + Vector3(side * 16.0, 0.0, 0.0), 5.0 + k % 4, 1.6 + (k * 4 % 9) * 0.3, k, Vector2.ZERO, 0.62))
+				KitLand.Rock.HALVES:
+					for half: float in [0.0, PI]:
+						var turned: float = k * 0.9 + half
+						var off := Vector3(cos(turned), 0.0, -sin(turned))
+						list.append(Column.new(at + off * 0.9, 3.0 + k % 3, tall * (1.0 if half == 0.0 else 0.86), turned, _toward(off, 0.07, turned), 0.66).as_a(Shape.HALF))
+				KitLand.Rock.TERRACES:
+					for row in 3:
+						list.append(block(Vector3(side * (map.end.x + 18.0 + row * 9.0), 0.0, z), Vector3(9.6, 11.0 + row * 5.4 + (k * 4 % 9) * 0.18, 11.4), 0.0, Vector2.ZERO, 0.7 - row * 0.06))
+				KitLand.Rock.STAIRS:
+					list.append(block(Vector3(side * (map.end.x + 20.0), 0.0, z), Vector3(11.0, 5.0 + (n / 2 % 9) * 3.1, 11.4), 0.0, Vector2.ZERO, 0.66))
+				KitLand.Rock.RANKS:
+					for i in 3:
+						list.append(Column.new(Vector3(side * (map.end.x + 15.0 + i * 5.0), 0.0, z - i * 0.4), 1.15, 9.5 + i * 1.6, 0.0, _toward(Vector3.FORWARD, 0.04, 0.0), 0.7 - i * 0.05))
+				KitLand.Rock.STROKES:
+					list.append(block(Vector3(side * (map.end.x + 18.0), 0.0, z), Vector3(3.0, tall * 1.1, 1.9), 0.0, _toward(Vector3.FORWARD, (k * 7 % 9 - 4) * 0.012, 0.0), 0.66))
+				_:
+					list.append(Column.new(at, 3.0 + k % 3, tall, k, Vector2((k * 7 % 9 - 4) * 0.022, (k * 4 % 9 - 4) * 0.022), 0.7))
+		z -= 11.0
+	return list
+
+
+## So much of a lean (radians) toward there, as Column wants it for one that is turned so far.
+static func _toward(way: Vector3, lean: float, turned: float) -> Vector2:
+	var own: Vector3 = way.rotated(Vector3.UP, -turned)
+	return Vector2(own.z, -own.x) * lean
 
 
 # --- Roshar, as he remembers it (P2-57) --------------------------------------------

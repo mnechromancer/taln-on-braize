@@ -58,6 +58,8 @@ enum Goal { WELL, TOWN, OTHER, WALKERS, LAKE }
 @export_group("Where it is")
 ## How the place looks; empty: as Braize does (KitPlace).
 @export var place: KitPlaceTuning
+## What this map of Braize looks like and no other does (P2-96); empty: plain ground and columns.
+@export var land: KitLand
 ## What they go for: the Well, a town (KitTown), something the run brings itself, people on their way (KitWalk), or huts in a lake (KitLake).
 @export var goal: Goal = Goal.WELL
 

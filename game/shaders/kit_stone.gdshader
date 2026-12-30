@@ -35,6 +35,11 @@ uniform float rim = 0.3;
 // The ground's light over its own colour, and round a crack.
 uniform float ground_lift = 0.42;
 uniform float pool = 0.42;
+// How much one slab differs from the next, the ash that lies on them, and which way (a unit vector).
+uniform float slabs = 1.0;
+uniform float ash = 0.0;
+uniform vec2 ash_way = vec2(0.0, 1.0);
+uniform vec3 ash_color : source_color = vec3(0.38, 0.34, 0.28);
 // How far a crack is over white, for the glow.
 uniform float power = 1.0;
 // His own light, where he struck the ground.
@@ -159,7 +164,16 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 	vec3 struck = kit_struck(at);
 	float open = max(kit_open(at), struck.r);
 	float hot = kit_heat(at);
-	vec3 c = to_screen(mix(base, albedo, 0.1 + 0.35 * crack.y)) * (0.8 + 0.45 * crack.y);
+	float own = 0.5 + (crack.y - 0.5) * slabs;
+	vec3 c = to_screen(mix(base, albedo, 0.1 + 0.35 * own)) * (0.8 + 0.45 * own);
+	float laid = 0.0;
+	if (ash > 0.0) {
+		// In long low waves, thickest between the cracks.
+		vec2 lies = vec2(dot(at, vec2(ash_way.y, -ash_way.x)), dot(at, ash_way));
+		laid = ash * smoothstep(0.46, 0.68, kit_noise(lies * vec2(0.34, 0.045)) * 0.75 + kit_noise(lies * vec2(1.1, 0.16) + 9.0) * 0.25);
+		laid *= (1.0 - struck.r) * smoothstep(0.05, 0.6, crack.x);
+		c = mix(c, to_screen(ash_color) * 0.86, laid * 0.6);
+	}
 	float beat = 0.66 + 0.34 * sin(at.y * 0.32 - TIME * 1.7);
 	float lit = open * exp(-crack.x * 1.05);
 	if (ground_in.z > ground_in.x) {
@@ -171,6 +185,13 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 	}
 	float line = max(crack_line(crack.x, open, at, side), struck.g);
 	vec3 seep = mix(kit_seep_at(at), to_screen(ember), struck.b);
+	float deep = crack_deep(at);
+	if (deep > 0.0) {
+		// Down there it is black, and the light is at the bottom.
+		c *= 0.12;
+		lit = max(lit, 0.6) * deep * 2.0;
+		line *= step(deep, 0.3);
+	}
 	vec3 shown = c * (ground_lift + 0.5 * lit) + seep * mix(beat, 1.0, struck.r) * (line * mix(0.42 + 0.5 * open, 1.1 + struck.r * 0.5, hot) * mix(1.0, power, line) + lit * pool);
 	// Never so bright that its colour is lost.
 	return shown * min(1.0, power / max(max(shown.r, shown.g), max(shown.b, 0.001)));

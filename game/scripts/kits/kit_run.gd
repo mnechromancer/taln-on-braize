@@ -110,6 +110,12 @@ var music: KitMusic
 var speed: KitSpeed
 ## What he left on this map before (P2-94).
 var remains: KitRemains
+## Whether a light behind the map went out with this run (1), or came back (-1).
+var light_turned: int = 0
+## While he is shown what stands behind a map he hasn't been on, or null.
+var first_look: KitFirstLook
+## The camera on its way up to the light he put out, once the run is over.
+var last_look: KitLastLook
 ## The ways through a wall, on a map that has them.
 var gates: KitGates
 ## His marks on a wall, on a map that has it.
@@ -311,6 +317,11 @@ func reset_for_cycle() -> void:
 	if habit:
 		habit.reset()
 	over = false
+	light_turned = 0
+	if last_look:
+		last_look.free()
+		last_look = null
+		camera().lifted_share = 0.0
 	_next_wave = tuning.first_wave
 	_next_eye = 5.0
 	_next_throw = 2.0
@@ -682,7 +693,7 @@ func _physics_process(delta: float) -> void:
 	if over:
 		if story.is_quiet():
 			story.march.tick(delta)
-		if _end_left > 0.0:
+		if _end_left > 0.0 and (last_look == null or last_look.is_over):
 			_end_left -= KitClock.real_delta(delta)
 			if _end_left <= 0.0:
 				ended.emit(Cycle.director().outcome)
@@ -762,7 +773,27 @@ func _wave_from(road: int) -> Vector3:
 	return KitMapLayout.on_ground(way.wave_from_far if _outpost_on(road).is_down else way.wave_from)
 
 
+## What stands behind this map of Braize, or null: Roshar has none.
+func landmark() -> KitLandmark:
+	return ($KitPlace as KitPlace).landmark
+
+
+## The first time he is on a map he is shown it, by name (P2-96).
+func show_place() -> void:
+	var land: KitLandmark = landmark()
+	if KitLandView.on and land and Meta.state().look_at_land(layout.id):
+		first_look = KitFirstLook.new(self, land)
+		add_child(first_look)
+
+
+## He looks at the place and can't do anything yet.
+func is_looking() -> bool:
+	return first_look != null and not first_look.is_over
+
+
 func _send_waves(delta: float) -> void:
+	if is_looking():
+		return
 	_next_wave -= delta
 	if _next_wave > 0.0:
 		return
@@ -1293,6 +1324,7 @@ func _end(how: Cycle.Outcome) -> void:
 		return
 	over = true
 	remains.keep()
+	_turn_a_light(how == Cycle.Outcome.HELD)
 	if hand:
 		hand.let_go()
 	camera().set_view(KitCamera.View.BEHIND)
@@ -1300,8 +1332,29 @@ func _end(how: Cycle.Outcome) -> void:
 	if how == Cycle.Outcome.HELD and not story.is_quiet():
 		_swarm.kill_in_radius(_taln.global_position, 500.0, 999.0)
 		clock.slow(&"end", 0.35)
-	_end_left = 2.6
+	_end_left = 0.01 if last_look else 2.6
 	Cycle.director().end_cycle(how)
+
+
+## One of the lights behind the map goes out, or comes back (P2-96). Not where
+## nothing is kept, and not on Roshar.
+func _turn_a_light(held: bool) -> void:
+	light_turned = 0
+	if landmark() == null or story.is_trying or story.is_past():
+		return
+	if Meta.state().turn_light(layout.id, held, KitLandmark.LIGHTS):
+		light_turned = 1 if held else -1
+		if KitLandView.on and not story.is_quiet():
+			last_look = KitLastLook.new(self, landmark())
+			add_child(last_look)
+		else:
+			turn_the_light()
+
+
+## It goes out now (or comes back), where he can see it.
+func turn_the_light() -> void:
+	landmark().turn_one(light_turned < 0)
+	sounds.play_later(KitLandmark.TUNING.waits, &"light_out" if light_turned > 0 else &"light_back", null)
 
 
 func _on_went_down() -> void:

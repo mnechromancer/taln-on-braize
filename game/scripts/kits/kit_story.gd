@@ -303,7 +303,8 @@ func reset() -> void:
 func tick(delta: float) -> void:
 	if station == null:
 		return
-	talk.tick(delta)
+	if not run.is_looking():
+		talk.tick(delta)
 	if march:
 		march.tick(delta)
 		if march.is_quiet():

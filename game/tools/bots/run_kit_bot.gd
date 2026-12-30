@@ -148,6 +148,8 @@ func _run() -> void:
 			manners = true
 		elif arg == "--screen":
 			screen = true
+			# As big as people play it: a window without a head is 64 pixels wide.
+			root.size = Vector2i(1280, 720)
 		elif arg == "--heard" or arg == "--heard=all":
 			hears = true
 			log_heard = value == "all"
@@ -156,8 +158,6 @@ func _run() -> void:
 			Engine.max_fps = 60
 			AudioServer.add_bus_effect(0, AudioEffectRecord.new())
 			(AudioServer.get_bus_effect(0, 0) as AudioEffectRecord).set_recording_active(true)
-			# As big as people play it: a window without a head is 64 pixels wide.
-			root.size = Vector2i(1280, 720)
 		elif arg == "--told":
 			told = true
 		elif arg == "--talk":
@@ -175,6 +175,7 @@ func _run() -> void:
 	var meta: MetaState = Meta.state()
 	meta.redirect(BOT_META)
 	PlaySettings.redirect("user://bot_settings.json")
+	KitLandView.on = false
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
 	if way_from > 0:

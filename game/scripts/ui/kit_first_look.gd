@@ -1,0 +1,52 @@
+class_name KitFirstLook
+extends KitLandView
+## The first time he is on a map of Braize he is shown it (P2-96): what stands
+## behind it from close by, the place's name under it, then the camera comes down
+## to him. Any button ends it. No wave comes and nobody talks until it is over,
+## and he is shown each map once (MetaState.looked_at).
+
+const NAME_SIZE := 46
+
+## He can do things again; the camera is still on its way down.
+var is_over: bool = false
+
+
+func _ready() -> void:
+	name = "FirstLook"
+	_build(KitText.station(_run.story.station.id).name if _run.story.is_on() else KitText.MAPS[_run.layout.id][0], NAME_SIZE)
+	_run.sounds.tell(&"first_look")
+	_show(0.0)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_over and is_press(event):
+		end()
+		get_viewport().set_input_as_handled()
+
+
+## On to the run, at once.
+func end() -> void:
+	is_over = true
+	_clock = 0.0
+
+
+func _process(delta: float) -> void:
+	_clock += KitClock.real_delta(delta)
+	if not is_over:
+		if _clock >= KitLandmark.TUNING.look_seconds:
+			end()
+		_show(minf(_clock / KitLandmark.TUNING.look_seconds, 1.0) if not is_over else 1.0)
+		return
+	var down: float = _clock / KitLandmark.TUNING.down_seconds
+	_run.camera().lifted_share = maxf(0.0, 1.0 - down)
+	var dark: float = clampf(1.0 - down * 2.0, 0.0, 1.0)
+	_dim(dark, dark)
+	if down >= 1.0:
+		_run.first_look = null
+		queue_free()
+
+
+func _show(share: float) -> void:
+	_place(share, 1.0)
+	var dark: float = smoothstep(0.0, 0.12, share)
+	_dim(dark, dark)

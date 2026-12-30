@@ -1420,6 +1420,37 @@ watch = [
     "src/swarm/",
 ]
 
+[suites.p2_96]
+script = "game/tools/checks/p2_96_checks.gd"
+about = "every map of Braize with a look of its own and something behind it with nine lights: each map's land and landmark, a light that goes out for a run he Holds and comes back when the Well closes, the file, not on Roshar, the first look at a place, the last look up when a run is over, the end screen, what they say about it"
+watch = [
+    "art/blender/kit_lands/",
+    "game/art/models/kit_lands.glb",
+    "game/data/map/kits/",
+    "game/scripts/kits/kit_land.gd",
+    "game/scripts/kits/kit_landmark.gd",
+    "game/scripts/kits/kit_dress.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_land_view.gd",
+    "game/scripts/ui/kit_first_look.gd",
+    "game/scripts/ui/kit_last_look.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/tuning/kit_landmark_tuning.gd",
+    "game/data/tuning/kits/",
+    "game/shaders/kit_land.gdshader",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_96_checks.gd",
+]
+
 [suites.p2_94]
 script = "game/tools/checks/p2_94_checks.gd"
 about = "what he leaves on a map of the four-kit run and finds there again: what is kept at the end of a run, that it is still there from the file, his worn wall, his old Cairn, his soldiers on one knee, the bush, a Thunderclast's stones, who may use which, how many at most, where none of it is, the plans and the end screen, what they say about it"

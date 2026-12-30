@@ -589,6 +589,7 @@ func _go_to_station(station: KitStation, only_try: bool = false, also: KitStatio
 
 func _begin_station(station: KitStation, only_try: bool = false, also: KitStation = null) -> void:
 	run.story.begin(station, only_try, also)
+	run.show_place()
 	if also == null and station.kit != &"" and not run.story.kits_held().has(station.kit):
 		run.progress.took.emit(run.kit(station.kit))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -639,6 +640,7 @@ func _go_to(map: StringName) -> void:
 
 func _begin(first: StringName, everything: bool) -> void:
 	run.begin(first, everything)
+	run.show_place()
 	if not everything:
 		run.progress.took.emit(run.kit(first))
 
@@ -898,6 +900,8 @@ func end_facts() -> Array[Array]:
 	if not run.story.has_rule(KitStation.Rule.COUNT):
 		facts.append([GOAL_ICONS[run.layout.goal], KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % roundi(run.well_health / run.tuning.well_health * 100.0)])
 	facts.append([&"down", KitText.downs(run.taln().downs)])
+	if run.light_turned != 0:
+		facts.append([&"land_light", KitText.light_line(run.light_turned > 0, Meta.state().lights_out.get(run.layout.id, 0))])
 	if run.meteor().owned:
 		facts.append([&"fast", KitText.END_FASTEST % roundi(run.meteor().fastest)])
 	if run.owned_kits().size() > 1:

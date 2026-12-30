@@ -86,6 +86,13 @@ var march_best: float = 0.0
 ## What he left on each map of Braize (P2-94, KitRemains), by KitMapLayout.id:
 ## numbers and names only, as the file has them.
 var left_there: Dictionary[StringName, Dictionary] = {}
+## How many lights are out in what stands behind each map of Braize (P2-96,
+## KitLandmark): one more for a run he Holds there, one fewer when the Well closes.
+## And the maps he has had his first look at.
+var lights_out: Dictionary[StringName, int] = {}
+var looked_at: Array[StringName] = []
+## Where a light went out (1) or came back (-1) since they last said something about it.
+var light_news: Dictionary[StringName, int] = {}
 
 
 ## The MetaState autoload.
@@ -310,6 +317,33 @@ func leave(map: StringName, what: Dictionary) -> void:
 	_changed()
 
 
+## A light goes out behind a map, or comes back. False where there is none to.
+func turn_light(map: StringName, goes_out: bool, most: int) -> bool:
+	var now: int = lights_out.get(map, 0)
+	var then: int = clampi(now + (1 if goes_out else -1), 0, most)
+	if then == now:
+		return false
+	lights_out[map] = then
+	light_news[map] = then - now
+	_changed()
+	return true
+
+
+## They have said something about it.
+func light_said(map: StringName) -> void:
+	light_news.erase(map)
+	_changed()
+
+
+## He has seen what stands behind this map. False if he had before.
+func look_at_land(map: StringName) -> bool:
+	if looked_at.has(map):
+		return false
+	looked_at.append(map)
+	_changed()
+	return true
+
+
 ## His story from the first station, with no marks.
 func begin_story_again() -> void:
 	_forget_story()
@@ -337,6 +371,9 @@ func _forget_story() -> void:
 	march_times = 0
 	march_best = 0.0
 	left_there.clear()
+	lights_out.clear()
+	looked_at.clear()
+	light_news.clear()
 
 
 ## Marks a hint of the four-kit run as told or not needed. False if it was.
@@ -444,6 +481,14 @@ func load_state() -> void:
 			var left: Dictionary = d.get("left_there", {})
 			for map: String in left:
 				left_there[StringName(map)] = left[map]
+			var lights: Dictionary = d.get("lights_out", {})
+			for map: String in lights:
+				lights_out[StringName(map)] = int(lights[map])
+			var news: Dictionary = d.get("light_news", {})
+			for map: String in news:
+				light_news[StringName(map)] = int(news[map])
+			for map: Variant in d.get("looked_at", []):
+				looked_at.append(StringName(map))
 		else:
 			push_warning("%s isn't meta state schema %d; starting fresh." % [path, SCHEMA_VERSION])
 	changed.emit()
@@ -491,6 +536,9 @@ func save() -> void:
 		"march_times": march_times,
 		"march_best": march_best,
 		"left_there": _named(left_there),
+		"lights_out": _named(lights_out),
+		"light_news": _named(light_news),
+		"looked_at": looked_at.map(func(map: StringName) -> String: return String(map)),
 	}, "\t"))
 
 

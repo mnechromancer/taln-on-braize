@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/map/kits/lands/count.tres" id="land"]
 
 [sub_resource type="Resource" id="left"]
 script = ExtResource("2_road")
@@ -51,3 +52,4 @@ roads_a_wave = 2
 walk_pace = 1
 under_pace = 1
 under_near = 0
+land = ExtResource("land")

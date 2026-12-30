@@ -17,7 +17,10 @@ extends RefCounted
 ## a call as it is on Roshar, where there is no Well, and what only happens there
 ## (a storm, a copy of him leaping, a boat: KitTalk.there); "left.<what>", what he
 ## left here last time (KitRemains), with "_far" once he has given up so much that
-## he doesn't know it is his.
+## he doesn't know it is his; "knack.<way>", one of a kit's two ways the first times
+## it does something (KitKnack); "land.<map>", what stands behind that map, and
+## "light.out", ".back" and ".last", a light there that went out or came back since
+## he was last here (KitLandmark).
 ##
 ## Taln is plain and never resents the nine. Toa'uma leaves out his articles.
 ## Nobody says he wins, and nobody says that somebody will come.
@@ -2644,6 +2647,191 @@ U: Three days you say your back hurts from it.
 
 T: Was there always a rock there?
 U: No.
+
+# land.stones
+U: That's bottom we are looking at.
+T: Is it?
+U: Top has gravel on it. That has no gravel.
+
+T: You could get forty men behind that.
+U: You don't have forty men.
+
+T: There's a road on it, look.
+U: That's crack.
+T: It goes straight.
+
+# land.view
+T: How many of those is it?
+U: Nine.
+T: I got eight.
+U: One is behind other one.
+
+T: I don't want to fight under those.
+U: Fortress is on this side.
+T: Good.
+
+T: That third one's got a chip out of it.
+U: You did that?
+T: I've never been over there.
+
+# land.gates
+T: What's it a door to?
+U: Nothing. I can see out other side.
+
+T: They've built it too big.
+U: For who?
+T: For anybody. You'd never get it shut.
+
+T: Can they get at us through there?
+U: No, there's drop behind.
+T: You can see that from here?
+U: No.
+
+U: Last one is so small!
+T: It's only further off.
+U: No. It's small.
+
+# land.field
+T: What would you put on a wheel that size?
+U: Is it wheel?
+T: What else is it?
+
+U: It moved.
+T: It hasn't moved.
+U: Little bit.
+
+T: There's three spokes out of that.
+U: Two. That one is only bent.
+T: Bent's no good either.
+
+# land.two
+T: Do you think that was one mountain?
+U: It's still one. It has gap.
+
+U: What are those for, in middle?
+T: To keep it together, I suppose.
+U: It doesn't work.
+
+U: There is mountain like that at home.
+T: In two halves?
+U: No, whole. But same color.
+
+# land.descent
+T: Are those steps?
+U: For who?
+
+U: Somebody lives up there.
+T: Where?
+U: With lights.
+T: Nobody lives up there.
+
+T: Is that where we came down?
+U: No, that was other side. It had rope.
+T: It didn't have a rope.
+
+# land.three
+U: One is missing.
+T: Where?
+U: Left side. Third. No. Now I don't find him.
+
+U: Do I say hello?
+T: To stones?
+U: I am stone.
+
+T: Who stood them up?
+U: Maybe they stood up alone.
+T: Could you do that?
+U: I used to.
+
+# land.stair
+T: That top one's coming off.
+U: Then good that we are down here.
+
+U: First step is broken.
+T: Everybody treads on the first one.
+
+T: If you were up on top of that, could you see the Well?
+U: I can see it from here.
+T: Can you?
+U: No.
+
+# land.count
+T: Who'd want them that big?
+U: Somebody with bad eyes.
+
+T: You couldn't reach that with a ladder.
+U: You could stand on something.
+T: On what?
+
+U: Did you make those when I slept?
+T: You don't sleep.
+U: I do, little bit.
+
+T: They've got the last one crooked.
+U: So is yours.
+T: Mine's straight. You're looking at it from down there.
+
+# light.out
+T: Did you see that one go out?
+U: I was in pot.
+
+U: It's darker up there.
+T: On the left, yes.
+U: Your left or my left?
+
+T: Was that us?
+U: Was what us?
+T: That light. It went when the big one came down.
+U: Maybe.
+
+U: Another one is out!
+T: Don't shout, I can see it.
+
+U: I told you it would go out.
+T: You said no such thing.
+U: I thought it.
+
+T: It's got darker over there, or it's my eyes.
+U: No, one is out.
+T: Good. I thought it was my eyes.
+
+U: They should bring new one.
+T: It's a long way up with a light.
+
+T: Which one was it that went?
+U: Third, from this side.
+T: That was the good one.
+
+# light.back
+U: That one was dark last time.
+T: Which?
+U: Second from end.
+T: Which end?
+
+T: Somebody's been up there.
+U: Or it did it alone.
+
+U: One more is burning.
+T: I know. I saw.
+
+T: Is that one new?
+U: No. That one you put out.
+T: Did I do it wrong?
+
+# light.last
+T: That's all of them out.
+U: Good.
+T: I can't see a thing up there now.
+
+T: That was the last one.
+U: Are you sure? There's small one on right.
+T: That's not a light.
+U: What is it, then?
+
+T: Nine, I make it.
+U: Nine.
+T: You counted as well?
+U: There isn't much to do in pot.
 """
 
 

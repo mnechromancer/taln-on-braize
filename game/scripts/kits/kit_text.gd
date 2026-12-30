@@ -561,6 +561,10 @@ const CLOSED := "The Well is dark"
 const END_TIME := "%d:%02d"
 const END_KILLS := "%d down"
 const END_WELL := "Well at %d%%"
+## Behind the map (P2-96, KitLandmark): how many of its nine lights burn now.
+const LIGHT_OUT := "You put out a light. %d left"
+const LIGHT_LAST := "You put out the last light"
+const LIGHT_BACK := "One light is back. %d now"
 const END_DOWNS := ["You never went down", "You went down once", "You went down %d times"]
 const END_COMBOS := "%d of 12 things two kits do together"
 const END_FASTEST := "Your fastest landing: %d m/s"
@@ -665,6 +669,11 @@ static func counted(text: String) -> String:
 
 static func marks(times: int) -> String:
 	return STORY_MARKS[2] % times if times > 1 else STORY_MARKS[times]
+
+
+static func light_line(went_out: bool, out: int) -> String:
+	var left: int = KitLandmark.LIGHTS - out
+	return LIGHT_BACK % left if not went_out else LIGHT_LAST if left == 0 else LIGHT_OUT % left
 
 
 static func downs(times: int) -> String:

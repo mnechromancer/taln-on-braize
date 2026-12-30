@@ -26,6 +26,7 @@ func _initialize() -> void:
 	meta.wipe()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
 	PlaySettings.redirect(SETTINGS)
+	KitLandView.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 

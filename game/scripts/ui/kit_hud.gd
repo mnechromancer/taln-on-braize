@@ -728,7 +728,7 @@ func _pop(text: String, at: Vector3) -> void:
 # --- every frame -----------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	if run.hand == null:
+	if run.hand == null or run.is_looking() or run.last_look:
 		visible = false
 		return
 	visible = true

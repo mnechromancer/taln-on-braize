@@ -56,11 +56,23 @@ func _draw() -> void:
 	for gate in layout.gates:
 		draw_rect(_box(Rect2(gate - layout.gate_size * 0.5, layout.gate_size)), KitLook.foe_crack())
 	_draw_what_he_left()
+	_draw_lights()
 	var foe: Color = KitLook.foe_light()
 	for road in layout.roads:
 		_square(road.outpost, 5.0, foe)
 	_square(layout.breaker, 7.0, foe, false)
 	_square(layout.well, 5.0, KitLook.PALETTE.color(&"honor"))
+
+
+## The nine lights behind it (P2-96), at its far end: those that are out are dark.
+func _draw_lights() -> void:
+	if layout.land == null or layout.land.landmark == &"":
+		return
+	var out: int = Meta.state().lights_out.get(layout.id, 0)
+	var from: float = roundf(size.x * 0.5 - KitLandmark.LIGHTS * 2.0 + 1.0)
+	for i in KitLandmark.LIGHTS:
+		var burns: bool = i >= out
+		draw_rect(Rect2(from + i * 4.0, 2.0, 2.0, 3.0), KitLook.PALETTE.color(&"honor" if burns else &"sky"))
 
 
 ## What he left there (P2-94), as it is kept.

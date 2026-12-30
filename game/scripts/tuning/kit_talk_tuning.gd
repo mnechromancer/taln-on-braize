@@ -49,6 +49,10 @@ extends Resource
 @export_range(1, 200, 1) var perch_least: int = 1
 ## He is badly hurt under this share of his Health.
 @export_range(0.0, 1.0, 0.01) var hurt_low: float = 0.0
+## What stands behind the map: not before so long, and only with it so near the
+## middle of what he sees (1 is right in the middle).
+@export_range(0.0, 600.0, 1.0, "suffix:s") var place_after: float = 0.0
+@export_range(0.0, 1.0, 0.01) var place_seen: float = 0.0
 
 @export_group("Between the talks")
 ## Every so many pieces is something small instead.

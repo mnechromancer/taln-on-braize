@@ -1944,6 +1944,23 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.10 — 2026-12-30 (P2-96: each place its own)
+
+All ten maps of Braize were the same columns on the same net of cracks, with the same black hills behind them. He knew where he was by the walls. Now each has ground, stones and air of its own, and something behind it that no other map has. That has nine lights, and they say how often he has Held there. PROPOSAL: all of it, until he has played it. No color is new: places differ by ground, landform and pattern, as the Art Direction says.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Every map of Braize has a `KitLand`: how the ground is cracked (a net, rows, rings, or one wide seam from end to end), how big a slab is, where pale ash lies, what the pillars and the edge are (columns, needles, fins, stubs, halves, terraces, steps, ranks, strokes), how thick the air is and which way it goes | `KitLand`, `data/map/kits/lands/`, `KitDress`, `kit_cracks.gdshaderinc`, `kit_stone.gdshader` | One look tells him where he is |
+| 2 | Far behind each stands something it was once: a piece of the ground on its side (Stones), nine bent claws (Long view), nine frames in each other (Three gaps), a broken wheel (Open field), a mountain in two halves with nine stitches (Two roads), nine terraces (Descent), stones lined up in nine squares (Three roads), nine steps that stop (Stair), a wall with nine lit strokes (Count), a fallen bridge (Gaps). Nobody says what they were | `KitLandmark`, `art/blender/kit_lands`, up to 5500 triangles, and a map shows one | Something to walk toward |
+| 3 | Each has nine lights. A run he Holds puts one out, from the ground, for good. When the Well closes one comes back. The end screen says so, and the small plan of a map shows how many are left. Nothing in a fight changes by it. Not on Roshar, and not where a tester tries a station | `MetaState.turn_light`, `lights_out`, `KitPlan._draw_lights`, `KitText.light_line` | What he did there can be seen the next time |
+| 4 | The first time he is on a map he is shown it: from close by for 3.4 s, its name under it, then the camera comes down to him in 1.1 s. Any button ends it. No wave comes and nobody talks before that. Once for each map | `KitFirstLook`, `KitRun.show_place`, `MetaState.looked_at` | He sees it before he has his hands full |
+| 5 | When a run is over he sees them fall for 1.2 s, then the camera goes up (1 s) and the light goes out while he looks. The end screen comes 4.8 s after the last blow (2.6 s before), with the place behind it. Once the camera is up a button brings it at once, before that none does: he was still hitting something | `KitLastLook`, `KitLandmarkTuning.last_waits`, `up_seconds`, `last_seconds` | The end of a run was a box over whatever he stood in front of |
+| 6 | Once a run, when it is quiet and he looks that way, they say something: about a light that went out or came back since he was here last, or else about what stands there. 44 short exchanges, each of them once in all his runs | `KitTalk._see_the_place`, `land.*` and `light.*` in the book, `MetaState.light_news` | |
+| 7 | What he left there and his two ways count as remarks too now, so a call he needs cuts them short | `KitTalk.is_remark` | They were taken for calls, and a real one waited for them |
+
+The lines: 84 written, before 28 judges (Sonnet, one sheet each, twelve on a sheet, three of them ours). 40 of the 84 called AI, 12 of the 252 by people. The 44 that none of them called AI are in, so they were picked by these judges and the next one may see more in them.
+
+
 ### v2.09 — 2026-12-30 (P2-95: two ways to do a thing)
 
 A kit whose abilities he had all got came again and again as "Hits harder". The number went up and he played as before. Now he picks one of two things first, and each changes what he does with something he has. PROPOSAL: all of it, until he has played it.
