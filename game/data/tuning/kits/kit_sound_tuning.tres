@@ -101,6 +101,7 @@ levels = Dictionary[StringName, float]({
 &"sink": -13.0,
 &"sinks": -1.0,
 &"skid": -13.0,
+&"heart": -8.0,
 &"slam": 0.0,
 &"slams": 2.0,
 &"sling": -15.0,

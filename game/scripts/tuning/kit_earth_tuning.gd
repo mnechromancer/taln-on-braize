@@ -49,6 +49,8 @@ extends Resource
 @export_range(0.0, 1000.0, 0.01, "suffix:s") var push_cooldown: float = 0.0
 ## The wall he faces, no farther than this.
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var push_find: float = 0.0
+## The one under his mark, from farther off.
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var push_look: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:s") var push_stagger: float = 0.0
 @export_range(0.0, 10000.0, 0.01) var push_damage: float = 0.0
 ## Between it and the next stone.
@@ -62,6 +64,8 @@ extends Resource
 @export_group("Towers")
 ## How near to a seam he must look.
 @export_range(0.0, 1000.0, 0.01, "suffix:m") var tower_find: float = 0.0
+## How near to a tower, for it to get up.
+@export_range(0.0, 1000.0, 0.01, "suffix:m") var walk_find: float = 0.0
 @export_range(0.0, 1000.0, 0.01, "suffix:m/s") var walk_speed: float = 0.0
 ## Whom a walking tower steps on, and where it sits down.
 @export_range(0.0, 10000.0, 0.01) var tread_damage: float = 0.0
@@ -70,6 +74,12 @@ extends Resource
 @export_range(0.0, 20.0, 0.01) var tower_stone_mult: float = 0.0
 ## How often in a run he is told in words that they broke one.
 @export_range(0, 20) var fell_told: int = 0
+
+@export_group("What his buttons would take")
+## How much brighter the wall or the tower is that a press would take.
+@export_range(1.0, 5.0, 0.01) var meant_light: float = 1.0
+## How much bigger the ring round a seam.
+@export_range(1.0, 5.0, 0.01) var meant_grow: float = 1.0
 
 @export_group("What falls gets up")
 ## Stones of what they broke fight on for a while.

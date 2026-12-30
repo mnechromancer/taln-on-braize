@@ -78,7 +78,7 @@ func _check_files() -> void:
 	var bare: Array = asked.keys().filter(func(cue: String) -> bool: return not TUNING.levels.has(StringName(cue)))
 	var odd: Array = TUNING.levels.keys().filter(func(cue: StringName) -> bool: return not asked.has(cue))
 	_check("Files: each has its level in the tuning, and only those", bare.is_empty() and odd.is_empty(), "without: %s, nobody's: %s" % [bare, odd])
-	var loops: Array = [&"braize", &"dark", &"day", &"night", &"below_all", &"swarm", &"rush", &"skid", &"wind"]
+	var loops: Array = [&"braize", &"dark", &"day", &"night", &"below_all", &"swarm", &"rush", &"skid", &"wind", &"heart"]
 	var bad: Array = there.keys().filter(func(cue: String) -> bool:
 		return KitSounds.files_of(cue).any(func(one: AudioStreamWAV) -> bool: return (one.loop_mode != AudioStreamWAV.LOOP_DISABLED) != (StringName(cue) in loops)))
 	_check("Files: what goes on loops, and nothing else does", bad.is_empty(), str(bad))

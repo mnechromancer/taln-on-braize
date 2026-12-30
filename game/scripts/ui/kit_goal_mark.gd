@@ -42,7 +42,7 @@ func _wants(dt: float) -> bool:
 	_idle = 0.0 if goal.hp < _hp else _idle + dt
 	_hp = goal.hp
 	var told: bool = _left > 0.0 or _idle > run.tuning.goal_idle
-	told = told and goal.gap_to(run.taln().global_position) > run.tuning.goal_near and not run.watch.warns
+	told = told and goal.gap_to(run.taln().global_position) > run.tuning.goal_near and not run.watch.warns and not run.says_well()
 	_there = move_toward(_there, 1.0 if told else 0.0, dt * 3.0)
 	modulate.a = _there
 	return _there > 0.0

@@ -43,6 +43,10 @@ uniform vec3 army_near : source_color = vec3(0.5, 0.6, 0.7);
 uniform float him_below = 1.0;
 uniform vec3 him_below_line : source_color = vec3(0.043, 0.043, 0.055);
 
+// A blow makes somebody white. Whoever is more than x metres high less so, and from y metres on only by z:
+// right before the eye he would be a white wall.
+uniform vec3 flash_big = vec3(100.0, 101.0, 1.0);
+
 const int PLAIN = 0;
 const int JOINT = 1;
 const int SCAR = 2;
@@ -190,7 +194,7 @@ void fragment() {
 			c = mix(c, to_screen(card_ember), own);
 		}
 		shown = mix(card_steps(shown), c * 1.05, own * (1.0 - 0.8 * rooted));
-		shown = mix(shown, vec3(1.0, 0.95, 0.88), clamp(custom.y, 0.0, 1.0));
+		shown = mix(shown, vec3(1.0, 0.95, 0.88), clamp(custom.y, 0.0, 1.0) * mix(1.0, flash_big.z, smoothstep(flash_big.x, flash_big.y, size.y * big)));
 		EMISSION = to_light(shown);
 		ALBEDO = to_light(c) * (1.0 - own) * mix(1.0, 0.8 * kit_daylight(at), kit_day);
 	}

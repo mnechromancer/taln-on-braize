@@ -154,6 +154,13 @@ func _tick(_delta: float) -> void:
 	pass
 
 
+## What he needs before this can do anything, in the words he is told if he presses
+## it anyway: a wall before him, somebody who is ill. Empty while it would do
+## something. The HUD shows such a button as one he can't use now (P2-122).
+func lacks(_ability: StringName) -> String:
+	return ""
+
+
 ## Every physics frame while it is in his hand.
 func _in_hand(_delta: float) -> void:
 	pass

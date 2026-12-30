@@ -20,7 +20,7 @@ const WORLD := &"World"
 const TALK := &"Talk"
 const VOICES: Array[StringName] = [&"taln", &"uma", &"other"]
 ## What goes on until it is let go of.
-const BEDS: Array[StringName] = [&"place", &"swarm", &"below_all", &"rush", &"skid", &"wind"]
+const BEDS: Array[StringName] = [&"place", &"swarm", &"below_all", &"rush", &"skid", &"wind", &"heart"]
 ## Steps of the scale he is tuned to, up from its first note (semitones).
 const SCALE: Array[int] = [0, 3, 5, 7, 10]
 ## How long the mark on the ground is heard before it is struck, and a fuse
@@ -278,6 +278,8 @@ func _follow_beds(delta: float) -> void:
 	_follow(&"rush", &"rush", pow(fast, 1.4), lerpf(0.85, tuning.rush_pitch, fast), delta, 0.12)
 	_follow(&"skid", &"skid", slides, 0.8 + 0.4 * slides, delta, 0.08)
 	_follow(&"wind", &"wind", 1.0 if winds else 0.0, lerpf(1.0, tuning.wind_pitch, clampf(_wound / tuning.wind_full, 0.0, 1.0)), delta, 0.06)
+	var last: float = 0.0 if run.over else body.last_of_it()
+	_follow(&"heart", &"heart", lerpf(tuning.heart_least, 1.0, last) if last > 0.0 else 0.0, lerpf(1.0, tuning.heart_pitch, last), delta, 0.2)
 
 
 func _place() -> StringName:
@@ -290,7 +292,7 @@ func _follow(which: StringName, cue: StringName, share: float, pitch: float, del
 	var player: AudioStreamPlayer2D = _beds[which]
 	var held: bool = get_tree().paused
 	var to: float = share * tuning.gain(cue) * (tuning.paused_share if held else 1.0)
-	if held and which in [&"rush", &"skid", &"wind"]:
+	if held and which in [&"rush", &"skid", &"wind", &"heart"]:
 		to = 0.0
 	_bed_now[which] = lerpf(_bed_now[which], to, 1.0 - exp(-delta / (tuning.bed_fade if fade < 0.0 else fade)))
 	var files: Array = files_of(cue)

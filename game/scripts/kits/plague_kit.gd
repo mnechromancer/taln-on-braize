@@ -81,6 +81,8 @@ func press(button: StringName) -> void:
 			if is_ready(BURST):
 				if burst_all():
 					used.emit(BURST, false)
+				else:
+					run.say(lacks(BURST))
 
 
 func release(button: StringName) -> void:
@@ -90,6 +92,10 @@ func release(button: StringName) -> void:
 
 func let_go() -> void:
 	set_sight(false)
+
+
+func lacks(ability: StringName) -> String:
+	return KitText.NONE_ILL if ability == BURST and swarm.get_infected_count() == 0 else ""
 
 
 func set_sight(on: bool) -> void:

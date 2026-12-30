@@ -459,7 +459,9 @@ func _behind_him(dt: float) -> Transform3D:
 	var dir: Vector3 = look * cos(p) + Vector3.UP * sin(p)
 	var from: Vector3 = _at + right * lerpf(t.shoulder, 0.0, q) + Vector3.UP * lerpf(t.height + _lift, t.sight_height, q)
 	var off: float = lerpf(_behind, 0.05, q)
+	var drawn_in: float = 0.0
 	if off > 0.6:
+		var whole: float = off
 		var hit: Dictionary = _ray(from, from - dir * (off + 0.3), INF)
 		var free: float = 1.0
 		if not hit.is_empty():
@@ -467,7 +469,9 @@ func _behind_him(dt: float) -> Transform3D:
 		if dt > 0.0:
 			_free = _near(_free, free, 30.0 if free < _free else 4.0, dt)
 		off = maxf(minf(off, t.nearest), off * _free)
-	var at: Vector3 = from - dir * off
+		drawn_in = 1.0 - off / whole
+	# So near it looks over his head from higher up, or his back is all there is to see.
+	var at: Vector3 = from - dir * off + (Vector3.UP * t.near_lift - right * t.near_side) * drawn_in
 	at.y = maxf(at.y, 0.25)
 	return Transform3D(Basis.looking_at(dir, Vector3.UP), at)
 

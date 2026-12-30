@@ -252,7 +252,7 @@ const STATIONS: Dictionary[StringName, Dictionary] = {
 	&"stair": {
 		"icon": &"nameless",
 		"name": "The Unlettered Stair",
-		"kit": "You have all four from the start.",
+		"kit": "You have all four, one at a time.",
 		"rule": "Your kits have no names here and you can't pick one. Every half minute you have another one in your hand.",
 	},
 	&"count": {
@@ -486,7 +486,6 @@ const THIS_ONE := "this one"
 const ANOTHER_ONE := "another one"
 ## Before the kit that comes into his hand by itself.
 const NEXT_UP := "Next"
-const NAMELESS_FELL := "The %s one is down"
 const NAMELESS_FELL_ONLY := "It's down"
 const NAMELESS_OPENED := "You can hurt that one now"
 ## Beside the small map while he looks from above (KitLegend).
@@ -577,9 +576,13 @@ const RAISE_AGAIN := "{right}   Raise it again   %d stone"
 const NO_MOTES := "You need %d motes"
 const ARMY_FULL := "Your army is full"
 const NOBODY := "You have nobody to send"
+const NONE_ILL := "Nobody is ill yet"
 const GIANT_NEEDS := "Four or more, close together"
 const NOT_NOW := "Not down here"
-const OUTPOST_FELL := "The %s Fortress is down"
+const OUTPOST_FELL := "The Fortress%s is down"
+const NAMELESS_FELL := "The one%s is down"
+## "The right one is down" was good news to somebody (P2-122).
+const FELL_WHERE: Dictionary[String, String] = {"left": " on the left", "right": " on the right", "middle": " in the middle"}
 const BREAKER_OPENED := "You can hurt the Thunderclast now"
 const BREAKER_ROSE := "It goes for the Well"
 ## What he is told about a Thunderclast that doesn't throw: when it gets up, the
@@ -684,6 +687,7 @@ const END_MOST: Dictionary[StringName, String] = {
 	&"sick": "%d burst at once",
 }
 const END_BET_DONE := "You did what he bet"
+const END_BET_FIRST := ["%d stone in his pot", "%d stones in his pot"]
 const END_BET_STONES := ["One more stone in his pot: %d", "%d more stones in his pot: %d"]
 const POT_STONES := ["", "One stone in his pot", "%d stones in his pot"]
 ## Under the three big numbers of the end screen.
@@ -785,6 +789,14 @@ const ONE: Dictionary[String, String] = {
 	"more waves": "more wave"}
 
 
+## Which Fortress is down.
+static func fell(side: String, has_names: bool) -> String:
+	if side.is_empty():
+		return OUTPOST_FELL % "" if has_names else NAMELESS_FELL_ONLY
+	var text: String = OUTPOST_FELL if has_names else NAMELESS_FELL
+	return text % FELL_WHERE[side] if side in FELL_WHERE else (text % "").replace("The ", "The %s " % side)
+
+
 ## "1 motes" is one mote: a line with its numbers in it, put right.
 static func counted(text: String) -> String:
 	for many in ONE:
@@ -820,7 +832,7 @@ static func bet(id: StringName, many: int) -> String:
 
 
 static func more_stones(more: int, all: int) -> String:
-	return END_BET_STONES[0] % all if more == 1 else END_BET_STONES[1] % [more, all]
+	return END_BET_FIRST[mini(all - 1, 1)] % all if more == all else END_BET_STONES[0] % all if more == 1 else END_BET_STONES[1] % [more, all]
 
 
 static func stones(many: int) -> String:

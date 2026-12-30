@@ -65,6 +65,9 @@ extends Resource
 ## Winding up: how much higher it goes over how long.
 @export_range(1.0, 3.0, 0.05) var wind_pitch: float = 1.5
 @export_range(0.1, 10.0, 0.1, "suffix:s") var wind_full: float = 1.6
+## His heart once he has little left: from how loud, and how much faster with nothing left.
+@export_range(0.0, 1.0, 0.05) var heart_least: float = 0.5
+@export_range(1.0, 3.0, 0.05) var heart_pitch: float = 1.4
 
 @export_group("Voices")
 ## Syllables a second, and how long each one waits after a comma and a full stop.

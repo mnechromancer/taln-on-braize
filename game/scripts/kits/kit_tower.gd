@@ -19,6 +19,8 @@ var _cool: float = 0.8
 var _up: float = 0.0
 var _look: Node3D
 var _head: Node3D
+## How bright it is: more than 1 while a press would take it (EarthKit).
+var meant: float = 1.0
 var _flash: float = 0.0
 var _act_glow: float = 0.0
 var _walked: float = 0.0
@@ -218,7 +220,7 @@ func _process(delta: float) -> void:
 	_head.scale = Vector3.ONE * (1.0 + _act_glow * 0.25)
 	_look.rotation.z = sin(_walked * 9.0) * 0.08 if going else 0.0
 	_look.position.y = absf(sin(_walked * 9.0)) * 0.3 if going else 0.0
-	var worn: Color = _base * lerpf(0.45, 1.0, hp / maxf(max_hp, 0.01))
+	var worn: Color = _base * lerpf(0.45, 1.0, hp / maxf(max_hp, 0.01)) * meant
 	if foul_left > 0.0:
 		worn = worn.lerp(KitLook.kit_color(&"plague") * 0.6, 0.6)
 	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))

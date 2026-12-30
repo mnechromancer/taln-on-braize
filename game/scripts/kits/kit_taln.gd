@@ -118,6 +118,11 @@ func is_mending() -> bool:
 	return health.current < tuning.max_health - 0.01 and (state == State.UNDER or (state != State.DOWN and since_hurt > body.mend_delay))
 
 
+## How near he is to going down: 0 while he has enough, 1 with nothing left.
+func last_of_it() -> float:
+	return 0.0 if state == State.DOWN else clampf(1.0 - health.current / maxf(tuning.max_health * body.last_share, 0.01), 0.0, 1.0)
+
+
 ## On the map where they can see him, not under it and not down.
 func in_reach() -> bool:
 	return state == State.GROUND or state == State.AIR

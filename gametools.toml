@@ -1259,7 +1259,7 @@ watch = [
 
 [suites.p2_82]
 script = "game/tools/checks/p2_82_checks.gd"
-about = "a clear picture and buttons that answer: what pops up in the world keeps out of the HUD, he stays over his buttons when he falls, a button pressed a moment too early counts and one pressed much too early says no, his two ways out on the HUD, the left button held from kit to kit"
+about = "a clear picture and buttons that answer: what pops up in the world keeps out of the HUD, he stays over his buttons when he falls, a button pressed a moment too early counts and one pressed much too early says no, his two ways out on the HUD, the left button held from kit to kit, a button with nothing to use it on, what a press would take, the last of his Health, a rock behind him"
 watch = [
     "game/scripts/ui/hud_room.gd",
     "game/scripts/ui/kit_hud.gd",
@@ -1271,6 +1271,10 @@ watch = [
     "game/scripts/kits/kit_taln.gd",
     "game/data/tuning/kits/kit_body_tuning.tres",
     "game/scripts/kits/kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/data/tuning/kits/kit_earth_tuning.tres",
     "game/art/sprites/icons.json",
 ]
 

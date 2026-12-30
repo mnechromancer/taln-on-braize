@@ -1763,8 +1763,8 @@ T: What was that we just knocked over?
 U: Fortress.
 T: Fortress. That's right.
 
-U: That was one of them. Now there's other one, up there.
-T: Other what?
+U: Watch your feet, there's bits of it all over.
+T: Bits of what?
 U: Fortress!
 
 # stair.held

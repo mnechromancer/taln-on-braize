@@ -223,12 +223,9 @@ func press(button: StringName) -> void:
 			_from = _aim()
 			_from_yaw = camera.yaw
 		RAISE:
-			var sort: StringName = scarcest()
-			if taken() + 0.99 > room():
-				run.say(KitText.ARMY_FULL)
-			elif motes < cost_of(sort):
-				run.say(KitText.counted(KitText.NO_MOTES % ceili(cost_of(sort))))
-			elif raise(sort):
+			if not lacks(RAISE).is_empty():
+				run.say(lacks(RAISE))
+			elif raise(scarcest()):
 				used.emit(RAISE, false)
 		GIANT:
 			if is_ready(GIANT):
@@ -238,11 +235,27 @@ func press(button: StringName) -> void:
 				else:
 					run.say(KitText.GIANT_NEEDS)
 		CALL:
-			if knows(CALL):
+			if knows(CALL) and not lacks(CALL).is_empty():
+				run.say(lacks(CALL))
+			elif knows(CALL):
 				for unit in army():
 					unit.come_back()
 				run.sounds.play(&"call", taln.global_position)
 				used.emit(CALL, false)
+
+
+func lacks(ability: StringName) -> String:
+	match ability:
+		RIGHT, CALL:
+			return KitText.NOBODY if army().is_empty() else ""
+		RAISE:
+			if taken() + 0.99 > room():
+				return KitText.ARMY_FULL
+			var cost: float = cost_of(scarcest())
+			return KitText.counted(KitText.NO_MOTES % ceili(cost)) if motes < cost else ""
+		GIANT:
+			return KitText.GIANT_NEEDS if _for_a_giant(false).is_empty() else ""
+	return ""
 
 
 func release(button: StringName) -> void:
@@ -408,15 +421,19 @@ func _give_flanks() -> void:
 		beside[i].slot_face = camera.yaw
 
 
+## Who would be one: enough of them close together, or nobody.
+func _for_a_giant(loose_only: bool) -> Array[KitUnit]:
+	var all: Array[KitUnit] = _loose() if loose_only else army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
+	var close: Array[KitUnit] = _closest_lot(all) if not all.is_empty() else all
+	return close if close.size() >= tuning.giant_least else ([] as Array[KitUnit])
+
+
 # --- the giant -------------------------------------------------------------------
 
 ## loose_only: whoever he has placed stays out of it.
 func bind(loose_only: bool = false) -> bool:
-	var all: Array[KitUnit] = _loose() if loose_only else army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
-	if all.is_empty() or not taln.is_up():
-		return false
-	var close: Array[KitUnit] = _closest_lot(all)
-	if close.size() < tuning.giant_least:
+	var close: Array[KitUnit] = _for_a_giant(loose_only)
+	if close.is_empty() or not taln.is_up():
 		return false
 	var middle := Vector3.ZERO
 	for unit in close:

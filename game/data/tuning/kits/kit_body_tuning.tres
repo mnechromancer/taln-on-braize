@@ -26,6 +26,7 @@ top_speed = 50.0
 landing_speed = 5.0
 mend_delay = 3.0
 mend_rate = 14.0
+last_share = 0.35
 leap_distance = 13.0
 leap_height = 1.8
 leap_cooldown = 5.0

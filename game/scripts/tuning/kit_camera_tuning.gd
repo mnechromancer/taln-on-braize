@@ -29,6 +29,9 @@ extends Resource
 @export_range(0.0, 10.0, 0.05, "suffix:m") var fall_behind: float = 10.0
 ## Stone between him and the camera draws it in; this close at the nearest.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var nearest: float = 0.0
+## And this much higher up then, and nearer to straight behind him.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var near_lift: float = 0.0
+@export_range(0.0, 5.0, 0.05, "suffix:m") var near_side: float = 0.0
 
 @export_group("Sight")
 @export_range(1.0, 20.0, 0.1) var sight_zoom: float = 1.0

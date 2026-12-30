@@ -50,10 +50,13 @@ const STORY_WIDE := 320.0
 const STORY_AT := Vector2(16.0, 92.0)
 const TALK_STEP := 130.0
 const NEXT_WIDE := 90.0
+const HOW_LONG_HIGH := 3.0
 const NEXT_BESIDE := 12.0
 const HEALTH_WIDE := 330.0
 ## How much of a name is left while its ability isn't ready.
 const NOT_READY := 0.75
+## And one that is, with nothing to use it on.
+const NO_USE := 0.4
 ## Where his Health was.
 const LOST := Color("4a453d")
 ## A blow shows red at the edges (P2-109): at least so much of it, all of it at
@@ -64,6 +67,8 @@ const HURT_STAYS := 0.9
 ## How much of its end shines while it comes back, and when he is told that it does.
 const MENDS_WIDE := 4.0
 const HEALTH_LOW := 0.7
+## How red the edges are when he begins to have little left, and with nothing.
+const LAST_RED := Vector2(0.45, 0.95)
 ## So far outside one of their marks he is told what it is.
 const RING_NEAR := 1.5
 const CARD_WIDE := 264.0
@@ -99,6 +104,9 @@ var _aim_icon: KitIcon
 var _bars: Dictionary[StringName, Dictionary] = {}
 var _health: Dictionary
 var _heart: KitIcon
+var _how_long: ColorRect
+## Seconds of his heart.
+var _beats: float = 0.0
 ## The end of his Health that comes back just now.
 var _mends: ColorRect
 ## What the last blow took off it, how much of the bar that reaches, and how long it still stays.
@@ -612,6 +620,11 @@ func _build_talk() -> Control:
 	style.border_color = KitLook.elite_gold()
 	_talk.add_theme_stylebox_override(&"panel", style)
 	_talk_style = style
+	_how_long = ColorRect.new()
+	_how_long.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_how_long.visible = false
+	_root.add_child(_how_long)
+	_talk.minimum_size_changed.connect(_shut_talk)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 12)
@@ -921,6 +934,14 @@ func _fit_talk() -> void:
 	_put_talk()
 
 
+## Words that were three rows in a narrow box are one in a wide one, which the box
+## only knows once they have been laid out again.
+func _shut_talk() -> void:
+	if _talk.size.y > _talk.get_combined_minimum_size().y:
+		_talk.reset_size()
+		_put_talk()
+
+
 ## A call under the bars, where he looks. What they tell each other at the left: it
 ## can wait, and the fight is in the middle (P2-115).
 func _put_talk() -> void:
@@ -1030,8 +1051,12 @@ func _process(delta: float) -> void:
 	_well_lost.follow(run.well_health / run.tuning.well_health, dt)
 	_show_mending(health.current / run.taln().tuning.max_health)
 	_hurt_much = move_toward(_hurt_much, 0.0, dt / HURT_STAYS)
-	_hurt.visible = _hurt_much > 0.0
-	_hurt_look.set_shader_parameter("much", _hurt_much)
+	# With little left it stays red, and beats with his heart (P2-122).
+	var last: float = run.taln().last_of_it()
+	_beats += dt * lerpf(1.0, run.sounds.tuning.heart_pitch, last)
+	var red: float = maxf(_hurt_much, lerpf(LAST_RED.x, LAST_RED.y, last) * (0.75 + 0.25 * _heart_beat()) if last > 0.0 else 0.0)
+	_hurt.visible = red > 0.0
+	_hurt_look.set_shader_parameter("much", red)
 	_hurt_look.set_shader_parameter("screen", _root.size)
 	_show_slots(dt)
 	_show_ways_out(dt)
@@ -1193,11 +1218,21 @@ func _show_well() -> void:
 	_aim.add_theme_color_override(&"font_color", TEXT.lerp(KitLook.foe_crack(), 0.35 + 0.65 * beat) if run.watch.stone_is_near or run.says_well() else TEXT)
 
 
+## As he hears it: two thuds a second.
+func _heart_beat() -> float:
+	var at: float = fposmod(_beats, 1.0)
+	return maxf(exp(-at * 7.0), 0.6 * exp(-(at - 0.25) * 7.0) if at > 0.25 else 0.0)
+
+
 ## His Health comes back by itself, and while it does it says so.
 func _show_mending(share: float) -> void:
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
 	_mends.visible = run.taln().is_mending()
-	_heart.modulate = Color.WHITE.lerp(_mends.color, beat) if _mends.visible else Color.WHITE
+	_heart.modulate = Color.WHITE
+	if _mends.visible:
+		_heart.modulate = Color.WHITE.lerp(_mends.color, beat)
+	elif run.taln().last_of_it() > 0.0:
+		_heart.modulate = Color.WHITE.lerp(KitLook.foe_crack(), 0.8 * _heart_beat())
 	if _mends.visible:
 		var wide: float = minf(MENDS_WIDE, _health.wide * share)
 		_mends.position = Vector2(2.0 + _health.wide * share - wide, 2.0)
@@ -1294,13 +1329,16 @@ func _show_slots(dt: float) -> void:
 			slot.lit = READY_SECONDS
 		slot.waited = 0.0 if ready else slot.waited + dt
 		slot.lit = maxf(0.0, slot.lit - dt)
-		(slot.name as Label).modulate.a = 1.0 if ready else NOT_READY
+		# Ready, but there is nothing here he could use it on.
+		var idle: bool = ready and not kit.lacks(ability).is_empty()
+		icon.modulate.a = NO_USE if idle else 1.0
+		(slot.name as Label).modulate.a = NO_USE if idle else 1.0 if ready else NOT_READY
 		slot.refused = slot.refused and run.hands.held(button)
 		var lit: float = 0.35 if run.hands.held(button) and not slot.refused else 0.5 * slot.lit / READY_SECONDS
 		# The one a card is about, until he has used it.
 		if _card.visible and ability == (_card_for if _teaches.is_empty() else _teaches[1]) and _card_waits():
 			lit = maxf(lit, 0.28 + 0.22 * sin(_card_up * 6.0))
-		(slot.style as StyleBoxFlat).border_color = Color(kit.color(), 1.0 if ready else 0.4)
+		(slot.style as StyleBoxFlat).border_color = Color(kit.color(), 1.0 if ready and not idle else 0.4)
 		(slot.style as StyleBoxFlat).bg_color = DARK if lit <= 0.0 else DARK.lerp(Color(kit.color(), 0.8), lit)
 		var aside: float = _shaken(slot, dt)
 		(slot.style as StyleBoxFlat).content_margin_left = 5.0 + aside
@@ -1362,6 +1400,19 @@ func _show_kits() -> void:
 		(cell.lock as Control).visible = run.foes.elites().any(func(foe: KitFoes.Foe) -> bool: return foe.shut == kit.id)
 		(cell.state as KitIcon).visible = not kit.in_hand
 		(cell.state as KitIcon).shown = &"auto" if kit.auto_on else &"wait"
+	_show_how_long()
+
+
+## Where a kit changes by itself: how long he still has this one, along the foot of its row.
+func _show_how_long() -> void:
+	var share: float = run.story.kit_share()
+	_how_long.visible = share > 0.0 and run.hand != null
+	if not _how_long.visible:
+		return
+	var box: Rect2 = (_kits[run.kits.find(run.hand)].box as Control).get_global_rect()
+	_how_long.color = run.hand.color()
+	_how_long.size = Vector2((box.size.x - 4.0) * share, HOW_LONG_HIGH)
+	_how_long.global_position = Vector2(box.position.x + 4.0, box.end.y - HOW_LONG_HIGH)
 
 
 func _show_pops(dt: float) -> void:

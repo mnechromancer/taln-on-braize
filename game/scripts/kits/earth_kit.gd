@@ -35,6 +35,8 @@ var _fell: int = 0
 ## Where the line starts while the right button is down.
 var _from: Variant = null
 var _moves: KitTower
+## What stands out because a press would take it.
+var _meant: Array[Node3D] = []
 var _auto_left: float = 0.0
 var _look_left: float = 0.0
 
@@ -92,11 +94,11 @@ func press(button: StringName) -> void:
 		TOWER:
 			_raise_tower()
 		PUSH:
-			if is_ready(PUSH) and not push_wall(run.hands.look_flat()):
+			if is_ready(PUSH) and not push_wall(run.hands.look_flat(), true):
 				run.say(KitText.NO_WALL)
 		WALK:
 			if knows(WALK):
-				_moves = _tower_near(_aim(), 5.0)
+				_moves = _tower_near(_aim(), tuning.walk_find)
 				if _moves == null:
 					run.say(KitText.NO_TOWER)
 
@@ -125,6 +127,20 @@ func release(button: StringName) -> void:
 				used.emit(WALK, false)
 			_moves = null
 			run.fx.hide_places()
+
+
+func lacks(ability: StringName) -> String:
+	match ability:
+		RIGHT:
+			return KitText.NO_STONE % 1 if stone < 1.0 else ""
+		TOWER:
+			var seam: KitSeam = _seam_he_means()
+			return KitText.NO_SEAM if seam == null else KitText.NO_STONE % TOWERS[seam.kind].cost if stone < TOWERS[seam.kind].cost else ""
+		PUSH:
+			return KitText.NOT_NOW if taln.state == KitTaln.State.UNDER else KitText.NO_WALL if _wall_to_push(run.hands.look_flat(), true) == null else ""
+		WALK:
+			return KitText.NO_TOWER if _moves == null and _tower_near(_aim(), tuning.walk_find) == null else ""
+	return ""
 
 
 func let_go() -> void:
@@ -339,22 +355,12 @@ func _get_up(at: Vector3) -> void:
 	run.add_unit(&"warden", WARDEN, at, 22.0).face = randf() * TAU
 
 
-func push_wall(look: Vector3) -> bool:
+## he_aims: it is his own press, so the one under his mark counts from farther off.
+func push_wall(look: Vector3, he_aims: bool = false) -> bool:
 	if taln.state == KitTaln.State.UNDER:
 		run.say(KitText.NOT_NOW)
 		return true
-	var me: Vector3 = taln.global_position
-	var best: KitWall
-	var near_by: float = tuning.push_find
-	for wall in walls:
-		if wall.is_going():
-			continue
-		for block in wall.blocks:
-			var to: Vector3 = block.global_position - me
-			to.y = 0.0
-			if to.length() < near_by and to.dot(look) > to.length() * 0.55:
-				near_by = to.length()
-				best = wall
+	var best: KitWall = _wall_to_push(look, he_aims)
 	if best == null:
 		return false
 	# Straight ahead of the wall, if that is nearly where he looks.
@@ -370,20 +376,40 @@ func push_wall(look: Vector3) -> bool:
 	return true
 
 
+func _wall_to_push(look: Vector3, he_aims: bool) -> KitWall:
+	var me: Vector3 = taln.global_position
+	var best: KitWall = _wall_he_means() if he_aims else null
+	if best and best.blocks.any(func(block: KitBlock) -> bool: return is_instance_valid(block) and block.global_position.distance_to(me) < tuning.push_look):
+		return best
+	best = null
+	var near_by: float = tuning.push_find
+	for wall in walls:
+		if wall.is_going():
+			continue
+		for block in wall.blocks:
+			var to: Vector3 = block.global_position - me
+			to.y = 0.0
+			if to.length() < near_by and to.dot(look) > to.length() * 0.55:
+				near_by = to.length()
+				best = wall
+	return best
+
+
 # --- towers ----------------------------------------------------------------------
 
 func _raise_tower() -> void:
 	if not knows(TOWER) or not taln.is_up():
 		return
-	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find)
-	if seam == null:
-		seam = run.seam_near(taln.global_position, tuning.tower_find)
-	if seam == null:
-		run.say(KitText.NO_SEAM)
-	elif stone < TOWERS[seam.kind].cost:
-		run.say(KitText.NO_STONE % TOWERS[seam.kind].cost)
-	elif raise_tower(seam):
+	if not lacks(TOWER).is_empty():
+		run.say(lacks(TOWER))
+	elif raise_tower(_seam_he_means()):
 		used.emit(TOWER, false)
+
+
+## The one he looks at, or the one he stands on.
+func _seam_he_means() -> KitSeam:
+	var seam: KitSeam = run.seam_near(_aim(), tuning.tower_find)
+	return seam if seam else run.seam_near(taln.global_position, tuning.tower_find)
 
 
 func raise_tower(seam: KitSeam) -> KitTower:
@@ -447,6 +473,7 @@ func _tower_near(at: Vector3, radius: float) -> KitTower:
 
 func _tick(delta: float) -> void:
 	_spikes_left = maxf(0.0, _spikes_left - delta)
+	_point_out()
 	if not owned:
 		return
 	stone = minf(tuning.stone_most, stone + tuning.stone_per_second * delta)
@@ -455,6 +482,29 @@ func _tick(delta: float) -> void:
 		wall.step(delta)
 		crushed += maxi(0, wall.crushed - was)
 	walls = walls.filter(func(w: KitWall) -> bool: return not w.blocks.is_empty())
+
+
+## What a press would take now stands out: the wall he would push, the seam a tower
+## would come up at, the tower that would get up (P2-122).
+func _point_out() -> void:
+	var now: Array[Node3D] = []
+	if in_hand and taln.is_up() and taln.state != KitTaln.State.UNDER and _from == null:
+		var wall: KitWall = _wall_to_push(run.hands.look_flat(), true) if is_ready(PUSH) else null
+		if wall:
+			now.assign(wall.blocks)
+		if knows(WALK) and _moves == null:
+			var tower: KitTower = _tower_near(_aim(), tuning.walk_find)
+			if tower:
+				now.append(tower)
+		if knows(TOWER) and lacks(TOWER).is_empty():
+			now.append(_seam_he_means())
+	for one: Node3D in _meant:
+		if is_instance_valid(one) and one not in now:
+			one.set(&"meant", 1.0)
+	for one: Node3D in now:
+		if is_instance_valid(one):
+			one.set(&"meant", tuning.meant_grow if one is KitSeam else tuning.meant_light)
+	_meant = now
 
 
 ## He mends what stands near where he comes up, and chips stone.

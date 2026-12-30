@@ -33,6 +33,7 @@ Then let Godot import them: `--headless --editor --quit --path game`.
 | `below` | A blow from under the ground | The left button while he is under | 2 |
 | `rush` | Air past him | The faster he goes, the louder | 1 |
 | `skid` | He slides | Over the ground on what is left of a throw | 1 |
+| `heart` | His heart | While he has little Health left | 1 |
 | `hurt` | He is struck | Every time it costs him Health | 3 |
 | `gone` | He goes down | His body gives out | 1 |
 | `back` | He stands again | At the Well | 1 |

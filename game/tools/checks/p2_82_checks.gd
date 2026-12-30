@@ -25,6 +25,11 @@ func _run() -> void:
 	await _check_words()
 	await _check_under_elites()
 	await _check_behind_menu()
+	await _check_nothing_to_use()
+	await _check_what_it_takes()
+	await _check_box()
+	await _check_last_of_it()
+	await _check_at_a_wall()
 
 
 func _begin(kit: StringName = &"meteor", everything: bool = true) -> void:
@@ -388,3 +393,138 @@ func _check_behind_menu() -> void:
 	paused = false
 	await process_frame
 	_check("Menu: the line in the middle goes while one is up, and comes back", before and not during and hud._line.visible, "%s, %s, %s" % [before, during, hud._line.visible])
+
+
+func _faint(button: StringName) -> bool:
+	return hud._slots[button].icon.modulate.a < 0.5
+
+
+## P2-122: a button that is ready but has nothing to work on says so before he presses.
+func _check_nothing_to_use() -> void:
+	await _begin(&"earth")
+	await _quiet()
+	var earth: EarthKit = run.earth()
+	_look_at(OPEN + Vector3(0.0, 0.0, -9.0))
+	await _ticks(3)
+	_check("No use: Push without a wall", _faint(&"e") and not _faint(&"left"), earth.lacks(EarthKit.PUSH))
+	earth.stone = 20.0
+	var wall: KitWall = earth.raise_wall(earth.across(OPEN + Vector3(0.0, 0.0, -4.0), 0.0, 3))
+	await _ticks(3)
+	_check("No use: with one before him it is as bright as the rest", not _faint(&"e") and earth.lacks(EarthKit.PUSH).is_empty(), "%d" % wall.blocks.size())
+	earth.stone = 0.0
+	await _ticks(2)
+	_check("No use: no wall without stone", _faint(&"right"), "%.1f" % earth.stone)
+	await _begin(&"plague")
+	await _quiet()
+	var told: Array[String] = []
+	run.said.connect(func(text: String) -> void: told.append(text))
+	await _ticks(2)
+	var before: bool = _faint(&"e")
+	await _tap(&"e")
+	await _ticks(2)
+	_check("No use: Burst with nobody ill is faint, and says why", before and KitText.NONE_ILL in told, "%s %s" % [before, told])
+	var slot: int = _put(run.walker, OPEN + Vector3(0.0, 0.0, -12.0))
+	swarm.infect_enemy(slot, 1)
+	await _ticks(2)
+	_check("No use: with one of them ill it isn't", not _faint(&"e"), "%d ill" % run.swarm().get_infected_count())
+	await _begin(&"summon")
+	await _quiet()
+	var army: SummonKit = run.hand as SummonKit
+	for unit: KitUnit in army.army():
+		run.lose_unit(unit)
+	army.motes = 0.0
+	await _ticks(2)
+	_check("No use: nobody to send, to call or to bind, and nothing to raise one with",
+			[&"right", &"q", &"e", &"r"].all(_faint), "%s" % [[&"right", &"q", &"e", &"r"].map(_faint)])
+
+
+## And what a press would take stands out.
+func _check_what_it_takes() -> void:
+	await _begin(&"earth")
+	await _quiet()
+	var earth: EarthKit = run.earth()
+	earth.stone = 40.0
+	var tuning: KitEarthTuning = earth.tuning
+	var far: float = (tuning.push_find + tuning.push_look) * 0.5
+	var wall: KitWall = earth.raise_wall(earth.across(OPEN + Vector3(0.0, 0.0, -far), 0.0, 3))
+	var other: KitWall = earth.raise_wall(earth.across(OPEN + Vector3(0.0, 0.0, far), 0.0, 3))
+	_look_at(wall.middle())
+	await _ticks(4)
+	_check("It takes: the wall under his mark, from farther off", wall.blocks[0].meant > 1.0 and other.blocks[0].meant == 1.0, "%.1f m" % far)
+	_look_at(OPEN + Vector3(-9.0, 0.0, -2.0))
+	await _ticks(4)
+	_check("It takes: not one as far off that he doesn't look at", wall.blocks[0].meant == 1.0 and not earth.lacks(EarthKit.PUSH).is_empty(), "")
+	_look_at(wall.middle())
+	await _ticks(4)
+	await _tap(&"e")
+	await _ticks(2)
+	_check("It takes: and that one slides", wall.is_going() and not other.is_going(), "")
+	await _begin(&"earth")
+	await _quiet()
+	earth = run.earth()
+	earth.stone = 40.0
+	wall = earth.raise_wall(earth.across(OPEN + Vector3(0.0, 0.0, -4.0), 0.0, 3))
+	_look_at(wall.middle())
+	await _ticks(4)
+	var lit: bool = wall.blocks[0].meant > 1.0
+	hands.take(run.meteor())
+	await _ticks(4)
+	_check("It takes: with another kit in his hand nothing stands out", lit and wall.blocks[0].meant == 1.0, "")
+
+
+## A box that was narrow and high for one line isn't as high for the next.
+func _check_box() -> void:
+	await _begin()
+	await _quiet()
+	hud._on_spoke(KitTalkText.TALN, "What is that?")
+	await _ticks(4)
+	hud._on_spoke(KitTalkText.TOAUMA, "I don't know. It wasn't there when we came.")
+	await _ticks(6)
+	var fits: float = hud._talk.get_combined_minimum_size().y
+	_check("Box: no higher than what it says", absf(hud._talk.size.y - fits) < 1.0, "%.0f, needs %.0f" % [hud._talk.size.y, fits])
+
+
+## With little Health left the edges stay red and his heart is heard, not only as he is struck.
+func _check_last_of_it() -> void:
+	await _begin()
+	await _quiet()
+	var most: float = taln.tuning.max_health
+	var share: float = taln.body.last_share
+	taln.health.current = most * (share + 0.1)
+	taln.since_hurt = 0.0
+	hud._last_health = taln.health.current
+	await _ticks(20)
+	var enough: Array = [hud._hurt.visible, run.sounds.bed(&"heart")]
+	taln.since_hurt = 0.0
+	taln.health.current = most * share * 0.3
+	hud._last_health = taln.health.current
+	await _ticks(30)
+	var little: Array = [hud._hurt.visible, run.sounds.bed(&"heart")]
+	taln.health.refill()
+	await _ticks(60)
+	var whole: Array = [hud._hurt.visible, run.sounds.bed(&"heart")]
+	_check("Last of it: red at the edges and his heart, only while there is little left", not enough[0] and enough[1] < 0.02 and little[0] and little[1] > 0.1
+			and not whole[0] and whole[1] < 0.02, "%s, %s, %s" % [enough, little, whole])
+
+
+## A rock right behind him draws the camera in: then it looks from higher up.
+func _check_at_a_wall() -> void:
+	await _begin()
+	await _quiet()
+	var way := Vector3(0.0, 0.0, 1.0)
+	camera.yaw = KitTaln.bearing_of(way)
+	camera.pitch = 0.0
+	await _ticks(60)
+	var free: float = camera.view_camera().global_position.y - taln.global_position.y
+	var tall: int = 0
+	for i in run.layout.ledges.size():
+		if run.layout.ledge_heights[i] > run.layout.ledge_heights[tall]:
+			tall = i
+	var rock: Rect2 = run.layout.ledges[tall]
+	taln.reset_body(Vector3(rock.get_center().x, 0.0, rock.end.y + 1.3))
+	camera.yaw = KitTaln.bearing_of(way)
+	camera.pitch = 0.0
+	await _ticks(90)
+	var eye: Vector3 = camera.view_camera().global_position - taln.global_position
+	_check("Rock behind him: the camera is near, and higher", Vector2(eye.x, eye.z).length() < 2.5 and eye.y > free + 0.2,
+			"%.1f m off, %.1f high, was %.1f, at %s" % [Vector2(eye.x, eye.z).length(), eye.y, free, rock])

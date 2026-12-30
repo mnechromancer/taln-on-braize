@@ -33,6 +33,8 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var see_through_high: float = 0.0
 ## This many heights of his from the eye not even his line is left.
 @export_range(0.0, 10.0, 0.1) var line_gone: float = 0.0
+## A blow makes somebody white; whoever is higher than x metres less so, from y metres on only by z.
+@export var flash_big: Vector3 = Vector3(100.0, 101.0, 1.0)
 ## Over so many metres each of these goes, texel by texel: half of somebody is only noise.
 @export_range(0.01, 2.0, 0.01, "suffix:m") var thins_over: float = 0.4
 ## Taln himself this near the eye isn't there: the camera goes through him on its way into the sight.

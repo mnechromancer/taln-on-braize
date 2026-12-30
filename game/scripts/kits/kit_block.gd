@@ -6,6 +6,8 @@ extends Structure
 var wall: KitWall
 var body: KitBlockBody
 var height: float = 0.0
+## How bright it is: more than 1 while a press would take its wall (EarthKit).
+var meant: float = 1.0
 var _look: Node3D
 var _material: ShaderMaterial
 var _up: float = 0.0
@@ -52,5 +54,5 @@ func _process(delta: float) -> void:
 		_look.position.y = height * 0.5 * _up
 	_flash = maxf(0.0, _flash - delta * 6.0)
 	# A worn block is darker.
-	var worn: Color = _base * lerpf(0.45, 1.0, hp / maxf(max_hp, 0.01))
+	var worn: Color = _base * lerpf(0.45, 1.0, hp / maxf(max_hp, 0.01)) * meant
 	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))

@@ -1944,6 +1944,24 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.36 — 2026-12-30 (P2-122: what a button would do, and what two strangers didn't see)
+
+Two whole runs in pictures, The Gates (28) and The Unlettered Stair (38), looked at by us and by two judges who had not seen the game.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A button that is ready but has nothing to work on is faint: Push without a wall, Tower without a seam or the stone for it, Walk without a tower, Burst with nobody ill, an army of nobody, too few for a giant. Pressed anyway it says why, in the same words (`Kit.lacks`) | the HUD, every kit | "No wall close in front of you" stood there with a wall in the picture, and Burst with nobody ill said nothing at all |
+| 2 | What a press would take stands out: the wall he would push is half as bright again (`meant_light` 1.5), so is the tower that would get up, and the ring round the seam grows (`meant_grow` 1.2) | `EarthKit._point_out` | The same |
+| 3 | Push takes the wall under his mark from up to 11 m (`push_look`). Without looking at one it is still the nearest before him, up to 5.5 m | Core loop, Earthshaper | A wall comes up at up to 16 m |
+| 4 | Under 35 % of his Health (`last_share`) the edges of the picture stay red, redder the less he has, and beat with his heart, which he hears (`heart`), up to 1.4 times as fast | the HUD, `KitSounds` | "Health is a sliver and the screen has no red tint. I could die without noticing" |
+| 5 | No mark over the Fortress while the line at the top says that they are at the Well | `KitGoalMark` | "The order is about the Well, but the only marker in the world points at the Fortress" |
+| 6 | Where his kits change by themselves, how long he still has this one runs along the foot of its row. The next one still shows 3 s before | The Unlettered Stair | "No timer is visible" |
+| 7 | A rock right behind him: the camera goes 0.4 m higher and 0.45 m nearer to straight behind him, the more it is drawn in | `kit_camera_tuning.tres` | "My own character is enormous. It covers the kit list, the ability bar and a third of the view" |
+| 8 | A blow whitens whoever is over 2.4 m high less, from 4 m on by three tenths | `flash_big` | Under spikes the Porter was a white wall over a quarter of the picture |
+| 9 | One of his army right before the eye is gone from 1.4 of his heights on (was 1.1), so his bare outline shows only between 2.7 and 3.2 m | `line_gone` | "Looks like a missing model" |
+| 10 | "The Fortress on the right is down" (was "The right Fortress"), "1 stone in his pot" the first time (was "One more"), a line of Toa'uma's about the second Fortress that could come once both were down | words | "Right" reads as "correct" as easily |
+| 11 | The box they talk in shrinks when the next line needs fewer rows | the HUD | It was twice too high for one line |
+
 ### v2.35 — 2026-12-30 (P2-121: talk about right now)
 
 | # | Change | Where | Why |

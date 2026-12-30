@@ -376,7 +376,7 @@ func _check_screen() -> void:
 	await process_frame
 	_check("Screen: or a stone, for a moment", chip.visible and chip._what.text == KitText.BET_NOT, chip._what.text)
 	var facts: Array = (run.get_node(^"KitMenu") as KitMenu).end_facts().filter(func(fact: Array) -> bool: return fact[0] == &"bet")
-	_check("Screen: at the end what came of it", facts.size() == 2 and facts[0][1] == KitText.END_BET_DONE and facts[1][1] == KitText.END_BET_STONES[0] % 1, str(facts))
+	_check("Screen: at the end what came of it", facts.size() == 2 and facts[0][1] == KitText.END_BET_DONE and facts[1][1] == KitText.END_BET_FIRST[0] % 1, str(facts))
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	Meta.state().station_marks = 2
 	Meta.state().pot_stones = 4

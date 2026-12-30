@@ -236,6 +236,13 @@ func _check_stair() -> void:
 	hud.reset()
 	story.kit_left = story.station.kit_warning - 0.05
 	await _ticks(3)
+	var strip_was: float = hud._how_long.size.x
+	story.kit_left = story.station.kit_seconds * 0.9
+	await _ticks(2)
+	_check("Stair: how long he has this one runs along the foot of its row", hud._how_long.visible and hud._how_long.size.x > strip_was * 4.0
+			and (hud._kits[run.kits.find(run.hand)].box as Control).get_global_rect().encloses(hud._how_long.get_global_rect().grow(-0.5)), "%.0f, then %.0f" % [hud._how_long.size.x, strip_was])
+	story.kit_left = story.station.kit_warning - 0.05
+	await _ticks(2)
 	var next: Kit = story.next_kit
 	_check("Stair: he sees which comes next before it does", next != null and next != run.hand and hud._next_up.visible and (hud._next_bar.icon as KitIcon).shown == next.id,
 			String(next.id) if next else "")
@@ -255,7 +262,7 @@ func _check_stair() -> void:
 	hud.say("")
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
 	await _ticks(3)
-	_check("Stair: which one is down, without its name", hud._line.text == KitText.NAMELESS_FELL % run.side_of(run.outposts[0]), hud._line.text)
+	_check("Stair: which one is down, without its name", hud._line.text == KitText.fell(run.side_of(run.outposts[0]), false) and not "Fortress" in hud._line.text, hud._line.text)
 
 
 func _check_count() -> void:

@@ -191,6 +191,11 @@ func is_past() -> bool:
 	return station != null and tuning.past.has(station)
 
 
+## How much is left of his time with the kit he has, where they change by themselves; 0 elsewhere.
+func kit_share() -> float:
+	return clampf(kit_left / by(KitStation.Rule.NAMES).kit_seconds, 0.0, 1.0) if has_rule(KitStation.Rule.NAMES) else 0.0
+
+
 func has_rule(rule: KitStation.Rule) -> bool:
 	return station != null and (station.rule == rule or without.any(func(one: KitStation) -> bool: return one.rule == rule))
 
