@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitPiecesTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_pieces_tuning.gd" id="1_pieces"]
+
+[resource]
+script = ExtResource("1_pieces")
+on = true
+many = 90
+seconds = 1.5
+goes = 0.5
+gravity = 24.0
+takes = 0.7
+takes_most = 11.0
+apart = 2.6
+up = 3.4
+bounces = 0.35
+spins = 1.6
+light_lasts = 0.7
+flash = 0.07

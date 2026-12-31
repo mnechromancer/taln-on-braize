@@ -296,6 +296,10 @@ private:
 		Vector3 position;
 		bool rewarded;
 		bool blighted;
+		// The picture shown of it last and how it was going, if it was in sight.
+		bool seen = false;
+		Color picture;
+		Vector3 going;
 	};
 
 	struct Lure {

@@ -1944,6 +1944,18 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.78 — 2026-12-30 (P2-167: whoever falls breaks apart)
+
+Looked at in twelve pictures in a row, whoever fell to a blow of his was there in one and gone in the next. A crowd of seven was simply not there any more. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Whoever falls comes apart in six pieces** of the very picture that was shown of him, white for the first 0.07 s. They go the way the blow went, turn, come down, bounce once and lie there. 1.5 s, the last 0.5 of it going texel by texel | `KitPieces`, `kit_card_piece.gdshader`, `kit_pieces_tuning.tres` | It is what his blow was for |
+| 2 | Their light goes out within 0.7 s, and the light of the line round them. After that they are dark stone | `light_lasts` | Pieces on the ground mustn't look like somebody who still stands |
+| 3 | One of his soldiers comes apart too. A giant doesn't: he gets up again as soldiers | `SummonKit._on_unit_gone` | |
+| 4 | Whoever wasn't there (The Parting) leaves nothing, and whoever is only taken away or out of sight doesn't either | `enemy_broke` | |
+| 5 | All of it is said once, as somebody falls, and worked out on the graphics card from then on. 90 bodies at once, then the oldest goes | `KitPieces.apart` | A landing among forty |
+
 ### v2.77 — 2026-12-30 (P2-166: whoever strikes draws back first)
 
 A walker that ran at him struck out of its run, and the ones round him all looked alike until one of them had already hit him. My idea, not ruled. No number of the fight is changed: who strikes, how often and how hard is as before.

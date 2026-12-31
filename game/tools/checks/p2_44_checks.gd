@@ -35,6 +35,7 @@ func _run() -> void:
 	await _check_taln()
 	await _check_moves()
 	await _check_drawn_back()
+	await _check_pieces()
 	await _check_army()
 	await _check_behind()
 	_check_turned_off()
@@ -583,6 +584,57 @@ func _check_drawn_back() -> void:
 	for unit: KitUnit in run.units():
 		unit.take_damage(1.0e9)
 	await _ticks(20)
+
+
+## P2-167: whoever falls breaks apart, the way the blow went.
+func _check_pieces() -> void:
+	_quiet()
+	hands.take(run.meteor())
+	await _ticks(20)
+	var pieces: KitPieces = figures.pieces
+	var told: Array[Array] = []
+	var tell := func(at: Vector3, takes: Vector3) -> void: told.append([at, takes])
+	pieces.broke.connect(tell)
+	var look: Vector3 = hands.look_flat()
+	var had: int = run.kills
+	for i in 3:
+		run.send(run.walker, taln.global_position + look * 1.6 + look.cross(Vector3.UP) * (i - 1) * 0.7, 0.01)
+	await _ticks(4)
+	_tap(&"left")
+	await _ticks(4)
+	_check("Pieces: whoever falls to his blow breaks apart, away from him", run.kills == had + 3 and told.size() == 3 and pieces.visible
+			and told.all(func(of: Array) -> bool: return (of[1] as Vector3).dot(look) > 1.0 and (of[1] as Vector3).length() <= KitPieces.tuning.takes_most + 0.01), "%d fell, %s" % [run.kills - had, told])
+	await _seconds(KitPieces.tuning.seconds + 0.1)
+	_check("Pieces: after a moment they are gone", not pieces.visible, "")
+	told.clear()
+	run.send(run.walker, taln.global_position + look * 1.6, 0.01)
+	swarm.clear_all()
+	await _ticks(3)
+	_check("Pieces: whoever is only taken away leaves none", told.is_empty(), str(told))
+	pieces._on_enemy_broke(KitStory.NOT_THERE, taln.global_position, Vector3.ZERO, Color(1, 1, 1, 1))
+	_check("Pieces: whoever wasn't there leaves none", told.is_empty(), str(told))
+	had = run.kills
+	var behind: int = _put(run.walker, taln.global_position - look * 9.0)
+	await _ticks(10)
+	swarm.strike(behind, 1.0e6, Damage.Type.KINETIC, Vector3.ZERO)
+	await _ticks(3)
+	_check("Pieces: where he doesn't look there are none to draw", run.kills == had + 1 and told.is_empty(), "%d fell, %s" % [run.kills - had, told])
+	run.take_kit(run.summon())
+	var shield: KitUnit = run.summon()._stand(&"shield", taln.global_position + look * 3.0)
+	await _ticks(30)
+	shield.take_damage(1.0e9)
+	await _ticks(3)
+	_check("Pieces: one of his does too", told.size() == 1, str(told))
+	told.clear()
+	KitPieces.tuning.on = false
+	pieces._on_enemy_broke(&"kit_walker", taln.global_position, Vector3.ZERO, Color(1, 1, 1, 1))
+	KitPieces.tuning.on = true
+	for i in KitPieces.tuning.many + 5:
+		pieces._on_enemy_broke(&"kit_walker", taln.global_position, Vector3.ZERO, Color(1, 1, 1, 1))
+	_check("Pieces: more than there is room for, and the oldest go", told.size() == KitPieces.tuning.many + 5, str(told.size()))
+	pieces.broke.disconnect(tell)
+	_quiet()
+	await _ticks(10)
 
 
 ## What came after what, and for how many ticks each.

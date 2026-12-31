@@ -173,6 +173,8 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 	if unit.sort == &"giant":
 		_apart(unit)
 		return
+	if run.figures.pieces:
+		run.figures.pieces.card_apart(unit._card, unit.velocity)
 	# Those of The Muster fall by themselves.
 	if knack == KitKnack.LAST and (by_swarm or unit.lifetime_left <= 0.0):
 		_last_blow(unit.global_position)

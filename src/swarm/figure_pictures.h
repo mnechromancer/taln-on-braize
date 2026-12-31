@@ -111,6 +111,8 @@ public:
 	void draw_wanted();
 	// shown is what it was shown as last, which stands in when there was no time. False with neither.
 	bool place_wanted(uint64_t p_key, uint64_t &r_shown, float *r_floats);
+	// Where a picture that was shown is, if it is still kept.
+	bool place_shown(uint64_t p_shown, float *r_floats);
 	// The quad and the material every picture is shown with.
 	void set_card(const Ref<Mesh> &p_mesh, const Ref<Material> &p_material);
 	Ref<Mesh> get_card_mesh() const { return card_mesh; }

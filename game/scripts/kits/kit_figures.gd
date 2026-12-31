@@ -38,6 +38,8 @@ var pictures: FigurePictures
 var material: ShaderMaterial
 ## What shows of theirs through his own walls (P2-125). Null: nothing does.
 var behind: ShaderMaterial
+## Whoever fell, in pieces.
+var pieces: KitPieces
 var card: KitTalnCard
 
 ## The poses of the people on Roshar, by who they are (KitPeople).
@@ -100,6 +102,8 @@ func set_up(of: KitRun) -> void:
 		_view = node as PixelView
 	_show_behind()
 	run.swarm().set_pictures(pictures)
+	pieces = KitPieces.new(run, self)
+	add_child(pieces)
 	card = KitTalnCard.new()
 	card.name = "Card"
 	card.show_him(self)

@@ -487,6 +487,16 @@ bool FigurePictures::place_wanted(uint64_t p_key, uint64_t &r_shown, float *r_fl
 	return true;
 }
 
+bool FigurePictures::place_shown(uint64_t p_shown, float *r_floats) {
+	const auto at = known.find(p_shown);
+	if (at == known.end()) {
+		return false;
+	}
+	layers[at->second.layer].seen = frame;
+	_write(at->second, r_floats);
+	return true;
+}
+
 // --- drawing one -------------------------------------------------------------
 
 void FigurePictures::_moves(const Figure &p_figure, const Pose &p_pose, Move *r_moves) {

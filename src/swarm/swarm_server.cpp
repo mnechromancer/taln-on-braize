@@ -1670,7 +1670,14 @@ void SwarmServer::_step(double p_dt) {
 		}
 		const Ref<SwarmType> &type = types[type_index[i]].type;
 		if (hp[i] <= 0.0) {
-			deaths.push_back({ type->get_id(), position[i], true, blight_kill[i] != 0 });
+			Death death = { type->get_id(), position[i], true, blight_kill[i] != 0 };
+			float place[4];
+			if (pictures.is_valid() && shown[i] != 0 && wanted[i] != 0 && pictures->place_shown(shown[i], place)) {
+				death.seen = true;
+				death.picture = Color(place[0], place[1], place[2], place[3]);
+				death.going = velocity[i] + impulse[i] + Vector3(0, air_speed[i], 0);
+			}
+			deaths.push_back(death);
 			if (motes && type->get_investiture_drop() > 0.0) {
 				motes->spawn(position[i], type->get_investiture_drop(),
 						type->is_commander() ? SwarmType::MOTE_TAG_COMMANDER : type->get_tier());
@@ -1715,6 +1722,9 @@ void SwarmServer::_step(double p_dt) {
 			emit_signal("enemy_blighted", death.type_id, death.position);
 		}
 		emit_signal("enemy_died", death.type_id, death.position, death.rewarded);
+		if (death.seen) {
+			emit_signal("enemy_broke", death.type_id, death.position, death.going, death.picture);
+		}
 	}
 }
 
@@ -2349,6 +2359,8 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("break_plate", "index"), &SwarmServer::break_plate);
 	// Somebody's plate stopped a blow, or broke.
 	ADD_SIGNAL(MethodInfo("plate_struck", PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::BOOL, "broke")));
+	ADD_SIGNAL(MethodInfo("enemy_broke", PropertyInfo(Variant::STRING_NAME, "type_id"),
+			PropertyInfo(Variant::VECTOR3, "at"), PropertyInfo(Variant::VECTOR3, "going"), PropertyInfo(Variant::COLOR, "picture")));
 	ADD_SIGNAL(MethodInfo("enemy_died", PropertyInfo(Variant::STRING_NAME, "type_id"),
 			PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::BOOL, "rewarded")));
 	ADD_SIGNAL(MethodInfo("taln_contacted", PropertyInfo(Variant::FLOAT, "damage"), PropertyInfo(Variant::INT, "type")));

@@ -194,7 +194,11 @@ func _check_hurt() -> void:
 	_check("one with little left goes to the lantern", bull.rests_at == lamp and _flat(bull.global_position, lamp.global_position) < tuning.lamp_near + 1.0,
 			"%.1f m from it" % _flat(bull.global_position, lamp.global_position))
 	_check("the other goes on", hound.rests_at == null and hound.after() >= 0, "")
-	_check("it kneels there", bull._card._doing == &"kneel", "")
+	# Its place at the lantern may be the one farthest round it.
+	for i in 12:
+		if bull._card._doing != &"kneel":
+			await _stand(0.25)
+	_check("it kneels there", bull._card._doing == &"kneel" and bull.rests_at == lamp, bull._card._doing)
 	var near: int = _put(run.walker, bull.global_position + Vector3(0.0, 0.0, -1.6))
 	var its: float = swarm.get_enemy_hp(near)
 	await _stand(1.6)
