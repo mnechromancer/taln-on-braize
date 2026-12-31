@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.82 — 2026-12-30 (P2-171: nine more whole conversations)
+
+The sixteen of v2.75 are what passes best, and from the third station on there were only seven of them. My lines, none of them reviewed.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Nine more, eighteen lines or so each: whether Toa'uma is cold (from one station Held), he hates it under the ice (two), how Taln holds a sword and where they stand (three), Taln needs a wash and Toa'uma wants to go there first (four), who decides (five), Toa'uma wants to be told if it gets too much, and what is behind there (six). Still one in a run | `KitTalkText.TOPICS`, `BOOK` | Blind test v197, cut anywhere: Sonnet gives them 15, 15 and 22 of 100, and finds 11 of 30 beside Hemingway, none of his |
+| 2 | A picture of its own for each of them, and for four older ones that shared one | `art/pixel/icons/src/story.txt`, `KitText.TALKS` | On the page with what they've said one looks for a talk by its picture |
+| 3 | That page's tiles are 44 high instead of 52 | `SaidMenu.TILE` | It has to fit into 720 |
+
 ### v2.81 — 2026-12-30 (P2-170: what he built comes down)
 
 Since v2.78 whoever falls breaks apart, but a wall of four metres, a tower and a Cairn were there in one picture and gone in the next, with a few sparks where they had been. My idea, not ruled.

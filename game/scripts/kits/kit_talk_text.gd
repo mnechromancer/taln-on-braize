@@ -68,6 +68,7 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"bread": {"from": 1, "tells": TALN, "word": "Bread.", "memory": "Ash's bread", "kit": &"plague", "enough": 3},
 	&"right": {"from": 1, "runs": true},
 	&"wound": {"from": 1, "runs": true},
+	&"cold": {"from": 1, "runs": true},
 	&"crack": {"from": 1},
 	&"door": {"from": 1, "at": &"gates", "tells": TALN, "word": "Harl's foot."},
 	&"hill": {"from": 1, "tells": TOAUMA, "word": "Shovels."},
@@ -79,10 +80,13 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"mouthful": {"from": 3, "at": &"quiet_field", "tells": TALN, "word": "Boot in his mouth."},
 	&"count": {"from": 2, "at": &"count", "tells": TALN, "word": "Wall."},
 	&"bump": {"from": 2, "runs": true},
+	&"under": {"from": 2, "runs": true},
 	&"who": {"from": 2},
 	&"eels": {"from": 2, "at": &"descent", "tells": TALN, "word": "Eels."},
 	&"sleep": {"from": 3, "runs": true},
 	&"climb": {"from": 3, "runs": true},
+	&"hold": {"from": 3, "runs": true},
+	&"place": {"from": 3, "runs": true},
 	&"sole": {"from": 2},
 	&"guess": {"from": 2},
 	&"nale": {"from": 3, "tells": TALN, "word": "Nale.", "memory": "Nale and the hay", "kit": &"earth", "enough": 4},
@@ -93,14 +97,19 @@ const TOPICS: Dictionary[StringName, Dictionary] = {
 	&"woman": {"from": 4, "at": &"parting"},
 	&"stop": {"from": 4, "runs": true},
 	&"out": {"from": 4, "runs": true},
+	&"wash": {"from": 4, "runs": true},
+	&"early": {"from": 4, "runs": true},
 	&"keep": {"from": 4},
 	&"pot": {"from": 4, "tells": TALN, "word": "Your grandmother."},
 	&"oath": {"from": 5, "at": &"muster", "tells": TALN, "word": "Your oath.", "memory": "The oath", "kit": &"earth"},
 	&"home": {"from": 5, "runs": true},
 	&"dream": {"from": 5, "runs": true},
+	&"orders": {"from": 5, "runs": true},
 	&"tooth": {"from": 5},
 	&"chicken": {"from": 5},
 	&"after": {"from": 6, "runs": true},
+	&"tell": {"from": 6, "runs": true},
+	&"over": {"from": 6, "runs": true},
 	&"nine": {"from": 6, "at": &"stair"},
 	&"name": {"from": 7, "memory": "His name", "kit": &"all"},
 	&"eleven": {"at": &"eleven", "past": true, "tells": TALN, "word": "Crab."},
@@ -2238,6 +2247,199 @@ T: Yes. If you tell me where it is.
 U: I told you where it is! You never listen.
 T: Tell me again, then.
 U: It's two days from sea. There is river, and after river it's me.
+
+# cold
+T: Are you warm enough back there?
+U: I'm stone.
+T: Yes, I know, but are you?
+U: I don't know. Warm enough for what?
+T: I could put the cloth round you.
+U: What cloth?
+T: The one I've got round my hand.
+U: It's full of blood!
+T: It's dry.
+U: I don't want it. You need it for your hand.
+T: My hand's all right.
+U: Show me.
+T: It's all right, Toa'uma.
+U: You always say this and then you drop things. You dropped me!
+T: Once.
+U: I rolled! I rolled and one of them looked at me.
+T: I picked you up again.
+U: After! First you hit him.
+T: He was standing on you.
+
+# under
+U: Don't go down there again.
+T: Down where?
+U: Under. Under ice.
+T: I have to go under. It's quicker.
+U: I hate it.
+T: What do you hate about it?
+U: It's all on top of me! There's whole ground up there and it's sitting on my head.
+T: I'd have thought you'd like it.
+U: Why would I like it? I was always on top! There was wind.
+T: I'll be quick, then.
+U: You're never quick. Last time you were so long I thought you stay there.
+T: I've got to see where they are.
+U: Look from here!
+T: I can't see all of them from here.
+U: Then tell me before. Say "now", and I won't look.
+T: All right. I'll say it.
+U: And when you come up you don't jump.
+T: I can't promise that.
+
+# hold
+U: Show me how you hold it.
+T: Hold what?
+U: Sword. How did they teach you?
+T: What do you want with a sword?
+U: Nothing. I want to know.
+T: Well, you've got your right hand up by the guard, and the other one down at the end.
+U: Like this?
+T: I can't see what you're doing.
+U: I can't do anything, I have no hands. Say how it goes.
+T: Right. Well, don't grip it too hard, or your arms hurt.
+U: And then?
+T: Then you keep your elbows in, and you don't look at the blade, you look at the other man. No, not his face. His chest.
+U: Can you do it with one hand?
+T: If you have to. It's heavy.
+U: Then you could hold me in other one.
+T: What would I do that for?
+U: So I can see! I'm behind you all time. I see your hair.
+T: I'd drop you.
+U: You wouldn't drop me.
+T: I would, if one of them jumped on me.
+
+# place
+T: I think we'll stand over there this time.
+U: Where?
+T: By that long stone, on the left of it.
+U: No. Not there.
+T: What's wrong with it?
+U: Wind comes through there.
+T: There isn't any wind.
+U: There is. I'm telling you.
+T: I can see both roads from it.
+U: You can see both roads from here.
+T: Not if I'm looking at you.
+U: So don't look at me! Nobody asked you to look at me.
+T: Toa'uma, I've got to stand somewhere.
+U: I know. I only say, last time we stood by long stone and it was bad.
+T: That was a different stone.
+U: It was long.
+T: They're all long.
+U: Do what you want, then.
+T: I'm going to go and have a look at it.
+U: Go and look. You'll see, it's windy.
+
+# wash
+T: I need a wash.
+U: What's wash?
+T: You get in some water and get the dirt off.
+U: Why? It comes back.
+T: Because it itches. It's all down my neck.
+U: What is?
+T: I don't know. Bits of them.
+U: I have bits too.
+T: Where?
+U: In pot, at bottom. You turned over and it fell in.
+T: Why didn't you say so?
+U: I said it! You said, later.
+T: I'm sorry. Hold on, I'll tip it out.
+U: Not me! Don't tip me out!
+T: I'm not going to tip you out. I've got my hand on you.
+U: There's still some.
+T: Where?
+U: Left. No, my left.
+T: I don't know which way you're facing, Toa'uma.
+U: Up! I'm always facing up.
+
+# early
+U: Why don't we go there now?
+T: Go where?
+U: To them. Before they come here. They're all in one place.
+T: Because then there's nobody here.
+U: So? Who comes here, if we're hitting them there?
+T: The ones you don't see.
+U: I see all of them.
+T: You said that the time before last.
+U: That was one! One got past me!
+T: It was more than one.
+U: One, and then some others.
+T: I'd rather wait. I know what they do when they come up this road.
+U: I don't like waiting.
+T: I'd have thought you were used to it.
+U: I am used to it. I don't like it.
+T: Sit still for a bit. It won't be long.
+U: You say this and then it's long.
+
+# orders
+U: Who decides?
+T: Decides what?
+U: When we go. Which way. It's always you.
+T: Well, I've got the legs.
+U: And what do I have?
+T: You've got good ears.
+U: So I should decide when I hear something.
+T: You do. You shout and I turn round.
+U: Not every time.
+T: Nearly every time.
+U: Last time I said two behind you, and you went on hitting that one.
+T: I had my foot on him!
+U: I said two.
+T: I know you said two. What did you want me to do, let go of him?
+U: Yes!
+T: Then I'd have had three.
+U: You should tell me this, then. You say, "I heard you, I have foot on him."
+T: There isn't time to say all that.
+U: Then say "foot".
+T: Foot.
+U: Yes. Then I know.
+
+# tell
+U: If it gets too much, will you tell me?
+T: If what does?
+U: This. All of it. If you can't any more.
+T: You'd notice.
+U: I don't want to notice. I want you to tell me.
+T: Why, what would you do?
+U: I don't know. I'd talk to you.
+T: You're always talking to me.
+U: I'd talk more.
+T: All right.
+U: No, say it properly.
+T: I'll tell you.
+U: Before. Not after.
+T: I might not know before.
+U: Then I'll ask you.
+T: When?
+U: Always! When you're quiet.
+T: I'm often quiet.
+U: Yes, and I don't like it. What is it now, why did you stop?
+T: I've got something in my boot.
+U: In boot?
+T: A stone, I think. Hang on.
+
+# over
+T: I'd like to know what's behind that thing.
+U: Which thing?
+T: The big one, over there.
+U: More of this.
+T: You don't know that.
+U: It's all ground. What do you think is there?
+T: We could walk over one day and have a look.
+U: And who stays here?
+T: When it's quiet, I mean.
+U: It's never quiet that long. They'd come when you're half way.
+T: Then I'd run back.
+U: You don't run so well now, with leg.
+T: My leg's all right.
+T: It's only that I've been looking at it the whole time.
+U: So look at something else.
+T: There isn't anything else.
+U: There's that stone.
+T: I know that stone.
 
 # home
 U: Where are they now, other nine?
