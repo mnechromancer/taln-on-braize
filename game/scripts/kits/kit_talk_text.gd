@@ -386,7 +386,7 @@ T: I wasn't doing anything before.
 U: Your nine, where did they go after?
 T: I don't know, do I? I was here.
 
-T: Vedel wanted to build a house. She'd picked the place and everything, it was somewhere by the sea, I think. She'd walked it all out with sticks.
+T: Vedel wanted to build a house. She'd picked the place and everything, it was by the sea somewhere, and she had me pace it out for her, because she said my legs were longer.
 
 U: Me, I would be angry.
 T: I know you would. You're still going on about that wedding.
@@ -418,8 +418,8 @@ T: I came down off the roof on my feet, that was the funny thing. There was an o
 U: So you did it again.
 T: Yes. I broke this wrist.
 
-U: That hat, on roof, whose was it?
-T: Oh. My uncle's. He'd only had it a week.
+U: You never said about hat. It was on roof, and then?
+T: I don't know what happened to it. It was my uncle's. I was at the bottom with my wrist.
 
 # day
 U: We could go home for one day. One day, and then we come back, and I would only look, I wouldn't talk to anybody.
@@ -736,9 +736,9 @@ T: Haliki, all right.
 O: The road's clear on the left. You could sit down for a bit.
 T: Could I?
 
-O: Nobody would blame you, you know.
-T: For what?
-U: What, for what? I was asleep.
+O: You could stop, you know. Only for tonight.
+T: Stop what?
+U: What, stop what? I was asleep.
 
 O: You've done more than any of them did.
 T: Don't talk about them.
@@ -2020,12 +2020,12 @@ U: You never say thank you.
 T: What for?
 U: For shouting! I shout whole day, behind you, on left, look out. And what do I get?
 T: Thank you, Toa'uma.
-U: No, now it's too late. Now I had to ask.
+U: Now you say it. Now I don't want it.
 T: What do you want me to do, then?
 U: Say it when I do it!
 T: I'm a bit busy when you do it.
-U: It's one word!
-T: Two.
+U: It's two words!
+T: I know how many it is.
 U: You see? This is what I mean. You are rude man.
 T: I'm sorry. What do you want, do I say it every time?
 U: Not every time. When it was close one.
@@ -2075,8 +2075,8 @@ T: What with?
 U: You should go left next time.
 T: Why left?
 U: Because there's nobody on left!
-T: That's why I go right. That's where they are.
-U: You're crazy! You want to go where they are?
+T: Well, no. They're all over there.
+U: This is what I'm saying! You want to go where they are?
 T: Somebody has to.
 U: Then go, go, what do I care. I'm only one in pot.
 T: Are you finished?
@@ -3383,7 +3383,7 @@ T: It's going, look.
 U: This one is too big. He can't get through between those two, look, now he's stuck with his shoulder, and he pushes, and it's him who made them wait.
 
 U: Does it know who we are?
-T: I should think so. It looked at me when it got up, and it sort of leaned.
+T: I should think so. It looked at me when it got up.
 
 U: That is bigger than you!
 T: It's meant to be.
@@ -3511,7 +3511,7 @@ T: I never tell them. They just go.
 
 T: What's he looking at? There's nothing... oh.
 
-T: He's got his back to me and he's breathing like a horse, and I know for a fact they don't breathe.
+T: I can't see a thing past him. No, leave him, it's all right.
 
 U: Shield one stands in front of you now. He did not ask.
 
@@ -3654,7 +3654,7 @@ U: Then get {n} that don't. Stone says you can't.
 T: What if I get one short, does that count? If there's one that's nearly under it, his leg or something?
 
 # bet.fast
-U: Could you come down harder? That was nothing, that was getting out of bed. I'll bet you stone you can't.
+U: Could you come down harder than that? I'll bet you stone you can't.
 
 U: You're slow. I started song when it got up, and I'm at end of song, and I did all of it, also that part you don't like.
 
@@ -4230,7 +4230,7 @@ U: You. Three days you said your back hurts from it, and you lay on ground and s
 T: Was there always a rock there? I came round here in the dark once and I walked right into something, and I never found out what.
 
 # wear.1
-T: That one never fitted. I kept meaning to get it changed.
+T: Was that mine? Oh, it was. That's the one with the bad buckle.
 
 U: Something came off you. On my side.
 T: That's the shoulder. It's all right, there's still one bit on.
@@ -4478,7 +4478,7 @@ T: You dig them below the camp, never above it. I've seen it done above.
 
 T: Start them on spears. They'll ask you for swords. Don't let them have swords, not for the first month.
 
-U: I know all of it now, spears, and copper, and where they dig. I could do it, if I had hands.
+U: I know all of it now. Ask me something. Ask me about copper.
 
 T: Not if the mould's wet. It'll go off in your face. You put it by the fire the night before, and then nobody's to touch it, not even to look.
 

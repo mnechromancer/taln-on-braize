@@ -170,6 +170,7 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 	if run.clears_away:
 		return
 	var unit := structure as KitUnit
+	ranks.forget(unit)
 	if unit.sort == &"giant":
 		_apart(unit)
 		return

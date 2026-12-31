@@ -22,7 +22,6 @@ static var _poses: Dictionary[StringName, PackedFloat32Array] = {
 	&"slam": FigurePoses.pose(Vector2(0.2, 0.05), Vector2(-0.3, -0.15), Vector2(2.75, 2.75), Vector2(0.35, 0.35), 0.3, 0.95, 0.18),
 	# Sliding on what is left of a throw: sat back, one leg out in front.
 	&"slide": FigurePoses.pose(Vector2(0.95, 0.25), Vector2(-0.35, -1.15), Vector2(-0.75, 0.85), Vector2(0.35, 0.45), 0.25, -0.45, -0.22, -0.2),
-	&"down": FigurePoses.pose(Vector2(0.15, 1.3), Vector2(-1.75, -1.55), Vector2(0.55, 0.65), Vector2(0.25, 0.15), 0.75, 0.35, 0.75, -0.44),
 }
 ## His move for each ability (KitMoves); the rest is seen in how he goes.
 const GESTURES: Dictionary[StringName, Dictionary] = {
@@ -42,6 +41,11 @@ var _strides: float = 0.0
 var _time: float = 0.0
 var _gesture: StringName = &""
 var _gesture_left: float = 0.0
+var _gesture_for: float = 1.0
+## A blow at him that he feels, and which way it turns him.
+var _struck: StringName = &""
+var _struck_left: float = 0.0
+var _struck_turn: float = 0.0
 ## Whether it is the other hand's turn.
 var _other_hand: bool = false
 var _landed_hard: bool = false
@@ -58,6 +62,8 @@ func show_him(by: KitFigures) -> void:
 	body.add_child(self)
 	taln.came_down.connect(func(_speed: float, _fall: float) -> void: _landed_hard = true)
 	taln.left_ground.connect(func(_speed: float) -> void: _landed_hard = false)
+	taln.struck.connect(_on_struck)
+	taln.came_back.connect(func() -> void: _do(&"back", figures.tuning.back_seconds))
 	for kit in by.run.kits:
 		kit.used.connect(_on_used.bind(kit))
 
@@ -72,6 +78,7 @@ func wear(called: StringName) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_gesture_left = maxf(0.0, _gesture_left - delta)
+	_struck_left = maxf(0.0, _struck_left - delta)
 	var tuning: KitFigureTuning = figures.tuning
 	var doing: StringName = what()
 	var turned: float = 0.0
@@ -92,8 +99,10 @@ func _process(delta: float) -> void:
 			var key: KitMoves.Part = KitMoves.at(doing, _share_of(doing))
 			var pose: PackedFloat32Array = KitMoves.mirrored(key.pose) if _other_hand else key.pose.duplicate()
 			turned = -key.turn if _other_hand else key.turn
+			if doing == _struck:
+				turned = _struck_turn * (1.0 - _share_of(doing))
 			# Whoever strikes as he runs goes on running.
-			if doing != &"land" and taln.speed() > 0.6 and taln.state != KitTaln.State.AIR and taln.speed() <= taln.body.move_speed + SLIDES:
+			if doing != &"land" and doing != &"down" and taln.speed() > 0.6 and taln.state != KitTaln.State.AIR and taln.speed() <= taln.body.move_speed + SLIDES:
 				var legs: PackedFloat32Array = _step(_run_gait, delta)
 				for i in 4:
 					pose[i] = legs[i]
@@ -126,7 +135,11 @@ func _share_of(move: StringName) -> float:
 			return maxf(0.0, figures.run.meteor().wound) / tuning.wind_full
 		&"land":
 			return taln.since_landing / tuning.land_seconds
-	return 1.0 - _gesture_left / tuning.gesture_seconds
+		&"down":
+			return taln.down_share()
+		&"struck", &"struck_behind":
+			return 1.0 - _struck_left / tuning.struck_seconds
+	return 1.0 - _gesture_left / _gesture_for
 
 
 ## In one word.
@@ -149,8 +162,11 @@ func what() -> StringName:
 	# Whoever runs on doesn't get up first.
 	if _landed_hard and taln.since_landing < figures.tuning.land_seconds * (RUNS_ON if fast > 0.6 else 1.0):
 		return &"land"
-	if _gesture_left > 0.0:
+	# At the Well again he gets up, unless he is off already.
+	if _gesture_left > 0.0 and not (_gesture == &"back" and fast > 0.6):
 		return _gesture
+	if _struck_left > 0.0:
+		return _struck
 	if run.plague().sighted:
 		return &"aim"
 	if fast > taln.body.move_speed + SLIDES:
@@ -158,12 +174,32 @@ func what() -> StringName:
 	return &"run" if fast > 0.6 else &"stand"
 
 
+func _do(move: StringName, seconds: float) -> void:
+	_gesture = move
+	_gesture_left = seconds
+	_gesture_for = seconds
+	_struck_left = 0.0
+
+
+## A blow at him. A bite doesn't move him, and nothing takes a blow of his own off him.
+func _on_struck(amount: float, from: Vector3) -> void:
+	if amount < figures.tuning.struck_from:
+		return
+	var out: Vector3 = taln.global_basis.inverse() * (from - taln.global_position)
+	out.y = 0.0
+	var way: Vector3 = out.normalized() if out.length() > 0.05 else Vector3.FORWARD
+	_struck = &"struck" if way.z < 0.35 else &"struck_behind"
+	_struck_left = figures.tuning.struck_seconds
+	# The side it came on goes back.
+	_struck_turn = -way.x * figures.tuning.struck_turn
+	_other_hand = false
+
+
 func _on_used(ability: StringName, by_itself: bool, kit: Kit) -> void:
 	var own: Dictionary = GESTURES.get(kit.id, {})
 	if by_itself or not own.has(ability):
 		return
-	_gesture = own[ability]
-	_gesture_left = figures.tuning.gesture_seconds
+	_do(own[ability], figures.tuning.gesture_seconds)
 	if _gesture == &"cut":
 		# The arc before him comes from the same side.
 		_other_hand = not figures.run.fx.from_right

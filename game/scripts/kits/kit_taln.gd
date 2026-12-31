@@ -462,6 +462,11 @@ func keep_safe(seconds: float) -> void:
 	health.set_invulnerable(&"kit", true)
 
 
+## How much of the time he lies there is over.
+func down_share() -> float:
+	return 1.0 - _down_left / body.down_seconds
+
+
 func _go_down() -> void:
 	if state == State.DOWN:
 		return

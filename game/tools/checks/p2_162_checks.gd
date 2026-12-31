@@ -144,6 +144,13 @@ func _check_before_him() -> void:
 	run.minds.pack = pack
 	await _stand(1.5)
 	_check("some come for him in a pack: a shield stands before him there too", ranks.covers.values().has(KitRanks.PACK), "%s" % [ranks.covers.values()])
+	# Whoever covers him falls: the other one goes, and nobody asks after the one who isn't there.
+	by = one if ranks.is_covering(one) else two
+	var next: KitUnit = two if by == one else one
+	by.take_damage(1.0e9)
+	_check("one that stood before him falls, and is forgotten at once", ranks.covers.is_empty(), "%d" % ranks.covers.size())
+	await _stand(1.5)
+	_check("the other one goes there", ranks.covers.size() == 1 and ranks.covers.has(next), "%d" % ranks.covers.size())
 	KitMinds.tuning.on = false
 
 

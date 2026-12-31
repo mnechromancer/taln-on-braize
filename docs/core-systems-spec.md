@@ -1944,6 +1944,18 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.79 — 2026-12-30 (P2-168: a blow at him shows in his body)
+
+A Brute's fist took a sixth of his Health and all one saw of it was a pale flash. When he went down he was on one knee from one picture to the next. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A blow of 8 or more shows in him**: his back gives and his arms come after, or he is thrown forward, by where it came from, and the side it came on goes back. A third of a second. A walker's bite (5) doesn't | `KitMoves.struck`, `struck_behind`, `struck_from` | He sees that it hit him, and from where |
+| 2 | It never takes anything off him: his legs go on, a blow of his own goes first, he isn't slowed or held up | `KitTalnCard.what` | His buttons answer |
+| 3 | **He goes down in steps**: back, onto both knees, over, onto one fist. At the Well he gets up from there in 0.6 s, or is off at once if he walks | `KitMoves.down`, `back` | |
+| 4 | Fixed: when a shield that stood before him fell, the army's shields stopped going where they were needed until the next look, and it said so in the log each time (since v2.73) | `KitRanks.forget` | Seen in a played story |
+| 5 | Eleven lines said more plainly: a sheet of what four played stories said got 27 on average (Sonnet, 0 people to 100 model; 14 to 57) and these were named | the book | Dialogue first |
+
 ### v2.78 — 2026-12-30 (P2-167: whoever falls breaks apart)
 
 Looked at in twelve pictures in a row, whoever fell to a blow of his was there in one and gone in the next. A crowd of seven was simply not there any more. My idea, not ruled.

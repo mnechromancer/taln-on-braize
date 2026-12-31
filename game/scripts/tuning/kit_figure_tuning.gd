@@ -68,6 +68,12 @@ extends Resource
 @export_range(0.0, 1.0, 0.01, "suffix:s") var gesture_seconds: float = 0.0
 ## After how long of drawing back he is as low as he gets.
 @export_range(0.1, 4.0, 0.05, "suffix:s") var wind_full: float = 1.0
+## A blow at him of this much shows in his body, for how long, and how far it turns him.
+@export_range(0.0, 100.0, 0.5) var struck_from: float = 0.0
+@export_range(0.05, 1.0, 0.01, "suffix:s") var struck_seconds: float = 0.3
+@export_range(0.0, 1.5, 0.05, "suffix:rad") var struck_turn: float = 0.0
+## How long he takes to get up at the Well.
+@export_range(0.05, 2.0, 0.01, "suffix:s") var back_seconds: float = 0.5
 ## How quickly he goes from one pose of a blow to the next, as a share of blend.
 @export_range(0.0, 2.0, 0.05) var move_blend: float = 0.0
 ## How fast he turns with a blow (radians a second).

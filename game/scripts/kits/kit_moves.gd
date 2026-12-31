@@ -1,6 +1,7 @@
 class_name KitMoves
 extends RefCounted
-## How each blow of his goes (P2-165, spec v2.76), and how he draws back and lands: a
+## How each blow of his goes (P2-165, spec v2.76), how he draws back and lands, and what
+## a blow at him does to him (P2-168, spec v2.79): a
 ## few poses one after another, and how far he is turned in each. What a blow does is
 ## there the moment he presses, so none of them draws back first: the first pose is on
 ## its way already, and most of the time he is in what comes after.
@@ -57,6 +58,31 @@ static var ALL: Dictionary[StringName, Array] = _name_them({
 		Part.new(0.4, FigurePoses.pose(Vector2(1.45, 0.55), Vector2(-1.75, -1.85), Vector2(-0.85, 1.35), Vector2(0.35, 0.1), 0.6, 0.2, 0.85, -0.42)),
 		Part.new(0.72, FigurePoses.pose(Vector2(1.3, 0.35), Vector2(-1.6, -1.6), Vector2(-0.6, 1.15), Vector2(0.45, 0.2), 0.15, 0.1, 0.62, -0.34)),
 		Part.new(1.0, FigurePoses.pose(Vector2(0.8, 0.05), Vector2(-1.0, -0.65), Vector2(-0.2, 0.55), Vector2(0.45, 0.45), 0.05, 0.0, 0.3, -0.15)),
+	],
+	# A blow he feels, from before him: his back gives, his arms come after.
+	&"struck": [
+		Part.new(0.36, FigurePoses.pose(Vector2(0.45, -0.3), Vector2(-0.75, -0.3), Vector2(0.75, 0.55), Vector2(0.6, 0.9), 0.5, 0.35, -0.36, -0.07)),
+		Part.new(0.7, FigurePoses.pose(Vector2(0.5, -0.2), Vector2(-0.8, -0.4), Vector2(0.4, 0.2), Vector2(0.65, 0.8), 0.35, 0.1, -0.12, -0.1)),
+		Part.new(1.0, FigurePoses.pose(Vector2(0.3, -0.12), Vector2(-0.45, -0.25), Vector2(0.15, 0.0), Vector2(0.45, 0.55), 0.15, 0.0, 0.08, -0.05)),
+	],
+	# And from behind him.
+	&"struck_behind": [
+		Part.new(0.36, FigurePoses.pose(Vector2(0.75, -0.35), Vector2(-0.7, -0.35), Vector2(-0.6, -0.75), Vector2(0.45, 0.35), -0.45, -0.3, 0.5, -0.1)),
+		Part.new(0.7, FigurePoses.pose(Vector2(0.7, -0.2), Vector2(-0.85, -0.45), Vector2(0.2, 0.05), Vector2(0.55, 0.6), 0.1, -0.1, 0.4, -0.12)),
+		Part.new(1.0, FigurePoses.pose(Vector2(0.35, -0.12), Vector2(-0.45, -0.25), Vector2(0.15, 0.0), Vector2(0.45, 0.55), 0.1, 0.0, 0.16, -0.05)),
+	],
+	# Down: onto both knees, then over, onto one fist.
+	&"down": [
+		Part.new(0.06, FigurePoses.pose(Vector2(0.55, 0.1), Vector2(-1.05, -0.8), Vector2(0.65, 0.45), Vector2(0.5, 0.8), 0.45, 0.3, -0.34, -0.14)),
+		Part.new(0.2, FigurePoses.pose(Vector2(0.2, 0.1), Vector2(-1.8, -1.7), Vector2(-0.1, -0.2), Vector2(0.25, 0.2), -0.35, 0.1, -0.1, -0.44)),
+		Part.new(0.34, FigurePoses.pose(Vector2(0.15, 0.7), Vector2(-1.75, -1.7), Vector2(0.45, 0.25), Vector2(0.3, 0.2), 0.55, 0.25, 0.42, -0.44)),
+		Part.new(1.0, FigurePoses.pose(Vector2(0.15, 1.3), Vector2(-1.75, -1.55), Vector2(0.55, 0.65), Vector2(0.25, 0.15), 0.75, 0.35, 0.75, -0.44)),
+	],
+	# There again, at the Well: he gets up from where he was.
+	&"back": [
+		Part.new(0.4, FigurePoses.pose(Vector2(0.15, 1.3), Vector2(-1.75, -1.55), Vector2(0.35, 0.95), Vector2(0.25, 0.45), 0.6, 0.25, 0.55, -0.42)),
+		Part.new(0.72, FigurePoses.pose(Vector2(-0.05, 1.05), Vector2(-1.2, -1.15), Vector2(0.1, 0.6), Vector2(0.4, 0.6), 0.1, 0.1, 0.42, -0.26)),
+		Part.new(1.0, FigurePoses.pose(Vector2(0.0, 0.45), Vector2(-0.35, -0.55), Vector2(0.0, 0.2), Vector2(0.35, 0.45), -0.1, 0.0, 0.16, -0.07)),
 	],
 	# Whoever is to get up, or a wall: down for it, and up with it, and there it stays.
 	&"raise": [

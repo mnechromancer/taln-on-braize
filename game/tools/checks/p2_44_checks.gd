@@ -36,6 +36,7 @@ func _run() -> void:
 	await _check_moves()
 	await _check_drawn_back()
 	await _check_pieces()
+	await _check_struck()
 	await _check_army()
 	await _check_behind()
 	_check_turned_off()
@@ -583,6 +584,63 @@ func _check_drawn_back() -> void:
 	_quiet()
 	for unit: KitUnit in run.units():
 		unit.take_damage(1.0e9)
+	await _ticks(20)
+
+
+## P2-168: what a blow at him does to him, how he goes down and how he gets up again.
+func _check_struck() -> void:
+	_quiet()
+	hands.take(run.meteor())
+	taln.reset_body(run.open_near(run.well_at() + Vector3(0, 0, -30)))
+	taln.health.set_invulnerable(&"back", false)
+	taln.health.set_invulnerable(&"kit", false)
+	taln._safe_left = 0.0
+	await _ticks(50)
+	var card: KitTalnCard = figures.card
+	var before: Vector3 = -taln.global_basis.z
+	var beside: Vector3 = taln.global_basis.x
+	taln.take_blow(run.walker.contact_damage, taln.global_position + before)
+	await _ticks(3)
+	_check("Struck: a bite doesn't move him", card.what() == &"stand", String(card.what()))
+	await _seconds(0.5)
+	var told: Array[String] = []
+	var faces: Array[float] = []
+	for way: Vector3 in [before, -before, beside, -beside]:
+		taln.take_blow(run.brute.contact_damage, taln.global_position + way * 2.0)
+		await _ticks(5)
+		told.append(String(card.what()))
+		faces.append(card.face)
+		await _seconds(figures.tuning.struck_seconds + 0.2)
+	_check("Struck: his back gives, or he is thrown forward, by where it came from", told[0] == "struck" and told[1] == "struck_behind" and told[2] == "struck" and told[3] == "struck", str(told))
+	_check("Struck: the side it came on goes back", faces[2] < -0.1 and faces[3] > 0.1 and absf(faces[0]) < 0.05, str(faces))
+	_check("Struck: and then he stands again", card.what() == &"stand" and absf(card.face) < 0.01, String(card.what()))
+	taln.take_blow(run.brute.contact_damage, taln.global_position + before)
+	_tap(&"left")
+	await _ticks(3)
+	_check("Struck: a blow of his own goes first", card.what() == &"cut", String(card.what()))
+	await _seconds(0.6)
+	var parts: Array[StringName] = []
+	taln.take_blow(10000.0, taln.global_position + before)
+	while taln.state == KitTaln.State.DOWN:
+		await _ticks(1)
+		if card.what() == &"down" and (parts.is_empty() or parts[-1] != card.doing_now()):
+			parts.append(card.doing_now())
+	_check("Struck: he goes down in steps", str(parts) == str([&"down.0", &"down.1", &"down.2", &"down.3"]), str(parts))
+	parts.clear()
+	for i in 50:
+		await _ticks(1)
+		if card.what() == &"back" and (parts.is_empty() or parts[-1] != card.doing_now()):
+			parts.append(card.doing_now())
+	_check("Struck: at the Well he gets up", str(parts) == str([&"back.0", &"back.1", &"back.2"]) and card.what() == &"stand", str(parts))
+	taln.health.set_invulnerable(&"back", false)
+	taln._safe_left = 0.0
+	taln.take_blow(10000.0, taln.global_position + before)
+	while taln.state == KitTaln.State.DOWN:
+		await _ticks(1)
+	hands.walk(Vector2(0, 1))
+	await _ticks(12)
+	_check("Struck: whoever is off at once doesn't wait for it", card.what() == &"run" and taln.speed() > 3.0, "%s, %.1f m/s" % [card.what(), taln.speed()])
+	hands.walk(Vector2.ZERO)
 	await _ticks(20)
 
 

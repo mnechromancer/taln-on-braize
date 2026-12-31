@@ -478,7 +478,7 @@ func _one(first: StringName, run_seed: int) -> void:
 	var spoken: Array[String] = []
 	run.story.talk.began.connect(func(what: StringName, index: int) -> void:
 		var from: int = run.story.talk._said
-		spoken.append("%d %s %d%s" % [cycle.play_time, what, index, "" if from == 0 else ("+%d" if not run.story.talk.picks_up.is_empty() else "~%d") % from]))
+		spoken.append("%d %s %d%s" % [cycle.play_time, what, index, "~0" if from == 0 and run.story.talk._lead > 0 else "" if from == 0 else ("+%d" if not run.story.talk.picks_up.is_empty() else "~%d") % from]))
 	run.story.talk.stopped.connect(func(what: StringName, _index: int, line: int) -> void: spoken.append("%d stopped %s at line %d" % [cycle.play_time, what, line]))
 	run.story.talk.shown.connect(func(what: StringName, index: int) -> void: spoken.append("%d %s %d=" % [cycle.play_time, what, index]))
 	run.progress.took.connect(func(kit: Kit) -> void:

@@ -51,6 +51,13 @@ func reset() -> void:
 	many_ducked = 0
 
 
+## He is gone: nobody asks him again.
+func forget(unit: KitUnit) -> void:
+	covers.erase(unit)
+	at_well.erase(unit)
+	_ducks.erase(unit)
+
+
 func tick(delta: float) -> void:
 	if not tuning.on:
 		return
