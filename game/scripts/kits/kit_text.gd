@@ -721,6 +721,7 @@ const NAMELESS_OPENED := "You can hurt that one now"
 const LEGEND: Dictionary[StringName, String] = {
 	&"him": "You", &"fortress": "Fortress", &"broken": "A Fortress you broke", &"breaker": "Thunderclast",
 	&"theirs": "One of them", &"elite": "An elite", &"yours": "One of yours", &"tower": "A tower of yours",
+	&"fused": "Fused", &"fire": "Signal fires: a Fused comes this way",
 }
 const NOT_BY_HIM := "You can't pick your kit here"
 const KIT_BACK := "A Fortress is down, so you have this kit from an earlier station too. It fights by itself until you take it. {switch}."
@@ -1081,7 +1082,7 @@ static func talk_icon(id: StringName) -> StringName:
 ## What there may be only one of.
 const ONE: Dictionary[String, String] = {
 	"waves": "wave", "motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
-	"more waves": "more wave", "stones": "stone", "more blows": "more blow"}
+	"more waves": "more wave", "days until": "day until", "stones": "stone", "more blows": "more blow"}
 
 
 ## What it means that the Thunderclast walks, by how many of its blows make a Well dark.

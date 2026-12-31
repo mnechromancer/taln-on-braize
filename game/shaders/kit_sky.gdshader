@@ -6,6 +6,8 @@ shader_type sky;
 
 uniform vec3 night : source_color = vec3(0.043, 0.043, 0.055);
 uniform vec3 low : source_color = vec3(0.1, 0.11, 0.14);
+// The land that goes on beyond the map, by day.
+uniform vec3 land : source_color = vec3(0.1, 0.11, 0.14);
 uniform bool clouds = false;
 uniform float stars = 0.0;
 uniform vec3 storm : source_color = vec3(0.02, 0.02, 0.03);
@@ -41,6 +43,7 @@ void sky() {
 		float high = round_number(vec2(on.x / TAU * 19.0 + TIME * 0.006, on.y * 15.0), 19.0) * 0.6 + round_number(vec2(on.x / TAU * 50.0 + TIME * 0.01, on.y * 34.0), 50.0) * 0.4;
 		float cloud = step(0.6, high) * 0.5 + step(0.7, high) * 0.5;
 		c = mix(c, low * 1.12, cloud * 0.55 * smoothstep(0.0, 0.1, on.y) * (1.0 - stars));
+		c = mix(c, land, floor(smoothstep(0.0, -0.09, on.y) * 5.0) / 5.0);
 		if (stars > 0.0) {
 			vec2 at = floor(on * 160.0);
 			c += vec3(0.7, 0.75, 0.8) * step(1.0 - stars * 0.012, number(at)) * (0.4 + 0.6 * number(at + 5.0)) * smoothstep(0.05, 0.3, on.y);

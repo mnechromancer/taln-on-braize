@@ -48,6 +48,10 @@ func rows() -> Array[Array]:
 		list.append([&"theirs", KitText.LEGEND[&"theirs"]])
 	if not run.foes.elites().is_empty():
 		list.append([&"elite", KitText.LEGEND[&"elite"]])
+	if not run.fused.ones.is_empty():
+		list.append([&"elite", KitText.LEGEND[&"fused"]])
+	if run.cycle and run.cycle.taught and not run.cycle.taught.burning().is_empty():
+		list.append([&"fire", KitText.LEGEND[&"fire"]])
 	if not run.units().is_empty():
 		list.append([&"yours", KitText.LEGEND[&"yours"]])
 	if not run.structures().of_kind(&"kit_tower").is_empty():
@@ -83,6 +87,8 @@ func _sign(what: StringName, at: Vector2) -> void:
 			_square(at, 3.0, KitLook.foe_light())
 		&"elite":
 			_square(at, 7.0, KitLook.elite_gold())
+		&"fire":
+			KitHud.KitMap.draw_fire(self, at)
 		&"yours":
 			_square(at, 3.0, KitLook.PALETTE.color(&"honor"))
 		&"tower":

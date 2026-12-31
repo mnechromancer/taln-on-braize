@@ -227,7 +227,8 @@ func _let_go(_run_now: KitRun) -> void:
 func _act(run: KitRun) -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	var pause: PauseMenu = run.pause_menu
-	if paused:
+	# In the days before a Desolation the world goes on behind the menu (KitDays).
+	if paused or menu.asks != &"":
 		if rng.randf() < 0.1:
 			_answer(run, menu, pause)
 		return
@@ -268,6 +269,12 @@ func _answer(run: KitRun, menu: KitMenu, pause: PauseMenu) -> void:
 	if pause.report.is_open:
 		pause.report.close()
 		return
+	if cycle and menu.asks == &"start":
+		# Else it picks something else there, and never sees the later ones of the five.
+		var kept: KitCycle.State = KitCycle.kept()
+		_note("back to the five")
+		menu.cycle.go_on(kept if kept else KitCycle.fresh(rng.randi()))
+		return
 	if menu.asks != &"":
 		var ways: Array[int] = []
 		for i in menu._rows.size():
@@ -290,7 +297,7 @@ func _answer(run: KitRun, menu: KitMenu, pause: PauseMenu) -> void:
 			pause.press(row)
 
 
-## Which part of the five it is in; back into them where it has gone somewhere else.
+## Which part of the five it is in.
 func _count_part(run: KitRun) -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	var kept: KitCycle.State = KitCycle.kept()
@@ -299,9 +306,6 @@ func _count_part(run: KitRun) -> void:
 		at = "%d %s" % [kept.at + 1, menu.asks.trim_prefix("cycle_")]
 	elif run.cycle and menu.asks == &"":
 		at = "%d %s" % [run.cycle.state.at + 1, "holds" if run.cycle.hold else "fights"]
-	elif menu.asks == &"start" and int(clock) % 20 == 0:
-		_note("back to the five")
-		menu.cycle.go_on(kept if kept else KitCycle.fresh(rng.randi()))
 	if at != "":
 		if not parts.has(at):
 			_note("cycle: " + at)
@@ -310,6 +314,9 @@ func _count_part(run: KitRun) -> void:
 
 ## So that it gets to the end of a run: every half a minute a stone loses a third.
 func _help_along(run: KitRun) -> void:
+	if run.cycle and run.cycle.hold:
+		# That one is over when the Well closes.
+		return
 	run.well_health = maxf(run.well_health, run.tuning.well_health * 0.6)
 	if int(clock) % 25 != 0 or run.over:
 		return

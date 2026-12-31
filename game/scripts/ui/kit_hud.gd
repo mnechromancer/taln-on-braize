@@ -1154,7 +1154,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if run.hand == null or run.last_look or (run.first_look and run.first_look.covers()):
+	if run.hand == null or run.last_look or (run.cycle and run.cycle.days) or (run.first_look and run.first_look.covers()):
 		visible = false
 		return
 	visible = true
@@ -1864,6 +1864,9 @@ class KitMap:
 			if not run.story.shows(foe.at):
 				continue
 			draw_rect(Rect2(at(foe.at) - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), KitLook.elite_gold())
+		if run.cycle and run.cycle.taught:
+			for flame in run.cycle.taught.burning():
+				draw_fire(self, at(flame.global_position))
 		for tower: Structure in run.structures().of_kind(&"kit_tower"):
 			draw_rect(Rect2(at(tower.global_position) - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), KitLook.kit_color(&"earth"))
 		for unit in run.units():
@@ -1879,6 +1882,13 @@ class KitMap:
 		var him := PackedVector2Array([me + ahead * 8.0, me - ahead * 5.0 + side * 5.5, me - ahead * 2.5, me - ahead * 5.0 - side * 5.5])
 		draw_polyline(him + PackedVector2Array([him[0], him[1]]), Color("0b0b0e"), 4.0)
 		draw_colored_polygon(him, KitLook.kit_color(&"meteor"))
+
+	## A signal fire that burns: whoever they have seen comes down that road.
+	static func draw_fire(on: CanvasItem, where: Vector2) -> void:
+		where = where.round()
+		on.draw_rect(Rect2(where + Vector2(-3.0, -4.0), Vector2(7.0, 9.0)), Color("0b0b0e"))
+		on.draw_rect(Rect2(where + Vector2(-2.0, -1.0), Vector2(5.0, 5.0)), KitLook.PALETTE.color(&"agony_light"))
+		on.draw_rect(Rect2(where + Vector2(-1.0, -3.0), Vector2(3.0, 5.0)), KitLook.elite_gold())
 
 	func _cross(where: Vector2, wide: float, color: Color) -> void:
 		for way: Vector2 in [Vector2(1.0, 1.0), Vector2(1.0, -1.0)]:

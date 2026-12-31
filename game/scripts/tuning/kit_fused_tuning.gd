@@ -17,6 +17,18 @@ extends Resource
 @export var fewest: int = 2
 ## Seconds between two lights that go out: one long blow is one light.
 @export var apart: float = 0.25
+
+@export_group("Its lights go to him")
+## Once it is down: up so fast and so far apart, there for so long and each so much longer
+## than the one before, then to him, faster and faster; and the ring round him at the end.
+@export var home_wide: float = 0.6
+@export var home_up: float = 0.0
+@export var home_apart: float = 0.0
+@export var home_waits: float = 0.0
+@export var home_next: float = 0.0
+@export var home_speed: float = 1.0
+@export var home_faster: float = 0.0
+@export var home_ring: float = 0.0
 ## How often in a run he is told that it knows that one, and that he may.
 @export var again_said: int = 3
 @export var again_every: float = 2.5

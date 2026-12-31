@@ -128,7 +128,7 @@ func _notification(what: int) -> void:
 ## pressed Esc, and nobody strikes him in the meantime (P2-127).
 func looks_away() -> void:
 	var run: KitRun = station as KitRun
-	if run and is_inside_tree() and run.hands.by_player and run.hand and not run.over and not is_open and not get_tree().paused:
+	if run and is_inside_tree() and run.hands.by_player and run.hand and not run.over and not is_open and not get_tree().paused and not _has_menu():
 		pending = true
 
 
@@ -142,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		if is_open:
 			close()
-		elif get_tree().paused:
+		elif get_tree().paused or _has_menu():
 			return
 		elif can_open():
 			open()
@@ -156,6 +156,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## A screen of KitMenu's stands there while the world goes on behind it (KitDays).
+func _has_menu() -> bool:
+	var run: KitRun = station as KitRun
+	return run != null and run.cycle != null and run.cycle.days != null
+
+
 ## One of the pages its rows lead to lies over it.
 func has_page() -> bool:
 	return report.is_open or settings.is_open or controller.is_open or (said != null and said.is_open)
@@ -163,7 +169,7 @@ func has_page() -> bool:
 
 ## False while something runs that doesn't stop with the game.
 func can_open() -> bool:
-	return not get_tree().paused and not taln.frozen and catalysis.state == Catalysis.State.IDLE \
+	return not get_tree().paused and not _has_menu() and not taln.frozen and catalysis.state == Catalysis.State.IDLE \
 			and Cycle.director().outcome == Cycle.Outcome.NONE
 
 

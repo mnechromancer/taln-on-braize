@@ -898,6 +898,9 @@ func _physics_process(delta: float) -> void:
 	for structure in _structures.standing():
 		if structure is KitUnit:
 			_units.append(structure)
+	if cycle and cycle.days:
+		cycle.days.tick(delta)
+		return
 	taln().mends = cycle.mends_him() if cycle else 1.0
 	taln().takes = story.taken() * tuning.hard_taken[PlaySettings.hard]
 	hands.tick(delta)
@@ -1029,7 +1032,7 @@ func show_place() -> void:
 
 ## He looks at the place and can't do anything yet.
 func is_looking() -> bool:
-	return first_look != null and not first_look.is_over
+	return (first_look != null and not first_look.is_over) or (cycle != null and cycle.days != null)
 
 
 func _send_waves(delta: float) -> void:

@@ -82,12 +82,12 @@ func _turned(_share: float) -> float:
 	return 0.0
 
 
-static func _look(run: KitRun, at: Vector3, from: Vector3, aside: float) -> void:
-	var tuning: KitLandmarkTuning = KitLandmark.TUNING
+## `beside`: where `at` is then, from the picture's middle (0) to its right edge (1).
+static func _look(run: KitRun, at: Vector3, from: Vector3, aside: float, beside: float = KitLandmark.TUNING.beside) -> void:
 	var size: Vector2 = run.get_viewport().get_visible_rect().size
 	var camera: KitCamera = run.camera()
 	var wide: float = tan(deg_to_rad(camera.view_camera().fov) / 2.0) * size.x / maxf(size.y, 1.0)
-	camera.lifted = Transform3D(Basis(Vector3.UP, atan(wide * tuning.beside) * aside) * Basis.looking_at(at - from), from)
+	camera.lifted = Transform3D(Basis(Vector3.UP, atan(wide * beside) * aside) * Basis.looking_at(at - from), from)
 
 
 func _dim(bars: float, line: float) -> void:

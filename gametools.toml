@@ -2010,6 +2010,18 @@ watch = [
     "game/data/swarm/kits/", "game/data/map/kits/", "game/art/models/kit_fused.glb", "src/swarm/",
 ]
 
+[suites.p2_174]
+script = "game/tools/checks/p2_174_checks.gd"
+about = "The five Desolations, first round of comfort and looks: the days before at the place, what stands for each lesson, the signal fires, a Fused's lights that go to him, one that waits, the row of people afterwards"
+watch = [
+    "game/scripts/kits/cycle/", "game/scripts/kits/kit_fused.gd", "game/scripts/kits/kit_fused_lights.gd", "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_place.gd", "game/scripts/kits/kit_camera.gd", "game/scripts/kits/kit_town.gd", "game/scripts/kits/past/",
+    "game/scripts/ui/kit_land_view.gd", "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/people_left.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/pause_menu.gd", "game/scripts/kits/kit_text.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/scripts/tuning/kit_fused_tuning.gd",
+    "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_fused_tuning.tres", "game/data/map/kits/", "game/art/models/kit_lessons.glb",
+    "game/shaders/kit_sky.gdshader", "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_170]
 script = "game/tools/checks/p2_170_checks.gd"
 about = "what he built comes down: a wall and a tower they break fall apart, one taken down goes back into the ground, a Cairn bursts, how many stones there are, that they are gone again, none of it when a run begins again or switched off"

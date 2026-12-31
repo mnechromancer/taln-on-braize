@@ -1944,6 +1944,22 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.85 — 2026-12-31 (P2-174: comfort and looks, first round, on the five Desolations)
+
+Jamison: "Then we can work further on QoL, juice, and facelifting." A first version of the first round, nothing of it ruled. No new line is said in it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The days before each of the five are spent at the place itself. The camera stands before it, people go about, and the lessons stand beside it. After each lesson a day goes by in 1.1 s: the sun goes down and comes up on the other side, and what they learned is there in the morning. Nobody comes, it is no time he has fought, and the pause stays shut. Then it is dark for a quarter of a second and he is there | `KitDays` (`run.cycle.days`), `days_*` and `day_goes` in `kit_cycle_tuning.tres`, `KitPlace.turn_the_day` | He picked from eight tiles in front of an unrelated map of Braize, and saw what a lesson does only in the fight |
+| 2 | Something stands there for the five lessons that showed nothing: a forge and a rack of spears, a cloth over a bed, hatches in the ground, tablets, and fires on poles along the roads. One piece more when they know it well. None of it is solid | `KitTaught`, `kit_lessons.glb` | A place he has taught for looked like one he hadn't |
+| 3 | Signal fires say which road: when somebody sees a Fused, the fires along the road it will come down are lit, the farthest first, 0.35 s apart, until it is down, and they are on the small map. A Fused comes in on its road, 46 m out, no longer in a straight line toward where waves begin | `KitTaught.light`, `KitMap.draw_fire`, `KitLegend`, `KitCycle._send_fused`, `_on_the_way`, `fire*` in the tuning | He was told that one comes in 12 s, never from where |
+| 4 | A fault of v2.84: the masons' walls stood at the far end of each road, 110 m or more away. They stand 15 and 23 m before the place now, as they were meant to | `KitCycle._along` | A road's points begin at the near end |
+| 5 | A Fused that is down leaves its lights to him: they jump up, each in the color of the kit that put it out, hang there for half a second and go to him wherever he is, each with a higher note. It only shows | `KitFusedLights`, `home_*` in `kit_fused_tuning.tres` | It was over with a puff, and he picks what he learned from it only after the run |
+| 6 | While one of the five waits for him, the start screen says so in gold on the Roshar row, with the place, the days left and how many people there are. On the Roshar screen the first row goes straight on | `KitMenu.ask_start`, `ask_past`, `KitCycleScreens.where`, `waits` | It took four screens to get back into it, and nothing said that there was one |
+| 7 | By day the land goes on to the horizon beyond the map | `land` in `kit_sky.gdshader` | From higher up the hills hung in the sky |
+| 8 | "1 day until they come" | `KitText.ONE` | It said "1 days" |
+| 9 | After a Desolation there is a row of 45 people under the title: those who are gone go dark one after the other in 1.4 s, and the number in the title goes down with them. After a hold the row gets longer while the years go by. Once each time he comes to that screen | `PeopleLeft`, `KitCycleScreens._people` | How the thirty minutes go is all in that number, and it was one line of text |
+
 ### v2.84 — 2026-12-31 (P2-173: five Desolations in a row, Fused with lights, six ways learned from them)
 
 Jamison after build 36 on the Mac: "Finished with Taln. Not bad. We need to work further into Roshar and the Desolation Cycle, I think that'll get us a lot of good progression and ability depth. Then we can work further on QoL, juice, and facelifting." In the logs of those nine runs 91 % of all presses were the left button, his Health was full in every snapshot and the Well was under full at two stations. Ruled on a card the same day: between two Desolations there is a short hold on Braize, and the longer it lasts the more people there are afterwards. Everything else here is a first version of mine, not ruled.

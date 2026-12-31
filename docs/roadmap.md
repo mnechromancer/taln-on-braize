@@ -200,6 +200,7 @@
 | P2-171: Nine more whole conversations, each with a picture (spec v2.82) | Small | 🔶 In Progress — built, blind-tested and checked, not reviewed |
 | P2-172: The Shelf for somebody new, how hard it is, only calls in a run (spec v2.83; Jamison didn't get past its Fortress on 2026-12-30) | Medium | 🔶 In Progress — built and checked, not played |
 | P2-173: Five Desolations in a row on the Roshar maps with a hold on Braize between them, Fused with lights, six ways learned from them (spec v2.84; Jamison's ask of 2026-12-31, the short hold is ruled, the rest a first version) | Large | 🔶 In Progress — built and checked, not played |
+| P2-174: Comfort and looks, first round, on the five Desolations: the days before at the place itself, something to see for every lesson, fires that say which road, a Fused's lights go to him, one that waits is on the start screen (spec v2.85; Jamison's ask of 2026-12-31, a first version) | Medium | 🔶 In Progress — built and checked, not played |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

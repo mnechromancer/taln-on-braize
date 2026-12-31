@@ -8,7 +8,7 @@ one movement each. Invented for this game; no canon Fused type (Art Direction, I
 | Build | `src/build_all.py` (`tools/blendini/blendini.sh build art/blender/kit_fused`), with `common/helpers.py`, `common/figures.py` and `common/empty.py` |
 | Export | `game/art/models/kit_fused.glb` |
 | Facing | Godot +Z in the file; the node's extras say so |
-| Used by | `KitFigures._read_fused` (pictures, gaits and poses), only where a run has some (`KitRun.has_fused`); `SwarmType.figure` in `game/data/swarm/kits/fused_*.tres` names them |
+| Used by | `KitFigures._read_fused` (pictures, gaits and poses); `SwarmType.figure` in `game/data/swarm/kits/fused_*.tres` names them |
 
 ![front](kit_fused_front_preview.png)
 

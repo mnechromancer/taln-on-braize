@@ -60,6 +60,8 @@ var swarm: SwarmServer
 var came: Dictionary[StringName, int] = {}
 var downed: Dictionary[StringName, int] = {}
 var ones: Array[One] = []
+## The lights of one that fell, on their way to him.
+var home: KitFusedLights
 
 var _said_again: int = 0
 var _again_left: float = 0.0
@@ -93,12 +95,15 @@ func _init(of: KitRun) -> void:
 	name = "KitFused"
 	swarm = of.swarm()
 	swarm.enemy_died.connect(_on_enemy_died)
+	home = KitFusedLights.new(of, tuning)
+	add_child(home)
 
 
 func reset() -> void:
 	for one in ones:
 		_clear(one)
 	ones.clear()
+	home.clear()
 	came.clear()
 	downed.clear()
 	_said_again = 0
@@ -601,7 +606,17 @@ func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
 	run.fx.ring(at, 6.0, KitLook.elite_gold(), 0.5)
 	run.clock.stop(0.09)
 	run.shake(0.5)
+	home.rise(at + Vector3.UP * it.type.body_height * 0.6, _colors_of(it))
 	fell.emit(id, it.age)
+
+
+## Each of its lights in the color of the kit that put it out; its own where nothing has.
+func _colors_of(one: One) -> Array[Color]:
+	var out: Array[Color] = []
+	for i in one.first:
+		var art: int = one.out[i] if i < one.out.size() else 0
+		out.append(KitLook.kit_color(kit_of(art)) if art > 0 else KitLook.foe_light())
+	return out
 
 
 func _clear(one: One) -> void:

@@ -140,8 +140,10 @@ func _open(what: StringName, title: String, line: String) -> void:
 	if not line.is_empty():
 		_column.add_child(MenuLook.label(line, 16, MenuLook.TEXT))
 	_cover.visible = true
-	_stand(run.landmark() != null and run.camera().lifted_share >= 1.0 and not run.story.is_quiet())
-	get_tree().paused = true
+	var days: bool = run.cycle != null and run.cycle.days != null
+	_stand(days or (run.landmark() != null and run.camera().lifted_share >= 1.0 and not run.story.is_quiet()))
+	# In the days before they come people go about behind it (KitDays).
+	get_tree().paused = not days
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -298,7 +300,11 @@ func ask_start() -> void:
 	var held: int = stations.filter(func(one: KitStation) -> bool: return run.story.is_held(one.id)).size()
 	_row(KitText.STORY, KitText.STORY_LINE if held == 0 else KitText.STORY_LINE_HELD % [held, stations.size()], MenuLook.HONOR, ask_story, &"story")
 	if run.story.tuning.past_on:
-		_row(KitText.PAST_ROW, KitText.PAST_LINE, KitLook.PALETTE.color(&"day_low"), ask_past, &"roshar")
+		var now: KitCycle.State = KitCycle.kept() if KitCycle.TUNING.on else null
+		if now:
+			_row(KitText.PAST_ROW, "%s: %s\n%s" % [KitText.CYCLE_ROW, KitCycleScreens.where(now), KitCycleScreens.waits(now)], KitLook.elite_gold(), ask_past, &"roshar")
+		else:
+			_row(KitText.PAST_ROW, KitText.PAST_LINE, KitLook.PALETTE.color(&"day_low"), ask_past, &"roshar")
 	_column.add_child(MenuLook.label(KitText.FREE_TITLE, 20, MenuLook.HONOR))
 	_long = MenuLook.label(KitText.START_LINES[run.progress.kits_in_a_run()], 16, MenuLook.TEXT)
 	_column.add_child(_long)
@@ -773,7 +779,10 @@ func _march_ended(held: bool) -> void:
 func ask_past() -> void:
 	_open(&"past", KitText.PAST_ROW, KitText.PAST_NOTE)
 	if KitCycle.TUNING.on:
-		_row(KitText.CYCLE_ROW, KitText.CYCLE_LINE, MenuLook.HONOR, cycle.ask, &"march")
+		var now: KitCycle.State = KitCycle.kept()
+		if now:
+			_row(KitText.CYCLE_ON % KitCycleScreens.where(now), KitCycleScreens.waits(now), KitLook.elite_gold(), cycle.go_on.bind(now), &"go_on")
+		_row(KitText.CYCLE_ROW, "" if now else KitText.CYCLE_LINE, MenuLook.HONOR, cycle.ask, &"march")
 	_tiles(PAST_BESIDE)
 	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_about.custom_minimum_size = Vector2(TILES_WIDTH, PAST_ABOUT)
@@ -964,7 +973,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	# What the run had to say is said: the screen is this one's.
 	(run.get_node(^"KitHud") as KitHud).visible = false
 	if run.cycle:
-		cycle.go_on(run.cycle.state, true)
+		cycle.go_on(run.cycle.state)
 		return
 	run.moment.keep()
 	if run.story.march:

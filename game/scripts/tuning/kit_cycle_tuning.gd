@@ -59,6 +59,17 @@ extends Resource
 ## A Fused comes with so many of its lights out, and he hears of it so long before.
 @export var signals: PackedInt32Array = []
 @export var signals_before: float = 0.0
+## So many fires along each road for each level: the nearest so far from what he guards, and so
+## far apart and beside the road. The farthest is lit first, the next one so long after it.
+@export var fires: PackedInt32Array = []
+@export_range(0.0, 60.0, 0.5, "suffix:m") var fire_from: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var fire_apart: float = 0.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var fire_beside: float = 0.0
+@export_range(0.0, 5.0, 0.05, "suffix:s") var fire_next: float = 0.0
+@export_range(0.1, 5.0, 0.05) var fire_big: float = 1.0
+## They burn until the last Fused is down, and at least this long; that long when they are tried.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var fires_least: float = 0.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var fires_try: float = 0.0
 ## Whoever gets in costs this much of what it would.
 @export var cellars: PackedFloat32Array = []
 ## They forget so many lessons fewer.
@@ -72,6 +83,17 @@ extends Resource
 @export var fused_tougher: PackedFloat32Array = []
 ## Those that are due wait while so many are on the map.
 @export var fused_most: int = 0
+
+@export_group("The days before")
+## Where the camera stands before the place: so far out, so high, so far aside; and how far out of its middle it looks.
+@export var days_from: Vector3 = Vector3.ZERO
+@export_range(0.0, 20.0, 0.1, "suffix:m") var days_at: float = 0.0
+## Where the place is on the picture, from its middle (0) to its right edge (1): the screen is at the left.
+@export_range(0.0, 1.0, 0.01) var days_beside: float = 0.0
+## A day goes by, after a lesson. What they know now is there in the middle of the night.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var day_goes: float = 0.0
+## Dark for so long before he is there and they come, and so long until it has gone again.
+@export var days_dark: Vector2 = Vector2.ZERO
 
 @export_group("The hold")
 ## The map for each of the four.

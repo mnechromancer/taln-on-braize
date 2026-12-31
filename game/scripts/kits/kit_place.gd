@@ -18,6 +18,10 @@ const ICE_PAST := Vector2(350.0, 220.0)
 ## The columns round the map, in lengths of about this many metres.
 const LENGTH := 39.0
 ## Open water past the map's near edge.
+## Farther than any map goes.
+const EVERYWHERE := 500.0
+## How much of the air's color the land beyond the map has, by day.
+const LAND_IN_AIR := 0.55
 const WATER_BEHIND: Array[KitMapLayout.Goal] = [KitMapLayout.Goal.OTHER, KitMapLayout.Goal.LAKE]
 
 @export var tuning: KitPlaceTuning = preload("res://data/tuning/kits/kit_place_tuning.tres")
@@ -133,6 +137,7 @@ func _set_up() -> void:
 		sky.set_shader_parameter("night", _by_air(KitLook.PALETTE.color(tuning.sky_role)))
 		if tuning.day:
 			sky.set_shader_parameter("low", _by_air(KitLook.PALETTE.color(tuning.edge_role)))
+			sky.set_shader_parameter("land", _by_air(KitLook.PALETTE.color(tuning.ground_role).lerp(KitLook.PALETTE.color(tuning.edge_role), LAND_IN_AIR)))
 			sky.set_shader_parameter("clouds", true)
 			sky.set_shader_parameter("stars", tuning.stars)
 			sky.set_shader_parameter("storm", KitLook.PALETTE.color(&"storm"))
@@ -183,6 +188,15 @@ func _by_air(color: Color) -> Color:
 ## how dark, how wet the ground, and how near it is to coming (0 to 1 each).
 func show_storm(front: float, dark: float, wet: float, coming: float) -> void:
 	_push(&"kit_storm", Vector4(front, dark, wet, coming))
+
+
+## A day goes by over it (KitDays): 0 as it was, 0.5 the middle of the night, 1 the next day.
+func turn_the_day(share: float) -> void:
+	var night: float = sin(PI * share)
+	show_storm(-EVERYWHERE, night, 0.0, 0.0)
+	if _sun:
+		_sun.light_energy = tuning.sun * (1.0 - night)
+		_sun.look_at_from_position(tuning.sun_from.rotated(Vector3.FORWARD, (share - roundf(share)) * PI * 0.8), Vector3.ZERO)
 
 
 ## With so much of its lines from here on, 0 to 1.

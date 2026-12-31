@@ -515,7 +515,8 @@ func _drains() -> float:
 
 func _check_screens() -> void:
 	meta.wipe()
-	scene = KitMapLayout.scene_of(&"two")
+	# Where the first of the five is: the days before it are spent there (P2-174).
+	scene = KitMapLayout.scene_of(KitCycle.map_of(KitCycle.fresh(5)))
 	run.queue_free()
 	await process_frame
 	run = (load(scene) as PackedScene).instantiate()
@@ -547,7 +548,7 @@ func _check_screens() -> void:
 	_check("Then his first kit", menu.asks == &"cycle_kit" and menu._rows.size() == 4, "%d" % menu._rows.size())
 	await pick.call(0)
 	await pick.call(1)
-	_check("Two kits later, the lessons", menu.asks == &"cycle_teach", menu.asks)
+	_check("Two kits later, the lessons, at the place itself", menu.asks == &"cycle_teach" and run.cycle != null and run.cycle.days != null, menu.asks)
 	for i in 3:
 		await pick.call(i)
 	var kept: KitCycle.State = KitCycle.kept()

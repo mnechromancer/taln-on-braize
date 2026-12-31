@@ -31,6 +31,8 @@ const WAYS_OFFERED := 3
 ## Those who go with him stand so far off, and look for him this often.
 const BESIDE := 2.6
 const FOLLOWS_EVERY := 0.25
+## How far down its road a Fused comes in.
+const FUSED_FROM := 46.0
 const GUARD: KitUnitTuning = preload("res://data/tuning/kits/units/guard.tres")
 
 ## Which part of it is next.
@@ -144,9 +146,15 @@ var run: KitRun
 var state: State
 ## On Braize, between two of them; null on Roshar.
 var hold: KitHold
+## The days before they come, or null once they are there.
+var days: KitDays
+## What stands there for each lesson, or null on Braize.
+var taught: KitTaught
 
 var _due: int = 0
 var _told: int = 0
+## The road the next Fused comes down.
+var _road: int = 0
 var _clock: float = 0.0
 var _with_him: Array[KitUnit] = []
 var _with_left: float = 0.0
@@ -364,6 +372,13 @@ func give_ways() -> void:
 func begin() -> void:
 	give_ways()
 	run.fused.fell.connect(_on_fused_fell)
+	if not is_hold():
+		taught = KitTaught.new(self)
+		add_child(taught)
+		taught.set_out(true)
+	if state.part == Part.TEACH:
+		days = KitDays.new(self)
+		add_child(days)
 	if is_hold():
 		hold = KitHold.new(self)
 		add_child(hold)
@@ -377,9 +392,22 @@ func tick(delta: float) -> void:
 		return
 	_send_fused()
 	_mend(delta)
+	show_lessons(delta)
+
+
+## Whoever stands with him or before the place, and the walls.
+func show_lessons(delta: float) -> void:
 	_tick_with_him(delta)
 	_tick_slings(delta)
 	_tick_walls()
+
+
+## They have learned something: whatever there is more of now comes at once.
+func lay_out() -> void:
+	_with_left = 0.0
+	_slings_left = 0.0
+	_walls_wait = true
+	taught.set_out(false)
 
 
 # --- what is different ------------------------------------------------------------
@@ -436,13 +464,15 @@ func _send_fused() -> void:
 	var early: float = TUNING.signals_before if level(&"signals") > 0 else 0.0
 	if _told <= _due and _clock >= times[_due] - early:
 		_told = _due + 1
+		_road = run.rng.randi() % run.layout.roads.size()
+		taught.light(_road)
 		comes.emit(kind_at(_due))
 		run.say(KitText.FUSED_COMES % KitText.FUSED[kind_at(_due)][0] if early <= 0.0 else KitText.FUSED_SOON % [roundi(early), KitText.FUSED[kind_at(_due)][0]])
 	if _clock < times[_due] or run.fused.ones.size() >= TUNING.fused_most:
 		return
 	var kind: StringName = kind_at(_due)
 	_due += 1
-	send_one(kind, TUNING.fused_tougher[state.at])
+	send_one(kind, TUNING.fused_tougher[state.at], _road)
 
 
 func kind_at(which: int) -> StringName:
@@ -450,8 +480,7 @@ func kind_at(which: int) -> StringName:
 
 
 ## One of them comes down a road, some way off from him.
-func send_one(kind: StringName, tougher: float) -> KitFused.One:
-	var road: int = run.rng.randi() % run.layout.roads.size()
+func send_one(kind: StringName, tougher: float, road: int = run.rng.randi() % run.layout.roads.size()) -> KitFused.One:
 	var lights: int = maxi(1, TUNING.fused_lights[state.at])
 	var one: KitFused.One = run.fused.send(kind, _on_the_way(road), tougher, lights)
 	if one == null:
@@ -464,11 +493,13 @@ func send_one(kind: StringName, tougher: float) -> KitFused.One:
 
 ## Down that road as far as he can see who it is.
 func _on_the_way(road: int) -> Vector3:
+	var on_it: Variant = _along(run.layout.roads[road].points, FUSED_FROM)
+	if on_it != null:
+		return on_it[0]
 	var well: Vector3 = run.well_at()
-	var from: Vector3 = run._wave_from(road)
-	var way: Vector3 = from - well
+	var way: Vector3 = run._wave_from(road) - well
 	way.y = 0.0
-	return well + way.normalized() * minf(way.length(), 46.0)
+	return well + way.normalized() * minf(way.length(), FUSED_FROM)
 
 
 func _on_fused_fell(kind: StringName, _seconds: float) -> void:
@@ -565,7 +596,7 @@ func _tick_walls() -> void:
 	if many == 0 or run.over:
 		return
 	var quiet: bool = run.wave == 0 or run.progress.in_spell()
-	if quiet and _walls_wait and _clock > 1.0:
+	if quiet and _walls_wait and (_clock > 1.0 or days):
 		_walls_wait = false
 		_raise(many)
 	elif not quiet:
@@ -603,16 +634,17 @@ func wall_places(many: int) -> Array[Array]:
 	return out
 
 
-## So far down that road from the Well: where, and which way it goes there.
+## So far from what he guards down that road: where, and which way it goes there. A road's
+## points begin at the near end (KitRoad).
 func _along(line: PackedVector2Array, far: float) -> Variant:
-	var well := Vector2(run.well_at().x, run.well_at().z)
-	for i in range(line.size() - 1, 0, -1):
-		var a: Vector2 = line[i]
-		var b: Vector2 = line[i - 1]
-		if b.distance_to(well) >= far:
-			var share: float = clampf((far - a.distance_to(well)) / maxf(b.distance_to(well) - a.distance_to(well), 0.1), 0.0, 1.0)
-			var at: Vector2 = a.lerp(b, share)
+	var a := Vector2(run.well_at().x, run.well_at().z)
+	for b in line:
+		var long: float = a.distance_to(b)
+		if long >= far:
+			var at: Vector2 = a.lerp(b, far / long)
 			return [Vector3(at.x, 0.0, at.y), KitTaln.bearing_of(Vector3(b.x - a.x, 0.0, b.y - a.y))]
+		far -= long
+		a = b
 	return null
 
 

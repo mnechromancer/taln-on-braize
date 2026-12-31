@@ -10,6 +10,8 @@ const CARD_HIGH := 172.0
 const WIDE := KitMenu.TILES_WIDTH
 
 var menu: KitMenu
+## Which screen has counted its people already.
+var _counted: String = ""
 
 
 func _init(of: KitMenu) -> void:
@@ -26,6 +28,22 @@ static func place_name(of: KitCycle.State) -> String:
 
 # --- before it --------------------------------------------------------------------
 
+## Where he goes on.
+static func where(now: KitCycle.State) -> String:
+	return KitText.CYCLE_TO_HOLD if now.part in [KitCycle.Part.HOLD, KitCycle.Part.WAY, KitCycle.Part.AFTER] else place_name(now)
+
+
+## What waits for him there: how long it is until they come, and how many people there are.
+static func waits(now: KitCycle.State) -> String:
+	var people: String = KitText.CYCLE_PEOPLE % thousands(now.people)
+	match now.part:
+		KitCycle.Part.TEACH:
+			return "%s, %s" % [KitText.counted(KitText.CYCLE_DAYS % now.days), people]
+		KitCycle.Part.FIGHT:
+			return "%s, %s" % [KitText.CYCLE_TODAY, people]
+	return people
+
+
 ## On with the one he is in, or a new one. on: the row he comes back to.
 func ask(on: int = 0) -> void:
 	var meta: Meta = Meta.state()
@@ -38,8 +56,7 @@ func ask(on: int = 0) -> void:
 		facts.add_child(MenuLook.fact(&"people", KitText.CYCLE_BEST % thousands(meta.cycle_best)))
 		facts.add_child(MenuLook.fact(&"tally", KitText.CYCLE_TIMES[1] if meta.cycle_times == 1 else KitText.CYCLE_TIMES[2] % meta.cycle_times))
 	if now:
-		menu._row(KitText.CYCLE_ON % (KitText.CYCLE_TO_HOLD if now.part in [KitCycle.Part.HOLD, KitCycle.Part.WAY, KitCycle.Part.AFTER] else place_name(now)),
-				"", MenuLook.HONOR, go_on.bind(now), &"go_on")
+		menu._row(KitText.CYCLE_ON % where(now), waits(now), MenuLook.HONOR, go_on.bind(now), &"go_on")
 		menu._row(KitText.CYCLE_OVER, KitText.CYCLE_OVER_LINE, MenuLook.DIM, _begin_anew, &"again")
 	else:
 		menu._row(KitText.CYCLE_BEGIN, "", MenuLook.HONOR, _begin_anew, &"go_on")
@@ -58,16 +75,18 @@ func _begin_anew() -> void:
 	go_on(one)
 
 
-## Whatever comes next. just_now: the run that led there is still behind the screen.
-func go_on(of: KitCycle.State, just_now: bool = false) -> void:
+## Whatever comes next.
+func go_on(of: KitCycle.State) -> void:
 	match of.part:
 		KitCycle.Part.TEACH:
 			if KitCycle.wants_kit(of):
 				_ask_kit(of)
-			else:
+			elif is_there(of):
 				_ask_lesson(of)
+			else:
+				_go(of)
 		KitCycle.Part.FIGHT:
-			if just_now:
+			if is_there(of):
 				_ask_lesson(of)
 			else:
 				_go(of)
@@ -83,9 +102,18 @@ func go_on(of: KitCycle.State, just_now: bool = false) -> void:
 			_done(of)
 
 
+## Whether this is the place, and the days before it (KitDays).
+func is_there(of: KitCycle.State) -> bool:
+	var here: KitCycle = menu.run.cycle
+	return here != null and here.days != null and here.state == of
+
+
 # --- a run of it ------------------------------------------------------------------
 
 func _go(of: KitCycle.State) -> void:
+	if is_there(of):
+		menu.run.cycle.days.end()
+		return
 	if KitCycle.map_of(of) == menu.run.layout.id and not menu.run.over and menu.run.hand == null:
 		begin(of)
 		return
@@ -105,6 +133,9 @@ func begin(of: KitCycle.State) -> void:
 		run.story.begin(run.story.tuning.station(KitCycle.TUNING.places[of.at]))
 	run.show_place()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if here.days:
+		here.days.begin()
+		_ask_lesson(of)
 
 
 # --- a kit, and what he teaches ---------------------------------------------------
@@ -136,6 +167,8 @@ func _ask_lesson(of: KitCycle.State, last: StringName = &"") -> void:
 	menu._column.add_child(MenuLook.label(KitText.CYCLE_TEACH if due else KitText.CYCLE_TAUGHT, 20, MenuLook.HONOR))
 	_lesson_tiles(of, func(lesson: StringName) -> void:
 		KitCycle.teach(of, lesson)
+		if is_there(of):
+			menu.run.cycle.days.taught(lesson)
 		_ask_lesson(of, lesson), func(lesson: StringName) -> bool: return KitCycle.can_teach(of, lesson) and due, true)
 	menu._into = menu._column
 	if not due:
@@ -170,6 +203,7 @@ func _lesson_tiles(of: KitCycle.State, does: Callable, can: Callable, next: bool
 func _ask_after(of: KitCycle.State) -> void:
 	menu._open(&"cycle_after", KitText.CYCLE_LIVED % [thousands(of.people), thousands(of.before)], "")
 	menu._column.add_child(CyclePath.new(of, WIDE))
+	_people(of, func(people: int) -> String: return KitText.CYCLE_LIVED % [thousands(people), thousands(of.before)])
 	var facts: HBoxContainer = _facts()
 	facts.add_child(MenuLook.fact(KitText.station(KitCycle.TUNING.places[of.at]).icon, KitText.CYCLE_STOOD % roundi(of.stood * 100.0)))
 	for kind in of.downed:
@@ -233,6 +267,9 @@ func _ask_hold(of: KitCycle.State) -> void:
 func _ask_years(of: KitCycle.State) -> void:
 	menu._open(&"cycle_years", KitText.counted(KitText.CYCLE_YEARS % of.years[-1]), "")
 	menu._column.add_child(CyclePath.new(of, WIDE))
+	_people(of, func(people: int) -> String:
+		var gone: float = 1.0 if of.people == of.before else float(people - of.before) / (of.people - of.before)
+		return KitText.counted(KitText.CYCLE_YEARS % roundi(of.years[-1] * gone)))
 	var facts: HBoxContainer = _facts()
 	facts.add_child(MenuLook.fact(&"time", KitText.CYCLE_HELD % [of.held[-1] / 60, of.held[-1] % 60]))
 	facts.add_child(MenuLook.fact(&"people", KitText.CYCLE_GROWN % [thousands(of.before), thousands(of.people)]))
@@ -265,6 +302,17 @@ func _done(of: KitCycle.State) -> void:
 
 
 # --- pieces of them ---------------------------------------------------------------
+
+## Who there is now, as a row of them, and the title goes along with it. Once for each time
+## he comes to that screen: after a lesson he picks there it stands as it is.
+func _people(of: KitCycle.State, says: Callable) -> void:
+	var here: String = "%d %d" % [of.at, of.part]
+	var row := PeopleLeft.new(of.before, of.people, here == _counted)
+	_counted = here
+	var title := menu._column.get_child(0) as Label
+	row.counted.connect(func(people: int) -> void: title.text = says.call(people))
+	menu._column.add_child(row)
+
 
 func _stop_row() -> void:
 	menu._row(KitText.CYCLE_STOP, KitText.CYCLE_STOP_LINE, MenuLook.DIM, menu._start_over, &"back")
