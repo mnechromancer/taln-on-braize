@@ -159,7 +159,7 @@ void fragment() {
 		vec3 dull = is_plain ? c : mix(vec3(dot(c, vec3(0.3, 0.5, 0.2))) * 0.45, c, left);
 		vec3 facing = normalize(right * facing_card.x + upward * facing_card.y + toward * facing_card.z);
 		vec3 shown = mix(card_steps(card_shown(dull, at, facing, bare, CAMERA_POSITION_WORLD.y < 0.0)), c * 1.05, left);
-		shown = mix(shown, vec3(1.0, 0.95, 0.88), step(age, flash));
+		shown = card_flash(shown, step(age, flash), size.y * big);
 		EMISSION = to_light(shown);
 		ALBEDO = to_light(dull) * (1.0 - left) * mix(1.0, 0.8 * kit_daylight(at), kit_day);
 	}

@@ -241,6 +241,14 @@ func _check_view() -> void:
 	run.shake(1.0)
 	await _ticks(4)
 	var shaken: float = still.z.angle_to(camera.view_camera().global_basis.z)
+	page.picture.change(&"flashes", -1)
+	var half: float = PlaySettings.flashes
+	page.picture.change(&"flashes", -1)
+	page.picture.change(&"flashes", -1)
+	var none: float = PlaySettings.flashes
+	page.picture.change(&"flashes", 1)
+	page.picture.change(&"flashes", 1)
+	_check("View: how white they get: no, a little, yes", half == PlaySettings.FLASHES[1] and none == 0.0 and PlaySettings.flashes == 1.0, "%.1f %.1f" % [half, none])
 	_check("View: it doesn't shake if he wants none", never < 0.0005 and shaken > 0.002, "%.4f, %.4f with it" % [never, shaken])
 
 
@@ -369,10 +377,11 @@ func _check_kept() -> void:
 	PlaySettings.mouse_speed = 1.5
 	PlaySettings.size = 2
 	PlaySettings.shake = 0.5
+	PlaySettings.flashes = 0.4
 	PlaySettings.keys = {&"kit_q": KEY_C}
 	PlaySettings.save()
 	PlaySettings.redirect(SETTINGS)
-	_check("Kept: what he set is there the next time", PlaySettings.mouse_speed == 1.5 and PlaySettings.size == 2 and PlaySettings.shake == 0.5
+	_check("Kept: what he set is there the next time", PlaySettings.mouse_speed == 1.5 and PlaySettings.size == 2 and PlaySettings.shake == 0.5 and PlaySettings.flashes == 0.4
 			and PlaySettings.keys == ({&"kit_q": KEY_C} as Dictionary[StringName, int]), str(PlaySettings.keys))
 	FileAccess.open(SETTINGS, FileAccess.WRITE).store_string('{ "sound": 99, "pixels": 12, "view": -700, "full": 4, "keys": { "kit_q": %d, "kit_w": 65, "kit_e": 0 } }' % KEY_ESCAPE)
 	PlaySettings.redirect(SETTINGS)

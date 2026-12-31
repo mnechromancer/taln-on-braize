@@ -11,7 +11,7 @@ const SHADER := preload("res://shaders/kit_card_piece.gdshader")
 ## Across and up. The shader has the same two.
 const GRID := Vector2i(2, 3)
 ## What is said to it as to the cards.
-const SAME: Array[StringName] = [&"pictures", &"inks", &"grain", &"foe_inks", &"army_inks", &"foe_line", &"army_line"]
+const SAME: Array[StringName] = [&"pictures", &"inks", &"grain", &"foe_inks", &"army_inks", &"foe_line", &"army_line", &"flash_big"]
 
 static var tuning: KitPiecesTuning = preload("res://data/tuning/kits/kit_pieces_tuning.tres")
 

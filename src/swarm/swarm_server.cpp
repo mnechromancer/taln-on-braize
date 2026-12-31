@@ -162,7 +162,7 @@ void SwarmServer::_process(double p_delta) {
 		w += slot.floats - kFloatsPerInstance;
 		w[12] = phase[i];
 		w[13] = flash_time > 0.0 ? float(hit_flash[i] / flash_time) : 0.0f;
-		w[14] = float(std::max(0.0, age[i] - (1.0 - alpha) * step));
+		w[14] = float(shown_age(i, alpha));
 		// Rooted amount: 1 while rooted, easing to 0 over the root's last root_fade_time;
 		// plus 10 while a commander's buff holds and 20 while infected (the shader unpacks them).
 		float rooted = 0.0f;
@@ -1038,6 +1038,16 @@ bool SwarmServer::is_enemy_alive(int p_index) const {
 Vector3 SwarmServer::get_enemy_position(int p_index) const {
 	ERR_FAIL_INDEX_V(p_index, capacity, Vector3());
 	return alive[p_index] ? position[p_index] : Vector3();
+}
+
+// Never more than 1: the cards' shader takes what is over that for somebody who is none of the swarm.
+double SwarmServer::shown_age(int p_index, double p_alpha) const {
+	return std::clamp(age[p_index] - (1.0 - p_alpha) * _step_length(), 0.0, 1.0);
+}
+
+double SwarmServer::get_enemy_shown_age(int p_index) const {
+	ERR_FAIL_INDEX_V(p_index, capacity, 0.0);
+	return alive[p_index] ? shown_age(p_index, 1.0) : 0.0;
 }
 
 Vector3 SwarmServer::get_enemy_seen(int p_index) const {
@@ -2265,6 +2275,7 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_enemy_alive", "index"), &SwarmServer::is_enemy_alive);
 	ClassDB::bind_method(D_METHOD("get_enemy_position", "index"), &SwarmServer::get_enemy_position);
 	ClassDB::bind_method(D_METHOD("get_enemy_seen", "index"), &SwarmServer::get_enemy_seen);
+	ClassDB::bind_method(D_METHOD("get_enemy_shown_age", "index"), &SwarmServer::get_enemy_shown_age);
 	ClassDB::bind_method(D_METHOD("get_enemy_root_time", "index"), &SwarmServer::get_enemy_root_time);
 	ClassDB::bind_method(D_METHOD("get_enemy_slow_time", "index"), &SwarmServer::get_enemy_slow_time);
 	ClassDB::bind_method(D_METHOD("get_enemy_type_id", "index"), &SwarmServer::get_enemy_type_id);

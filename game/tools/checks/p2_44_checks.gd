@@ -36,6 +36,7 @@ func _run() -> void:
 	await _check_moves()
 	await _check_drawn_back()
 	await _check_pieces()
+	await _check_age()
 	await _check_struck()
 	await _check_army()
 	await _check_behind()
@@ -193,6 +194,18 @@ func _texels(place: Color, of: FigurePictures = pictures) -> Dictionary:
 	return {"image": image, "size": size, "from": from, "doubled": int(place.b) / 4096}
 
 
+# The shader takes an age over 1.5 for one of the people on Roshar, who have no side:
+# whoever of theirs was up for longer had the dark line then, not their own.
+func _check_age() -> void:
+	var slot: int = run.send(run.walker, OPEN + Vector3(0, 0, -9.0), 60.0)
+	await _ticks(2)
+	var young: float = swarm.get_enemy_shown_age(slot)
+	await _seconds(2.0)
+	_check("Whose it is: one of theirs stays theirs however long it is up", young > 0.0 and young < 0.2 and swarm.is_enemy_alive(slot)
+			and is_equal_approx(swarm.get_enemy_shown_age(slot), 1.0), "%.2f, then %.2f" % [young, swarm.get_enemy_shown_age(slot)])
+	swarm.clear_all()
+
+
 func _check_picture() -> void:
 	var figure: int = pictures.find_figure(&"taln")
 	var still: PackedFloat32Array = FigurePoses.pose()
@@ -217,6 +230,15 @@ func _check_picture() -> void:
 			wrong += int(texel.a8 == 0 or Vector2(texel.g8 - 128, texel.b8 - 128).length() > 129.0)
 	_check("Each pixel has one ink, a way it looks and a place in depth, or nothing at all", wrong == 0 and inks.size() >= 5
 			and filled > size.x * size.y / 4, "%d of %d filled, %d inks, %d wrong" % [filled, size.x * size.y, inks.size(), wrong])
+	# By an ink's number the shader knows whose line goes round it.
+	var theirs: int = figures.material.get_shader_parameter("foe_inks")
+	var armys: int = figures.material.get_shader_parameter("army_inks")
+	var his: Vector2i = _inks_of(&"taln")
+	var foe: Vector2i = _inks_of(&"kit_walker")
+	var plate: Vector2i = _inks_of(&"kit_duelist_plate")
+	var ally: Vector2i = _inks_of(&"kit_shield")
+	_check("Whose it is: nobody is drawn with an ink of the other side, not even one with a plate of his on", foe.y <= theirs and plate.y <= theirs
+			and ally.x > theirs and ally.y <= armys and his.x > armys, "theirs to %d, the army's to %d: a walker %s, one with his plate %s, a shield %s, he %s" % [theirs, armys, foe, plate, ally, his])
 	# His gem is on his chest: seen from the front, not from behind.
 	var gem: int = _ink_like(KitLook.PALETTE.color(&"stoneward_light"), FigureModel.Kind.HALF_LIT)
 	var front: Dictionary = _texels(pictures.place(figure, still, pictures.get_sides() / 2, 0, 0))
@@ -243,6 +265,20 @@ func _count(image: Image, ink: int) -> int:
 
 
 ## An ink there is by its colour: asking for it again gives its number and adds nothing.
+## The least and the greatest number among the inks of a figure, from four sides.
+func _inks_of(called: StringName) -> Vector2i:
+	var figure: int = pictures.find_figure(called)
+	var least := Vector2i(256, 0)
+	for side in 4:
+		var image: Image = _texels(pictures.place(figure, FigurePoses.pose(), side * pictures.get_sides() / 4, 0, 0)).image
+		for y in image.get_height():
+			for x in image.get_width():
+				var ink: int = image.get_pixel(x, y).r8
+				if ink > 0:
+					least = Vector2i(mini(least.x, ink), maxi(least.y, ink))
+	return least
+
+
 func _ink_like(color: Color, kind: FigureModel.Kind) -> int:
 	return pictures.add_ink(color, kind, kind >= FigureModel.Kind.HALF_LIT)
 

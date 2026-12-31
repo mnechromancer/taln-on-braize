@@ -1944,6 +1944,17 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.80 — 2026-12-30 (P2-169: how white they get is up to the player; whose line is whose)
+
+With v2.78 a landing among thirty turns thirty of them white at once. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A row on the Picture page, "They flash white when hit": no, a little (0.4), yes. It counts for everybody who is struck, for Taln and for the pieces of whoever fell | `PlaySettings.flashes`, `kit_flash`, `card_flash` in `kit_card.gdshaderinc` | Some people can't look at flashes, and nothing said how to turn them down |
+| 2 | Whoever is more than 2.4 m high breaks apart less white, as he already flashed less | `flash_big` for the pieces | A Fortress guard before the eye was a white wall |
+| 3 | A fault since v1.89: one of theirs had their violet line for 1.5 seconds and a dark one after that. The shader takes an age over 1.5 for one of the people on Roshar, who have no side. The swarm says no more than 1 now | `SwarmServer::shown_age`, `get_enemy_shown_age` | v1.63 gave each side its own line so that he can tell them apart in a crowd |
+| 4 | A fault since v2.74: his pale plate had their line round it, since an elite with that plate on came first and the two shared an ink. No ink goes over from one side to the next | `FigurePictures.next_side`, `KitFigures` | The same |
+
 ### v2.79 — 2026-12-30 (P2-168: a blow at him shows in his body)
 
 A Brute's fist took a sixth of his Health and all one saw of it was a pale flash. When he went down he was on one knee from one picture to the next. My idea, not ruled.

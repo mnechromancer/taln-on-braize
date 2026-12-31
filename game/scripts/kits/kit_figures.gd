@@ -83,8 +83,10 @@ func set_up(of: KitRun) -> void:
 	if run.layout.goal == KitMapLayout.Goal.TOWN:
 		_read_copy()
 	material.set_shader_parameter("foe_inks", _last_ink)
+	pictures.next_side()
 	_read_army()
 	material.set_shader_parameter("army_inks", _last_ink)
+	pictures.next_side()
 	_add(&"taln", _him(), ["Taln", "Gem"], KitLook.Whose.TALN)
 	if run.layout.goal == KitMapLayout.Goal.WELL and KitWear.tuning.on:
 		for times in range(1, KitWear.tuning.after.size() + 1):

@@ -76,6 +76,8 @@ public:
 
 	// An ink; the same one twice gets the same number. Alpha is its kind, as the shader reads it.
 	int add_ink(const Color &p_color, int p_kind, bool p_lit);
+	// Whoever is added from here on shares no ink with those before: by its number the shader knows whose it is.
+	void next_side() { side_from = inks.size(); }
 	// A figure facing -Z: three corners a triangle, an ink and a part each triangle, and hip, knee, shoulder, elbow,
 	// neck and cloth as (y, z). coarse: doublings of its pixels at every distance.
 	int add_figure(const StringName &p_name, const PackedVector3Array &p_corners, const PackedByteArray &p_inks,
@@ -216,6 +218,7 @@ private:
 	std::vector<Figure> figures;
 	std::vector<Color> inks; // From 1.
 	std::vector<uint8_t> lit;
+	size_t side_from = 1;
 	std::vector<Layer> layers;
 	std::vector<int> open; // Being filled, the newest first.
 	std::unordered_map<uint64_t, Slot> known;

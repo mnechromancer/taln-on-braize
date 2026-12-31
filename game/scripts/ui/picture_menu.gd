@@ -14,6 +14,7 @@ const LIST: Array[Array] = [
 	[&"fine", UiText.SETTINGS_FINE, &"glow"],
 	[&"view", UiText.SETTINGS_VIEW, &"eye"],
 	[&"shake", UiText.SETTINGS_SHAKE, &"rumble"],
+	[&"flashes", UiText.SETTINGS_FLASHES, &"flash"],
 ]
 
 ## What the camera's tuning has, up and down (degrees): the row says it left and right.
@@ -56,6 +57,9 @@ func _value(id: StringName) -> Array:
 		&"shake":
 			var step: int = PadSettings.step_of(PlaySettings.SHAKES, PlaySettings.shake)
 			return [UiText.SETTINGS_SHAKES[step], step, PlaySettings.SHAKES.size()]
+		&"flashes":
+			var step: int = PadSettings.step_of(PlaySettings.FLASHES, PlaySettings.flashes)
+			return [UiText.SETTINGS_SHAKES[step], step, PlaySettings.FLASHES.size()]
 	return []
 
 
@@ -77,6 +81,8 @@ func _turn(id: StringName, by: int) -> void:
 			PlaySettings.view = SettingsMenu.step(PlaySettings.VIEWS, PlaySettings.view, by)
 		&"shake":
 			PlaySettings.shake = SettingsMenu.step(PlaySettings.SHAKES, PlaySettings.shake, by)
+		&"flashes":
+			PlaySettings.flashes = SettingsMenu.step(PlaySettings.FLASHES, PlaySettings.flashes, by)
 	PlaySettings.save()
 	PlaySettings.apply(get_window())
 	turned.emit(id)

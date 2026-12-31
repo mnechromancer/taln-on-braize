@@ -605,72 +605,76 @@
    96,
    144
   ],
-  "gyro": [
+  "flash": [
    112,
    144
   ],
-  "gyro_speed": [
+  "gyro": [
    128,
    144
   ],
-  "stick": [
+  "gyro_speed": [
    144,
    144
   ],
-  "keys": [
+  "stick": [
    160,
    144
   ],
-  "said": [
+  "keys": [
    176,
    144
   ],
-  "march": [
+  "said": [
    192,
    144
   ],
-  "music": [
+  "march": [
    208,
    144
   ],
-  "moments": [
+  "music": [
    224,
    144
   ],
-  "roshar": [
+  "moments": [
    240,
    144
   ],
-  "storm": [
+  "roshar": [
    0,
    160
   ],
-  "town": [
+  "storm": [
    16,
    160
   ],
-  "copies": [
+  "town": [
    32,
    160
   ],
-  "ferry": [
+  "copies": [
    48,
    160
   ],
-  "water": [
+  "ferry": [
    64,
    160
   ],
-  "auntie": [
+  "water": [
    80,
    160
   ],
-  "lake": [
+  "auntie": [
    96,
    160
   ],
-  "fish": [
+  "lake": [
    112,
+   160
+  ],
+  "fish": [
+   128,
    160
   ]
  },

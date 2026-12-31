@@ -110,7 +110,7 @@ void FigurePictures::forget() {
 
 int FigurePictures::add_ink(const Color &p_color, int p_kind, bool p_lit) {
 	const Color ink(p_color.r, p_color.g, p_color.b, float(p_kind * 51) / 255.0f);
-	for (size_t i = 1; i < inks.size(); ++i) {
+	for (size_t i = side_from; i < inks.size(); ++i) {
 		if (inks[i].is_equal_approx(ink) && lit[i] == uint8_t(p_lit)) {
 			return int(i);
 		}
@@ -783,6 +783,7 @@ void FigurePictures::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_lift_step", "degrees"), &FigurePictures::set_lift_step);
 	ClassDB::bind_method(D_METHOD("get_lift_step"), &FigurePictures::get_lift_step);
 	ClassDB::bind_method(D_METHOD("add_ink", "color", "kind", "lit"), &FigurePictures::add_ink);
+	ClassDB::bind_method(D_METHOD("next_side"), &FigurePictures::next_side);
 	ClassDB::bind_method(D_METHOD("add_figure", "name", "corners", "inks", "parts", "joints", "coarse"), &FigurePictures::add_figure);
 	ClassDB::bind_method(D_METHOD("find_figure", "name"), &FigurePictures::find_figure);
 	ClassDB::bind_method(D_METHOD("figure_count"), &FigurePictures::figure_count);

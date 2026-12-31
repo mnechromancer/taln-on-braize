@@ -13,6 +13,8 @@ const SIZES: Array[float] = [0.85, 1.0, 1.2, 1.45]
 ## Degrees up and down more than the camera's tuning has.
 const VIEWS: Array[float] = [-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0]
 const SHAKES: Array[float] = [0.0, 0.5, 1.0]
+## How white somebody gets who is struck.
+const FLASHES: Array[float] = [0.0, 0.4, 1.0]
 const LOUDEST := 10
 ## The music as the game comes: there is room above it.
 const MUSIC := 7
@@ -48,6 +50,7 @@ static var stays: bool = false
 static var answers: bool = true
 static var view: float = 0.0
 static var shake: float = 1.0
+static var flashes: float = 1.0
 ## The keys he has changed: a code for each action (KeySettings).
 static var keys: Dictionary[StringName, int] = {}
 
@@ -79,6 +82,7 @@ static func read() -> void:
 	answers = true
 	view = 0.0
 	shake = 1.0
+	flashes = 1.0
 	keys.clear()
 	var d: Dictionary = SaveFile.read(_path)
 	full = clampi(int(d.get("full", full)), -1, 1)
@@ -94,6 +98,7 @@ static func read() -> void:
 	answers = bool(d.get("answers", answers))
 	view = clampf(float(d.get("view", view)), VIEWS[0], VIEWS[-1])
 	shake = clampf(float(d.get("shake", shake)), 0.0, 1.0)
+	flashes = clampf(float(d.get("flashes", flashes)), 0.0, 1.0)
 	var his: Variant = d.get("keys", {})
 	if his is Dictionary:
 		for action: String in his:
@@ -104,7 +109,7 @@ static func read() -> void:
 static func save() -> void:
 	SaveFile.write(_path, {
 		"full": full, "size": size, "fine": fine, "pixels": pixels, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
-		"turned_round": turned_round, "stays": stays, "answers": answers, "view": view, "shake": shake, "keys": keys,
+		"turned_round": turned_round, "stays": stays, "answers": answers, "view": view, "shake": shake, "flashes": flashes, "keys": keys,
 	})
 
 
@@ -113,6 +118,7 @@ static func save() -> void:
 ## The window, the size of what stands on it, how loud it is, and his keys.
 static func apply(to: Window) -> void:
 	KeySettings.put()
+	RenderingServer.global_shader_parameter_set(&"kit_flash", flashes)
 	if full >= 0 and is_full(to) != (full == 1):
 		show_full(to, full == 1)
 	var scale: float = scale_in(to.size)

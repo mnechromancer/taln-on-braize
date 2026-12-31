@@ -505,6 +505,10 @@ kit_marks_on={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 1)
 }
+kit_flash={
+"type": "float",
+"value": 1.0
+}
 kit_day={
 "type": "float",
 "value": 0.0

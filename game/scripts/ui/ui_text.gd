@@ -292,7 +292,8 @@ const SETTINGS_ALL := "on"
 const SETTINGS_FAST := "off, it runs faster"
 const SETTINGS_VIEW := "How much you see"
 const SETTINGS_SHAKE := "The view shakes"
-## By PlaySettings.SHAKES.
+const SETTINGS_FLASHES := "They flash white when hit"
+## By PlaySettings.SHAKES and FLASHES.
 const SETTINGS_SHAKES: Array[String] = ["no", "a little", "yes"]
 const SETTINGS_MOUSE := "Mouse speed"
 const SETTINGS_UP := "Mouse forward"

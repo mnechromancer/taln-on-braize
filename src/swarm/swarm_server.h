@@ -122,6 +122,8 @@ public:
 	// Where it is drawn in this frame, between its last two steps: whatever is
 	// shown on it or over it goes by this one, or it moves in jerks.
 	Vector3 get_enemy_seen(int p_index) const;
+	double shown_age(int p_index, double p_alpha) const;
+	double get_enemy_shown_age(int p_index) const;
 	// Checks: seconds of root and slow left on the enemy in this slot.
 	double get_enemy_root_time(int p_index) const;
 	double get_enemy_slow_time(int p_index) const;
