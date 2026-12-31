@@ -144,7 +144,7 @@ func _check_lane() -> void:
 	_check("Lane: all of it is one to be out of, from the first", charge.clear_of(home + Vector3(0.0, 0.0, 5.0), 0.0) != null, "")
 	_check("Lane: it marks one at him, and past him", charge.step == KitCharge.MARKS and charge.way.dot(Vector3.BACK) > 0.99 and charge.long > 16.0 + tuning.past - 1.5,
 			"%.0f m" % charge.long)
-	_check("Lane: it is on the ground, under a sound that ends when it runs", run.fx._lane.visible, "")
+	_check("Lane: it is on the ground, under a sound that ends when it runs", run.fx._lanes[null].visible, "")
 	taln.reset_body(home + Vector3(6.0, 0.0, 16.0))
 	await _ticks(5)
 	_check("Lane: at first it follows him", charge.way.angle_to(before) > 0.2 and not charge.is_set(), "%.2f rad" % charge.way.angle_to(before))
@@ -165,7 +165,7 @@ func _check_out_of_it() -> void:
 	var went: float = breaker.global_position.distance_to(home)
 	_check("Beside it: it runs to the lane's end and he is not touched", absf(went - charge.long) < 0.2 and taln.health.current == health and charge.over_him == 0, "%.0f m" % went)
 	_check("Beside it: its front is in the ground, every eye open", (breaker.clast as KitRam).stuck == 1.0 and breaker.open_left.all(func(left: float) -> bool: return left > 1.0), "")
-	_check("Beside it: the lane is gone", not run.fx._lane.visible, "")
+	_check("Beside it: the lane is gone", not run.fx._lanes[null].visible, "")
 	await _ticks(2)
 	var hp: float = breaker.hp
 	breaker.hurt(100.0, breaker.global_position)
@@ -349,7 +349,7 @@ func _check_way() -> void:
 func _check_end() -> void:
 	breaker.hurt(1.0e9, breaker.global_position)
 	await _ticks(30)
-	_check("It falls: it comes apart, no lane, and the run is Held", not (breaker.clast as KitRam)._rubble.pieces.is_empty() and not run.fx._lane.visible and run.over
+	_check("It falls: it comes apart, no lane, and the run is Held", not (breaker.clast as KitRam)._rubble.pieces.is_empty() and not run.fx._lanes[null].visible and run.over
 			and Cycle.director().outcome == Cycle.Outcome.HELD, "")
 	await _open_it()
 	run.breaker_walks = true

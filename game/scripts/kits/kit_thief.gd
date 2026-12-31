@@ -56,7 +56,7 @@ func _init(of: KitRun) -> void:
 
 ## Whether it is so here: he has no plates to spare on Roshar, and practice is no run.
 func is_on() -> bool:
-	return tuning.on and run.layout.goal == KitMapLayout.Goal.WELL and not (run.practice.on or run.story.is_past() or run.story.is_quiet())
+	return tuning.on and run.layout.goal == KitMapLayout.Goal.WELL and not (run.practice.on or run.cycle != null or run.story.is_past() or run.story.is_quiet())
 
 
 ## Whether what happens here goes on in the next run.

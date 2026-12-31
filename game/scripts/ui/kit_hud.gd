@@ -17,6 +17,8 @@ const DIM := Color("8c867a")
 ## What the bars are, over the sky.
 const NAME := Color("aaa395")
 const DARK := Color("0b0b0e", 0.72)
+## So many ways a kit can have in its cell: the one he picked and what he learned.
+const WAYS_SHOWN := 4
 ## Behind what they say: a bright sky must not come through between small letters.
 const DARK_TALK := Color("0b0b0e", 0.8)
 ## Under the small map, whose marks are small: what stands behind it doesn't show.
@@ -325,7 +327,10 @@ func set_up() -> void:
 			if not by_itself:
 				(_used.get_or_add(kit.id, []) as Array).append(ability))
 	run.began.connect(func(first: StringName, _everything: bool) -> void:
-		if run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"well"):
+		if run.cycle and run.cycle.is_hold():
+			if Meta.state().know_kit_hint(&"hold"):
+				card(KitText.HOLD_CARD[0], KitText.HOLD_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"well")
+		elif run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"well"):
 			card(KitText.WELL_CARD[0], KitText.WELL_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"well")
 		# The one he begins with, the first time he ever has it.
 		var teaches: bool = Meta.state().know_kit_hint(StringName("kit." + first))
@@ -351,6 +356,7 @@ func set_up() -> void:
 			_told_won = true
 			card(KitText.WON, (KitText.WON_LINE % KitText.SIDES[run.layout.roads[road].id]).replace("  ", " "), KitLook.PALETTE.color(&"honor"), &"", &"summon"))
 	run.foes.met.connect(_on_met)
+	run.fused.met.connect(_on_fused_met)
 	run.thief.took.connect(func(_foe: KitFoes.Foe) -> void: _tell_plate(&"plate", KitText.PLATE_CARD))
 	run.thief.came.connect(func(_foe: KitFoes.Foe) -> void: _tell_plate(&"plate", KitText.PLATE_CARD))
 	run.thief.gave_back.connect(func() -> void: _tell_plate(&"plated", KitText.PLATED_CARD))
@@ -596,6 +602,8 @@ func _build_top() -> void:
 		cell.add_child(bar.plate)
 		cell.move_child(bar.plate, 1)
 		(bar.plate as Control).visible = false
+		bar["lights"] = KitLights.new()
+		(bar.does as Control).add_sibling(bar.lights)
 		_elites.append(bar)
 	_root.add_child(_build_talk())
 	_bet = KitBetChip.new()
@@ -909,8 +917,13 @@ func _build_kit() -> Control:
 	words.add_child(name_label)
 	var count := _text("", 13, TEXT)
 	words.add_child(count)
-	var knack: KitIcon = KitIcons.image(&"knack", 1)
-	words.add_child(knack)
+	# The one he picked, and what Fused have taught him.
+	var ways: Array[KitIcon] = []
+	for which in WAYS_SHOWN:
+		var one: KitIcon = KitIcons.image(&"knack", 1)
+		one.visible = false
+		words.add_child(one)
+		ways.append(one)
 	var harder: KitIcon = KitIcons.image(&"harder", 1)
 	words.add_child(harder)
 	var steps := _text("", 12, TEXT)
@@ -920,7 +933,7 @@ func _build_kit() -> Control:
 	var lock: KitIcon = KitIcons.image(&"shut", 1)
 	lock.visible = false
 	words.add_child(lock)
-	_kits.append({"lock": lock, "box": box, "style": style, "icon": icon, "name": name_label, "count": count, "knack": knack, "harder": harder, "steps": steps, "state": state})
+	_kits.append({"lock": lock, "box": box, "style": style, "icon": icon, "name": name_label, "count": count, "ways": ways, "harder": harder, "steps": steps, "state": state})
 	return box
 
 
@@ -1088,7 +1101,16 @@ func name_of(foe: KitFoes.Foe) -> String:
 	if not names_things():
 		return ""
 	var own: String = run.thief.name_of(foe) if foe.wears else ""
-	return own if own != "" else KitText.FOES[foe.type.id][0]
+	return own if own != "" else KitText.FUSED[foe.type.id][0] if foe is KitFused.One else KitText.FOES[foe.type.id][0]
+
+
+## A Fused has come near: what its lights are, the first time ever, and what this kind does.
+func _on_fused_met(kind: StringName) -> void:
+	var words: Array = KitText.FUSED[kind]
+	if Meta.state().know_kit_hint(kind):
+		card_now(words[0], words[1], KitLook.elite_gold(), kind)
+	if Meta.state().know_kit_hint(&"fused_lights"):
+		card_now(KitText.FUSED_LIGHTS[0], KitText.FUSED_LIGHTS[1], KitLook.elite_gold(), &"land_light")
 
 
 ## Told of one kind once, on a card; later its name is enough.
@@ -1396,7 +1418,7 @@ func _leave_out() -> void:
 	# Practising, the one he has before him is all there is to see to (P2-150).
 	for stone in run.all_stones():
 		var id: StringName = &"breaker" if stone.is_breaker else run.layout.roads[stone.road].id
-		(_bars[id].cell as CanvasItem).visible = not run.practice.on or stone == run.practice.stone
+		(_bars[id].cell as CanvasItem).visible = (not run.practice.on or stone == run.practice.stone) and not (run.cycle and run.cycle.hold)
 	(_bars[&"well"].cell as CanvasItem).visible = not run.practice.on
 	_without.visible = run.story.march != null and not run.story.is_quiet()
 	# At the very end there is nothing to see to any more.
@@ -1412,7 +1434,7 @@ func _leave_out() -> void:
 
 
 func _show_past() -> void:
-	var told: Dictionary = run.story.past.shown() if run.story.past else {}
+	var told: Dictionary = run.story.past.shown() if run.story.past else run.cycle.shown() if run.cycle else {}
 	(_past.cell as Control).visible = not told.is_empty()
 	if told.is_empty():
 		return
@@ -1425,14 +1447,16 @@ func _show_past() -> void:
 
 
 func _show_elites() -> void:
-	var there: Array[KitFoes.Foe] = run.foes.elites()
+	var there: Array[KitFoes.Foe] = run.bar_foes()
 	for i in _elites.size():
 		var bar: Dictionary = _elites[i]
 		(bar.cell as Control).visible = i < there.size()
 		if i >= there.size():
 			continue
 		_fill(bar, there[i].hp / there[i].most)
-		var state: String = run.foes.state_text(there[i])
+		var one := there[i] as KitFused.One
+		var state: String = run.fused.state_text(one) if one else run.foes.state_text(there[i])
+		(bar.lights as KitLights).one = one
 		(bar.icon as KitIcon).shown = there[i].type.id
 		(bar.name as Label).text = name_of(there[i])
 		(bar.plate as Control).visible = there[i].wears
@@ -1526,9 +1550,12 @@ func _show_kits() -> void:
 		(cell.name as Label).text = KitText.kit_key(i) if run.story.has_rule(KitStation.Rule.NAMES) else "%s  %s" % [KitText.kit_key(i), KitText.NAMES[kit.id]]
 		(cell.count as Label).text = kit.count_text()
 		(cell.count as Label).visible = not kit.count_text().is_empty()
-		(cell.knack as Control).visible = kit.knack != &""
-		if kit.knack != &"":
-			(cell.knack as KitIcon).shown = kit.knack
+		var ways: Array[StringName] = kit.all_ways()
+		for which in (cell.ways as Array).size():
+			var one: KitIcon = cell.ways[which]
+			one.visible = which < ways.size()
+			if one.visible:
+				one.shown = ways[which]
 		(cell.harder as Control).visible = kit.step > 0
 		(cell.steps as Label).visible = kit.step > 1
 		(cell.steps as Label).text = str(kit.step)
@@ -1820,6 +1847,9 @@ class KitMap:
 			draw_arc(at(run.well_at()), 8.0 + 12.0 * beat, 0.0, TAU, 24, Color(KitLook.foe_light(), 1.0 - beat), 2.0)
 		var threat: Color = KitLook.foe_light()
 		for foe in run.all_stones():
+			# On Braize between two Desolations there are none (KitHold).
+			if run.cycle and run.cycle.is_hold():
+				break
 			_picture(foe.icon(), at(foe.global_position), 0.45 if foe.is_shut or foe.is_down else 1.0)
 			if foe.is_down:
 				_cross(at(foe.global_position), 5.0, KitLook.PALETTE.color(&"honor"))
@@ -1830,7 +1860,7 @@ class KitMap:
 				draw_rect(Rect2((at(there) - Vector2.ONE).floor(), Vector2(3.0, 3.0)), threat)
 		if run.gates:
 			_draw_gates()
-		for foe in run.foes.elites():
+		for foe in run.bar_foes():
 			if not run.story.shows(foe.at):
 				continue
 			draw_rect(Rect2(at(foe.at) - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), KitLook.elite_gold())

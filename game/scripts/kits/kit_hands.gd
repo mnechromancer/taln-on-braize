@@ -114,6 +114,8 @@ func press(button: StringName) -> void:
 		_:
 			var ability: StringName = run.hand.ability_on(button)
 			if ability != &"" and run.hand.knows(ability):
+				if run.hand.again(ability):
+					return
 				if not _comes_later(button, run.hand.cooldowns.get(ability, 0.0)):
 					run.hand.press(ability)
 			elif button == &"f" and ability == &"":
@@ -238,6 +240,9 @@ func _space() -> void:
 				return
 			var at: Vector3 = taln.global_position
 			meteor.thrown = false
+			if run.hand.instead_of_leap():
+				done[&"space"] = true
+				return
 			if taln.leap():
 				done[&"space"] = true
 				run.hand.let_go()

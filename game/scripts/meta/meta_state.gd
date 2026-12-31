@@ -95,6 +95,11 @@ var march_third: Dictionary = {}
 var march_far: int = 0
 var march_times: int = 0
 var march_best: float = 0.0
+## The cycle of Desolations he is in (KitCycle.State), how often he has been through one,
+## and the most people that were alive at the end of one.
+var cycle: Dictionary = {}
+var cycle_times: int = 0
+var cycle_best: int = 0
 ## What he left on each map of Braize (P2-94, KitRemains), by KitMapLayout.id:
 ## numbers and names only, as the file has them.
 var left_there: Dictionary[StringName, Dictionary] = {}
@@ -403,6 +408,19 @@ func take_knack(kit: StringName, knack: StringName) -> void:
 	_changed()
 
 
+func keep_cycle(now: Dictionary) -> void:
+	cycle = now
+	_changed()
+
+
+## All five are behind him, and so many people live.
+func end_cycle(people: int, _years: int) -> void:
+	cycle = {}
+	cycle_times += 1
+	cycle_best = maxi(cycle_best, people)
+	_changed()
+
+
 ## The whole way as it stands, and as he began the last third of it. Empty: he is on none.
 func keep_march(now: Dictionary, third: Dictionary) -> void:
 	march = now
@@ -519,6 +537,9 @@ func _forget_story() -> void:
 	march_far = 0
 	march_times = 0
 	march_best = 0.0
+	cycle = {}
+	cycle_times = 0
+	cycle_best = 0
 	left_there.clear()
 	lights_out.clear()
 	goes_on = false
@@ -653,6 +674,9 @@ func load_state() -> void:
 		march_far = int(d.get("march_far", 0))
 		march_times = int(d.get("march_times", 0))
 		march_best = float(d.get("march_best", 0.0))
+		cycle = d.get("cycle", {})
+		cycle_times = int(d.get("cycle_times", 0))
+		cycle_best = int(d.get("cycle_best", 0))
 		var left: Dictionary = d.get("left_there", {})
 		for map: String in left:
 			left_there[StringName(map)] = left[map]
@@ -767,6 +791,9 @@ func save() -> void:
 		"march_far": march_far,
 		"march_times": march_times,
 		"march_best": march_best,
+		"cycle": cycle,
+		"cycle_times": cycle_times,
+		"cycle_best": cycle_best,
 		"left_there": _named(left_there),
 		"lights_out": _named(lights_out),
 		"goes_on": goes_on,

@@ -1995,6 +1995,21 @@ watch = [
     "game/data/map/kits/stations/", "game/data/tuning/kits/kit_story_tuning.tres", "game/data/tuning/kits/kit_run_tuning.tres",
 ]
 
+[suites.p2_173]
+script = "game/tools/checks/p2_173_checks.gd"
+about = "The cycle of Desolations: Fused with lights, six ways learned from them, teaching, a hold on Braize"
+watch = [
+    "game/scripts/kits/cycle/", "game/scripts/kits/kit_fused.gd", "game/scripts/kits/kit_knack.gd", "game/scripts/kits/kit.gd",
+    "game/scripts/kits/kit_run.gd", "game/scripts/kits/kit_taln.gd", "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/meteor_kit.gd", "game/scripts/kits/plague_kit.gd", "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_wall.gd", "game/scripts/kits/kit_husk.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_well.gd", "game/scripts/kits/past/", "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/cycle_path.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd",
+    "game/scripts/kits/kit_text.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/scripts/tuning/kit_fused_tuning.gd",
+    "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_fused_tuning.tres", "game/data/tuning/kits/kit_knack_tuning.tres",
+    "game/data/swarm/kits/", "game/data/map/kits/", "game/art/models/kit_fused.glb", "src/swarm/",
+]
+
 [suites.p2_170]
 script = "game/tools/checks/p2_170_checks.gd"
 about = "what he built comes down: a wall and a tower they break fall apart, one taken down goes back into the ground, a Cairn bursts, how many stones there are, that they are gone again, none of it when a run begins again or switched off"

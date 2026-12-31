@@ -6,6 +6,8 @@ const EVERY := 0.2
 const FLOOR := 0.3
 
 var plague: PlagueKit
+## By his own hand (Kit.art), or 0.
+var art: int = 0
 var radius: float = 0.0
 var left: float = 0.0
 ## Left by whoever burst (KitKnack.CLOUDS).
@@ -55,9 +57,11 @@ func _physics_process(delta: float) -> void:
 	if _next > 0.0:
 		return
 	_next = EVERY
+	plague.art = art
 	for slot: int in plague.near(global_position, radius):
 		plague.swarm.infect_enemy(slot, 1)
 		plague.swarm.slow_enemy(slot, plague.tuning.spore_slow, EVERY * 2.0)
+	plague.art = 0
 	for tower: KitTower in plague.run.towers_near(global_position, radius + 0.8):
 		if tower.foul_left <= 0.0:
 			plague.run.combo(&"foul", tower.global_position)

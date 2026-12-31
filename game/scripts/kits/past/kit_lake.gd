@@ -538,6 +538,10 @@ func number() -> float:
 	return baskets
 
 
+func stood() -> float:
+	return 1.0 - float(gone) / station.people
+
+
 func title() -> String:
 	return KitText.counted(KitText.LAKE_TITLE % baskets)
 

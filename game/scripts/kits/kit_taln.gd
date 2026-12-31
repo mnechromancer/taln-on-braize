@@ -40,6 +40,8 @@ signal struck(amount: float, from: Vector3)
 var struck_by: StringName = &""
 ## So much of a blow counts (KitStory.taken, PlaySettings.hard).
 var takes: float = 1.0
+## So many times as fast his Health comes back (KitCycle).
+var mends: float = 1.0
 
 ## Where he is told to run: flat, no longer than 1.
 var wish: Vector3 = Vector3.ZERO
@@ -48,6 +50,8 @@ var looks: float = 0.0
 var faces_look: bool = false
 ## A kit's hold on his run (sighted he walks): multiplies wish.
 var pace: float = 1.0
+## How much of the ground's hold on him is left as he slides (KitKnack.SLIDE).
+var grip: float = 1.0
 ## This many times as fast under the map (KitRun: a road whose outpost is down).
 var under_pace: float = 1.0
 var state: State = State.GROUND
@@ -154,7 +158,7 @@ func _physics_process(delta: float) -> void:
 		if _safe_left <= 0.0:
 			health.set_invulnerable(&"kit", false)
 	if state != State.DOWN and since_hurt > body.mend_delay:
-		health.heal(body.mend_rate * delta)
+		health.heal(body.mend_rate * mends * delta)
 	move_direction = wish * pace
 	match state:
 		State.DOWN:
@@ -191,8 +195,8 @@ func _run(delta: float) -> void:
 		var most: float = deg_to_rad(body.slide_turn_deg) * delta
 		if not pushes_back:
 			bearing += clampf(to, -most, most)
-		var grip: float = body.slide_grip * (body.slide_brake_mult if pushes_back else 1.0)
-		flat = way(bearing) * maxf(run, fast - grip * delta)
+		var hold: float = body.slide_grip * grip * (body.slide_brake_mult if pushes_back else 1.0)
+		flat = way(bearing) * maxf(run, fast - hold * delta)
 	else:
 		var rate: float = body.stop_rate if move_direction.is_zero_approx() else body.run_rate
 		flat = flat.lerp(move_direction * run, 1.0 - exp(-rate * delta))
@@ -401,6 +405,7 @@ func rise() -> bool:
 	if swarm:
 		swarm.set_target_untouchable(false)
 		swarm.set_striker(0)
+		swarm.set_art(KitFused.UNDER)
 		hits = swarm.blast(global_position, body.rise_radius, body.rise_damage, Damage.Type.KINETIC,
 				body.rise_push, body.rise_push * 0.7, 2.0)
 		swarm.stagger_in_radius(global_position, body.rise_radius, body.rise_stagger)

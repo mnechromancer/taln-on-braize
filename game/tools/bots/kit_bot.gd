@@ -66,6 +66,9 @@ var rides: bool = true
 ## In the ring of the one that comes up out of the ground he goes under the map, and
 ## comes up in the middle of it (P2-86).
 var bursts: bool = false
+## He goes after a Fused with whatever has put none of its lights out yet (P2-173); off:
+## as after anybody else.
+var knows_lights: bool = true
 ## How far from a Fortress he stands as Plaguebringer. It throws 25 m.
 var thorns_from: float = 32.0
 
@@ -153,6 +156,9 @@ func _physics_process(_delta: float) -> void:
 	if _past != null and _taln.state == KitTaln.State.AIR:
 		# He can't wait a beat for this one.
 		_next = 0.0
+	_slides_left -= dt
+	if _slides_left <= 0.0 and _hands.held(&"space"):
+		_hands.release(&"space")
 	_under_left -= dt
 	if _taln.state == KitTaln.State.UNDER and _under_left <= 0.0:
 		_hands.release(&"under")
@@ -360,6 +366,9 @@ func _goal() -> Vector3:
 	# He is told of them from farther away, and goes back.
 	if run.watch.warns:
 		return run.watch.nearest.move_toward(run.well_at(), 4.0)
+	var one: KitFused.One = _fused()
+	if one:
+		return one.at if one.type != KitFused.LIFTER or run.hand != run.plague() else one.at.move_toward(run.well_at(), 9.0)
 	var stone: KitFoeStone = _target()
 	if stone == null:
 		return Vector3(0.0, 0.0, -20.0) if not run.story.past is KitWalk else run.well_at() + (run.story.past as KitWalk).heading((run.story.past as KitWalk).along) * 14.0
@@ -550,6 +559,8 @@ func _decide(goal: Vector3) -> bool:
 		else:
 			_tap(&"space")
 		return true
+	if _on_a_fused():
+		return true
 	if close > 7 and rng.randf() < 0.4:
 		_hands.release(&"left")
 		_press(&"under")
@@ -671,9 +682,18 @@ func _bank() -> bool:
 func _in_the_air() -> bool:
 	if _past != null and run.hand == run.meteor():
 		return _bank()
+	var one: KitFused.One = _fused()
+	if run.hand == run.meteor() and run.meteor().has_way(KitKnack.HANG) and not run.meteor()._has_hung and _holding.is_empty() \
+			and one and not run.fused.is_under(one) and (one.does == KitFused.Does.OPEN or run.meteor().arts[KitKnack.HANG] not in one.out):
+		_start_holding(&"right", 0.4, one.at)
+		return true
 	if run.meteor().thrown and _taln.velocity.y < 0.0 and not _taln.dropping \
 			and _swarm.query_count_in_radius(Vector3(_taln.global_position.x, 0.0, _taln.global_position.z), 3.0) > 3:
-		_tap(&"space")
+		if run.hand == run.meteor() and run.meteor().has_way(KitKnack.SLIDE):
+			_press(&"space")
+			_slides_left = 1.5
+		else:
+			_tap(&"space")
 		return true
 	return false
 
@@ -751,6 +771,89 @@ func _meteor(goal: Vector3) -> bool:
 	return true
 
 
+## It goes along the ground with the button down for so long yet (KitKnack.SLIDE).
+var _slides_left: float = 0.0
+
+
+## The Fused he goes after: the nearest he has met, if it isn't too far off.
+func _fused() -> KitFused.One:
+	var known: Array[KitFoes.Foe] = run.fused.known() if knows_lights else ([] as Array[KitFoes.Foe])
+	return known[0] as KitFused.One if not known.is_empty() and known[0].at.distance_to(_taln.global_position) < 45.0 else null
+
+
+## Something it doesn't know yet, or anything at all while it is open. He takes another kit
+## for it if he has to.
+func _on_a_fused() -> bool:
+	var one: KitFused.One = _fused()
+	if one == null or run.fused.is_under(one):
+		return false
+	var me: Vector3 = _taln.global_position
+	var off: float = Vector2(one.at.x - me.x, one.at.z - me.z).length()
+	var is_open: bool = one.does == KitFused.Does.OPEN
+	var fresh := func(art: int) -> bool: return is_open or not art in one.out
+	var from_below: bool = fresh.call(KitFused.UNDER) or run.earth().has_way(KitKnack.STONE) and fresh.call(run.earth().arts[KitKnack.STONE]) \
+			or run.plague().has_way(KitKnack.DECOY) and fresh.call(run.plague().arts[KitKnack.DECOY])
+	if from_below and not is_open and off < 14.0 and one.at.y < 1.5 and _taln.under_left <= 0.0 and rng.randf() < 0.3:
+		_hands.release(&"left")
+		_hands.release(&"right")
+		_press(&"under")
+		_under_left = off / _taln.body.under_speed + 0.15
+		return true
+	var kits: Array[Kit] = run.owned_kits()
+	kits.erase(run.hand)
+	kits.push_front(run.hand)
+	for kit in kits:
+		var button: StringName = _what_it_doesnt_know(kit, off, one, fresh)
+		if button == &"":
+			continue
+		if kit != run.hand:
+			_hands.release(&"left")
+			_hands.release(&"right")
+			_tap(&"next")
+			return true
+		_look(one.at + Vector3.UP * one.type.body_height * 0.6)
+		if button == &"left":
+			_basic(_aim)
+			return true
+		_hands.release(&"left")
+		if button == &"right":
+			throws += 1
+			_start_holding(&"right", 1.5 if kit == run.meteor() else 0.3, one.at)
+		else:
+			_tap(button)
+		return true
+	return false
+
+
+func _what_it_doesnt_know(kit: Kit, off: float, one: KitFused.One, fresh: Callable) -> StringName:
+	match kit.id:
+		&"meteor":
+			if fresh.call(kit.arts[Kit.RIGHT]) and off > 5.0 and off < 40.0:
+				return &"right"
+			if fresh.call(kit.arts[Kit.LEFT]) and off < 3.5:
+				return &"left"
+			if fresh.call(kit.arts[MeteorKit.CAIRN]) and kit.is_ready(MeteorKit.CAIRN) and off < 12.0:
+				return &"q"
+		&"plague":
+			if fresh.call(kit.arts[PlagueKit.BURST]) and kit.is_ready(PlagueKit.BURST) and _swarm.is_enemy_infected(one.slot):
+				return &"e"
+			if fresh.call(kit.arts[PlagueKit.SPORES]) and kit.is_ready(PlagueKit.SPORES) and off > 4.0 and off < 30.0 and one.at.y < 2.0:
+				return &"q"
+			if fresh.call(kit.arts[Kit.LEFT]) or fresh.call(kit.arts[Kit.RIGHT]):
+				return &"left"
+		&"earth":
+			if one.at.y > 2.0:
+				return &""
+			if fresh.call(kit.arts[Kit.LEFT]) and off < 6.0:
+				return &"left"
+			if fresh.call(kit.arts[Kit.RIGHT]) and off < 14.0 and run.earth().stone >= 3.0:
+				return &"right"
+		&"summon":
+			if fresh.call(kit.arts[Kit.LEFT]) and off < 40.0:
+				return &"left"
+	return &""
+
+
 func _plague() -> bool:
 	var plague: PlagueKit = run.plague()
 	var me: Vector3 = _taln.global_position
@@ -805,6 +908,10 @@ func _earth() -> bool:
 		if seam and earth.stone >= EarthKit.TOWERS[seam.kind].cost:
 			_look(seam.global_position)
 			_tap(&"q")
+			return true
+	for wall in earth.walls:
+		if wall.is_going() and wall.art != 0 and earth.has_way(KitKnack.BURST) and _swarm.query_count_in_radius(wall.middle(), 4.0) > 2:
+			_tap(&"e")
 			return true
 	var crowd: Dictionary = earth.thickest(4.0, earth.tuning.wall_range, 5.0, 4)
 	if earth.knows(EarthKit.PUSH) and earth.is_ready(EarthKit.PUSH) and not earth.walls.is_empty() and rng.randf() < 0.5:
@@ -867,6 +974,13 @@ func _summon() -> bool:
 		_camera.aim_override = before + Vector3.LEFT * 4.0
 		_start_holding(&"right", 0.3, before + Vector3.RIGHT * 4.0)
 		return true
+	if summon.has_way(KitKnack.SWAP) and _taln.leap_left <= 0.0 and _taln.state == KitTaln.State.GROUND and rng.randf() < 0.1:
+		for unit: KitUnit in run.units():
+			var far: float = unit.global_position.distance_to(me)
+			if unit.hp > 0.0 and far > 8.0 and far < 50.0 and _swarm.query_count_in_radius(unit.global_position, 3.5) > 2:
+				_look(unit.global_position + Vector3.UP)
+				_tap(&"space")
+				return true
 	var stone: KitFoeStone = _target()
 	if summon.knows(SummonKit.GIANT) and summon.is_ready(SummonKit.GIANT) and summon.army().size() > 7 \
 			and stone and stone.gap_to(me) < 18.0 and Cycle.director().play_time > _bind_after:

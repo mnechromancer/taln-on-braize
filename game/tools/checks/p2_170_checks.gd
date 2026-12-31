@@ -12,6 +12,7 @@ var earth: EarthKit
 
 func _run() -> void:
 	await _check_wall()
+	await _check_burst()
 	await _check_sink()
 	await _check_tower()
 	await _check_cairn()
@@ -63,6 +64,28 @@ func _check_wall() -> void:
 	_check("and come to lie on the ground", _pieces(&"earth").all(func(p: KitChunks.Piece) -> bool: return p.is_down and p.at.origin.y < 1.0), "")
 	await _seconds(tuning.lies + tuning.sinks + 0.6)
 	_check("after a moment the ground has them", run.chunks.count() == 0 and not run.chunks._lots[&"earth"].node.visible, "%d" % run.chunks.count())
+
+
+func _check_burst() -> void:
+	print("-- A wall that bursts (v2.84)")
+	await _begin()
+	var speeds: Array[float] = []
+	for bursts: bool in [false, true]:
+		run.chunks.clear()
+		var wall: KitWall = _wall()
+		await _seconds(0.5)
+		if bursts:
+			wall.going = Vector3.FORWARD
+			earth.burst_wall(wall)
+		else:
+			for block: KitBlock in wall.blocks.duplicate():
+				block.take_damage(1.0e9)
+		var sum: float = 0.0
+		for piece: KitChunks.Piece in _pieces(&"earth"):
+			sum += (piece.going * Vector3(1, 0, 1)).length()
+		speeds.append(sum / maxf(_pieces(&"earth").size(), 1.0))
+		await _seconds(0.3)
+	_check("its pieces fly, those of one that is broken fall", speeds[1] > speeds[0] * 2.5 and speeds[1] > 4.0, "%.1f and %.1f m/s" % [speeds[1], speeds[0]])
 
 
 func _check_sink() -> void:

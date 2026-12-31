@@ -49,7 +49,11 @@ func crumble(by_swarm: bool) -> void:
 	if not _gone and wall and wall.run.chunks:
 		if by_swarm:
 			_look.scale.y = maxf(_look.scale.y, 0.2)
-			wall.run.chunks.apart(_look, KitChunks.tuning.wall_into, &"earth", wall.run.pushed_by(global_position, body_radius + 2.0), 0.6)
+			var chunks: KitChunks = wall.run.chunks
+			if wall.flies.is_zero_approx():
+				chunks.apart(_look, KitChunks.tuning.wall_into, &"earth", wall.run.pushed_by(global_position, body_radius + 2.0), 0.6)
+			else:
+				chunks.apart(_look, KitChunks.tuning.wall_into, &"earth", wall.flies * KitChunks.tuning.burst_on, 0.6, KitChunks.tuning.burst_hard)
 		else:
 			wall.run.chunks.sink(_look, height)
 	super.crumble(by_swarm)

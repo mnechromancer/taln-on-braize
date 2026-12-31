@@ -336,7 +336,7 @@ func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, 
 			without.append(tuning.station(id))
 	is_trying = only_try and not tuning.past.has(at)
 	eased = eases(at.id) if not march and not is_trying and not tuning.past.has(at) else 1.0
-	run.begin(at.kit if at.kit != &"" else &"meteor", at.kit == &"")
+	run.begin(run.cycle.first() if run.cycle else at.kit if at.kit != &"" else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
 		kit.step = KitTalk.steps_of(kit.id) if not is_past() else 0
@@ -429,7 +429,9 @@ func _on_outpost_fell(_stone: KitFoeStone) -> void:
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
-	if march:
+	if run.cycle:
+		talk.stop()
+	elif march:
 		talk.stop()
 		march.leg_over(outcome == Cycle.Outcome.HELD)
 	elif is_past():

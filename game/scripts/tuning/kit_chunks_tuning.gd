@@ -23,6 +23,12 @@ extends Resource
 @export var spins: float = 2.4
 ## How uneven they are, as a share of a piece.
 @export_range(0.0, 0.4) var rough: float = 0.16
+## A wall that bursts: how much faster its pieces go, and how far on the way it slid.
+@export var burst_hard: float = 3.6
+@export var burst_on: float = 2.5
+@export_group("How bright")
+## By day the pieces of a wall or a tower are this much brighter, like what they are of.
+@export var by_day: float = 1.75
 @export_group("After that")
 ## How long they lie there, and how long the ground takes them back for (s).
 @export var lies: float = 1.2

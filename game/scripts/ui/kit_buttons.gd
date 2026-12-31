@@ -73,8 +73,8 @@ func _row_of(kit: Kit) -> HBoxContainer:
 		if not kit.keys.has(ability) and kit.knows(ability):
 			var words: Array = KitText.of(kit.id, ability)
 			_tile(row, KitIcons.ability(kit.id, ability), &"", words[0], words[1])
-	if kit.knack != &"":
-		_tile(row, kit.knack, &"", KitText.KNACKS[kit.knack][0], KitText.KNACKS[kit.knack][1])
+	for way in kit.all_ways():
+		_tile(row, way, &"", KitText.KNACKS[way][0], KitText.KNACKS[way][1])
 	return row
 
 

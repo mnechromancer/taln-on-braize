@@ -421,7 +421,7 @@ func _check_scenes() -> void:
 	await _key(KEY_2)
 	var asked: StringName = menu.asks
 	menu._held = 0.0
-	await _key(KEY_1)
+	await _key(KEY_2)
 	run = null
 	await _next_menu()
 	_check("Scenes: a number key goes to another map, and the menu does nothing after it", asked == &"past" and run.layout.id == &"eleven"

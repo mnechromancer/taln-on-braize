@@ -5,6 +5,7 @@ extends Control
 ## is shut to, crossed out. And Taln's own face over him while the camera is so far
 ## off that he is a few squares (P2-109). An elite has its name there too for the
 ## first seconds he sees it, and so has one of a kind he is just being told of (P2-124).
+## One that hangs in the air over the picture's edge has it at that edge, with a tip up (P2-173).
 ## The one with a plate of his has that plate on its other side, and always its name (P2-163).
 
 const RADIUS := 12.0
@@ -17,6 +18,8 @@ const HIM_RADIUS := 17.0
 ## Seconds an elite's name stays while he can see it, and how high that is.
 const NAMED := 8.0
 const NAME_HIGH := 20.0
+## The tip over one that hangs higher than he can see.
+const TIP := 9.0
 
 var run: KitRun
 var hud: KitHud
@@ -41,7 +44,7 @@ func _process(delta: float) -> void:
 		var whole := Rect2(Vector2.ZERO, size)
 		var full: Array[Rect2] = hud.taken + hud.speed_boxes()
 		_see_him(cam, whole, full)
-		for foe in run.foes.elites():
+		for foe in run.bar_foes():
 			if _see(foe, cam, whole, full, foe.wears or _named.get(foe.serial, 0.0) < NAMED):
 				_named[foe.serial] = _named.get(foe.serial, 0.0) + KitClock.real_delta(delta)
 		# He is being told of a kind: this is one of them.
@@ -53,12 +56,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Where one that hangs over the edge has its picture, for the checks.
+func above() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for one in _there:
+		if one[7]:
+			out.append(one[4])
+	return out
+
+
 ## Its picture over it, with its name over that: false if he can't see it.
 func _see(foe: KitFoes.Foe, cam: Camera3D, whole: Rect2, full: Array[Rect2], by_name: bool) -> bool:
-	var over: Vector3 = run.foes.seen(foe) + Vector3.UP * (foe.type.body_height + OVER)
+	var over: Vector3 = run.foes.seen(foe) + Vector3.UP * (0.0 if swarm_hover(foe) >= 0.0 else -swarm_hover(foe)) + Vector3.UP * (foe.type.body_height + OVER)
 	if cam.is_position_behind(over) or not run.story.shows(foe.at):
 		return false
 	var box := Rect2(cam.unproject_position(over) - Vector2.ONE * RADIUS, Vector2.ONE * RADIUS * 2.0)
+	var is_above: bool = box.position.y < 0.0 and swarm_hover(foe) > 0.0
+	if is_above:
+		box.position = Vector2(clampf(box.position.x, RADIUS * 3.0, whole.size.x - RADIUS * 5.0), TIP * 2.0 + (NAME_HIGH if by_name else 0.0))
 	if not whole.encloses(box):
 		return false
 	var words: String = hud.name_of(foe) if by_name else ""
@@ -67,8 +82,13 @@ func _see(foe: KitFoes.Foe, cam: Camera3D, whole: Rect2, full: Array[Rect2], by_
 		box = Rect2(box.get_center().x - wide * 0.5, box.position.y - NAME_HIGH, wide, box.size.y + NAME_HIGH)
 	box.position = HudRoom.clear(box, full, whole)
 	full.append(box)
-	_there.append([Vector2(box.get_center().x, box.end.y - RADIUS).round(), foe.type.id, foe.shut, words, box, foe.wears])
+	_there.append([Vector2(box.get_center().x, box.end.y - RADIUS).round(), foe.type.id, foe.shut, words, box, foe.wears, foe as KitFused.One, is_above])
 	return true
+
+
+## Under the ground its picture stays over it.
+func swarm_hover(foe: KitFoes.Foe) -> float:
+	return run.swarm().get_enemy_hover(foe.slot)
 
 
 func _wide(words: String) -> float:
@@ -120,15 +140,19 @@ func _draw() -> void:
 		var face: Texture2D = KitIcons.texture(KitHud.face_of(KitTalkText.TALN))
 		draw_texture(face, middle - (face.get_size() * 0.5).floor())
 	for one in _there:
+		if one[7]:
+			var top := Vector2((one[4] as Rect2).get_center().x, (one[4] as Rect2).position.y - 3.0).round()
+			draw_colored_polygon(PackedVector2Array([top + Vector2(-TIP, 0.0), top + Vector2(TIP, 0.0), top + Vector2(0.0, -TIP)]), KitLook.foe_light())
+		if one[6]:
+			_lights_of(one)
+			continue
 		var picture: Texture2D = KitIcons.texture(one[1])
 		draw_circle(one[0], RADIUS, Color("0b0b0e", 0.72))
 		var whose: Color = KitLook.elite_gold() if KitFoes.ELITES.has(one[1]) else KitLook.foe_light()
 		draw_arc(one[0], RADIUS, 0.0, TAU, 28, whose, EDGE)
 		draw_texture(picture, (one[0] - picture.get_size() * 0.5).round())
 		if one[3] != "":
-			var where: Vector2 = (one[0] - Vector2(_wide(one[3]) * 0.5, RADIUS + 5.0)).round()
-			draw_string_outline(MenuLook.SLAB, where, one[3], HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, 5, Color(0.0, 0.0, 0.0, 0.8))
-			draw_string(MenuLook.SLAB, where, one[3], HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, whose)
+			_name_over(one[0], one[3], whose)
 		if one[2] != &"":
 			_shut_to(one[0] + Vector2.RIGHT * RADIUS * 2.2, one[2])
 		if one[5]:
@@ -137,6 +161,21 @@ func _draw() -> void:
 			draw_circle(at, RADIUS, Color("0b0b0e", 0.72))
 			draw_arc(at, RADIUS, 0.0, TAU, 28, KitLook.kit_color(&"meteor"), EDGE)
 			draw_texture(plate, (at - plate.get_size() * 0.5).round())
+
+
+## A Fused has its lights there and no picture: they are what he has to look at.
+func _lights_of(one: Array) -> void:
+	var fused: KitFused.One = one[6]
+	if fused.does != KitFused.Does.OPEN:
+		KitLights.draw_on(self, fused, one[0] - Vector2(KitLights.wide_of(fused) * 0.5, 0.0), Time.get_ticks_msec() * 0.001)
+	if one[3] != "":
+		_name_over(one[0], one[3], KitLook.elite_gold())
+
+
+func _name_over(at: Vector2, words: String, color: Color) -> void:
+	var where: Vector2 = (at - Vector2(_wide(words) * 0.5, RADIUS + 5.0)).round()
+	draw_string_outline(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, 5, Color(0.0, 0.0, 0.0, 0.8))
+	draw_string(MenuLook.SLAB, where, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, MenuLook.SLAB_EM * 2, color)
 
 
 ## The kit it is shut to beside it, in a gray ring and crossed out.

@@ -9,6 +9,8 @@ const FOES: Array[StringName] = [&"kit_walker", &"kit_runner", &"kit_slinger", &
 ## The Student four times more, one for each kit, and the bearer without its plate (P2-49).
 ## The enemies with a trade and the elites, and six bodies more for one with a plate of his (P2-163).
 const TRADES := 16
+## They come on Roshar and in a hold on Braize, so every run reads them (P2-173).
+const FUSED := 3
 const ARMY: Array[StringName] = [&"shield", &"hound", &"sling", &"bull", &"lantern", &"giant", &"guard", &"warden"]
 const FOE_BUDGET := 1500
 const ARMY_BUDGET := 3000
@@ -78,7 +80,7 @@ func _is(color: Color, role: StringName) -> bool:
 
 func _check_read() -> void:
 	var heights: Array[String] = []
-	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + _others() + TRADES + ARMY.size() + _others_of_his() + 1
+	var ok: bool = pictures != null and pictures.figure_count() == FOES.size() + _others() + TRADES + FUSED + ARMY.size() + _others_of_his() + 1
 	for type: SwarmType in [run.walker, run.runner, run.slinger, run.brute]:
 		var high: float = pictures.get_height(pictures.find_figure(type.figure))
 		heights.append("%s %.2f of %.2f" % [type.id, high, type.body_height])

@@ -49,3 +49,42 @@ extends Resource
 @export var last_damage: float = 22.0
 @export var last_push: float = 8.0
 @export var last_lift: float = 4.0
+
+@export_group("Learned from Fused")
+## Slide: coming down at least this fast with {space} still down, he goes on along the
+## ground where he looks with this share of it, for so long at most. The ground holds him
+## this much less, and whoever is in his way takes this share of a landing.
+@export var slide_from: float = 12.0
+@export var slide_keep: float = 0.95
+@export var slide_seconds: float = 1.6
+@export var slide_grip: float = 0.35
+@export var slide_share: float = 0.6
+@export var slide_wide: float = 1.5
+## Hang: the button is down for so long in the air before he stops there, for so long at
+## most (both by the clock on the wall). He leaves at least this fast.
+@export var hang_after: float = 0.16
+@export var hang_seconds: float = 1.1
+@export var hang_least: float = 20.0
+## Up with stone: spikes so far round where he comes up.
+@export var upstone_radius: float = 5.0
+@export var upstone_damage: float = 34.0
+@export var upstone_lift: float = 7.0
+@export var upstone_stagger: float = 0.8
+@export var upstone_spikes: int = 9
+## A wall that flies apart: so far round each of its blocks.
+@export var burst_radius: float = 3.4
+@export var burst_damage: float = 46.0
+@export var burst_push: float = 14.0
+@export var burst_lift: float = 6.0
+## Changing places: how far off a soldier may be and how near to where he looks, how long
+## until the next leap, and what it does to whoever stands round him there.
+@export var swap_range: float = 60.0
+@export var swap_off: float = 2.4
+@export var swap_nearest: float = 4.0
+@export var swap_cooldown: float = 2.0
+@export var swap_radius: float = 3.6
+@export var swap_damage: float = 28.0
+@export var swap_push: float = 12.0
+## The husk he leaves as he goes under: how long until the next one.
+@export var decoy_cooldown: float = 7.0
+@export var decoy_damage: float = 12.0

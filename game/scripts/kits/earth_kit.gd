@@ -112,6 +112,7 @@ func release(button: StringName) -> void:
 				var old: KitRemains.Thing = null if stands else _to_raise_again()
 				_from = null
 				run.fx.hide_places()
+				art = arts[RIGHT]
 				if stands:
 					mend_wall(stands)
 				elif old:
@@ -122,6 +123,7 @@ func release(button: StringName) -> void:
 					run.say(KitText.NO_ROOM)
 				else:
 					used.emit(RIGHT, false)
+				art = 0
 		WALK:
 			if _moves and is_instance_valid(_moves) and _moves.walk_to(_aim()):
 				used.emit(WALK, false)
@@ -141,6 +143,48 @@ func lacks(ability: StringName) -> String:
 		WALK:
 			return KitText.NO_TOWER if _moves == null and _tower_near(_aim(), tuning.walk_find) == null else ""
 	return ""
+
+
+## Pressed again while one of his walls slides (KitKnack.BURST).
+func again(ability: StringName) -> bool:
+	if ability != PUSH or not has_way(KitKnack.BURST):
+		return false
+	for wall in walls:
+		if wall.is_going() and wall.art != 0:
+			burst_wall(wall)
+			return true
+	return false
+
+
+## It flies apart where it is.
+func burst_wall(wall: KitWall) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	var at: Vector3 = wall.middle()
+	var going: Vector3 = wall.going
+	var hits: int = 0
+	var met: Dictionary[KitFoeStone, bool] = {}
+	art = arts[KitKnack.BURST]
+	for block: KitBlock in wall.blocks.duplicate():
+		if not is_instance_valid(block):
+			continue
+		var here: Vector3 = block.global_position
+		hits += swarm.blast(here, how.burst_radius, how.burst_damage * power(), Damage.Type.KINETIC, how.burst_push, how.burst_lift, 2.0)
+		for foe: KitFoeStone in run.foe_stones_within(here, how.burst_radius):
+			if not met.has(foe):
+				met[foe] = true
+				foe.hurt(how.burst_damage * wall.blocks.size() * power(), here)
+		run.fx.puff(here + Vector3.UP, 16, KitLook.PALETTE.color(&"bone"), 11.0, 0.3)
+	art = 0
+	run.fx.ring(at, how.burst_radius + 2.0, color(), 0.35)
+	wall.flies = going
+	wall.left = 0.0
+	for block: KitBlock in wall.blocks.duplicate():
+		if is_instance_valid(block):
+			block.take_damage(9999.0)
+	run.shake(0.5)
+	run.sounds.play(&"shatter", at)
+	run.feel.blow(&"spikes", hits, 0)
+	did.emit(KitKnack.BURST)
 
 
 func let_go() -> void:
@@ -189,10 +233,12 @@ func spikes() -> bool:
 	middle.y = 0.0
 	var hits: int = 0
 	var down: int = 0
+	art = arts[LEFT]
 	for slot: int in swarm.indices_in_box(middle, look, tuning.spikes_width * 0.5, tuning.spikes_length * 0.5):
 		down += int(swarm.strike(slot, tuning.spikes_damage * power(), Damage.Type.KINETIC, look * 4.0))
 		hits += 1
 		swarm.lift_enemy(slot, tuning.spikes_lift)
+	art = 0
 	var foe: KitFoeStone = run.foe_stone_near(middle, tuning.spikes_length * 0.5)
 	if foe:
 		foe.hurt(tuning.spikes_stone * power(), middle)
@@ -240,6 +286,15 @@ func raise_wall(places: Array[Vector3], each: float = 1.0) -> KitWall:
 		return null
 	stone -= n * each
 	blocks_raised += n
+	run.shake(0.15)
+	return build(places.slice(0, n))
+
+
+## The same without his stone or his hand: people have built it (KitCycle).
+func build(places: Array[Vector3]) -> KitWall:
+	var n: int = places.size()
+	if n == 0:
+		return null
 	var wall := KitWall.new()
 	wall.run = run
 	wall.tuning = tuning
@@ -259,7 +314,6 @@ func raise_wall(places: Array[Vector3], each: float = 1.0) -> KitWall:
 		run.fx.puff(places[i] + Vector3.UP * 0.2, 4, KitLook.PALETTE.color(&"bone"), 4.0)
 	walls.append(wall)
 	run.sounds.play(&"wall", wall.middle())
-	run.shake(0.15)
 	return wall
 
 
@@ -340,7 +394,7 @@ func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void
 		return
 	run.fx.puff(structure.global_position + Vector3.UP, 10, color(), 6.0)
 	run.sounds.play(&"chunk", structure.global_position)
-	if knack == KitKnack.RUBBLE:
+	if has_way(KitKnack.RUBBLE):
 		_falls_on_them(structure.global_position)
 	_get_up(structure.global_position)
 
@@ -350,7 +404,7 @@ func _falls_on_them(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	var hits: int = swarm.blast(at, how.rubble_radius, how.rubble_damage * power(), Damage.Type.KINETIC, how.rubble_push, how.rubble_lift, 2.5)
 	if hits >= how.worth_a_word:
-		did.emit(knack)
+		did.emit(KitKnack.RUBBLE)
 	run.fx.ring(at, how.rubble_radius, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 14, KitLook.PALETTE.color(&"bone"), 8.0, 0.3)
 
@@ -375,7 +429,7 @@ func push_wall(look: Vector3, he_aims: bool = false) -> bool:
 	if normal.dot(look) < 0.0:
 		normal = -normal
 	var way: Vector3 = normal if normal.angle_to(look) < 0.7 else look
-	best.push(way, tuning.push_speed, tuning.push_far)
+	best.push(way, tuning.push_speed, tuning.push_far, arts[PUSH] if he_aims else 0)
 	cool(PUSH, tuning.push_cooldown)
 	run.sounds.play(&"push", best.middle())
 	run.shake(0.2)
@@ -409,8 +463,12 @@ func _raise_tower() -> void:
 		return
 	if not lacks(TOWER).is_empty():
 		run.say(lacks(TOWER))
-	elif raise_tower(_seam_he_means()):
-		used.emit(TOWER, false)
+	else:
+		art = arts[TOWER]
+		var up: KitTower = raise_tower(_seam_he_means())
+		art = 0
+		if up:
+			used.emit(TOWER, false)
 
 
 ## The one he looks at, or the one he stands on.
@@ -426,6 +484,7 @@ func raise_tower(seam: KitSeam) -> KitTower:
 	stone -= def.cost
 	var tower := KitTower.new()
 	tower.run = run
+	tower.art = art
 	tower.def = def
 	tower.sort = seam.kind
 	tower.seam = seam
@@ -525,6 +584,26 @@ func _on_rose(_hits: int) -> void:
 		tower.mend(tuning.rise_mend_tower)
 	for foe: KitFoeStone in run.foe_stones_within(at, taln.body.rise_radius):
 		foe.hurt(tuning.rise_stone * power(), at)
+	if has_way(KitKnack.STONE):
+		_up_with_stone(at)
+
+
+## Spikes all round where he comes up (KitKnack.STONE).
+func _up_with_stone(at: Vector3) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	art = arts[KitKnack.STONE]
+	var hits: int = swarm.blast(at, how.upstone_radius, how.upstone_damage * power(), Damage.Type.KINETIC, 4.0, how.upstone_lift, 2.0)
+	art = 0
+	swarm.stagger_in_radius(at, how.upstone_radius, how.upstone_stagger)
+	for foe: KitFoeStone in run.foe_stones_within(at, how.upstone_radius):
+		foe.hurt(how.upstone_damage * power(), at)
+	for i in how.upstone_spikes:
+		var out: Vector3 = KitTaln.way(TAU * i / how.upstone_spikes)
+		run.fx.spike(at + out * how.upstone_radius * 0.45, color(), 0.0)
+		run.fx.spike(at + out * how.upstone_radius * 0.85, color(), 0.05)
+	run.sounds.play(&"spikes", at)
+	if hits > 0:
+		did.emit(KitKnack.STONE)
 
 
 # --- on its own ------------------------------------------------------------------

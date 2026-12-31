@@ -282,8 +282,13 @@ func _show_here() -> void:
 		_here.remove_child(old)
 		old.queue_free()
 	var story: KitStory = (station as KitRun).story if station is KitRun else null
-	_here.visible = story != null and story.is_on()
+	var cycle: KitCycle = (station as KitRun).cycle if station is KitRun else null
+	_here.visible = story != null and (story.is_on() or cycle != null)
 	if not _here.visible:
+		return
+	if cycle and cycle.is_hold():
+		_here.add_child(MenuLook.title(KitText.CYCLE_TO_HOLD, 2, MenuLook.HONOR))
+		_here.add_child(_thing(&"well", KitText.HOLD_CARD[0], KitText.HOLD_CARD[1]))
 		return
 	var about: Dictionary = KitText.station(story.station.id)
 	var place := HBoxContainer.new()
@@ -294,8 +299,9 @@ func _show_here() -> void:
 	_here.add_child(place)
 	_here.add_child(_thing(about.icon, "" if story.is_past() else KitText.TAKES[story.station.id], about.rule))
 	var more: Array[KitStation] = story.without.filter(func(one: KitStation) -> bool: return one != story.station)
+	var known: Array[StringName] = KitCycle.LESSONS.filter(func(one: StringName) -> bool: return cycle != null and cycle.level(one) > 0)
 	var into: Container = _here
-	if more.size() >= HERE_TWO:
+	if maxi(more.size(), known.size()) >= HERE_TWO:
 		into = GridContainer.new()
 		(into as GridContainer).columns = 2
 		into.add_theme_constant_override(&"h_separation", 18)
@@ -304,6 +310,8 @@ func _show_here() -> void:
 	var thief: String = (station as KitRun).thief.told()
 	if not thief.is_empty():
 		_here.add_child(_thing(&"plate", "", thief))
+	for one in known:
+		into.add_child(_thing(one, KitText.LESSONS[one][0], KitText.LESSONS[one][cycle.level(one)] if known.size() < HERE_LINES else ""))
 	for one in more:
 		into.add_child(_thing(KitText.STATIONS[one.id].icon, KitText.TAKES[one.id], KitText.ALSO[one.id][1] if more.size() < HERE_LINES else ""))
 

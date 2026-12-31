@@ -110,12 +110,17 @@ func begin(first: StringName, everything: bool) -> void:
 	book.clear()
 	kits_most = run.kits.size() if everything else kits_in_a_run()
 	kits_first = kits_most
+	if run.cycle:
+		kits_most = run.cycle.state.kits.size()
+		kits_first = kits_most
 	counts = not everything and not run.story.is_on() and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
 	if everything or run.story.has_all():
 		_add_hints(HINTS_KITS)
 	for kit in run.kits:
+		if run.cycle and not run.cycle.has_kit(kit.id):
+			continue
 		if everything or kit.id == first or run.story.begins_with(kit):
 			kit.owned = true
 			_write_down(kit, &"kit")
@@ -127,7 +132,7 @@ func begin(first: StringName, everything: bool) -> void:
 			for ability in kit.order:
 				kit.learn(ability)
 		# At his stations he has those he picked for good.
-		if run.story.is_on() and not run.story.is_past() and KitKnack.tuning.on:
+		if run.story.is_on() and not run.story.is_past() and KitKnack.tuning.on and run.cycle == null:
 			kit.knack = Meta.state().knacks.get(kit.id, &"")
 	_show_seams()
 
@@ -328,7 +333,7 @@ func give_next() -> void:
 
 
 func _next_step() -> Dictionary:
-	if run.story.is_on():
+	if run.story.is_on() or run.cycle:
 		return {}
 	var kits: Array[Kit] = run.owned_kits()
 	kits.sort_custom(func(a: Kit, b: Kit) -> bool:
@@ -408,7 +413,7 @@ func _add_hints(from: Array[Array], in_front: bool = false) -> void:
 ## True while a pick only waits for a quiet moment.
 func _tick_picks(delta: float) -> bool:
 	# There the kits come with the stations.
-	if run.story.is_on():
+	if run.story.is_on() or run.cycle:
 		return false
 	_since_kit += delta
 	if _last_left > 0.0 and not run.breaker_walks:

@@ -237,6 +237,15 @@ public:
 	// this high up. Nothing moves it meanwhile, and it bites nobody.
 	void leap_enemy(int p_index, const Vector3 &p_to, double p_seconds, double p_height);
 	bool is_enemy_leaping(int p_index) const;
+	// Off the ground (P2-173): it goes to this height over it, or below it where
+	// that is less than nothing, at so much a second. Whatever strikes along the
+	// ground passes under one that hovers, and over one that is under; nor does
+	// it bite anybody but whoever is up or down there with it.
+	void hover_enemy(int p_index, double p_height, double p_speed);
+	double get_enemy_hover(int p_index) const;
+	// Some of its Health back, never more than it came with.
+	void heal_enemy(int p_index, double p_amount);
+	double get_enemy_hp_full(int p_index) const;
 	// Shown doing this (FigurePictures::Doing) whatever it does, or -1; and as
 	// this figure instead of its type's, or none.
 	void set_enemy_pose(int p_index, int p_doing);
@@ -251,6 +260,13 @@ public:
 	int get_striker() const { return striker; }
 	void set_blight_striker(int p_striker);
 	int get_blight_striker() const { return blight_striker; }
+	// What he does to them now by his own hand, 1 to 31, or 0 (P2-173). Whoever
+	// strikes next (set_striker) does it with nothing of the kind. One enemy
+	// remembers with which of them it was struck: a bit for each, until somebody
+	// asks.
+	void set_art(int p_art);
+	int get_art() const { return art; }
+	int take_enemy_arts(int p_index);
 	// What one enemy took from a striker since the last time it was forgotten.
 	double get_enemy_taken(int p_index, int p_striker) const;
 	void forget_enemy_taken(int p_index);
@@ -354,6 +370,8 @@ private:
 	void _blight_hit(int p_index, double p_amount);
 	void _free(int p_index);
 	// p_way: which way the blow goes, zero for none in particular.
+	// Too far over or under this height for a blow along the ground.
+	bool _off_ground(int p_index, real_t p_y) const;
 	void _hit(int p_index, double p_amount, int p_type, const Vector3 &p_way = Vector3());
 	// What is left of a blow by the striker now set, noted down.
 	double _dulled(int p_index, double p_amount, int p_striker);
@@ -444,6 +462,10 @@ private:
 	std::vector<double> leap_left; // 0: on the ground.
 	std::vector<double> leap_all;
 	std::vector<double> leap_height;
+	std::vector<uint32_t> arts;
+	std::vector<real_t> hover; // Over the ground, less than 0 under it.
+	std::vector<real_t> hover_to;
+	std::vector<real_t> hover_speed;
 	std::vector<int8_t> own_pose;
 	std::vector<StringName> own_figure;
 	std::vector<double> hurt_mult;
@@ -459,6 +481,7 @@ private:
 	std::vector<Rung> rung;
 	int64_t spawned = 0;
 	int striker = 0;
+	int art = 0;
 	int blight_striker = 0;
 	std::vector<uint8_t> alive;
 	std::vector<int> free_slots;

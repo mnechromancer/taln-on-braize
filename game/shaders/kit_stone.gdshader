@@ -229,8 +229,8 @@ void fragment() {
 	if (map_in.z > map_in.x) {
 		vec2 out_by = max(map_in.xy - CAMERA_POSITION_WORLD.xz, CAMERA_POSITION_WORLD.xz - map_in.zw);
 		float past = max(out_by.x, out_by.y);
-		float near = distance(CAMERA_POSITION_WORLD, world_pos);
-		if (past > -1.5 && near < (past + 1.5) * 1.8 + 1.0 + bayer4(FRAGCOORD.xy) * 2.0) {
+		// In pieces, as at the eye: every other pixel of it had a black line of its own.
+		if (past > -1.5 && kit_at_the_eye(CAMERA_POSITION_WORLD, world_pos, (past + 1.5) * 1.8 + 2.0)) {
 			discard;
 		}
 	}

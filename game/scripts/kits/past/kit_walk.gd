@@ -320,6 +320,10 @@ func number() -> float:
 	return left_of_them
 
 
+func stood() -> float:
+	return float(left_of_them) / station.people
+
+
 func title() -> String:
 	return KitText.WALK_TITLE % left_of_them
 

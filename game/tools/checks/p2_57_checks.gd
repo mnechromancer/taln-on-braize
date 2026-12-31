@@ -86,7 +86,7 @@ func _check_menu() -> void:
 	menu.press(1)
 	var shown: PackedStringArray = menu.option_texts()
 	_check("The start screen has a row for them, and all five are open from the first run", start.size() == 12 and start[1].contains(KitText.PAST_ROW)
-			and shown.size() == 6 and menu.asks == &"past", "%s / %s" % [start, shown])
+			and shown.size() == 7 and shown[0].contains(KitText.CYCLE_ROW) and menu.asks == &"past", "%s / %s" % [start, shown])
 	tuning.past_on = false
 	menu.ask_start()
 	for i in 6:
@@ -325,8 +325,12 @@ func _check_best(first: float) -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	_check("Best: the first time there is none before it", run.story.past_before == 0.0 and menu.end_best().is_empty() and not menu.end_facts().any(func(one: Array) -> bool: return (one[1] as String).begins_with("Best")), "")
 	menu.ask_past()
-	var tags: Array = menu._rows.map(func(row: Button) -> String: return (row.get_meta(&"tag") as Label).text if row.has_meta(&"tag") else "")
-	_check("Best: the list of these runs says it, only for one he has played", tags.count("") == tags.size() - meta.past_best.size() and tags.has(KitText.PAST_SO_FAR % KitText.past_best(&"ferry", first)), "%s" % [tags])
+	var lines: Array = tuning.past.map(func(one: KitStation) -> String:
+		menu._rows[KitMenu.FIRST_PAST + tuning.past.find(one)].focus_entered.emit()
+		return menu._about.text)
+	var best: String = KitText.PAST_SO_FAR % KitText.past_best(&"ferry", first)
+	_check("Best: the list of these runs says it, only for one he has played", lines.filter(func(line: String) -> bool: return line.contains(best)).size() == 1
+			and lines.filter(func(line: String) -> bool: return line.contains(KitText.PAST_SO_FAR.trim_suffix("%s"))).size() == meta.past_best.size(), "%s" % [lines])
 	run.story.past_before = first - 1.0
 	_check("Best: more than before is his best yet", menu.end_best().size() == 1 and menu.end_best()[0][1] == KitText.past_best(&"ferry", first), "%s" % [menu.end_best()])
 	run.story.past_before = first

@@ -327,7 +327,7 @@ func _check_asked() -> void:
 	await process_frame
 	await process_frame
 	var cell: Dictionary = hud._kits[run.kits.find(run.meteor())]
-	_check("Its icon is beside the kit", (cell.knack as Control).visible and (cell.knack as KitIcon).shown == KitKnack.AHEAD, "")
+	_check("Its icon is beside the kit", (cell.ways[0] as Control).visible and (cell.ways[0] as KitIcon).shown == KitKnack.AHEAD, "")
 	_check("It is in the run's book", run.progress.book_text().contains("ahead"), run.progress.book_text().right(60))
 	var kits: Array[String] = []
 	for i in 3:

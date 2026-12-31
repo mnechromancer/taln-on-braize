@@ -6,6 +6,8 @@ extends Structure
 
 var run: KitRun
 var def: KitTowerTuning
+## Raised by his own hand (Kit.art), or 0.
+var art: int = 0
 var sort: StringName = &""
 var seam: KitSeam
 var body: StaticBody3D
@@ -106,6 +108,7 @@ func walk_to(at: Vector3) -> bool:
 
 func _act(delta: float) -> void:
 	swarm.set_striker(Kit.STRIKERS[&"earth"])
+	swarm.set_art(art)
 	_clock += delta
 	_cool -= delta
 	foul_left = maxf(0.0, foul_left - delta)

@@ -11,6 +11,8 @@ extends Node
 const FOES: PackedScene = preload("res://art/models/kit_foes.glb")
 ## The ones with a trade, and the elites (P2-49).
 const TRADES: PackedScene = preload("res://art/models/kit_trades.glb")
+## The Fused (P2-173), on Roshar and in a hold on Braize.
+const FUSED := "res://art/models/kit_fused.glb"
 const ARMY: PackedScene = preload("res://art/models/kit_army.glb")
 const TALN: PackedScene = preload("res://art/models/taln.glb")
 ## As he was on Roshar (P2-59): no scars, whole plate, a cloak.
@@ -82,6 +84,7 @@ func set_up(of: KitRun) -> void:
 	_read_trades()
 	if run.layout.goal == KitMapLayout.Goal.TOWN:
 		_read_copy()
+	_read_fused()
 	material.set_shader_parameter("foe_inks", _last_ink)
 	pictures.next_side()
 	_read_army()
@@ -321,6 +324,37 @@ func body_of(serial: int, called: StringName) -> StringName:
 func _his_plate() -> Dictionary[String, Color]:
 	var palette: Palette = KitLook.PALETTE
 	return {"Env_HisPlate": palette.color(&"bone"), "Sig_HisStrap": palette.color(&"stoneward_dark"), "Sig_HisLight": palette.color(&"agony_light")}
+
+
+## The Skater goes on its blades and hardly lifts them; the Lifter hangs.
+func _read_fused() -> void:
+	var from: PackedScene = load(FUSED)
+	var limp: PackedFloat32Array = FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75)
+	var open: PackedFloat32Array = FigurePoses.pose(Vector2(1.0, -0.3), Vector2(-1.3, -0.9), Vector2(0.55, 0.45), Vector2(0.1, 0.1), 0.5, 0.3, 0.75, -0.25)
+
+	var low: PackedFloat32Array = FigurePoses.pose(Vector2(0.15, -0.15), Vector2(-0.1, -0.1), Vector2(-0.1, -0.1), Vector2(0.1, 0.1))
+	var slash: PackedFloat32Array = FigurePoses.pose(Vector2(0.5, -0.5), Vector2(-0.3, -0.2), Vector2(1.9, 0.4), Vector2(0.2, 0.3), 0.0, 0.2, 0.3)
+	_foe(&"fused_skater", "FusedSkater", FigurePoses.Gait.new(0.5, 0.3, 0.1), low, slash, limp, from)
+	_poses(&"fused_skater",
+			FigurePoses.pose(Vector2(0.8, 0.1), Vector2(-1.2, -0.7), Vector2(-0.5, -0.5), Vector2(0.3, 0.3), 0.2, 0.2, 0.35, -0.24),
+			FigurePoses.pose(Vector2(0.9, -0.75), Vector2(-0.9, -0.15), Vector2(-0.7, -0.7), Vector2(0.1, 0.1), 0.1, 0.5, 0.45, -0.2),
+			open)
+
+	var wide: PackedFloat32Array = FigurePoses.pose(Vector2(0.05, -0.05), Vector2(-0.05, -0.05), Vector2(0.05, 0.05), Vector2(0.1, 0.1))
+	var scoops: PackedFloat32Array = FigurePoses.pose(Vector2(0.4, -0.4), Vector2(-0.2, -0.2), Vector2(2.3, 2.3), Vector2(0.3, 0.3), -0.2, 0.0, -0.2)
+	_foe(&"fused_diver", "FusedDiver", FigurePoses.Gait.new(0.5, 0.35, 0.08), wide, scoops, limp, from)
+	_poses(&"fused_diver",
+			FigurePoses.pose(Vector2(0.9, 0.7), Vector2(-1.4, -1.3), Vector2(1.2, 1.2), Vector2(0.4, 0.4), 0.4, 0.2, 0.7, -0.3),
+			FigurePoses.pose(Vector2(-0.4, -0.5), Vector2(-0.3, -0.5), Vector2(2.7, 2.7), Vector2(0.2, 0.2), 0.0, 0.3, 0.5),
+			open)
+
+	var hangs: PackedFloat32Array = FigurePoses.pose(Vector2(-0.1, -0.2), Vector2(-0.25, -0.35), Vector2(0.15, 0.15), Vector2(0.15, 0.15), 0.1, 0.2)
+	var pulls: PackedFloat32Array = FigurePoses.pose(Vector2(-0.15, -0.3), Vector2(-0.3, -0.5), Vector2(2.6, 2.6), Vector2(0.3, 0.3), -0.3, 0.3, -0.15)
+	_foe(&"fused_lifter", "FusedLifter", FigurePoses.Gait.new(0.08, 0.1, 0.06), hangs, pulls, limp, from)
+	_poses(&"fused_lifter",
+			FigurePoses.pose(Vector2(-0.1, -0.2), Vector2(-0.3, -0.45), Vector2(1.5, 1.5), Vector2(0.9, 0.9), 0.35, 0.3, 0.2),
+			pulls,
+			open)
 
 
 func _read_trades() -> void:

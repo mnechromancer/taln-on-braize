@@ -129,8 +129,12 @@ var habit: KitHabit
 var foes: KitFoes
 ## What the crowd does about him (P2-161).
 var minds: KitMinds
+## The Fused of a Desolation (P2-173).
+var fused: KitFused
 ## The station this run is, if it is one of his story's (P2-51).
 var story: KitStory
+## The cycle of Desolations this run is a part of (P2-173), or null.
+var cycle: KitCycle
 ## What Toa'uma bets he can't do (P2-116).
 var bets: KitBets
 ## What is unlike his other runs (P2-118).
@@ -295,6 +299,8 @@ func _ready() -> void:
 	foes.set_up(self)
 	minds = KitMinds.new(self)
 	add_child(minds)
+	fused = KitFused.new(self)
+	add_child(fused)
 	ride = KitRide.new(self)
 	ride.shakes.connect(func() -> void:
 		if ride.rides <= 2:
@@ -397,6 +403,8 @@ func begin(first: StringName, everything: bool = false, for_practice: bool = fal
 	for stone in all_stones():
 		stone.set_up(full_health(stone), stone.is_shut)
 	take_kit(kit(first))
+	if cycle:
+		cycle.begin()
 	remains.lay_out()
 	if camera().lifted_share > 0.0:
 		# From the start screen's picture on to him.
@@ -425,7 +433,7 @@ func full_health(stone: KitFoeStone) -> float:
 	var much: float = tuning.breaker_health if stone.is_breaker else tuning.outpost_health
 	if practice.on:
 		return much * practice.tuning.stones
-	much *= (tuning.everything_health if _everything else progress.stone_size()) * story.stones() * onward.tougher() * tuning.hard_stones[PlaySettings.hard]
+	much *= (tuning.everything_health * (progress.stone_size() if cycle else 1.0) if _everything else progress.stone_size()) * (cycle.stones() if cycle else 1.0) * story.stones() * onward.tougher() * tuning.hard_stones[PlaySettings.hard]
 	much *= 1.0 if stone.is_breaker else story.fortress()
 	return much if story.is_on() else much * (layout.clast_times if stone.is_breaker else layout.fortress_times)
 
@@ -500,6 +508,7 @@ func reset_for_cycle() -> void:
 	clock.reset()
 	foes.reset()
 	minds.reset()
+	fused.reset()
 	if gates:
 		gates.reset()
 	if turns:
@@ -590,7 +599,12 @@ func foe_stones() -> Array[KitFoeStone]:
 
 ## Whether whoever has this id counts for much: a brute, an elite.
 func is_big(type_id: StringName) -> bool:
-	return type_id == brute.id or KitFoes.ELITES.has(type_id)
+	return type_id == brute.id or KitFoes.ELITES.has(type_id) or KitFused.KINDS.has(type_id)
+
+
+## Whoever has a bar at the top: his Fused before the elites.
+func bar_foes() -> Array[KitFoes.Foe]:
+	return fused.known() + foes.elites()
 
 
 ## Left, middle or right, as the player reads it.
@@ -618,7 +632,7 @@ func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float 
 	unit.kind = &"kit_warden" if sort == &"warden" else StringName("kit_" + sort)
 	unit.def = def
 	unit.big = big
-	unit.max_hp = def.hp
+	unit.max_hp = def.hp * (cycle.bronze() if cycle else 1.0)
 	unit.pull_radius = def.pull
 	unit.body_radius = def.radius * big
 	unit.lifetime_left = seconds
@@ -884,6 +898,7 @@ func _physics_process(delta: float) -> void:
 	for structure in _structures.standing():
 		if structure is KitUnit:
 			_units.append(structure)
+	taln().mends = cycle.mends_him() if cycle else 1.0
 	taln().takes = story.taken() * tuning.hard_taken[PlaySettings.hard]
 	hands.tick(delta)
 	if _go_under:
@@ -915,6 +930,11 @@ func _physics_process(delta: float) -> void:
 	_walk_guards()
 	foes.tick(delta)
 	minds.tick(delta)
+	fused.tick(delta)
+	if cycle:
+		cycle.tick(delta)
+		if over:
+			return
 	story.tick(delta)
 	bets.tick(delta)
 	noticed.tick(delta)
@@ -1013,7 +1033,7 @@ func is_looking() -> bool:
 
 
 func _send_waves(delta: float) -> void:
-	if is_looking() or practice.on:
+	if is_looking() or practice.on or (cycle and cycle.hold):
 		return
 	_next_wave -= delta
 	if _next_wave > 0.0:
@@ -1029,7 +1049,7 @@ func _send_waves(delta: float) -> void:
 		_next_wave *= KitMarch.TUNING.wave_wait
 	# As big and as strong as one of this number: a run that goes on begins lower again.
 	var as_wave: int = onward.counts_as(wave)
-	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd() * tuning.hard_crowd[PlaySettings.hard]
+	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd() * tuning.hard_crowd[PlaySettings.hard] * (cycle.crowd() if cycle else 1.0)
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (as_wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
@@ -1061,7 +1081,9 @@ func _send_waves(delta: float) -> void:
 
 
 func _tougher() -> float:
-	return (1.0 + (onward.counts_as(wave) - 1) * tuning.tougher_per_wave) * story.tougher()
+	if cycle and cycle.hold:
+		return cycle.hold.tougher()
+	return (cycle.tougher() if cycle else 1.0) * (1.0 + (onward.counts_as(wave) - 1) * tuning.tougher_per_wave) * story.tougher()
 
 
 func _ring(type: SwarmType, n: int, at: Vector3, radius: float) -> void:
@@ -1090,7 +1112,7 @@ func _send_guards() -> void:
 		return
 	for road in layout.roads.size():
 		var way: KitRoad = layout.roads[road]
-		var times: float = layout.guards_times * story.guards() * tuning.hard_guards[PlaySettings.hard]
+		var times: float = layout.guards_times * story.guards() * (cycle.guards() if cycle else 1.0) * tuning.hard_guards[PlaySettings.hard]
 		for i in roundi(tuning.guards * times):
 			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most * times:
 				break
@@ -1178,13 +1200,16 @@ func _watch_well() -> void:
 func toll_of(type: SwarmType) -> float:
 	if type and type.id == KitStory.NOT_THERE:
 		return 0.0
-	var toll: float = maxf(foes.toll_of(type), story.past.toll_of(type) if story.past else 0.0)
+	if cycle and cycle.hold:
+		return cycle.hold.toll_of(type)
+	var toll: float = maxf(fused.tuning.toll if type and KitFused.KINDS.has(type.id) else foes.toll_of(type), story.past.toll_of(type) if story.past else 0.0)
 	return toll if toll > 0.0 else tuning.well_cost_big if type and type.mass > tuning.big_mass else tuning.well_cost
 
 
 func _hurt_well(amount: float) -> void:
 	if practice.on:
 		return
+	amount *= cycle.toll() if cycle else 1.0
 	if story.past == null or not story.past.takes_hit(amount):
 		well_health = maxf(0.0, well_health - amount)
 	elif well_health <= 0.0:
@@ -1307,8 +1332,10 @@ func throw_stone(from: Vector3, to: Vector3, radius: float, at_taln: float, at_o
 func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amount: float, push: float,
 		at_stone: float, color: Color, foul: bool = false, by: StringName = &"foul") -> void:
 	var striker: int = _swarm.get_striker()
+	var art: int = _swarm.get_art()
 	shots.toss(look, from, to, 0.0, func(at: Vector3) -> void:
 		_swarm.set_striker(striker)
+		_swarm.set_art(art)
 		_swarm.blast(at, radius, amount, Damage.Type.KINETIC, push, 4.5, 3.0)
 		for stone: KitFoeStone in foe_stones_within(at, radius + 0.3):
 			stone.hurt(amount * at_stone, at)
@@ -1434,6 +1461,8 @@ func clear_of_marks(at: Vector3, more: float) -> Variant:
 		if out != null:
 			return out
 	var ring: Variant = minds.clear_of(at, more)
+	if ring == null:
+		ring = fused.clear_of(at, more)
 	if ring != null:
 		return ring
 	return habit.clear_of(at, more) if habit else null
@@ -1735,6 +1764,8 @@ func _end(how: Cycle.Outcome) -> void:
 		_swarm.kill_in_radius(_taln.global_position, 500.0, 999.0)
 		clock.slow(&"end", 0.35)
 	_end_left = 0.01 if last_look else 2.6
+	if cycle:
+		cycle.over()
 	Cycle.director().end_cycle(how)
 
 
@@ -1742,7 +1773,7 @@ func _end(how: Cycle.Outcome) -> void:
 ## nothing is kept, and not on Roshar.
 func _turn_a_light(held: bool) -> void:
 	light_turned = 0
-	if landmark() == null or story.is_past():
+	if landmark() == null or story.is_past() or cycle:
 		return
 	# The Well closes on a run that goes on sooner or later: no light comes back for that.
 	if not story.is_trying and onward.lights == 0 and onward.fell == 0 and Meta.state().turn_light(layout.id, held, KitLandmark.LIGHTS):
@@ -1798,6 +1829,8 @@ func aim_icon() -> StringName:
 		return KitPractice.icon(practice.what)
 	if says_well():
 		return KitMenu.GOAL_ICONS[layout.goal]
+	if cycle and cycle.hold:
+		return &"well"
 	var own: StringName = story.past.aim_icon() if story.past else &""
 	return own if own != &"" else &"fortress" if breaker.is_shut else breaker.icon()
 
@@ -1808,6 +1841,8 @@ func aim_text() -> String:
 		return ""
 	if says_well():
 		return KitText.of_well(KitText.AIM_WELL, layout)
+	if cycle and cycle.aim_text() != "":
+		return cycle.aim_text()
 	if story.march and story.march.aim_text() != "":
 		return story.march.aim_text()
 	if story.past and story.past.aim_text() != "":

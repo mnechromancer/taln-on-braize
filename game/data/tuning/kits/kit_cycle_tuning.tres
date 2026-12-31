@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="KitCycleTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_cycle_tuning.gd" id="1_cycle"]
+
+[resource]
+script = ExtResource("1_cycle")
+on = true
+places = Array[StringName]([&"eleven", &"lake", &"pass", &"night", &"ferry"])
+days = PackedInt32Array(3, 3, 2, 2, 1)
+day_more_from = 1200
+crowds = PackedFloat32Array(0.8, 1.1, 1.5, 1.9, 2.1)
+toughers = PackedFloat32Array(0.7, 0.9, 1.15, 1.4, 1.55)
+stones = PackedFloat32Array(0.7, 0.95, 1.25, 1.5, 1.8)
+kits = PackedInt32Array(2, 3, 4, 4, 4)
+people = 1000
+best = 0.92
+worst = 0.25
+people_least = 40
+people_most = 12000
+guards_least = 0.5
+guards_most = 2.0
+forget = 1
+forget_more = 3.0
+bronze = PackedFloat32Array(1.4, 1.9)
+drill = PackedInt32Array(3, 6)
+drill_again = 14.0
+masons = PackedInt32Array(1, 2)
+mason_blocks = 5
+mason_from = 15.0
+mason_apart = 8.0
+surgeons = PackedFloat32Array(0.03, 0.06)
+surgeons_him = PackedFloat32Array(1.5, 2.2)
+slings = PackedInt32Array(2, 4)
+slings_out = 5.0
+signals = PackedInt32Array(1, 2)
+signals_before = 12.0
+cellars = PackedFloat32Array(0.7, 0.45)
+letters = PackedInt32Array(1, 2)
+fused_at = Array[PackedFloat32Array]([PackedFloat32Array(70, 190), PackedFloat32Array(60, 170, 280), PackedFloat32Array(55, 140, 240), PackedFloat32Array(50, 65, 180, 195), PackedFloat32Array(40, 90, 140, 190, 240, 290)])
+fused_lights = PackedInt32Array(2, 3, 3, 4, 4)
+fused_tougher = PackedFloat32Array(0.8, 1, 1.15, 1.3, 1.4)
+fused_most = 2
+hold_maps = Array[StringName]([&"stones", &"view", &"field", &"two"])
+hold_stone = 12.0
+hold_twice = 200.0
+hold_toll = 0.12
+hold_toll_big = 0.5
+hold_back = 1.5
+hold_every = 9.0
+hold_first = 9.0
+hold_more = 1.6
+hold_tougher = 0.05
+hold_crowds = PackedFloat32Array(0.8, 1, 1.2, 1.4)
+hold_runners_from = 3
+hold_slingers_from = 5
+hold_brutes_from = 6
+hold_fused = 18.0
+hold_fused_again = 26.0
+hold_usual = 100.0
+years = PackedFloat32Array(310, 140, 62, 9)
+grows = 0.6

@@ -39,6 +39,12 @@ const SHOWN_FIRST := 3
 const GROUND_MOST := 30
 ## On the start screen the kits come after the story's row and Roshar's.
 const FIRST_KIT := 2
+## And on Roshar's screen the five come after the cycle's row.
+const FIRST_PAST := 1
+const PAST_BESIDE := 3
+const PAST_HIGH := 104.0
+## Room for what each of them is and his best of it.
+const PAST_ABOUT := 92.0
 ## What they go for on a map, by KitMapLayout.goal.
 const GOAL_ICONS: Array[StringName] = [&"well", &"town", &"ferry", &"auntie", &"lake"]
 ## A line for a best of his that he has beaten (KitNoticed).
@@ -51,7 +57,7 @@ const WAY_WIDE := 208.0
 ## Between the film of his best moment and the edge of its plate.
 const FILM_EDGE := 12.0
 ## Screens whose last row goes back.
-const GO_BACK: Array[StringName] = [&"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try", &"practice"]
+const GO_BACK: Array[StringName] = [&"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try", &"practice", &"cycle", &"cycle_over"]
 ## Pixels between two rows.
 const APART := 10
 const TALK_APART := 2
@@ -69,6 +75,9 @@ static var _told: Array = []
 var asks: StringName = &""
 ## The two ways he picks from, row by row, while it asks for that.
 var knacks: Array[StringName] = []
+
+## The screens of the cycle of Desolations.
+var cycle: KitCycleScreens
 
 var _column: VBoxContainer
 var _cover: ColorRect
@@ -95,6 +104,7 @@ func _ready() -> void:
 	_column = MenuLook.panel(self, SHADE)
 	_cover = MenuLook.cover_of(_column)
 	_cover.visible = false
+	cycle = KitCycleScreens.new(self)
 
 
 ## Once the run has everything it asks about.
@@ -253,6 +263,12 @@ func ask_start() -> void:
 		KitPractice.chosen = &""
 		_practise(id)
 		return
+	if KitCycle.chosen:
+		var one: KitCycle.State = KitCycle.chosen
+		KitCycle.chosen = null
+		if KitCycle.map_of(one) == run.layout.id:
+			cycle.go_on(one)
+			return
 	if KitMarch.chosen:
 		var way: KitMarch.State = KitMarch.chosen
 		KitMarch.chosen = null
@@ -756,12 +772,17 @@ func _march_ended(held: bool) -> void:
 ## Which Desolation before Braize. All of them are open.
 func ask_past() -> void:
 	_open(&"past", KitText.PAST_ROW, KitText.PAST_NOTE)
+	if KitCycle.TUNING.on:
+		_row(KitText.CYCLE_ROW, KitText.CYCLE_LINE, MenuLook.HONOR, cycle.ask, &"march")
+	_tiles(PAST_BESIDE)
+	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_about.custom_minimum_size = Vector2(TILES_WIDTH, PAST_ABOUT)
 	for station in run.story.tuning.past:
 		var words: Dictionary = KitText.station(station.id)
-		_row(words.name, "%s\n%s" % [words.kit, words.rule], KitLook.PALETTE.color(&"day_low"), _go_to_station.bind(station), words.icon)
 		var best: float = Meta.state().past_best.get(station.id, 0.0)
-		if best > 0.0:
-			MenuLook.tag(_rows[-1], KitText.PAST_SO_FAR % KitText.past_best(station.id, best), KitIcons.image(&"tally", 1), MenuLook.TEXT)
+		var line: String = "%s\n%s" % [words.kit, words.rule] + ("" if best <= 0.0 else "\n" + KitText.PAST_SO_FAR % KitText.past_best(station.id, best))
+		_tile(words.name, line, KitLook.PALETTE.color(&"day_low"), _go_to_station.bind(station), KitIcons.image(words.icon, 3), PAST_HIGH)
+	_into = _column
 	if has_moments(run.story.tuning.past):
 		_row(KitText.MOMENTS, "", MenuLook.TEXT, ask_moments.bind(run.story.tuning.past, PAST_WIDE, ask_past), &"moments")
 	_row(KitText.BACK, "", MenuLook.DIM, _go_back, &"back")
@@ -819,7 +840,9 @@ func _begin_station(station: KitStation, only_try: bool = false, also: KitStatio
 ## without, his place on the way, or the kit he began with on the same map (P2-154).
 func go_again() -> void:
 	var story: KitStory = run.story
-	if story.march:
+	if run.cycle:
+		KitCycle.chosen = KitCycle.kept()
+	elif story.march:
 		var now: KitMarch.State = story.march.state
 		KitMarch.chosen = KitMarch.fresh(story.tuning, now.at, true) if now.only_try else KitMarch.kept()
 	elif story.is_on():
@@ -940,6 +963,9 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	var title: String = run.story.past.title() if run.story.past else ""
 	# What the run had to say is said: the screen is this one's.
 	(run.get_node(^"KitHud") as KitHud).visible = false
+	if run.cycle:
+		cycle.go_on(run.cycle.state, true)
+		return
 	run.moment.keep()
 	if run.story.march:
 		var on_he_goes: bool = outcome == Cycle.Outcome.HELD and not run.story.march.is_done()

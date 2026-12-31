@@ -99,7 +99,7 @@ func _ready() -> void:
 
 
 func power() -> float:
-	return army.power() if army and not is_free else (run.earth().power() if sort == &"warden" else 1.0)
+	return (army.power() if army and not is_free else (run.earth().power() if sort == &"warden" else 1.0)) * (run.cycle.bronze() if run.cycle else 1.0)
 
 
 func take_damage(amount: float) -> void:
@@ -152,6 +152,8 @@ func come_back() -> void:
 
 func _act(delta: float) -> void:
 	swarm.set_striker(Kit.STRIKERS[&"summon"] if army and not is_free else Kit.STRIKERS[&"earth"] if sort == &"warden" else 0)
+	if army and not is_free and army.in_hand:
+		swarm.set_art(army.arts[SummonKit.GIANT if sort == &"giant" else Kit.RIGHT])
 	_cool -= delta
 	rush_left = maxf(0.0, rush_left - delta)
 	carry_left = maxf(0.0, carry_left - delta)
@@ -363,7 +365,7 @@ func _throw() -> void:
 	face = KitTaln.bearing_of(target - global_position)
 	if far_mult > 1.0:
 		run.combo(&"rampart", global_position)
-	var foul: bool = army != null and army.knack == KitKnack.SICK
+	var foul: bool = army != null and army.has_way(KitKnack.SICK)
 	run.throw_ours(&"shot", from, target, def.throw_radius, def.damage * power(), def.push,
 			run.summon().tuning.stone_mult, KitLook.kit_color(&"plague" if foul else &"summon"), foul, &"")
 	run.sounds.play(&"sling", global_position)

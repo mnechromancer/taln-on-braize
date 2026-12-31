@@ -44,6 +44,8 @@ var ranks: KitRanks
 
 var _auto_left: float = 0.0
 var _auto_boss_left: float = 0.0
+## Whether one of them is marked for him to change places with.
+var _shows_one: bool = false
 
 
 func _set_up() -> void:
@@ -177,7 +179,7 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 	if run.figures.pieces:
 		run.figures.pieces.card_apart(unit._card, unit.velocity)
 	# Those of The Muster fall by themselves.
-	if knack == KitKnack.LAST and (by_swarm or unit.lifetime_left <= 0.0):
+	if has_way(KitKnack.LAST) and (by_swarm or unit.lifetime_left <= 0.0):
 		_last_blow(unit.global_position)
 	if by_swarm:
 		lost += 1
@@ -190,7 +192,7 @@ func _last_blow(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	var hits: int = swarm.blast(at, how.last_radius, how.last_damage * power(), Damage.Type.KINETIC, how.last_push, how.last_lift, 2.5)
 	if hits >= how.worth_a_word:
-		did.emit(knack)
+		did.emit(KitKnack.LAST)
 	run.fx.ring(at, how.last_radius, color(), 0.35)
 	run.fx.puff(at + Vector3.UP * 0.8, 14, color(), 8.0)
 	run.sounds.play(&"thud", at)
@@ -281,6 +283,59 @@ func release(button: StringName) -> void:
 		used.emit(RIGHT, false)
 
 
+## The soldier he would change places with, if he looks at one (KitKnack.SWAP).
+func he_looks_at() -> KitUnit:
+	var how: KitKnackTuning = KitKnack.tuning
+	var eye: Camera3D = camera.view_camera()
+	var from: Vector3 = eye.global_position
+	var dir: Vector3 = (camera.aim_point(how.swap_range) - from).normalized()
+	var best: KitUnit = null
+	var least: float = how.swap_off
+	for unit: KitUnit in run.units():
+		if unit.hp <= 0.0 or unit.global_position.distance_to(taln.global_position) < how.swap_nearest \
+				or unit.global_position.distance_to(taln.global_position) > how.swap_range:
+			continue
+		var to: Vector3 = unit.global_position + Vector3.UP - from
+		var along: float = to.dot(dir)
+		var off: float = (to - dir * along).length()
+		if along > 0.0 and off < least:
+			least = off
+			best = unit
+	return best
+
+
+func instead_of_leap() -> bool:
+	if not has_way(KitKnack.SWAP):
+		return false
+	var with: KitUnit = he_looks_at()
+	if with == null:
+		return false
+	change_places(with)
+	return true
+
+
+func change_places(with: KitUnit) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	var here: Vector3 = taln.global_position
+	var there: Vector3 = with.global_position
+	run.fx.puff(here + Vector3.UP, 14, color(), 6.0)
+	with.global_position = run.open_near(here)
+	with.reset_physics_interpolation()
+	taln.global_position = taln.room_near(there)
+	taln.velocity = Vector3.ZERO
+	taln.reset_physics_interpolation()
+	taln.leap_left = how.swap_cooldown
+	taln.keep_safe(0.3)
+	art = arts[KitKnack.SWAP]
+	swarm.blast(there, how.swap_radius, how.swap_damage * power(), Damage.Type.KINETIC, how.swap_push, 4.0, 2.0)
+	art = 0
+	run.fx.ring(there, how.swap_radius, color(), 0.35)
+	run.fx.puff(there + Vector3.UP, 20, color(), 8.0)
+	run.sounds.play(&"call", there)
+	run.shake(0.2)
+	did.emit(KitKnack.SWAP)
+
+
 func let_go() -> void:
 	_from = null
 	if run:
@@ -302,6 +357,14 @@ func shows() -> void:
 		for one: Dictionary in plan(_from, _aim()):
 			places.append(one.at)
 		run.fx.show_places(places, 0.55, color())
+		_shows_one = false
+	elif has_way(KitKnack.SWAP):
+		var one: KitUnit = he_looks_at() if taln.leap_left <= 0.0 and taln.state == KitTaln.State.GROUND else null
+		if one:
+			run.fx.show_places([KitLook.seen(one)] as Array[Vector3], 1.1, color())
+		elif _shows_one:
+			run.fx.hide_places()
+		_shows_one = one != null
 
 
 # --- the bolt --------------------------------------------------------------------
@@ -317,13 +380,15 @@ func bolt() -> bool:
 	run.sounds.play(&"bolt", from)
 	if aimed.slot >= 0:
 		var slot: int = aimed.slot
+		art = arts[LEFT]
 		var fell: bool = swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0)
+		art = 0
 		run.feel.blow(&"bolt", 1, int(fell))
 		if not fell:
 			mark(slot)
-			if knack == KitKnack.SICK:
+			if has_way(KitKnack.SICK):
 				if swarm.infect_enemy(slot, 1):
-					did.emit(knack)
+					did.emit(KitKnack.SICK)
 		run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
 	elif aimed.stone:
 		(aimed.stone as KitFoeStone).hurt(tuning.bolt_stone * power(), aimed.point)

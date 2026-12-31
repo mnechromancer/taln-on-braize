@@ -36,6 +36,7 @@ var _chain: int = 0
 var _by_him: bool = false
 var _clock: float = 0.0
 var _husk_left: float = 0.0
+var _decoy_left: float = 0.0
 var _auto_left: float = 0.0
 var _auto_burst_left: float = 0.0
 var _auto_spores_left: float = 0.0
@@ -49,6 +50,7 @@ func _set_up() -> void:
 	order = [SPORES, BURST]
 	keys = {SPORES: &"q", BURST: &"e"}
 	run.landing_on.connect(_on_landing)
+	taln.went_under.connect(_on_went_under)
 
 
 func _reset() -> void:
@@ -65,6 +67,7 @@ func _reset() -> void:
 			old.queue_free()
 	_small.clear()
 	_husk_left = 0.0
+	_decoy_left = 0.0
 	_auto_left = 0.0
 	_auto_burst_left = 0.0
 	_auto_spores_left = 0.0
@@ -77,7 +80,7 @@ func press(button: StringName) -> void:
 		RIGHT:
 			set_sight(true)
 		SPORES:
-			if is_ready(SPORES) and throw_spores(camera.ground_point(tuning.spore_range)):
+			if is_ready(SPORES) and throw_spores(camera.ground_point(tuning.spore_range), arts[SPORES]):
 				used.emit(SPORES, false)
 		BURST:
 			if is_ready(BURST):
@@ -178,6 +181,7 @@ func _tick(delta: float) -> void:
 	_clock += delta
 	_reload = maxf(0.0, _reload - delta)
 	_husk_left = maxf(0.0, _husk_left - delta)
+	_decoy_left = maxf(0.0, _decoy_left - delta)
 	_fly(delta)
 	_burn_fuses(delta)
 
@@ -188,6 +192,7 @@ func _fly(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = taln.get_world_3d().direct_space_state
 	var still: Array[Dictionary] = []
 	for thorn: Dictionary in _thorns:
+		art = 0 if thorn.auto else arts[RIGHT if thorn.full else LEFT]
 		var from: Vector3 = thorn.at
 		var dir: Vector3 = thorn.dir
 		var length: float = minf(thorn.left, THORN_SPEED * delta)
@@ -243,6 +248,7 @@ func _fly(delta: float) -> void:
 		thorn.left -= stop
 		if not gone and thorn.left > 0.0:
 			still.append(thorn)
+	art = 0
 	_thorns = still
 
 
@@ -251,7 +257,7 @@ func _struck_eye(at: Vector3, thorn: Dictionary) -> void:
 	var far: float = at.distance_to(thorn.from)
 	farthest = maxf(farthest, far)
 	run.struck_eye.emit(true)
-	if knack == KitKnack.GAZE and thorn.full:
+	if has_way(KitKnack.GAZE) and thorn.full:
 		_they_saw(at)
 	run.fx.puff(at, 10, KitLook.foe_crack(), 5.0, 0.12, 0.5)
 	run.sounds.play(&"eye", taln.global_position)
@@ -270,7 +276,7 @@ func _they_saw(at: Vector3) -> void:
 		run.fx.ring(Vector3(at.x, 0.0, at.z), radius, color(), 0.4)
 		run.pop(KitText.FELL_ILL % ill, at + Vector3.UP * 1.2)
 	if ill >= KitKnack.tuning.worth_a_word:
-		did.emit(knack)
+		did.emit(KitKnack.GAZE)
 
 
 func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary) -> void:
@@ -325,6 +331,8 @@ func burst(slot: int) -> void:
 	_chain += 1
 	best_chain = maxi(best_chain, _chain)
 	_lit[slot] = _clock
+	var was: int = art
+	art = arts[BURST] if _by_him else 0
 	var fell: bool = swarm.strike(slot, tuning.burst_big * power() if big else tuning.burst_damage, Damage.Type.BLIGHT, Vector3.ZERO)
 	if _by_him:
 		run.feel.blow(&"pop", 1, int(fell), at)
@@ -340,11 +348,12 @@ func burst(slot: int) -> void:
 				_fuses.append({"slot": other, "left": 0.05 + off * 0.025})
 		elif off < splash:
 			swarm.strike(other, tuning.burst_splash * power(), Damage.Type.BLIGHT, (swarm.get_enemy_position(other) - at) * 3.0)
+	art = was
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
 	run.sounds.play(&"pop", at, 1.0, KitSounds.up(_chain - 1))
 	went_off.emit(_chain)
-	if knack == KitKnack.CLOUDS:
+	if has_way(KitKnack.CLOUDS):
 		_leave_cloud(at)
 	if _chain > 2:
 		run.say(KitText.BURST % _chain)
@@ -407,14 +416,15 @@ func _on_landing(at: Vector3, radius: float) -> void:
 
 # --- spores and the husk ---------------------------------------------------------
 
-func throw_spores(at: Vector3) -> bool:
+## by: the number of it by his own hand, if it is.
+func throw_spores(at: Vector3, by: int = 0) -> bool:
 	if not taln.in_reach():
 		return false
 	at = run.within_map(at, 1.0)
 	at.y = 0.0
 	cool(SPORES, tuning.spore_cooldown)
 	run.shots.toss(&"spores", hand(), at, 0.0, func(there: Vector3) -> void:
-		_cloud(there, tuning.spore_radius, tuning.spore_seconds)
+		_cloud(there, tuning.spore_radius, tuning.spore_seconds).art = by
 		run.fx.ring(there, tuning.spore_radius, color(), 0.4)
 		run.sounds.play(&"spores", there))
 	run.sounds.play(&"lob", taln.global_position)
@@ -440,7 +450,7 @@ func _leave_cloud(at: Vector3) -> void:
 	if _small.size() >= how.clouds_most or _small.any(func(one: KitCloud) -> bool: return one.position.distance_to(at) < how.clouds_apart):
 		return
 	_small.append(_cloud(at, how.cloud_radius, how.cloud_seconds, true))
-	did.emit(knack)
+	did.emit(KitKnack.CLOUDS)
 
 
 ## He leaps out of there: what they were after stays behind.
@@ -448,18 +458,36 @@ func on_leap(at: Vector3) -> void:
 	if not in_hand or _husk_left > 0.0:
 		return
 	_husk_left = tuning.husk_cooldown
+	_leave_husk(at, false)
+	run.scent.hidden_left = tuning.husk_seconds - 0.2
+
+
+## He goes under the map: they go for what he leaves there (KitKnack.DECOY).
+func _on_went_under() -> void:
+	if not owned or not has_way(KitKnack.DECOY) or _decoy_left > 0.0:
+		return
+	_decoy_left = KitKnack.tuning.decoy_cooldown
+	_leave_husk(taln.global_position, true)
+	did.emit(KitKnack.DECOY)
+
+
+func _leave_husk(at: Vector3, by_way: bool) -> void:
 	var husk := KitHusk.new()
 	husk.plague = self
+	husk.by_way = by_way
 	husk.pull_radius = tuning.husk_pull
 	husk.body_radius = 0.6
 	husk.lifetime_left = tuning.husk_seconds
 	run.structures().add(husk, at, 1)
-	run.scent.hidden_left = tuning.husk_seconds - 0.2
 	run.fx.puff(at + Vector3.UP, 12, color(), 4.0)
 
 
-func husk_bursts(at: Vector3, radius: float = tuning.husk_radius) -> void:
+func husk_bursts(at: Vector3, radius: float = tuning.husk_radius, by_way: bool = false) -> void:
 	var ill: int = 0
+	if by_way:
+		art = arts[KitKnack.DECOY]
+		swarm.blast(at, radius, KitKnack.tuning.decoy_damage * power(), Damage.Type.KINETIC, 6.0, 3.0, 2.0)
+		art = 0
 	for slot: int in near(at, radius):
 		if swarm.infect_enemy(slot, 1):
 			ill += 1

@@ -99,6 +99,21 @@ const FOES: Dictionary[StringName, Array] = {
 	&"kit_student": ["Student", "Hit it long enough with one kit, and it learns that kit: you can't hurt it with that one for a while. Then take another."],
 	&"kit_porter": ["Porter", "You do little to it from above. Hold {under}, go beneath it, and come up."],
 }
+## The Fused of the Desolations (KitFused), by id: its name, and what he should know of it.
+const FUSED: Dictionary[StringName, Array] = {
+	&"fused_skater": ["Skater", "It skates round you, then comes down the lane it has marked. If you raise a wall in that lane, it is stuck in it."],
+	&"fused_diver": ["Diver", "It goes into the ground and comes up under you. Hold {under} as it comes, go near it, and you throw it out."],
+	&"fused_lifter": ["Lifter", "It hangs over you and throws up whoever is in its ring. After that it has to come down for a moment."],
+}
+## Before the first one of them: what the lights over it are.
+const FUSED_LIGHTS := ["The lights over it", "It heals while one is lit. Each light goes out for another button of yours, so use all you have. With none left, hit it."]
+const FUSED_COMES := "A Fused is coming: the %s"
+const FUSED_SOON := "A Fused is coming in %d seconds: the %s"
+const FUSED_AGAIN := "It knows that one"
+const FUSED_OPEN := "No lights left. Hit the %s now"
+const FUSED_GRABBED := "You threw it out of the ground"
+const FUSED_DOWN := "You brought the %s down"
+const FUSED_STATE_OPEN := "has no lights left. Hit it now"
 ## Where he can't change them himself.
 const STUDENT_WAIT := "Hit it long enough with one kit, and it learns that kit: you can't hurt it with that one for a while. Leave it until you have another."
 const SHUT_TO := "It has learned %s"
@@ -451,6 +466,66 @@ const TRY_NOTE := "For testing. You have what the stations before it give, and n
 const PAST_ROW := "Roshar, before"
 const PAST_LINE := "Desolations he remembers.\nYou have all four kits there."
 const PAST_NOTE := "Five runs of their own, long before Braize. They change nothing at your stations."
+## The cycle of Desolations (P2-173, KitCycle, KitCycleScreens).
+const CYCLE_ROW := "Five Desolations"
+const CYCLE_LINE := "Teach people before each one. Hold on Braize in between."
+const CYCLE_ABOUT := "They come five times. You have a few days before each one to teach people, and whoever lives keeps some of it. Between two of them you are on Braize, and the longer you hold there, the more people there are when you are back. About 40 minutes, and you can stop between two parts."
+const CYCLE_ON := "Go on: %s"
+const CYCLE_BEGIN := "Begin with 1,000 people"
+const CYCLE_OVER := "Begin again"
+const CYCLE_OVER_LINE := "The one you are in is gone then."
+const CYCLE_HARD := "How many come and how hard they hit, in every run."
+const CYCLE_BEST := "Your best: %s people alive at the end"
+const CYCLE_TIMES: Array[String] = ["", "You have been through it once", "You have been through it %d times"]
+const CYCLE_STOP := "Stop for now"
+const CYCLE_STOP_LINE := "It waits for you on the Roshar screen."
+const CYCLE_KIT := "Pick a kit"
+const CYCLE_KIT_LINE := "You have it for all of them. The next one comes later."
+const CYCLE_KIT_MORE := "Another kit"
+const CYCLE_BACK: Array[String] = ["The first Desolation", "The second Desolation", "The third Desolation", "The fourth Desolation", "The fifth Desolation"]
+const CYCLE_PEOPLE := "%s people"
+const CYCLE_DAYS := "%d days until they come"
+const CYCLE_TODAY := "They come today"
+const CYCLE_TEACH := "One lesson a day. What do you teach?"
+const CYCLE_TAUGHT := "They are here."
+const CYCLE_GO := "Fight"
+const CYCLE_GO_ON := "Go on"
+## A lesson: its name, and what it does known and known well.
+const LESSONS: Dictionary[StringName, Array] = {
+	&"bronze": ["Bronze", "Everybody who fights beside you hits 40% harder and takes 40% more.", "They hit 90% harder and take 90% more."],
+	&"drill": ["Drill", "Three with spears go where you go.", "Six with spears go where you go."],
+	&"masons": ["Masons", "People build a wall across each road, and again in every quiet spell.", "Two walls across each road."],
+	&"slings": ["Slings", "Two with slings stand guard and throw at whoever comes near.", "Four with slings stand guard."],
+	&"surgeons": ["Surgeons", "Your soldiers mend by themselves. Your Health comes back half again as fast.", "They mend twice as fast, and so do you."],
+	&"cellars": ["Cellars", "People can hide. Whoever gets in does 30% less harm.", "Whoever gets in does 55% less harm."],
+	&"signals": ["Signal fires", "You hear of each Fused 12 seconds before. It comes with one light out.", "It comes with two lights out."],
+	&"letters": ["Letters", "People forget one lesson fewer after each Desolation.", "They forget two lessons fewer."],
+}
+const LESSON_STEPS: Array[String] = ["", "known", "known well"]
+const LESSON_MOST := "They know that well already."
+const CYCLE_LIVED := "%s of %s people live"
+const CYCLE_STOOD := "%d%% of the place stands"
+const CYCLE_DOWNED := "You brought the %s down"
+const CYCLE_FORGET: Array[String] = ["", "Whoever knew it is gone. Pick one lesson they forget.", "Whoever knew it is gone. Pick %d lessons they forget."]
+const CYCLE_KEEPS := "They remember everything you taught them."
+const CYCLE_KNOW := "What they know now"
+const CYCLE_NOTHING := "Nothing yet"
+const CYCLE_WAY := "What you saw it do, you can do too"
+const CYCLE_WAY_LINE := "Pick one. You have it from now on."
+const CYCLE_WAY_FROM := "From the %s"
+const CYCLE_TO_HOLD := "Back to Braize"
+const CYCLE_TO_HOLD_LINE := "Hold for as long as you can. That is how many years they have."
+const CYCLE_YEARS := "%d years"
+const CYCLE_HELD := "You held for %d:%02d"
+const CYCLE_GROWN := "%s people became %s"
+const CYCLE_NEXT := "Back to Roshar"
+const CYCLE_DONE := "%s people live"
+const CYCLE_DONE_LINE := "You bought them %s years."
+const CYCLE_DONE_BEST := "That is more than ever before."
+const HOLD_AIM := "Hold for as long as you can"
+const HOLD_YEARS := "%d years"
+const HOLD_BACK := "A light is back"
+const HOLD_CARD := ["The nine lights", "One goes out every few seconds, and sooner for whoever gets in. Bring a Fused down and one comes back. When all are dark, they go back to Roshar."]
 const PAST: Dictionary[StringName, Dictionary] = {
 	&"eleven": {
 		"icon": &"storm",
@@ -658,6 +733,12 @@ const STEP := "%s hits harder"
 const STEP_LINE := "Everything you do with it is a third stronger, and comes back sooner."
 ## The two ways of each kit (KitKnack): what it is called and what it does.
 const KNACKS: Dictionary[StringName, Array] = {
+	&"slide": ["Slide", "Hold {space} as you come down fast. You go on along the ground and hit whoever is in your way."],
+	&"hang": ["Hang", "Hold {right} in the air. You stop there for a moment and pick where you go next."],
+	&"upstone": ["Up with stone", "Spikes come up round you wherever you come up from under the map."],
+	&"burstwall": ["Burst", "Press {e} again while a wall slides, and it flies apart."],
+	&"swap": ["Change places", "Look at a soldier of yours and press {space}. You change places, and whoever is there is thrown back."],
+	&"decoy": ["Husk", "You leave a husk where you go under the map. They go for it, then it bursts."],
 	&"twice": ["Twice", "Your Cairn takes two landings before it bursts."],
 	&"ahead": ["Straight on", "Land fast and you throw a whole line of them. Your walls slide."],
 	&"clouds": ["Clouds", "Whoever bursts leaves a small cloud behind."],

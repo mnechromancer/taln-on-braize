@@ -44,8 +44,8 @@ var _places_material: ShaderMaterial
 ## Three edges a strip: along each side, and across its far end.
 var _falls: Array[MeshInstance3D] = []
 var _falls_material: ShaderMaterial
-var _lane: MeshInstance3D
-var _lane_material: ShaderMaterial
+## By whose they are: the Thunderclast's is nobody's (null).
+var _lanes: Dictionary[Object, MeshInstance3D] = {}
 var _grip: MeshInstance3D
 var _grip_material: ShaderMaterial
 ## The ground round a Fortress whose nine are about to close in or fly out, by whose it is.
@@ -286,36 +286,46 @@ func show_falls(lines: Array[Array], wide: Vector2, color: Color, thick: float =
 
 ## The lane their Thunderclast is about to run down (KitCharge), half as wide as
 ## this. share: how much of the warning is over.
-func show_lane(from: Vector3, to: Vector3, half: float, share: float, color: Color = KitLook.foe_light()) -> void:
-	if _lane == null:
-		_lane_material = ShaderMaterial.new()
-		_lane_material.shader = preload("res://shaders/kit_lane.gdshader")
-		_lane_material.render_priority = 1
+func show_lane(from: Vector3, to: Vector3, half: float, share: float, color: Color = KitLook.foe_light(), whose: Object = null) -> void:
+	if not _lanes.has(whose):
+		var made := ShaderMaterial.new()
+		made.shader = preload("res://shaders/kit_lane.gdshader")
+		made.render_priority = 1
 		var card := PlaneMesh.new()
 		card.size = Vector2.ONE
-		_lane = KitLook.part(card, _lane_material)
-		_lane.top_level = true
-		_lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(_lane)
+		var sign_of_it: MeshInstance3D = KitLook.part(card, made)
+		sign_of_it.top_level = true
+		sign_of_it.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sign_of_it)
+		_lanes[whose] = sign_of_it
+	var lane: MeshInstance3D = _lanes[whose]
+	var look := lane.material_override as ShaderMaterial
+	from.y = 0.0
+	to.y = 0.0
 	var along: Vector3 = to - from
 	var long: float = along.length()
-	_lane.visible = long > 0.5
-	if not _lane.visible:
+	lane.visible = long > 0.5
+	if not lane.visible:
 		return
 	along /= long
-	_lane.global_transform = Transform3D(Basis.looking_at(along).scaled_local(Vector3(half * 2.0 + 1.0, 1.0, long + 1.0)), (from + to) * 0.5 + Vector3.UP * 0.07)
-	_lane_material.set_shader_parameter("from", Vector2(from.x, from.z))
-	_lane_material.set_shader_parameter("way", Vector2(along.x, along.z))
-	_lane_material.set_shader_parameter("along", long)
-	_lane_material.set_shader_parameter("half_wide", half)
-	_lane_material.set_shader_parameter("share", share)
-	_lane_material.set_shader_parameter("color", color)
-	_lane_material.set_shader_parameter("dark", Color(KitLook.core_of(color), 0.6))
+	lane.global_transform = Transform3D(Basis.looking_at(along).scaled_local(Vector3(half * 2.0 + 1.0, 1.0, long + 1.0)), (from + to) * 0.5 + Vector3.UP * 0.07)
+	look.set_shader_parameter("from", Vector2(from.x, from.z))
+	look.set_shader_parameter("way", Vector2(along.x, along.z))
+	look.set_shader_parameter("along", long)
+	look.set_shader_parameter("half_wide", half)
+	look.set_shader_parameter("share", share)
+	look.set_shader_parameter("color", color)
+	look.set_shader_parameter("dark", Color(KitLook.core_of(color), 0.6))
 
 
-func hide_lane() -> void:
-	if _lane:
-		_lane.visible = false
+func hide_lane(whose: Object = null) -> void:
+	if not _lanes.has(whose):
+		return
+	if whose == null:
+		_lanes[whose].visible = false
+		return
+	_lanes[whose].queue_free()
+	_lanes.erase(whose)
 
 
 ## The ring their Thunderclast is in under the ground, and where its fingers will

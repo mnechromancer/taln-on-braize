@@ -128,6 +128,10 @@ func number() -> float:
 	return over_there
 
 
+func stood() -> float:
+	return float(over_there) / station.people
+
+
 func title() -> String:
 	return KitText.FERRY_TITLE % over_there
 

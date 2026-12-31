@@ -23,6 +23,10 @@ var _met: Dictionary[int, bool] = {}
 var _went: float = 0.0
 var _back_left: float = -1.0
 var is_coming_back: bool = false
+## Pushed by his own hand (Kit.arts), or 0.
+var art: int = 0
+## Which way its stones go as it comes down (KitKnack.BURST). Nothing: away from whoever broke it.
+var flies: Vector3 = Vector3.ZERO
 
 
 func is_going() -> bool:
@@ -51,12 +55,14 @@ func missing() -> float:
 	return sum
 
 
-func push(dir: Vector3, speed: float, far: float) -> bool:
+## by: the number of it by his own hand (Kit.arts), or 0.
+func push(dir: Vector3, speed: float, far: float, by: int = 0) -> bool:
 	if is_going() or blocks.is_empty():
 		return false
 	going = Vector3(dir.x, 0.0, dir.z).normalized()
 	pace = speed
 	left = far
+	art = by
 	crushed = 0
 	_went = 0.0
 	_back_left = -1.0
@@ -76,6 +82,7 @@ func step(delta: float) -> void:
 		return
 	var swarm: SwarmServer = run.swarm()
 	swarm.set_striker(Kit.STRIKERS[&"earth"])
+	swarm.set_art(art)
 	var by: float = minf(left, pace * delta)
 	var stone: Object = null
 	var edge: bool = false
@@ -127,7 +134,7 @@ func step(delta: float) -> void:
 ## Back to where it stood, or as far as it can.
 func _come_back() -> void:
 	var far: float = _went
-	push(-going, pace, far)
+	push(-going, pace, far, art)
 	is_coming_back = true
 	run.sounds.play(&"push", middle())
 	run.earth().did.emit(KitKnack.BACK)
@@ -146,7 +153,7 @@ func _is_at_him() -> bool:
 
 func _stop(stone: Object, hard: bool) -> void:
 	left = 0.0
-	_back_left = KitKnack.tuning.back_after if run.earth().knack == KitKnack.BACK and not is_coming_back and _went > KitKnack.tuning.back_from else -1.0
+	_back_left = KitKnack.tuning.back_after if run.earth().has_way(KitKnack.BACK) and not is_coming_back and _went > KitKnack.tuning.back_from else -1.0
 	is_coming_back = false
 	if run.pillars.would_fall(stone, going * pace):
 		run.pillars.strike(stone as KitStone, going, run.earth())

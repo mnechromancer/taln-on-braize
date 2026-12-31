@@ -25,8 +25,15 @@ var swarm: SwarmServer:
 	get:
 		if swarm:
 			swarm.set_striker(striker)
+			if art > 0:
+				swarm.set_art(art)
 		return swarm
 var striker: int = 0
+## What he does to them just now by his own hand, for whoever remembers it
+## (KitFused): one of arts, or 0.
+var art: int = 0
+## The numbers of this kit's, by ability.
+var arts: Dictionary[StringName, int] = {}
 var camera: KitCamera
 
 var owned: bool = false
@@ -36,6 +43,8 @@ var auto_on: bool = true
 var step: int = 0
 ## Which of its two ways to do something he has, if any (KitKnack).
 var knack: StringName = &""
+## And those he has learned in a cycle (KitCycle): as many as he gets.
+var ways: Array[StringName] = []
 ## Abilities on the letter keys, in the order they come; key of each.
 var order: Array[StringName] = []
 var keys: Dictionary[StringName, StringName] = {}
@@ -55,6 +64,7 @@ func set_up(of: KitRun) -> void:
 	camera = of.camera()
 	_set_up()
 	striker = STRIKERS[id]
+	arts = KitFused.arts_of(id)
 
 
 ## Override: what it needs from the run, once.
@@ -69,16 +79,41 @@ func reset() -> void:
 	auto_on = true
 	step = 0
 	knack = &""
+	ways.clear()
 	known.clear()
 	for ability in from_the_start:
 		known[ability] = true
 	cooldowns.clear()
+	art = 0
 	let_go()
 	_reset()
 
 
 func _reset() -> void:
 	pass
+
+
+## Whether he does it that way: it is the one he picked, or he has learned it.
+func has_way(way: StringName) -> bool:
+	return knack == way or ways.has(way)
+
+
+## All of them, the one he picked first.
+func all_ways() -> Array[StringName]:
+	var out: Array[StringName] = ways.duplicate()
+	if knack != &"" and not out.has(knack):
+		out.push_front(knack)
+	return out
+
+
+## A button that does something though its ability isn't ready yet (KitKnack.BURST).
+func again(_ability: StringName) -> bool:
+	return false
+
+
+## Space with this kit in hand, if it does something else than a leap now (KitKnack.SWAP).
+func instead_of_leap() -> bool:
+	return false
 
 
 ## Steps up and the way he picked, together.

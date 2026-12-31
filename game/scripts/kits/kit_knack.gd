@@ -14,8 +14,28 @@ const BACK := &"returns"
 const RUBBLE := &"rubble"
 const LAST := &"last"
 const SICK := &"sick"
+## What he can learn from the Fused of a cycle (P2-173, spec v2.84), as many of them as he
+## gets (Kit.ways). Nobody is asked about these anywhere else.
+const SLIDE := &"slide"
+const HANG := &"hang"
+const STONE := &"upstone"
+const BURST := &"burstwall"
+const SWAP := &"swap"
+const DECOY := &"decoy"
 const OF: Dictionary[StringName, Array] = {
 	&"meteor": [TWICE, AHEAD], &"plague": [CLOUDS, GAZE], &"earth": [BACK, RUBBLE], &"summon": [LAST, SICK],
 }
 
+const LEARNED: Dictionary[StringName, Array] = {
+	&"meteor": [SLIDE, HANG], &"plague": [DECOY], &"earth": [STONE, BURST], &"summon": [SWAP],
+}
+
 static var tuning: KitKnackTuning = preload("res://data/tuning/kits/kit_knack_tuning.tres")
+
+
+## Whose it is, or empty where there is no such way.
+static func kit_of(way: StringName) -> StringName:
+	for kit in OF:
+		if OF[kit].has(way) or LEARNED[kit].has(way):
+			return kit
+	return &""

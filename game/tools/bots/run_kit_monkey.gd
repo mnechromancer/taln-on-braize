@@ -6,13 +6,14 @@ extends SceneTree
 ## nobody asked for, Taln off the map or gone, a camera that stays somewhere, things
 ## that pile up. Script errors show in its output by themselves.
 ##
-## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_monkey.gd -- --seeds=1,2 [--minutes=<m>] [--from=<map>] [--station=<id>] [--way=<1..9>] [--calm] [--sturdy] [--onward] [--practice] [--pad]
+## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_monkey.gd -- --seeds=1,2 [--minutes=<m>] [--from=<map>] [--station=<id>] [--way=<1..9>] [--calm] [--sturdy] [--onward] [--practice] [--cycle] [--pad]
 ## --minutes: of the player's time, for each seed (10).
 ## --from: the map it begins on; without it one that goes with the seed.
 ## --calm: it leaves the menus and the pause alone and only plays.
 ## --station: it begins at that station, or on that run on Roshar. --way: on the whole way, from that place on.
 ## --onward: runs in free play go on until the Well closes (P2-144), unless it finds the row itself.
 ## --sturdy: the Well stands and the stones come down by themselves, so it sees the ends too, and what comes after them.
+## --cycle: it begins the five Desolations (P2-173) and says how far it got; whenever it has left them it begins them again.
 ## --practice: it practises (P2-147), on somebody else every twenty seconds.
 ## --pad: with a controller's buttons and sticks instead of keys.
 ## Nothing of the player's is touched, and no report is ever sent.
@@ -32,6 +33,9 @@ var calm: bool = false
 var sturdy: bool = false
 var onward: bool = false
 var practice: bool = false
+var cycle: bool = false
+## How often it was in each part of the five Desolations.
+var parts: Dictionary[String, int] = {}
 var practised: Dictionary[StringName, int] = {}
 var pad: bool = false
 var station: StringName = &""
@@ -79,6 +83,8 @@ func _run() -> void:
 			onward = true
 		elif arg == "--practice":
 			practice = true
+		elif arg == "--cycle":
+			cycle = true
 		elif arg == "--calm":
 			calm = true
 	Meta.state().redirect("user://monkey_meta.json")
@@ -129,6 +135,9 @@ func _one(run_seed: int, from: StringName) -> void:
 		from = story.stations[way - 1].map
 	if practice:
 		KitPractice.chosen = KitPractice.CROWD
+	if cycle:
+		KitCycle.chosen = KitCycle.fresh(run_seed)
+		from = KitCycle.map_of(KitCycle.chosen)
 	paused = false
 	change_scene_to_file(KitMapLayout.scene_of(from))
 	await process_frame
@@ -149,6 +158,8 @@ func _one(run_seed: int, from: StringName) -> void:
 			maps[run.layout.id] = maps.get(run.layout.id, 0) + 1
 			_note("on " + run.layout.id)
 			run.ended.connect(func(_how: Cycle.Outcome) -> void: ends += 1)
+		if cycle:
+			_count_part(run)
 		_let_go(run)
 		_act(run)
 		_listen(run)
@@ -166,6 +177,8 @@ func _one(run_seed: int, from: StringName) -> void:
 		_send(action, false)
 	held.clear()
 	print("seed %d: %d scenes, %d runs ended, maps %s%s" % [run_seed, starts, ends, maps, "" if practised.is_empty() else ", seconds of practice %s" % practised])
+	if cycle:
+		print("       the five Desolations: %s" % ", ".join(parts.keys()))
 
 
 # --- its hands -------------------------------------------------------------------
@@ -275,6 +288,24 @@ func _answer(run: KitRun, menu: KitMenu, pause: PauseMenu) -> void:
 		if (pause._rows[row] as Button).visible:
 			_note("pause: " + row)
 			pause.press(row)
+
+
+## Which part of the five it is in; back into them where it has gone somewhere else.
+func _count_part(run: KitRun) -> void:
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	var kept: KitCycle.State = KitCycle.kept()
+	var at: String = ""
+	if menu.asks.begins_with("cycle_") and kept:
+		at = "%d %s" % [kept.at + 1, menu.asks.trim_prefix("cycle_")]
+	elif run.cycle and menu.asks == &"":
+		at = "%d %s" % [run.cycle.state.at + 1, "holds" if run.cycle.hold else "fights"]
+	elif menu.asks == &"start" and int(clock) % 20 == 0:
+		_note("back to the five")
+		menu.cycle.go_on(kept if kept else KitCycle.fresh(rng.randi()))
+	if at != "":
+		if not parts.has(at):
+			_note("cycle: " + at)
+		parts[at] = parts.get(at, 0) + 1
 
 
 ## So that it gets to the end of a run: every half a minute a stone loses a third.

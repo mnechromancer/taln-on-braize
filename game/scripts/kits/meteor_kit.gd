@@ -55,6 +55,10 @@ var _auto_left: float = 0.0
 var _auto_cairn_left: float = 0.0
 ## The pillars the throw he is shown would bring down: where each would lie.
 var _falls: Array[Array] = []
+## Going on along the ground (KitKnack.SLIDE): seconds yet. And whether he has hung in the
+## air since he left it (KitKnack.HANG).
+var _slide_left: float = 0.0
+var _has_hung: bool = false
 
 
 func _set_up() -> void:
@@ -81,6 +85,9 @@ func _reset() -> void:
 	_kept_times = 0
 	dive = 0.0
 	_trampled.clear()
+	_slide_left = 0.0
+	_has_hung = false
+	taln.grip = 1.0
 	_cairn = null
 	_auto_left = 2.0
 	_auto_cairn_left = 0.0
@@ -226,6 +233,7 @@ func _tick(delta: float) -> void:
 	fastest = maxf(fastest, taln.whole_speed())
 	if not taln.is_up() and wound >= 0.0:
 		let_go()
+	_slide_on(delta)
 	if owned:
 		_trample()
 
@@ -241,6 +249,7 @@ func _process(delta: float) -> void:
 func _in_hand(delta: float) -> void:
 	if run.hands.held(LEFT):
 		strike()
+	_try_hang()
 	if _down and wound < 0.0 and not caught and taln.state == KitTaln.State.GROUND:
 		_begin_wind()
 	if wound >= 0.0:
@@ -314,11 +323,13 @@ func strike() -> bool:
 	var hits: int = 0
 	var down: int = 0
 	var me: Vector3 = taln.global_position
+	art = arts[LEFT]
 	for slot: int in near(me, tuning.strike_reach):
 		var to: Vector3 = swarm.get_enemy_position(slot) - me
 		if absf(to.y) < 2.5 and to.dot(look) > Vector2(to.x, to.z).length() * 0.3:
 			down += int(swarm.strike(slot, amount, Damage.Type.KINETIC, look * 8.0))
 			hits += 1
+	art = 0
 	var stone: KitFoeStone = run.foe_stone_near(me + look * 1.5, 1.6)
 	if stone:
 		stone.hurt(tuning.strike_stone_damage * power(), me + look * 2.0)
@@ -329,13 +340,45 @@ func strike() -> bool:
 	return true
 
 
+## He holds the button in the air: he stops there and picks where he goes next, once for
+## each time he leaves the ground (KitKnack.HANG).
+func _try_hang() -> void:
+	if not has_way(KitKnack.HANG) or caught or _has_hung or not _down or wound >= 0.0 \
+			or taln.state != KitTaln.State.AIR or taln.dropping or _clock - _pressed_at < KitKnack.tuning.hang_after:
+		return
+	_has_hung = true
+	caught = true
+	out_normal = Vector3.ZERO
+	_caught_speed = maxf(KitKnack.tuning.hang_least, minf(taln.body.top_speed, taln.whole_speed()))
+	_caught_left = KitKnack.tuning.hang_seconds
+	run.clock.slow(&"caught", tuning.catch_pace)
+	run.sounds.play(&"caught", taln.global_position)
+	run.fx.puff(taln.global_position + Vector3.UP, 12, color(), 5.0)
+	did.emit(KitKnack.HANG)
+
+
+## He goes on along the ground for as long as he holds {space} (KitKnack.SLIDE).
+func _slide_on(delta: float) -> void:
+	if _slide_left <= 0.0:
+		return
+	_slide_left -= delta
+	if _slide_left <= 0.0 or not run.hands.held(&"space") or taln.state != KitTaln.State.GROUND or taln.speed() < taln.body.move_speed + 1.0:
+		_slide_left = 0.0
+		taln.grip = 1.0
+	elif Engine.get_physics_frames() % 3 == 0:
+		run.fx.puff(taln.global_position + Vector3.UP * 0.2, 5, KitLook.PALETTE.color(&"bone"), 5.0, 0.2, 0.4)
+
+
 ## Faster than a run, he goes through them.
 func _trample() -> void:
 	var speed: float = taln.speed()
+	var how: KitKnackTuning = KitKnack.tuning
+	var slides: bool = _slide_left > 0.0
 	if speed < taln.body.move_speed + tuning.trample_over or not taln.in_reach():
 		return
 	var me: Vector3 = taln.global_position
-	for slot: int in near(me, 0.75):
+	art = arts[KitKnack.SLIDE if slides else KitKnack.HANG if _has_hung else RIGHT]
+	for slot: int in near(me, how.slide_wide if slides else 0.75):
 		if _clock - _trampled.get(slot, -9.0) < 0.5:
 			continue
 		var at: Vector3 = swarm.get_enemy_position(slot)
@@ -344,13 +387,14 @@ func _trample() -> void:
 		_trampled[slot] = _clock
 		var type: SwarmType = swarm.get_enemy_type(slot)
 		var aside: Vector3 = Vector3(at.x - me.x, 0.0, at.z - me.z).normalized() * 6.0
-		swarm.strike(slot, damage_at(speed) * tuning.trample_share, Damage.Type.KINETIC,
+		swarm.strike(slot, damage_at(speed) * (how.slide_share if slides else tuning.trample_share), Damage.Type.KINETIC,
 				aside + Vector3(taln.velocity.x, 0.0, taln.velocity.z) * 0.55)
 		swarm.lift_enemy(slot, 3.0 + speed * 0.12)
 		run.sounds.play(&"bowl", at)
-		if type and type.mass > run.tuning.big_mass:
+		if type and type.mass > run.tuning.big_mass and not slides:
 			taln.velocity.x *= 0.55
 			taln.velocity.z *= 0.55
+	art = 0
 
 
 # --- stones ----------------------------------------------------------------------
@@ -399,7 +443,7 @@ func _meet(normal: Vector3, stone: Object) -> bool:
 		(stone as KitStone).light_up(at)
 	if stone is KitBlockBody:
 		var wall: KitWall = (stone as KitBlockBody).block.wall
-		wall.push(-normal, clampf(speed * 0.85, 14.0, 32.0), 34.0)
+		wall.push(-normal, clampf(speed * 0.85, 14.0, 32.0), 34.0, run.earth().arts[EarthKit.PUSH])
 		run.combo(&"bank", at)
 	run.fx.puff(at + Vector3.UP, 14, KitLook.PALETTE.color(&"bone"), 7.0, 0.24)
 	run.fx.ring(at + Vector3.UP * 0.6, 1.6, color(), 0.25)
@@ -462,17 +506,23 @@ func _add_to_chain() -> void:
 func _land(speed: float, _fall: float) -> void:
 	if not owned or not thrown:
 		thrown = false
+		_has_hung = false
 		return
 	var at: Vector3 = taln.global_position
 	var flat := Vector3(taln.velocity.x, 0.0, taln.velocity.z)
 	var along: float = flat.length()
 	var going: Vector3 = flat.normalized() if along > 0.5 else -taln.global_basis.z
 	var reach_of_it: float = radius_at(speed)
+	# After he hung in the air it is something else to a Fused.
+	var with: int = arts[KitKnack.HANG if _has_hung else RIGHT]
+	_has_hung = false
 	# Whoever is ill bursts first, or the blow would only bring them down.
 	if speed > 9.0:
 		run.landing_on.emit(at, reach_of_it)
+	art = with
 	var hits: int = swarm.blast(at, reach_of_it, damage_at(speed), Damage.Type.KINETIC,
 			tuning.push_base + speed * tuning.push_share, 3.0 + speed * 0.16, 2.6)
+	art = 0
 	if speed > 14.0:
 		for stone: KitFoeStone in run.foe_stones_within(at, reach_of_it):
 			stone.hurt(damage_at(speed) * tuning.stone_mult, at)
@@ -487,6 +537,11 @@ func _land(speed: float, _fall: float) -> void:
 		_show_landing(at, speed, reach_of_it, hits)
 		run.go_under_soon()
 		return
+	if drops and has_way(KitKnack.SLIDE) and in_hand and run.hands.held(&"space") and speed >= KitKnack.tuning.slide_from:
+		_begin_slide(speed)
+		_show_landing(at, speed, reach_of_it, hits)
+		run.landed_hard.emit(at, speed, hits)
+		return
 	var on_cairn: bool = _cairn != null and is_instance_valid(_cairn) and _cairn.global_position.distance_to(at) < 2.6
 	var early: bool = _down and _clock - _pressed_at < tuning.clean_window + 0.12
 	var kept: float = 0.0 if drops else tuning.keep
@@ -497,7 +552,7 @@ func _land(speed: float, _fall: float) -> void:
 	_show_landing(at, speed, reach_of_it, hits)
 	run.clock.stop(clampf((speed - 12.0) * 0.0022 + mini(hits, 12) * 0.003, 0.0, tuning.stop_most))
 	run.landed_hard.emit(at, speed, hits)
-	if knack == KitKnack.AHEAD and speed >= KitKnack.tuning.ahead_from:
+	if has_way(KitKnack.AHEAD) and speed >= KitKnack.tuning.ahead_from:
 		_go_ahead(at, going, speed)
 	if on_cairn:
 		_shatter()
@@ -522,12 +577,25 @@ func _land(speed: float, _fall: float) -> void:
 		chain = 0
 
 
+func _begin_slide(speed: float) -> void:
+	var look: Vector3 = taln.wish.normalized() if not taln.wish.is_zero_approx() else run.hands.look_flat()
+	taln.velocity = look * minf(taln.body.top_speed, speed * KitKnack.tuning.slide_keep)
+	taln.grip = KitKnack.tuning.slide_grip
+	_slide_left = KitKnack.tuning.slide_seconds
+	_trampled.clear()
+	thrown = false
+	_add_to_chain()
+	run.sounds.play(&"bowl", taln.global_position)
+	did.emit(KitKnack.SLIDE)
+
+
 ## What he came with goes on without him: a line of them is thrown, and a wall of
 ## his in it slides (KitKnack.AHEAD).
 func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	var amount: float = damage_at(speed) * how.ahead_share
 	var hits: int = 0
+	art = arts[RIGHT]
 	for slot: int in near(at + going * how.ahead_far * 0.5, how.ahead_far * 0.5 + how.ahead_half):
 		var to: Vector3 = swarm.get_enemy_position(slot) - at
 		var along: float = to.dot(going)
@@ -536,8 +604,9 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 		swarm.strike(slot, amount, Damage.Type.KINETIC, going * how.ahead_push)
 		swarm.lift_enemy(slot, how.ahead_lift)
 		hits += 1
+	art = 0
 	if hits >= how.worth_a_word:
-		did.emit(knack)
+		did.emit(KitKnack.AHEAD)
 	var stone: KitFoeStone = null
 	for i in ceili(how.ahead_far / how.ahead_half):
 		var there: Vector3 = at + going * how.ahead_half * (i + 1.0)
@@ -552,7 +621,7 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 		var to: Vector3 = wall.middle() - at
 		var along: float = to.dot(going)
 		if along > 0.5 and along < how.ahead_far and absf(to.x * going.z - to.z * going.x) < how.ahead_half + 2.0:
-			wall.push(going, clampf(speed * how.ahead_wall, 12.0, 30.0), how.ahead_far * 2.0)
+			wall.push(going, clampf(speed * how.ahead_wall, 12.0, 30.0), how.ahead_far * 2.0, run.earth().arts[EarthKit.PUSH])
 			run.sounds.play(&"push", wall.middle())
 
 
@@ -574,7 +643,9 @@ func _on_rose(_hits: int) -> void:
 	var at: Vector3 = taln.global_position
 	var reach_of_it: float = radius_at(speed) * tuning.breach_radius
 	var amount: float = damage_at(speed) * tuning.breach_damage
+	art = KitFused.UNDER
 	var hits: int = swarm.blast(at, reach_of_it, amount, Damage.Type.KINETIC, 14.0, 13.0, 3.0)
+	art = 0
 	for stone: KitFoeStone in run.foe_stones_within(at, reach_of_it):
 		stone.hurt(amount * tuning.stone_mult, at)
 	taln.velocity.y = tuning.breach_up
@@ -612,16 +683,18 @@ func find_cairn(old: KitCairn) -> void:
 func _shatter() -> void:
 	var at: Vector3 = _cairn.global_position
 	# It may take a second landing (KitKnack.TWICE).
-	if knack == KitKnack.TWICE and not _cairn.is_cracked:
+	if has_way(KitKnack.TWICE) and not _cairn.is_cracked:
 		_cairn.crack()
-		did.emit(knack)
+		did.emit(KitKnack.TWICE)
 		_cairn.lifetime_left = maxf(_cairn.lifetime_left, tuning.cairn_seconds)
 	else:
 		_cairn.burst()
 		_cairn = null
 	var speed: float = maxf(16.0, taln.whole_speed())
 	var amount: float = damage_at(speed) * tuning.cairn_burst_share
+	art = arts[CAIRN]
 	swarm.blast(at, tuning.cairn_burst_radius, amount, Damage.Type.KINETIC, 14.0, 8.0, 3.0)
+	art = 0
 	for stone: KitFoeStone in run.foe_stones_within(at, tuning.cairn_burst_radius):
 		stone.hurt(amount * tuning.stone_mult, at)
 	run.fx.ring(at, tuning.cairn_burst_radius, color(), 0.4)

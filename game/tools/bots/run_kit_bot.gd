@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--new[=<0|1>]] [--hard=<0|1|2>] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--cycle] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--new[=<0|1>]] [--hard=<0|1|2>] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -27,6 +27,7 @@ extends SceneTree
 ## --noticed: prints what stood out in the run, what was counted, and what they talked about at its end (P2-118).
 ## --bets: prints what Toa'uma bet, how it went, and the best of each thing he bets about (P2-116).
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
+## --cycle: five Desolations and four holds in a row (P2-173); what he teaches and learns is up to the seed.
 ## --way: the whole way (P2-81) with all nine Held, from the first place or a later one; what he gives up is up to the seed.
 ## --also: goes back to that station with all nine Held, and does without this one's thing as well (P2-76).
 ## --story: plays his story from the first station to the last it has, going again where the Well
@@ -58,6 +59,8 @@ const TUNING := {"story": "res://data/tuning/kits/kit_story_tuning.tres", "run":
 		"grip": "res://data/tuning/kits/kit_grip_tuning.tres",
 		"wheel": "res://data/tuning/kits/kit_wheel_tuning.tres",
 		"march": "res://data/tuning/kits/kit_march_tuning.tres",
+		"cycle": "res://data/tuning/kits/kit_cycle_tuning.tres",
+		"fused": "res://data/tuning/kits/kit_fused_tuning.tres",
 		"onward": "res://data/tuning/kits/kit_onward_tuning.tres",
 		"answer": "res://data/tuning/kits/kit_answer_tuning.tres",
 		"sound": "res://data/tuning/kits/kit_sound_tuning.tres", "music": "res://data/tuning/kits/kit_music_tuning.tres",
@@ -75,6 +78,9 @@ var also: KitStation
 ## The whole way (P2-81): the place it begins at, from 1; 0: it isn't played.
 var way_from: int = 0
 var way: KitMarch.State
+## The cycle of Desolations (P2-173): all of it, as often as --cycle says.
+var cycles: bool = false
+var part: KitCycle.State
 var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
 var away: bool = false
@@ -116,6 +122,9 @@ var music_looks: int = 0
 var held_before: int = 0
 ## Which of the kits' two ways he has from the start.
 var knacks: Array[StringName] = []
+## How often each way did something in this run, and what the lights went out for.
+var used_ways: Dictionary[StringName, int] = {}
+var went_for: Dictionary[StringName, int] = {}
 ## The kits that may go on by themselves; all, if empty.
 var alone: Array[StringName] = []
 var habits: Dictionary[StringName, Variant] = {}
@@ -212,6 +221,8 @@ func _run() -> void:
 			talk = true
 		elif arg == "--story":
 			whole_story = true
+		elif arg == "--cycle":
+			cycles = true
 		elif arg.begins_with("--way"):
 			way_from = maxi(1, int(value)) if arg.contains("=") else 1
 		elif arg == "--keeps":
@@ -243,6 +254,10 @@ func _run() -> void:
 		firsts.clear()
 		for run_seed in seeds:
 			await _whole_story(run_seed)
+	if cycles:
+		firsts.clear()
+		for run_seed in seeds:
+			await _whole_cycle(run_seed)
 	for one in stations:
 		station = one
 		map = one.map
@@ -390,6 +405,52 @@ func _whole_way(run_seed: int) -> void:
 	way = null
 
 
+## Five Desolations and the four holds between them, with what a person would pick: a kit
+## and lessons by the seed.
+func _whole_cycle(run_seed: int) -> void:
+	Meta.state().wipe()
+	part = KitCycle.fresh(run_seed)
+	var picks := RandomNumberGenerator.new()
+	picks.seed = run_seed
+	var said: Array[String] = []
+	while part.part != KitCycle.Part.DONE:
+		match part.part:
+			KitCycle.Part.TEACH:
+				while KitCycle.wants_kit(part):
+					var left: Array[StringName] = KITS.filter(func(kit: StringName) -> bool: return not part.kits.has(kit))
+					KitCycle.take_kit(part, left[picks.randi() % left.size()])
+				while part.part == KitCycle.Part.TEACH:
+					KitCycle.teach(part, KitCycle.LESSONS[picks.randi() % KitCycle.LESSONS.size()])
+			KitCycle.Part.AFTER:
+				while part.forgets > 0:
+					KitCycle.let_go(part, part.lessons.keys()[picks.randi() % part.lessons.size()])
+				said.append("%d of %d live (%d%%), %s" % [part.people, part.before, roundi(part.stood * 100.0), ", ".join(part.downed.map(func(id: StringName) -> String: return id.trim_prefix("fused_")))])
+				KitCycle.after(part)
+			KitCycle.Part.WAY:
+				KitCycle.learn(part, part.offer[picks.randi() % part.offer.size()])
+			KitCycle.Part.YEARS:
+				said.append("held %d s, %d years, %d people" % [part.held[-1], part.years[-1], part.people])
+				KitCycle.next_return(part)
+			_:
+				map = KitCycle.map_of(part)
+				printraw("%-12s" % ("hold" if part.part == KitCycle.Part.HOLD else String(KitCycle.TUNING.places[part.at])))
+				var was: KitCycle.Part = part.part
+				KitCycle.chosen = part
+				await _one(part.kits[0], run_seed * 100 + part.at)
+				print("      kits %s, knows %s, ways %s; Fused came %s, down %s; Well %d%%, got in %d, used %s, lights %s %s" % [part.kits, part.lessons, part.ways, came, downed, shown_well, got_in, used_ways, went_for, "" if part.part != was else "NOT OVER"])
+				if part.part == was:
+					break
+	said.append("%d live at the end" % part.people)
+	print("cycle: seed %d in %d:%02d, down %d times: %s" % [run_seed, int(part.seconds) / 60, int(part.seconds) % 60, part.downs, "; ".join(said)])
+	part = null
+
+
+var came: Dictionary[StringName, int] = {}
+var downed: Dictionary[StringName, int] = {}
+var shown_well: int = 0
+var got_in: int = 0
+
+
 ## what is <map|run|body|kit|bot>.<key>=<value>, the value written as GDScript would.
 func _set_number(what: String) -> void:
 	var owner_name: String = what.get_slice(".", 0)
@@ -505,15 +566,15 @@ func _one(first: StringName, run_seed: int) -> void:
 		await process_frame
 	while not record.is_empty() and menu._held > 0.0:
 		await process_frame
-	if menu.asks != &"start" and way == null:
+	if menu.asks != &"start" and way == null and part == null:
 		push_error("No start screen.")
 		failed += 1
-	if way:
+	if way or part:
 		pass
 	elif station and story.past.has(station):
 		menu.press(1)
 		menu._held = 0.0
-		menu.press(story.past.find(station))
+		menu.press(int(KitCycle.TUNING.on) * KitMenu.FIRST_PAST + story.past.find(station))
 	elif station:
 		menu.press(0)
 		menu._held = 0.0
@@ -552,13 +613,20 @@ func _one(first: StringName, run_seed: int) -> void:
 		for knack: StringName in KitKnack.OF[kit.id]:
 			if knacks.has(knack):
 				kit.knack = knack
+		for way: StringName in KitKnack.LEARNED[kit.id]:
+			if knacks.has(way):
+				kit.ways.append(way)
+		kit.did.connect(func(way: StringName) -> void: used_ways[way] = used_ways.get(way, 0) + 1)
 	bot.knacks = knacks
+	used_ways.clear()
+	went_for.clear()
+	run.fused.light_went.connect(func(_one: KitFused.One, art: int, _left: int) -> void: went_for[KitFused.ARTS[art]] = went_for.get(KitFused.ARTS[art], 0) + 1)
 	var most: int = 0
 	var ticks: Array[float] = []
 	# The longest waits between two ticks, by when they came.
 	var hitches: Array[Dictionary] = []
 	var since: int = Time.get_ticks_usec()
-	while not menu.asks in [&"end", &"without"] and cycle.play_time < limit:
+	while not (menu.asks in [&"end", &"without"] or menu.asks.begins_with("cycle")) and cycle.play_time < limit:
 		await physics_frame
 		if tells_hurt and not run.over:
 			var share: float = 100.0 * run.taln().health.current / run.taln().tuning.max_health
@@ -584,7 +652,11 @@ func _one(first: StringName, run_seed: int) -> void:
 	for button in bot.presses:
 		pressed += bot.presses[button]
 	var how: String = "time"
-	if menu.asks in [&"end", &"without"]:
+	came = run.fused.came.duplicate()
+	downed = run.fused.downed.duplicate()
+	shown_well = roundi(run.well_health)
+	got_in = run.got_in
+	if menu.asks in [&"end", &"without"] or menu.asks.begins_with("cycle"):
 		how = "held" if cycle.outcome == Cycle.Outcome.HELD else "closed"
 	print("%-8s %4d  %-6s %5d  %4d  %5d  %4d  %5d  %-14s  %5s  %5s  %-15s  %10d  %7s  %6d  %8d  %4d  %.1f (%.1f)" % [first, run_seed, how,
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,

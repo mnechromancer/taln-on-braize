@@ -46,10 +46,13 @@ func count() -> int:
 
 
 ## This stone breaks into so many, about the way it was pushed. look: `earth` or
-## `cairn`. shade: how bright they are.
-func apart(stone: MeshInstance3D, into: Vector3i, look: StringName, pushed: Vector3 = Vector3.ZERO, shade: float = 1.0) -> void:
+## `cairn`. shade: how bright they are. hard: how much faster than usual they go.
+func apart(stone: MeshInstance3D, into: Vector3i, look: StringName, pushed: Vector3 = Vector3.ZERO, shade: float = 1.0, hard: float = 1.0) -> void:
 	if not tuning.on or _run.clears_away or not stone.is_inside_tree():
 		return
+	var place: KitPlaceTuning = _run.layout.place
+	if look == &"earth" and place and place.day:
+		shade *= tuning.by_day
 	var lot: Lot = _lot_of(look)
 	var box: AABB = stone.mesh.get_aabb()
 	var there: Transform3D = stone.global_transform
@@ -66,8 +69,8 @@ func apart(stone: MeshInstance3D, into: Vector3i, look: StringName, pushed: Vect
 				piece.at = there * Transform3D(turned.scaled(size), box.position + part * (Vector3(x, y, z) + Vector3.ONE * 0.5))
 				var out: Vector3 = piece.at.origin - middle
 				out.y = 0.0
-				piece.going = out.normalized() * tuning.apart * _rng.randf_range(0.4, 1.4) + pushed * tuning.pushed * _rng.randf_range(0.5, 1.3) \
-						+ Vector3.UP * tuning.up * _rng.randf_range(0.0, 1.3)
+				piece.going = out.normalized() * tuning.apart * hard * _rng.randf_range(0.4, 1.4) + pushed * tuning.pushed * _rng.randf_range(0.5, 1.3) \
+						+ Vector3.UP * tuning.up * hard * _rng.randf_range(0.0, 1.3)
 				piece.spin = Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.6, 0.6), _rng.randf_range(-1.0, 1.0)) * tuning.spins
 				piece.low = minf(size.x, minf(size.y, size.z)) * 0.42
 				piece.left = tuning.lies + tuning.sinks

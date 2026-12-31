@@ -103,7 +103,7 @@ static func map_for(id: StringName, here: KitMapLayout, maps: Array[StringName])
 ## or whoever brought him down most. Nobody where nothing has its name, on Roshar, or on
 ## the whole way (P2-151).
 func due() -> StringName:
-	if not tuning.on or run.well_health > 0.0 or run.story.is_past() or run.story.march or run.story.has_rule(KitStation.Rule.NAMES):
+	if not tuning.on or run.well_health > 0.0 or run.story.is_past() or run.story.march or run.cycle or run.story.has_rule(KitStation.Rule.NAMES):
 		return &""
 	if run.stone_got_in:
 		return kind_of(run.breaker)

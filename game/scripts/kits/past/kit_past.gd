@@ -104,6 +104,11 @@ func number() -> float:
 	return 0.0
 
 
+## How much of what he stands before is still there, 0 to 1 (KitCycle).
+func stood() -> float:
+	return clampf(run.well_health / run.tuning.well_health, 0.0, 1.0)
+
+
 ## The end screen's title, or "" for the usual one.
 func title() -> String:
 	return ""
