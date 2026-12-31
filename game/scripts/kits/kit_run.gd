@@ -157,6 +157,7 @@ var wear: KitWear
 var thief: KitThief
 ## The best blow of this run, filmed (P2-139).
 var moment: KitMoment
+var chunks: KitChunks
 var feel: KitFeel
 ## What hangs under the map (P2-112).
 var roots: KitRoots
@@ -329,6 +330,8 @@ func _ready() -> void:
 	add_child(thief)
 	feel = KitFeel.new(self)
 	add_child(KitAims.new(self))
+	chunks = KitChunks.new(self)
+	add_child(chunks)
 	moment = KitMoment.new(self)
 	add_child(moment)
 	moment.set_up()
@@ -468,6 +471,7 @@ func reset_for_cycle() -> void:
 	by_ground.clear()
 	_counted_kills = 0
 	watch.reset()
+	chunks.clear()
 	pillars.reset()
 	for wheel in wheels:
 		wheel.reset()
@@ -626,6 +630,7 @@ func add_unit(sort: StringName, def: KitUnitTuning, at: Vector3, seconds: float 
 ## Gone without falling: he went into something bigger.
 func lose_unit(unit: KitUnit) -> void:
 	unit._gone = true
+	summon().ranks.forget(unit)
 	_units.erase(unit)
 	unit.queue_free()
 
@@ -721,6 +726,14 @@ func stone_over(at: Vector3) -> KitStone:
 	query.exclude = [_taln.get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	return null if hit.is_empty() else hit.collider as KitStone
+
+
+## Which way those around push something that stands there. Nothing if there is nobody.
+func pushed_by(at: Vector3, radius: float) -> Vector3:
+	var way := Vector3.ZERO
+	for slot: int in swarm().indices_in_radius(at, radius):
+		way += (at - swarm().get_enemy_position(slot)) * Vector3(1.0, 0.0, 1.0)
+	return way.normalized()
 
 
 ## Whether anything stands within this far of a place on the ground.

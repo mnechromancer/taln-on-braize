@@ -72,6 +72,18 @@ func take_damage(amount: float) -> void:
 	super.take_damage(amount)
 
 
+func crumble(by_swarm: bool) -> void:
+	if not _gone and run and run.chunks:
+		if by_swarm:
+			var how: KitChunksTuning = KitChunks.tuning
+			var pushed: Vector3 = run.pushed_by(global_position, def.radius + 2.0)
+			run.chunks.apart(_look.get_child(0), how.tower_into, &"earth", pushed, 0.7)
+			run.chunks.apart(_head.get_child(0), how.head_into, &"earth", pushed, 0.8)
+		else:
+			run.chunks.sink(_look, def.height * 1.2)
+	super.crumble(by_swarm)
+
+
 func mend(amount: float) -> void:
 	hp = minf(max_hp, hp + amount)
 

@@ -44,6 +44,17 @@ func take_damage(amount: float) -> void:
 	super.take_damage(amount)
 
 
+## Broken, it falls the way they pushed it; taken down, it goes back into the ground.
+func crumble(by_swarm: bool) -> void:
+	if not _gone and wall and wall.run.chunks:
+		if by_swarm:
+			_look.scale.y = maxf(_look.scale.y, 0.2)
+			wall.run.chunks.apart(_look, KitChunks.tuning.wall_into, &"earth", wall.run.pushed_by(global_position, body_radius + 2.0), 0.6)
+		else:
+			wall.run.chunks.sink(_look, height)
+	super.crumble(by_swarm)
+
+
 func mend(amount: float) -> void:
 	hp = minf(max_hp, hp + amount)
 

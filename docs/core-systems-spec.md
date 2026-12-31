@@ -1944,6 +1944,16 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.81 — 2026-12-30 (P2-170: what he built comes down)
+
+Since v2.78 whoever falls breaks apart, but a wall of four metres, a tower and a Cairn were there in one picture and gone in the next, with a few sparks where they had been. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A block of a wall that they break falls apart into six stones, the way they pushed it. A tower's post and head do too, and a Cairn he comes down on bursts into twelve. They bounce once, lie there for 1.2 s, then the ground takes them | `KitChunks`, `kit_chunks_tuning.tres` | One sees which block is gone and from where they come through |
+| 2 | What is only taken down goes back into the ground whole, in 0.35 s: a wall that a kit on auto lowers, the Cairn before the new one, a gate that opens | `KitChunks.sink` | It came out of the ground too |
+| 3 | A fault: a shield that had stepped before him and then went into the giant was asked for its place later, which gave an error each time they thought | `KitRun.lose_unit` tells `KitRanks.forget` | Found by pressing at random |
+
 ### v2.80 — 2026-12-30 (P2-169: how white they get is up to the player; whose line is whose)
 
 With v2.78 a landing among thirty turns thirty of them white at once. My idea, not ruled.

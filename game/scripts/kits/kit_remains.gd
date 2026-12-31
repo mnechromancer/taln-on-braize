@@ -134,6 +134,7 @@ func _lay(what: StringName, place: Array, room: float, sort: StringName = &"", f
 	match what:
 		CAIRN:
 			var cairn := KitCairn.new()
+			cairn.run = run
 			cairn.is_old = true
 			cairn.lifetime_left = INF
 			cairn.rotation.y = one.at.x

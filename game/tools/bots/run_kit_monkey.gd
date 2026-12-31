@@ -140,7 +140,8 @@ func _one(run_seed: int, from: StringName) -> void:
 		clock += 1.0 / 60.0
 		var run: KitRun = current_scene as KitRun
 		if run == null or not run.is_node_ready():
-			_wrong("no run", current_scene == null)
+			# Counted in frames here, and the next scene takes a few.
+			_wrong("no run", current_scene == null, "", 180.0)
 			continue
 		if run != _last:
 			_last = run
@@ -324,7 +325,8 @@ func _look(run: KitRun) -> void:
 	_wrong("he is nowhere", not at.is_finite() or not run.map_rect.grow(3.0).has_point(Vector2(at.x, at.z)) or at.y > 80.0 or at.y < -8.0, "%s" % at)
 	_wrong("he lies there", taln.state == KitTaln.State.DOWN)
 	# He may have set it to go on by itself (P2-138): then it does until the next press.
-	_wrong("under without being told", taln.state == KitTaln.State.UNDER and not held.has(&"kit_under") and not PlaySettings.stays)
+	# So does the ground where he fell through it (KitStory._fall).
+	_wrong("under without being told", taln.state == KitTaln.State.UNDER and not held.has(&"kit_under") and not PlaySettings.stays and run.story.fallen_share() <= 0.0)
 	_wrong("in the air for good", taln.state == KitTaln.State.AIR and taln.velocity.length() < 0.5, "%s %s" % [at, taln.velocity])
 	_wrong("slow for nothing", Engine.time_scale < 0.9 and camera.view == KitCamera.View.BEHIND and not camera.sighted and not run.meteor().caught, "%.2f %s" % [Engine.time_scale, run.clock._slow])
 	_wrong("the camera on the map for nothing", camera.view == KitCamera.View.MAP and not held.has(&"kit_right"),

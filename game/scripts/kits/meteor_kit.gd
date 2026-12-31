@@ -591,6 +591,7 @@ func set_cairn(at: Vector3) -> bool:
 	if _cairn and is_instance_valid(_cairn):
 		_cairn.crumble(false)
 	_cairn = KitCairn.new()
+	_cairn.run = run
 	_cairn.lifetime_left = tuning.cairn_seconds
 	_cairn.pull_radius = tuning.cairn_pull
 	run.structures().add(_cairn, at, 1)
@@ -616,7 +617,7 @@ func _shatter() -> void:
 		did.emit(knack)
 		_cairn.lifetime_left = maxf(_cairn.lifetime_left, tuning.cairn_seconds)
 	else:
-		_cairn.crumble(false)
+		_cairn.burst()
 		_cairn = null
 	var speed: float = maxf(16.0, taln.whole_speed())
 	var amount: float = damage_at(speed) * tuning.cairn_burst_share

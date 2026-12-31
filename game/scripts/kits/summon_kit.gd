@@ -167,10 +167,10 @@ func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0, body: int = -1
 
 
 func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
-	if run.clears_away:
-		return
 	var unit := structure as KitUnit
 	ranks.forget(unit)
+	if run.clears_away:
+		return
 	if unit.sort == &"giant":
 		_apart(unit)
 		return

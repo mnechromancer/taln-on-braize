@@ -7,6 +7,7 @@ const RADIUS := 0.8
 const HEIGHT := 1.7
 
 var body: StaticBody3D
+var run: KitRun
 ## Left from an earlier run (KitRemains): they don't care for it, and it stands
 ## until he uses it or sets a new one.
 var is_old: bool = false
@@ -45,6 +46,23 @@ func _ready() -> void:
 		_stones.append(KitLook.part(KitLook.box(Vector3(1.3 - i * 0.35, 0.5, 1.2 - i * 0.3)), material,
 				Vector3.UP * (0.25 + i * 0.5), Vector3(0.0, i * 0.7, 0.0)))
 		add_child(_stones[i])
+
+
+## He came down on it: it bursts. Any other way it goes back into the ground.
+func burst() -> void:
+	if run and run.chunks:
+		for stone in _stones:
+			if stone is MeshInstance3D:
+				run.chunks.apart(stone, KitChunks.tuning.cairn_into, &"cairn", (stone.position * Vector3(1, 0, 1) + Vector3.UP).normalized())
+		_stones.clear()
+	crumble(false)
+
+
+func crumble(by_swarm: bool) -> void:
+	if not _gone and run and run.chunks:
+		for stone in _stones:
+			run.chunks.sink(stone, HEIGHT)
+	super.crumble(by_swarm)
 
 
 ## Its top is off and the rest stands crooked: one more landing.

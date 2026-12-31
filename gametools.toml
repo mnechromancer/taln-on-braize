@@ -1985,6 +1985,27 @@ watch = [
     "game/tools/checks/p2_153_checks.gd",
 ]
 
+[suites.p2_170]
+script = "game/tools/checks/p2_170_checks.gd"
+about = "what he built comes down: a wall and a tower they break fall apart, one taken down goes back into the ground, a Cairn bursts, how many stones there are, that they are gone again, none of it when a run begins again or switched off"
+watch = [
+    "game/scripts/kits/kit_chunks.gd",
+    "game/scripts/tuning/kit_chunks_tuning.gd",
+    "game/data/tuning/kits/kit_chunks_tuning.tres",
+    "game/scripts/kits/kit_block.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/kit_tower.gd",
+    "game/scripts/kits/kit_cairn.gd",
+    "game/scripts/kits/kit_gates.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/structures/structure.gd",
+    "game/scripts/structures/structures.gd",
+    "game/shaders/kit_stone.gdshader",
+    "game/tools/checks/p2_170_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_148]
 script = "game/tools/checks/p2_148_checks.gd"
 about = "what he feels of a blow of his own: the view, the moment everything stands still, the four strokes round the mark, for each kit's buttons, none for what a kit does by itself, a long chain that stays calm, switched off"

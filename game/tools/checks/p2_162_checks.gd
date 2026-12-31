@@ -151,6 +151,9 @@ func _check_before_him() -> void:
 	_check("one that stood before him falls, and is forgotten at once", ranks.covers.is_empty(), "%d" % ranks.covers.size())
 	await _stand(1.5)
 	_check("the other one goes there", ranks.covers.size() == 1 and ranks.covers.has(next), "%d" % ranks.covers.size())
+	# So does one that goes into a giant: he doesn't fall, he is just gone (KitRun.lose_unit).
+	run.lose_unit(next)
+	_check("one that goes into something bigger is forgotten too", ranks.covers.is_empty(), "%d" % ranks.covers.size())
 	KitMinds.tuning.on = false
 
 
