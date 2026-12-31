@@ -5,7 +5,7 @@ extends RefCounted
 ## Everything that shines or flies is drawn in the map's own squares.
 
 ## What a bit in the air is, as kit_bit.gdshader knows it.
-enum Bit { CHIP, SPARK, ORB, WISP, ROCK, STAR }
+enum Bit { CHIP, SPARK, ORB, WISP, ROCK, STAR, HIT }
 ## Whose a model's materials are.
 enum Whose { TALN, HIS, THEIRS, COPY }
 

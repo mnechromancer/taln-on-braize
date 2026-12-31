@@ -354,7 +354,8 @@ func _check_kept() -> void:
 	run.well_health = 0.0
 	run._end(Cycle.Outcome.CLOSED)
 	await _until_screen(&"end")
-	_check("Kept: under it stands how far he got and why the Well closed (P2-159)", _texts(menu).contains(KitText.WHY_FAR % [15, 20]) and _texts(menu).contains("You got as far as"), menu.why_closed())
+	_check("Kept: under it stands how far he got and why the Well closed (P2-159)", _texts(menu).contains(KitText.WHY_FAR % [15, 20]) and _texts(menu).contains("You got as far as"),
+			"%s, %d of %d far, %d down, %.2f of the Well" % [menu.why_closed(), run.got_in_far, run.got_in, run.got_in_down, run.well_health / run.tuning.well_health])
 	_check("Kept: with the Well dark the way is over, from its third he can go again", meta.march.is_empty() and int(meta.march_third.at) == 3 and menu.option_texts()[0].contains(KitText.STATIONS[&"quiet_field"].name)
 			and _texts(menu).contains(KitText.CLOSED) and meta.march_times == 0, " | ".join(menu.option_texts()))
 	var before: Dictionary = meta.march_third.duplicate(true)

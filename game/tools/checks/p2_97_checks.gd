@@ -127,6 +127,9 @@ func _check_warnings() -> void:
 	_check("Warnings: it stays there while something else is said, and that is said under it", hud._warning.visible and hud._warning_text.text == KitText.BREAKER_ROSE
 			and hud._line.text == KitText.IN_TIME and hud._line.get_global_rect().position.y >= plate.end.y, "%s, %s" % [plate, hud._line.get_global_rect()])
 	_check("Warnings: it is in the middle, and nothing that pops up in the world goes over it", absf(plate.get_center().x - hud._root.get_global_rect().get_center().x) < 2.0 and hud.taken.has(plate), "%s" % plate)
+	run.combos[&"splash"] = 1
+	run.combo(&"splash", run.taln().global_position, 0.0)
+	_check("Warnings: the name of what he did well waits for another time", hud._line.text == KitText.IN_TIME, hud._line.text)
 	run.story.spoke.emit(KitTalkText.TOAUMA, "It gets up.")
 	await _ticks(3)
 	await process_frame
@@ -135,6 +138,10 @@ func _check_warnings() -> void:
 	await _ticks(int(KitHud.WARN_SECONDS * 60.0) + 10)
 	await process_frame
 	_check("Warnings: then it goes", not hud._warning.visible, "%.1f" % hud._warning_left)
+	run.combo(&"splash", run.taln().global_position, 0.0)
+	var named: bool = hud._line.text == KitText.COMBOS[&"splash"][0] and hud._line_left > KitHud.WARN_GOES
+	run.warn(KitText.STORM_COMES)
+	_check("Warnings: it is said again, and goes if he is warned", named and hud._line_left <= KitHud.WARN_GOES, "%.1f" % hud._line_left)
 	run.warn(KitText.STORM_COMES)
 	hud.reset()
 	_check("Warnings: a new run has none", not hud._warning.visible, "")

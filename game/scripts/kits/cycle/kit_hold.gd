@@ -15,6 +15,9 @@ var tuning: KitCycleTuning
 var seconds: float = 0.0
 var wave: int = 0
 var back: int = 0
+## Which one of the four it is. The state goes on to the next Desolation while this map is
+## still there for a picture or two.
+var at: int = 0
 
 var _next: float = 3.0
 var _fused_left: float = 0.0
@@ -24,6 +27,7 @@ var _kinds: Array[StringName] = []
 func _init(of: KitCycle) -> void:
 	name = "KitHold"
 	cycle = of
+	at = of.state.at
 	run = of.run
 	tuning = KitCycle.TUNING
 
@@ -45,7 +49,7 @@ func begin() -> void:
 
 ## Years so far.
 func years() -> int:
-	return KitCycle.years_for(cycle.state.at, seconds)
+	return KitCycle.years_for(at, seconds)
 
 
 func tick(delta: float) -> void:

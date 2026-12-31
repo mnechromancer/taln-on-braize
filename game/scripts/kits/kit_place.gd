@@ -42,6 +42,7 @@ var landmark: KitLandmark
 ## Every column on the map, and every one round it.
 var on_map: Array[KitDress.Column] = []
 var round_it: Array[KitDress.Column] = []
+var loose: Array[KitDress.Column] = []
 ## Where the ground is dark under somebody, as last drawn.
 var shaded: Array[Vector3] = []
 ## What the shaders were last told, by name (the headless renderer can't be asked).
@@ -413,6 +414,7 @@ func _build_columns() -> void:
 			continue
 		var z: float = map.end.y if side > 0.0 else map.position.y
 		_stand(KitDress.edge_of(rock, Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+	_lay_loose(rock, material, rng)
 	if land == null or land.landmark == &"":
 		_stand(KitDress.far_off(map), material, round_it)
 		return
@@ -420,6 +422,55 @@ func _build_columns() -> void:
 	landmark = KitLandmark.new(land, map)
 	_dressed.add_child(landmark)
 	landmark.show_out(Meta.state().lights_out.get(run.layout.id, 0))
+
+
+## What has come off the stones of the map lies at their feet, and some of it out in the open
+## (P2-175): the ground is as bare as before where they walk, and round the Well. It only shows.
+func _lay_loose(rock: KitLand.Rock, material: Material, rng: RandomNumberGenerator) -> void:
+	var map: Rect2 = run.map_rect
+	var many: int = roundi(tuning.loose * map.get_area() * 0.01 * (land.loose if land else 1.0))
+	var feet: Array[KitStone] = []
+	for node: Node in run.get_node("Map").get_children():
+		if node is KitStone:
+			feet.append(node)
+	var lie: Array[KitDress.Column] = []
+	for i in many:
+		var size: float = rng.randf_range(tuning.loose_size.x, tuning.loose_size.y)
+		var at := Vector3(rng.randf_range(map.position.x, map.end.x), 0.0, rng.randf_range(map.position.y, map.end.y))
+		if rng.randf() < tuning.loose_at_feet:
+			# Under the map's edge, or round one of its stones.
+			var which: int = rng.randi_range(-2, feet.size() - 1)
+			var out: float = absf(rng.randfn(0.0, 1.6)) + 0.4
+			if which < 0:
+				at.x = map.position.x + out if which == -1 else map.end.x - out
+			else:
+				at = _beside(feet[which], out, rng)
+		if not _lies_free(at, size):
+			continue
+		lie.append_array(KitDress.loose_of(rock, at, size, rng))
+	_stand(lie, material, loose)
+
+
+## So far out from this stone, somewhere round it.
+func _beside(stone: KitStone, out: float, rng: RandomNumberGenerator) -> Vector3:
+	var foot: Vector3 = Vector3(stone.global_position.x, 0.0, stone.global_position.z)
+	if stone.radius > 0.0:
+		var turned: float = rng.randf() * TAU
+		return foot + Vector3(cos(turned), 0.0, sin(turned)) * (stone.radius + out)
+	var half: Vector3 = stone.size * 0.5
+	var along: float = rng.randf_range(-1.0, 1.0)
+	var side: float = 1.0 if rng.randf() < 0.5 else -1.0
+	var by := Vector3(side * (half.x + out), 0.0, along * half.z) if rng.randf() < half.z / (half.x + half.z) else Vector3(along * half.x, 0.0, side * (half.z + out))
+	return stone.global_transform.basis.orthonormalized() * by + foot
+
+
+func _lies_free(at: Vector3, size: float) -> bool:
+	if not run.map_rect.grow(-0.3).has_point(Vector2(at.x, at.z)) or at.distance_to(run.well_at()) < tuning.loose_off_well:
+		return false
+	for road in run.layout.roads:
+		if road.off_all(at) < tuning.loose_off_roads:
+			return false
+	return not run.layout.on_ring(Vector2(at.x, at.z), size) and not run.is_stone_at(at, size * 0.5)
 
 
 ## Roshar's: rock in layers, boulders round the map, flat hills far off, and what grows.

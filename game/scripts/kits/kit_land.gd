@@ -34,6 +34,8 @@ enum Rock { COLUMNS, NEEDLES, FINS, STUBS, HALVES, TERRACES, STAIRS, RANKS, STRO
 
 @export_group("The stones")
 @export var rock: Rock = Rock.COLUMNS
+## This many times as much of it lies about as KitPlaceTuning says.
+@export_range(0.0, 4.0, 0.05) var loose: float = 1.0
 
 ## The nine round the Well: "Slab", "Horn" or "Stump" (KitWell).
 @export var well: StringName = &"Slab"

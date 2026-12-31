@@ -14,6 +14,7 @@ const int ORB = 2;
 const int WISP = 3;
 const int ROCK = 4;
 const int STAR = 5;
+const int HIT = 6;
 
 uniform int kind = 1;
 uniform vec3 color : source_color = vec3(1.0);
@@ -44,7 +45,7 @@ void vertex() {
 	VERTEX *= 1.0 - min(pull / max(length(VERTEX), 0.1), 0.5);
 	// One that would fill half of the picture flies into the eye: it is left out.
 	float off = length((VIEW_MATRIX * vec4(at, 1.0)).xyz) * 1.732 / abs(PROJECTION_MATRIX[1][1]);
-	if (pull <= 0.0 && wide > off * in_the_eye) {
+	if ((pull <= 0.0 || kind == HIT) && wide > off * in_the_eye) {
 		VERTEX = vec3(0.0, 0.0, 1.0);
 	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
@@ -84,6 +85,14 @@ bool is_in(vec2 p, vec2 texel) {
 		float a = atan(p.y, p.x) + 0.2 * sin(floor(TIME * 8.0) * 1.7);
 		float licks = 0.1 * (texel_number(vec2(floor(a * 4.0) + 40.0, floor(TIME * 8.0))) - 0.5);
 		return r < 0.5 + licks + 0.5 * pow(abs(cos(a * 2.0)), 5.0) + 0.16 * pow(abs(sin(a * 2.0)), 3.0);
+	}
+	if (kind == HIT) {
+		// Where something of his strikes: two long rays, two shorter ones, turned as it likes.
+		float a = atan(p.y, p.x) + own * 3.1416;
+		float long_by = pow(abs(cos(a)), 26.0);
+		float short_by = 0.62 * pow(abs(sin(a)), 26.0);
+		float between = 0.42 * pow(abs(sin(a * 2.0)), 9.0);
+		return r < (1.0 - age) * 0.2 + (1.0 - 0.45 * age) * max(max(long_by, short_by), between * (1.0 - age));
 	}
 	if (kind == WISP) {
 		return r < 1.0 && texel_number(texel + floor(own * 97.0)) > age * 1.15 + 0.35 * r * r;
@@ -133,6 +142,9 @@ void fragment() {
 		}
 	} else if (kind == SPARK) {
 		shown = roomy && abs(p.x) + abs(p.y) < 0.5 - 0.3 * age ? inner : c;
+	} else if (kind == HIT) {
+		float r = length(p);
+		shown = r < 0.36 - 0.3 * age ? inner : c;
 	} else if (kind == STAR) {
 		float r = length(p);
 		float wobble = 0.08 * sin(floor(TIME * 8.0) * 2.3);

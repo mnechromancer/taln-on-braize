@@ -39,6 +39,13 @@ enum Under { OPEN, ICE }
 @export_range(0.0, 1.0, 0.05) var layers: float = 0.0
 @export_range(0.0, 1.0, 0.05) var mossy: float = 0.0
 @export_range(0, 20000, 100) var tufts: int = 0
+## On Braize: how many heaps of loose stone in every hundred square metres, how big, how many
+## of them lie at the foot of something, and how far they keep off the roads and the Well.
+@export_range(0.0, 10.0, 0.1) var loose: float = 0.0
+@export var loose_size: Vector2 = Vector2.ONE
+@export_range(0.0, 1.0, 0.05) var loose_at_feet: float = 0.0
+@export_range(0.0, 10.0, 0.1, "suffix:m") var loose_off_roads: float = 0.0
+@export_range(0.0, 30.0, 0.5, "suffix:m") var loose_off_well: float = 0.0
 ## Every memory he has given up brings the edge of what he remembers so much nearer (share of the fog).
 @export_range(0.0, 2.0, 0.05) var fog_a_memory: float = 0.0
 

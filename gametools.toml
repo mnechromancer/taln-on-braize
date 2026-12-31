@@ -2010,6 +2010,18 @@ watch = [
     "game/data/swarm/kits/", "game/data/map/kits/", "game/art/models/kit_fused.glb", "src/swarm/",
 ]
 
+[suites.p2_175]
+script = "game/tools/checks/p2_175_checks.gd"
+about = "What his own blows look like: a thorn on its way and in whoever it struck, a bolt and the sign over whom it marked, the crescent of his fist, light where each strikes, dust where he raises, pushes and crushes, a Cairn that draws in, loose stone on every map of Braize, none of it when switched off"
+watch = [
+    "game/scripts/kits/kit_hits.gd", "game/scripts/tuning/kit_hits_tuning.gd", "game/data/tuning/kits/kit_hits_tuning.tres",
+    "game/scripts/kits/meteor_kit.gd", "game/scripts/kits/plague_kit.gd", "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_wall.gd", "game/scripts/kits/kit_cairn.gd", "game/scripts/kits/kit_shots.gd", "game/scripts/kits/kit_fx.gd", "game/scripts/kits/kit_marks.gd",
+    "game/scripts/kits/kit_look.gd", "game/scripts/kits/kit_run.gd", "game/scripts/kits/kit_place.gd", "game/scripts/kits/kit_dress.gd", "game/scripts/kits/kit_land.gd",
+    "game/data/map/kits/", "game/data/tuning/kits/kit_place_tuning.tres", "game/scripts/tuning/kit_place_tuning.gd",
+    "game/shaders/kit_bit.gdshader", "game/shaders/kit_slash.gdshader", "game/shaders/kit_streak.gdshader", "game/tools/checks/p2_41_base.gd",
+]
+
 [suites.p2_174]
 script = "game/tools/checks/p2_174_checks.gd"
 about = "The five Desolations, first round of comfort and looks: the days before at the place, what stands for each lesson, the signal fires, a Fused's lights that go to him, one that waits, the row of people afterwards"

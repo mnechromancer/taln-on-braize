@@ -177,7 +177,15 @@ func _take(look: StringName) -> Node3D:
 			warns.set_shader_parameter("dark", Color(KitLook.core_of(color), 0.5))
 		&"spores":
 			color = KitLook.kit_color(&"plague")
-			node = KitLook.bit(KitLook.Bit.ORB, color, 0.9)
+			if KitHits.tuning.on:
+				# A husk with points all round and the light of it in the middle.
+				node = KitLook.bit(KitLook.Bit.ORB, color, 0.36)
+				for turned: Vector3 in [Vector3.ZERO, Vector3(PI, 0.4, 0.0)]:
+					var husk: MeshInstance3D = KitLook.part(KitHits.burr_of(), KitLook.glow(color.darkened(0.15)), Vector3.ZERO, turned)
+					husk.scale = Vector3.ONE * 1.15 / 0.36
+					node.add_child(husk)
+			else:
+				node = KitLook.bit(KitLook.Bit.ORB, color, 0.9)
 		&"shot":
 			color = KitLook.kit_color(&"summon")
 			node = KitLook.bit(KitLook.Bit.ORB, color, 0.36)

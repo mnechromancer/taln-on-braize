@@ -543,7 +543,7 @@ func _check_moves() -> void:
 	_check("Blows: Meteor's goes through all its poses, from one side and then from the other", first.parts.size() == KitMoves.ALL[&"cut"].size()
 			and first.right != second.right and first.turned.x < -0.5 and first.turned.y > 0.5 and second.turned.x < -0.5 and second.turned.y > 0.5
 			and signf(first.begins) == -signf(second.begins) and first.begins != 0.0, "%s from %.2f, %s from %.2f" % [first.parts.keys(), first.begins, second.parts.keys(), second.begins])
-	_check("Blows: the arc before him goes round with it, not all at once", first.arc.x > 0 and first.arc.x < KitFx.ARC and first.arc.y == KitFx.ARC, str(first.arc))
+	_check("Blows: the arc before him goes round with it, not all at once", first.arc.x > 0.0 and first.arc.x < 1.0 and first.arc.y == 1.0, str(first.arc))
 	await _ticks(30)
 	_check("Blows: afterwards he stands as before", card.what() == &"stand" and card.face == 0.0, "%s %.2f" % [card.what(), card.face])
 	hands.walk(Vector2(1, 0))
@@ -749,7 +749,7 @@ func _blow() -> Dictionary:
 	var at: Vector3 = taln.global_position + hands.look_flat() * 2.0
 	run.send(run.walker, at, 50.0)
 	await _ticks(2)
-	var out: Dictionary = {parts = {}, legs = {}, turned = Vector2.ZERO, begins = 0.0, arc = Vector2i.ZERO, speed = 0.0, right = false}
+	var out: Dictionary = {parts = {}, legs = {}, turned = Vector2.ZERO, begins = 0.0, arc = Vector2.ZERO, speed = 0.0, right = false}
 	hands.press(&"left")
 	for i in 40:
 		await process_frame
@@ -760,10 +760,14 @@ func _blow() -> Dictionary:
 		if out.parts.is_empty():
 			out.begins = card.face
 			out.right = run.fx.from_right
-		var arc: int = run.fx._streaks.filter(func(one: Dictionary) -> bool: return (one.node as Node3D).visible).size()
-		if out.arc.x == 0:
+		# How far round his fist's crescent has got (KitHits, P2-175).
+		var arc: float = 0.0
+		for one: Dictionary in run.hits._slashes:
+			if (one.node as Node3D).visible:
+				arc = maxf(arc, (one.look as ShaderMaterial).get_shader_parameter("head"))
+		if out.arc.x == 0.0:
 			out.arc.x = arc
-		out.arc.y = maxi(out.arc.y, arc)
+		out.arc.y = maxf(out.arc.y, arc)
 		out.parts[card.doing_now()] = true
 		out.legs[card.shown_pose().slice(0, 4)] = true
 		out.turned = Vector2(minf(out.turned.x, card.face), maxf(out.turned.y, card.face))

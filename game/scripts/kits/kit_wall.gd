@@ -101,6 +101,7 @@ func step(delta: float) -> void:
 		_went += by
 		for block in blocks:
 			block.global_position += going * by
+		run.hits.slides(self, _went)
 	# Whoever is in front goes along, or is crushed if there is no way to go.
 	for block in blocks:
 		var reach: float = block.body_radius + 1.2

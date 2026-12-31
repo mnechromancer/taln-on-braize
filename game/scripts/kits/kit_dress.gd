@@ -506,6 +506,38 @@ static func far_of(rock: KitLand.Rock, map: Rect2) -> Array[Column]:
 
 
 ## So much of a lean (radians) toward there, as Column wants it for one that is turned so far.
+## What has come off this rock and lies on the ground here (P2-175): a few pieces of it, the
+## biggest in the middle, none as high as his knee.
+static func loose_of(rock: KitLand.Rock, middle: Vector3, size: float, rng: RandomNumberGenerator) -> Array[Column]:
+	var list: Array[Column] = []
+	var turned: float = rng.randf() * TAU
+	for i in rng.randi_range(2, 5):
+		var near: float = 1.0 if i == 0 else rng.randf_range(0.35, 0.75)
+		var off := Vector3(cos(turned + i * 2.2), 0.0, sin(turned + i * 2.2)) * (0.0 if i == 0 else rng.randf_range(0.45, 1.3)) * size
+		var at: Vector3 = middle + off + Vector3.DOWN * 0.04
+		# Broken not so long ago: lighter than what it came off.
+		var tone: float = rng.randf_range(1.2, 1.75)
+		var way: float = rng.randf() * TAU
+		# Somewhat out of true, every one of them.
+		var lean := Vector2(rng.randf_range(-0.22, 0.22), rng.randf_range(-0.22, 0.22))
+		match rock:
+			KitLand.Rock.NEEDLES, KitLand.Rock.STROKES:
+				# Points broken off, lying down.
+				list.append(Column.new(at, size * 0.16 * near, size * 1.5 * near, way, _toward(Vector3(cos(way), 0.0, sin(way)), 1.42, way), tone).as_a(Shape.SPIKE))
+			KitLand.Rock.FINS:
+				list.append(Column.new(at, size * 0.5 * near, size * 0.42 * near, turned + 0.3 * lean.x, lean, tone).as_a(Shape.BLOCK, 0.2, 1.0))
+			KitLand.Rock.TERRACES, KitLand.Rock.STAIRS, KitLand.Rock.RANKS:
+				# Flat pieces, one on another.
+				list.append(Column.new(at, size * 0.48 * near, size * 0.16 * near, way, lean * 0.6, tone).as_a(Shape.BLOCK, 1.0, 0.7))
+			KitLand.Rock.HALVES:
+				list.append(Column.new(at, size * 0.42 * near, size * 0.4 * near, way, lean, tone).as_a(Shape.HALF))
+			KitLand.Rock.MILLS, KitLand.Rock.LINING:
+				list.append(Column.new(at, size * 0.45 * near, size * 0.2 * near, way, lean * 0.7, tone))
+			_:
+				list.append(Column.new(at, size * 0.3 * near, size * rng.randf_range(0.3, 0.6) * near, way, lean, tone))
+	return list
+
+
 static func _toward(way: Vector3, lean: float, turned: float) -> Vector2:
 	var own: Vector3 = way.rotated(Vector3.UP, -turned)
 	return Vector2(own.z, -own.x) * lean

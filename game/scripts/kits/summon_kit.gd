@@ -165,6 +165,7 @@ func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0, body: int = -1
 	unit.crumbled.connect(_on_unit_gone)
 	run.fx.ring(at, 1.4, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.2, 6, color(), 4.0)
+	run.hits.comes(at, color())
 	return unit
 
 
@@ -376,7 +377,14 @@ func bolt() -> bool:
 	var aimed: Dictionary = run.ride.at_neck(run.aim(tuning.bolt_range, tuning.bolt_pad))
 	var look: Vector3 = KitTaln.way(camera.yaw)
 	var from: Vector3 = taln.global_position + Vector3.UP * 1.3 + look * 0.5
-	run.fx.streak(from, aimed.point, color(), 0.06, 0.18)
+	# It strikes who is near enough to its way (bolt_pad): it goes to them, and the light with it.
+	var there: Vector3 = aimed.point
+	if aimed.slot >= 0:
+		there = run.hits.on_body(aimed.slot, there, look)
+	if run.hits.tuning.on:
+		run.hits.bolt(run.hits.hand(), there, color())
+	else:
+		run.fx.streak(from, aimed.point, color(), 0.06, 0.18)
 	run.sounds.play(&"bolt", from)
 	if aimed.slot >= 0:
 		var slot: int = aimed.slot
@@ -389,8 +397,12 @@ func bolt() -> bool:
 			if has_way(KitKnack.SICK):
 				if swarm.infect_enemy(slot, 1):
 					did.emit(KitKnack.SICK)
-		run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
+		if run.hits.tuning.on:
+			run.hits.strikes(&"bolt", there, look, color(), fell)
+		else:
+			run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
 	elif aimed.stone:
+		run.hits.strikes(&"bolt", aimed.point, -look, color())
 		(aimed.stone as KitFoeStone).hurt(tuning.bolt_stone * power(), aimed.point)
 		run.feel.blow(&"bolt")
 	used.emit(LEFT, false)
@@ -555,6 +567,8 @@ func bind(loose_only: bool = false) -> bool:
 		giant.is_placed = placed
 	cool(GIANT, tuning.giant_cooldown)
 	run.fx.ring(middle, 4.0, color(), 0.5)
+	run.hits.rises([middle] as Array[Vector3], 1.8)
+	run.hits.comes(middle, color(), 2.0)
 	run.sounds.play(&"giant", middle)
 	run.shake(0.3)
 	return true

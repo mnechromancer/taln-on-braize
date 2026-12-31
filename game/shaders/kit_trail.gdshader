@@ -9,13 +9,18 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_dis
 
 uniform vec3 core : source_color = vec3(1.0);
 
+const float IN_THE_EYE = 0.028;
+
 varying vec3 at_view;
 
 void vertex() {
 	// Toward the camera: CUSTOM0 has the way it goes and how wide it is.
 	if (dot(CUSTOM0.xyz, CUSTOM0.xyz) > 0.0) {
 		vec3 eye = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-		VERTEX += CUSTOM0.w * normalize(cross(VERTEX - eye, CUSTOM0.xyz));
+		// One that goes past close to the eye would be a slab over half of the picture:
+		// never wider than a twentieth of its height.
+		float most = IN_THE_EYE * length(VERTEX - eye) * 1.732 / abs(PROJECTION_MATRIX[1][1]);
+		VERTEX += clamp(CUSTOM0.w, -most, most) * normalize(cross(VERTEX - eye, CUSTOM0.xyz));
 	}
 	at_view = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }

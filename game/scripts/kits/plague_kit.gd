@@ -169,7 +169,11 @@ func shoot(at: Vector3) -> bool:
 
 
 func _let_go_thorn(from: Vector3, dir: Vector3, full: bool, by_itself: bool) -> void:
-	_thorns.append({"at": from, "from": from, "dir": dir, "full": full, "left": tuning.thorn_reach, "met": {}, "auto": by_itself})
+	var shot: KitHits.Shot = run.hits.shoots(&"thorn_full" if full else &"thorn", from if sighted or by_itself else run.hits.hand(), dir, THORN_SPEED, color(), by_itself)
+	if shot and sighted and not by_itself:
+		# He looks along it: right before the eye it would be all there is.
+		shot.clear = 9.0
+	_thorns.append({"at": from, "from": from, "dir": dir, "full": full, "left": tuning.thorn_reach, "met": {}, "auto": by_itself, "shot": shot})
 
 
 ## How soon the next one can go, 0 to 1.
@@ -237,17 +241,25 @@ func _fly(delta: float) -> void:
 				wall = {}
 				break
 		var to: Vector3 = from + dir * stop
-		if not sighted or from.distance_to(taln.global_position) > 9.0:
+		var shot: KitHits.Shot = thorn.shot
+		if shot:
+			shot.at(to)
+		elif not sighted or from.distance_to(taln.global_position) > 9.0:
 			run.fx.streak(from, to, color(), 0.07 if thorn.full else 0.045, 0.22)
 		if not wall.is_empty():
 			if wall.collider is KitFoeStone:
 				(wall.collider as KitFoeStone).hurt(tuning.thorn_stone * (tuning.full_mult if thorn.full else 1.0) * power(), to)
 				_felt(&"", 0, thorn)
-			run.fx.puff(to, 4, color(), 3.0, 0.1, 0.4)
+			if shot:
+				run.hits.strikes(shot.kind, to, -dir, color(), false, thorn.auto)
+			else:
+				run.fx.puff(to, 4, color(), 3.0, 0.1, 0.4)
 		thorn.at = to
 		thorn.left -= stop
 		if not gone and thorn.left > 0.0:
 			still.append(thorn)
+		elif shot:
+			shot.ends(to)
 	art = 0
 	_thorns = still
 
@@ -303,14 +315,22 @@ func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary)
 		if eye:
 			amount *= run.foes.in_the_light(slot, amount)
 		var fell: bool = swarm.strike(slot, amount, Damage.Type.KINETIC, push * tuning.thorn_push)
+		run.hits.strikes(&"eye", at, dir, color(), fell, thorn.auto)
 		_felt(&"eye", int(fell), thorn)
 		return
 	if not thorn.auto:
 		run.struck_eye.emit(false)
 	swarm.infect_enemy(slot, -1)
 	swarm.stagger(slot, tuning.thorn_stagger)
-	_felt(&"", int(swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, push * 3.0)), thorn)
-	run.fx.puff(at, 3, color(), 3.0, 0.1, 0.4)
+	var fell: bool = swarm.strike(slot, tuning.thorn_body * power(), Damage.Type.BLIGHT, push * 3.0)
+	_felt(&"", int(fell), thorn)
+	if run.hits.tuning.on:
+		var front: Vector3 = run.hits.on_body(slot, at, dir)
+		run.hits.strikes(&"thorn_full" if thorn.full else &"thorn", front, dir, color(), fell, thorn.auto)
+		if not fell:
+			run.hits.stays_in(slot, front, dir)
+	else:
+		run.fx.puff(at, 3, color(), 3.0, 0.1, 0.4)
 	run.sounds.play(&"stuck", at)
 
 
@@ -351,6 +371,8 @@ func burst(slot: int) -> void:
 	art = was
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
+	run.hits.strikes(&"pop", at + Vector3.UP * type.body_height * 0.55, Vector3.UP, color(), false, not _by_him)
+	run.hits.dust(&"slides", at, at, 0.4, color().darkened(0.25))
 	run.sounds.play(&"pop", at, 1.0, KitSounds.up(_chain - 1))
 	went_off.emit(_chain)
 	if has_way(KitKnack.CLOUDS):
@@ -426,6 +448,7 @@ func throw_spores(at: Vector3, by: int = 0) -> bool:
 	run.shots.toss(&"spores", hand(), at, 0.0, func(there: Vector3) -> void:
 		_cloud(there, tuning.spore_radius, tuning.spore_seconds).art = by
 		run.fx.ring(there, tuning.spore_radius, color(), 0.4)
+		run.hits.strikes(&"spores", there + Vector3.UP * 0.8, Vector3.UP, color(), false, by == 0)
 		run.sounds.play(&"spores", there))
 	run.sounds.play(&"lob", taln.global_position)
 	return true

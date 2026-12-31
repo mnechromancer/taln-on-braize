@@ -233,17 +233,26 @@ func spikes() -> bool:
 	middle.y = 0.0
 	var hits: int = 0
 	var down: int = 0
+	var where: Array[Vector3] = []
 	art = arts[LEFT]
 	for slot: int in swarm.indices_in_box(middle, look, tuning.spikes_width * 0.5, tuning.spikes_length * 0.5):
 		down += int(swarm.strike(slot, tuning.spikes_damage * power(), Damage.Type.KINETIC, look * 4.0))
 		hits += 1
+		where.append(run.hits.on_body(slot, Vector3.UP * 0.9, look))
 		swarm.lift_enemy(slot, tuning.spikes_lift)
 	art = 0
 	var foe: KitFoeStone = run.foe_stone_near(middle, tuning.spikes_length * 0.5)
 	if foe:
 		foe.hurt(tuning.spikes_stone * power(), middle)
-	for i in 4:
-		run.fx.spike(taln.global_position + look * (1.3 + i * tuning.spikes_length / 4.0), color(), i * 0.04)
+	# The row goes away from him, so he stands before most of it. Left and right by
+	# turns, as wide as what it strikes, and he sees it at both of his sides.
+	var many: int = 8 if KitHits.tuning.on else 4
+	var aside: Vector3 = Vector3(-look.z, 0.0, look.x) * tuning.spikes_width * (0.45 if KitHits.tuning.on else 0.0)
+	for i in many:
+		var foot: Vector3 = taln.global_position + look * (1.3 + i * tuning.spikes_length / many) + aside * (1.0 if i % 2 else -1.0)
+		run.fx.spike(foot, color(), i * 0.16 / many)
+		run.hits.breaks(foot, i * 0.16 / many)
+	run.hits.strikes_all(&"spikes", where, look, color())
 	run.sounds.play(&"spikes", middle)
 	run.feel.blow(&"spikes", hits + int(foe != null), down)
 	used.emit(LEFT, false)
@@ -313,6 +322,7 @@ func build(places: Array[Vector3]) -> KitWall:
 		swarm.blast(places[i], tuning.block_radius + 0.3, tuning.raise_damage * power(), Damage.Type.KINETIC, 9.0, tuning.raise_lift, 1.5)
 		run.fx.puff(places[i] + Vector3.UP * 0.2, 4, KitLook.PALETTE.color(&"bone"), 4.0)
 	walls.append(wall)
+	run.hits.rises(places)
 	run.sounds.play(&"wall", wall.middle())
 	return wall
 
@@ -499,6 +509,7 @@ func raise_tower(seam: KitSeam) -> KitTower:
 	swarm.blast(at, def.radius + 1.2, 6.0 * power(), Damage.Type.KINETIC, 10.0, 8.0, 2.0)
 	run.fx.ring(at, 4.0, color(), 0.4)
 	run.fx.puff(at + Vector3.UP * 0.4, 20, KitLook.PALETTE.color(&"bone"), 7.0)
+	run.hits.rises([at] as Array[Vector3], def.radius + 0.6)
 	run.sounds.play(&"tower", at)
 	run.shake(0.25)
 	# One that comes up under his feet takes him along.

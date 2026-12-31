@@ -144,6 +144,8 @@ var _line_home: float = 0.0
 var _line_left: float = 0.0
 ## What it says he lacks: the kit, the ability, the words (Kit.lacks). Empty while it says something else.
 var _lacks: Array = []
+## What stands there is only the name of what he did well.
+var _is_praise: bool = false
 ## What is about to hurt him, with its picture, over whatever else is said.
 var _warning: PanelContainer
 var _warning_text: Label
@@ -944,6 +946,7 @@ func say(text: String) -> void:
 	_line.text = KitText.with_buttons(text)
 	_fit_middle(_line, _line)
 	_line_left = LINE_SECONDS
+	_is_praise = false
 	_lacks.clear()
 	var kit: Kit = run.hand
 	if kit == null or text.is_empty():
@@ -970,6 +973,8 @@ func warn(text: String) -> void:
 	_warning_text.text = KitText.with_buttons(text)
 	_fit_middle(_warning_text, _warning)
 	_warning_left = WARN_SECONDS
+	if _is_praise:
+		_line_left = minf(_line_left, WARN_GOES)
 
 
 ## In two rows of about the same length where one would reach into what they tell each other.
@@ -1130,8 +1135,10 @@ func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
 	var words: Array = KitText.COMBOS[id]
 	if first:
 		card(words[0] if names_things() else "", words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
-	elif names_things():
+	elif names_things() and _warning_left <= 0.0:
+		# He has something to get out of otherwise, and one text to read is enough.
 		say(words[0])
+		_is_praise = true
 
 
 func _pop(text: String, at: Vector3) -> void:

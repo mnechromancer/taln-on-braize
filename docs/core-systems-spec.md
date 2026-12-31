@@ -1944,6 +1944,26 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.86 — 2026-12-31 (P2-175: what his blows look like, and the ground of Braize)
+
+Jamison: "Then we can work further on QoL, juice, and facelifting." Second round, over the rest of the game. In the logs of his nine runs 2,361 of 2,586 presses were the left button, 1,198 of them Plaguebringer's thorn and 600 Summoner's bolt, and both were a line a few pixels wide with three sparks at its end. A first version, nothing of it ruled. It only shows: no blow takes more or less than before.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Plaguebringer's thorn is a dart with three leaves that turns on its way, from his hand as he holds it out, with a line behind it and light at his hand (none with the sight, where it would stand before whom he aims at). It stays in whoever it struck while they are ill, 6 s at most | `KitHits.shoots`, `stays_in` | He looks along it, so a thin line was a dot to him; nobody could see who had one |
+| 2 | Summoner's bolt goes from side to side on its way, with two that branch off. It ends on whoever it strikes, who may be a little beside where he aims (`bolt_pad`) | `KitHits.bolt` | As in 1; and it ended beside them |
+| 3 | A sign over the one his bolt has marked | `KitHits._show_sign` | His army goes for that one, and nothing said whom |
+| 4 | Meteor's fist leaves one crescent as long as his reach, by turns from the left and from the right, in place of twelve short lines. Earthshaper's spikes break the ground where they come up | `KitHits.swing`, `breaks`, `kit_slash.gdshader` | The short lines didn't look like one blow |
+| 5 | Light where a blow of his strikes, at six of them at most, wider if they go down, about two thirds of it for a kit on auto. "White flashes" in the settings makes it smaller and less white | `KitHits.strikes`, `HIT` in `kit_bit.gdshader` | A blow that struck one of twenty looked like one that struck nobody |
+| 6 | What he raises comes up in dust: a wall, a tower, a Cairn, a giant. A wall on its way leaves dust and open ground behind it. Where it stops hard dust goes up over it, with a light for whoever it crushed, and the view shakes more for each, up to 0.3 | `KitHits.rises`, `slides`, `slams` | A wall that crushed 21 of them against a ledge said so in words and showed nothing |
+| 7 | Loose stone goes in to a Cairn from as far as they hear it | `KitHits.draws` | Its pull was a number in the text |
+| 8 | Spores are thrown in a husk with points, whoever bursts goes off with light, whoever is called comes up in a line of light | `KitShots`, `PlagueKit.burst`, `KitHits.comes` | Spores were a green ball as big as his chest, and Burst was thin rings on the ground |
+| 9 | Loose stone lies on the ground of every map of Braize, broken off that map's own rock: 4.5 heaps in 100 m², half of them at the foot of something, none on a road or round the Well. Nothing stops at it | `KitDress.loose_of`, `KitPlace._lay_loose`, `loose*` in `kit_place_tuning.tres`, `loose` in a `KitLand` | Roshar has grass; Braize's ground had nothing on it to see his speed by |
+| 10 | A script error for one frame after the last hold of the five Desolations is gone | `KitHold.years` | Found by the kit monkey; he saw nothing of it |
+| 11 | Spikes stand left and right by turns, eight of them, as wide as what they strike (1.7 m) | `EarthKit.spikes` | The row goes away from him in a straight line, so he stood before all of it but its end |
+| 12 | A ribbon behind something that flies is never wider than about a twentieth of the picture's height, and light at his hand isn't drawn where the eye stands right behind him | `kit_trail.gdshader`, `KitHits.AT_HIS_HAND` | A slinger's stone that went past close to the eye was a white slab over half of the picture |
+| 13 | While a warning stands in the middle, a combo he knows isn't named, and the name of one goes when a warning comes. The first time of each it is a card, as before | `KitHud._on_combo`, `warn` | Four texts stood round him at once where he had to get out of a ring |
+
 ### v2.85 — 2026-12-31 (P2-174: comfort and looks, first round, on the five Desolations)
 
 Jamison: "Then we can work further on QoL, juice, and facelifting." A first version of the first round, nothing of it ruled. No new line is said in it.

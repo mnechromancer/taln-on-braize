@@ -323,17 +323,21 @@ func strike() -> bool:
 	var hits: int = 0
 	var down: int = 0
 	var me: Vector3 = taln.global_position
+	var where: Array[Vector3] = []
 	art = arts[LEFT]
 	for slot: int in near(me, tuning.strike_reach):
 		var to: Vector3 = swarm.get_enemy_position(slot) - me
 		if absf(to.y) < 2.5 and to.dot(look) > Vector2(to.x, to.z).length() * 0.3:
 			down += int(swarm.strike(slot, amount, Damage.Type.KINETIC, look * 8.0))
 			hits += 1
+			where.append(me + to + Vector3.UP * 1.1)
 	art = 0
 	var stone: KitFoeStone = run.foe_stone_near(me + look * 1.5, 1.6)
 	if stone:
 		stone.hurt(tuning.strike_stone_damage * power(), me + look * 2.0)
-	run.fx.swing(me, look, tuning.strike_reach, color())
+		where.append(me + look * 2.0 + Vector3.UP * 1.2)
+	run.hits.swing(me, look, tuning.strike_reach, color())
+	run.hits.strikes_all(&"fist", where, look, color())
 	run.sounds.play(&"fist" if hits or stone else &"swing", me)
 	run.feel.blow(&"fist", hits + int(stone != null), down)
 	used.emit(LEFT, false)
@@ -669,6 +673,8 @@ func set_cairn(at: Vector3) -> bool:
 	cool(CAIRN, tuning.cairn_cooldown)
 	run.sounds.play(&"cairn", at)
 	run.fx.puff(at, 10, color(), 5.0)
+	run.hits.rises([at] as Array[Vector3], 0.9)
+	run.hits.draws(_cairn, _cairn.pull_radius)
 	return true
 
 

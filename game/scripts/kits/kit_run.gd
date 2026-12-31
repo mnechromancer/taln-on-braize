@@ -163,6 +163,8 @@ var thief: KitThief
 var moment: KitMoment
 var chunks: KitChunks
 var feel: KitFeel
+## What a blow of his own looks like (P2-175).
+var hits: KitHits
 ## What hangs under the map (P2-112).
 var roots: KitRoots
 ## Whether a light behind the map went out with this run (1), or came back (-1).
@@ -335,6 +337,8 @@ func _ready() -> void:
 	thief = KitThief.new(self)
 	add_child(thief)
 	feel = KitFeel.new(self)
+	hits = KitHits.new(self)
+	add_child(hits)
 	add_child(KitAims.new(self))
 	chunks = KitChunks.new(self)
 	add_child(chunks)
@@ -459,6 +463,8 @@ func reset_for_cycle() -> void:
 	clears_away = true
 	super.reset_for_cycle()
 	clears_away = false
+	if hits:
+		hits.clear()
 	_units.clear()
 	rng.seed = Cycle.director().seed_for("kits")
 	_spawner.paused = true
@@ -817,10 +823,10 @@ func aim(most: float, pad: float = 0.05) -> Dictionary:
 	if not ring.is_empty():
 		point = chest + (point - chest).normalized() * (ring.along as float)
 		length = minf(length, from.distance_to(point))
-	var hits: PackedFloat32Array = _swarm.ray_hits(from, dir, length, pad)
-	for k in range(0, hits.size(), 3):
-		if hits[k + 1] > skip:
-			return {"point": from + dir * hits[k + 1], "slot": int(hits[k]), "eye": hits[k + 2] > 0.5, "stone": null}
+	var struck: PackedFloat32Array = _swarm.ray_hits(from, dir, length, pad)
+	for k in range(0, struck.size(), 3):
+		if struck[k + 1] > skip:
+			return {"point": from + dir * struck[k + 1], "slot": int(struck[k]), "eye": struck[k + 2] > 0.5, "stone": null}
 	var stone: KitFoeStone = ring.get("stone")
 	for one in foe_stones():
 		if one.gap_to(point) < 0.6 and point.y < one.height + 0.5:
@@ -881,6 +887,7 @@ func springs_off(at: Vector3, speed: float) -> Vector3:
 
 func wall_stopped(wall: KitWall, at: Vector3, hard: bool) -> void:
 	fx.puff(at + Vector3.UP * 0.8, 20, KitLook.PALETTE.color(&"bone"), 8.0)
+	hits.slams(wall, hard)
 	sounds.play(&"slam", at, 1.0 if hard else 0.6)
 	if at.distance_to(_taln.global_position) < 40.0:
 		shake(0.35)
