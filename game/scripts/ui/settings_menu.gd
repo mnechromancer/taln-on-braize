@@ -12,7 +12,8 @@ const LIST: Array[Array] = [
 	[&"mouse_speed", UiText.SETTINGS_MOUSE, &"mouse"],
 	[&"turned_round", UiText.SETTINGS_UP, &"up_down"],
 	[&"stays", UiText.SETTINGS_STAYS, &"under"],
-	[&"answers", UiText.SETTINGS_ANSWERS, &"they"],
+	[&"hard", UiText.SETTINGS_HARD, &"they"],
+	[&"answers", UiText.SETTINGS_ANSWERS, &"again"],
 ]
 
 var picture: PictureMenu
@@ -71,6 +72,8 @@ func _value(id: StringName) -> Array:
 			return [UiText.LOOK_DOWN if PlaySettings.turned_round else UiText.LOOK_UP, 0, 0]
 		&"stays":
 			return [UiText.STAYS[int(PlaySettings.stays)], 0, 0]
+		&"hard":
+			return [UiText.HARD[PlaySettings.hard], PlaySettings.hard, UiText.HARD.size()]
 		&"answers":
 			return [UiText.ANSWERS[int(PlaySettings.answers)], 0, 0]
 	return []
@@ -96,6 +99,8 @@ func _turn(id: StringName, by: int) -> void:
 			PlaySettings.turned_round = not PlaySettings.turned_round
 		&"stays":
 			PlaySettings.stays = not PlaySettings.stays
+		&"hard":
+			PlaySettings.hard = clampi(PlaySettings.hard + by, 0, PlaySettings.HARD - 1)
 		&"answers":
 			PlaySettings.answers = not PlaySettings.answers
 	PlaySettings.save()

@@ -38,6 +38,8 @@ signal came_back
 signal struck(amount: float, from: Vector3)
 ## Whose it was, by its picture; empty where nobody says.
 var struck_by: StringName = &""
+## So much of a blow counts (KitStory.taken, PlaySettings.hard).
+var takes: float = 1.0
 
 ## Where he is told to run: flat, no longer than 1.
 var wish: Vector3 = Vector3.ZERO
@@ -95,7 +97,7 @@ func take_blow(amount: float, from: Vector3, type: Damage.Type = Damage.Type.KIN
 	# Before the blow: it may throw him down, and then somebody asks whose it was.
 	var before: StringName = struck_by
 	struck_by = by
-	var took: float = health.damage(amount, type)
+	var took: float = health.damage(amount * takes, type)
 	if took > 0.0:
 		struck.emit(took, from)
 	else:

@@ -68,6 +68,26 @@ enum Rule {
 ## And when he does without this one's thing somewhere else, this much there.
 @export_range(0.1, 2.0, 0.05) var also_crowd: float = 1.0
 
+@export_group("The first time")
+## What makes it easier the first time he is there (P2-172). Back at it, on the whole
+## way and in free play all of these are off (KitStory.is_first_time).
+## So much of a blow counts.
+@export_range(0.1, 1.0, 0.05) var taken: float = 1.0
+## So many of them come.
+@export_range(0.1, 1.0, 0.05) var fewer: float = 1.0
+## So many times as many of the Well's guards come with a wave.
+@export_range(1.0, 10.0, 0.1) var guards: float = 1.0
+## Only walkers and runners come: nobody who throws, nobody big, nobody with a trade.
+@export var is_plain: bool = false
+## Its Fortress has this much of the Health it has later.
+@export_range(0.1, 1.0, 0.05) var fortress: float = 1.0
+## So much longer between two stones of its Fortress.
+@export_range(1.0, 10.0, 0.1) var throws_rest: float = 1.0
+## What he does without there begins once the Fortress is down.
+@export var rule_waits: bool = false
+## The goal says how to break the Fortress, until he has.
+@export var says_how: bool = false
+
 @export_group("Footing")
 ## Where he came down: this wide and for this long. He has so long to get off it.
 @export_range(0.0, 20.0, 0.1, "suffix:m") var hole_radius: float = 0.0

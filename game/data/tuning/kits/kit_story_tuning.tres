@@ -36,3 +36,6 @@ gate_warning = 3.0
 gate_rise = 0.35
 gate_height = 3.4
 gate_push = 9.0
+how_near = 9.0
+how_fast = 16.0
+wall_near = 30.0

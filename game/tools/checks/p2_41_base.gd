@@ -21,6 +21,19 @@ var meta: MetaState
 
 
 func _initialize() -> void:
+	# It is as hard as it was made, the first time at a station too, and they say all they
+	# have, but in p2_172.
+	PlaySettings.hard_first = 1
+	Meta.talk_first = KitTalk.Much.ALL
+	for station in (load("res://data/tuning/kits/kit_story_tuning.tres") as KitStoryTuning).stations:
+		station.taken = 1.0
+		station.guards = 1.0
+		station.fewer = 1.0
+		station.fortress = 1.0
+		station.throws_rest = 1.0
+		station.is_plain = false
+		station.rule_waits = false
+		station.says_how = false
 	meta = Meta.state()
 	meta.redirect("user://checks_meta.json")
 	meta.wipe()

@@ -23,6 +23,8 @@ const PALETTE: Palette = preload("res://data/art/palette.tres")
 const SOLID_MASK := 1
 ## So near him one of their stones is beside him, not at his back (m).
 const BESIDE_HIM := 2.0
+## Up to the top of his head (metres).
+const HEAD := 1.9
 
 @export var kit_tuning: KitCameraTuning
 
@@ -479,6 +481,14 @@ func _behind_him(dt: float) -> Transform3D:
 		drawn_in = 1.0 - off / whole
 	# So near it looks over his head from higher up, or his back is all there is to see.
 	var at: Vector3 = from - dir * off + (Vector3.UP * t.near_lift - right * t.near_side) * drawn_in
+	if drawn_in > 0.0:
+		# And it goes along with him, or one step to the side takes him out of the picture, and comes down
+		# to him, or a leap does.
+		var foot: Vector3 = target.get_global_transform_interpolated().origin
+		at += Vector3(foot.x - _at.x, 0.0, foot.z - _at.z) * drawn_in
+		var down: float = minf(-p + deg_to_rad(_behind_fov) * 0.5 * t.near_head, 1.5)
+		var most: float = foot.y + HEAD + maxf((foot - at).dot(look), 0.0) * tan(down)
+		at.y = lerpf(at.y, minf(at.y, most), smoothstep(0.0, 0.3, drawn_in))
 	at.y = maxf(at.y, 0.25)
 	return Transform3D(Basis.looking_at(dir, Vector3.UP), at)
 

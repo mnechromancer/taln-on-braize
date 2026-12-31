@@ -174,7 +174,7 @@ func _strange(from: Dictionary) -> Dictionary:
 		var it: Variant = from[key]
 		if key == "schema_version":
 			out[key] = it
-		elif it is float and key not in ["talk_much"]:
+		elif it is float and key not in ["they_talk"]:
 			out[key] = 9999.0
 		elif it is Array:
 			out[key] = (it as Array) + (["gone"] if it.is_empty() or it[0] is String else [])

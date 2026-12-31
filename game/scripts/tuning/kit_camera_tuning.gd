@@ -32,6 +32,8 @@ extends Resource
 ## And this much higher up then, and nearer to straight behind him.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var near_lift: float = 0.0
 @export_range(0.0, 5.0, 0.05, "suffix:m") var near_side: float = 0.0
+## His head stays this near to the middle of the picture then, going by half of its height.
+@export_range(0.0, 1.0, 0.05) var near_head: float = 1.0
 
 @export_group("Sight")
 @export_range(1.0, 20.0, 0.1) var sight_zoom: float = 1.0

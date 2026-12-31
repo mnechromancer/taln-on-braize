@@ -1985,6 +1985,16 @@ watch = [
     "game/tools/checks/p2_153_checks.gd",
 ]
 
+[suites.p2_172]
+script = "game/tools/checks/p2_172_checks.gd"
+about = "The first station for somebody new, how hard it is, only calls in a run"
+watch = [
+    "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_station.gd", "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_talk.gd", "game/scripts/kits/kit_talk_text.gd", "game/scripts/kits/kit_taln.gd",
+    "game/scripts/meta/play_settings.gd", "game/scripts/ui/settings_menu.gd",
+    "game/data/map/kits/stations/", "game/data/tuning/kits/kit_story_tuning.tres", "game/data/tuning/kits/kit_run_tuning.tres",
+]
+
 [suites.p2_170]
 script = "game/tools/checks/p2_170_checks.gd"
 about = "what he built comes down: a wall and a tower they break fall apart, one taken down goes back into the ground, a Cairn bursts, how many stones there are, that they are gone again, none of it when a run begins again or switched off"

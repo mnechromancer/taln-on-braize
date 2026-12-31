@@ -14,6 +14,8 @@ signal spoke(who: StringName, text: String)
 ## He fell through where he had come down.
 signal fell_through(at: Vector3)
 
+## He has broken a Fortress with that kit, so he knows how (MetaState.kit_hints; "_<kit>" comes after it).
+const HOW := &"fortress_how"
 const MOST_HOLES := 12
 ## The type of whoever isn't there. No kill, no light, no toll.
 const NOT_THERE := &"not_there"
@@ -58,6 +60,8 @@ var march: KitMarch
 var eased: float = 1.0
 var is_trying: bool = false
 var holes: Array[Hole] = []
+## How often he has landed on the Fortress in this run, as fast as it takes.
+var _landed_on_it: int = 0
 ## Where the last wave came from, on a station with places of its own.
 var wave_place: int = -1
 ## Who says what (P2-54).
@@ -237,7 +241,7 @@ func crowd() -> float:
 		return 1.0
 	if march:
 		return station.crowd * march.crowd()
-	return station.crowd * eased * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else 1.0)
+	return station.crowd * eased * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else station.fewer)
 
 
 func tougher() -> float:
@@ -248,6 +252,71 @@ func stones() -> float:
 	if march:
 		return station.stones * march.stones()
 	return station.stones * eased * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
+
+
+## At a station for its own sake, not back at it and not on the whole way (P2-172).
+func is_first_time() -> bool:
+	return is_on() and march == null and past == null and not is_again()
+
+
+## How much of a blow counts here.
+func taken() -> float:
+	return station.taken if is_first_time() else 1.0
+
+
+func guards() -> float:
+	return station.guards if is_first_time() else 1.0
+
+
+func fortress() -> float:
+	return station.fortress if is_first_time() else 1.0
+
+
+func is_plain() -> bool:
+	return is_first_time() and station.is_plain
+
+
+func throws_rest() -> float:
+	return station.throws_rest if is_first_time() else 1.0
+
+
+## What he does without here hasn't begun yet.
+func rule_waits() -> bool:
+	return is_first_time() and station.rule_waits and not run.outposts.any(func(one: KitFoeStone) -> bool: return one.is_down)
+
+
+## How he breaks the Fortress with the kit of this station, in the goal's place, until
+## he has broken one with it. Meteor: he throws himself at it from far off, and once he
+## stands before it, away again.
+func how_text() -> String:
+	if not (is_first_time() and station.says_how) or Meta.state().kit_hints.has(_how()):
+		return ""
+	var stone: KitFoeStone = run.goal_stone()
+	if stone == null or stone.is_breaker or stone.is_down:
+		return ""
+	match station.kit:
+		&"plague":
+			return KitText.HOW_EYE
+		&"earth":
+			var is_near: bool = run.earth().walls.any(func(wall: KitWall) -> bool:
+				return is_instance_valid(wall) and not wall.blocks.is_empty() and stone.gap_to(wall.middle()) < tuning.wall_near)
+			return KitText.HOW_PUSH if is_near else KitText.HOW_WALL
+		&"summon":
+			return KitText.HOW_ARMY
+	if stone.gap_to(run.taln().global_position) < tuning.how_near:
+		return KitText.HOW_AWAY
+	return KitText.HOW_AGAIN if _landed_on_it > 0 else KitText.HOW
+
+
+## What is kept once he has broken one with this kit.
+func _how() -> StringName:
+	return StringName("%s_%s" % [HOW, station.kit])
+
+
+func _count_landing(at: Vector3, speed: float) -> void:
+	var stone: KitFoeStone = run.goal_stone()
+	if stone and not stone.is_breaker and stone.gap_to(at) < tuning.how_near and speed >= tuning.how_fast:
+		_landed_on_it += 1
 
 
 # --- a run -----------------------------------------------------------------------
@@ -322,6 +391,7 @@ func reset() -> void:
 	for hole in holes:
 		hole.ring.queue_free()
 	holes.clear()
+	_landed_on_it = 0
 
 
 func tick(delta: float) -> void:
@@ -350,6 +420,8 @@ func _on_outpost_fell(_stone: KitFoeStone) -> void:
 	if station == null:
 		return
 	talk.moment(StringName(station.id + ".fortress"), tuning.fortress_after)
+	if station.says_how:
+		Meta.state().know_kit_hint(_how())
 	var missing: Array[StringName] = kits_from_before().filter(func(id: StringName) -> bool: return not run.kit(id).owned)
 	var left: int = run.outposts.filter(func(one: KitFoeStone) -> bool: return not one.is_down).size()
 	run.progress.give_back(missing.slice(0, ceili(missing.size() / (left + 1.0))))
@@ -411,8 +483,9 @@ func shows(at: Vector3) -> bool:
 
 # --- his footing -----------------------------------------------------------------
 
-func _on_landed_hard(at: Vector3, _speed: float, _hits: int) -> void:
-	if not has_rule(KitStation.Rule.FOOTING) or at.y > 1.0 or is_quiet():
+func _on_landed_hard(at: Vector3, speed: float, _hits: int) -> void:
+	_count_landing(at, speed)
+	if not has_rule(KitStation.Rule.FOOTING) or at.y > 1.0 or is_quiet() or rule_waits():
 		return
 	if holes.size() >= MOST_HOLES:
 		_close(holes[0])

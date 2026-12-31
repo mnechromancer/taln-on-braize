@@ -73,6 +73,13 @@ extends Resource
 @export_range(0.0, 200.0, 1.0, "suffix:m") var goal_near: float = 0.0
 ## Outposts and breaker have this many times as much when he starts with all four kits.
 @export_range(1.0, 10.0, 0.1) var everything_health: float = 1.0
+## How hard he has set it (PlaySettings.hard: easier, as it was, harder): so much of a
+## blow counts, so many of them come, so many of the Well's guards, so much Health what is
+## made of stone has.
+@export var hard_taken: PackedFloat32Array = [1.0, 1.0, 1.0]
+@export var hard_crowd: PackedFloat32Array = [1.0, 1.0, 1.0]
+@export var hard_guards: PackedFloat32Array = [1.0, 1.0, 1.0]
+@export var hard_stones: PackedFloat32Array = [1.0, 1.0, 1.0]
 ## It strikes the ground: every so often, sooner once it walks, after a warning.
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slam_interval: float = 0.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slam_interval_walking: float = 0.0

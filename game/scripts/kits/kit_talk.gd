@@ -76,6 +76,8 @@ const PARTS: Array[StringName] = [&"part.duty", &"part.alone", &"part.flat", &"p
 ## Behind every talk about before that they have begun: more pieces than one has.
 const NOT_BEGUN := 1000
 const LAST := 1000
+## The pools of what they call while that is all they say (Much.CALLS).
+const SHORT := "short."
 
 var tuning: KitTalkTuning = TUNING
 var story: KitStory
@@ -230,10 +232,13 @@ func call_out(name: StringName) -> bool:
 	# Back on Roshar there is no Well to shout about.
 	if story.is_past() and not KitTalkText.pieces(StringName("past." + String(name).get_slice(".", 1))).is_empty():
 		name = StringName("past." + String(name).get_slice(".", 1))
+	elif _much() == Much.CALLS:
+		# One line each, and only what he can do something about (P2-172).
+		name = StringName(SHORT + String(name).trim_prefix("bark."))
 	if not story.is_on() or run.over or _much() == Much.NOTHING or KitTalkText.pieces(name).is_empty():
 		return false
 	# What to do about one of them he is told so many ways, each once. Then he knows.
-	if String(name).begins_with("bark.kit_") and not has_fresh(name):
+	if String(name).trim_prefix("bark.").trim_prefix(SHORT).begins_with("kit_") and not has_fresh(name):
 		return false
 	if _since_call < tuning.call_gap or _clock - _last_call.get(name, -INF) < tuning.call_again:
 		return false
@@ -350,7 +355,7 @@ func is_urgent() -> bool:
 
 ## What they say just now is something he needs to hear.
 func is_call() -> bool:
-	return String(_name).begins_with("bark.") and _name != SMALL and not is_remark(_name)
+	return (String(_name).begins_with("bark.") or String(_name).begins_with(SHORT)) and _name != SMALL and not is_remark(_name)
 
 
 ## Something he doesn't have to hear: a call cuts it short.
@@ -838,6 +843,8 @@ func tell_a_piece() -> Array:
 ## What they say once it is over. Whoever talks of those who got past them is
 ## wrong when it was the Thunderclast.
 func last_words(held: bool) -> Array:
+	if _much() != Much.ALL:
+		return []
 	var pool := StringName("%s.%s" % ["way" if story.march else String(story.station.id), "held" if held else "closed"])
 	if not held and run.stone_got_in and not story.is_past():
 		for of_it: StringName in [STONE_TROD, STONE_IN] if _has_legs() else [STONE_IN]:

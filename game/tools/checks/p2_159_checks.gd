@@ -15,6 +15,7 @@ var talks: Array[StringName] = []
 
 func _run() -> void:
 	tuning.on = true
+	PlaySettings.answers = true
 	root.size = Vector2i(1280, 720)
 	await _check_free()
 	await _check_how_it_went()
@@ -185,7 +186,7 @@ func _check_switch() -> void:
 	meta.goes_well = 3
 	await _fresh(&"meteor", true)
 	var page: SettingsMenu = run.pause_menu.settings
-	_check("Settings: on by itself", PlaySettings.answers and run.answer.steps == 3 and page._value(&"answers")[0] == UiText.ANSWERS[1], str(page._value(&"answers")))
+	_check("Settings: on where he has turned it on", PlaySettings.answers and run.answer.steps == 3 and page._value(&"answers")[0] == UiText.ANSWERS[1], str(page._value(&"answers")))
 	page.change(&"answers", 1)
 	await _fresh(&"meteor", true)
 	var as_ever: float = run.answer.crowd()

@@ -29,6 +29,14 @@ extends Resource
 @export_range(0.5, 1.0, 0.01) var closed_eases: float = 1.0
 @export_range(0.1, 1.0, 0.01) var closed_least: float = 1.0
 
+@export_group("How a Fortress is broken")
+## This near to it he stands before it and is told to throw himself away again, and a
+## landing on it counts from this speed on (KitStation.says_how).
+@export_range(0.0, 50.0, 0.5, "suffix:m") var how_near: float = 0.0
+@export_range(0.0, 50.0, 0.5, "suffix:m/s") var how_fast: float = 0.0
+## A wall of his this close to the Fortress is one he can push into it.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var wall_near: float = 0.0
+
 @export_group("What they say")
 ## After he begins, and after the Fortress falls.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var begin_after: float = 0.0

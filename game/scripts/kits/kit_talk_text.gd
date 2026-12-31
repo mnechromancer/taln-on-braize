@@ -138,7 +138,9 @@ U: I would do her.
 T: You wouldn't. She bit, and she'd wind herself right up to the post, and you had to go in under her and walk her back.
 
 U: What was her name, this horse?
-T: Nobody could tell me. It was on a list somewhere.
+T: Oh, it was on a list somewhere.
+U: So you looked in list, every time you want her to come?
+T: You didn't want her to come.
 
 U: This is horse who bites.
 T: Yes. She had the end off Orrin's finger. He went round and showed everybody.
@@ -2018,7 +2020,9 @@ T: I said all right.
 U: I'm only telling you.
 T: I know. You've told me.
 U: Are you angry now?
-T: No. I'm tired.
+T: No.
+U: You sound angry.
+T: I'm out of breath.
 U: Then sit down for one minute.
 T: I can't, there's more coming.
 U: Where?
@@ -2948,6 +2952,74 @@ T: Somewhere between them and that lot, only it's mud, and I'll be up to my knee
 
 T: Did you see where the old one went? She had a stick, and a boy with her, and she was hitting him with it.
 U: Behind rock. She found some.
+
+# short.opens
+U: Hit it where it's red!
+
+U: Go round to side! It can't turn now!
+
+# short.rises
+U: Back to Well! Quick as you can!
+
+# short.stone_near
+U: Leave little ones! It's nearly there!
+
+# short.hand_near
+U: It's nearly at Well!
+
+# short.stone_there
+U: It's there! It's hitting it!
+
+# short.ram_opens
+U: This one runs. Don't stand before it.
+
+# short.ram_rises
+U: It goes to Well! Get in front!
+
+# short.ram_runs
+U: Side! Go to side!
+
+# short.ram_stuck
+U: Go behind it, quick!
+
+# short.hand_opens
+U: Don't stand on it.
+
+U: Go round it!
+
+# short.hand_rises
+U: Run! It's faster than you down there.
+
+# short.hand_runs
+U: Move!
+
+U: Out, out, out!
+
+# short.hand_stuck
+U: It's shut! Now you can hit it.
+
+# short.well_low
+U: Leave that! Leave all of it! Go to Well!
+
+# short.at_well
+U: They're going to Well.
+
+U: You're too far from Well.
+
+# short.kit_bearer
+U: Don't hit it in front! Go behind it!
+
+# short.kit_duelist
+U: He'll jump. When he jumps, move.
+
+# short.kit_student
+U: It knows that one now. Do something else.
+
+# short.kit_porter
+U: Go under it. It's soft down there.
+
+# short.round_stuck
+U: It can't turn!
 
 # bark.opens
 T: It's down.

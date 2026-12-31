@@ -1944,6 +1944,21 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.83 — 2026-12-30 (P2-172: The Shelf for somebody new, how hard it is, only calls in a run)
+
+Jamison played it on the Mac (build of 6:15 PM MT) and didn't get past The Shelf's Fortress: "Dang that's hard. Minions aren't very balanced between my side and the enemies... not sure what I was doing wron", and about the talk: "The dialogue is still AI-heavy, if not moreso. And it's more distracting than helpful." The kit bot had Held that station every time, so it says nothing about somebody new. All numbers here are mine, measured with a bot that clicks and walks (`KitNovice`), not played by a person.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The first time at The Shelf: 0.85 times as many of them, only walkers and runners, nobody with a trade and no elite, twice as many of the Well's guards a wave, blows at him count six tenths, the Fortress has seven tenths of its Health and rests 1.8 times as long between two stones. Back there, on the whole way and in free play none of it | `KitStation` "The first time" (`fewer`, `taken`, `guards`, …), `KitStory.is_first_time` | Eight, 13 and 19 of them came against two guards. The Fortress's stones took most of his Health |
+| 2 | The first time at The Long Watch, The Gates and The Quiet Field: blows count 0.7, 0.7 and 0.8, 0.7, 0.7 and 0.8 times as many of them, twice as many guards, and their Fortresses rest 1.4, 1.4 and 1.2 times as long | The stations' `.tres` | With nobody playing the Well was dark after 394 s at The Shelf and after 179, 175 and 184 s at these three. Now 244, 210 and 234 s |
+| 3 | At The Shelf the ground breaks under him only once the Fortress is down | `rule_waits` | One new thing at a time |
+| 4 | The goal says how a Fortress is broken, at the station where he gets each kit: "Hold right button, put the ring on the Fortress, let go.", close to it "Now throw yourself away from it."; shoot the eye that opens; a wall before it, then push it in; shoot it and the army goes for it. Gone for good once he has broken one with that kit | `KitStory.how_text`, `how_near`, `how_fast`, `wall_near` in `kit_story_tuning.tres`, `KitText.HOW` | "not sure what I was doing" |
+| 5 | A row in the settings, How hard: easier, as it was, harder. It begins with easier: blows count 0.7, eight tenths of them come, twice as many guards, stones have 0.85 of their Health. Harder: 1.3, 1.25, the same guards, 1.2 | `PlaySettings.hard`, `hard_*` in `kit_run_tuning.tres` | It is for every run, also beside what a station does |
+| 6 | "After a good run: more of them" (v2.70) is off until he turns it on | `PlaySettings.answers`, kept as `more_after` | It made a hard game harder |
+| 7 | They only call out in a run, one short line of Toa'uma's each, and only what he can do something about. No talks, remarks, bets or last words unless he sets "They talk: all of it" in the pause. No new line was written: the calls are lines that were there | `MetaState.talk_first`, pools `short.*` in the book | His words above |
+| 8 | A fault: with rock behind him the camera could leave him under the picture's edge (112 of 8214 ticks of a run at the Descent). Drawn in by stone it goes along with him and comes down far enough to keep his head in | `KitCamera._behind_him`, `near_head` | Seen in pictures of a first run |
+
 ### v2.82 — 2026-12-30 (P2-171: nine more whole conversations)
 
 The sixteen of v2.75 are what passes best, and from the third station on there were only seven of them. My lines, none of them reviewed.

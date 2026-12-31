@@ -24,6 +24,7 @@ fall_behind = 0.3
 nearest = 0.7
 near_lift = 0.4
 near_side = 0.45
+near_head = 0.25
 sight_zoom = 3.0
 sight_zoom_least = 1.6
 sight_zoom_most = 6.0

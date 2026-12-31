@@ -179,7 +179,7 @@ func _check_book() -> void:
 	known.append_array(KitTalkText.TOPICS.keys())
 	var strays: Array = book.keys().filter(func(name: StringName) -> bool:
 		var parts: PackedStringArray = String(name).split(".")
-		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone", "wear"] or name in [KitTalk.THIEF_TOOK, KitTalk.THIEF_BACK, KitTalk.THIEF_DOWN, KitTalk.THIEF_AWAY] or KitTalk.REMARKS.has(name) or KitTalk.PARTS.has(name) or MOMENTS.has(parts[-1])))
+		return not (known.has(name) or name == &"other" or parts[0] in ["bark", "after", "back", "past", "way", "left", "knack", "land", "light", "roots", "stone", "wear", "short"] or name in [KitTalk.THIEF_TOOK, KitTalk.THIEF_BACK, KitTalk.THIEF_DOWN, KitTalk.THIEF_AWAY] or KitTalk.REMARKS.has(name) or KitTalk.PARTS.has(name) or MOMENTS.has(parts[-1])))
 	var pieces: int = 0
 	for name in book:
 		pieces += book[name].size()
@@ -493,12 +493,12 @@ func _check_much() -> void:
 	var silent: bool = said.is_empty()
 	run.breaker_opened.emit()
 	await _seconds(2.0)
-	_check("Choice: only calls", silent and talks == ["bark.opens 0"] and run.story.talk.tell_a_piece().is_empty(), str(talks))
+	_check("Choice: only calls", silent and talks == ["short.opens 0"] and run.story.talk.tell_a_piece().is_empty(), str(talks))
 	meta.set_talk_much(KitTalk.Much.NOTHING)
 	run.story.talk._since_call = INF
 	run.breaker_rose.emit()
 	await _seconds(3.0)
-	_check("Choice: or nothing at all", talks == ["bark.opens 0"], str(talks))
+	_check("Choice: or nothing at all", talks == ["short.opens 0"], str(talks))
 	var pause: PauseMenu = run.find_children("*", "PauseMenu", true, false)[0]
 	pause.open()
 	pause.press(&"talk")

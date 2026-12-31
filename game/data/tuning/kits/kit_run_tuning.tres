@@ -83,3 +83,7 @@ spell_few = 8
 spell_latest = 28.0
 waves_by_kits = PackedFloat32Array(0.8, 0.8, 0.9, 1)
 stones_by_kits = PackedFloat32Array(1, 1, 1.1, 1.2)
+hard_taken = PackedFloat32Array(0.7, 1, 1.3)
+hard_crowd = PackedFloat32Array(0.8, 1, 1.25)
+hard_guards = PackedFloat32Array(2, 1, 1)
+hard_stones = PackedFloat32Array(0.85, 1, 1.2)

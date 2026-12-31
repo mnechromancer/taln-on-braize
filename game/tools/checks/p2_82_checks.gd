@@ -587,6 +587,25 @@ func _check_at_a_wall() -> void:
 	var eye: Vector3 = camera.view_camera().global_position - taln.global_position
 	_check("Rock behind him: the camera is near, and higher", Vector2(eye.x, eye.z).length() < 2.5 and eye.y > free + 0.2,
 			"%.1f m off, %.1f high, was %.1f, at %s" % [Vector2(eye.x, eye.z).length(), eye.y, free, rock])
+	# He goes along the rock, and leaps off it: his head and shoulders stay in the picture (P2-172).
+	var out: Array[int] = [0, 0, 0]
+	var moves: Array[Vector3] = [Vector3(9.0, 0.0, 0.0), Vector3(-9.0, 0.0, 0.0), Vector3(0.0, 9.0, 8.0)]
+	for i in moves.size():
+		taln.reset_body(Vector3(rock.get_center().x, 0.0, rock.end.y + 1.3))
+		camera.yaw = KitTaln.bearing_of(way)
+		camera.pitch = 0.0
+		await _ticks(60)
+		taln.launch(moves[i] + Vector3.UP * (3.0 if i < 2 else 0.0))
+		for k in 60:
+			await _ticks(1)
+			await process_frame
+			if not taln.airborne:
+				break
+			for up: float in [1.5, 1.8]:
+				var seen: Vector2 = camera.view_camera().unproject_position(taln.get_global_transform_interpolated().origin + Vector3.UP * up)
+				if not Rect2(0.0, 0.0, 1280.0, 720.0).has_point(seen):
+					out[i] += 1
+	_check("Rock behind him: he stays in the picture along it and on a leap off it", out == ([0, 0, 0] as Array[int]), "%s times out of it" % [out])
 	# One of theirs behind him gets a hole instead.
 	for stone: KitFoeStone in [run.outposts[0], run.breaker]:
 		taln.reset_body(stone.global_position * Vector3(1, 0, 1) + way * (stone.radius + 1.2))

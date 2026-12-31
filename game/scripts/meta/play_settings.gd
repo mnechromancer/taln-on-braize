@@ -16,6 +16,7 @@ const SHAKES: Array[float] = [0.0, 0.5, 1.0]
 ## How white somebody gets who is struck.
 const FLASHES: Array[float] = [0.0, 0.4, 1.0]
 const LOUDEST := 10
+const HARD := 3
 ## The music as the game comes: there is room above it.
 const MUSIC := 7
 ## How many of its lines the picture is drawn with, by how big its pixels are.
@@ -47,7 +48,11 @@ static var turned_round: bool = false
 ## as he holds the button.
 static var stays: bool = false
 ## More of them come after a run that went well (KitAnswer, P2-159).
-static var answers: bool = true
+static var answers: bool = false
+## How hard it is (P2-172): easier, as it was made, harder. By KitRunTuning.hard_*.
+static var hard: int = 0
+## What it is for somebody who hasn't chosen.
+static var hard_first: int = 0
 static var view: float = 0.0
 static var shake: float = 1.0
 static var flashes: float = 1.0
@@ -79,7 +84,8 @@ static func read() -> void:
 	mouse_speed = 1.0
 	turned_round = false
 	stays = false
-	answers = true
+	answers = false
+	hard = hard_first
 	view = 0.0
 	shake = 1.0
 	flashes = 1.0
@@ -95,7 +101,9 @@ static func read() -> void:
 	mouse_speed = clampf(float(d.get("mouse_speed", mouse_speed)), MOUSE_SPEEDS[0], MOUSE_SPEEDS[-1])
 	turned_round = bool(d.get("turned_round", turned_round))
 	stays = bool(d.get("stays", stays))
-	answers = bool(d.get("answers", answers))
+	# Until v2.83 it was on by itself and kept under another name, so his file says nothing about what he chose.
+	answers = bool(d.get("more_after", answers))
+	hard = clampi(int(d.get("hard", hard)), 0, HARD - 1)
 	view = clampf(float(d.get("view", view)), VIEWS[0], VIEWS[-1])
 	shake = clampf(float(d.get("shake", shake)), 0.0, 1.0)
 	flashes = clampf(float(d.get("flashes", flashes)), 0.0, 1.0)
@@ -109,7 +117,7 @@ static func read() -> void:
 static func save() -> void:
 	SaveFile.write(_path, {
 		"full": full, "size": size, "fine": fine, "pixels": pixels, "sound": sound, "music": music, "voices": voices, "mouse_speed": mouse_speed,
-		"turned_round": turned_round, "stays": stays, "answers": answers, "view": view, "shake": shake, "flashes": flashes, "keys": keys,
+		"turned_round": turned_round, "stays": stays, "more_after": answers, "hard": hard, "view": view, "shake": shake, "flashes": flashes, "keys": keys,
 	})
 
 

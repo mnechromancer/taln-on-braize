@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--new[=<0|1>]] [--hard=<0|1|2>] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -20,6 +20,8 @@ extends SceneTree
 ## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
 ## --pace: prints how long nothing went on round him (KitPace).
+## --new: played by somebody who has only looked at the goal (KitNovice): --new=1 has found out about the held throw.
+## --hard: how hard it is set (PlaySettings.hard). Without it easier, as for a player who hasn't chosen.
 ## --hurt: prints how hurt Taln was: the least Health he had, how long he had less than half, and what took it.
 ## --thief=kit_duelist|kit_student: one that got away with a plate of his on the run before is out there (P2-163).
 ## --noticed: prints what stood out in the run, what was counted, and what they talked about at its end (P2-118).
@@ -80,6 +82,10 @@ var told: bool = false
 var bets: bool = false
 var tells_noticed: bool = false
 var tells_hurt: bool = false
+## --new[=<0|1>]: somebody who has only looked at the goal (KitNovice); -1: the bot.
+var novice: int = -1
+## --hard=0|1|2: easier (what a player begins with), as it was made, harder (PlaySettings.hard).
+var hard: int = 0
 var thief_kind: StringName = &""
 var talk: bool = false
 var whole_story: bool = false
@@ -194,6 +200,10 @@ func _run() -> void:
 			bets = true
 		elif arg == "--noticed":
 			tells_noticed = true
+		elif arg == "--new" or arg.begins_with("--new="):
+			novice = int(arg.get_slice("=", 1)) if arg.contains("=") else 0
+		elif arg.begins_with("--hard="):
+			hard = clampi(int(arg.get_slice("=", 1)), 0, 2)
 		elif arg == "--hurt":
 			tells_hurt = true
 		elif arg.begins_with("--thief="):
@@ -213,6 +223,9 @@ func _run() -> void:
 	var meta: MetaState = Meta.state()
 	meta.redirect(BOT_META)
 	PlaySettings.redirect("user://bot_settings.json")
+	PlaySettings.hard = hard
+	if talk or bets or whole_story or tells_noticed:
+		Meta.talk_first = KitTalk.Much.ALL
 	KitLandView.on = false
 	Telemetry.recorder().directory = "user://telemetry_bot/kits"
 	print("start    seed  how     time  wave  kills  Well  downs  falls at        opens  rises  kits at          new things  closest  combos  a minute  most  tick ms (99%)")
@@ -406,7 +419,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	var run: KitRun = (load(KitMapLayout.scene_of(map)) as PackedScene).instantiate()
 	root.add_child(run)
 	var menu: KitMenu = run.get_node(^"KitMenu")
-	var bot := KitBot.new()
+	var bot: KitBot = KitNovice.new() if novice >= 0 else KitBot.new()
+	if novice > 0:
+		(bot as KitNovice).knows = novice
 	for habit in habits:
 		bot.set(habit, habits[habit])
 	bot.set_up(run, run_seed)

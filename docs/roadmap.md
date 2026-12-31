@@ -198,6 +198,7 @@
 | P2-169: How white somebody gets who is struck is a setting, and theirs keep their violet line (spec v2.80) | Small | 🔶 In Progress — built and checked |
 | P2-170: His walls, towers and Cairns come down in stones or go back into the ground (spec v2.81) | Small | 🔶 In Progress — built and checked |
 | P2-171: Nine more whole conversations, each with a picture (spec v2.82) | Small | 🔶 In Progress — built, blind-tested and checked, not reviewed |
+| P2-172: The Shelf for somebody new, how hard it is, only calls in a run (spec v2.83; Jamison didn't get past its Fortress on 2026-12-30) | Medium | 🔶 In Progress — built and checked, not played |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

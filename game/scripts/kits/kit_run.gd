@@ -425,7 +425,8 @@ func full_health(stone: KitFoeStone) -> float:
 	var much: float = tuning.breaker_health if stone.is_breaker else tuning.outpost_health
 	if practice.on:
 		return much * practice.tuning.stones
-	much *= (tuning.everything_health if _everything else progress.stone_size()) * story.stones() * onward.tougher()
+	much *= (tuning.everything_health if _everything else progress.stone_size()) * story.stones() * onward.tougher() * tuning.hard_stones[PlaySettings.hard]
+	much *= 1.0 if stone.is_breaker else story.fortress()
 	return much if story.is_on() else much * (layout.clast_times if stone.is_breaker else layout.fortress_times)
 
 
@@ -883,6 +884,7 @@ func _physics_process(delta: float) -> void:
 	for structure in _structures.standing():
 		if structure is KitUnit:
 			_units.append(structure)
+	taln().takes = story.taken() * tuning.hard_taken[PlaySettings.hard]
 	hands.tick(delta)
 	if _go_under:
 		_go_under = false
@@ -1027,7 +1029,7 @@ func _send_waves(delta: float) -> void:
 		_next_wave *= KitMarch.TUNING.wave_wait
 	# As big and as strong as one of this number: a run that goes on begins lower again.
 	var as_wave: int = onward.counts_as(wave)
-	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd()
+	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd() * tuning.hard_crowd[PlaySettings.hard]
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (as_wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
@@ -1041,14 +1043,15 @@ func _send_waves(delta: float) -> void:
 	var other: Vector3 = _wave_from(wave_roads[0] if wave % 2 == 1 else wave_roads[-1])
 	if as_wave >= tuning.runners_from and wave % 2 == 0:
 		_ring(runner, roundi((tuning.runners + as_wave * tuning.runners_per_wave) * size), there + Vector3.FORWARD * 2.0, 2.2)
-	if as_wave >= tuning.slingers_from and wave % 3 != 1:
+	if as_wave >= tuning.slingers_from and wave % 3 != 1 and not story.is_plain():
 		_ring(slinger, 2 if as_wave >= tuning.slingers_pair_from else 1, other + Vector3.FORWARD * 3.0, 1.6)
-	if as_wave >= tuning.brutes_from and wave % 3 == 1:
+	if as_wave >= tuning.brutes_from and wave % 3 == 1 and not story.is_plain():
 		_ring(brute, 1, there + Vector3.FORWARD * 2.0, 0.0)
 		if as_wave >= tuning.brutes_both_from:
 			_ring(brute, 1, other + Vector3.FORWARD * 2.0, 0.0)
-	foes.send_wave(as_wave, there, other, _tougher())
-	thief.send_wave(other, _tougher())
+	if not story.is_plain():
+		foes.send_wave(as_wave, there, other, _tougher())
+		thief.send_wave(other, _tougher())
 	_send_guards()
 	wave_sent.emit(wave)
 	if answer.says_at(wave):
@@ -1087,12 +1090,13 @@ func _send_guards() -> void:
 		return
 	for road in layout.roads.size():
 		var way: KitRoad = layout.roads[road]
-		for i in roundi(tuning.guards * layout.guards_times):
-			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most * layout.guards_times:
+		var times: float = layout.guards_times * story.guards() * tuning.hard_guards[PlaySettings.hard]
+		for i in roundi(tuning.guards * times):
+			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most * times:
 				break
 			var stone: KitFoeStone = _outpost_on(road)
 			var at: Vector3 = KitMapLayout.on_ground(way.outpost if stone.is_down else way.guards_from)
-			var unit: KitUnit = add_unit(&"guard", GUARD, open_near(at + Vector3((i * 2 - 1) * GUARDS_APART * 0.5, 0.0, 0.0)))
+			var unit: KitUnit = add_unit(&"guard", GUARD, open_near(at + Vector3((i - (roundi(tuning.guards * times) - 1) * 0.5) * GUARDS_APART, 0.0, 0.0)))
 			_walks_road(unit, road)
 		if _outpost_on(road).is_down:
 			_send_won(road)
@@ -1275,7 +1279,7 @@ func _outposts_throw(delta: float) -> void:
 	_next_throw -= delta
 	if _next_throw > 0.0:
 		return
-	_next_throw = tuning.outpost_throw_interval
+	_next_throw = tuning.outpost_throw_interval * story.throws_rest()
 	for stone in outposts:
 		if stone.is_down or stone.is_under or stone.wheel or practice.keeps_still(stone):
 			continue
@@ -1829,7 +1833,8 @@ func aim_text() -> String:
 		return KitText.AIM_BREAKER
 	var left: Array[KitFoeStone] = outposts.filter(func(s: KitFoeStone) -> bool: return not s.is_down)
 	if left.size() == outposts.size():
-		return KitText.AIM_OUTPOSTS[outposts.size()]
+		var how: String = story.how_text()
+		return how if how != "" else KitText.AIM_OUTPOSTS[outposts.size()]
 	if left.size() == 1:
 		return KitText.AIM_OUTPOST % side_of(left[0])
 	if left.size() > 1:

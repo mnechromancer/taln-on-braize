@@ -161,6 +161,15 @@ const UNITS: Dictionary[StringName, String] = {
 const AIM_OUTPOSTS: Dictionary[int, String] = {1: "Break the Fortress.", 2: "Break both Fortresses.", 3: "Break all three Fortresses."}
 const AIM_OUTPOSTS_LEFT := "%d Fortresses to go: %s and %s."
 const AIM_OUTPOST := "Break the %s Fortress."
+## How a Fortress is broken, in the goal's place at the first station (P2-172).
+const HOW := "Hold {right}, put the ring on the Fortress, let go."
+const HOW_AWAY := "Now throw yourself away from it."
+const HOW_AGAIN := "Hold {right} and land on it again, from far off."
+## The same with the other kits, each at the station where he gets it.
+const HOW_EYE := "An eye opens on the Fortress now and then. Shoot it."
+const HOW_WALL := "Put a wall up before the Fortress:  {right}"
+const HOW_PUSH := "Look at the Fortress, push the wall into it:  {e}"
+const HOW_ARMY := "Shoot the Fortress and your army goes for it:  {left}"
 const AIM_BREAKER := "Bring the Thunderclast down."
 ## Between two of them, where a run goes on (P2-144).
 const AIM_RESTS := "The next Thunderclast is on its way."

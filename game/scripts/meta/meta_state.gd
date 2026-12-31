@@ -72,7 +72,10 @@ var talk_used: Dictionary[StringName, Array] = {}
 var talk_rests: Dictionary[StringName, int] = {}
 ## How much they talk (KitTalk.Much): the player's own choice, his story begun
 ## again or not.
-var talk_much: int = 0
+var talk_much: int = talk_first
+## What it is for somebody who hasn't chosen: only calls (P2-172, KitTalk.Much). A file from
+## before kept it as talk_much, and there it was all of it without anybody choosing.
+static var talk_first: int = 1
 ## Memories he has given up, in that order, and how often he may still choose one.
 var memories_given: Array[StringName] = []
 var memories_due: int = 0
@@ -568,7 +571,7 @@ func wipe() -> void:
 	practice_best.clear()
 	_forget_story()
 	moments.clear()
-	talk_much = 0
+	talk_much = talk_first
 	_changed()
 
 
@@ -588,7 +591,7 @@ func load_state() -> void:
 	practice_best.clear()
 	_forget_story()
 	moments.clear()
-	talk_much = 0
+	talk_much = talk_first
 	var d: Dictionary = SaveFile.read(path, SCHEMA_VERSION)
 	damaged = SaveFile.was if SaveFile.was in [SaveFile.Was.FROM_BEFORE, SaveFile.Was.BROKEN] else SaveFile.Was.FINE
 	if not d.is_empty():
@@ -627,7 +630,7 @@ func load_state() -> void:
 		var rests: Dictionary = d.get("talk_rests", {})
 		for pool: String in rests:
 			talk_rests[StringName(pool)] = int(rests[pool])
-		talk_much = int(d.get("talk_much", 0))
+		talk_much = int(d.get("they_talk", talk_first))
 		for memory: Variant in d.get("memories_given", []):
 			memories_given.append(StringName(memory))
 		memories_due = int(d.get("memories_due", 0))
@@ -750,7 +753,7 @@ func save() -> void:
 		"talk_line": talk_line,
 		"talk_used": _named(talk_used),
 		"talk_rests": _named(talk_rests),
-		"talk_much": talk_much,
+		"they_talk": talk_much,
 		"memories_given": memories_given.map(func(m: StringName) -> String: return String(m)),
 		"memories_due": memories_due,
 		"stations_again": _named(stations_again),
