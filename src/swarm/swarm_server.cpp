@@ -20,6 +20,12 @@ constexpr int kFloatsPerInstance = 16;
 constexpr int kFloatsPerPicture = 20;
 // Drawn as pictures: how long a blow shows (s), slower than this it stands (m/s), and breaths a second then.
 constexpr double kBlowShows = 0.35;
+// How long before its blow it draws back, and from how far off (metres between the two of them).
+constexpr double kDrawsBack = 0.3;
+constexpr real_t kRushes = 1.6f;
+// How near it is to whoever it goes for: 0, near enough to rush, right at him.
+constexpr uint8_t kNear = 1;
+constexpr uint8_t kAtHim = 2;
 // This near its own goal it stands (m).
 constexpr real_t kArrived = 0.3f;
 constexpr real_t kStands = 0.35f;
@@ -178,7 +184,8 @@ void SwarmServer::_want_picture(int p_index, const TypeSlot &p_slot, const Vecto
 	const real_t pace = Vector2(velocity[i].x, velocity[i].z).length();
 	const double stride = p_slot.type->get_stride();
 	const bool helpless = air[i] > 0.0f || stagger_time[i] > 0.0;
-	const bool walks = !helpless && root_time[i] <= 0.0 && pace > kStands;
+	// Whoever is right at him stands there, however hard it pushes.
+	const bool walks = !helpless && root_time[i] <= 0.0 && pace > kStands && strikes_soon[i] < kAtHim;
 	if (walks && stride > 0.0 && !frozen) {
 		phase[i] = float(std::fmod(phase[i] + kTau * pace * p_delta / stride, kTau));
 	}
@@ -189,6 +196,9 @@ void SwarmServer::_want_picture(int p_index, const TypeSlot &p_slot, const Vecto
 	} else if (since_blow[i] < kBlowShows) {
 		now = FigurePictures::DOING_STRIKE;
 		share = since_blow[i] / kBlowShows;
+	} else if (strikes_soon[i] && contact_cooldown[i] < kDrawsBack) {
+		now = walks ? FigurePictures::DOING_RUSH : FigurePictures::DOING_READY;
+		share = walks ? phase[i] / kTau : std::clamp(1.0 - contact_cooldown[i] / kDrawsBack, 0.0, 0.999);
 	} else if (walks) {
 		now = FigurePictures::DOING_WALK;
 		share = phase[i] / kTau;
@@ -298,6 +308,7 @@ int SwarmServer::spawn(const Ref<SwarmType> &p_type, const Vector3 &p_position, 
 	seen[i] = FigurePictures::View();
 	shown[i] = 0;
 	since_blow[i] = kBlowShows;
+	strikes_soon[i] = 0;
 	facing[i] = 0.0f;
 	root_time[i] = 0.0;
 	slow_mult[i] = 1.0;
@@ -1456,6 +1467,7 @@ void SwarmServer::_step(double p_dt) {
 		previous_position[i] = position[i];
 		contact_cooldown[i] -= p_dt;
 		since_blow[i] += p_dt;
+		strikes_soon[i] = 0;
 		hit_flash[i] = std::max(0.0, hit_flash[i] - p_dt);
 		age[i] += p_dt;
 		if (slow_time[i] > 0.0) {
@@ -1517,6 +1529,7 @@ void SwarmServer::_step(double p_dt) {
 				// Near enough to throw: it stands, facing it.
 				facing[i] = std::atan2(to.x, to.y);
 				seek = Vector2();
+				strikes_soon[i] = kNear;
 				if (contact_cooldown[i] <= 0.0 && hp[i] > 0.0) {
 					throws.push_back({ i, lure });
 				}
@@ -1588,8 +1601,12 @@ void SwarmServer::_step(double p_dt) {
 			const Vector2 d(position[i].x - taln.x, position[i].z - taln.z);
 			const real_t dist = d.length();
 			if (dist > touch) {
+				if (dist <= touch + kRushes) {
+					strikes_soon[i] = kNear;
+				}
 				continue;
 			}
+			strikes_soon[i] = kAtHim;
 			const Vector2 out = (dist > kTiny ? d / dist : fallback_direction(i)) * (touch - dist);
 			_slide(i, out.x, out.y);
 			if (contact_cooldown[i] <= 0.0 && !helpless(i)) {
@@ -1615,6 +1632,7 @@ void SwarmServer::_step(double p_dt) {
 			if (dist > touch) {
 				return;
 			}
+			strikes_soon[i] = kAtHim;
 			const Vector2 out = (dist > kTiny ? d / dist : fallback_direction(i)) * (touch - dist);
 			_slide(i, out.x, out.y);
 			if (contact_cooldown[i] <= 0.0 && !helpless(i)) {
@@ -2055,6 +2073,7 @@ void SwarmServer::_allocate() {
 	seen.assign(n, FigurePictures::View());
 	shown.assign(n, 0);
 	since_blow.assign(n, 0.0);
+	strikes_soon.assign(n, 0);
 	doing.assign(n, FigurePictures::DOING_STAND);
 	wanted.assign(n, 0);
 	waited.assign(n, 0);

@@ -394,6 +394,7 @@ private:
 	std::vector<FigurePictures::View> seen;
 	std::vector<uint64_t> shown;
 	std::vector<double> since_blow;
+	std::vector<uint8_t> strikes_soon; // How near it is to whoever it strikes as soon as it can again (kNear, kAtHim).
 	std::vector<uint8_t> doing;
 	std::vector<uint64_t> wanted; // 0: out of sight.
 	std::vector<uint8_t> waited; // Frames without the picture it wants.

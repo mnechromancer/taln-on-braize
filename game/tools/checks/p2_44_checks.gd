@@ -34,6 +34,7 @@ func _run() -> void:
 	await _check_swarm()
 	await _check_taln()
 	await _check_moves()
+	await _check_drawn_back()
 	await _check_army()
 	await _check_behind()
 	_check_turned_off()
@@ -530,6 +531,68 @@ func _check_moves() -> void:
 		if card.what() == &"land":
 			parts[card.doing_now()] = true
 	_check("Blows: a landing is a fist, a look up and getting up", parts.size() == 3 and card.what() == &"stand", "%s, then %s" % [parts.keys(), card.what()])
+
+
+## P2-166: whoever strikes draws back first, theirs and his.
+func _check_drawn_back() -> void:
+	_quiet()
+	await _ticks(20)
+	taln.health.set_invulnerable(&"check", true)
+	var slot: int = _put(run.walker, taln.global_position + Vector3(0, 0, -5.0), false)
+	var seen: Array[int] = []
+	var far: float = 0.0
+	for i in 200:
+		await _ticks(1)
+		var now: int = swarm.get_enemy_doing(slot)
+		if now == FigurePictures.DOING_RUSH and far == 0.0:
+			far = swarm.get_enemy_position(slot).distance_to(taln.global_position)
+		seen.append(now)
+	var in_a_row: Array[Vector2i] = _in_a_row(seen)
+	var order: Array = in_a_row.map(func(of: Vector2i) -> int: return of.x)
+	var at: int = order.find(FigurePictures.DOING_STRIKE)
+	_check("Drawn back: a walker comes at him with its arms up for the last metre and a half", at > 0 and order[at - 1] == FigurePictures.DOING_RUSH
+			and in_a_row[at - 1].y >= 12 and far > 1.8 and far < 3.0, "%s from %.1f m" % [in_a_row, far])
+	var again: int = order.find(FigurePictures.DOING_STRIKE, at + 1)
+	_check("Drawn back: and before each blow after that", again > 0 and order[again - 1] == FigurePictures.DOING_READY and in_a_row[again - 1].y in range(14, 21), str(in_a_row))
+	swarm.clear_all()
+	slot = _put(run.walker, taln.global_position + Vector3(0, 0, -4.2))
+	await _ticks(20)
+	_check("Drawn back: nobody does who only waits round him", swarm.get_enemy_doing(slot) == FigurePictures.DOING_STAND, str(swarm.get_enemy_doing(slot)))
+	swarm.clear_all()
+	taln.health.set_invulnerable(&"check", false)
+	var faults: Array[String] = []
+	for called: StringName in [&"kit_walker", &"kit_runner", &"kit_brute", &"kit_slinger", &"kit_duelist", &"kit_student", &"kit_bearer"]:
+		var figure: int = pictures.find_figure(called)
+		if pictures.count_frames(figure, FigurePictures.DOING_READY) < 2 or pictures.count_frames(figure, FigurePictures.DOING_RUSH) != figures.tuning.beats:
+			faults.append(called)
+	_check("Drawn back: each kind of them has its own way to", faults.is_empty(), str(faults))
+	run.take_kit(run.summon())
+	var shield: KitUnit = run.add_unit(&"shield", load("res://data/tuning/kits/units/shield.tres"), OPEN + Vector3(0, 0, -5), INF, 1.0)
+	shield.army = run.summon()
+	await _ticks(30)
+	run.send(run.walker, OPEN + Vector3(0, 0, -9.0), 60.0)
+	var poses: Array[int] = []
+	var names: Array[StringName] = [&"stand", &"walk", &"rush", &"ready", &"act"]
+	for i in 200:
+		await _ticks(1)
+		poses.append(names.find(shield._card.doing_now()))
+	order = _in_a_row(poses).map(func(of: Vector2i) -> StringName: return names[of.x] if of.x >= 0 else &"")
+	at = order.find(&"act")
+	_check("Drawn back: one of his does too", at > 0 and order[at - 1] in [&"rush", &"ready"] and order.count(&"ready") + order.count(&"rush") >= 2, str(order))
+	_quiet()
+	for unit: KitUnit in run.units():
+		unit.take_damage(1.0e9)
+	await _ticks(20)
+
+
+## What came after what, and for how many ticks each.
+static func _in_a_row(seen: Array[int]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for one: int in seen:
+		if out.is_empty() or out[-1].x != one:
+			out.append(Vector2i(one, 0))
+		out[-1].y += 1
+	return out
 
 
 ## His left button once, looked at until it is over.

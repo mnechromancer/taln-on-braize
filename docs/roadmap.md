@@ -192,6 +192,7 @@
 | P2-163: An elite that hits him takes one of his plates, gets away with it and comes back on the next run (spec v2.74) | Medium | 🔶 In Progress — built and checked |
 | P2-164: Sixteen whole conversations that run on until a fight cuts them, and 45 pieces written flatter (spec v2.75) | Medium | 🔶 In Progress — built and checked |
 | P2-165: His blows are moves of a few poses, he turns with them and his legs go on running (spec v2.76) | Medium | 🔶 In Progress — built and checked |
+| P2-166: Whoever strikes draws back first, theirs and his, also on the run (spec v2.77) | Medium | 🔶 In Progress — built and checked |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

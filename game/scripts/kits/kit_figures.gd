@@ -26,6 +26,9 @@ static var DUCKS: PackedFloat32Array = FigurePoses.pose(Vector2(1.15, 0.5), Vect
 static var LEAPS: PackedFloat32Array = FigurePoses.pose(Vector2(1.0, -0.5), Vector2(-1.4, -0.8), Vector2(2.4, 2.4), Vector2(0.3, 0.3), 0.0, 0.8, 0.25)
 const BREATHS := 8
 const BLOWS := 8
+## Poses of drawing back, and how far: this share of the blow, the other way.
+const DRAWS := 3
+const DRAWS_BACK := 0.6
 
 @export var tuning: KitFigureTuning = preload("res://data/tuning/kits/kit_figure_tuning.tres")
 
@@ -203,10 +206,20 @@ func next_body(sort: StringName) -> int:
 ## What one of the army looks like now. walked: metres since it got up.
 func pose_of(sort: StringName, doing: StringName, walked: float) -> PackedFloat32Array:
 	var moves: Dictionary = _moves[sort]
-	if doing != &"walk":
+	if doing != &"walk" and doing != &"rush":
 		return moves[doing]
 	var beat: float = floorf(fposmod(walked / float(moves["stride"]), 1.0) * tuning.beats)
-	return FigurePoses.step(moves["walk"], (beat + 0.5) / tuning.beats * TAU)
+	var step: PackedFloat32Array = FigurePoses.step(moves["walk"], (beat + 0.5) / tuning.beats * TAU)
+	return step if doing == &"walk" else _as_it_draws_back(step, moves["ready"], moves["walk"])
+
+
+## A step with a blow in it. Whoever goes on four puts his head down, the others have
+## their arms free.
+static func _as_it_draws_back(step: PackedFloat32Array, ready: PackedFloat32Array, gait: FigurePoses.Gait) -> PackedFloat32Array:
+	var out: PackedFloat32Array = step.duplicate()
+	for i: int in ([8] if gait.wrist > 0.0 else [4, 5, 6, 7, 8]):
+		out[i] = ready[i]
+	return out
 
 
 func _add(called: StringName, scene: PackedScene, nodes: PackedStringArray, side: KitLook.Whose, coarse: int = 0,
@@ -223,18 +236,22 @@ func _read_foes() -> void:
 	var stand: PackedFloat32Array = FigurePoses.pose(Vector2.ZERO, Vector2(-0.05, -0.05), Vector2.ZERO, Vector2(0.1, 0.1))
 	var limp: PackedFloat32Array = FigurePoses.pose(Vector2(1.05, 0.55), Vector2(-0.75, -0.95), Vector2(1.55, 2.25), Vector2(0.35, 0.15), -0.45, 0.55, -0.75)
 	var reach: PackedFloat32Array = FigurePoses.pose(Vector2(0.35, -0.3), Vector2(-0.25, -0.15), Vector2(1.75, 1.35), Vector2(0.45, 0.55), 0.0, 0.0, 0.28)
-	_foe(&"kit_walker", "KitWalker", FigurePoses.Gait.new(), stand, reach, limp)
+	# Both arms up and back, so that he sees from afar who is about to strike.
+	var over: PackedFloat32Array = FigurePoses.pose(Vector2(-0.15, 0.35), Vector2(-0.35, -0.2), Vector2(2.65, 2.35), Vector2(0.5, 0.65), -0.15, 0.0, -0.14, -0.03)
+	_foe(&"kit_walker", "KitWalker", FigurePoses.Gait.new(), stand, reach, limp, FOES, 0, {}, KitLook.Whose.THEIRS, over)
 	# Before it jumps, in the air, and down on its hands after (KitMinds).
 	_poses(&"kit_walker",
 			FigurePoses.pose(Vector2(1.25, 0.85), Vector2(-1.75, -1.6), Vector2(-0.75, -0.75), Vector2(0.35, 0.35), 0.45, 0.0, 0.55, -0.42),
 			FigurePoses.pose(Vector2(0.75, -0.45), Vector2(-1.1, -0.6), Vector2(2.5, 2.3), Vector2(0.25, 0.35), 0.15, 0.0, 0.3),
 			FigurePoses.pose(Vector2(1.35, 0.35), Vector2(-1.7, -1.35), Vector2(1.15, 0.95), Vector2(0.1, 0.1), 0.35, 0.0, 0.95, -0.42))
-	_foe(&"kit_brute", "KitBrute", FigurePoses.Gait.new(0.5, 0.45, 0.06), stand, reach, limp)
+	_foe(&"kit_brute", "KitBrute", FigurePoses.Gait.new(0.5, 0.45, 0.06), stand, reach, limp, FOES, 0, {}, KitLook.Whose.THEIRS, over)
 	_foe(&"kit_slinger", "KitSlinger", FigurePoses.Gait.new(0.45, 0.2), stand,
-			FigurePoses.pose(Vector2(0.25, -0.25), Vector2(-0.15, -0.1), Vector2(0.25, 1.1), Vector2(0.35, 0.55), 0.0, 0.0, 0.22), limp)
+			FigurePoses.pose(Vector2(0.25, -0.25), Vector2(-0.15, -0.1), Vector2(0.25, 1.1), Vector2(0.35, 0.55), 0.0, 0.0, 0.22), limp, FOES, 0, {}, KitLook.Whose.THEIRS,
+			FigurePoses.pose(Vector2(-0.3, 0.45), Vector2(-0.3, -0.25), Vector2(0.95, -1.5), Vector2(0.2, 0.75), -0.05, 0.0, -0.22, -0.03))
 	_foe(&"kit_runner", "KitRunner", FigurePoses.Gait.new(0.6, 0.62, 0.0, 0.0, 0.8), FigurePoses.pose(),
 			FigurePoses.pose(Vector2(-0.45, -0.35), Vector2(-0.15, -0.2), Vector2(0.95, 0.75), Vector2(-0.25, -0.35), -0.35, 0.0, 0.0, 0.1),
-			FigurePoses.pose(Vector2(-0.85, 0.75), Vector2(-0.85, -0.55), Vector2(1.15, -0.65), Vector2(-0.65, -0.45), -0.45))
+			FigurePoses.pose(Vector2(-0.85, 0.75), Vector2(-0.85, -0.55), Vector2(1.15, -0.65), Vector2(-0.65, -0.45), -0.45), FOES, 0, {}, KitLook.Whose.THEIRS,
+			FigurePoses.pose(Vector2(0.6, 0.45), Vector2(-1.05, -0.95), Vector2(0.75, 0.6), Vector2(-0.95, -0.85), 0.4, 0.0, -0.05, -0.15))
 	_poses(&"kit_runner",
 			FigurePoses.pose(Vector2(0.75, 0.6), Vector2(-1.35, -1.25), Vector2(0.95, 0.8), Vector2(-1.15, -1.05), 0.25, 0.0, -0.12, -0.2),
 			FigurePoses.pose(Vector2(-0.95, -0.8), Vector2(-0.35, -0.3), Vector2(1.2, 1.05), Vector2(-0.35, -0.3), 0.3, 0.0, -0.25),
@@ -242,21 +259,30 @@ func _read_foes() -> void:
 
 
 func _foe(called: StringName, node: String, gait: FigurePoses.Gait, stand: PackedFloat32Array, blow: PackedFloat32Array, limp: PackedFloat32Array,
-		from: PackedScene = FOES, coarse: int = 0, tints: Dictionary[String, Color] = {}, whose: KitLook.Whose = KitLook.Whose.THEIRS) -> void:
+		from: PackedScene = FOES, coarse: int = 0, tints: Dictionary[String, Color] = {}, whose: KitLook.Whose = KitLook.Whose.THEIRS,
+		ready: PackedFloat32Array = []) -> void:
 	_add(called, from, [node], whose, coarse, tints)
 	var figure: int = pictures.find_figure(called)
 	var up: PackedFloat32Array = stand.duplicate()
 	up[FigurePoses.RAISED] += 0.015
 	up[4] += 0.05
 	up[5] += 0.05
-	pictures.set_frames(figure, FigurePictures.DOING_WALK, FigurePoses.flat(FigurePoses.stride(gait, tuning.beats)))
+	# Before a blow it draws back, also on its way to him (P2-166).
+	if ready.is_empty():
+		ready = FigurePoses.between(stand, blow, -DRAWS_BACK)
+	var steps: Array[PackedFloat32Array] = FigurePoses.stride(gait, tuning.beats)
+	pictures.set_frames(figure, FigurePictures.DOING_WALK, FigurePoses.flat(steps))
+	for i in steps.size():
+		steps[i] = _as_it_draws_back(steps[i], ready, gait)
+	pictures.set_frames(figure, FigurePictures.DOING_RUSH, FigurePoses.flat(steps))
+	pictures.set_frames(figure, FigurePictures.DOING_READY, FigurePoses.flat(FigurePoses.into(stand, ready, DRAWS)))
 	pictures.set_frames(figure, FigurePictures.DOING_STAND, FigurePoses.flat(FigurePoses.breath(stand, up, BREATHS)))
-	pictures.set_frames(figure, FigurePictures.DOING_STRIKE, FigurePoses.flat(FigurePoses.there_and_back(stand, blow, BLOWS)))
+	pictures.set_frames(figure, FigurePictures.DOING_STRIKE, FigurePoses.flat(FigurePoses.through(ready, blow, stand, BLOWS)))
 	pictures.set_frames(figure, FigurePictures.DOING_THROWN, limp)
 	# Another body of the same kind moves alike.
 	var others: PackedStringArray = tuning.others.get(called, PackedStringArray())
 	for i in others.size():
-		_foe(other_body(called, i + 1), others[i], gait, stand, blow, limp, from, coarse, tints, whose)
+		_foe(other_body(called, i + 1), others[i], gait, stand, blow, limp, from, coarse, tints, whose, ready)
 
 
 ## What another body of a kind is called, from 1 on.
@@ -356,23 +382,27 @@ func _read_army() -> void:
 	var four := FigurePoses.Gait.new(0.6, 0.62, 0.0, 0.0, 0.8)
 	var shove: PackedFloat32Array = FigurePoses.pose(Vector2(0.4, -0.35), Vector2(-0.25, -0.15), Vector2(1.05, 1.05), Vector2(0.35, 0.35), 0.0, 0.0, 0.22)
 	var overhead: PackedFloat32Array = FigurePoses.pose(Vector2(0.35, -0.25), Vector2(-0.25, -0.1), Vector2(1.95, 1.65), Vector2(0.35, 0.45), 0.0, 0.0, 0.25)
+	# Both hands over the head; back on its hind legs; the sling behind it.
+	var over: PackedFloat32Array = FigurePoses.pose(Vector2(-0.2, 0.3), Vector2(-0.3, -0.2), Vector2(2.75, 2.6), Vector2(0.4, 0.5), -0.1, 0.0, -0.18, -0.02)
+	var low: PackedFloat32Array = FigurePoses.pose(Vector2(0.6, 0.45), Vector2(-1.05, -0.95), Vector2(0.75, 0.6), Vector2(-0.95, -0.85), 0.4, 0.0, -0.05, -0.15)
+	var behind_it: PackedFloat32Array = FigurePoses.pose(Vector2(-0.3, 0.45), Vector2(-0.3, -0.25), Vector2(0.95, -1.5), Vector2(0.2, 0.75), -0.05, 0.0, -0.22, -0.03)
 	_ally(&"shield", "KitShield", steady, shove)
-	_ally(&"hound", "KitHound", four, FigurePoses.pose(Vector2(-0.45, -0.35), Vector2(-0.15, -0.2), Vector2(0.95, 0.75), Vector2(-0.25, -0.35), -0.35, 0.0, 0.0, 0.1))
-	_ally(&"sling", "KitSling", two, shove)
+	_ally(&"hound", "KitHound", four, FigurePoses.pose(Vector2(-0.45, -0.35), Vector2(-0.15, -0.2), Vector2(0.95, 0.75), Vector2(-0.25, -0.35), -0.35, 0.0, 0.0, 0.1), low)
+	_ally(&"sling", "KitSling", two, shove, behind_it)
 	_ally(&"bull", "KitBull", four, FigurePoses.pose(Vector2(-0.35, -0.25), Vector2(-0.1, -0.15), Vector2(0.45, 0.3), Vector2(-0.15, -0.2), 0.35))
 	_ally(&"lantern", "KitLantern", two, FigurePoses.pose(Vector2.ZERO, Vector2.ZERO, Vector2(2.35, 2.35), Vector2(0.35, 0.35)))
 	# Four metres of giant: its pixels are twice as big, like everything about it.
-	_ally(&"giant", "KitGiant", steady, overhead, 1)
+	_ally(&"giant", "KitGiant", steady, overhead, over, 1)
 	if run.layout.goal == KitMapLayout.Goal.WELL:
 		_ally(&"guard", "KitGuard", two, shove)
 	else:
 		# People with spears, who hold them upright and lower them to strike.
 		_ally(&"guard", "PersonSpear", FigurePoses.Gait.new(0.5, 0.0, 0.05), FigurePoses.pose(Vector2(0.5, -0.45), Vector2(-0.4, -0.2), Vector2(0.9, -0.55), Vector2(0.9, -0.95), 0.0, 0.0, 0.2),
-				0, KitPeople.MODELS)
-	_ally(&"warden", "KitWarden", steady, overhead)
+				[], 0, KitPeople.MODELS)
+	_ally(&"warden", "KitWarden", steady, overhead, over)
 
 
-func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, coarse: int = 0, from: PackedScene = ARMY) -> void:
+func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFloat32Array, ready: PackedFloat32Array = [], coarse: int = 0, from: PackedScene = ARMY) -> void:
 	var called := StringName("kit_%s" % sort)
 	var model: FigureModel = _add(called, from, [node], KitLook.Whose.HIS, coarse)
 	# Another body of the same sort moves alike. Whoever guards a town is a person.
@@ -381,4 +411,5 @@ func _ally(sort: StringName, node: String, gait: FigurePoses.Gait, act: PackedFl
 		_add(other_body(called, i + 1), from, [others[i]], KitLook.Whose.HIS, coarse)
 	_bodies[sort] = others.size() + 1
 	_moves[sort] = {"walk": gait, "stride": gait.stride(model.hip()) * tuning.stride_mult, "stand": FigurePoses.pose(), "act": act,
+			"ready": ready if not ready.is_empty() else FigurePoses.between(FigurePoses.pose(), act, -DRAWS_BACK),
 			"kneel": KitRemains.down_on_one_knee(sort), "brace": brace_pose}

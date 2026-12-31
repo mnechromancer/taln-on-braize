@@ -56,7 +56,7 @@ public:
 
 	// What a figure of the swarm is doing: which of its frames.
 	// The last three are only shown when told to (SwarmServer::set_enemy_pose).
-	enum Doing { DOING_WALK, DOING_STAND, DOING_STRIKE, DOING_THROWN, DOING_CROUCH, DOING_LEAP, DOING_OPEN, DOINGS };
+	enum Doing { DOING_WALK, DOING_STAND, DOING_STRIKE, DOING_THROWN, DOING_CROUCH, DOING_LEAP, DOING_OPEN, DOING_READY, DOING_RUSH, DOINGS };
 
 	struct View {
 		int8_t side = -1;
@@ -85,6 +85,7 @@ public:
 	double get_height(int p_figure) const;
 	// Frames of a figure's own doing (walk, stand, strike, thrown), one pose after another, for the swarm.
 	void set_frames(int p_figure, int p_doing, const PackedFloat32Array &p_poses);
+	int count_frames(int p_figure, int p_doing) const;
 
 	// Once a frame, before anybody asks: where the eye is, and how many pixels of the picture a metre covers a metre off.
 	void look(const Vector3 &p_eye, double p_pixels);

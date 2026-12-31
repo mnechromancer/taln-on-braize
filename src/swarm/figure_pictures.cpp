@@ -184,6 +184,12 @@ void FigurePictures::set_frames(int p_figure, int p_doing, const PackedFloat32Ar
 	}
 }
 
+int FigurePictures::count_frames(int p_figure, int p_doing) const {
+	ERR_FAIL_INDEX_V(p_figure, int(figures.size()), 0);
+	ERR_FAIL_INDEX_V(p_doing, DOINGS, 0);
+	return int(figures[p_figure].frames[p_doing].size());
+}
+
 // --- which picture -----------------------------------------------------------
 
 void FigurePictures::look(const Vector3 &p_eye, double p_pixels) {
@@ -772,6 +778,7 @@ void FigurePictures::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("figure_count"), &FigurePictures::figure_count);
 	ClassDB::bind_method(D_METHOD("get_height", "figure"), &FigurePictures::get_height);
 	ClassDB::bind_method(D_METHOD("set_frames", "figure", "doing", "poses"), &FigurePictures::set_frames);
+	ClassDB::bind_method(D_METHOD("count_frames", "figure", "doing"), &FigurePictures::count_frames);
 	ClassDB::bind_method(D_METHOD("look", "eye", "pixels"), &FigurePictures::look);
 	ClassDB::bind_method(D_METHOD("set_sight", "ahead", "cosine"), &FigurePictures::set_sight);
 	ClassDB::bind_method(D_METHOD("in_sight", "at"), &FigurePictures::in_sight);
@@ -793,6 +800,8 @@ void FigurePictures::_bind_methods() {
 	BIND_ENUM_CONSTANT(DOING_CROUCH);
 	BIND_ENUM_CONSTANT(DOING_LEAP);
 	BIND_ENUM_CONSTANT(DOING_OPEN);
+	BIND_ENUM_CONSTANT(DOING_READY);
+	BIND_ENUM_CONSTANT(DOING_RUSH);
 	BIND_CONSTANT(LAYER_SIDE);
 	BIND_CONSTANT(SIZES);
 	BIND_CONSTANT(POSE_NUMBERS);

@@ -1944,6 +1944,19 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.77 — 2026-12-30 (P2-166: whoever strikes draws back first)
+
+A walker that ran at him struck out of its run, and the ones round him all looked alike until one of them had already hit him. My idea, not ruled. No number of the fight is changed: who strikes, how often and how hard is as before.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Each of theirs draws back for the last 0.3 s before its blow**: arms over its head (walker, brute, Student), the stone behind it (slinger), down in front (runner), the blade back (Duelist) | `FigurePictures.DOING_READY`, `kDrawsBack`, `KitFigures._foe` | He sees which of five is next, in time to leave |
+| 2 | **On its way to him it does so while it runs**, from 1.6 m before it can reach him, and as long as it could strike at once | `DOING_RUSH`, `kRushes` | The first blow is the one he never saw |
+| 3 | Its blow begins where it had drawn back to, and is there after one picture instead of three | `FigurePoses.through` | |
+| 4 | Whoever stands right at him or at a wall stands there. Before, its legs went on walking on the spot | `strikes_soon` | |
+| 5 | His army does the same | `KitUnit._strikes_soon`, `KitFigures.pose_of` `ready`, `rush` | |
+| 6 | Whoever only waits round him (v2.72) doesn't, and it costs nothing more: about 9600 pictures in 20 s among 96 of them with the view turning all the time, before and after | measured | |
+
 ### v2.76 — 2026-12-30 (P2-165: his blows move)
 
 Looked at in eight pictures in a row, each blow of his was the same: one stiff arm for a third of a second, his legs still while he ran on, and Plaguebringer's shot had no movement at all. "Basic loops and QoL/UI to be tight tight tight" (Jamison, 2026-12-29). My idea, not ruled.

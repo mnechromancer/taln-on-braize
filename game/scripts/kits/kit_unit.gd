@@ -6,6 +6,9 @@ extends Structure
 ## slot beside him), goes after whoever comes near that, and comes back.
 
 const TURN := 9.0
+## How long before a blow it draws back, and from how far off (P2-166).
+const DRAWS_BACK := 0.3
+const RUSHES := 1.6
 const LOOK_EVERY := 0.2
 ## A follower this far behind, or stuck this long, goes under and comes up beside him.
 const TOO_FAR := 40.0
@@ -72,6 +75,8 @@ var _stuck: float = 0.0
 var _wake: float = 0.0
 var _flash: float = 0.0
 var _act_left: float = 0.0
+## Near enough to somebody that it strikes as soon as it can again.
+var _strikes_soon: bool = false
 var _card: FigureCard
 var _model: Node3D
 var _legs: Array[Node3D] = []
@@ -151,6 +156,7 @@ func _act(delta: float) -> void:
 	rush_left = maxf(0.0, rush_left - delta)
 	carry_left = maxf(0.0, carry_left - delta)
 	_act_left = maxf(0.0, _act_left - delta)
+	_strikes_soon = false
 	_look_left -= delta
 	_up = minf(1.0, _up + delta * 4.0)
 	var to: Vector3 = home()
@@ -240,7 +246,9 @@ func _fight(_delta: float) -> Vector3:
 		var at: Vector3 = swarm.get_enemy_position(_prey)
 		var gap := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
 		face += angle_difference(face, KitTaln.bearing_of(gap)) * 0.2
-		if gap.length() > radius_now() + type.radius + def.reach - 0.15:
+		var touch: float = radius_now() + type.radius + def.reach - 0.15
+		_strikes_soon = gap.length() <= touch + RUSHES
+		if gap.length() > touch:
 			return at
 		if _cool <= 0.0:
 			_hit(_prey, at, gap.normalized())
@@ -253,6 +261,7 @@ func _fight(_delta: float) -> Vector3:
 	face += angle_difference(face, KitTaln.bearing_of(out)) * 0.2
 	if out.length() > stone.radius + radius_now() + 0.6:
 		return stone.global_position
+	_strikes_soon = true
 	if _cool <= 0.0:
 		_cool = def.interval
 		_act_left = 0.3
@@ -314,9 +323,12 @@ func _hit(slot: int, at: Vector3, dir: Vector3) -> void:
 
 ## Over everybody's head, at the thickest of them.
 func _throw() -> void:
-	if _cool > 0.0 or global_position.distance_to(home()) > 2.5:
+	if _cool > DRAWS_BACK or global_position.distance_to(home()) > 2.5:
 		return
 	var reach: float = def.reach * far_mult
+	if _cool > 0.0:
+		_strikes_soon = swarm.query_count_in_radius(global_position, reach) > 0
+		return
 	var best: int = -1
 	var most: float = 0.0
 	var slots: PackedInt32Array = swarm.indices_in_radius(global_position, reach)
@@ -536,7 +548,10 @@ func _show(delta: float) -> void:
 	_card.flash = _flash * 0.6
 	_card.rooted = 0.8 * (1.0 - hp / maxf(max_hp, 0.01)) + (20.0 if carry_left > 0.0 else 0.0)
 	_card.ember = light_left()
-	var doing: StringName = &"act" if _act_left > 0.0 else &"walk" if Vector2(velocity.x, velocity.z).length() > 0.4 \
+	var walks: bool = Vector2(velocity.x, velocity.z).length() > 0.4
+	var doing: StringName = &"act" if _act_left > 0.0 \
+			else (&"rush" if walks else &"ready") if _strikes_soon and _cool < DRAWS_BACK and not charging \
+			else &"walk" if walks \
 			else &"kneel" if rests_at != null else &"brace" if army and not is_free and army.ranks.is_covering(self) else &"stand"
-	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend)
+	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend * (0.4 if doing == &"act" else 1.0))
 	_card.show_now(delta)
