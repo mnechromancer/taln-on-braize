@@ -22,6 +22,9 @@ extends Resource
 @export var anvil_damage: float = 0.0
 @export var anvil_push: float = 0.0
 @export var anvil_lift: float = 0.0
+## How many stones one sees a line to, and how wide it is, in metres.
+@export var anvil_shows: int = 0
+@export var anvil_streak: float = 0.0
 
 @export_group("Meteor and Summoner")
 ## So many struck by one landing, and hounds come to him, never more of them at once.
@@ -38,6 +41,8 @@ extends Resource
 @export_group("Plaguebringer and Summoner")
 ## The motes he gets from each who bursts.
 @export var gleans: float = 0.0
+## How big the light is that goes from one of them to him, in metres.
+@export var glean_wide: float = 0.4
 
 @export_group("Earthshaper and Summoner")
 ## Those who stand by each new tower: how many of which sort, how far from it, how long.

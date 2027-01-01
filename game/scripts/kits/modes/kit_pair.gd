@@ -23,6 +23,9 @@ const OF: Dictionary[StringName, Array] = {
 
 static var tuning: KitPairTuning = preload("res://data/tuning/kits/kit_pair_tuning.tres")
 
+## How high up somebody is struck, in metres.
+const CHEST := 0.9
+
 var run: KitRun
 var has: Array[StringName] = []
 
@@ -112,6 +115,8 @@ func _crush(at: Vector3) -> void:
 	var least: float = cos(deg_to_rad(tuning.anvil_wide))
 	var was: StringName = run.worth.now(ANVIL)
 	var struck: int = 0
+	var against: Dictionary[int, bool] = {}
+	var where: Array[Vector3] = []
 	for slot: int in earth.near(at, tuning.anvil_reach):
 		var to: Vector3 = earth.swarm.get_enemy_position(slot) - at
 		var off := Vector2(to.x, to.z)
@@ -122,11 +127,24 @@ func _crush(at: Vector3) -> void:
 		if best < 0:
 			continue
 		struck += 1
+		against[best] = true
+		where.append(earth.swarm.get_enemy_position(slot) + Vector3.UP * CHEST)
 		var push := Vector3(ways[best].x, 0.0, ways[best].y) * tuning.anvil_push + Vector3.UP * tuning.anvil_lift
 		earth.swarm.strike(slot, tuning.anvil_damage * earth.power(), Damage.Type.KINETIC, push)
 	run.worth.doing = was
 	if struck > 0:
 		run.fx.puff(at + Vector3.UP * 0.6, 12, earth.color(), 9.0, 0.3)
+		run.hits.strikes_all(&"crush", where, Vector3.UP, earth.color())
+		# From him to each stone that somebody was struck against, and dust off it.
+		var ways_shown: int = 0
+		for i: int in against:
+			if ways_shown >= tuning.anvil_shows:
+				break
+			ways_shown += 1
+			var stone: Vector3 = at + Vector3(ways[i].x, 0.0, ways[i].y) * far[i]
+			run.fx.streak(at + Vector3.UP * CHEST, stone + Vector3.UP * CHEST, earth.color(), tuning.anvil_streak, 0.3)
+			run.fx.puff(stone + Vector3.UP * CHEST, 6, earth.color(), 5.0, 0.24)
+		run.pop(KitText.CRUSHED % struck, at + Vector3.UP * 2.4)
 		run.combo(ANVIL, at)
 
 
@@ -183,7 +201,7 @@ func _on_burst(_chain: int) -> void:
 	if _gleaned >= 1.0:
 		run.worth.add(GLEAN, int(_gleaned))
 		# One sees it come to him.
-		run.fused.home.rise(run.plague().burst_at + Vector3.UP * 0.8, [summon.color()] as Array[Color])
+		run.fused.home.rise(run.plague().burst_at + Vector3.UP * 0.8, [summon.color()] as Array[Color], tuning.glean_wide)
 		_gleaned -= int(_gleaned)
 		run.combo(GLEAN, run.taln().global_position, 20.0)
 

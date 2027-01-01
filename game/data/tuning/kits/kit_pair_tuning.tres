@@ -15,6 +15,8 @@ anvil_wide = 24.0
 anvil_damage = 34.0
 anvil_push = 15.0
 anvil_lift = 3.0
+anvil_shows = 6
+anvil_streak = 0.45
 levy_hits = 10
 levy_hounds = 2
 levy_seconds = 20.0
@@ -22,6 +24,7 @@ levy_most = 6
 moss_near = 2.1
 moss_every = 0.4
 gleans = 0.4
+glean_wide = 0.42
 garrison = Dictionary[StringName, int]({
 &"shield": 2,
 &"sling": 2

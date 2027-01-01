@@ -35,13 +35,17 @@ func _init(of: KitRun, by: KitFusedTuning) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
-func rise(from: Vector3, colors: Array[Color]) -> void:
-	_in_a_row = 0
+## `wide`: how big they are; 0: as big as a Fused's.
+func rise(from: Vector3, colors: Array[Color], wide: float = 0.0) -> void:
+	if all.is_empty():
+		_in_a_row = 0
+	if wide <= 0.0:
+		wide = tuning.home_wide
 	for i in colors.size():
 		var light := Light.new()
 		light.color = colors[i]
-		light.node = KitLook.bit(KitLook.Bit.ORB, light.color, tuning.home_wide)
-		light.tail = KitLook.trail(light.color, tuning.home_wide * 0.5, 0.35)
+		light.node = KitLook.bit(KitLook.Bit.ORB, light.color, wide)
+		light.tail = KitLook.trail(light.color, wide * 0.5, 0.35)
 		light.node.position = from
 		light.tail.position = from
 		add_child(light.node)

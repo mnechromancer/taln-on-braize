@@ -1968,7 +1968,8 @@ Two readers went through v2.87 to v2.89 looking for what a player would run into
 | # | Change | Where | Why |
 |---|---|---|---|
 | 1 | For each step a kit hits harder (the first four) there is 16 % more light and there are 16 % more bits on whoever it strikes, and more dust where he lands. From the second step on a landing has a ring in its ring. It only shows | `KitHits.grown`, `step_times`, `steps_most` in `kit_hits_tuning.tres`, `MeteorKit._show_landing` | "Harder" is in every tree and was the dullest thing in it: nothing of it was to be seen but a number |
-| 2 | With "Gleaning" a light in the Summoner's color goes from whoever burst to him, as a Fused's lights do. It only shows | `PlagueKit.burst_at`, `KitPair`, `KitFusedLights.rise` | His motes went up and he didn't see from where |
+| 2 | With "Gleaning" a light in the Summoner's color goes from whoever burst to him, as a Fused's lights do. It only shows | `PlagueKit.burst_at`, `glean_wide` in `kit_pair_tuning.tres`, `KitPair`, `KitFusedLights.rise` | His motes went up and he didn't see from where |
+| 3 | With "Anvil" there is a light on everybody who is crushed, a line from him to each stone they are crushed against (six at most) and how many it were, as with a wall he pushes | `KitPair._crush`, `anvil_shows`, `anvil_streak` in `kit_pair_tuning.tres` | In the film of it nobody could tell it from a landing |
 
 ### v2.93 — 2027-01-01 (P2-182: what two kits do together, in a Desolation run)
 
