@@ -1963,6 +1963,19 @@ Two readers went through v2.87 to v2.89 looking for what a player would run into
 | 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
 | 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
 
+### v2.95 — 2027-01-01 (P2-184: twice as many of them, for one more point)
+
+He asked for a campaign with payoffs he can feel. Bots that play like somebody new Held 27 of 27 stations at the first try, and he himself was never down in nine runs, so what he buys had nothing to show itself against. A first version, not ruled. `twice` in `kit_tree_tuning.tres`; 1 takes it away.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Over the campaign's map he can set whether twice as many of them come, from his first station on. It stays until he takes it back. Their Fortresses and the Thunderclast have 1.5 times the Health then | `MetaState.twice`, `KitChapter.twice`, `KitCampaignScreens`, `twice`, `twice_stones` in `kit_tree_tuning.tres` | He said that The Shelf was too hard once, so harder has to be his own choice. With twice as many alone he was through before the crowd got to matter |
+| 2 | Each of the fourteen chapters gives one more point the first time he Holds it like that: 65 at most, where everything costs 83 | `KitTree.Point.TWICE`, `KitTree.bits_in` | What he does for it goes into his kits |
+| 3 | Where he goes back to a station with that on, the first row is the station as it was the first time | `KitMenu.ask_also` | He could only go back with one thing less, so two hard things came together |
+| 4 | After a Well that closed there is a row for the same again with as many as usual, and the pause says that there are twice as many | `KitMenu.ended`, `PauseMenu._show_here` | He may have forgotten that he had set it |
+
+Measured with `--story --new=0|1 --twice=<x>,<y>` (two seeds; bots that play like somebody new). Twice as many alone: the first three stations and the last four as before, the Well closed at The Quiet Field and The Parting in 3 of 5. With 1.5 times the Health for their stones: 20 runs, 9 of them closed, eight of those at The Quiet Field (these bots keep the Summoner in their hand there, whatever they have) and one at The Gates; runs take 150 to 490 s instead of 90 to 260.
+
 ### v2.94 — 2027-01-01 (P2-183: a kit that hits harder shows it)
 
 | # | Change | Where | Why |

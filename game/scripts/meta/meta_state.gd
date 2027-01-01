@@ -93,6 +93,8 @@ var tree: Dictionary[StringName, int] = {}
 ## What each thing in it has done so far (KitWorth), also if he has taken it back since.
 var worth: Dictionary[StringName, int] = {}
 var chapters: Dictionary[StringName, int] = {}
+## Twice as many of them in the next chapter, and in every one until he takes it back.
+var twice: bool = false
 ## The Final Desolation he is in (P2-177, KitFinal.State), the most years he ever held out
 ## in one, how many places he had behind him then, and how many he has been through.
 var final: Dictionary = {}
@@ -458,6 +460,11 @@ func earn_point(chapter: StringName, bit: int) -> void:
 	_changed()
 
 
+func set_twice(to: bool) -> void:
+	twice = to
+	_changed()
+
+
 func keep_final(now: Dictionary) -> void:
 	final = now
 	_changed()
@@ -622,6 +629,7 @@ func _forget_story() -> void:
 	tree.clear()
 	worth.clear()
 	chapters.clear()
+	twice = false
 	past_best.clear()
 	march = {}
 	march_third = {}
@@ -786,6 +794,7 @@ func load_state() -> void:
 		for map: String in left:
 			left_there[StringName(map)] = left[map]
 		goes_on = bool(d.get("goes_on", false))
+		twice = d.get("twice", false) == true
 		goes_well = int(d.get("goes_well", 0))
 		thief = d.get("thief", {})
 		thief_last = StringName(d.get("thief_last", ""))
@@ -902,6 +911,7 @@ func save() -> void:
 		"tree": _named(tree),
 		"worth": _named(worth),
 		"chapters": _named(chapters),
+		"twice": twice,
 		"final": final,
 		"final_best": final_best,
 		"final_places": final_places,

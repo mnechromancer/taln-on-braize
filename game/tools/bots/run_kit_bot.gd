@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays whole four-kit runs (P2-41) with KitBot, from the start screen to the
 ## end screen, and prints how each went. It reports; it never tunes.
 ##
-## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--cycle] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--new[=<0|1>]] [--hard=<0|1|2>] [--story] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path game --script res://tools/bots/run_kit_bot.gd -- --seeds=1,2,3 [--map=two|three|stones|view|gaps|field|gates|descent|stair|count] [--station=shelf|watch|gates|quiet_field|parting|descent|muster|stair|count|each|eleven|night|ferry|pass|lake|past] [--also=<station,station>|each] [--way[=<1..9>]] [--cycle] [--first=meteor|plague|earth|summon|all|each] [--limit=<s>] [--away] [--beat=<s>] [--skill=<0..1>] [--stay] [--autos=off] [--auto=<kit,kit>] [--held=<n>] [--manners] [--screen] [--heard[=all]] [--record=<file.wav>] [--told] [--talk] [--bets] [--noticed] [--hurt] [--new[=<0|1>]] [--hard=<0|1|2>] [--story [--twice[=<x>]]] [--keeps] [--left[=<runs>]] [--knack=<way,way>|off] [--grounds] [--set=<map|run|story|body|meteor|plague|earth|summon|pillar|remains|knack|noticed|foes|minds|charge|grip|wheel|march|sound|music|auto|bot>.<key>=<value>]
 ## --map: the map (kit_run_<map>.tscn); two is kit_run.tscn.
 ## --station: one of his story's stations (P2-51), or each of them, with every station before it Held;
 ##   its map and its kit go with it. station.<key> in --set changes that station.
@@ -35,6 +35,7 @@ extends SceneTree
 ## --story: plays his story from the first station to the last it has, going again where the Well
 ##   went dark, with everything kept from run to run; he gives up a memory whenever he can
 ##   (--keeps: never).
+## --twice: with --story or --station, twice as many of them in every chapter (P2-184), or so many times as many.
 ## --left: what he leaves on a map stays for the next run (P2-94): each seed plays
 ##   so many runs in a row there (3), and says what he found and used. Without it
 ##   every run begins on an empty map.
@@ -103,6 +104,8 @@ var hard: int = 0
 var thief_kind: StringName = &""
 var talk: bool = false
 var whole_story: bool = false
+## Every chapter with twice as many of them, or so many times as many (P2-184).
+var twice: bool = false
 var keeps: bool = false
 ## How many runs in a row on one map, with what he left in the one before.
 var in_a_row: int = 1
@@ -229,6 +232,12 @@ func _run() -> void:
 			talk = true
 		elif arg == "--story":
 			whole_story = true
+		elif arg == "--twice" or arg.begins_with("--twice="):
+			twice = true
+			if arg.contains("="):
+				# --twice=2,1.5: and so many times the Health for their stones.
+				KitTree.tuning.twice = float(value.get_slice(",", 0))
+				KitTree.tuning.twice_stones = float(value.get_slice(",", 1)) if value.contains(",") else 1.0
 		elif arg == "--cycle":
 			cycles = true
 		elif arg.begins_with("--level="):
@@ -284,6 +293,7 @@ func _run() -> void:
 		print(one.id)
 		for run_seed in seeds:
 			meta.wipe()
+			meta.twice = twice
 			for before in story.stations:
 				if before == one and alsos.is_empty():
 					break
@@ -386,6 +396,7 @@ func _practise(id: StringName, run_seed: int) -> void:
 func _whole_story(run_seed: int) -> void:
 	var meta: Meta = Meta.state()
 	meta.wipe()
+	meta.twice = twice
 	var story := KitStory.new()
 	var runs: int = 0
 	var tries: int = 0

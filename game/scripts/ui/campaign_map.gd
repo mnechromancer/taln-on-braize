@@ -126,8 +126,9 @@ func _draw() -> void:
 				MenuLook.HONOR if looked_at == id else MenuLook.TEXT if open else MenuLook.WAITS)
 		if not open:
 			continue
-		var many: int = KitTree.points_in(id)
+		var bits: Array[int] = KitTree.bits_in(id)
+		var many: int = bits.size()
 		for i in many:
 			var pip := Rect2(roundf(at.x - (many * (PIP + 3.0) - 3.0) * 0.5 + i * (PIP + 3.0)), at.y + half + 20.0, PIP, PIP)
-			var full: bool = KitTree.bits_of(id) & (1 << i) > 0
+			var full: bool = KitTree.bits_of(id) & bits[i] > 0
 			draw_rect(pip, MenuLook.HONOR if full else MenuLook.DIM, full, -1.0 if full else 1.0)

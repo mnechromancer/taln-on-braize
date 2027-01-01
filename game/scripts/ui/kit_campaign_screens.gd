@@ -8,11 +8,15 @@ extends RefCounted
 const WIDE := 900.0
 const MODE_HIGH := 236.0
 const ABOUT_HIGH := 118.0
+const TWICE_WIDE := 290.0
 
 var menu: KitMenu
 var tree: KitTreeScreen
 
 var _about: VBoxContainer
+## Which chapter that is, and where the row for twice as many is.
+var _told: StringName = &""
+var _twice_row: int = 0
 
 
 func _init(of: KitMenu) -> void:
@@ -107,7 +111,12 @@ func ask(on: StringName = &"") -> void:
 			facts.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
 		if Meta.state().pot_stones > 0:
 			facts.add_child(MenuLook.fact(&"bet", KitText.stones(Meta.state().pot_stones)))
-	menu._column.add_child(facts)
+	# How many of them come stands over the whole map, at the right.
+	var over := HBoxContainer.new()
+	over.add_child(facts)
+	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	facts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	menu._column.add_child(over)
 	var map := CampaignMap.new(story, WIDE)
 	menu._column.add_child(map)
 	var first: int = 0
@@ -122,6 +131,15 @@ func ask(on: StringName = &"") -> void:
 			looks.connect(_tell.bind(id))
 		if id == on or (on == &"" and first == 0 and not square.disabled and not CampaignMap.is_done(id)):
 			first = index
+	# Nobody is asked before his first station.
+	if KitTree.tuning.twice > 1.0 and not Meta.state().stations_held.is_empty():
+		var twice: bool = Meta.state().twice
+		_twice_row = menu._rows.size()
+		menu._into = over
+		menu._half = TWICE_WIDE
+		menu._row(KitText.TWICE_ROW[int(twice)], "", KitLook.foe_light() if twice else MenuLook.TEXT, _turn_twice, &"they")
+		for looks: Signal in [menu._rows[-1].focus_entered, menu._rows[-1].mouse_entered]:
+			looks.connect(_tell_twice)
 	_about = VBoxContainer.new()
 	_about.add_theme_constant_override(&"separation", 4)
 	_about.custom_minimum_size = Vector2(WIDE, ABOUT_HIGH)
@@ -138,13 +156,37 @@ func ask(on: StringName = &"") -> void:
 	_tell(KitTree.chapters()[first])
 
 
-## What he sees about a chapter while he is on it.
-func _tell(id: StringName) -> void:
-	if _about == null or not is_instance_valid(_about):
+## Twice as many of them, or as many as usual again. He stays on that row, and on the
+## chapter he was looking at.
+func _turn_twice() -> void:
+	var at: StringName = _told
+	Meta.state().set_twice(not Meta.state().twice)
+	ask(at)
+	menu._rows[_twice_row].grab_focus()
+
+
+func _tell_twice() -> void:
+	if not _clear_about():
 		return
+	_about.add_child(MenuLook.title(KitText.TWICE_TITLE, 2, KitLook.foe_light()))
+	_about.add_child(_wrapped(KitText.TWICE_LINE, 16, MenuLook.SAID, WIDE))
+
+
+## False before the screen has the room for it.
+func _clear_about() -> bool:
+	if _about == null or not is_instance_valid(_about):
+		return false
 	for old in _about.get_children():
 		_about.remove_child(old)
 		old.queue_free()
+	return true
+
+
+## What he sees about a chapter while he is on it.
+func _tell(id: StringName) -> void:
+	if not _clear_about():
+		return
+	_told = id
 	var story: KitStory = menu.run.story
 	var words: Dictionary = KitText.station(id)
 	var open: bool = CampaignMap.is_open(story, id)
@@ -166,9 +208,11 @@ func _tell(id: StringName) -> void:
 	line.add_theme_constant_override(&"separation", 22)
 	var bits: int = KitTree.bits_of(id)
 	line.add_child(MenuLook.label(KitText.CHAPTER_HERE, 16, MenuLook.DIM))
-	for i in KitTree.points_in(id):
-		var has: bool = bits & (1 << i) > 0
-		line.add_child(MenuLook.fact(&"held" if has else &"points", KitText.CHAPTER_POINTS[1 << i], MenuLook.DIM if has else MenuLook.TEXT))
+	for bit in KitTree.bits_in(id):
+		var has: bool = bits & bit > 0
+		# The one he has just set it for stands out.
+		var now: bool = bit == KitTree.Point.TWICE and Meta.state().twice
+		line.add_child(MenuLook.fact(&"held" if has else &"points", KitText.CHAPTER_POINTS[bit], MenuLook.DIM if has else KitLook.foe_light() if now else MenuLook.TEXT))
 	_about.add_child(line)
 	var best: float = Meta.state().past_best.get(id, 0.0)
 	if best > 0.0:

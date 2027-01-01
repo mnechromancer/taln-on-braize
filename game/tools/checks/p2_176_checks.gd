@@ -20,6 +20,7 @@ func _run() -> void:
 	_check_found()
 	_check_kept()
 	await _check_chapter()
+	await _check_twice()
 	await _check_buying()
 	await _check_small_ones()
 	await _check_star()
@@ -116,8 +117,10 @@ func _check_points() -> void:
 	meta.earn_point(&"shelf", KitTree.Point.FORTRESS)
 	meta.stations_held.append(&"shelf")
 	meta.stations_again[&"shelf"] = [&"watch"]
-	_check("Four at a station at most, the last for going back there with less", KitTree.points_of(&"shelf") == 4 and KitTree.points_in(&"shelf") == 4, "%d" % KitTree.points_of(&"shelf"))
-	_check("Three on Roshar", KitTree.points_in(&"lake") == 3, "%d" % KitTree.points_in(&"lake"))
+	_check("Four at a station at most, the last for going back there with less", KitTree.points_of(&"shelf") == 4 and KitTree.points_in(&"shelf") == 5, "%d" % KitTree.points_of(&"shelf"))
+	meta.earn_point(&"shelf", KitTree.Point.TWICE)
+	_check("And a fifth with twice as many of them", KitTree.points_of(&"shelf") == 5, "%d" % KitTree.points_of(&"shelf"))
+	_check("Four on Roshar", KitTree.points_in(&"lake") == 4, "%d" % KitTree.points_in(&"lake"))
 
 
 func _check_kept() -> void:
@@ -191,6 +194,57 @@ func _check_chapter() -> void:
 	run._end(Cycle.Outcome.CLOSED)
 	await _until_ended()
 	_check("A Well that closed takes none of them back", KitTree.points_all() == 1 and not meta.stations_held.has(&"shelf"), "%d" % KitTree.points_all())
+
+
+## Twice as many of them, where he has set it so (P2-184).
+func _check_twice() -> void:
+	meta.wipe()
+	await _go(&"shelf")
+	menu.ask_start()
+	menu.campaign.ask()
+	await process_frame
+	_check("Nobody asks him before his first station", menu._rows.size() == KitTree.chapters().size() + 3, "%d" % menu._rows.size())
+	_points(1)
+	await _go(&"shelf")
+	var usual: float = run.story.crowd()
+	var stones: float = run.story.stones()
+	_check("As many as usual, if he says nothing", not run.story.chapter.twice and not meta.twice, "")
+	menu.ask_start()
+	menu.campaign.ask(&"shelf")
+	await process_frame
+	var row: int = menu.campaign._twice_row
+	_check("The map asks him, and says no", (menu._rows[row] as Button).text.contains(KitText.TWICE_ROW[0]), (menu._rows[row] as Button).text)
+	menu._held = 0.0
+	menu.press(row)
+	await process_frame
+	_check("A press turns it on, and he stays on that row and that chapter", meta.twice and menu._rows[row].has_focus() and menu._rows[row].text.contains(KitText.TWICE_ROW[1]) and menu.campaign._told == &"shelf", menu._rows[row].text)
+	meta.save()
+	var other: MetaState = (load("res://scripts/meta/meta_state.gd") as GDScript).new()
+	other.redirect("user://checks_meta.json")
+	_check("His file keeps that", other.twice, "")
+	other.free()
+	menu.ask_start()
+	menu.ask_also(KitTree.stations().station(&"gates"))
+	await process_frame
+	_check("Back at a place he can have it as it was, for that point", menu._rows[0].text.contains(KitText.ALSO_NOTHING) and menu._rows[0].has_focus(), menu._rows[0].text)
+	await _go(&"shelf")
+	_check("Then twice as many come", is_equal_approx(run.story.crowd(), usual * 2.0), "%.2f and %.2f" % [usual, run.story.crowd()])
+	_check("And their stones have more Health", is_equal_approx(run.story.stones(), stones * KitTree.tuning.twice_stones) and KitTree.tuning.twice_stones > 1.0, "%.2f and %.2f" % [stones, run.story.stones()])
+	run._end(Cycle.Outcome.CLOSED)
+	await _until_ended()
+	_check("A Well that closed doesn't give that point", KitTree.bits_of(&"shelf") & KitTree.Point.TWICE == 0, "%d" % KitTree.bits_of(&"shelf"))
+	_check("He can go again with as many as usual", menu._rows.any(func(one: Button) -> bool: return one.text.contains(KitText.AGAIN_USUAL)), "")
+	await _go(&"shelf")
+	run._end(Cycle.Outcome.HELD)
+	await _until_ended()
+	_check("A run he Held like that gives one point more", KitTree.points_all() == 4 and run.story.chapter.many() == 1, "%d, %d" % [KitTree.points_all(), run.story.chapter.many()])
+	_check("And the end screen says what for", menu.end_gains().any(func(one: Array) -> bool: return one[1] == KitText.TWICE_HELD), "%s" % [menu.end_gains()])
+	# One number takes it all away.
+	KitTree.tuning.twice = 1.0
+	_check("Without it there is no such point", KitTree.points_in(&"shelf") == 4, "%d" % KitTree.points_in(&"shelf"))
+	await _go(&"shelf")
+	_check("And as many as usual come", not run.story.chapter.twice and run.story.chapter.crowd() < 1.1, "%.2f" % run.story.chapter.crowd())
+	KitTree.tuning.twice = 2.0
 
 
 func _check_buying() -> void:

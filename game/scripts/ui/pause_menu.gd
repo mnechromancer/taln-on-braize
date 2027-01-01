@@ -311,6 +311,8 @@ func _show_here() -> void:
 		place.add_child(MenuLook.label(KitText.HERE_WAY % (story.march.state.at + 1), 15, MenuLook.TEXT))
 	_here.add_child(place)
 	_here.add_child(_thing(about.icon, "" if story.is_past() else KitText.TAKES[story.station.id], about.rule))
+	if story.chapter and story.chapter.twice:
+		_here.add_child(_thing(&"they", KitText.TWICE_TITLE, KitText.TWICE_HERE if story.chapter.before & KitTree.Point.TWICE == 0 else ""))
 	var more: Array[KitStation] = story.without.filter(func(one: KitStation) -> bool: return one != story.station)
 	var known: Array[StringName] = KitCycle.LESSONS.filter(func(one: StringName) -> bool: return cycle != null and cycle.level(one) > 0)
 	var into: Container = _here

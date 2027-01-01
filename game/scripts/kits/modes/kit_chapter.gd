@@ -21,6 +21,8 @@ var fresh: int = 0
 var asks: bool = false
 ## Points he had as it began: how hard it is goes by them, whatever he earns here.
 var points: int = 0
+## Twice as many of them come, as he has set it on the map (P2-184).
+var twice: bool = false
 
 var _spells: int = 0
 var _was_spell: bool = false
@@ -34,6 +36,7 @@ func _init(of: KitStory) -> void:
 	id = story.station.id
 	before = KitTree.bits_of(id)
 	points = KitTree.points_all()
+	twice = Meta.state().twice and KitTree.tuning.twice > 1.0
 	run.outpost_fell.connect(_on_outpost_fell)
 
 
@@ -113,11 +116,13 @@ func over(held: bool) -> void:
 		earn(bit)
 	if story.is_again():
 		earn(KitTree.Point.AGAIN)
+	if twice:
+		earn(KitTree.Point.TWICE)
 
 
 ## Points this run gave him.
 func many() -> int:
-	return [1, 2, 4, 8].filter(func(bit: int) -> bool: return fresh & bit > 0).size()
+	return KitTree.bits_in(id).filter(func(bit: int) -> bool: return fresh & bit > 0).size()
 
 
 # --- how hard it is ----------------------------------------------------------------
@@ -128,7 +133,7 @@ func _of(list: PackedFloat32Array) -> float:
 
 
 func crowd() -> float:
-	return _of(KitTree.tuning.roshar_crowd) * (1.0 + KitTree.tuning.crowd_a_point * points)
+	return _of(KitTree.tuning.roshar_crowd) * (1.0 + KitTree.tuning.crowd_a_point * points) * (KitTree.tuning.twice if twice else 1.0)
 
 
 func tougher() -> float:
@@ -136,4 +141,4 @@ func tougher() -> float:
 
 
 func stones() -> float:
-	return _of(KitTree.tuning.roshar_stones) * (1.0 + KitTree.tuning.stones_a_point * points)
+	return _of(KitTree.tuning.roshar_stones) * (1.0 + KitTree.tuning.stones_a_point * points) * (KitTree.tuning.twice_stones if twice else 1.0)

@@ -11,6 +11,38 @@ extends KitBot
 var knows: int = 0
 ## Seconds he holds it.
 var holds: float = 0.45
+## How far from the Fortress he stands to put a wall up before it, as the goal says (P2-184).
+const WALL_OFF := 9.0
+
+
+## The goal tells him where his point goes, and he puts it there.
+func _answer(dt: float) -> void:
+	if menu.asks == &"tree" and _says() == KitText.HOW_POINT and KitTree.buy(&"earth", &"push"):
+		bought.append(&"earth.push")
+	super(dt)
+
+
+func _says() -> String:
+	return run.story.how_text() if run.story.is_on() else ""
+
+
+## A wall before the Fortress, then into it: what the goal at The Gates says, and no more.
+func _as_it_says(stone: KitFoeStone) -> bool:
+	var says: String = _says()
+	var me: Vector3 = _taln.global_position
+	if stone == null or run.hand != run.earth() or stone.gap_to(me) > WALL_OFF + 4.0 or not says in [KitText.HOW_WALL, KitText.HOW_PUSH]:
+		return false
+	var to: Vector3 = ((stone.global_position - me) * Vector3(1.0, 0.0, 1.0)).normalized()
+	_hands.release(&"left")
+	_look(stone.global_position)
+	if says == KitText.HOW_PUSH and run.earth().lacks(EarthKit.PUSH) == "":
+		_tap(&"e")
+		return true
+	var side: Vector3 = to.rotated(Vector3.UP, PI * 0.5) * 3.0
+	_look(me + to * 3.4 - side)
+	_camera.aim_override = _aim
+	_start_holding(&"right", 0.3, me + to * 3.4 + side)
+	return true
 
 
 func _goal() -> Vector3:
@@ -23,7 +55,8 @@ func _goal() -> Vector3:
 	if stone == null:
 		return run.well_at() + Vector3(0.0, 0.0, -12.0)
 	var from: Vector3 = stone.global_position
-	return from + (Vector3(me.x, from.y, me.z) - from).normalized() * (stone.radius + 1.6)
+	var off: float = WALL_OFF if run.hand == run.earth() and _says() in [KitText.HOW_WALL, KitText.HOW_PUSH] else 1.6
+	return from + (Vector3(me.x, from.y, me.z) - from).normalized() * (stone.radius + off)
 
 
 func _decide(goal: Vector3) -> bool:
@@ -39,7 +72,9 @@ func _decide(goal: Vector3) -> bool:
 		return true
 	var stone: KitFoeStone = _target()
 	var slot: int = _nearest(4.0)
-	if knows > 0 and stone and stone.gap_to(me) > 9.0 and stone.gap_to(me) < 60.0 and rng.randf() < 0.5:
+	if slot < 0 and rng.randf() < 0.5 and _as_it_says(stone):
+		return true
+	if knows > 0 and run.hand != run.earth() and stone and stone.gap_to(me) > 9.0 and stone.gap_to(me) < 60.0 and rng.randf() < 0.5:
 		_hands.release(&"left")
 		_look(stone.global_position)
 		throws += 1
@@ -51,7 +86,8 @@ func _decide(goal: Vector3) -> bool:
 	else:
 		_basic(null)
 		_look(stone.global_position if stone else goal)
-		if rng.randf() < 0.3:
+		# With Earthshaper that would be a wall before his own feet.
+		if run.hand != run.earth() and rng.randf() < 0.3:
 			throws += 1
 			_tap(&"right")
 	return true

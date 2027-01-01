@@ -28,7 +28,7 @@ const ROWS: Dictionary[StringName, Array] = {
 const NEEDS: Dictionary[StringName, StringName] = {KitKnack.TWICE: &"cairn", KitKnack.BURST: &"push", KitKnack.BACK: &"push", KitKnack.MUSTER: &"call"}
 ## What a chapter has given him, one bit a point: the first quiet spell, the first Fortress,
 ## the Thunderclast, and once he has gone back there and done without more.
-enum Point { QUIET = 1, FORTRESS = 2, HELD = 4, AGAIN = 8 }
+enum Point { QUIET = 1, FORTRESS = 2, HELD = 4, AGAIN = 8, TWICE = 16 }
 const HELD_ALL := Point.QUIET | Point.FORTRESS | Point.HELD
 
 ## Asked for each of his soldiers at every tick (KitWorth), so each is put together once.
@@ -150,7 +150,17 @@ static func points_of(id: StringName) -> int:
 
 ## The most a chapter can give: nobody goes back to Roshar for another.
 static func points_in(id: StringName) -> int:
-	return 3 + int(not tuning.roshar.has(id) and stations().again_on)
+	return bits_in(id).size()
+
+
+## Each of them, in the order he is shown them.
+static func bits_in(id: StringName) -> Array[int]:
+	var out: Array[int] = [Point.QUIET, Point.FORTRESS, Point.HELD]
+	if not tuning.roshar.has(id) and stations().again_on:
+		out.append(Point.AGAIN)
+	if tuning.twice > 1.0:
+		out.append(Point.TWICE)
+	return out
 
 
 # --- buying ----------------------------------------------------------------------

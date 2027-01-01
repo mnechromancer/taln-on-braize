@@ -409,6 +409,7 @@ const ALSO_HELD := "%s  (Held)"
 const ALSO_CARD := "And without: %s"
 const ALSO_NOTHING := "Nothing more"
 const ALSO_NOTHING_LINE := "The station as it is."
+const ALSO_TWICE := "As it was the first time, with twice as many enemies."
 const RETURN_TITLE := "A memory comes back to you"
 const RETURN_LINE := "Your kit hits as hard as before."
 const RETURN_ROW := "You know it again."
@@ -1259,8 +1260,15 @@ const MODES_SHUT := "Hold all nine places in the campaign first."
 
 ## The campaign's screen.
 const CAMPAIGN_FIRST := "You are at the Shelf. Every place gives you points for your kits."
-const CHAPTER_POINTS: Dictionary[int, String] = {1: "First quiet", 2: "A Fortress", 4: "The Thunderclast", 8: "Back there, with less"}
+const CHAPTER_POINTS: Dictionary[int, String] = {1: "First quiet", 2: "A Fortress", 4: "The Thunderclast", 8: "Back there, with less", 16: "Twice as many"}
 const CHAPTER_HERE := "Points here"
+## Whether twice as many come (P2-184), as the row says it, and what he is told there.
+const TWICE_ROW: Array[String] = ["Enemies: as usual", "Enemies: twice as many"]
+const TWICE_TITLE := "Twice as many enemies"
+const TWICE_LINE := "Their Fortresses and the Thunderclast have half as much Health again, too. Each place gives you one more point the first time you Hold it like this."
+const TWICE_HERE := "One more point if you Hold it like this."
+const TWICE_HELD := "Held with twice as many"
+const AGAIN_USUAL := "Again, with as many as usual"
 const CHAPTER_SHUT := "You get there after %s."
 const CHAPTER_AND := " and "
 const CHAPTER_KIT := "You come to %s here."

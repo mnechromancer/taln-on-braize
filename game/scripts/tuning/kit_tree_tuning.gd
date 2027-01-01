@@ -37,6 +37,11 @@ extends Resource
 @export var roshar_after: Array[Array] = []
 
 @export_group("How hard")
+## How many times as many come where he has set it so on the map, for one more point the
+## first time he Holds it like that (P2-184). 1: nobody is asked.
+@export var twice: float = 1.0
+## And how much more their Fortresses and the Thunderclast take then, or he is through before the many get to him.
+@export var twice_stones: float = 1.0
 ## So much more for each point he has: how many come, how much they take, how much their stones take.
 @export var crowd_a_point: float = 0.0
 @export var tougher_a_point: float = 0.0

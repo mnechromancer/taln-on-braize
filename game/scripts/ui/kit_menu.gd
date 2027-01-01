@@ -660,6 +660,11 @@ func ask_also(station: KitStation, only_try: bool = false) -> void:
 	var first: int = -1
 	if only_try:
 		_row(KitText.ALSO_NOTHING, KitText.ALSO_NOTHING_LINE, station_color(station), _go_to_station.bind(station, true), words.icon)
+	elif KitTree.tuning.on and Meta.state().twice:
+		# For the point he gets with twice as many of them (P2-184) he may have it as it was.
+		var has: bool = KitTree.bits_of(station.id) & KitTree.Point.TWICE > 0
+		_row(KitText.ALSO_NOTHING, KitText.ALSO_TWICE, MenuLook.DIM if has else KitLook.foe_light(), _go_to_station.bind(station), &"they")
+		first = -1 if has else 0
 	for also in run.story.things_for(station, only_try):
 		var about: Array = KitText.ALSO[also.id]
 		_row(KitText.ALSO_HELD % about[0] if done.has(also.id) else about[0], about[1], MenuLook.DIM if done.has(also.id) else MenuLook.TEXT,
@@ -1100,8 +1105,12 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	var due: StringName = run.practice.due()
 	if due != &"":
 		_row(KitText.PRACTICE_DUE % KitText.practice_name(due), "", MenuLook.TEXT, _practise_after.bind(due), KitPractice.icon(due))
+	if stations and run.story.chapter and run.story.chapter.twice:
+		_row(KitText.AGAIN_USUAL, "", MenuLook.TEXT, func() -> void:
+			Meta.state().set_twice(false)
+			_go_to_station(run.story.station, false, run.story.also), &"they")
 	if stations:
-		_row(KitText.STORY, "", MenuLook.TEXT, ask_story, &"story")
+		_row(KitText.STORY if run.story.chapter == null else KitText.CAMPAIGN, "", MenuLook.TEXT, ask_story, &"story" if run.story.chapter == null else &"campaign")
 	_row(KitText.TO_START, "", MenuLook.TEXT, _start_over, &"back")
 	_row(KitText.QUIT, "", MenuLook.TEXT, func() -> void: get_tree().quit(), &"quit")
 	_fit(facts)
@@ -1161,6 +1170,8 @@ func end_gains() -> Array[Array]:
 	if story.chapter:
 		if story.chapter.many() > 0:
 			out.append([&"points", KitText.counted(KitText.GAIN_POINTS % story.chapter.many())])
+		if story.chapter.fresh & KitTree.Point.TWICE:
+			out.append([&"they", KitText.TWICE_HELD])
 		for id in story.opened_past:
 			out.append([KitText.station(id).icon, KitText.GAIN_OPEN % KitText.station(id).name, KitLook.PALETTE.color(&"day_low")])
 	if not story.is_on() or story.is_past() or story.is_trying or story.march or run.well_health <= 0.0:
