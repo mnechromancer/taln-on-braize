@@ -85,7 +85,7 @@ func set_out(at_once: bool) -> void:
 		child.scale = Vector3.ONE
 	_new.clear()
 	_new_for = 0.0
-	var stands: Dictionary = STANDS.get(TUNING.places[cycle.state.at], {})
+	var stands: Dictionary = STANDS.get(cycle.state.place(), {})
 	for lesson in PIECES:
 		for i in range(_there.get(lesson, 0), mini(cycle.level(lesson), (stands.get(lesson, []) as Array).size())):
 			var at: Vector3 = stands[lesson][i]

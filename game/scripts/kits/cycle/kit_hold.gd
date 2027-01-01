@@ -87,7 +87,7 @@ func _send(delta: float) -> void:
 		return
 	_next = tuning.hold_every
 	wave += 1
-	var size: float = tuning.hold_crowds[cycle.state.at] * run.tuning.hard_crowd[PlaySettings.hard]
+	var size: float = tuning.hold_crowds[cycle.state.at] * run.tuning.hard_crowd[run.how_hard()]
 	var at: Vector3 = _from()
 	var n: int = roundi(minf(run.tuning.walkers_most, tuning.hold_first + tuning.hold_more * (wave - 1)) * size)
 	run.wave = wave

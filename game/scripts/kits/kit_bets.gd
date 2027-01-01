@@ -99,7 +99,7 @@ func begin() -> void:
 ## Whether he bets anything on this run.
 func is_on() -> bool:
 	var story: KitStory = run.story
-	return tuning.on and story.is_on() and not story.is_past() and not story.is_quiet() and not story.has_rule(KitStation.Rule.COUNT) \
+	return tuning.on and story.is_on() and not story.is_past() and not story.is_quiet() and story.final == null and not story.has_rule(KitStation.Rule.COUNT) \
 			and Meta.state().talk_much == KitTalk.Much.ALL \
 			and (story.is_trying or story.march != null or Meta.state().stations_held.size() >= tuning.held_least)
 

@@ -49,6 +49,8 @@ var also: KitStation
 ## What the run that is over has opened: stations, or the whole way.
 var opened: Array[KitStation] = []
 var opened_way: bool = false
+## And on Roshar, in the campaign.
+var opened_past: Array[StringName] = []
 ## His best of this run on Roshar before now, 0 for none.
 var past_before: float = 0.0
 ## Everything he does without on top of the station's own thing: that one, or all
@@ -75,6 +77,10 @@ var next_kit: Kit
 var kit_left: float = 0.0
 ## What is different on Roshar; null on Braize (P2-57).
 var past: KitPast
+## This run is a chapter of the campaign (P2-176); null everywhere else.
+var chapter: KitChapter
+## It is part of the Final Desolation (P2-177); null everywhere else.
+var final: KitFinal
 
 var _fallen_left: float = -1.0
 ## Seconds until he gets what this station has for a kit he knows already.
@@ -94,7 +100,7 @@ func set_up(of: KitRun) -> void:
 # --- what is open, and what he has ------------------------------------------------
 
 func is_held(id: StringName) -> bool:
-	if march:
+	if march or (final and final.state.only_try):
 		return true
 	if is_trying and station:
 		return tuning.stations.find(tuning.station(id)) < tuning.stations.find(station)
@@ -165,6 +171,10 @@ func kits_from_before() -> Array[StringName]:
 ## A kit's abilities from the stations he has Held and, with_this, from this
 ## one, in the kit's order.
 func abilities_of(kit: Kit, with_this: bool = true) -> Array[StringName]:
+	if chapter:
+		return KitTree.abilities_of(kit)
+	if final:
+		return final.abilities_of(kit)
 	var given: Array[StringName] = []
 	for one in tuning.stations:
 		if one.kit == kit.id and (with_this if one == station else is_held(one.id)):
@@ -222,7 +232,7 @@ func is_again() -> bool:
 
 ## Whether he has everything he ever got from the start here.
 func has_all() -> bool:
-	return is_again() or march != null
+	return is_again() or march != null or chapter != null or final != null
 
 
 ## Whether he has a kit from the start.
@@ -241,22 +251,26 @@ func crowd() -> float:
 		return 1.0
 	if march:
 		return station.crowd * march.crowd()
-	return station.crowd * eased * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else station.fewer)
+	if final:
+		return station.crowd * final.crowd()
+	return station.crowd * eased * (chapter.crowd() if chapter else 1.0) * (tuning.again_crowd * station.again_crowd * also.also_crowd if is_again() else station.fewer)
 
 
 func tougher() -> float:
-	return station.tougher * (march.tougher() if march else 1.0) if is_on() else 1.0
+	return station.tougher * (march.tougher() if march else chapter.tougher() if chapter else final.tougher() if final else 1.0) if is_on() else 1.0
 
 
 func stones() -> float:
 	if march:
 		return station.stones * march.stones()
-	return station.stones * eased * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
+	if final:
+		return station.stones * final.stones()
+	return station.stones * eased * (chapter.stones() if chapter else 1.0) * (tuning.again_stones * station.again_stones if is_again() else 1.0) if is_on() else 1.0
 
 
 ## At a station for its own sake, not back at it and not on the whole way (P2-172).
 func is_first_time() -> bool:
-	return is_on() and march == null and past == null and not is_again()
+	return is_on() and march == null and final == null and past == null and not is_again()
 
 
 ## How much of a blow counts here.
@@ -323,9 +337,12 @@ func _count_landing(at: Vector3, speed: float) -> void:
 
 ## Begins a run at this station, or only tries it. without: he has Held it, and
 ## does without this one's thing as well. way: this run is part of the whole way.
-func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, way: KitMarch.State = null) -> void:
+func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, way: KitMarch.State = null, last: KitFinal.State = null) -> void:
 	reset()
 	station = at
+	if last:
+		final = KitFinal.new(self, last)
+		add_child(final)
 	also = that_too
 	if also:
 		without.append(also)
@@ -336,10 +353,15 @@ func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, 
 			without.append(tuning.station(id))
 	is_trying = only_try and not tuning.past.has(at)
 	eased = eases(at.id) if not march and not is_trying and not tuning.past.has(at) else 1.0
-	run.begin(run.cycle.first() if run.cycle else at.kit if at.kit != &"" else &"meteor", at.kit == &"")
+	# Not for whoever only tries it, and not in the five Desolations.
+	if KitTree.tuning.on and not march and not final and not is_trying and run.cycle == null:
+		chapter = KitChapter.new(self)
+	run.begin(run.cycle.first() if run.cycle else final.first() if final else at.kit if at.kit != &"" else KitChapter.first_kit(kits_held()) if chapter else &"meteor", at.kit == &"")
 	# What he has given up, his kits hit harder for. Back then he had all of it.
 	for kit in run.kits:
-		kit.step = KitTalk.steps_of(kit.id) if not is_past() else 0
+		kit.step = KitTalk.steps_of(kit.id) if not is_past() else kit.step if run.cycle else 0
+	if chapter:
+		chapter.give()
 	if not has_all() and not at.gives.is_empty() and kits_held().has(at.kit):
 		_gift_left = tuning.gift_after
 	kit_left = by(KitStation.Rule.NAMES).kit_seconds
@@ -355,7 +377,15 @@ func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, 
 		add_child(watchers)
 	if march:
 		march.begin()
+	if final:
+		final.begin()
+		return
 	talk.moment(march.first_words() if march else &"fewer.begin" if eased < 1.0 and talk.has_fresh(&"fewer.begin") else &"again.begin" if is_again() else StringName(at.id + ".begin"), tuning.begin_after)
+
+
+## A place of the Final Desolation.
+func begin_final(of: KitFinal.State) -> void:
+	begin(KitFinal.place(of), false, null, null, of)
 
 
 ## How many of them come there now, against the first time.
@@ -370,6 +400,12 @@ func reset() -> void:
 	if march:
 		march.queue_free()
 		march = null
+	if final:
+		final.queue_free()
+		final = null
+	if chapter:
+		chapter.let_go()
+		chapter = null
 	is_trying = false
 	eased = 1.0
 	wave_place = -1
@@ -405,6 +441,10 @@ func tick(delta: float) -> void:
 			return
 	if past:
 		past.tick(delta)
+	if chapter:
+		chapter.tick()
+	if final:
+		final.tick(delta)
 	_tick_holes(delta)
 	if _gift_left > 0.0:
 		_gift_left -= delta
@@ -419,7 +459,8 @@ func tick(delta: float) -> void:
 func _on_outpost_fell(_stone: KitFoeStone) -> void:
 	if station == null:
 		return
-	talk.moment(StringName(station.id + ".fortress"), tuning.fortress_after)
+	if final == null:
+		talk.moment(StringName(station.id + ".fortress"), tuning.fortress_after)
 	if station.says_how:
 		Meta.state().know_kit_hint(_how())
 	var missing: Array[StringName] = kits_from_before().filter(func(id: StringName) -> bool: return not run.kit(id).owned)
@@ -429,8 +470,13 @@ func _on_outpost_fell(_stone: KitFoeStone) -> void:
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:
+	if chapter:
+		chapter.over(outcome == Cycle.Outcome.HELD)
 	if run.cycle:
 		talk.stop()
+	elif final:
+		talk.stop()
+		final.leg_over(outcome == Cycle.Outcome.HELD)
 	elif march:
 		talk.stop()
 		march.leg_over(outcome == Cycle.Outcome.HELD)
@@ -444,11 +490,18 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	elif station:
 		talk.stop()
 		var before: Array[KitStation] = open_stations()
+		var past_open: Array[StringName] = _open_past()
 		var all_before: bool = has_been_everywhere()
 		Meta.state().count_closed(station.id, outcome == Cycle.Outcome.HELD)
 		Meta.state().mark_station(station.id, outcome == Cycle.Outcome.HELD, also.id if also else &"")
 		opened = open_stations().filter(func(one: KitStation) -> bool: return not before.has(one))
 		opened_way = has_been_everywhere() and not all_before
+		opened_past = _open_past().filter(func(id: StringName) -> bool: return not past_open.has(id))
+
+
+## The places on Roshar he can go to in the campaign.
+func _open_past() -> Array[StringName]:
+	return KitTree.tuning.roshar.filter(func(id: StringName) -> bool: return CampaignMap.is_open(self, id))
 
 
 # --- where waves come from -------------------------------------------------------

@@ -273,7 +273,7 @@ func _answer(run: KitRun, menu: KitMenu, pause: PauseMenu) -> void:
 		# Else it picks something else there, and never sees the later ones of the five.
 		var kept: KitCycle.State = KitCycle.kept()
 		_note("back to the five")
-		menu.cycle.go_on(kept if kept else KitCycle.fresh(rng.randi()))
+		menu.cycle.go_on(kept if kept else KitCycleScreens._fresh())
 		return
 	if menu.asks != &"":
 		var ways: Array[int] = []

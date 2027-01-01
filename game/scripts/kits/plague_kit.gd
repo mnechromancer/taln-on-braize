@@ -31,6 +31,8 @@ var _thorns: Array[Dictionary] = []
 ## Whoever is about to burst: {slot, left}.
 var _fuses: Array[Dictionary] = []
 var _lit: Dictionary[int, float] = {}
+## How many bursts it came through to whoever is about to burst now (KitKnack.OUTBREAK).
+var _far: Dictionary[int, int] = {}
 var _chain: int = 0
 ## This chain is his own doing, not that of the kit by itself.
 var _by_him: bool = false
@@ -62,6 +64,7 @@ func _reset() -> void:
 	_thorns.clear()
 	_fuses.clear()
 	_lit.clear()
+	_far.clear()
 	for old: Node in run.get_children():
 		if old is KitCloud:
 			old.queue_free()
@@ -358,6 +361,12 @@ func burst(slot: int) -> void:
 		run.feel.blow(&"pop", 1, int(fell), at)
 	var chain: float = tuning.burst_chain_big if big else tuning.burst_chain
 	var splash: float = tuning.burst_splash_big if big else tuning.burst_splash_radius
+	# Who was ill before any of it is the first, and it goes on from there so many times.
+	var far: int = _far.get(slot, 0)
+	var goes_on: bool = has_way(KitKnack.OUTBREAK) and far < KitKnack.tuning.outbreak_far
+	if goes_on:
+		chain = maxf(chain, KitKnack.tuning.outbreak_radius)
+	_far.erase(slot)
 	for other: int in near(at, chain):
 		if other == slot:
 			continue
@@ -366,8 +375,11 @@ func burst(slot: int) -> void:
 			if _clock - _lit.get(other, -9.0) > 1.0:
 				_lit[other] = _clock
 				_fuses.append({"slot": other, "left": 0.05 + off * 0.025})
-		elif off < splash:
-			swarm.strike(other, tuning.burst_splash * power(), Damage.Type.BLIGHT, (swarm.get_enemy_position(other) - at) * 3.0)
+		else:
+			if off < splash:
+				swarm.strike(other, tuning.burst_splash * power(), Damage.Type.BLIGHT, (swarm.get_enemy_position(other) - at) * 3.0)
+			if goes_on:
+				_catches(other, far, off)
 	art = was
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
@@ -379,6 +391,17 @@ func burst(slot: int) -> void:
 		_leave_cloud(at)
 	if _chain > 2:
 		run.say(KitText.BURST % _chain)
+
+
+## Somebody near who wasn't ill is now, and bursts in a moment (KitKnack.OUTBREAK).
+func _catches(other: int, far: int, off: float) -> void:
+	if _fuses.size() >= KitKnack.tuning.outbreak_most or not swarm.is_enemy_alive(other) or not swarm.infect_enemy(other, 1):
+		return
+	_far[other] = far + 1
+	_lit[other] = _clock
+	_fuses.append({"slot": other, "left": KitKnack.tuning.outbreak_after + off * 0.03})
+	if far == 0:
+		did.emit(KitKnack.OUTBREAK)
 
 
 func _burn_fuses(delta: float) -> void:
@@ -396,6 +419,8 @@ func _burn_fuses(delta: float) -> void:
 	for slot: int in due:
 		if swarm.is_enemy_alive(slot) and swarm.is_enemy_infected(slot):
 			burst(slot)
+		else:
+			_far.erase(slot)
 
 
 ## Everyone who is ill in a radius, nearest to at first.

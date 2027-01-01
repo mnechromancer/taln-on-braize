@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="KitFinalTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_final_tuning.gd" id="1_final"]
+
+[resource]
+script = ExtResource("1_final")
+on = true
+goals = PackedInt32Array(0, 0, 1, 0, 0, 1, 0, 0, 1)
+crowds = PackedFloat32Array(3.2, 2.6, 1.4, 3.2, 2.3, 2.6, 1.9, 2.2, 2)
+toughers = PackedFloat32Array(1.25, 1.25, 1.15, 1.25, 1.2, 1.2, 1.15, 1.15, 1.15)
+stones = PackedFloat32Array(1.2, 0.8, 0.7, 1.2, 1, 0.9, 0.8, 1.1, 1)
+crowd_grows = 0.13
+crowd_grows_most = 2.0
+tougher_grows = 0.1
+stones_grow = 0.06
+waves = 3
+waves_more = 2
+waves_most = 20
+wave_wait = 0.7
+near_waves = 3
+hard = 1
+toll = 2.0
+fused_from = 2
+fused_first = 25.0
+fused_every = 55.0
+fused_most = 2
+fused_lights = 2
+fused_lights_most = 5
+fused_lights_after = 3
+fused_off = 46.0
+years_a_second = 0.5
+offers = 3
+well_back = 0.1
+well_more = 0.34
+asks = 3
+well_again = 0.5
+clears = 250.0
+rests = 8.0
+blow_after = 14.0

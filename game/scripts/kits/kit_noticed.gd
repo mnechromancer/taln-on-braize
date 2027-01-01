@@ -124,7 +124,7 @@ func _count(what: StringName, many: int) -> void:
 ## Whether they talk about any of it.
 func is_on() -> bool:
 	var story: KitStory = run.story
-	return tuning.on and story.is_on() and not story.is_past() and story.march == null and not story.has_rule(KitStation.Rule.COUNT)
+	return tuning.on and story.is_on() and not story.is_past() and story.march == null and story.final == null and not story.has_rule(KitStation.Rule.COUNT)
 
 
 ## The run is over, and nothing of it is written down yet (KitRun._end).

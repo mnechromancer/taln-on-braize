@@ -51,6 +51,13 @@ enum Part {
 	YEARS,
 	## All five are behind him.
 	DONE,
+	## In a Desolation run (KitRogue): the kit he begins with, one of three things, and
+	## where he goes next.
+	KIT,
+	GETS,
+	NEXT,
+	## Too few of them are left.
+	OVER,
 }
 
 
@@ -83,6 +90,27 @@ class State:
 	var downs: int = 0
 	var kills: int = 0
 	var dice: int = 0
+	## Of a Desolation run alone (P2-178, KitRogue): its level, where he has been and is,
+	## what is harder there, where he can go next ("place.twist"), what he has got
+	## ("kit.node") and can get now, how often he still picks and what comes then.
+	var rogue: bool = false
+	var level: int = 0
+	var route: Array[StringName] = []
+	var twist: StringName = &"usual"
+	var next: Array[StringName] = []
+	var gains: Array[StringName] = []
+	var gets: Array[StringName] = []
+	var owed: int = 0
+	var then: Part = Part.NEXT
+	var rare: bool = false
+	var ways_due: int = 0
+
+	## The place he is at, or the last one he was at.
+	func place() -> StringName:
+		return TUNING.places[at] if not rogue else route[-1] if not route.is_empty() else &""
+
+	func days_there() -> int:
+		return TUNING.days[at] + int(people >= TUNING.day_more_from)
 
 	func knows(lesson: StringName) -> int:
 		return lessons.get(lesson, 0)
@@ -97,11 +125,13 @@ class State:
 			known[String(one)] = lessons[one]
 		return {"part": part, "at": at, "people": people, "lessons": known, "days": days, "kits": texts.call(kits), "ways": texts.call(ways),
 				"downed": texts.call(downed), "ever": texts.call(ever), "lived": lived, "years": years, "held": held, "before": before, "stood": stood,
-				"forgets": forgets, "offer": texts.call(offer), "hand": String(hand), "seconds": seconds, "downs": downs, "kills": kills, "dice": dice}
+				"forgets": forgets, "offer": texts.call(offer), "hand": String(hand), "seconds": seconds, "downs": downs, "kills": kills, "dice": dice,
+				"rogue": rogue, "level": level, "route": texts.call(route), "twist": String(twist), "next": texts.call(next), "gains": texts.call(gains),
+				"gets": texts.call(gets), "owed": owed, "then": then, "ways_due": ways_due}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
-		made.part = clampi(int(from.get("part", 0)), 0, Part.DONE) as Part
+		made.part = clampi(int(from.get("part", 0)), 0, Part.OVER) as Part
 		made.at = clampi(int(from.get("at", 0)), 0, RETURNS - 1)
 		made.people = maxi(1, int(from.get("people", TUNING.people)))
 		var known: Dictionary = from.get("lessons", {})
@@ -136,7 +166,29 @@ class State:
 		made.downs = int(from.get("downs", 0))
 		made.kills = int(from.get("kills", 0))
 		made.dice = int(from.get("dice", 0))
+		made.rogue = bool(from.get("rogue", false))
+		made.level = int(from.get("level", 0))
+		for one: Variant in from.get("route", []):
+			if TUNING.places.has(StringName(one)):
+				made.route.append(StringName(one))
+		made.twist = StringName(from.get("twist", "usual"))
+		for one: Variant in from.get("next", []):
+			if TUNING.places.has(StringName(String(one).get_slice(".", 0))):
+				made.next.append(StringName(one))
+		for one: Variant in from.get("gains", []):
+			if _is_known(StringName(one)):
+				made.gains.append(StringName(one))
+		for one: Variant in from.get("gets", []):
+			if _is_known(StringName(one)):
+				made.gets.append(StringName(one))
+		made.owed = int(from.get("owed", 0))
+		made.then = clampi(int(from.get("then", Part.NEXT)), 0, Part.OVER) as Part
+		made.ways_due = int(from.get("ways_due", 0))
 		return made
+
+	static func _is_known(id: StringName) -> bool:
+		var parts: PackedStringArray = String(id).split(".")
+		return KitTree.is_node(id) or (parts.size() == 2 and parts[1] == KitRogue.NEW)
 
 
 ## What the next scene goes on with; its start screen takes it.
@@ -192,12 +244,12 @@ static func _come_back(of: State) -> void:
 
 
 static func days_at(of: State) -> int:
-	return TUNING.days[of.at] + int(of.people >= TUNING.day_more_from)
+	return maxi(1, of.days_there() + (KitRogue.more_days(of) if of.rogue else 0))
 
 
 ## Whether he takes another kit before he teaches.
 static func wants_kit(of: State) -> bool:
-	return of.part == Part.TEACH and of.kits.size() < TUNING.kits[of.at]
+	return not of.rogue and of.part == Part.TEACH and of.kits.size() < TUNING.kits[of.at]
 
 
 static func take_kit(of: State, kit: StringName) -> void:
@@ -252,6 +304,8 @@ static func fought(of: State, stood: float, downed: Array[StringName]) -> void:
 	of.forgets = forgets(of) if of.at < RETURNS - 1 else 0
 	if of.at == RETURNS - 1:
 		of.part = Part.DONE
+	if of.rogue and KitRogue.is_over(of):
+		of.part = Part.OVER
 
 
 static func let_go(of: State, lesson: StringName) -> void:
@@ -266,6 +320,9 @@ static func let_go(of: State, lesson: StringName) -> void:
 
 ## On from who lives.
 static func after(of: State) -> void:
+	if of.rogue:
+		KitRogue.after(of)
+		return
 	of.offer = ways_for(of)
 	of.part = Part.HOLD if of.offer.is_empty() else Part.WAY
 	keep(of)
@@ -307,6 +364,9 @@ static func _shuffle(what: Array[StringName], rng: RandomNumberGenerator) -> voi
 
 
 static func learn(of: State, way: StringName) -> void:
+	if of.rogue:
+		KitRogue.learn(of, way)
+		return
 	of.ways.append(way)
 	of.offer.clear()
 	of.part = Part.HOLD
@@ -332,6 +392,9 @@ static func was_held(of: State, seconds: float) -> void:
 
 
 static func next_return(of: State) -> void:
+	if of.rogue:
+		KitRogue.next_return(of)
+		return
 	of.at += 1
 	_come_back(of)
 	keep(of)
@@ -339,7 +402,7 @@ static func next_return(of: State) -> void:
 
 ## Where the next run is.
 static func map_of(of: State) -> StringName:
-	return TUNING.hold_maps[of.at] if of.part == Part.HOLD else (preload("res://data/tuning/kits/kit_story_tuning.tres") as KitStoryTuning).station(TUNING.places[of.at]).map
+	return TUNING.hold_maps[of.at] if of.part == Part.HOLD else (preload("res://data/tuning/kits/kit_story_tuning.tres") as KitStoryTuning).station(of.place()).map
 
 
 # --- a run of it -------------------------------------------------------------------
@@ -365,6 +428,12 @@ func first() -> StringName:
 
 func give_ways() -> void:
 	for kit in run.kits:
+		if state.rogue and kit.owned:
+			KitTree.give(kit, 0, KitRogue.rank.bind(state))
+			for way in state.ways:
+				if KitKnack.kit_of(way) == kit.id and not kit.ways.has(way):
+					kit.ways.append(way)
+			continue
 		kit.ways.assign(state.ways.filter(func(way: StringName) -> bool: return KitKnack.kit_of(way) == kit.id))
 
 
@@ -417,15 +486,15 @@ func level(lesson: StringName) -> int:
 
 
 func crowd() -> float:
-	return TUNING.crowds[state.at]
+	return TUNING.crowds[state.at] * TUNING.place_crowds.get(state.place(), 1.0) * (KitRogue.crowd(state) if state.rogue else 1.0)
 
 
 func tougher() -> float:
-	return TUNING.toughers[state.at]
+	return TUNING.toughers[state.at] * TUNING.place_toughers.get(state.place(), 1.0) * (KitRogue.tougher(state) if state.rogue else 1.0)
 
 
 func stones() -> float:
-	return TUNING.stones[state.at]
+	return TUNING.stones[state.at] * (KitRogue.stones(state) if state.rogue else 1.0)
 
 
 func guards() -> float:
@@ -458,7 +527,7 @@ func shown() -> Dictionary:
 # --- the Fused ----------------------------------------------------------------------
 
 func _send_fused() -> void:
-	var times: PackedFloat32Array = TUNING.fused_at[state.at]
+	var times: PackedFloat32Array = fused_times()
 	if _due >= times.size() or run.over:
 		return
 	var early: float = TUNING.signals_before if level(&"signals") > 0 else 0.0
@@ -473,6 +542,16 @@ func _send_fused() -> void:
 	var kind: StringName = kind_at(_due)
 	_due += 1
 	send_one(kind, TUNING.fused_tougher[state.at], _road)
+
+
+## When each of them comes. In a run with more of them, two come close behind others.
+func fused_times() -> PackedFloat32Array:
+	var times: PackedFloat32Array = TUNING.fused_at[state.at].duplicate()
+	if state.rogue and state.twist == KitRogue.FUSED:
+		for i in TUNING.run_fused:
+			times.append(times[i % TUNING.fused_at[state.at].size()] + TUNING.run_fused_after)
+		times.sort()
+	return times
 
 
 func kind_at(which: int) -> StringName:
@@ -666,7 +745,9 @@ func over() -> void:
 		was_held(state, hold.seconds)
 	else:
 		fought(state, stood(), _downed)
-	if state.part == Part.DONE:
+	if state.rogue and state.part in [Part.DONE, Part.OVER]:
+		KitRogue.finish(state)
+	elif state.part == Part.DONE:
 		Meta.state().end_cycle(state.people, state.years.reduce(func(sum: int, one: int) -> int: return sum + one, 0))
 	else:
 		keep(state)

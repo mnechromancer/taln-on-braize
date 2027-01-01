@@ -313,7 +313,12 @@ func set_up() -> void:
 		card(_title(key, words[0]), words[1], kit.color(), ability, ability))
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.big(run.called(kit.id)), KitText.STEP_LINE, kit.color(), &"", &"harder"))
-	run.progress.knew.connect(func(kit: Kit) -> void: say(KitText.KNACKS[kit.knack][0]))
+	run.progress.knew.connect(func(kit: Kit) -> void:
+		var way: StringName = kit.all_ways()[-1]
+		if run.progress.is_settled():
+			_card_of_node(kit, way)
+		else:
+			say(KitText.KNACKS[way][0]))
 	run.speed.helped.connect(_say_what_is_plainer)
 	run.progress.took.connect(_introduce)
 	run.progress.came_back.connect(func(kit: Kit) -> void:
@@ -333,12 +338,14 @@ func set_up() -> void:
 			if Meta.state().know_kit_hint(&"hold"):
 				card(KitText.HOLD_CARD[0], KitText.HOLD_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"well")
 		elif run.story.tells_of_well() and run.layout.goal == KitMapLayout.Goal.WELL and Meta.state().know_kit_hint(&"well"):
-			card(KitText.WELL_CARD[0], KitText.WELL_CARD[1], KitLook.PALETTE.color(&"honor"), &"", &"well")
+			card(KitText.WELL_CARD[0], KitText.WELL_CARD[1] if run.story.final == null else KitText.FINAL_WELL_CARD, KitLook.PALETTE.color(&"honor"), &"", &"well")
 		# The one he begins with, the first time he ever has it.
 		var teaches: bool = Meta.state().know_kit_hint(StringName("kit." + first))
 		var second: int = _cards.size() + 1
 		if teaches:
 			_introduce(run.kit(first))
+		if run.progress.is_settled():
+			_cards_of_what_he_has.call_deferred()
 		if run.story.is_on():
 			var words: Dictionary = KitText.station(run.story.station.id)
 			card(words.name, words.rule, KitLook.PALETTE.color(&"day_low") if run.story.is_past() else KitLook.foe_light(), &"", words.icon)
@@ -1071,6 +1078,26 @@ func card(title: String, line: String, color: Color, ability: StringName = &"", 
 	_cards.append([title, line, color, ability, icon])
 
 
+## What he has put points into, the first time he has it on a run (KitTree).
+## What he has here for the first time ever. Once all of it is his: KitFinal and KitCycle
+## give it just after the run has begun.
+func _cards_of_what_he_has() -> void:
+	for kit in run.owned_kits():
+		for ability in kit.order:
+			if kit.known.get(ability, false):
+				_card_of_node(kit, ability)
+		for way in kit.ways:
+			_card_of_node(kit, way)
+
+
+func _card_of_node(kit: Kit, node: StringName) -> void:
+	if not Meta.state().know_kit_hint(StringName("has." + KitTree.key(kit.id, node))):
+		return
+	var words: Array = KitTree.words(kit.id, node)
+	var key: StringName = kit.keys.get(node, &"")
+	card(_title(key, words[0]), words[1], kit.color(), node if key != &"" and kit.in_hand else &"", KitTree.icon(kit.id, node))
+
+
 func _tell_plate(hint: StringName, words: Array) -> void:
 	if Meta.state().know_kit_hint(hint):
 		card(words[0], words[1], KitLook.kit_color(&"meteor"), &"", &"plate")
@@ -1441,7 +1468,7 @@ func _leave_out() -> void:
 
 
 func _show_past() -> void:
-	var told: Dictionary = run.story.past.shown() if run.story.past else run.cycle.shown() if run.cycle else {}
+	var told: Dictionary = run.story.past.shown() if run.story.past else run.cycle.shown() if run.cycle else run.story.final.shown() if run.story.final else {}
 	(_past.cell as Control).visible = not told.is_empty()
 	if told.is_empty():
 		return

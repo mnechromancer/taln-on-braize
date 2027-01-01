@@ -59,6 +59,8 @@ var _falls: Array[Array] = []
 ## air since he left it (KitKnack.HANG).
 var _slide_left: float = 0.0
 var _has_hung: bool = false
+## Until stones come down round him again (KitKnack.STAR).
+var _star_left: float = 0.0
 
 
 func _set_up() -> void:
@@ -87,6 +89,7 @@ func _reset() -> void:
 	_trampled.clear()
 	_slide_left = 0.0
 	_has_hung = false
+	_star_left = 0.0
 	taln.grip = 1.0
 	_cairn = null
 	_auto_left = 2.0
@@ -230,6 +233,7 @@ func recenter() -> void:
 func _tick(delta: float) -> void:
 	_clock += KitClock.real_delta(delta)
 	_strike_left = maxf(0.0, _strike_left - delta)
+	_star_left = maxf(0.0, _star_left - delta)
 	fastest = maxf(fastest, taln.whole_speed())
 	if not taln.is_up() and wound >= 0.0:
 		let_go()
@@ -558,6 +562,8 @@ func _land(speed: float, _fall: float) -> void:
 	run.landed_hard.emit(at, speed, hits)
 	if has_way(KitKnack.AHEAD) and speed >= KitKnack.tuning.ahead_from:
 		_go_ahead(at, going, speed)
+	if has_way(KitKnack.STAR) and speed >= KitKnack.tuning.star_from and _star_left <= 0.0:
+		_stars_fall(at, speed)
 	if on_cairn:
 		_shatter()
 		_add_to_chain()
@@ -627,6 +633,39 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 		if along > 0.5 and along < how.ahead_far and absf(to.x * going.z - to.z * going.x) < how.ahead_half + 2.0:
 			wall.push(going, clampf(speed * how.ahead_wall, 12.0, 30.0), how.ahead_far * 2.0, run.earth().arts[EarthKit.PUSH])
 			run.sounds.play(&"push", wall.middle())
+
+
+## Nine stones come down round where he landed, one after the other (KitKnack.STAR).
+func _stars_fall(at: Vector3, speed: float) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	_star_left = how.star_cooldown
+	var amount: float = damage_at(speed) * how.star_share
+	var turned: float = run.rng.randf() * TAU
+	# From before him, high up, so he sees them come.
+	var ahead: Vector3 = KitTaln.way(camera.yaw)
+	var high: Vector3 = (Vector3.UP + ahead * 0.5 + ahead.cross(Vector3.UP) * 0.3).normalized()
+	for i in how.stars:
+		var angle: float = turned + i * TAU * 0.382
+		var off: float = lerpf(how.star_near, how.star_far, sqrt((i + 0.5) / how.stars))
+		var to: Vector3 = run.within_map(at + Vector3(cos(angle), 0.0, sin(angle)) * off, 0.5)
+		to.y = 0.0
+		var seconds: float = how.star_first + i * how.star_apart
+		run.shots.drop(&"star", to + high * how.star_fast * seconds, to, seconds, _star_lands.bind(amount))
+	run.sounds.tell(&"comet", 0.7, 0.8)
+	did.emit(KitKnack.STAR)
+
+
+func _star_lands(to: Vector3, amount: float) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	art = arts[RIGHT]
+	swarm.blast(to, how.star_radius, amount, Damage.Type.KINETIC, how.star_push, how.star_lift, 3.0)
+	art = 0
+	for stone: KitFoeStone in run.foe_stones_within(to, how.star_radius):
+		stone.hurt(amount * how.star_stone, to)
+	run.fx.ring(to, how.star_radius, color(), 0.35)
+	run.fx.puff(to + Vector3.UP * 0.3, 14, KitLook.PALETTE.color(&"bone"), 8.0, 0.3)
+	run.shake(0.18)
+	run.sounds.play(&"comet", to)
 
 
 func _show_landing(at: Vector3, speed: float, reach_of_it: float, hits: int) -> void:

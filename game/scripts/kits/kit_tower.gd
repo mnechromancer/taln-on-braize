@@ -160,8 +160,11 @@ func _throw() -> void:
 	_act_glow = 1.0
 	_head.rotation.y = KitTaln.bearing_of(target - at)
 	var foul: bool = foul_left > 0.0
-	run.throw_ours(&"spores" if foul else &"tower", from, target, def.width, def.damage * _power(), 6.0,
-			run.earth().tuning.tower_stone_mult, KitLook.kit_color(&"earth"), foul)
+	# A keep throws three at once, two of them beside the first.
+	var beside: Vector3 = (target - at).normalized().rotated(Vector3.UP, PI * 0.5) * def.width * 1.5
+	for i: int in ([0, -1, 1] if run.earth().has_way(KitKnack.KEEP) else [0]):
+		run.throw_ours(&"spores" if foul else &"tower", from, target + beside * i, def.width, def.damage * _power(), 6.0,
+				run.earth().tuning.tower_stone_mult, KitLook.kit_color(&"earth"), foul)
 	run.sounds.play(&"cannon", at)
 
 

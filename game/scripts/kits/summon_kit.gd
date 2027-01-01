@@ -254,13 +254,15 @@ func press(button: StringName) -> void:
 				for unit in army():
 					unit.come_back()
 				run.sounds.play(&"call", taln.global_position)
+				if has_way(KitKnack.MUSTER) and is_ready(CALL):
+					muster()
 				used.emit(CALL, false)
 
 
 func lacks(ability: StringName) -> String:
 	match ability:
 		RIGHT, CALL:
-			return KitText.NOBODY if army().is_empty() else ""
+			return KitText.NOBODY if army().is_empty() and not (ability == CALL and has_way(KitKnack.MUSTER) and is_ready(CALL)) else ""
 		RAISE:
 			if taken() + 0.99 > room():
 				return KitText.ARMY_FULL
@@ -269,6 +271,39 @@ func lacks(ability: StringName) -> String:
 		GIANT:
 			return KitText.GIANT_NEEDS if _for_a_giant(false).is_empty() else ""
 	return ""
+
+
+## He can call them back whether or not as many more come with it again (KitKnack.MUSTER).
+func again(ability: StringName) -> bool:
+	if ability != CALL or is_ready(CALL):
+		return false
+	press(CALL)
+	return true
+
+
+## Twelve more, before him in two rows, for a while. They cost nothing and take up no
+## room (KitKnack.MUSTER).
+func muster() -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	cool(CALL, how.muster_cooldown)
+	var look: Vector3 = KitTaln.way(camera.yaw)
+	var across: Vector3 = look.rotated(Vector3.UP, PI * 0.5)
+	var beside: int = ceili(how.muster / 2.0)
+	for i in how.muster:
+		var sort: StringName = &"shield" if i < beside else &"sling"
+		var at: Vector3 = taln.global_position + look * (how.muster_off - (0.0 if i < beside else 3.0)) + across * (i % beside - (beside - 1) * 0.5) * how.muster_apart
+		var unit: KitUnit = run.add_unit(sort, UNITS[sort], run.open_near(run.within_map(at, 1.0)), how.muster_seconds)
+		unit.is_free = true
+		unit.road = -1
+		unit.max_hp *= power()
+		unit.hp = unit.max_hp
+		unit.face = camera.yaw
+		unit.order(unit.global_position, 0.0)
+		run.hits.comes(unit.global_position, color())
+	run.fx.ring(taln.global_position, how.muster_off + 2.0, color(), 0.5)
+	run.sounds.play(&"getup", taln.global_position)
+	run.shake(0.2)
+	did.emit(KitKnack.MUSTER)
 
 
 func release(button: StringName) -> void:

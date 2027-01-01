@@ -87,6 +87,16 @@ var memories_back_due: int = 0
 ## stations he went back to and Held that he may still pick one for.
 var knacks: Dictionary[StringName, StringName] = {}
 var knacks_due: Array[StringName] = []
+## The campaign (P2-176, KitTree): what he has put his points into, how often, and what each
+## chapter has given him so far, one bit a point (KitTree.Point).
+var tree: Dictionary[StringName, int] = {}
+var chapters: Dictionary[StringName, int] = {}
+## The Final Desolation he is in (P2-177, KitFinal.State), the most years he ever held out
+## in one, how many places he had behind him then, and how many he has been through.
+var final: Dictionary = {}
+var final_best: int = 0
+var final_places: int = 0
+var final_times: int = 0
 ## The whole way (P2-81, KitMarch.State): the one he is on, as he began the last
 ## third of it, how many places he ever got through, how often he has gone all of
 ## it and the quickest of those, in seconds.
@@ -100,6 +110,10 @@ var march_best: float = 0.0
 var cycle: Dictionary = {}
 var cycle_times: int = 0
 var cycle_best: int = 0
+## Of a Desolation run (P2-178, KitRogue): the highest level he can begin at, and the one
+## lesson people still know when he begins the next.
+var cycle_level: int = 0
+var cycle_keeps: StringName = &""
 ## What he left on each map of Braize (P2-94, KitRemains), by KitMapLayout.id:
 ## numbers and names only, as the file has them.
 var left_there: Dictionary[StringName, Dictionary] = {}
@@ -408,12 +422,58 @@ func take_knack(kit: StringName, knack: StringName) -> void:
 	_changed()
 
 
+## So many points are in this one now.
+func set_node(id: StringName, many: int) -> void:
+	if many > 0:
+		tree[id] = many
+	else:
+		tree.erase(id)
+	_changed()
+
+
+## All of his points back.
+func clear_tree() -> void:
+	tree.clear()
+	_changed()
+
+
+## A chapter has given him this one too.
+func earn_point(chapter: StringName, bit: int) -> void:
+	chapters[chapter] = chapters.get(chapter, 0) | bit
+	_changed()
+
+
+func keep_final(now: Dictionary) -> void:
+	final = now
+	_changed()
+
+
+## It is over, after so many years and places.
+func end_final(years: int, places: int) -> void:
+	final = {}
+	final_times += 1
+	if years > final_best:
+		final_best = years
+		final_places = places
+	_changed()
+
+
 func keep_cycle(now: Dictionary) -> void:
 	cycle = now
 	_changed()
 
 
 ## All five are behind him, and so many people live.
+func open_level(level: int) -> void:
+	cycle_level = maxi(cycle_level, level)
+	_changed()
+
+
+func keep_lesson(lesson: StringName) -> void:
+	cycle_keeps = lesson
+	_changed()
+
+
 func end_cycle(people: int, _years: int) -> void:
 	cycle = {}
 	cycle_times += 1
@@ -531,6 +591,12 @@ func _forget_story() -> void:
 	memories_back_due = 0
 	knacks.clear()
 	knacks_due.clear()
+	tree.clear()
+	chapters.clear()
+	final = {}
+	final_best = 0
+	final_places = 0
+	final_times = 0
 	past_best.clear()
 	march = {}
 	march_third = {}
@@ -540,6 +606,8 @@ func _forget_story() -> void:
 	cycle = {}
 	cycle_times = 0
 	cycle_best = 0
+	cycle_level = 0
+	cycle_keeps = &""
 	left_there.clear()
 	lights_out.clear()
 	goes_on = false
@@ -669,6 +737,16 @@ func load_state() -> void:
 			knacks[StringName(kit)] = StringName(ways[kit])
 		for station: Variant in d.get("knacks_due", []):
 			knacks_due.append(StringName(station))
+		var put: Dictionary = d.get("tree", {})
+		for id: String in put:
+			tree[StringName(id)] = int(put[id])
+		var gave: Dictionary = d.get("chapters", {})
+		for id: String in gave:
+			chapters[StringName(id)] = int(gave[id])
+		final = d.get("final", {})
+		final_best = int(d.get("final_best", 0))
+		final_places = int(d.get("final_places", 0))
+		final_times = int(d.get("final_times", 0))
 		march = d.get("march", {})
 		march_third = d.get("march_third", {})
 		march_far = int(d.get("march_far", 0))
@@ -677,6 +755,10 @@ func load_state() -> void:
 		cycle = d.get("cycle", {})
 		cycle_times = int(d.get("cycle_times", 0))
 		cycle_best = int(d.get("cycle_best", 0))
+		cycle_level = int(d.get("cycle_level", 0))
+		cycle_keeps = StringName(d.get("cycle_keeps", ""))
+		if not KitCycle.LESSONS.has(cycle_keeps):
+			cycle_keeps = &""
 		var left: Dictionary = d.get("left_there", {})
 		for map: String in left:
 			left_there[StringName(map)] = left[map]
@@ -746,6 +828,14 @@ func _forget_unknown() -> void:
 	if not is_told_of.call(talk_topic):
 		talk_topic = &""
 		talk_line = 0
+	for id: StringName in tree.keys():
+		if not KitTree.is_node(id):
+			tree.erase(id)
+		else:
+			tree[id] = clampi(tree[id], 1, KitTree.most(StringName(String(id).get_slice(".", 1))))
+	# One that costs more by now, or a chapter that isn't there any more: he puts them in again.
+	if KitTree.points_left() < 0:
+		tree.clear()
 	for kit: StringName in knacks.keys():
 		if not knacks[kit] in KitKnack.OF.get(kit, []):
 			knacks.erase(kit)
@@ -786,6 +876,12 @@ func save() -> void:
 		"memories_back_due": memories_back_due,
 		"knacks": _named(knacks),
 		"knacks_due": knacks_due.map(func(id: StringName) -> String: return String(id)),
+		"tree": _named(tree),
+		"chapters": _named(chapters),
+		"final": final,
+		"final_best": final_best,
+		"final_places": final_places,
+		"final_times": final_times,
 		"march": march,
 		"march_third": march_third,
 		"march_far": march_far,
@@ -794,6 +890,8 @@ func save() -> void:
 		"cycle": cycle,
 		"cycle_times": cycle_times,
 		"cycle_best": cycle_best,
+		"cycle_level": cycle_level,
+		"cycle_keeps": String(cycle_keeps),
 		"left_there": _named(left_there),
 		"lights_out": _named(lights_out),
 		"goes_on": goes_on,

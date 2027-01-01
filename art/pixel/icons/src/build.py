@@ -52,7 +52,7 @@ def frame(rows):
 
 
 icons = {}
-for name in ("kits", "things", "story", "menus", "roshar", "cycle"):
+for name in ("kits", "things", "story", "menus", "roshar", "cycle", "modes"):
     icons.update(read(os.path.join(HERE, name + ".txt")))
 faces = read(os.path.join(HERE, "faces.txt"), FACE)
 rows = -(-len(icons) // COLUMNS)

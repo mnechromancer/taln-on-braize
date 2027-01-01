@@ -42,6 +42,20 @@ func toss(look: StringName, from: Vector3, to: Vector3, radius: float, then: Cal
 	return arc[1]
 
 
+## Lets a thing of this look come straight down onto a place, there in so many seconds.
+func drop(look: StringName, from: Vector3, to: Vector3, seconds: float, then: Callable) -> void:
+	if _flying.size() >= MOST:
+		then.call(to)
+		return
+	var node: Node3D = _take(look)
+	node.position = from
+	node.reset_physics_interpolation()
+	node.visible = true
+	_tail(node, true)
+	_flying.append({"node": node, "at": from, "going": (to - from) / seconds, "to": to, "left": seconds, "all": seconds, "radius": 0.0,
+			"look": look, "then": then, "mark": null, "foe": false, "straight": true})
+
+
 ## A ring where something of theirs is about to come down, until it is taken
 ## away again (unmark). With a kit it is his, and nobody has to get out of it.
 func mark(at: Vector3, radius: float, kit: StringName = &"") -> Node3D:
@@ -126,7 +140,8 @@ static func lob(from: Vector3, to: Vector3, rise: float = -1.0) -> Array:
 func _physics_process(delta: float) -> void:
 	var down: Array[Dictionary] = []
 	for shot: Dictionary in _flying:
-		shot.going.y -= GRAVITY * delta
+		if not shot.get("straight", false):
+			shot.going.y -= GRAVITY * delta
 		shot.at += shot.going * delta
 		shot.left -= delta
 		var node: Node3D = shot.node
@@ -192,13 +207,17 @@ func _take(look: StringName) -> Node3D:
 		&"tower":
 			color = KitLook.kit_color(&"earth")
 			node = KitLook.bit(KitLook.Bit.CHIP, color, 0.95)
+		&"star":
+			# One of Meteor's (KitKnack.STAR): black stone that burns, with a long tail.
+			color = KitLook.kit_color(&"meteor")
+			node = KitLook.bit(KitLook.Bit.ROCK, KitLook.PALETTE.color(&"bone").darkened(0.6), 1.2, color)
 		_:
 			# Black stone that burns inside, in their light.
 			node = KitLook.bit(KitLook.Bit.ROCK, KitLook.sides.stone_of_theirs(), 0.95, color)
 	node.set_meta(&"look", look)
 	if not is_mark:
 		# Its scale is the card's: the ribbon's width is in metres.
-		var tail: Trail3D = KitLook.trail(color, 0.26 if look == &"shot" else 0.34, 0.3)
+		var tail: Trail3D = KitLook.trail(color, 0.26 if look == &"shot" else 0.9 if look == &"star" else 0.34, 0.3)
 		tail.name = "Tail"
 		node.add_child(tail)
 	add_child(node)

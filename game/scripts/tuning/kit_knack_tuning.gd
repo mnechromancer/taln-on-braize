@@ -88,3 +88,44 @@ extends Resource
 ## The husk he leaves as he goes under: how long until the next one.
 @export var decoy_cooldown: float = 7.0
 @export var decoy_damage: float = 12.0
+
+@export_group("The big one of each kit's tree (KitTree)")
+## Meteor: a landing at this speed or faster brings so many stones down round him, and then
+## none for so long. Each strikes for this share of the landing, so far round it, and stone
+## for this share of that. They come down between near and far from him; the first from so
+## high, each after it from so much higher.
+@export var star_from: float = 26.0
+@export var stars: int = 9
+@export var star_cooldown: float = 5.0
+@export var star_share: float = 0.5
+@export var star_radius: float = 3.4
+@export var star_near: float = 3.5
+@export var star_far: float = 11.0
+## The first is down after so long, each of the others so much later, so fast.
+@export var star_first: float = 0.25
+@export var star_apart: float = 0.07
+@export var star_fast: float = 60.0
+@export var star_push: float = 9.0
+@export var star_lift: float = 7.0
+@export var star_stone: float = 0.3
+## Plaguebringer: whoever bursts makes everyone so far round sick, and they burst this much
+## later; so many times on, and never more of them waiting than most.
+@export var outbreak_far: int = 3
+@export var outbreak_radius: float = 4.0
+@export var outbreak_after: float = 0.3
+@export var outbreak_most: int = 160
+## Earthshaper: what a tower has then, against what it has else.
+@export var keep_hp: float = 2.6
+@export var keep_wide: float = 1.3
+@export var keep_high: float = 1.55
+@export var keep_reach: float = 1.5
+@export var keep_width: float = 1.35
+@export var keep_interval: float = 0.75
+@export var keep_damage: float = 1.3
+## Summoner: so many come with a call, stand for so long, and come again after the wait. How
+## far before him, and how far from each other.
+@export var muster: int = 12
+@export var muster_seconds: float = 16.0
+@export var muster_cooldown: float = 38.0
+@export var muster_off: float = 7.0
+@export var muster_apart: float = 1.8

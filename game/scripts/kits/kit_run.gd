@@ -29,6 +29,8 @@ signal breaker_rose
 ## what came of it (KitHabit.WALL, ...).
 signal habit_marked(for_him: bool)
 signal habit_ended(by: StringName)
+## It burns again, after a no (KitFinal).
+signal well_back
 signal well_hit(amount: float)
 ## The Thunderclast has got to the Well, and strikes it from now on.
 signal breaker_there
@@ -437,7 +439,7 @@ func full_health(stone: KitFoeStone) -> float:
 	var much: float = tuning.breaker_health if stone.is_breaker else tuning.outpost_health
 	if practice.on:
 		return much * practice.tuning.stones
-	much *= (tuning.everything_health * (progress.stone_size() if cycle else 1.0) if _everything else progress.stone_size()) * (cycle.stones() if cycle else 1.0) * story.stones() * onward.tougher() * tuning.hard_stones[PlaySettings.hard]
+	much *= (tuning.everything_health * (progress.stone_size() if cycle else 1.0) if _everything and not progress.is_settled() else progress.stone_size()) * (cycle.stones() if cycle else 1.0) * story.stones() * onward.tougher() * tuning.hard_stones[how_hard()]
 	much *= 1.0 if stone.is_breaker else story.fortress()
 	return much if story.is_on() else much * (layout.clast_times if stone.is_breaker else layout.fortress_times)
 
@@ -909,7 +911,7 @@ func _physics_process(delta: float) -> void:
 		cycle.days.tick(delta)
 		return
 	taln().mends = cycle.mends_him() if cycle else 1.0
-	taln().takes = story.taken() * tuning.hard_taken[PlaySettings.hard]
+	taln().takes = story.taken() * tuning.hard_taken[how_hard()]
 	hands.tick(delta)
 	if _go_under:
 		_go_under = false
@@ -1042,6 +1044,12 @@ func is_looking() -> bool:
 	return (first_look != null and not first_look.is_over) or (cycle != null and cycle.days != null)
 
 
+## Which of the hard_ numbers count: what he has set, but for the Final Desolation, which
+## is as hard for everybody (KitFinal).
+func how_hard() -> int:
+	return KitFinal.TUNING.hard if story.final else PlaySettings.hard
+
+
 func _send_waves(delta: float) -> void:
 	if is_looking() or practice.on or (cycle and cycle.hold):
 		return
@@ -1057,15 +1065,17 @@ func _send_waves(delta: float) -> void:
 		_next_wave = story.past.wave_wait(_next_wave)
 	if story.march:
 		_next_wave *= KitMarch.TUNING.wave_wait
+	if story.final:
+		_next_wave *= KitFinal.TUNING.wave_wait
 	# As big and as strong as one of this number: a run that goes on begins lower again.
 	var as_wave: int = onward.counts_as(wave)
-	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd() * tuning.hard_crowd[PlaySettings.hard] * (cycle.crowd() if cycle else 1.0)
+	var size: float = progress.wave_size(as_wave) * layout.crowd * story.crowd() * onward.crowd() * answer.crowd() * tuning.hard_crowd[how_hard()] * (cycle.crowd() if cycle else 1.0)
 	story.pick_wave_place()
 	var n: int = roundi(minf(tuning.walkers_most, tuning.walkers + (as_wave - 1) * tuning.walkers_per_wave) * size)
 	wave_roads = layout.roads_of(wave, owned_kits().size() < layout.alone_until and not story.is_on())
 	for road in wave_roads:
 		# The first ones are nearer, so nobody waits.
-		var nearer: bool = wave < first_wave + (KitMarch.TUNING.near_waves if story.march else 1) and story.wave_place < 0 and not (story.past and story.past.wave_from(0) != null)
+		var nearer: bool = wave < first_wave + (KitMarch.TUNING.near_waves if story.march else KitFinal.TUNING.near_waves if story.final else 1) and story.wave_place < 0 and not (story.past and story.past.wave_from(0) != null)
 		var at: Vector3 = KitMapLayout.on_ground(layout.roads[road].first_from) if nearer else _wave_from(road)
 		_ring(walker, n, at, 3.4)
 	# One road is busier; which one takes turns.
@@ -1122,7 +1132,7 @@ func _send_guards() -> void:
 		return
 	for road in layout.roads.size():
 		var way: KitRoad = layout.roads[road]
-		var times: float = layout.guards_times * story.guards() * (cycle.guards() if cycle else 1.0) * tuning.hard_guards[PlaySettings.hard]
+		var times: float = layout.guards_times * story.guards() * (cycle.guards() if cycle else 1.0) * tuning.hard_guards[how_hard()]
 		for i in roundi(tuning.guards * times):
 			if _structures.of_kind(&"kit_guard").filter(func(u: KitUnit) -> bool: return u.road == road).size() >= tuning.guards_most * times:
 				break
@@ -1219,7 +1229,7 @@ func toll_of(type: SwarmType) -> float:
 func _hurt_well(amount: float) -> void:
 	if practice.on:
 		return
-	amount *= cycle.toll() if cycle else 1.0
+	amount *= cycle.toll() if cycle else KitFinal.TUNING.toll if story.final else 1.0
 	if story.past == null or not story.past.takes_hit(amount):
 		well_health = maxf(0.0, well_health - amount)
 	elif well_health <= 0.0:
@@ -1228,7 +1238,7 @@ func _hurt_well(amount: float) -> void:
 	sounds.tell(&"well")
 	if story.past and story.past.ends_when_down():
 		return
-	if well_health <= 0.0:
+	if well_health <= 0.0 and not (story.final and story.final.asks()):
 		_end(Cycle.Outcome.CLOSED)
 
 
@@ -1626,6 +1636,12 @@ func _strike_well(delta: float) -> void:
 	_struck_well(minf(stone_blow(), well_health))
 
 
+## The Thunderclast at the Well waits this long before its next blow.
+func put_off_blow(seconds: float) -> void:
+	if strikes_well:
+		_next_blow = maxf(_next_blow, seconds)
+
+
 func _struck_well(amount: float) -> void:
 	got_in_at = breaker.global_position
 	stone_got_in = amount >= well_health
@@ -1690,6 +1706,9 @@ func _on_stone_fell(stone: KitFoeStone) -> void:
 	_swarm.set_striker(0)
 	_swarm.blast(stone.global_position, 14.0, 40.0, Damage.Type.KINETIC, 16.0, 9.0, 4.0)
 	if practice.takes(stone):
+		return
+	if story.final and story.final.is_through(stone):
+		_end(Cycle.Outcome.HELD)
 		return
 	if story.march and story.march.is_through(stone):
 		if story.march.is_last():
@@ -1853,6 +1872,8 @@ func aim_text() -> String:
 		return KitText.of_well(KitText.AIM_WELL, layout)
 	if cycle and cycle.aim_text() != "":
 		return cycle.aim_text()
+	if story.final and story.final.aim_text() != "":
+		return story.final.aim_text()
 	if story.march and story.march.aim_text() != "":
 		return story.march.aim_text()
 	if story.past and story.past.aim_text() != "":

@@ -39,6 +39,8 @@ var _moves: KitTower
 var _meant: Array[Node3D] = []
 var _auto_left: float = 0.0
 var _look_left: float = 0.0
+## His towers as keeps (KitKnack.KEEP), made once.
+var _keeps: Dictionary[StringName, KitTowerTuning] = {}
 
 
 func _set_up() -> void:
@@ -487,11 +489,32 @@ func _seam_he_means() -> KitSeam:
 	return seam if seam else run.seam_near(taln.global_position, tuning.tower_find)
 
 
+## What he raises there: with the big one of this kit's tree it is higher, takes more and
+## strikes farther and more often (KitKnack.KEEP).
+func tower_of(kind: StringName) -> KitTowerTuning:
+	if not has_way(KitKnack.KEEP):
+		return TOWERS[kind]
+	if not _keeps.has(kind):
+		var how: KitKnackTuning = KitKnack.tuning
+		var high: KitTowerTuning = TOWERS[kind].duplicate()
+		high.hp *= how.keep_hp
+		high.radius *= how.keep_wide
+		high.height *= how.keep_high
+		high.reach *= how.keep_reach
+		high.width *= how.keep_width
+		high.interval *= how.keep_interval
+		high.damage *= how.keep_damage
+		_keeps[kind] = high
+	return _keeps[kind]
+
+
 func raise_tower(seam: KitSeam) -> KitTower:
-	var def: KitTowerTuning = TOWERS[seam.kind]
+	var def: KitTowerTuning = tower_of(seam.kind)
 	if not seam.is_open() or stone < def.cost:
 		return null
 	stone -= def.cost
+	if has_way(KitKnack.KEEP):
+		did.emit(KitKnack.KEEP)
 	var tower := KitTower.new()
 	tower.run = run
 	tower.art = art

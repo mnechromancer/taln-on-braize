@@ -27,6 +27,8 @@ extends SceneTree
 ## --noticed: prints what stood out in the run, what was counted, and what they talked about at its end (P2-118).
 ## --bets: prints what Toa'uma bet, how it went, and the best of each thing he bets about (P2-116).
 ## --talk: prints when Taln and Toa'uma talked, and what about (P2-54).
+## --final[=<n>]: the Final Desolation with what all nine stations give him, for at most n places; he always says no.
+## --level=<n>: with --cycle, the level of the Desolation run. --plain: without the three modes, as before P2-176.
 ## --cycle: five Desolations and four holds in a row (P2-173); what he teaches and learns is up to the seed.
 ## --way: the whole way (P2-81) with all nine Held, from the first place or a later one; what he gives up is up to the seed.
 ## --also: goes back to that station with all nine Held, and does without this one's thing as well (P2-76).
@@ -80,6 +82,12 @@ var way_from: int = 0
 var way: KitMarch.State
 ## The cycle of Desolations (P2-173): all of it, as often as --cycle says.
 var cycles: bool = false
+## The Final Desolation, as far as this many places (P2-177), and the one he is in. And the
+## level of a Desolation run (P2-178).
+var finals: int = 0
+var last: KitFinal.State = null
+var level: int = 0
+var policy: ModePolicy
 var part: KitCycle.State
 var story: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning.tres")
 var limit: float = 900.0
@@ -223,6 +231,14 @@ func _run() -> void:
 			whole_story = true
 		elif arg == "--cycle":
 			cycles = true
+		elif arg.begins_with("--level="):
+			level = int(value)
+		elif arg.begins_with("--final"):
+			finals = maxi(1, int(value)) if arg.contains("=") else 40
+		elif arg == "--plain":
+			# As it was before there were three modes (P2-176).
+			KitTree.tuning.on = false
+			KitRogue.on = false
 		elif arg.begins_with("--way"):
 			way_from = maxi(1, int(value)) if arg.contains("=") else 1
 		elif arg == "--keeps":
@@ -254,6 +270,10 @@ func _run() -> void:
 		firsts.clear()
 		for run_seed in seeds:
 			await _whole_story(run_seed)
+	if finals > 0:
+		firsts.clear()
+		for run_seed in seeds:
+			await _whole_final(run_seed)
 	if cycles:
 		firsts.clear()
 		for run_seed in seeds:
@@ -268,6 +288,11 @@ func _run() -> void:
 				if before == one and alsos.is_empty():
 					break
 				meta.stations_held.append(before.id)
+			policy = ModePolicy.new(run_seed)
+			if KitTree.tuning.on:
+				var has := KitStory.new()
+				print("      buys %s; %d points" % [policy.spend(has.kits_held()), KitTree.points_all()])
+				has.free()
 			if alsos.is_empty():
 				for i in in_a_row:
 					# The same station again, as if he hadn't Held it.
@@ -370,6 +395,9 @@ func _whole_story(run_seed: int) -> void:
 		station = open[(run_seed + runs) % open.size()]
 		map = station.map
 		print(station.id, "   given up: ", ", ".join(meta.memories_given))
+		policy = ModePolicy.new(run_seed)
+		if KitTree.tuning.on:
+			print("      buys %s; %d points" % [policy.spend(story.kits_held()), KitTree.points_all()])
 		await _one(station.kit, run_seed * 100 + runs)
 		runs += 1
 		tries = 0 if meta.stations_held.has(station.id) else tries + 1
@@ -413,8 +441,19 @@ func _whole_cycle(run_seed: int) -> void:
 	var picks := RandomNumberGenerator.new()
 	picks.seed = run_seed
 	var said: Array[String] = []
-	while part.part != KitCycle.Part.DONE:
+	policy = ModePolicy.new(run_seed)
+	if KitRogue.on:
+		Meta.state().cycle_level = level
+		KitRogue.begin(part, level)
+	while not part.part in [KitCycle.Part.DONE, KitCycle.Part.OVER]:
 		match part.part:
+			KitCycle.Part.KIT:
+				KitRogue.take_first(part, policy.one_of(KitRogue.first_kits(part)))
+			KitCycle.Part.GETS:
+				KitRogue.take(part, policy.one_of(part.gets))
+			KitCycle.Part.NEXT:
+				KitRogue.go_to(part, policy.one_of(part.next))
+				said.append("to %s (%s)" % [part.route[-1], part.twist])
 			KitCycle.Part.TEACH:
 				while KitCycle.wants_kit(part):
 					var left: Array[StringName] = KITS.filter(func(kit: StringName) -> bool: return not part.kits.has(kit))
@@ -433,16 +472,43 @@ func _whole_cycle(run_seed: int) -> void:
 				KitCycle.next_return(part)
 			_:
 				map = KitCycle.map_of(part)
-				printraw("%-12s" % ("hold" if part.part == KitCycle.Part.HOLD else String(KitCycle.TUNING.places[part.at])))
+				printraw("%-12s" % ("hold" if part.part == KitCycle.Part.HOLD else String(part.place())))
 				var was: KitCycle.Part = part.part
 				KitCycle.chosen = part
 				await _one(part.kits[0], run_seed * 100 + part.at)
-				print("      kits %s, knows %s, ways %s; Fused came %s, down %s; Well %d%%, got in %d, used %s, lights %s %s" % [part.kits, part.lessons, part.ways, came, downed, shown_well, got_in, used_ways, went_for, "" if part.part != was else "NOT OVER"])
+				print("      kits %s, got %s, knows %s, ways %s; Fused came %s, down %s; Well %d%%, got in %d, used %s, lights %s %s" % [part.kits, part.gains, part.lessons, part.ways, came, downed, shown_well, got_in, used_ways, went_for, "" if part.part != was else "NOT OVER"])
 				if part.part == was:
 					break
 	said.append("%d live at the end" % part.people)
 	print("cycle: seed %d in %d:%02d, down %d times: %s" % [run_seed, int(part.seconds) / 60, int(part.seconds) % 60, part.downs, "; ".join(said)])
 	part = null
+
+
+## Braize without an end, with what the nine stations give him and every question answered
+## with no.
+func _whole_final(run_seed: int) -> void:
+	var meta: Meta = Meta.state()
+	meta.wipe()
+	meta.stations_held.assign(story.stations.map(func(one: KitStation) -> StringName: return one.id))
+	policy = ModePolicy.new(run_seed)
+	print("bought ", policy.spend(KitTree.KITS))
+	last = KitFinal.fresh()
+	last.dice = run_seed
+	var wells: Array[String] = []
+	while last.legs < finals:
+		var before: int = last.legs
+		var lost: int = last.lost.size()
+		map = KitFinal.place(last).map
+		printraw("%-12s" % KitFinal.place(last).id)
+		KitFinal.chosen = last
+		await _one(&"all", run_seed * 100 + last.legs)
+		wells.append("%d%s" % [roundi(last.well * 100.0), " (%d no)" % (last.lost.size() - lost) if last.lost.size() > lost else ""])
+		if last.legs == before:
+			break
+		KitFinal.take(last, policy.one_of(last.offer))
+	print("final: seed %d, %d years, %d places in %d:%02d, down %d times, %d down; the Well after each %s; gave up %s; got %s" % [run_seed, last.years(), last.legs,
+			int(last.seconds) / 60, int(last.seconds) % 60, last.downs, last.kills, " ".join(wells), last.lost, last.gains])
+	last = null
 
 
 var came: Dictionary[StringName, int] = {}
@@ -483,6 +549,9 @@ func _one(first: StringName, run_seed: int) -> void:
 	var bot: KitBot = KitNovice.new() if novice >= 0 else KitBot.new()
 	if novice > 0:
 		(bot as KitNovice).knows = novice
+	if policy == null:
+		policy = ModePolicy.new(run_seed)
+	bot.policy = policy
 	for habit in habits:
 		bot.set(habit, habits[habit])
 	bot.set_up(run, run_seed)
@@ -566,11 +635,19 @@ func _one(first: StringName, run_seed: int) -> void:
 		await process_frame
 	while not record.is_empty() and menu._held > 0.0:
 		await process_frame
-	if menu.asks != &"start" and way == null and part == null:
+	if menu.asks != &"start" and way == null and part == null and last == null:
 		push_error("No start screen.")
 		failed += 1
-	if way or part:
+	if way or part or last:
 		pass
+	elif station and KitTree.tuning.on:
+		if also:
+			menu.ask_also(station)
+			menu._held = 0.0
+			menu.press(run.story.things_for(station).find(also))
+		else:
+			menu._shut()
+			menu._go_to_station(station)
 	elif station and story.past.has(station):
 		menu.press(1)
 		menu._held = 0.0
@@ -585,6 +662,9 @@ func _one(first: StringName, run_seed: int) -> void:
 		else:
 			menu.press(run.story.open_stations().find(station))
 	else:
+		if KitTree.tuning.on:
+			menu.ask_free()
+			menu._held = 0.0
 		menu.press(KitMenu.FIRST_KIT + (KITS.find(first) if first != &"all" else KITS.size()))
 	await process_frame
 	if run.hand == null:
@@ -626,7 +706,7 @@ func _one(first: StringName, run_seed: int) -> void:
 	# The longest waits between two ticks, by when they came.
 	var hitches: Array[Dictionary] = []
 	var since: int = Time.get_ticks_usec()
-	while not (menu.asks in [&"end", &"without"] or menu.asks.begins_with("cycle")) and cycle.play_time < limit:
+	while not ((menu.asks in [&"end", &"without", &"final_gets"] or menu.asks.begins_with("cycle"))) and cycle.play_time < limit:
 		await physics_frame
 		if tells_hurt and not run.over:
 			var share: float = 100.0 * run.taln().health.current / run.taln().tuning.max_health
@@ -656,12 +736,14 @@ func _one(first: StringName, run_seed: int) -> void:
 	downed = run.fused.downed.duplicate()
 	shown_well = roundi(run.well_health)
 	got_in = run.got_in
-	if menu.asks in [&"end", &"without"] or menu.asks.begins_with("cycle"):
+	if (menu.asks in [&"end", &"without", &"final_gets"] or menu.asks.begins_with("cycle")):
 		how = "held" if cycle.outcome == Cycle.Outcome.HELD else "closed"
 	print("%-8s %4d  %-6s %5d  %4d  %5d  %4d  %5d  %-14s  %5s  %5s  %-15s  %10d  %7s  %6d  %8d  %4d  %.1f (%.1f)" % [first, run_seed, how,
 			cycle.play_time, run.wave, run.kills, run.well_health, run.taln().downs, " ".join(falls), at.opens, at.rises,
 			" ".join(kits_at), times.size(), "-" if closest == INF else str(int(closest)), run.combos.size(),
 			pressed / maxf(cycle.play_time / 60.0, 0.1), most, ticks[ticks.size() / 2], ticks[int(ticks.size() * 0.99)]])
+	if not bot.bought.is_empty():
+		print("      bought on the way: ", bot.bought)
 	if run.onward.on:
 		print("      %d down: %s; steps %s" % [run.onward.fell, "; ".join(clasts), " ".join(run.kits.map(func(kit: Kit) -> String: return str(kit.steps())))])
 	if bot.banks:

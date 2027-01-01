@@ -10,7 +10,7 @@ const WIDTH := 540.0
 ## A row where there are two beside each other.
 const MAP_WIDTH := 400.0
 ## The screens on which the music is what he remembers.
-const HIS: Array[StringName] = [&"moments", &"story", &"again", &"also", &"over", &"memory", &"return"]
+const HIS: Array[StringName] = [&"more", &"moments", &"story", &"again", &"also", &"over", &"memory", &"return"]
 const SHADE := 0.55
 ## Presses don't count for this long, so a held button picks nothing.
 const HOLD := 0.35
@@ -56,8 +56,10 @@ const PAST_WIDE := 288.0
 const WAY_WIDE := 208.0
 ## Between the film of his best moment and the edge of its plate.
 const FILM_EDGE := 12.0
+## Screens whose title stands twice as big: the name of the game, and the one question.
+const BIG_TITLE: Array[StringName] = [&"start", &"break"]
 ## Screens whose last row goes back.
-const GO_BACK: Array[StringName] = [&"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try", &"practice", &"cycle", &"cycle_over"]
+const GO_BACK: Array[StringName] = [&"tree", &"free", &"more", &"final", &"moments", &"story", &"map", &"past", &"try", &"again", &"also", &"over", &"march", &"march_over", &"march_try", &"practice", &"cycle", &"cycle_over"]
 ## Pixels between two rows.
 const APART := 10
 const TALK_APART := 2
@@ -78,6 +80,10 @@ var knacks: Array[StringName] = []
 
 ## The screens of the cycle of Desolations.
 var cycle: KitCycleScreens
+## The three ways to play, and the campaign with its trees (P2-176).
+var campaign: KitCampaignScreens
+## The Final Desolation.
+var final: KitFinalScreens
 
 var _column: VBoxContainer
 var _cover: ColorRect
@@ -105,6 +111,8 @@ func _ready() -> void:
 	_cover = MenuLook.cover_of(_column)
 	_cover.visible = false
 	cycle = KitCycleScreens.new(self)
+	campaign = KitCampaignScreens.new(self)
+	final = KitFinalScreens.new(self)
 
 
 ## Once the run has everything it asks about.
@@ -112,6 +120,7 @@ func set_up() -> void:
 	run.progress.pick_due.connect(ask_next)
 	run.progress.offer_due.connect(ask_offer)
 	run.progress.knack_due.connect(ask_knack)
+	run.progress.point_due.connect(ask_tree)
 	run.ended.connect(_on_ended)
 	ask_start.call_deferred()
 
@@ -136,7 +145,7 @@ func _open(what: StringName, title: String, line: String) -> void:
 	_answers.clear()
 	_into = _column
 	_about = null
-	_column.add_child(MenuLook.title(title, 4 if what == &"start" else 2, MenuLook.HONOR))
+	_column.add_child(MenuLook.title(title, 4 if what in BIG_TITLE else 2, MenuLook.HONOR))
 	if not line.is_empty():
 		_column.add_child(MenuLook.label(line, 16, MenuLook.TEXT))
 	_cover.visible = true
@@ -271,6 +280,12 @@ func ask_start() -> void:
 		if KitCycle.map_of(one) == run.layout.id:
 			cycle.go_on(one)
 			return
+	if KitFinal.chosen:
+		var last: KitFinal.State = KitFinal.chosen
+		KitFinal.chosen = null
+		if KitFinal.place(last).map == run.layout.id:
+			final.begin(last)
+			return
 	if KitMarch.chosen:
 		var way: KitMarch.State = KitMarch.chosen
 		KitMarch.chosen = null
@@ -294,6 +309,9 @@ func ask_start() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	KitPractice.back_to = &""
+	if KitTree.tuning.on:
+		campaign.start()
+		return
 	_open(&"start", KitText.START_TITLE, KitText.DAMAGED.get(Meta.state().damaged, KitText.START_LINE))
 	_two_columns((TILES_WIDTH - APART) * 0.5)
 	var stations: Array[KitStation] = run.story.tuning.stations
@@ -306,6 +324,29 @@ func ask_start() -> void:
 		else:
 			_row(KitText.PAST_ROW, KitText.PAST_LINE, KitLook.PALETTE.color(&"day_low"), ask_past, &"roshar")
 	_column.add_child(MenuLook.label(KitText.FREE_TITLE, 20, MenuLook.HONOR))
+	_free_rows()
+	var last: int = 2 + int(KitPractice.tuning.on)
+	_half = floorf((TILES_WIDTH - APART * (last - 1)) / last)
+	_beside()
+	if KitPractice.tuning.on:
+		_row(KitText.PRACTICE_ROW, "", MenuLook.TEXT, ask_practice, &"they")
+	_row(UiText.SETTINGS_TITLE, "", MenuLook.TEXT, _settings, &"settings")
+	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit(), &"quit")
+	_rows[0].grab_focus()
+
+
+## One run on a map with the kit he picks, or with all four: a screen of its own beside the
+## three ways to play.
+func ask_free() -> void:
+	_open(&"free", KitText.FREE_ROW, "")
+	_free_rows()
+	_into = _column
+	_row(KitText.BACK, "", MenuLook.DIM, ask_start, &"back")
+	_rows[0].grab_focus()
+
+
+## His kits, all four of them, the map and how long it goes on.
+func _free_rows() -> void:
 	_long = MenuLook.label(KitText.START_LINES[run.progress.kits_in_a_run()], 16, MenuLook.TEXT)
 	_column.add_child(_long)
 	var all: bool = run.layout.kits_most == 0
@@ -320,14 +361,12 @@ func ask_start() -> void:
 	if KitOnward.tuning.on:
 		_row("", "", MenuLook.TEXT, _how_long, &"thunderclast")
 		_say_how_long()
-	var last: int = 2 + int(KitPractice.tuning.on)
-	_half = floorf((TILES_WIDTH - APART * (last - 1)) / last)
-	_beside()
-	if KitPractice.tuning.on:
-		_row(KitText.PRACTICE_ROW, "", MenuLook.TEXT, ask_practice, &"they")
-	_row(UiText.SETTINGS_TITLE, "", MenuLook.TEXT, _settings, &"settings")
-	_row(KitText.QUIT, "", MenuLook.DIM, func() -> void: get_tree().quit(), &"quit")
-	_rows[0].grab_focus()
+
+
+## His kits and what he can put into them: in the middle of a run, when he has a point for
+## them or wants to look.
+func ask_tree() -> void:
+	campaign.tree.open(func() -> void: pass)
 
 
 ## Whom he practises on: from the start screen, or in the middle of it from the pause.
@@ -433,6 +472,9 @@ func _page(page: SettingsPage, from: Button) -> void:
 
 ## Which station of his story, of those that are open.
 func ask_story() -> void:
+	if KitTree.tuning.on:
+		campaign.ask()
+		return
 	var story: KitStory = run.story
 	var open: Array[KitStation] = story.open_stations()
 	_open(&"story", KitText.STORY, "")
@@ -605,7 +647,7 @@ func ask_also(station: KitStation, only_try: bool = false) -> void:
 		if not only_try and first < 0 and not done.has(also.id):
 			first = _rows.size() - 1
 	_into = _column
-	_row(KitText.BACK, "", MenuLook.DIM, ask_try if only_try else ask_again, &"back")
+	_row(KitText.BACK, "", MenuLook.DIM, ask_try if only_try else ask_story if KitTree.tuning.on else ask_again, &"back")
 	# On the first thing he hasn't done without yet.
 	_rows[maxi(first, 0)].grab_focus()
 
@@ -760,7 +802,7 @@ func _march_ended(held: bool) -> void:
 	facts.add_theme_constant_override(&"separation", 26)
 	facts.add_child(MenuLook.fact(&"tally", KitText.marks(Meta.state().station_marks)))
 	facts.add_child(MenuLook.fact(&"time", KitText.END_TIME % [int(way.seconds) / 60, int(way.seconds) % 60]))
-	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % way.kills))
+	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % KitText.grouped(way.kills)))
 	facts.add_child(MenuLook.fact(&"down", KitText.downs(way.downs)))
 	_column.add_child(facts)
 	if held and not way.only_try:
@@ -851,6 +893,8 @@ func go_again() -> void:
 	var story: KitStory = run.story
 	if run.cycle:
 		KitCycle.chosen = KitCycle.kept()
+	elif story.final:
+		KitFinal.chosen = story.final.state if story.final.state.only_try else KitFinal.kept()
 	elif story.march:
 		var now: KitMarch.State = story.march.state
 		KitMarch.chosen = KitMarch.fresh(story.tuning, now.at, true) if now.only_try else KitMarch.kept()
@@ -975,6 +1019,9 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	if run.cycle:
 		cycle.go_on(run.cycle.state)
 		return
+	if run.story.final:
+		final.ended(outcome == Cycle.Outcome.HELD)
+		return
 	run.moment.keep()
 	if run.story.march:
 		var on_he_goes: bool = outcome == Cycle.Outcome.HELD and not run.story.march.is_done()
@@ -1010,7 +1057,7 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	_stays()
 	# What most of them want is alone in its row, the ways out share one.
 	var stations: bool = false
-	if run.story.is_past():
+	if run.story.is_past() and run.story.chapter == null:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
 	elif run.story.is_trying:
@@ -1085,11 +1132,16 @@ func _line_of(title: String, all: Array[Array], color: Color) -> void:
 func end_gains() -> Array[Array]:
 	var out: Array[Array] = []
 	var story: KitStory = run.story
+	if story.chapter:
+		if story.chapter.many() > 0:
+			out.append([&"points", KitText.counted(KitText.GAIN_POINTS % story.chapter.many())])
+		for id in story.opened_past:
+			out.append([KitText.station(id).icon, KitText.GAIN_OPEN % KitText.station(id).name, KitLook.PALETTE.color(&"day_low")])
 	if not story.is_on() or story.is_past() or story.is_trying or story.march or run.well_health <= 0.0:
 		return out
 	if not story.talk.memories_to_come_back().is_empty():
 		out.append([&"said", KitText.GAIN_BACK])
-	if KitKnack.tuning.on and not Meta.state().knacks_due.is_empty():
+	if KitKnack.tuning.on and not KitTree.tuning.on and not Meta.state().knacks_due.is_empty():
 		out.append([&"twice", KitText.GAIN_KNACK])
 	if not story.talk.memories_to_give().is_empty():
 		out.append([&"given", KitText.GAIN_GIVE])
@@ -1180,10 +1232,12 @@ static func left_on(map: StringName) -> Array[Array]:
 func _go_on() -> void:
 	if not run.story.talk.memories_to_come_back().is_empty():
 		ask_return()
-	elif KitKnack.tuning.on and not Meta.state().knacks_due.is_empty():
+	elif KitKnack.tuning.on and not KitTree.tuning.on and not Meta.state().knacks_due.is_empty():
 		ask_knack_for_good()
 	elif not run.story.talk.memories_to_give().is_empty():
 		ask_memory()
+	elif KitTree.tuning.on and KitTree.can_buy_any(run.story.kits_held()):
+		campaign.tree.open(ask_story)
 	else:
 		ask_story()
 
@@ -1243,7 +1297,7 @@ static func beginning_of(id: StringName) -> Array:
 
 func _give(id: StringName) -> void:
 	Meta.state().give_memory(id)
-	ask_story()
+	_go_on()
 
 
 ## What they say on a screen, one line under the other.
@@ -1345,7 +1399,7 @@ func end_facts() -> Array[Array]:
 		facts.append([&"tally", KitText.PAST_SO_FAR % KitText.past_best(run.story.station.id, run.story.past_before)])
 	if run.story.past and dark:
 		return facts
-	facts.append([&"fell", KitText.END_KILLS % run.kills] if run.story.past else [&"fell", KitText.END_KILLS % run.kills, str(run.kills), KitText.BIG_KILLS])
+	facts.append([&"fell", KitText.END_KILLS % KitText.grouped(run.kills)] if run.story.past else [&"fell", KitText.END_KILLS % KitText.thousands(run.kills), str(run.kills), KitText.BIG_KILLS])
 	if not run.story.has_rule(KitStation.Rule.COUNT) and not dark:
 		var left: int = roundi(run.well_health / run.tuning.well_health * 100.0)
 		var line: String = KitText.END_WELL.replace(KitText.WELL, KitText.well_of(run.layout)) % left

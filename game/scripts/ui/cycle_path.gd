@@ -51,13 +51,20 @@ func _draw() -> void:
 			if was:
 				_text(KitText.counted(KitText.CYCLE_YEARS % state.years[i - 1]), middle + Vector2(0.0, 34.0), MenuLook.TEXT)
 		var place := Rect2(at(i) - Vector2.ONE * SIDE * 0.5, Vector2.ONE * SIDE)
-		var icon: AtlasTexture = KitIcons.texture(KitText.station(KitCycle.TUNING.places[i]).icon)
+		var icon: AtlasTexture = KitIcons.texture(_icon(i))
 		draw_rect(place.grow(RING), MenuLook.ROW)
 		draw_texture_rect_region(icon.atlas, place, icon.region, Color.WHITE if been or here or not _is_on else Color(0.35, 0.35, 0.35))
 		if been or here:
 			draw_rect(place.grow(RING), MenuLook.HONOR if been else KitLook.foe_light(), false, 2.0)
 		if been:
 			_text(KitCycleScreens.thousands(state.lived[i]), at(i) + Vector2(0.0, 42.0), MenuLook.HONOR)
+
+
+## In a Desolation run only the places he has picked have a picture.
+func _icon(which: int) -> StringName:
+	if not state.rogue:
+		return KitText.station(KitCycle.TUNING.places[which]).icon
+	return KitText.station(state.route[which]).icon if which < state.route.size() else &"roshar"
 
 
 func _text(what: String, middle: Vector2, color: Color) -> void:

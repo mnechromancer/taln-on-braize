@@ -22,6 +22,11 @@ const STONE := &"upstone"
 const BURST := &"burstwall"
 const SWAP := &"swap"
 const DECOY := &"decoy"
+## And the big one at the foot of each kit's tree (KitTree, P2-176). It goes into Kit.ways too.
+const STAR := &"star"
+const OUTBREAK := &"outbreak"
+const KEEP := &"keep"
+const MUSTER := &"muster"
 const OF: Dictionary[StringName, Array] = {
 	&"meteor": [TWICE, AHEAD], &"plague": [CLOUDS, GAZE], &"earth": [BACK, RUBBLE], &"summon": [LAST, SICK],
 }
@@ -30,12 +35,14 @@ const LEARNED: Dictionary[StringName, Array] = {
 	&"meteor": [SLIDE, HANG], &"plague": [DECOY], &"earth": [STONE, BURST], &"summon": [SWAP],
 }
 
+const BIG: Dictionary[StringName, Array] = {&"meteor": [STAR], &"plague": [OUTBREAK], &"earth": [KEEP], &"summon": [MUSTER]}
+
 static var tuning: KitKnackTuning = preload("res://data/tuning/kits/kit_knack_tuning.tres")
 
 
 ## Whose it is, or empty where there is no such way.
 static func kit_of(way: StringName) -> StringName:
 	for kit in OF:
-		if OF[kit].has(way) or LEARNED[kit].has(way):
+		if OF[kit].has(way) or LEARNED[kit].has(way) or BIG[kit].has(way):
 			return kit
 	return &""

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="KitTreeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_tree_tuning.gd" id="1_tree"]
+
+[resource]
+script = ExtResource("1_tree")
+on = true
+rows = PackedInt32Array(0, 2, 4, 8)
+ability = 1
+way = 2
+more = 1
+big = 4
+harder = PackedInt32Array(1, 2, 3)
+wide = 1.25
+thorns = 1.35
+deep = 1.6
+room = 5
+room_motes = 2.0
+second_spell = 3
+roshar = Array[StringName]([&"eleven", &"lake", &"pass", &"night", &"ferry"])
+roshar_after = Array[Array]([[&"shelf"], [&"watch", &"gates"], [&"quiet_field"], [&"parting", &"descent"], [&"muster", &"stair"]])
+crowd_a_point = 0.01
+tougher_a_point = 0.006
+stones_a_point = 0.008
+roshar_crowd = PackedFloat32Array(0.55, 0.8, 0.9, 0.95, 1)
+roshar_tougher = PackedFloat32Array(0.5, 0.75, 0.85, 0.9, 1)
+roshar_stones = PackedFloat32Array(0.45, 0.7, 0.85, 0.9, 1)

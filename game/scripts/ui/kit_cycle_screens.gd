@@ -8,8 +8,16 @@ const BESIDE := 4
 const TILE_HIGH := 104.0
 const CARD_HIGH := 172.0
 const WIDE := KitMenu.TILES_WIDTH
+const NEXT_HIGH := 156.0
+## Cards with something to read on them have more room than the rest.
+const CARDS_WIDE := 840.0
+## What is harder at a place, and what he gets for it.
+const TWIST_ICONS: Dictionary[StringName, StringName] = {&"many": &"they", &"stone": &"fortress", &"early": &"days", &"fused": &"fused_skater", &"tough": &"harder"}
+const GAIN_ICONS: Dictionary[StringName, StringName] = {&"usual": &"roshar", &"many": &"knack", &"stone": &"days", &"early": &"star", &"fused": &"knack", &"tough": &"people"}
 
 var menu: KitMenu
+## The level the next Desolation run is at.
+var level: int = 0
 ## Which screen has counted its people already.
 var _counted: String = ""
 
@@ -19,18 +27,20 @@ func _init(of: KitMenu) -> void:
 
 
 static func thousands(many: int) -> String:
-	return str(many) if many < 1000 else "%d,%03d" % [many / 1000, many % 1000]
+	return KitText.grouped(many)
 
 
 static func place_name(of: KitCycle.State) -> String:
-	return KitText.station(KitCycle.TUNING.places[of.at]).name
+	return KitText.station(of.place()).name if of.place() != &"" else KitText.RUN_NOWHERE
 
 
 # --- before it --------------------------------------------------------------------
 
 ## Where he goes on.
 static func where(now: KitCycle.State) -> String:
-	return KitText.CYCLE_TO_HOLD if now.part in [KitCycle.Part.HOLD, KitCycle.Part.WAY, KitCycle.Part.AFTER] else place_name(now)
+	if now.part in [KitCycle.Part.KIT, KitCycle.Part.NEXT] or (now.part == KitCycle.Part.GETS and now.then == KitCycle.Part.NEXT):
+		return KitText.RUN_PICKS
+	return KitText.CYCLE_TO_HOLD if now.part in [KitCycle.Part.HOLD, KitCycle.Part.WAY, KitCycle.Part.AFTER, KitCycle.Part.GETS] else place_name(now)
 
 
 ## What waits for him there: how long it is until they come, and how many people there are.
@@ -48,16 +58,16 @@ static func waits(now: KitCycle.State) -> String:
 func ask(on: int = 0) -> void:
 	var meta: Meta = Meta.state()
 	var now: KitCycle.State = KitCycle.kept()
-	menu._open(&"cycle", KitText.CYCLE_ROW, "")
-	_words(KitText.CYCLE_ABOUT)
-	menu._column.add_child(CyclePath.new(now if now else KitCycle.fresh(), WIDE, now != null))
+	menu._open(&"cycle", KitText.RUN_ROW if KitRogue.on else KitText.CYCLE_ROW, "")
+	_words(KitText.RUN_ABOUT if KitRogue.on else KitText.CYCLE_ABOUT)
+	menu._column.add_child(CyclePath.new(now if now else _fresh(), WIDE, now != null))
 	if meta.cycle_times > 0:
 		var facts: HBoxContainer = _facts()
 		facts.add_child(MenuLook.fact(&"people", KitText.CYCLE_BEST % thousands(meta.cycle_best)))
 		facts.add_child(MenuLook.fact(&"tally", KitText.CYCLE_TIMES[1] if meta.cycle_times == 1 else KitText.CYCLE_TIMES[2] % meta.cycle_times))
 	if now:
 		menu._row(KitText.CYCLE_ON % where(now), waits(now), MenuLook.HONOR, go_on.bind(now), &"go_on")
-		menu._row(KitText.CYCLE_OVER, KitText.CYCLE_OVER_LINE, MenuLook.DIM, _begin_anew, &"again")
+		menu._row(KitText.CYCLE_OVER if level == 0 or not KitRogue.on else KitText.RUN_OVER % level, KitText.CYCLE_OVER_LINE, MenuLook.DIM, _begin_anew, &"again")
 	else:
 		menu._row(KitText.CYCLE_BEGIN, "", MenuLook.HONOR, _begin_anew, &"go_on")
 	var row: int = menu._rows.size()
@@ -65,12 +75,23 @@ func ask(on: int = 0) -> void:
 		PlaySettings.hard = (PlaySettings.hard + 1) % PlaySettings.HARD
 		PlaySettings.save()
 		ask(row), &"they")
-	menu._row(KitText.BACK, "", MenuLook.DIM, menu.ask_past, &"back")
+	if KitRogue.on and KitRogue.level_most() > 0:
+		menu._row(KitText.RUN_LEVEL % [level, KitRogue.level_most()], KitText.RUN_LEVEL_LINE, MenuLook.TEXT, func() -> void:
+			level = (level + 1) % (KitRogue.level_most() + 1)
+			ask(row + 1), &"harder")
+	menu._row(KitText.BACK, "", MenuLook.DIM, menu.ask_start if KitTree.tuning.on else menu.ask_past, &"back")
 	menu._rows[on].grab_focus()
 
 
-func _begin_anew() -> void:
+static func _fresh(at_level: int = 0) -> KitCycle.State:
 	var one: KitCycle.State = KitCycle.fresh()
+	if KitRogue.on:
+		KitRogue.begin(one, at_level)
+	return one
+
+
+func _begin_anew() -> void:
+	var one: KitCycle.State = _fresh(level)
 	KitCycle.keep(one)
 	go_on(one)
 
@@ -98,8 +119,14 @@ func go_on(of: KitCycle.State) -> void:
 			_go(of)
 		KitCycle.Part.YEARS:
 			_ask_years(of)
-		KitCycle.Part.DONE:
+		KitCycle.Part.DONE, KitCycle.Part.OVER:
 			_done(of)
+		KitCycle.Part.KIT:
+			_ask_first(of)
+		KitCycle.Part.GETS:
+			_ask_gets(of)
+		KitCycle.Part.NEXT:
+			_ask_next(of)
 
 
 ## Whether this is the place, and the days before it (KitDays).
@@ -130,7 +157,7 @@ func begin(of: KitCycle.State) -> void:
 	if of.part == KitCycle.Part.HOLD:
 		run.begin(here.first(), true)
 	else:
-		run.story.begin(run.story.tuning.station(KitCycle.TUNING.places[of.at]))
+		run.story.begin(run.story.tuning.station(of.place()))
 	run.show_place()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if here.days:
@@ -164,6 +191,8 @@ func _ask_lesson(of: KitCycle.State, last: StringName = &"") -> void:
 	facts.add_child(MenuLook.fact(&"days", KitText.counted(KitText.CYCLE_DAYS % of.days) if due else KitText.CYCLE_TODAY, MenuLook.TEXT if due else KitLook.elite_gold()))
 	for kind: StringName in KitCycle.KINDS_AT[of.at]:
 		facts.add_child(MenuLook.fact(kind, KitText.FUSED[kind][0]))
+	if of.rogue and of.twist != KitRogue.USUAL:
+		facts.add_child(MenuLook.fact(TWIST_ICONS[of.twist], KitText.TWISTS[of.twist][0], KitLook.elite_gold()))
 	menu._column.add_child(MenuLook.label(KitText.CYCLE_TEACH if due else KitText.CYCLE_TAUGHT, 20, MenuLook.HONOR))
 	_lesson_tiles(of, func(lesson: StringName) -> void:
 		KitCycle.teach(of, lesson)
@@ -205,7 +234,7 @@ func _ask_after(of: KitCycle.State) -> void:
 	menu._column.add_child(CyclePath.new(of, WIDE))
 	_people(of, func(people: int) -> String: return KitText.CYCLE_LIVED % [thousands(people), thousands(of.before)])
 	var facts: HBoxContainer = _facts()
-	facts.add_child(MenuLook.fact(KitText.station(KitCycle.TUNING.places[of.at]).icon, KitText.CYCLE_STOOD % roundi(of.stood * 100.0)))
+	facts.add_child(MenuLook.fact(KitText.station(of.place()).icon, KitText.CYCLE_STOOD % roundi(of.stood * 100.0)))
 	for kind in of.downed:
 		facts.add_child(MenuLook.fact(kind, KitText.CYCLE_DOWNED % KitText.FUSED[kind][0], KitLook.elite_gold()))
 	var known: Array[StringName] = KitCycle.LESSONS.filter(func(one: StringName) -> bool: return of.knows(one) > 0)
@@ -230,7 +259,7 @@ func _ask_after(of: KitCycle.State) -> void:
 			if of.part == KitCycle.Part.WAY:
 				_ask_way(of)
 			else:
-				_ask_hold(of), &"go_on")
+				_on_to_braize(of), &"go_on")
 	_stop_row()
 	menu._rows[0].grab_focus()
 
@@ -248,9 +277,98 @@ func _ask_way(of: KitCycle.State) -> void:
 		menu._add_row(MenuLook.card(words[0], i + 1, Vector2(menu._half, CARD_HIGH), way, KitText.with_buttons(words[1]),
 				KitText.NAMES[kit.id] if from.is_empty() else KitText.CYCLE_WAY_FROM % KitText.FUSED[from[0]][0], kit.id, kit.color()), func() -> void:
 			KitCycle.learn(of, way)
-			_ask_hold(of))
+			if of.part == KitCycle.Part.WAY:
+				_ask_way(of)
+			else:
+				_on_to_braize(of))
 	menu._into = menu._column
 	_stop_row()
+	menu._rows[0].grab_focus()
+
+
+## In a Desolation run he gets something first.
+func _on_to_braize(of: KitCycle.State) -> void:
+	if of.part == KitCycle.Part.GETS:
+		_ask_gets(of)
+	else:
+		_ask_hold(of)
+
+
+# --- a Desolation run ---------------------------------------------------------------
+
+## The kit he begins with.
+func _ask_first(of: KitCycle.State) -> void:
+	menu._open(&"cycle_kit", KitText.CYCLE_KIT, "")
+	_words(KitText.RUN_KIT_LINE)
+	var kits: Array[StringName] = KitRogue.first_kits(of)
+	menu._tiles(kits.size())
+	for id in kits:
+		var first: StringName = KitTree.ROWS[id][0][0]
+		menu._tile(KitText.NAMES[id], KitText.RUN_FIRST % [KitText.KIT_LINES[id], KitText.of(id, first)[0]], menu.run.kit(id).color(), func() -> void:
+			KitRogue.take_first(of, id)
+			go_on(of), KitIcons.image(id, 3), KitMenu.KIT_HIGH)
+	menu._into = menu._column
+	menu._rows[0].grab_focus()
+
+
+## One of three, as often as he may.
+func _ask_gets(of: KitCycle.State) -> void:
+	menu._open(&"cycle_gets", KitText.FINAL_GETS, KitText.RUN_MORE % (of.owed - 1) if of.owed > 1 else "")
+	_build(of)
+	menu._beside()
+	menu._half = floorf((CARDS_WIDE - KitMenu.APART * (of.gets.size() - 1)) / of.gets.size())
+	for i in of.gets.size():
+		var what: StringName = of.gets[i]
+		menu.campaign.node_card(i, what, Vector2(menu._half, CARD_HIGH), "", func() -> void:
+			KitRogue.take(of, what)
+			if of.part == KitCycle.Part.HOLD:
+				_ask_hold(of)
+			else:
+				go_on(of))
+	menu._into = menu._column
+	_stop_row()
+	menu._rows[0].grab_focus()
+
+
+## Where he goes next: each place with what is harder there and what he gets for it.
+func _ask_next(of: KitCycle.State) -> void:
+	menu._open(&"cycle_next", "%s: %s" % [KitText.CYCLE_BACK[of.at], KitText.RUN_NEXT], "")
+	menu._column.add_child(CyclePath.new(of, WIDE))
+	_build(of)
+	menu._beside()
+	menu._half = floorf((CARDS_WIDE - KitMenu.APART * (of.next.size() - 1)) / of.next.size())
+	for i in of.next.size():
+		var where: StringName = of.next[i]
+		var place: Dictionary = KitText.station(StringName(String(where).get_slice(".", 0)))
+		var twist: StringName = StringName(String(where).get_slice(".", 1))
+		var words: Array = KitText.TWISTS[twist]
+		menu._add_row(MenuLook.card(place.name, i + 1, Vector2(menu._half, NEXT_HIGH), place.icon, KitText.RUN_PLACES[StringName(String(where).get_slice(".", 0))], words[1], GAIN_ICONS[twist], KitLook.elite_gold() if twist != KitRogue.USUAL else MenuLook.DIM), func() -> void:
+			KitRogue.go_to(of, where)
+			go_on(of))
+		if twist != KitRogue.USUAL:
+			var harder: HBoxContainer = MenuLook.fact(TWIST_ICONS[twist], words[0], KitLook.foe_light())
+			(harder.get_child(1) as Label).add_theme_font_size_override(&"font_size", MenuLook.LINE_SIZE)
+			harder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			harder.position = Vector2(MenuLook.MARGIN, NEXT_HIGH - MenuLook.CARD_FOOT - 24.0)
+			menu._rows[-1].add_child(harder)
+	menu._into = menu._column
+	_stop_row()
+	menu._rows[0].grab_focus()
+
+
+## What he has so far.
+func _build(of: KitCycle.State) -> void:
+	menu._column.add_child(KitBuild.new(of.kits, of.gains, of.ways))
+
+
+## One lesson somebody writes down, for the next run.
+func _ask_keeps(of: KitCycle.State) -> void:
+	menu._open(&"cycle_keeps", KitText.RUN_KEEPS, KitText.RUN_KEEPS_LINE)
+	_lesson_tiles(of, func(lesson: StringName) -> void:
+		Meta.state().keep_lesson(lesson)
+		of.lessons.clear()
+		_done(of), func(_lesson: StringName) -> bool: return true, false, KitCycle.LESSONS.filter(func(one: StringName) -> bool: return of.knows(one) > 0))
+	menu._into = menu._column
 	menu._rows[0].grab_focus()
 
 
@@ -283,20 +401,29 @@ func _ask_years(of: KitCycle.State) -> void:
 ## All five are behind him.
 func _done(of: KitCycle.State) -> void:
 	var years: int = of.years.reduce(func(sum: int, one: int) -> int: return sum + one, 0)
-	menu._open(&"cycle_done", KitText.CYCLE_DONE % thousands(of.people), KitText.CYCLE_DONE_LINE % thousands(years))
+	var through: bool = of.part == KitCycle.Part.DONE
+	menu._open(&"cycle_done", KitText.CYCLE_DONE % thousands(of.people), (KitText.CYCLE_DONE_LINE if through else KitText.RUN_TOO_FEW) % thousands(years))
 	menu._column.add_child(CyclePath.new(of, WIDE))
-	if of.people >= Meta.state().cycle_best and Meta.state().cycle_times > 1:
+	if through and of.people >= Meta.state().cycle_best and Meta.state().cycle_times > 1:
 		menu._column.add_child(MenuLook.label(KitText.CYCLE_DONE_BEST, 18, KitLook.elite_gold()))
 	var facts: HBoxContainer = _facts()
 	facts.add_child(MenuLook.fact(&"time", KitText.END_TIME % [int(of.seconds) / 60, int(of.seconds) % 60]))
-	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % of.kills))
+	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % KitText.grouped(of.kills)))
 	facts.add_child(MenuLook.fact(&"down", KitText.downs(of.downs)))
 	if not of.ever.is_empty():
 		facts = _facts()
 	for kind in of.ever:
 		facts.add_child(MenuLook.fact(kind, KitText.FUSED[kind][0]))
+	if of.rogue:
+		_build(of)
+		if through and of.level + 1 <= KitRogue.level_most():
+			level = of.level + 1
+			menu._column.add_child(MenuLook.label(KitText.RUN_LEVEL_OPEN % level, 18, KitLook.elite_gold()))
+		if not of.lessons.is_empty():
+			menu._row(KitText.RUN_KEEPS, KitText.RUN_KEEPS_LINE, MenuLook.HONOR, _ask_keeps.bind(of), &"letters")
 	menu._row(KitText.CYCLE_BEGIN, "", MenuLook.HONOR, _begin_anew, &"again")
-	menu._row(KitText.PAST_ROW, "", MenuLook.TEXT, menu.ask_past, &"roshar")
+	if not KitTree.tuning.on:
+		menu._row(KitText.PAST_ROW, "", MenuLook.TEXT, menu.ask_past, &"roshar")
 	menu._row(KitText.TO_START, "", MenuLook.TEXT, menu._start_over, &"back")
 	menu._rows[0].grab_focus()
 
@@ -315,7 +442,7 @@ func _people(of: KitCycle.State, says: Callable) -> void:
 
 
 func _stop_row() -> void:
-	menu._row(KitText.CYCLE_STOP, KitText.CYCLE_STOP_LINE, MenuLook.DIM, menu._start_over, &"back")
+	menu._row(KitText.CYCLE_STOP, KitText.FINAL_STOP_LINE if KitTree.tuning.on else KitText.CYCLE_STOP_LINE, MenuLook.DIM, menu._start_over, &"back")
 
 
 func _words(text: String) -> void:

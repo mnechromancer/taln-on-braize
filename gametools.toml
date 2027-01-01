@@ -1995,6 +1995,35 @@ watch = [
     "game/data/map/kits/stations/", "game/data/tuning/kits/kit_story_tuning.tres", "game/data/tuning/kits/kit_run_tuning.tres",
 ]
 
+[suites.p2_176]
+script = "game/tools/checks/p2_176_checks.gd"
+about = "The campaign: a tree for each kit, points from the chapters, buying in a run, the four big abilities, the map, the start screen"
+watch = [
+    "game/scripts/kits/modes/kit_tree.gd", "game/scripts/kits/modes/kit_chapter.gd", "game/scripts/kits/kit_knack.gd", "game/scripts/kits/kit.gd", "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd", "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd", "game/scripts/kits/kit_tower.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd",
+    "game/scripts/ui/kit_tree_screen.gd", "game/scripts/ui/campaign_map.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd", "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_tree_tuning.gd", "game/scripts/tuning/kit_knack_tuning.gd", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/tuning/kits/kit_knack_tuning.tres",
+    "game/data/map/kits/stations/", "game/tools/bots/mode_policy.gd",
+]
+
+[suites.p2_177]
+script = "game/tools/checks/p2_177_checks.gd"
+about = "The Final Desolation: nine places in no order with one Well, what he gets and gives up, the question when it goes dark"
+watch = [
+    "game/scripts/kits/modes/kit_final.gd", "game/scripts/kits/modes/kit_tree.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd", "game/scripts/kits/kit_run.gd",
+    "game/scripts/ui/kit_final_screens.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_build.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd", "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_final_tuning.gd", "game/data/tuning/kits/kit_final_tuning.tres", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/map/kits/stations/",
+]
+
+[suites.p2_178]
+script = "game/tools/checks/p2_178_checks.gd"
+about = "The Desolation run: one kit at first, one of three things, where next and what is harder there, levels, a lesson kept"
+watch = [
+    "game/scripts/kits/cycle/", "game/scripts/kits/modes/kit_tree.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd", "game/scripts/kits/kit_run.gd", "game/scripts/kits/kit_knack.gd",
+    "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/cycle_path.gd", "game/scripts/ui/kit_build.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd", "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/map/kits/",
+]
+
 [suites.p2_173]
 script = "game/tools/checks/p2_173_checks.gd"
 about = "The cycle of Desolations: Fused with lights, six ways learned from them, teaching, a hold on Braize"

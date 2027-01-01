@@ -1944,6 +1944,53 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.89 — 2027-01-01 (P2-178: the Desolation run)
+
+Jamison: "Ok that last desolation is nuts. But good so far. Let's split things into a campaign mode …, a desolation run mode (roguelite), and a final desolation mode". The split is ruled. How each of the three works is a first version, nothing of it ruled. The five Desolations of v2.84 are the Desolation run now.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | He begins with one of three kits and one thing it does. Everything else he gets on the way: twice one of three as he begins, twice after each place, once after each hold. A thing is an ability, a step up, a way, a kit's small one, a kit's big one (from five things for that kit on) or another kit, three kits at most | `KitRogue`, `run_*` in `kit_cycle_tuning.tres` | Every run had the same four kits with everything they can do |
+| 2 | He picks where the next Desolation is: three places, the first as it always is, the others with something harder and what he gets for it: a third more of them (two things more), stones with half as much Health again (a day more), a day less (one thing more, a rare one), two more Fused (two ways from them), each a third tougher (200 people more) | `KitRogue.places`, `TWISTS`, `go_to` | The five came in one order with one difficulty each |
+| 3 | Fewer than 150 people after a place, and the run is over. Once he is through all five, the next level is open: 12 % more of them, 8 % tougher and 12 % more Health for their stones for each, nine levels. One lesson he picks gets written down, and people know it as the next run begins | `KitRogue.is_over`, `finish`, `MetaState.cycle_level`, `cycle_keeps` | A run couldn't end early, and nothing of one was there in the next |
+| 4 | The Ferry has half as many of them against the other places, whenever it comes. The fourth and the fifth Desolation are easier: crowds 1.7 and 1.85 (from 1.9 and 2.1), toughness 1.25 and 1.35 (1.4 and 1.55), stones 1.35 and 1.5 (1.5 and 1.8), four Fused in the fifth instead of six, two days before it instead of one | `place_crowds`, `crowds`, `toughers`, `stones`, `fused_at`, `days` | "That last desolation is nuts." The kit bot had 3,307 of them down there in 259 s, 554 at once; 1,045 at the place before it |
+| 5 | A Fortress and the Thunderclast have two thirds of their Health while he has nothing, and all of it once he has ten things | `KitRogue.stones`, `run_stone_bare`, `run_gains_usual` | With one kit and one ability he has to get through the first place |
+| 6 | What he has stands on its screens as pictures, a kit with all he has for it beside it | `KitBuild` | He picks by it |
+
+`KitRogue.on` = false (or `rogue` in the tuning) brings back the five in their order with all of his kits; `p2_173` and `p2_174` play them like that.
+
+### v2.88 — 2027-01-01 (P2-177: the Final Desolation)
+
+Jamison: "a final desolation mode (endless on braize, not for the faint of heart. \"Will you break?\")". A first version, nothing beyond those words is ruled. He never breaks himself (Narrative Bible): the player is asked.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | His nine places on Braize one after the other, in another order each time, each with what he does without there. One thing has to come down at each: any one Fortress, or at three of them the Thunderclast, which kneels from the start. It doesn't end | `KitFinal`, `goals` in `kit_final_tuning.tres` | Braize without an end |
+| 2 | One Well for all of it. It is at the next place as the last one left it, and a tenth of it comes back on the way | `well_back` | One thing that runs out |
+| 3 | 13 % more of them at each place than at the one before, twice as many at most, and 10 % tougher without an end, and the waves begin two further on. Each that gets in costs twice as much. From the third place on Fused come too, with more lights the farther he is | `crowd_grows`, `tougher_grows`, `waves_more`, `toll`, `fused_*` | "Not for the faint of heart" |
+| 4 | He has all four kits as he has made them in the campaign. Between two places he takes one of three: something new for a kit, a step up, a third of the Well, or one of the things he gave up. None of it changes the campaign's trees | `KitFinal.offers_for` | What he put into his kits pays here |
+| 5 | The Well goes dark: everything stands still, and "Will you break?". No: he gives up one of three things he has, the Well burns again with half of what it can have, every one of them on the map is gone, and the waves begin again as small as they were when he came here. Yes: it is over. With nothing left to give there is no question | `KitFinal.asks`, `go_on_without`, `KitFinalScreens._ask_break` | His question |
+| 6 | It is counted in years, half a year a second. His longest is kept, and one he is in the middle of waits for him | `years_a_second`, `MetaState.final`, `final_best` | How long he held out |
+| 7 | As hard for everybody, as if he had it on "as it was" | `KitRun.how_hard`, `hard` | The years of two runs can be compared |
+| 8 | Open once all nine are Held, and to a tester before that (`try_on`) with all four kits and every button; then nothing is kept | `KitFinalScreens.is_open` | It is for the end |
+
+### v2.87 — 2027-01-01 (P2-176: the campaign, a tree for each kit)
+
+Jamison: "a campaign mode (lean more RPG, let players invest in specific kits and feel the payoffs) where the abilities are learned/unlocked". A first version, nothing beyond those words is ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The start screen has three modes on it: Campaign, Desolation run, Final Desolation. Free play, practice and the settings stand under them | `KitCampaignScreens.start` | Everything stood in one list |
+| 2 | The campaign's chapters are his nine stations and the five places on Roshar, which open between them: after The Shelf, after The Watch and The Gates, after The Quiet Field, after The Parting and the Ninefold Descent, after The Muster and The Stair. Each has its own crowd, toughness and stones for when it comes | `CampaignMap`, `roshar_after`, `roshar_*` in `kit_tree_tuning.tres` | Roshar was a list apart from his story |
+| 3 | A chapter gives a point each for the first quiet spell, the first Fortress (or the third quiet spell), and for getting through; a station another one for going back there with less. What he has got he keeps if the Well closes. Whoever Held a station before has its three | `KitChapter`, `KitTree.Point`, `MetaState.chapters` | Something to get in every run, also in one that goes wrong |
+| 4 | Each kit has a tree of four rows: its abilities and a small one; three steps up and more abilities; its ways; one big one. A row opens once he has 2, 4 and 8 points in the rows above. An ability or a small one costs 1, a way 2, the big one 4, the steps 1, 2 and 3. All the points there are buy about two thirds of everything. Between two runs he can take any of it back for nothing | `KitTree`, `KitTreeScreen`, `MetaState.tree` | "Invest in specific kits" |
+| 5 | In a chapter he has every kit he has come to from the first minute, with what he bought for it. Nothing comes by itself there. A point he gets in a run he can spend at once (F): the trees open, and what he takes is his | `KitProgress.is_settled`, `KitChapter.give_more` | Before, a kit's things came in a fixed order for nothing |
+| 6 | The four big ones. Meteor, nine stars: a landing at 26 m/s or more brings nine stones down round him, every 5 s. Plaguebringer, outbreak: what bursts reaches three times as far, and whoever it kills bursts too. Earthshaper, keep: his towers are higher and wider, take 2.6 times as much and throw three stones. Summoner, muster: his call brings twelve soldiers for 16 s | `KitKnack.BIG`, "The big one" in `kit_knack_tuning.tres`, each kit | "Feel the payoffs" |
+| 7 | The four small ones: a landing a quarter wider, thorns a third faster, 60 % more stone, room for five soldiers more | `KitTree.more`, `Kit.plain` | One more thing in the first rows |
+| 8 | 1 % more of them for each point he has, 0.6 % tougher, 0.8 % more Health for their stones | `crowd_a_point`, `tougher_a_point`, `stones_a_point` | The later chapters were made for fewer kits at a time |
+
+`on` = false in `kit_tree_tuning.tres` takes the three modes away: the start screen and his stations are as before.
+
 ### v2.86 — 2026-12-31 (P2-175: what his blows look like, and the ground of Braize)
 
 Jamison: "Then we can work further on QoL, juice, and facelifting." Second round, over the rest of the game. In the logs of his nine runs 2,361 of 2,586 presses were the left button, 1,198 of them Plaguebringer's thorn and 600 Summoner's bolt, and both were a line a few pixels wide with three sparks at its end. A first version, nothing of it ruled. It only shows: no blow takes more or less than before.

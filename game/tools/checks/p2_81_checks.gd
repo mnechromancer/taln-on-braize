@@ -319,11 +319,13 @@ func _check_goes_on() -> void:
 func _check_kept() -> void:
 	meta.wipe()
 	_all_held()
+	# Whoever has given up counting isn't told how far they got.
 	var way: KitMarch.State = KitMarch.fresh(tuning, 2)
+	while way.without.has(&"count"):
+		way = KitMarch.fresh(tuning, 2)
 	way.at = 3
 	way.well = 0.2
 	KitMarch._offer(way, tuning)
-	# Whoever has given up counting isn't told how far they got.
 	KitMarch.give_up(way, 1 if way.offer[0][0] == &"count" else 0)
 	_check("Kept: every third place he can begin again from, with no less than this in the Well", int(meta.march_third.get("at", -1)) == 3
 			and is_equal_approx(float(meta.march_third.well), march.third_well) and is_equal_approx(float(meta.march.well), 0.2), "%s" % [meta.march_third])

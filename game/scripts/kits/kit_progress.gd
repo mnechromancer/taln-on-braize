@@ -24,6 +24,8 @@ signal knack_due(kit: Kit)
 signal knew(kit: Kit)
 ## He asked for something new: one of these, each {kit, ability}; no ability: a step up.
 signal offer_due(from: Array[Dictionary])
+## In the campaign he has a point to put into one of his kits, or wants to see them (KitTree).
+signal point_due
 
 ## Shared buttons he is told of, with what counts as having found it himself.
 const HINTS: Array[Array] = [
@@ -108,7 +110,9 @@ func begin(first: StringName, everything: bool) -> void:
 	_knack_for = null
 	_quiet_left = tuning.quiet * 0.5
 	book.clear()
-	kits_most = run.kits.size() if everything else kits_in_a_run()
+	# In the campaign he has the kits he has come to, and what he has bought for them.
+	var all: bool = everything and not is_settled()
+	kits_most = run.kits.size() if all else kits_in_a_run()
 	kits_first = kits_most
 	if run.cycle:
 		kits_most = run.cycle.state.kits.size()
@@ -116,23 +120,23 @@ func begin(first: StringName, everything: bool) -> void:
 	counts = not everything and not run.story.is_on() and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
-	if everything or run.story.has_all():
+	if all or (run.story.has_all() and kits_most > 1):
 		_add_hints(HINTS_KITS)
 	for kit in run.kits:
 		if run.cycle and not run.cycle.has_kit(kit.id):
 			continue
-		if everything or kit.id == first or run.story.begins_with(kit):
+		if all or kit.id == first or run.cycle or run.story.begins_with(kit):
 			kit.owned = true
 			_write_down(kit, &"kit")
 			# What he could do with it before he came here.
-			if run.story.is_on() and not everything:
+			if run.story.is_on() and not all and run.cycle == null:
 				for ability in run.story.abilities_of(kit, run.story.has_all()):
 					kit.learn(ability)
-		if everything:
+		if all:
 			for ability in kit.order:
 				kit.learn(ability)
 		# At his stations he has those he picked for good.
-		if run.story.is_on() and not run.story.is_past() and KitKnack.tuning.on and run.cycle == null:
+		if run.story.is_on() and not run.story.is_past() and KitKnack.tuning.on and run.cycle == null and not is_settled():
 			kit.knack = Meta.state().knacks.get(kit.id, &"")
 	_show_seams()
 
@@ -148,7 +152,9 @@ func book_text() -> String:
 ## How many kits the next run has, the one he starts with included.
 func kits_in_a_run() -> int:
 	if run.story.is_on():
-		return 1 + run.story.kits_from_before().size()
+		if run.story.final:
+			return maxi(1, run.story.kits_held().size())
+		return maxi(1, run.story.kits_from_before().size() + int(run.story.station.kit != &""))
 	if run.layout.kits_most > 0:
 		return run.layout.kits_most
 	match tuning.many:
@@ -164,6 +170,12 @@ func cost() -> float:
 	return minf(tuning.light_most, tuning.light_first + tuning.light_more * given)
 
 
+## What he can do here is said before it begins, and nothing comes by itself: in the
+## campaign, the Final Desolation and a Desolation run.
+func is_settled() -> bool:
+	return run.story.chapter != null or run.story.final != null or (run.cycle != null and run.cycle.state.rogue)
+
+
 ## For the HUD's bar: how near the next new thing is.
 func share() -> float:
 	if run.practice.on:
@@ -177,6 +189,8 @@ func share() -> float:
 func share_text() -> String:
 	if run.practice.on:
 		return KitText.PRACTICE_AGAIN if run.practice.again_share() > 0.0 else KitText.PRACTICE_BAR
+	if run.story.chapter and KitTree.points_left() > 0:
+		return KitText.counted(KitText.POINTS_NOW % KitTree.points_left())
 	if has_everything():
 		return KitText.ALL_KNOWN
 	match tuning.comes:
@@ -193,7 +207,7 @@ func share_text() -> String:
 
 
 func has_everything() -> bool:
-	return _next().is_empty()
+	return _next().is_empty() and not is_settled()
 
 
 # --- the waves' part in it -------------------------------------------------------
@@ -302,6 +316,8 @@ func _has_room() -> bool:
 
 ## {kit, ability} he gets next; no ability: a step up. Empty: nothing left.
 func _next() -> Dictionary:
+	if is_settled():
+		return {}
 	var kits: Array[Kit] = run.owned_kits()
 	# The kit in his hand first, then the one with the fewest.
 	kits.sort_custom(func(a: Kit, b: Kit) -> bool:
@@ -382,10 +398,26 @@ func _tick_sets() -> void:
 		return
 	if _had or not _is_through():
 		return
+	if run.story.chapter:
+		_ask_point()
+		return
 	var next: Dictionary = _next()
 	if not next.is_empty():
 		_had = true
 		_give(next.kit, next.ability)
+
+
+## A point he has just earned: he is asked once he stands, if there is anything he could buy.
+func _ask_point() -> void:
+	var chapter: KitChapter = run.story.chapter
+	if run.over or not chapter.asks or not _is_calm():
+		return
+	chapter.asks = false
+	_had = true
+	var kits: Array[StringName] = []
+	kits.assign(run.owned_kits().map(func(kit: Kit) -> StringName: return kit.id))
+	if KitTree.can_buy_any(kits):
+		point_due.emit()
 
 
 ## He has used the last new thing, or has had long enough to.
@@ -493,6 +525,9 @@ func give_back(ids: Array[StringName]) -> void:
 
 ## F: something new, if he has the light for it. False: not yet.
 func ask() -> bool:
+	if run.story.chapter and not run.over:
+		point_due.emit()
+		return true
 	if tuning.comes != KitRunTuning.Comes.WHEN_ASKED or run.over:
 		return false
 	var first: Dictionary = _next()

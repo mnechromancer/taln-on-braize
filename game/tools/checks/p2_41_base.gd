@@ -54,6 +54,10 @@ func _initialize() -> void:
 	KitRanks.tuning.on = false
 	# Nobody takes anything off him but in p2_163.
 	KitThief.tuning.on = false
+	# The start screen and his stations as they were before the three modes (P2-176 to P2-178),
+	# and the five Desolations in their order with all of his kits.
+	KitTree.tuning.on = false
+	KitRogue.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 
@@ -114,6 +118,15 @@ func _fresh(first: StringName = &"meteor", everything: bool = true) -> void:
 	run.take_kit(run.kit(first))
 	await _ticks(6)
 	_quiet()
+
+
+## Until the run has said that it is over, its last look included.
+func _until_ended() -> void:
+	for i in 900:
+		await physics_frame
+		if run.over and run._end_left <= 0.0:
+			break
+	await _ticks(3)
 
 
 ## Nobody on the map, no waves, no help, and he stands here.

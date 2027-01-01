@@ -124,3 +124,46 @@ extends Resource
 @export var hold_usual: float = 0.0
 @export var years: PackedFloat32Array = []
 @export var grows: float = 0.0
+
+@export_group("Each place")
+## Of itself a place has more of them or fewer than the others, and they take more or less:
+## this makes up for it, so that it is when he comes there that counts.
+@export var place_crowds: Dictionary[StringName, float] = {}
+@export var place_toughers: Dictionary[StringName, float] = {}
+
+@export_group("A Desolation run (P2-178, KitRogue)")
+## Off: the five in their order, with all of his kits, as before.
+@export var rogue: bool = false
+## He begins with one of so many kits, and can have so many at last.
+@export_range(1, 4, 1) var run_kits: int = 1
+@export_range(1, 4, 1) var run_kits_most: int = 1
+## How often he picks one of so many: as he begins, after each place, after each hold.
+@export_range(1, 5, 1) var run_offers: int = 1
+@export_range(0, 9, 1) var run_gets_first: int = 0
+@export_range(0, 9, 1) var run_gets: int = 0
+@export_range(0, 9, 1) var run_gets_hold: int = 0
+## How often each kind comes among them, and how many of a kit's things he has before its
+## big one can.
+@export var run_weights: Dictionary[StringName, float] = {}
+@export_range(0, 20, 1) var run_big_from: int = 0
+## It is over once fewer people than this are left.
+@export_range(1, 1000, 1) var run_people_least: int = 1
+## So many places to pick from.
+@export_range(1, 5, 1) var run_next: int = 1
+## What makes one harder (KitRogue.TWISTS), and what he gets there: more picks, more people.
+@export var run_many: float = 1.0
+@export var run_stone: float = 1.0
+@export var run_tough: float = 1.0
+@export_range(0, 6, 1) var run_fused: int = 0
+@export var run_fused_after: float = 0.0
+@export_range(0, 9, 1) var run_gets_more: int = 0
+@export_range(0, 1000, 1) var run_people: int = 0
+## What a stone has while he has nothing, against once he has so many things.
+@export_range(0.1, 1.0, 0.01) var run_stone_bare: float = 1.0
+@export_range(1, 60, 1) var run_gains_usual: int = 1
+## The levels, and so much more of them and so much tougher for each.
+@export_range(0, 20, 1) var run_levels: int = 0
+@export var run_level_crowd: float = 0.0
+@export var run_level_tougher: float = 0.0
+## More Health for their Fortresses and the Thunderclast.
+@export var run_level_stones: float = 0.0

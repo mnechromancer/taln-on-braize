@@ -748,6 +748,10 @@ const KNACKS: Dictionary[StringName, Array] = {
 	&"rubble": ["Loose stone", "When they break a stone of your wall, it falls on them."],
 	&"last": ["Last blow", "Whoever of yours falls strikes everyone round him once more."],
 	&"sick": ["Sick stones", "Your bolts and your slings make them sick."],
+	&"star": ["Falling stars", "Land fast, and nine stones come down round you."],
+	&"outbreak": ["Outbreak", "Whoever bursts makes everyone near sick, and they burst too."],
+	&"keep": ["Keeps", "You raise towers twice as strong. They throw three stones at once, and farther."],
+	&"muster": ["Muster", "Press {r}, and twelve more soldiers come to you for a while. They cost nothing."],
 }
 const KNACK_TITLE := "%s, another way"
 const KNACK_LINE := "Pick one for this run."
@@ -887,7 +891,7 @@ const CLOSED := "The Well is dark"
 const TOWN_HELD := "The town stands"
 const TOWN_CLOSED := "They took the town"
 const END_TIME := "%d:%02d"
-const END_KILLS := "%d of them down"
+const END_KILLS := "%s of them down"
 const END_WELL := "Well at %d%%"
 ## Who got in, when it is dark.
 const END_STONE_IN := "The Thunderclast got into the Well"
@@ -1082,7 +1086,7 @@ static func talk_icon(id: StringName) -> StringName:
 ## What there may be only one of.
 const ONE: Dictionary[String, String] = {
 	"waves": "wave", "motes": "mote", "storms": "storm", "copies": "copy", "people": "person", "baskets": "basket",
-	"more waves": "more wave", "days until": "day until", "stones": "stone", "more blows": "more blow"}
+	"more waves": "more wave", "days until": "day until", "stones": "stone", "more blows": "more blow", "points": "point"}
 
 
 ## What it means that the Thunderclast walks, by how many of its blows make a Well dark.
@@ -1118,6 +1122,11 @@ static func in_words(number: int) -> String:
 	if number >= 100:
 		return str(number)
 	return TENS[number / 10] + ("-" + NUMBERS[number % 10] if number % 10 > 0 else "")
+
+
+## As it stands on a screen.
+static func grouped(number: int) -> String:
+	return str(number) if number < 1000 else "%d,%03d" % [number / 1000, number % 1000]
 
 
 ## The big round ones, as somebody says them who leaves out his articles.
@@ -1230,3 +1239,110 @@ static func light_line(went_out: bool, out: int) -> String:
 
 static func downs(times: int) -> String:
 	return END_DOWNS[mini(times, 2)] % times if times > 1 else END_DOWNS[times]
+
+
+# --- three ways to play (P2-176, spec v2.87) -----------------------------------------
+
+const CAMPAIGN := "Campaign"
+const CAMPAIGN_LINE := "Nine places on Braize, five on Roshar. You get points there and put them into your kits."
+const CAMPAIGN_FAR := "%d of %d chapters, %d points"
+const FINAL := "Final Desolation"
+const FINAL_LINE := "Braize, and it doesn't end."
+const FREE_ROW := "Free play"
+const RUN_ROW := "Desolation run"
+const RUN_LINE := "You begin with one kit and 1,000 people. It's over when too few are left."
+const MODES_SHUT := "Hold all nine places in the campaign first."
+
+## The campaign's screen.
+const CAMPAIGN_FIRST := "You are at the Shelf. Every place gives you points for your kits."
+const CHAPTER_POINTS: Dictionary[int, String] = {1: "First quiet", 2: "A Fortress", 4: "The Thunderclast", 8: "Back there, with less"}
+const CHAPTER_SHUT := "You get there after %s."
+const CHAPTER_AND := " and "
+const CHAPTER_KIT := "You come to %s here."
+const CHAPTER_BEEN := "You Held it."
+const CAMPAIGN_MORE := "More"
+const CAMPAIGN_MORE_LINE := "What you two have said, your best moments, the whole way"
+
+## A kit's tree (KitTree).
+const TREE := "Your kits"
+const TREE_ROW := "Your kits: %d points to spend"
+const TREE_ROW_NONE := "Your kits"
+const TREE_LEFT := "%d points to spend"
+const TREE_IN := "%d points"
+const TREE_COST := "Costs %d points."
+const TREE_HAS := "You have it."
+const TREE_HAS_OF := "You have %d of %d."
+const TREE_BACK := "Press to take it back."
+const TREE_NOT_BACK := "What you have under it needs it."
+const TREE_SHUT := "Put %d points into what is over it first."
+const TREE_SHORT := "You need %d points more."
+const TREE_BUY := "Press to take it."
+const TREE_NO_KIT := "You come to this kit at %s."
+const TREE_ALL_BACK := "Take it all back"
+const TREE_ON := "Back to the fight"
+const TREE_HARDER: Array[String] = ["Harder", "With %s you hit almost a third harder, and nothing takes as long."]
+const MORE: Dictionary[StringName, Array] = {
+	&"wide": ["Wider", "You hit whoever stands a quarter farther off when you land."],
+	&"thorns": ["Quicker", "You throw thorns a third faster."],
+	&"deep": ["More stone", "You carry more stone, and you get it back faster."],
+	&"room": ["Bigger army", "You can have five more soldiers, and carry twice the light for them."],
+}
+const POINTS_NOW := "{f}   %d points"
+const GAIN_POINTS := "%d points for your kits"
+
+## The Final Desolation (KitFinal).
+const FINAL_ABOUT := "You go from one of your nine places to the next, in no order, with your kits from the campaign. One Well has to last for all of them, and more of them come every time. Once it goes dark you are asked one thing. How hard you have set the game doesn't count here."
+const FINAL_ASK := "Will you break?"
+const FINAL_BEST := "Your longest: %d years"
+const FINAL_ON := "%d years so far"
+const FINAL_GO_ON := "Go on: %s"
+const FINAL_WELL_CARD := "It's behind you. They all want to get in. There is one Well for all of the places."
+const FINAL_SPEND := "You bring your kits as they are in the campaign."
+const FINAL_BEGIN := "Begin"
+const FINAL_TRY := "Try it"
+const FINAL_TRY_LINE := "For testers, before you have Held all nine: all four kits with every button. Nothing is kept."
+const FINAL_PLACES := "%d places behind you"
+const FINAL_GETS := "Take one"
+const FINAL_WELL: Array[String] = ["The Well", "You get a third of it back."]
+const FINAL_BACK := "You get it back"
+const FINAL_WITHOUT := "You gave up"
+const FINAL_DARK := "The Well is dark, after %d years."
+const FINAL_NO := "No. You go on, without one of these:"
+const FINAL_YES := "Yes"
+const FINAL_YES_LINE := "It ends here."
+const FINAL_DONE := "%d years"
+const FINAL_DONE_BEST := "Longer than ever before."
+const FINAL_STOP_LINE := "It waits for you on the first screen."
+
+## A Desolation run (KitRogue).
+const RUN_ABOUT := "You begin with one kit and 1,000 people. Before each of five Desolations you pick where it is and teach people what you can. Afterwards you take one of three things, a few times. Between two of them you hold on Braize. It's over when fewer than 150 people are left."
+const RUN_NOWHERE := "Nowhere yet"
+const RUN_PICKS := "you pick what comes next"
+const RUN_KIT_LINE := "You begin with it. Everything else you get on the way."
+const RUN_FIRST := "%s\nIt comes with %s."
+const RUN_MORE := "%d more after this."
+const RUN_NEW_KIT := "A new kit"
+const RUN_NEXT := "where?"
+const RUN_LEVEL := "Level %d of %d"
+const RUN_LEVEL_LINE := "Each level: 12% more of them, and all of them tougher."
+const RUN_LEVEL_OPEN := "You can begin at level %d now."
+const RUN_OVER := "Begin again at level %d"
+const RUN_TOO_FEW := "That is too few to go on. You bought them %s years."
+const RUN_KEEPS := "One lesson gets written down"
+const RUN_KEEPS_LINE := "People know it when you begin the next run."
+const RUN_PLACES: Dictionary[StringName, String] = {
+	&"eleven": "A town. Get out of the storms, or up over them.",
+	&"lake": "Huts by a lake. People fetch fish while it's out.",
+	&"pass": "You walk north with Auntie and whoever is behind her.",
+	&"night": "A town. Black copies of you walk there when you walk away.",
+	&"ferry": "A landing. Ten people get on each boat.",
+}
+## What is harder at a place, and what he gets for it.
+const TWISTS: Dictionary[StringName, Array] = {
+	&"usual": ["", "Nothing more"],
+	&"many": ["A third more of them come.", "You take two things more"],
+	&"stone": ["Their stones are much harder.", "You have one day more"],
+	&"early": ["You have one day less.", "You take one rare thing more"],
+	&"fused": ["Two more Fused come.", "You learn two ways from them"],
+	&"tough": ["Each of them takes a third more.", "200 people there come with you"],
+}

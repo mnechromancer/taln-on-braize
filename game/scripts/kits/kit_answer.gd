@@ -25,7 +25,7 @@ func _init(for_run: KitRun) -> void:
 
 ## Whether this run is one of those.
 func counts() -> bool:
-	return tuning.on and PlaySettings.answers and not (run.cycle != null or run.practice.on or run.onward.on or run.story.march or run.story.is_trying or run.story.is_past())
+	return tuning.on and PlaySettings.answers and not (run.cycle != null or run.practice.on or run.onward.on or run.story.march or run.story.final or run.story.is_trying or run.story.is_past())
 
 
 func begin() -> void:

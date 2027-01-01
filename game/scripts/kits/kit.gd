@@ -55,6 +55,8 @@ var shown_first: StringName = &"left"
 var known: Dictionary[StringName, bool] = {}
 var cooldowns: Dictionary[StringName, float] = {}
 var full_cooldowns: Dictionary[StringName, float] = {}
+## Its numbers as they are made. In the campaign a run may have a copy with others (KitTree).
+var _made: Resource
 
 
 func set_up(of: KitRun) -> void:
@@ -62,6 +64,7 @@ func set_up(of: KitRun) -> void:
 	taln = of.taln()
 	swarm = of.swarm()
 	camera = of.camera()
+	_made = get(&"tuning")
 	_set_up()
 	striker = STRIKERS[id]
 	arts = KitFused.arts_of(id)
@@ -72,6 +75,11 @@ func _set_up() -> void:
 	pass
 
 
+## Its own numbers again.
+func plain() -> void:
+	set(&"tuning", _made)
+
+
 ## Everything back to a run's start.
 func reset() -> void:
 	owned = false
@@ -80,6 +88,7 @@ func reset() -> void:
 	step = 0
 	knack = &""
 	ways.clear()
+	plain()
 	known.clear()
 	for ability in from_the_start:
 		known[ability] = true

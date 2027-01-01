@@ -100,8 +100,15 @@ var _perch: Variant = null
 var _perch_left: float = 0.0
 
 
+## What he likes to put his points into (P2-176), and what he bought on this run.
+var policy: ModePolicy
+var bought: Array[StringName] = []
+
+
 func set_up(of: KitRun, run_seed: int) -> void:
 	run = of
+	if policy == null:
+		policy = ModePolicy.new(run_seed)
 	rng.seed = hash("kit_bot%d" % run_seed)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Before the hands, so what he presses counts this tick.
@@ -256,7 +263,22 @@ func _at_the_wall(dt: float) -> void:
 func _answer(dt: float) -> void:
 	_holding = {}
 	_menu_left -= dt
-	if _menu_left > 0.0 or not menu.asks in [&"next", &"offer", &"knack"]:
+	if _menu_left > 0.0 or not menu.asks in [&"next", &"offer", &"knack", &"tree", &"break"]:
+		return
+	if menu.asks == &"tree":
+		# A point he has just earned.
+		var kits: Array[StringName] = []
+		kits.assign(run.owned_kits().map(func(kit: Kit) -> StringName: return kit.id))
+		bought.append_array(policy.spend(kits))
+		if run.story.chapter:
+			run.story.chapter.give_more()
+		menu.press(menu._rows.size() - 1)
+		_menu_left = MENU_WAIT
+		return
+	if menu.asks == &"break":
+		# No, until he has nothing left.
+		menu.press(rng.randi() % (menu._rows.size() - 1))
+		_menu_left = MENU_WAIT
 		return
 	var left: Array[Kit] = run.kits.filter(func(kit: Kit) -> bool: return not kit.owned)
 	var row: int = 0
