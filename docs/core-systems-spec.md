@@ -1963,6 +1963,37 @@ Two readers went through v2.87 to v2.89 looking for what a player would run into
 | 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
 | 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
 
+### v2.93 — 2027-01-01 (P2-182: what two kits do together, in a Desolation run)
+
+He asked for a roguelite. A first version, not ruled. Numbers in `kit_pair_tuning.tres`; `on` takes all six away.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Six rare picks, one for each two of the four kits. One of them is among the three from the moment he has two kits until he has taken one, the others come by weight (1.6) | `KitPair`, `KitRogue.offers`, `run_weights` | Nothing he could pick changed how two kits play together, so a run was three kits beside each other |
+| 2 | Sown ground (Meteor, Plaguebringer): a cloud of 3.4 m for 4.5 s where he lands at 18 m/s or more, at most every 1.4 s | `KitPair._on_landed` | The sick are where he comes down next, and they burst under him (Splash) |
+| 3 | Anvil (Meteor, Earthshaper): at 16 m/s or more, 34 to whoever is between him and a wall or a tower of his within 13 m, 24 degrees to either side. The wall takes nothing | `KitPair._crush` | A wall is worth raising before he throws himself |
+| 4 | Levy (Meteor, Summoner): two hounds for 20 s for a landing that strikes ten, six at most. They take up no room | `KitPair._levy` | A full crowd is something to land in |
+| 5 | Moss (Plaguebringer, Earthshaper): whoever comes within 2.1 m of a stone of his walls or a tower falls sick | `KitPair._moss` | They all come to his walls |
+| 6 | Gleaning (Plaguebringer, Summoner): 0.4 motes from each who bursts, beside what he gets for who falls | `KitPair._on_burst` | An army that grows with a chain of bursts |
+| 7 | Garrison (Earthshaper, Summoner): two shields and two slings by each new tower for 50 s | `KitPair._on_tower`, `EarthKit.tower_raised` | A tower is a place then |
+| 8 | What each did is counted like everything else he picks. Muster, which counted nothing since v2.91, does now | `KitWorth`, `KitUnit.worth_as`, `KitCloud.worth_as` | The twelve who come to his call belong to no kit, and nobody asked them |
+
+### v2.92 — 2027-01-01 (P2-181: what a choice costs him)
+
+From two first looks at the new screens by somebody who had never seen them. Interface only.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In a Desolation run the screens he picks on say how many people he has and with how few it is over, and where he goes next how many days he has there | `KitCycleScreens._who_is_left` | It is what he can lose, and he couldn't see it as he chose |
+| 2 | "Three others" instead of the three before him: once at the beginning and once more for each place behind him. None of those he has just seen, as rare as they were, kept with the run | `KitRogue.see_others`, `run_others`, `run_others_more` | Three he had no use for were a pick for nothing |
+| 3 | A card says what of his it goes with, and that it is rare | `KitCycleScreens._goes_with` | The gold edge alone told nobody |
+| 4 | Shorter, plainer words for what is harder at a place and what he gets there | `KitText.TWISTS` | Two of them went past the edge of their card, "takes a third more" could be anything |
+| 5 | Between two rows of a tree stands a lock with how many points more open it, or a line once it is open, and over the trees what a square is | `KitTreeScreen._step_to` | He had to point at something shut to find out why |
+| 6 | "Will you break?" is alone on the screen. No says how much of the Well he gets back. Yes says how many years it was, and his longest | `KitFinalScreens._ask_break`, `yes_line` | The first card of the run stood beside it, and neither answer said what it gives |
+| 7 | Beside the biggest thing he has, he is asked for two that did something for him (20 or more) before any he has no use for. The same three if he leaves and comes back | `KitFinal.asks_for`, `asks_from`, `State.asking` | What he never uses is no price |
+| 8 | After a chapter "Go on" says how many points he has to spend, and where the Well closed there is a row for them | `KitMenu._on_ended` | What he had earned was a line among others |
+| 9 | The end of a run and of the Final says his best where he didn't beat it | `KitCycleScreens._done`, `KitFinalScreens._done` | A number alone is neither good nor bad |
+
 ### v2.91 — 2027-01-01 (P2-180: what his points did, and trying them out)
 
 His words for the campaign: "let players invest in specific kits and feel the payoffs". A first version, not ruled.

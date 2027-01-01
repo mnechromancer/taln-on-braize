@@ -40,6 +40,11 @@ func show_now(of: KitRun) -> void:
 	for kit in run.kits:
 		if kit.owned:
 			add_child(_row_of(kit))
+	if not run.pairs.has.is_empty():
+		var both: HBoxContainer = _row(&"combo", KitLook.elite_gold(), 1)
+		for id in run.pairs.has:
+			_tile(both, id, &"", KitText.PAIRS[id][0], KitText.PAIRS[id][1])
+		add_child(both)
 	# Whatever kit he has.
 	var ways: HBoxContainer = _row(&"taln", MenuLook.TEXT, 1)
 	for way: Array in KitText.WAYS:

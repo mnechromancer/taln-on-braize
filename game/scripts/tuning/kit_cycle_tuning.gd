@@ -142,6 +142,9 @@ extends Resource
 @export_range(0, 9, 1) var run_gets_first: int = 0
 @export_range(0, 9, 1) var run_gets: int = 0
 @export_range(0, 9, 1) var run_gets_hold: int = 0
+## How often he can ask for three others in a run (P2-181), and how often more for each place.
+@export_range(0, 9, 1) var run_others: int = 0
+@export_range(0, 9, 1) var run_others_more: int = 0
 ## How often each kind comes among them, and how many of a kit's things he has before its
 ## big one can.
 @export var run_weights: Dictionary[StringName, float] = {}

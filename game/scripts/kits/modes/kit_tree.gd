@@ -321,6 +321,8 @@ static func more(kit: Kit, node: StringName, has: bool) -> void:
 
 ## What a node is called, and what it does.
 static func words(kit: StringName, node: StringName) -> Array:
+	if kit == KitPair.PAIR:
+		return KitText.PAIRS[key(kit, node)]
 	if node == HARDER:
 		return [KitText.TREE_HARDER[0], KitText.TREE_HARDER[1] % KitText.NAMES[kit]]
 	if KitText.MORE.has(node):
@@ -331,4 +333,6 @@ static func words(kit: StringName, node: StringName) -> Array:
 
 
 static func icon(kit: StringName, node: StringName) -> StringName:
+	if kit == KitPair.PAIR:
+		return key(kit, node)
 	return node if node == HARDER or KitText.MORE.has(node) or KitText.KNACKS.has(node) else KitIcons.ability(kit, node)

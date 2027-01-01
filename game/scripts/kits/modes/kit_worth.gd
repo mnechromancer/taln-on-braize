@@ -11,8 +11,10 @@ extends RefCounted
 const DOWN := "down"
 const ILL := "ill"
 const MENDED := "mended"
+const MOTES := "motes"
 ## What is counted of it, where that isn't how many fell to it.
-const COUNTS: Dictionary[StringName, String] = {&"plague.spores": ILL, &"plague.clouds": ILL, &"plague.gaze": ILL, &"summon.sick": ILL, &"summon.lantern": MENDED}
+const COUNTS: Dictionary[StringName, String] = {&"plague.spores": ILL, &"plague.clouds": ILL, &"plague.gaze": ILL, &"summon.sick": ILL, &"summon.lantern": MENDED,
+	KitPair.SOWN: ILL, KitPair.MOSS: ILL, KitPair.GLEAN: MOTES}
 ## The swarm's numbers from here on are these things', those before it the four strikers'
 ## (Kit.STRIKERS): who would have stood if that kit hit no harder than it did at first.
 const FIRST := 8
@@ -44,7 +46,13 @@ func _init(run: KitRun) -> void:
 				for node: StringName in row:
 					if node != KitTree.HARDER:
 						_numbers[KitTree.key(kit, node)] = FIRST + _numbers.size()
+		for id in KitPair.OF:
+			_numbers[id] = FIRST + _numbers.size()
 	run.summon().ranks.mended.connect(func(_unit: KitUnit) -> void: add(&"summon.lantern"))
+
+
+static func is_known(id: StringName) -> bool:
+	return KitTree.is_node(id) or KitPair.is_one(id)
 
 
 static func counts(id: StringName) -> String:
@@ -72,7 +80,7 @@ func harder(kit: Kit, by: int) -> void:
 
 
 func add(id: StringName, more: int = 1) -> void:
-	if more > 0 and KitTree.is_node(id):
+	if more > 0 and is_known(id):
 		_many[id] = _many.get(id, 0) + more
 
 
@@ -125,7 +133,7 @@ static func facts(of: Dictionary[StringName, int], run: KitRun, shown: int = SHO
 	for id in most(of, shown):
 		var parts: PackedStringArray = String(id).split(".")
 		var kit := StringName(parts[0])
-		out.append([KitTree.icon(kit, StringName(parts[1])), "%s: %s" % [KitTree.words(kit, StringName(parts[1]))[0], said(id, of[id])], run.kit(kit).color()])
+		out.append([KitTree.icon(kit, StringName(parts[1])), "%s: %s" % [KitTree.words(kit, StringName(parts[1]))[0], said(id, of[id])], KitPair.color_of(id, run)])
 	return out
 
 
@@ -144,6 +152,6 @@ static func to_save(of: Dictionary[StringName, int]) -> Dictionary:
 static func from_save(from: Dictionary) -> Dictionary[StringName, int]:
 	var out: Dictionary[StringName, int] = {}
 	for id: String in from:
-		if KitTree.is_node(StringName(id)) and int(from[id]) > 0:
+		if is_known(StringName(id)) and int(from[id]) > 0:
 			out[StringName(id)] = int(from[id])
 	return out

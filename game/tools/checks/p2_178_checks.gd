@@ -67,7 +67,9 @@ func _check_offers() -> void:
 				all[id] = true
 				var kit: StringName = StringName(String(id).get_slice(".", 0))
 				var node: StringName = StringName(String(id).get_slice(".", 1))
-				if KitRogue.kind_of(id) == KitRogue.KIT:
+				if KitRogue.kind_of(id) == KitRogue.PAIR:
+					bad += int(of.gains.has(id)) + int(not KitPair.OF[id].all(of.kits.has))
+				elif KitRogue.kind_of(id) == KitRogue.KIT:
 					bad += int(of.kits.has(kit))
 				else:
 					bad += int(not of.kits.has(kit)) + int(KitRogue.rank(kit, node, of) >= KitTree.most(node))
@@ -197,6 +199,12 @@ func _check_after() -> void:
 	KitCycle.fought(of, 1.0, [] as Array[StringName])
 	KitCycle.after(of)
 	_check("After an early one the first three are rare", of.gets.all(KitRogue.is_rare) and of.owed == KitCycle.TUNING.run_gets + 1, "%s" % [of.gets])
+	var others: int = of.others
+	of = KitCycle.State.from_save(of.to_save())
+	KitRogue.see_others(of)
+	_check("So are three others, also after he has stopped for now", of.gets.all(KitRogue.is_rare) and of.others == others - 1, "%s, %d of %d" % [of.gets, of.others, others])
+	KitRogue.take(of, of.gets[0])
+	_check("The next ones aren't all rare by rule", not of.rare, "")
 
 
 func _check_end() -> void:
@@ -314,7 +322,11 @@ func _check_screens() -> void:
 	await pick.call(0)
 	_check("A kit", menu.asks == &"cycle_kit" and menu._rows.size() == 3, "%s %d" % [menu.asks, menu._rows.size()])
 	await pick.call(0)
-	_check("One of three", menu.asks == &"cycle_gets" and menu._rows.size() == 4, "%s %d" % [menu.asks, menu._rows.size()])
+	_check("One of three, or three others, once", menu.asks == &"cycle_gets" and menu._rows.size() == 5, "%s %d" % [menu.asks, menu._rows.size()])
+	var seen: Array[StringName] = KitCycle.kept().gets.duplicate()
+	await pick.call(3)
+	_check("Three others: none of those, and no more of it", KitCycle.kept().gets.size() == 3 and not KitCycle.kept().gets.any(seen.has) and menu._rows.size() == 4 and KitCycle.kept().others == 0, "%s then %s, %d rows" % [seen, KitCycle.kept().gets, menu._rows.size()])
+	_check("It costs him no pick", KitCycle.kept().owed == KitCycle.TUNING.run_gets_first, "%d" % KitCycle.kept().owed)
 	await pick.call(0)
 	await pick.call(0)
 	_check("Where", menu.asks == &"cycle_next" and menu._rows.size() == 4, "%s %d" % [menu.asks, menu._rows.size()])

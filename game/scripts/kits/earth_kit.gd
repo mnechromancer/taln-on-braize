@@ -11,6 +11,7 @@ extends Kit
 
 ## The swarm broke a tower of his, there.
 signal tower_broke(at: Vector3)
+signal tower_raised(tower: KitTower)
 
 const TOWER := &"tower"
 const PUSH := &"push"
@@ -545,6 +546,7 @@ func raise_tower(seam: KitSeam) -> KitTower:
 		taln.global_position = at + Vector3.UP * (def.height + 0.3)
 		taln.reset_physics_interpolation()
 		taln.launch(Vector3.UP * 5.0)
+	tower_raised.emit(tower)
 	return tower
 
 

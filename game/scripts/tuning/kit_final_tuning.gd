@@ -58,6 +58,8 @@ extends Resource
 @export_group("Will you break?")
 ## He picks one of so many to go on without.
 @export_range(1, 5, 1) var asks: int = 1
+## Those that did at least so much come first (P2-181): what he never uses is no price.
+@export_range(0, 500, 1) var asks_from: int = 1
 ## No press counts for so long: he was in a fight a moment ago.
 @export var waits: float = 0.0
 ## The Well has so much then, every one of them so near it is gone, the next wave comes

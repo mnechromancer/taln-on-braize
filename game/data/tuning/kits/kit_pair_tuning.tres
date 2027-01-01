@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="KitPairTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_pair_tuning.gd" id="1_pair"]
+
+[resource]
+script = ExtResource("1_pair")
+on = true
+sown_from = 18.0
+sown_rest = 1.4
+sown_radius = 3.4
+sown_seconds = 4.5
+anvil_from = 16.0
+anvil_reach = 13.0
+anvil_wide = 24.0
+anvil_damage = 34.0
+anvil_push = 15.0
+anvil_lift = 3.0
+levy_hits = 10
+levy_hounds = 2
+levy_seconds = 20.0
+levy_most = 6
+moss_near = 2.1
+moss_every = 0.4
+gleans = 0.4
+garrison = Dictionary[StringName, int]({
+&"shield": 2,
+&"sling": 2
+})
+garrison_off = 3.2
+garrison_seconds = 50.0

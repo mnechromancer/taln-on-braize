@@ -43,5 +43,8 @@ func spend(kits: Array[StringName]) -> Array[StringName]:
 	return out
 
 
+## Most of them take what two kits do together, if it is there.
 func one_of(all: Array[StringName]) -> StringName:
+	if all.any(KitPair.is_one) and rng.randf() < 0.7:
+		return all.filter(KitPair.is_one)[0]
 	return all[rng.randi() % all.size()]

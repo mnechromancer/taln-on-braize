@@ -6,7 +6,7 @@ extends RefCounted
 
 const BESIDE := 4
 const TILE_HIGH := 104.0
-const CARD_HIGH := 172.0
+const CARD_HIGH := 190.0
 const WIDE := KitMenu.TILES_WIDTH
 const NEXT_HIGH := 156.0
 ## Cards with something to read on them have more room than the rest.
@@ -273,6 +273,8 @@ func _ask_after(of: KitCycle.State) -> void:
 ## What he has learned from the Fused he brought down.
 func _ask_way(of: KitCycle.State) -> void:
 	menu._open(&"cycle_way", KitText.CYCLE_WAY, KitText.CYCLE_WAY_LINE)
+	if of.rogue:
+		_who_is_left(of)
 	menu._beside()
 	menu._half = floorf((WIDE - KitMenu.APART * (of.offer.size() - 1)) / of.offer.size())
 	for i in of.offer.size():
@@ -320,26 +322,51 @@ func _ask_first(of: KitCycle.State) -> void:
 ## One of three, as often as he may.
 func _ask_gets(of: KitCycle.State) -> void:
 	menu._open(&"cycle_gets", KitText.FINAL_GETS, KitText.RUN_MORE % (of.owed - 1) if of.owed > 1 else "")
+	_who_is_left(of)
 	_build(of)
 	menu._beside()
 	menu._half = floorf((CARDS_WIDE - KitMenu.APART * (of.gets.size() - 1)) / of.gets.size())
 	for i in of.gets.size():
 		var what: StringName = of.gets[i]
-		menu.campaign.node_card(i, what, Vector2(menu._half, CARD_HIGH), "", func() -> void:
+		menu.campaign.node_card(i, what, Vector2(menu._half, CARD_HIGH), _goes_with(what), func() -> void:
 			KitRogue.take(of, what)
 			if of.part == KitCycle.Part.HOLD:
 				_ask_hold(of)
 			else:
 				go_on(of))
 	menu._into = menu._column
+	if KitRogue.can_see_others(of):
+		menu._row(KitText.RUN_OTHERS, KitText.RUN_OTHERS_ONCE if of.others == 1 else KitText.RUN_OTHERS_LINE % of.others, MenuLook.TEXT, func() -> void:
+			KitRogue.see_others(of)
+			_ask_gets(of), &"again")
 	_stop_row()
 	menu._rows[0].grab_focus()
+
+
+## What a card says under it: what of his it needs, that it doesn't come often.
+func _goes_with(what: StringName) -> String:
+	var kit: StringName = StringName(String(what).get_slice(".", 0))
+	var node: StringName = StringName(String(what).get_slice(".", 1))
+	if node == KitRogue.NEW or KitPair.is_one(what):
+		return ""
+	var says: String = KitText.RUN_WITH % KitTree.words(kit, KitTree.NEEDS[node])[0] if KitTree.NEEDS.has(node) else KitText.NAMES[kit]
+	return KitText.RUN_RARE % says if KitRogue.is_rare(what) else says
+
+
+## How many people he has, and with how few it is over.
+func _who_is_left(of: KitCycle.State, days: int = 0) -> void:
+	var facts: HBoxContainer = _facts()
+	facts.add_child(MenuLook.fact(&"people", KitText.CYCLE_PEOPLE % thousands(of.people), MenuLook.HONOR))
+	facts.add_child(MenuLook.label(KitText.RUN_LEAST % KitCycle.TUNING.run_people_least, 16, MenuLook.DIM))
+	if days > 0:
+		facts.add_child(MenuLook.fact(&"days", KitText.counted(KitText.RUN_DAYS % days)))
 
 
 ## Where he goes next: each place with what is harder there and what he gets for it.
 func _ask_next(of: KitCycle.State) -> void:
 	menu._open(&"cycle_next", "%s: %s" % [KitText.CYCLE_BACK[of.at], KitText.RUN_NEXT], "")
 	menu._column.add_child(CyclePath.new(of, WIDE))
+	_who_is_left(of, of.days_there())
 	_build(of)
 	menu._beside()
 	menu._half = floorf((CARDS_WIDE - KitMenu.APART * (of.next.size() - 1)) / of.next.size())
@@ -413,6 +440,8 @@ func _done(of: KitCycle.State) -> void:
 	menu._column.add_child(CyclePath.new(of, WIDE))
 	if through and of.people >= Meta.state().cycle_best and Meta.state().cycle_times > 1:
 		menu._column.add_child(MenuLook.label(KitText.CYCLE_DONE_BEST, 18, KitLook.elite_gold()))
+	elif Meta.state().cycle_best > 0:
+		menu._column.add_child(MenuLook.label(KitText.CYCLE_BEST % thousands(Meta.state().cycle_best), 16, MenuLook.DIM))
 	var facts: HBoxContainer = _facts()
 	facts.add_child(MenuLook.fact(&"time", KitText.END_TIME % [int(of.seconds) / 60, int(of.seconds) % 60]))
 	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % KitText.grouped(of.kills)))

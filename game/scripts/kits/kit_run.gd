@@ -143,6 +143,8 @@ var bets: KitBets
 var noticed: KitNoticed
 ## What each thing he put points into has done in this run (P2-180).
 var worth: KitWorth
+## What two of his kits do together, where he has picked it (P2-182).
+var pairs: KitPair
 ## What is played under it all (P2-87).
 var music: KitMusic
 ## Whether the picture comes fast enough (P2-89).
@@ -324,6 +326,8 @@ func _ready() -> void:
 	bets = KitBets.new(self)
 	noticed = KitNoticed.new(self)
 	worth = KitWorth.new(self)
+	pairs = KitPair.new(self)
+	add_child(pairs)
 	if not layout.gates.is_empty() or not layout.rings.is_empty():
 		# Which way is open changes the road, and the map's file is everybody's.
 		layout = layout.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -520,6 +524,7 @@ func reset_for_cycle() -> void:
 	foes.reset()
 	minds.reset()
 	worth.reset()
+	pairs.reset()
 	fused.reset()
 	if gates:
 		gates.reset()

@@ -852,6 +852,30 @@
   "campaign": [
    64,
    208
+  ],
+  "pair.sown": [
+   80,
+   208
+  ],
+  "pair.anvil": [
+   96,
+   208
+  ],
+  "pair.levy": [
+   112,
+   208
+  ],
+  "pair.moss": [
+   128,
+   208
+  ],
+  "pair.glean": [
+   144,
+   208
+  ],
+  "pair.garrison": [
+   160,
+   208
   ]
  },
  "face_size": 24,

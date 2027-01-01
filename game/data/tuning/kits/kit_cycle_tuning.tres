@@ -83,10 +83,13 @@ run_offers = 3
 run_gets_first = 2
 run_gets = 2
 run_gets_hold = 1
+run_others = 1
+run_others_more = 1
 run_weights = Dictionary[StringName, float]({
 &"ability": 4.0,
 &"big": 0.8,
 &"kit": 3.0,
+&"pair": 1.6,
 &"small": 1.6,
 &"step": 3.0,
 &"way": 1.6

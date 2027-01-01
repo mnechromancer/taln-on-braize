@@ -30,6 +30,18 @@ func _init(kits: Array[StringName], gains: Array[StringName], ways: Array[String
 		for way in ways:
 			if KitKnack.kit_of(way) == kit:
 				one.add_child(KitIcons.image(way, big))
-		for picture in one.get_children():
-			(picture as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		add_child(one)
+		_put(one)
+	# What two of them do together stands at the end.
+	var pairs: Array[StringName] = gains.filter(KitPair.is_one)
+	if not pairs.is_empty():
+		var both := HBoxContainer.new()
+		both.add_theme_constant_override(&"separation", CLOSE)
+		for id in pairs:
+			both.add_child(KitIcons.image(id, 2))
+		_put(both)
+
+
+func _put(one: HBoxContainer) -> void:
+	for picture in one.get_children():
+		(picture as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(one)

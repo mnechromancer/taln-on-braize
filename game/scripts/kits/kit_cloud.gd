@@ -12,6 +12,8 @@ var radius: float = 0.0
 var left: float = 0.0
 ## Left by whoever burst (KitKnack.CLOUDS).
 var is_small: bool = false
+## Whose doing it is that somebody falls ill in it (KitWorth), or its kind's.
+var worth_as: StringName = &""
 var _next: float = 0.0
 var _bits: CPUParticles3D
 var _floor: MeshInstance3D
@@ -60,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	plague.art = art
 	for slot: int in plague.near(global_position, radius):
 		if plague.swarm.infect_enemy(slot, 1):
-			plague.run.worth.add(KitTree.key(plague.id, KitKnack.CLOUDS if is_small else PlagueKit.SPORES))
+			plague.run.worth.add(worth_as if worth_as != &"" else KitTree.key(plague.id, KitKnack.CLOUDS if is_small else PlagueKit.SPORES))
 		plague.swarm.slow_enemy(slot, plague.tuning.spore_slow, EVERY * 2.0)
 	plague.art = 0
 	for tower: KitTower in plague.run.towers_near(global_position, radius + 0.8):

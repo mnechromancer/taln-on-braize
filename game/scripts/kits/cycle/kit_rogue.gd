@@ -28,6 +28,7 @@ const WAY := &"way"
 const SMALL := &"small"
 const BIG := &"big"
 const KIT := &"kit"
+const PAIR := &"pair"
 
 ## Checks and older suites play the five as they were before.
 static var on: bool = KitCycle.TUNING.rogue
@@ -39,7 +40,7 @@ static func _tuning() -> KitCycleTuning:
 
 static func _dice(of: KitCycle.State, what: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s%d.%d.%d" % [what, of.dice, of.at, of.gains.size()])
+	rng.seed = hash("%s%d.%d.%d" % [what, of.dice, of.at, of.gains.size()] + (".%d" % of.rolled if what == "gets" and of.rolled > 0 else ""))
 	return rng
 
 
@@ -58,6 +59,7 @@ static func begin(of: KitCycle.State, level: int = 0) -> void:
 	of.level = level
 	of.part = KitCycle.Part.KIT
 	of.days = 0
+	of.others = _tuning().run_others
 	var kept: StringName = Meta.state().cycle_keeps
 	if kept != &"":
 		of.lessons[kept] = 1
@@ -98,7 +100,6 @@ static func gets(of: KitCycle.State, many: int, then: KitCycle.Part, rare: bool 
 
 static func _offer(of: KitCycle.State) -> void:
 	of.gets = offers(of, of.rare) if of.owed > 0 else ([] as Array[StringName])
-	of.rare = false
 	if of.gets.is_empty():
 		of.owed = 0
 	of.part = of.then if of.owed == 0 else KitCycle.Part.GETS
@@ -113,7 +114,22 @@ static func take(of: KitCycle.State, what: StringName) -> void:
 	else:
 		of.gains.append(what)
 	of.owed -= 1
+	of.rare = false
 	_offer(of)
+	KitCycle.keep(of)
+
+
+## Three others, none of those he has just seen, as often as he has that left (P2-181).
+static func can_see_others(of: KitCycle.State) -> bool:
+	return of.others > 0 and _could(of).size() >= of.gets.size() * 2
+
+
+static func see_others(of: KitCycle.State) -> void:
+	if not can_see_others(of):
+		return
+	of.others -= 1
+	of.rolled += 1
+	of.gets = offers(of, of.rare, of.gets)
 	KitCycle.keep(of)
 
 
@@ -121,6 +137,8 @@ static func take(of: KitCycle.State, what: StringName) -> void:
 static func kind_of(id: StringName) -> StringName:
 	var kit: StringName = StringName(String(id).get_slice(".", 0))
 	var node: StringName = StringName(String(id).get_slice(".", 1))
+	if kit == KitPair.PAIR:
+		return PAIR
 	if node == NEW:
 		return KIT
 	if node == KitTree.HARDER:
@@ -133,7 +151,7 @@ static func kind_of(id: StringName) -> StringName:
 
 
 static func is_rare(id: StringName) -> bool:
-	return kind_of(id) in [BIG, WAY, KIT]
+	return kind_of(id) in [BIG, WAY, KIT, PAIR]
 
 
 ## Everything that could come now.
@@ -151,17 +169,22 @@ static func _could(of: KitCycle.State) -> Array[StringName]:
 				continue
 			if rank(kit, node, of) < KitTree.most(node) and not of.ways.has(node) and KitTree.has_need(kit, node, rank.bind(of)):
 				out.append(KitTree.key(kit, node))
+	out.append_array(KitPair.for_kits(of.kits).filter(func(id: StringName) -> bool: return not of.gains.has(id)))
 	return out
 
 
 ## Three different ones, the kinds by how often each comes, and not all for one kit if he
 ## has more than one.
-static func offers(of: KitCycle.State, rare: bool = false) -> Array[StringName]:
+## seen: those he didn't want.
+static func offers(of: KitCycle.State, rare: bool = false, seen: Array[StringName] = []) -> Array[StringName]:
 	var rng: RandomNumberGenerator = _dice(of, "gets")
-	var left: Array[StringName] = _could(of)
+	var left: Array[StringName] = _could(of).filter(func(id: StringName) -> bool: return not seen.has(id))
 	if rare and left.any(is_rare):
 		left = left.filter(is_rare)
 	var out: Array[StringName] = []
+	# Once he has two kits, what they do together is among them until he has taken one (P2-182).
+	if not of.gains.any(KitPair.is_one):
+		out.append_array(_some(left.filter(KitPair.is_one), 1, rng))
 	# A second kit is always among them, until he has one.
 	if of.kits.size() < 2 and of.at > 0:
 		out.append_array(_some(left.filter(func(id: StringName) -> bool: return kind_of(id) == KIT), 1, rng))
@@ -240,6 +263,7 @@ static func stones(of: KitCycle.State) -> float:
 
 ## A place is over, and he has seen who lives. Ways from the Fused first, then his picks.
 static func after(of: KitCycle.State) -> void:
+	of.others += _tuning().run_others_more
 	of.ways_due = mini(2 if of.twist == FUSED else 1, of.downed.size() + int(of.twist == FUSED and not of.downed.is_empty()))
 	_way_or_gets(of)
 	KitCycle.keep(of)

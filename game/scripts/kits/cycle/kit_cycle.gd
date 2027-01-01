@@ -104,6 +104,9 @@ class State:
 	var then: Part = Part.NEXT
 	var rare: bool = false
 	var ways_due: int = 0
+	## How often he can still ask for three others, and how often he has.
+	var others: int = 0
+	var rolled: int = 0
 	## What each thing he picked has done in it (KitWorth).
 	var worth: Dictionary[StringName, int] = {}
 
@@ -133,7 +136,7 @@ class State:
 				"downed": texts.call(downed), "ever": texts.call(ever), "lived": lived, "years": years, "held": held, "before": before, "stood": stood,
 				"forgets": forgets, "offer": texts.call(offer), "hand": String(hand), "seconds": seconds, "downs": downs, "kills": kills, "dice": dice,
 				"rogue": rogue, "level": level, "route": texts.call(route), "twist": String(twist), "next": texts.call(next), "gains": texts.call(gains),
-				"gets": texts.call(gets), "owed": owed, "then": then, "ways_due": ways_due, "worth": KitWorth.to_save(worth)}
+				"gets": texts.call(gets), "owed": owed, "then": then, "ways_due": ways_due, "rare": rare, "others": others, "rolled": rolled, "worth": KitWorth.to_save(worth)}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
@@ -191,11 +194,14 @@ class State:
 		made.owed = int(from.get("owed", 0))
 		made.then = clampi(int(from.get("then", Part.NEXT)), 0, Part.OVER) as Part
 		made.ways_due = int(from.get("ways_due", 0))
+		made.rare = bool(from.get("rare", false))
+		made.others = int(from.get("others", 0))
+		made.rolled = int(from.get("rolled", 0))
 		return made
 
 	static func _is_known(id: StringName) -> bool:
 		var parts: PackedStringArray = String(id).split(".")
-		return KitTree.is_node(id) or (parts.size() == 2 and parts[1] == KitRogue.NEW)
+		return KitWorth.is_known(id) or (parts.size() == 2 and parts[1] == KitRogue.NEW)
 
 
 ## What the next scene goes on with; its start screen takes it.
@@ -436,6 +442,7 @@ func first() -> StringName:
 
 
 func give_ways() -> void:
+	run.pairs.has.assign(state.gains.filter(KitPair.is_one))
 	for kit in run.kits:
 		if state.rogue and kit.owned:
 			KitTree.give(kit, 0, KitRogue.rank.bind(state))

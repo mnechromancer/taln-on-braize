@@ -164,6 +164,7 @@ func _tell(id: StringName) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 22)
 	var bits: int = KitTree.bits_of(id)
+	line.add_child(MenuLook.label(KitText.CHAPTER_HERE, 16, MenuLook.DIM))
 	for i in KitTree.points_in(id):
 		var has: bool = bits & (1 << i) > 0
 		line.add_child(MenuLook.fact(&"held" if has else &"points", KitText.CHAPTER_POINTS[1 << i], MenuLook.DIM if has else MenuLook.TEXT))
@@ -223,8 +224,11 @@ func did(title: String, worth: Dictionary[StringName, int]) -> void:
 func node_card(which: int, id: StringName, size: Vector2, foot: String, answer: Callable) -> void:
 	var kit: StringName = StringName(String(id).get_slice(".", 0))
 	var node: StringName = StringName(String(id).get_slice(".", 1))
-	var color: Color = menu.run.kit(kit).color()
-	if node == KitRogue.NEW:
+	var color: Color = KitPair.color_of(id, menu.run)
+	if KitPair.is_one(id):
+		var pair: Array = KitText.PAIRS[id]
+		menu._add_row(MenuLook.card(pair[0], which + 1, size, id, KitText.with_buttons(pair[1]), KitPair.kits_text(id), KitPair.OF[id][0], color), answer)
+	elif node == KitRogue.NEW:
 		menu._add_row(MenuLook.card(KitText.NAMES[kit], which + 1, size, kit, KitText.RUN_FIRST % [KitText.KIT_LINES[kit], KitText.of(kit, KitTree.ROWS[kit][0][0])[0]], KitText.RUN_NEW_KIT, kit, color), answer)
 	else:
 		var words: Array = KitTree.words(kit, node)

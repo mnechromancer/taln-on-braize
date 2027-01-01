@@ -32,6 +32,8 @@ var slot_at: Vector3 = Vector3.ZERO
 var slot_face: float = 0.0
 ## It doesn't answer to orders: the Well's guards, wardens.
 var is_free: bool = false
+## Whose doing it is when he brings somebody down (KitWorth), where that isn't his sort's.
+var worth_as: StringName = &""
 ## Stays at the Well (the army raised while he has another kit in hand).
 var guards_well: bool = false
 ## He told it to stand there himself: nothing else sends it off.
@@ -158,9 +160,11 @@ func _act(delta: float) -> void:
 
 ## Whose doing it is when this one brings somebody down (KitWorth).
 func _counts_as() -> StringName:
+	if worth_as != &"":
+		return worth_as
 	if army == null or not SummonKit.UNITS.has(sort):
 		return &""
-	return KitTree.key(army.id, KitKnack.MUSTER if is_free else sort)
+	return KitTree.key(army.id, sort)
 
 
 func _goes_on(delta: float) -> void:

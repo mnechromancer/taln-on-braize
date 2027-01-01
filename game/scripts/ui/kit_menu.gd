@@ -1079,6 +1079,8 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	_stays()
 	# What most of them want is alone in its row, the ways out share one.
 	var stations: bool = false
+	# What he has just earned, and where it goes (P2-181).
+	var spends: bool = run.story.chapter != null and KitTree.can_buy_any(run.story.kits_held())
 	if run.story.is_past() and run.story.chapter == null:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station), &"again")
 		_row(KitText.PAST_ROW, "", MenuLook.TEXT, ask_past, &"roshar")
@@ -1086,13 +1088,15 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, true, run.story.also), &"again")
 		_row(KitText.TRY_ROW, "", MenuLook.TEXT, ask_try, &"story")
 	elif run.story.is_on() and held:
-		_row(KitText.GO_ON, "", MenuLook.HONOR, _go_on, &"go_on")
+		_row(KitText.GO_ON if run.story.chapter == null else KitText.GO_ON_MAP, KitText.counted(KitText.TREE_LEFT % KitTree.points_left()) if spends else "", MenuLook.HONOR, _go_on, &"go_on")
 	elif run.story.is_on():
 		_row(KitText.AGAIN, "", MenuLook.TEXT, _go_to_station.bind(run.story.station, false, run.story.also), &"again")
 		stations = true
 	else:
 		_row(KitText.AGAIN, "", MenuLook.TEXT, go_again, &"again")
 	_two_columns((WIDTH - APART) * 0.5)
+	if spends and not held:
+		_row(KitText.counted(KitText.TREE_ROW % KitTree.points_left()), "", MenuLook.HONOR, campaign.tree.open.bind(ask_story), &"tree")
 	var due: StringName = run.practice.due()
 	if due != &"":
 		_row(KitText.PRACTICE_DUE % KitText.practice_name(due), "", MenuLook.TEXT, _practise_after.bind(due), KitPractice.icon(due))

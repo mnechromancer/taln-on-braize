@@ -477,6 +477,7 @@ func _whole_cycle(run_seed: int) -> void:
 				KitCycle.chosen = part
 				await _one(part.kits[0], run_seed * 100 + part.at)
 				print("      kits %s, got %s, knows %s, ways %s; Fused came %s, down %s; Well %d%%, got in %d, used %s, lights %s %s" % [part.kits, part.gains, part.lessons, part.ways, came, downed, shown_well, got_in, used_ways, went_for, "" if part.part != was else "NOT OVER"])
+				print("      so far %s" % [KitWorth.to_save(part.worth)])
 				if part.part == was:
 					break
 	said.append("%d live at the end" % part.people)
@@ -508,6 +509,7 @@ func _whole_final(run_seed: int) -> void:
 		KitFinal.take(last, policy.one_of(last.offer))
 	print("final: seed %d, %d years, %d places in %d:%02d, down %d times, %d down; the Well after each %s; gave up %s; got %s" % [run_seed, last.years(), last.legs,
 			int(last.seconds) / 60, int(last.seconds) % 60, last.downs, last.kills, " ".join(wells), last.lost, last.gains])
+	print("      did %s" % [KitWorth.to_save(last.worth)])
 	last = null
 
 

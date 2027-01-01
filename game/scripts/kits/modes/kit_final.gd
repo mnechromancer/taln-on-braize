@@ -41,6 +41,8 @@ class State:
 	var dice: int = 0
 	## The Well is dark, and he hasn't answered yet.
 	var asked: bool = false
+	## What he was asked for then: the same three if he leaves and comes back.
+	var asking: Array[StringName] = []
 	## What each thing he brought has done in it (KitWorth).
 	var worth: Dictionary[StringName, int] = {}
 	## His trees as they were when it began: points he moves later are for the campaign.
@@ -55,7 +57,7 @@ class State:
 		var texts := func(from: Array) -> Array: return from.map(func(one: StringName) -> String: return String(one))
 		return {"legs": legs, "well": well, "seconds": seconds, "kills": kills, "downs": downs, "hand": String(hand),
 				"lost": texts.call(lost), "gains": texts.call(gains), "offer": texts.call(offer), "dice": dice,
-				"asked": asked, "tree": tree, "worth": KitWorth.to_save(worth)}
+				"asked": asked, "asking": texts.call(asking), "tree": tree, "worth": KitWorth.to_save(worth)}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
@@ -76,6 +78,9 @@ class State:
 				made.offer.append(StringName(one))
 		made.dice = int(from.get("dice", 0))
 		made.asked = from.get("asked", false)
+		for one: Variant in from.get("asking", []):
+			if KitTree.is_node(StringName(one)):
+				made.asking.append(StringName(one))
 		made.worth = KitWorth.from_save(from.get("worth", {}))
 		if from.has("tree"):
 			made.tree.clear()
@@ -190,7 +195,7 @@ static func _some(from: Array[StringName], many: int, rng: RandomNumberGenerator
 
 ## What he can give for the Well: the biggest thing he has is always one of them. Nothing
 ## that something else of his needs: that one goes first.
-static func asks_for(of: State, kits: Array[StringName]) -> Array[StringName]:
+static func asks_for(of: State, kits: Array[StringName], did: Dictionary[StringName, int] = {}) -> Array[StringName]:
 	var all: Array[StringName] = things(of, kits).filter(func(id: StringName) -> bool:
 		return not KitTree.is_needed(StringName(String(id).get_slice(".", 0)), StringName(String(id).get_slice(".", 1)), rank.bind(of)))
 	if all.is_empty():
@@ -200,7 +205,18 @@ static func asks_for(of: State, kits: Array[StringName]) -> Array[StringName]:
 	dear.sort_custom(func(a: StringName, b: StringName) -> bool: return _worth(a) > _worth(b))
 	var out: Array[StringName] = [dear[0]]
 	all.erase(dear[0])
-	out.append_array(_some(all, TUNING.asks - 1, rng))
+	# The others are of those he has had something from, as far as they go (P2-181).
+	var used: Array[StringName] = all.filter(func(id: StringName) -> bool: return did.get(id, 0) >= TUNING.asks_from)
+	out.append_array(_some(used, TUNING.asks - 1, rng))
+	out.append_array(_some(all.filter(func(id: StringName) -> bool: return not out.has(id)), TUNING.asks - out.size(), rng))
+	return out
+
+
+## What each thing has done since he came, this place counted too.
+func did() -> Dictionary[StringName, int]:
+	var out: Dictionary[StringName, int] = state.worth.duplicate()
+	for id: StringName in run.worth.many:
+		out[id] = out.get(id, 0) + run.worth.many[id]
 	return out
 
 
@@ -364,7 +380,9 @@ func aim_text() -> String:
 
 ## The Well has just gone dark. True: he is asked, and nothing is over yet.
 func asks() -> bool:
-	if asks_for(state, kits_of(state, story)).is_empty():
+	if state.asking.is_empty():
+		state.asking = asks_for(state, kits_of(state, story), did())
+	if state.asking.is_empty():
 		return false
 	state.asked = true
 	keep(state)
@@ -376,6 +394,7 @@ func asks() -> bool:
 func go_on_without(id: StringName) -> void:
 	state.lost.append(id)
 	state.asked = false
+	state.asking.clear()
 	if run.hand:
 		run.hand.let_go()
 	give()

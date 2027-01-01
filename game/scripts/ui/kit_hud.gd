@@ -1162,9 +1162,9 @@ func _on_met(kind: StringName) -> void:
 
 
 func _on_combo(id: StringName, _at: Vector3, first: bool) -> void:
-	var words: Array = KitText.COMBOS[id]
+	var words: Array = KitText.COMBOS.get(id, KitText.PAIRS.get(id, []))
 	if first:
-		card(words[0] if names_things() else "", words[1], KitLook.PALETTE.color(&"honor"), &"", &"combo")
+		card(words[0] if names_things() else "", words[1], KitLook.PALETTE.color(&"honor") if not KitPair.is_one(id) else KitLook.elite_gold(), &"", &"combo" if not KitPair.is_one(id) else id)
 	elif names_things() and _warning_left <= 0.0:
 		# He has something to get out of otherwise, and one text to read is enough.
 		say(words[0])

@@ -114,6 +114,14 @@ func _check_offers() -> void:
 	_check("Or something for a kit that he hasn't bought", KitFinal.rank(&"earth", &"push", of) == 1 and KitTree.rank(&"earth", &"push") == 0, "")
 	var asks: Array[StringName] = KitFinal.asks_for(of, KitTree.KITS)
 	_check("What he can give up: three things he has, the dearest among them", asks.size() == 3 and asks[0] == &"meteor.slide", "%s" % [asks])
+	var did: Dictionary[StringName, int] = {}
+	var others: Array[StringName] = []
+	for id in KitFinal.things(of, KitTree.KITS):
+		if id != &"meteor.slide" and others.size() < 2 and KitFinal.asks_for(of, KitTree.KITS).size() == 3 and not KitTree.is_needed(StringName(String(id).get_slice(".", 0)), StringName(String(id).get_slice(".", 1)), KitFinal.rank.bind(of)):
+			others.append(id)
+			did[id] = KitFinal.TUNING.asks_from
+	asks = KitFinal.asks_for(of, KitTree.KITS, did)
+	_check("And two that did something for him, before any he has no use for", asks.size() == 3 and asks.has(others[0]) and asks.has(others[1]), "%s of %s" % [asks, others])
 	of.lost.append(&"meteor.slide")
 	_check("Without it he hasn't got it", KitFinal.rank(&"meteor", KitKnack.SLIDE, of) == 0, "")
 	var back: bool = false
@@ -256,6 +264,10 @@ func _check_question() -> void:
 	await _dark()
 	_check("The Well is dark: nothing is over, and he is asked", menu.asks == &"break" and not run.over and paused, "%s over %s" % [menu.asks, run.over])
 	_check("Three things he could do without, and yes", menu._rows.size() == 4 and menu.option_texts()[3].contains(KitText.FINAL_YES), "%s" % [menu.option_texts()])
+	var hud := run.get_node(^"KitHud") as KitHud
+	var says: Array = menu.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	_check("Nothing else is on the screen, and both answers say what comes of them", not hud.visible and says.has(menu.final.yes_line(run.story.final.years())) and says.has(KitText.FINAL_NO % roundi(KitFinal.TUNING.well_again * 100.0)), "%s" % [says])
+	_check("He is asked for the same three if he leaves", KitFinal.kept().asking == of.asking and of.asking.size() == 3, "%s" % [KitFinal.kept().asking])
 	_check("In the words it is about", (menu._column.get_child(0) as Label).text == KitText.FINAL_ASK, (menu._column.get_child(0) as Label).text)
 	var before: int = KitFinal.things(of, KitTree.KITS).size()
 	menu.press(3)
@@ -273,6 +285,7 @@ func _check_question() -> void:
 	menu.press(0)
 	await _ticks(3)
 	_check("No: on in the same run, without that one", not run.over and not paused and of.lost.size() == 1 and KitFinal.things(of, KitTree.KITS).size() == before - 1, "%s" % [of.lost])
+	_check("The HUD is back", hud.visible and of.asking.is_empty(), "")
 	_check("The Well burns again, and whoever stood at it is gone", is_equal_approx(run.well_health, run.tuning.well_health * KitFinal.TUNING.well_again) and swarm.query_count_in_radius(run.well_at(), 20.0) == 0, "%.0f, %d" % [run.well_health, swarm.query_count_in_radius(run.well_at(), 20.0)])
 	_check("So is everybody else, and the waves begin as they did here", swarm.get_alive_count() == 0 and run.wave == KitFinal.TUNING.waves and run._next_wave > KitFinal.TUNING.rests - 1.0, "%d, wave %d" % [swarm.get_alive_count(), run.wave])
 	_check("What he gave up is out of his hands", not run.kit(StringName(String(of.lost[0]).get_slice(".", 0))).known.get(StringName(String(of.lost[0]).get_slice(".", 1)), false), "%s" % [of.lost])

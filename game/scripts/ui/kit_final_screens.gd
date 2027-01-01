@@ -107,8 +107,8 @@ func _ask_offer(of: KitFinal.State) -> void:
 
 
 ## "312 down": what he would give up has done that much since he came.
-func _has_done(of: KitFinal.State, id: StringName) -> String:
-	var many: int = of.worth.get(id, 0) + menu.run.worth.many.get(id, 0)
+func _has_done(_of: KitFinal.State, id: StringName) -> String:
+	var many: int = menu.run.story.final.did().get(id, 0)
 	return KitWorth.said(id, many) if many > 0 else ""
 
 
@@ -148,25 +148,37 @@ func _ask_break() -> void:
 	var of: KitFinal.State = run.story.final.state
 	if run.hand:
 		run.hand.let_go()
+	var hud := run.get_node(^"KitHud") as KitHud
+	hud.visible = false
 	menu._open(&"break", KitText.FINAL_ASK, "")
 	menu._column.add_child(MenuLook.label(KitText.counted(KitText.FINAL_DARK % run.story.final.years()), 17, MenuLook.TEXT))
-	var things: Array[StringName] = KitFinal.asks_for(of, KitFinal.kits_of(of, run.story))
-	menu._column.add_child(MenuLook.label(KitText.FINAL_NO, 20, MenuLook.HONOR))
+	var things: Array[StringName] = of.asking
+	menu._column.add_child(MenuLook.label(KitText.FINAL_NO % roundi(KitFinal.TUNING.well_again * 100.0), 20, MenuLook.HONOR))
 	menu._beside()
 	menu._half = floorf((WIDE - KitMenu.APART * (things.size() - 1)) / things.size())
 	for i in things.size():
-		_card(-1, things[i], of, run.story.final.go_on_without.bind(things[i]), _has_done(of, things[i]))
+		_card(-1, things[i], of, func() -> void:
+			hud.visible = true
+			run.story.final.go_on_without(things[i]), _has_done(of, things[i]))
 	menu._into = menu._column
-	menu._add_row(MenuLook.button(KitText.FINAL_YES, KitMenu.WIDTH, &"closed", KitText.FINAL_YES_LINE), func() -> void: run.finish(Cycle.Outcome.CLOSED))
+	menu._add_row(MenuLook.button(KitText.FINAL_YES, KitMenu.WIDTH, &"closed", yes_line(run.story.final.years())), func() -> void: run.finish(Cycle.Outcome.CLOSED))
 	menu._rows[-1].add_theme_color_override(&"font_color", KitLook.foe_light())
 	menu._rows[0].grab_focus()
 	menu.wait_for_him(KitFinal.TUNING.waits)
+
+
+## What it is worth if he stops here.
+func yes_line(years: int) -> String:
+	var best: int = Meta.state().final_best
+	return KitText.counted(KitText.FINAL_YES_LINE % years if best == 0 else KitText.FINAL_YES_BEST % [years, best] if years <= best else KitText.FINAL_YES_LONGEST % years)
 
 
 func _done(of: KitFinal.State) -> void:
 	menu._open(&"end", KitText.counted(KitText.FINAL_DONE % of.years()), "")
 	if not of.only_try and of.years() >= Meta.state().final_best and Meta.state().final_times > 1:
 		menu._column.add_child(MenuLook.label(KitText.FINAL_DONE_BEST, 18, KitLook.elite_gold()))
+	elif Meta.state().final_best > of.years():
+		menu._column.add_child(MenuLook.label(KitText.counted(KitText.FINAL_BEST % Meta.state().final_best), 16, MenuLook.DIM))
 	of.well = 0.0
 	var facts: HBoxContainer = _facts()
 	facts.add_child(MenuLook.fact(&"time", KitText.END_TIME % [int(of.seconds) / 60, int(of.seconds) % 60]))

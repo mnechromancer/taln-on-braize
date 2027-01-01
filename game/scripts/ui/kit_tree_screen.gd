@@ -13,6 +13,8 @@ const SQUARE := 54.0
 const BETWEEN := 8
 const PIP := 6.0
 const ABOUT_HIGH := 78.0
+const STEP_HIGH := 18.0
+const STEP_TEXT := 13
 
 ## After he has tried something out the start screen goes straight on to his kits.
 static var comes_back: bool = false
@@ -45,6 +47,7 @@ func open(back: Callable, on: StringName = &"") -> void:
 			facts.add_child(MenuLook.label(KitText.counted(KitText.TRY_SHORT % KitTree.trial_lacks()) if KitTree.trial_lacks() > 0 else KitText.TRY_ROWS, 17, MenuLook.DIM))
 	else:
 		facts.add_child(MenuLook.fact(&"points", KitText.counted(KitText.TREE_LEFT % left), MenuLook.HONOR if left > 0 else MenuLook.DIM))
+	facts.add_child(MenuLook.label(KitText.TREE_PIPS, MenuLook.LINE_SIZE, MenuLook.DIM))
 	menu._column.add_child(facts)
 	var all := HBoxContainer.new()
 	all.add_theme_constant_override(&"separation", KitMenu.APART)
@@ -67,6 +70,8 @@ func open(back: Callable, on: StringName = &"") -> void:
 			into.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			head.add_child(into)
 		for row: Array in KitTree.ROWS[kit]:
+			if row != KitTree.ROWS[kit][0]:
+				column.rows.add_child(_step_to(kit, KitTree.ROWS[kit].find(row), has.has(kit)))
 			var line := HBoxContainer.new()
 			line.alignment = BoxContainer.ALIGNMENT_CENTER
 			line.add_theme_constant_override(&"separation", BETWEEN)
@@ -143,6 +148,27 @@ func kits() -> Array[StringName]:
 		if not out.has(kit) and KitTree.spent(kit) > 0:
 			out.append(kit)
 	return out
+
+
+## What stands between two rows: a lock and how many points more, or a line once the next
+## one is open (P2-181).
+func _step_to(kit: StringName, row: int, has_kit: bool) -> Control:
+	var more: int = KitTree.tuning.rows[row] - KitTree.spent(kit, row)
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.custom_minimum_size.y = STEP_HIGH
+	if not has_kit or KitTree.on_trial or more <= 0:
+		var thread := ColorRect.new()
+		thread.color = Color(menu.run.kit(kit).color(), 0.45) if has_kit else MenuLook.WAITS
+		thread.custom_minimum_size = Vector2(2.0, STEP_HIGH)
+		line.add_child(thread)
+		return line
+	line.add_theme_constant_override(&"separation", 6)
+	var lock: KitIcon = KitIcons.image(&"shut", 1)
+	lock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(lock)
+	line.add_child(MenuLook.label(KitText.counted(KitText.TREE_MORE % more), STEP_TEXT, MenuLook.DIM))
+	return line
 
 
 func _square(kit: StringName, node: StringName, has_kit: bool, back: Callable) -> Button:
@@ -269,7 +295,7 @@ class Column extends PanelContainer:
 		style.border_width_top = 2
 		add_theme_stylebox_override(&"panel", style)
 		rows = VBoxContainer.new()
-		rows.add_theme_constant_override(&"separation", 14)
+		rows.add_theme_constant_override(&"separation", 6)
 		add_child(rows)
 
 

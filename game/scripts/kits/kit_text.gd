@@ -730,6 +730,7 @@ const NOT_BY_HIM := "You can't pick your kit here"
 const KIT_BACK := "A Fortress is down, so you have this kit from an earlier station too. It fights by itself until you take it. {switch}."
 const FELL_THROUGH := "You fell through and hurt yourself. {space}, and you're up"
 const GO_ON := "Go on to the stations"
+const GO_ON_MAP := "Go on"
 const TO_START := "Start screen"
 const BACK := "Back"
 
@@ -1259,11 +1260,12 @@ const MODES_SHUT := "Hold all nine places in the campaign first."
 ## The campaign's screen.
 const CAMPAIGN_FIRST := "You are at the Shelf. Every place gives you points for your kits."
 const CHAPTER_POINTS: Dictionary[int, String] = {1: "First quiet", 2: "A Fortress", 4: "The Thunderclast", 8: "Back there, with less"}
+const CHAPTER_HERE := "Points here"
 const CHAPTER_SHUT := "You get there after %s."
 const CHAPTER_AND := " and "
 const CHAPTER_KIT := "You come to %s here."
 const CHAPTER_BEEN := "You Held it."
-const CAMPAIGN_MORE := "More"
+const CAMPAIGN_MORE := "Talks, moments, more"
 const CAMPAIGN_MORE_LINE := "What you two have said, your best moments, the whole way"
 
 ## A kit's tree (KitTree).
@@ -1280,12 +1282,15 @@ const TREE_ONE_BACK := "Right button: one of them back."
 const TREE_NOT_BACK := "You have something that needs it."
 const TREE_NEEDS := "You need %s first."
 const TREE_SHUT := "Put %d points into what is over it first."
+## Between two rows, beside a lock.
+const TREE_MORE := "%d points more"
+const TREE_PIPS := "one square, one point"
 const TREE_SHORT := "You need %d points more."
 const TREE_BUY := "Press to take it."
 const TREE_NO_KIT := "You come to this kit at %s."
 const TREE_ALL_BACK := "Take it all back"
 const TREE_ON := "Back to the fight"
-const TREE_HARDER: Array[String] = ["Harder", "With %s you hit almost a third harder, and nothing takes as long."]
+const TREE_HARDER: Array[String] = ["Harder", "With %s you hit almost a third harder, and you wait less for each button."]
 const MORE: Dictionary[StringName, Array] = {
 	&"wide": ["Wider", "You hit whoever stands a quarter farther off when you land."],
 	&"thorns": ["Quicker", "You throw thorns a third faster."],
@@ -1301,11 +1306,21 @@ const TRY_COSTS := "It costs %d points."
 const TRY_KEEP := "Put my points in like this"
 const TRY_SHORT := "You need %d points more for that."
 const TRY_ROWS := "Something needs more points in the rows over it."
-const TRY_DONE := "Done"
+const TRY_DONE := "Back to the campaign"
 const POINTS_NOW := "{f}   %d points"
 const GAIN_POINTS := "%d points for your kits"
 ## What each thing he put points into has done (KitWorth).
-const WORTH: Dictionary[String, String] = {"down": "%s down", "ill": "%s sick", "mended": "%s mended"}
+const WORTH: Dictionary[String, String] = {"down": "%s down", "ill": "%s sick", "mended": "%s mended", "motes": "%s motes"}
+## What two of his kits do together (KitPair).
+const PAIRS: Dictionary[StringName, Array] = {
+	&"pair.sown": ["Sown ground", "You leave spores wherever you land fast."],
+	&"pair.anvil": ["Anvil", "Land fast near a wall or a tower of yours. You crush whoever is between you and it."],
+	&"pair.levy": ["Levy", "Hit ten of them with one landing, and two hounds come to you for a while."],
+	&"pair.moss": ["Moss", "Whoever comes up to your walls and towers falls sick."],
+	&"pair.glean": ["Gleaning", "You get motes for soldiers from everyone who bursts."],
+	&"pair.garrison": ["Garrison", "Four soldiers stand by each tower you raise, for a while."],
+}
+const PAIRS_TITLE := "Together"
 const WORTH_POINTS := "What your points did"
 const WORTH_PICKS := "What your picks did"
 const WORTH_FAR := "%s with it so far."
@@ -1327,9 +1342,12 @@ const FINAL_WELL: Array[String] = ["The Well", "You get a third of it back."]
 const FINAL_BACK := "You get it back"
 const FINAL_WITHOUT := "You gave up"
 const FINAL_DARK := "The Well is dark, after %d years."
-const FINAL_NO := "No. You go on, without one of these:"
+const FINAL_NO := "No. You get %d%% of the Well back, and give up one of these:"
 const FINAL_YES := "Yes"
-const FINAL_YES_LINE := "It ends here."
+## With how long he has been there, and his longest beside it.
+const FINAL_YES_LINE := "It ends here, at %d years."
+const FINAL_YES_BEST := "It ends here, at %d years. Your longest is %d."
+const FINAL_YES_LONGEST := "It ends here, at %d years. You have never been there longer."
 const FINAL_DONE := "%d years"
 const FINAL_DONE_BEST := "Longer than ever before."
 const FINAL_STOP_LINE := "It waits for you on the first screen."
@@ -1342,14 +1360,23 @@ const RUN_KIT_LINE := "You begin with it. Everything else you get on the way."
 const RUN_FIRST := "%s\nIt comes with %s."
 const RUN_MORE := "%d more after this."
 const RUN_NEW_KIT := "A new kit"
+## Under a card: what of his it goes with, and that it doesn't come often.
+const RUN_WITH := "Goes with %s"
+const RUN_RARE := "%s, rare"
+## Three others instead of those he has before him.
+const RUN_OTHERS := "Three others"
+const RUN_OTHERS_LINE := "You can do that %d times more."
+const RUN_OTHERS_ONCE := "You can do that once more."
+const RUN_LEAST := "It's over below %d"
+const RUN_DAYS := "%d days to teach there"
 const RUN_NEXT := "where?"
 const RUN_LEVEL := "Level %d of %d"
 const RUN_LEVEL_LINE := "Each level: 12% more of them, and all of them tougher."
 const RUN_LEVEL_OPEN := "You can begin at level %d now."
 const RUN_OVER := "Begin again at level %d"
 const RUN_TOO_FEW := "That is too few to go on. You bought them %s years."
-const RUN_KEEPS := "One lesson gets written down"
-const RUN_KEEPS_LINE := "People know it when you begin the next run."
+const RUN_KEEPS := "Write down one lesson"
+const RUN_KEEPS_LINE := "You pick which. People know it from the start in your next run."
 const RUN_PLACES: Dictionary[StringName, String] = {
 	&"eleven": "A town. Get out of the storms, or up over them.",
 	&"lake": "Huts by a lake. People fetch fish while it's out.",
@@ -1359,10 +1386,10 @@ const RUN_PLACES: Dictionary[StringName, String] = {
 }
 ## What is harder at a place, and what he gets for it.
 const TWISTS: Dictionary[StringName, Array] = {
-	&"usual": ["", "Nothing more"],
+	&"usual": ["", "As it always is"],
 	&"many": ["A third more of them come.", "You take two things more"],
-	&"stone": ["Their stones are much harder.", "You have one day more"],
-	&"early": ["You have one day less.", "You take one rare thing more"],
-	&"fused": ["Two more Fused come.", "You learn two ways from them"],
-	&"tough": ["Each of them takes a third more.", "200 people there come with you"],
+	&"stone": ["Their stones are much harder.", "One more day to teach"],
+	&"early": ["One day less to teach.", "One rare thing more"],
+	&"fused": ["Two more Fused come.", "You learn two ways"],
+	&"tough": ["All of them are tougher.", "200 people more"],
 }

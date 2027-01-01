@@ -296,6 +296,7 @@ func muster() -> void:
 		var at: Vector3 = taln.global_position + look * (how.muster_off - (0.0 if i < beside else 3.0)) + across * (i % beside - (beside - 1) * 0.5) * how.muster_apart
 		var unit: KitUnit = run.add_unit(sort, UNITS[sort], run.open_near(run.within_map(at, 1.0)), how.muster_seconds)
 		unit.is_free = true
+		unit.worth_as = KitTree.key(id, KitKnack.MUSTER)
 		unit.road = -1
 		unit.max_hp *= power()
 		unit.hp = unit.max_hp
