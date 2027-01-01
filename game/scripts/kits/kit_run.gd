@@ -346,6 +346,7 @@ func _ready() -> void:
 	thief = KitThief.new(self)
 	add_child(thief)
 	feel = KitFeel.new(self)
+	add_child(KitWarm.new())
 	hits = KitHits.new(self)
 	add_child(hits)
 	add_child(KitAims.new(self))

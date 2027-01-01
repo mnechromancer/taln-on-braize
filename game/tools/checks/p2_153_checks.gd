@@ -26,6 +26,7 @@ func _run() -> void:
 	await _check_spots()
 	Engine.physics_ticks_per_second = 60
 	await _check_between_runs()
+	await _check_warm()
 	print("\nMANUAL  On a screen with 120 pictures a second: the Thunderclast that runs, and a wall's rings from above while the mouse moves.")
 
 
@@ -225,3 +226,23 @@ func _check_spots() -> void:
 	await physics_frame
 	in_a_tick.append(KitLook.seen(taln))
 	_check("At a tick he is where he is", in_a_tick[1] == taln.global_position, "%s" % [in_a_tick])
+
+
+## What is only made later in a run has been there once before it begins (P2-185, KitWarm).
+func _check_warm() -> void:
+	KitWarm._had_shapes = false
+	await _fresh()
+	var warm: KitWarm = run.get_node(^"KitWarm")
+	var marks: Array[Node] = warm.find_children("*", "MeshInstance3D", false, false)
+	_check("Before a run: each mark that comes later is there, and nobody sees it", marks.size() == KitWarm.MARKS.size() and marks.all(func(mark: MeshInstance3D) -> bool: return not mark.visible), "%d" % marks.size())
+	run.fx.show_lane(OPEN, OPEN + Vector3(0.0, 0.0, -9.0), 1.0, 0.5)
+	run.fx.show_grip(OPEN, 3.0, 0.5)
+	run.fx.show_wheel(taln, Vector2(2.0, 4.0), 0.5, true)
+	var seen: Array = run.fx.find_children("*", "MeshInstance3D", false, false).filter(func(one: MeshInstance3D) -> bool: return one.visible and one.mesh is PlaneMesh) \
+			.map(func(one: MeshInstance3D) -> Shader: return (one.material_override as ShaderMaterial).shader)
+	_check("Before a run: they are the very ones he sees then", KitWarm.MARKS.all(func(shader: Shader) -> bool: return shader in seen), "%s" % [seen.map(func(shader: Shader) -> String: return shader.resource_path.get_file())])
+	for i in KitWarm.SHOWN + 2:
+		await process_frame
+	_check("Before a run: the shapes of the HUD have gone again", warm._shapes == null and warm.get_child_count() == KitWarm.MARKS.size() and not warm.is_processing(), "%d" % warm.get_child_count())
+	await _fresh()
+	_check("Before a run: and they don't come a second time", (run.get_node(^"KitWarm") as KitWarm)._shapes == null, "")

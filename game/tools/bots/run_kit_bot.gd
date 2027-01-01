@@ -20,6 +20,7 @@ extends SceneTree
 ## --record: keeps what it sounds like, as the engine mixes it. Without --fixed-fps, or it is too fast to hear.
 ## --told: prints when each new thing came.
 ## --pace: prints how long nothing went on round him (KitPace).
+## --firsts: prints which shaders are seen for the first time in the middle of a run (KitFirsts).
 ## --new: played by somebody who has only looked at the goal (KitNovice): --new=1 has found out about the held throw.
 ## --hard: how hard it is set (PlaySettings.hard). Without it easier, as for a player who hasn't chosen.
 ## --hurt: prints how hurt Taln was: the least Health he had, how long he had less than half, and what took it.
@@ -119,6 +120,7 @@ var autos: bool = false
 var grounds: bool = false
 var manners: bool = false
 var paces: bool = false
+var tells_firsts: bool = false
 var screen: bool = false
 var hears: bool = false
 var log_heard: bool = false
@@ -202,6 +204,8 @@ func _run() -> void:
 			manners = true
 		elif arg == "--pace":
 			paces = true
+		elif arg == "--firsts":
+			tells_firsts = true
 		elif arg == "--screen":
 			screen = true
 			# As big as people play it: a window without a head is 64 pixels wide.
@@ -675,12 +679,15 @@ func _one(first: StringName, run_seed: int) -> void:
 		else:
 			menu.press(run.story.open_stations().find(station))
 	else:
+		# With the three modes the kits have a screen of their own and come first there.
+		var before: int = KitMenu.FIRST_KIT
 		if KitTree.tuning.on:
 			menu.ask_free()
 			menu._held = 0.0
-		menu.press(KitMenu.FIRST_KIT + (KITS.find(first) if first != &"all" else KITS.size()))
+			before = 0
+		menu.press(before + (KITS.find(first) if first != &"all" else KITS.size()))
 	await process_frame
-	if run.hand == null:
+	if run.hand == null or (first != &"all" and way == null and part == null and last == null and not station and run.hand.id != first):
 		push_error("The run didn't begin.")
 		failed += 1
 		run.queue_free()
@@ -696,6 +703,11 @@ func _one(first: StringName, run_seed: int) -> void:
 		pace = KitPace.new()
 		run.add_child(pace)
 		pace.set_up(run)
+	var firsts: KitFirsts
+	if tells_firsts:
+		firsts = KitFirsts.new()
+		run.add_child(firsts)
+		firsts.set_up(run)
 	var look: KitScreen
 	if screen:
 		look = KitScreen.new()
@@ -809,6 +821,8 @@ func _one(first: StringName, run_seed: int) -> void:
 					his.raised, his.lost, his.ranks.many_covered, his.ranks.many_mended, his.ranks.many_ducked])
 	if paces:
 		print(pace.line())
+	if tells_firsts:
+		print(firsts.line())
 	if manners:
 		print(watch.line())
 	if screen:

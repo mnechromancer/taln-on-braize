@@ -624,7 +624,7 @@ const STORY_MARKS := ["You haven't made a mark on your wall yet.", "You've made 
 const STORY_ALL := "You've been to all nine."
 const STORY_AGAIN := "Begin the story again"
 const STORY_AGAIN_ROW := "Clears your nine stations. You're asked first."
-const STORY_AGAIN_LINE := "You go back to the first station. What you've Held is gone then, your marks too, and whatever your kits got for it."
+const STORY_AGAIN_LINE := "You go back to the first station, without your marks, your points and what you've Held. You're told again how things work. You keep what you've reached in the other two modes."
 const STORY_KEEP := "No, keep them"
 ## He gives up a memory for a kit's strength (P2-54).
 const GIVE_TITLE := "You can give up a memory"

@@ -1963,6 +1963,17 @@ Two readers went through v2.87 to v2.89 looking for what a player would run into
 | 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
 | 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
 
+### v2.96 — 2027-01-01 (P2-185: what two logs of build 42 showed)
+
+Jamison played a Desolation run and the Final Desolation on the Mac (build 42). The logs of his first place and the hold after it showed the first two.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In a Desolation run a Fortress that falls gives him no kits. He has what he picked, whatever he has Held on Braize | `KitStory._on_outpost_fell` | He began with one kit and had all four after 46 seconds: the rule that gives him his other kits back at a station did it there too. Bots and checks begin with nothing Held, so none of them ever saw it |
+| 2 | The marks on the ground that are only made in the middle of a run (a lane, the ring of the one under the ground, a turning Fortress's) and every kind of shape the HUD draws are got ready by the graphics card before a run begins | `KitWarm` | One picture took 628 ms, in the ten seconds in which the first Skater marks its lane. The engine's own count says that the card got one thing ready right then, and none with this. That it was the same on his Mac isn't measured |
+| 3 | A log says which mode a run was and what he had in it, each picture that took longer than 120 ms and what was on, each point he earned, when he was asked whether he breaks and what he gave up | `KitRunLog` | From the two logs nobody could tell a place of a Desolation run from a run on its own, or a hold from the Final Desolation |
+| 4 | "Begin the story again" tells him again how things work, and says before it that the other two modes stay as they are | `MetaState.begin_story_again`, `KitText.STORY_AGAIN_LINE` | "Would like to start from scratch for that." The goal of the first station wouldn't have said how to get a Fortress down, since he knew it once |
+
 ### v2.95 — 2027-01-01 (P2-184: twice as many of them, for one more point)
 
 He asked for a campaign with payoffs he can feel. Bots that play like somebody new Held 27 of 27 stations at the first try, and he himself was never down in nine runs, so what he buys had nothing to show itself against. A first version, not ruled. `twice` in `kit_tree_tuning.tres`; 1 takes it away.

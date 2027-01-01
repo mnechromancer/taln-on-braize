@@ -463,10 +463,13 @@ func _on_outpost_fell(_stone: KitFoeStone) -> void:
 		talk.moment(StringName(station.id + ".fortress"), tuning.fortress_after)
 	if station.says_how:
 		Meta.state().know_kit_hint(_how())
+	_send_ghosts_off()
+	# Not in the Desolations: there he has what he picked, whatever he has Held here.
+	if run.cycle:
+		return
 	var missing: Array[StringName] = kits_from_before().filter(func(id: StringName) -> bool: return not run.kit(id).owned)
 	var left: int = run.outposts.filter(func(one: KitFoeStone) -> bool: return not one.is_down).size()
 	run.progress.give_back(missing.slice(0, ceili(missing.size() / (left + 1.0))))
-	_send_ghosts_off()
 
 
 func _on_ended(outcome: Cycle.Outcome) -> void:

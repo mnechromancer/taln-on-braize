@@ -168,8 +168,10 @@ func _check_found() -> void:
 	_check("No Muster without the call it is on", not KitRogue._could(of).has(KitTree.key(&"summon", KitKnack.MUSTER)), "")
 	of.gains.append(KitTree.key(&"summon", &"call"))
 	_check("With it there is", KitRogue._could(of).has(KitTree.key(&"summon", KitKnack.MUSTER)), "")
+	meta.know_kit_hint(&"well")
 	meta.begin_story_again()
 	_check("The story from the beginning leaves his runs alone", meta.cycle_level == 1, "%d" % meta.cycle_level)
+	_check("And he is told how things work again", meta.know_kit_hint(&"well"), "%s" % [meta.kit_hints])
 
 
 func _check_after() -> void:
@@ -286,6 +288,11 @@ func _check_fight() -> void:
 	_check("What he bought in the campaign isn't there", not run.earth().owned and run.story.chapter == null, "")
 	_check("And nothing new comes by itself", run.progress._next().is_empty(), "")
 	_check("Its place stands where he picked it", run.story.station.id == &"lake" and of.place() == &"lake", "")
+	for stone in run.outposts:
+		stone.hurt(99999.0, stone.global_position)
+	await _ticks(30)
+	_check("With its Fortresses down he still has that one, whatever he has Held on Braize", run.outposts.all(func(stone: KitFoeStone) -> bool: return stone.is_down) and run.owned_kits() == [run.meteor()],
+			"%s" % [run.owned_kits().map(func(kit: Kit) -> StringName: return kit.id)])
 
 
 func _check_hold() -> void:

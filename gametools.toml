@@ -1961,8 +1961,9 @@ watch = [
 
 [suites.p2_153]
 script = "game/tools/checks/p2_153_checks.gd"
-about = "nothing on the four-kit run moves in jerks between two ticks: five pictures to a tick, and Thunderclasts, rings for a throw, a wall and his army, an elite's picture and the dark spots have to have moved in each; and it is dark from one run to the next until the map stands"
+about = "nothing on the four-kit run moves in jerks between two ticks: five pictures to a tick, and Thunderclasts, rings for a throw, a wall and his army, an elite's picture and the dark spots have to have moved in each; it is dark from one run to the next until the map stands; and marks that come later are got ready before a run"
 watch = [
+    "game/scripts/render/kit_warm.gd",
     "game/scripts/ui/kit_curtain.gd",
     "game/scripts/ui/kit_menu.gd",
     "game/scripts/station/station_ground.gd",

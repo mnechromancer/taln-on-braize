@@ -590,9 +590,11 @@ func look_at_land(map: StringName) -> bool:
 	return true
 
 
-## His story from the first station, with no marks.
+## His story from the first station, with no marks. He is told how things work again, as
+## somebody new is (P2-185).
 func begin_story_again() -> void:
 	_forget_story()
+	kit_hints.clear()
 	_changed()
 
 

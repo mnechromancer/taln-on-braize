@@ -18,6 +18,7 @@ func _run() -> void:
 	telemetry.enabled = true
 	await _check_a_run()
 	await _check_left()
+	await _check_modes()
 	telemetry.enabled = false
 	telemetry.directory = Telemetry.DIR
 	_clear()
@@ -31,6 +32,8 @@ func _clear() -> void:
 
 func _lines(path: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if telemetry._file:
+		telemetry._file.flush()
 	for line in FileAccess.get_file_as_string(path).split("\n", false):
 		out.append(JSON.parse_string(line))
 	return out
@@ -126,3 +129,68 @@ func _check_left() -> void:
 	var lines: Array[Dictionary] = _lines(path)
 	_check("A run he leaves keeps what it had, and says he left", _of(lines, "kit_begin").size() == 1
 			and _of(lines, "came").size() == 4 and lines[-1].ev == "abandoned", str(lines[-1]))
+
+
+## A log says which mode it is from, and where the picture stood still (P2-185).
+func _check_modes() -> void:
+	print("--- which mode it was, and a picture that stood still")
+	await _fresh(&"meteor", true)
+	var free: String = telemetry.path
+	await _ticks(10)
+	OS.delay_msec(200)
+	await _ticks(6)
+	var lines: Array[Dictionary] = _lines(free)
+	_check("A run in free play says so", _of(lines, "kit_begin")[0].get("mode", "") == "free", str(_of(lines, "kit_begin")))
+	var froze: Array[Dictionary] = _of(lines, "froze").filter(func(one: Dictionary) -> bool: return one.ms >= 200.0 and one.t > 0.1)
+	_check("It says when a picture took so long that he saw it, and what was on", froze.size() == 1 and froze[0].hand == "meteor" and froze[0].has("compiled") and froze[0].has("alive"), str(_of(lines, "froze")))
+	KitTree.tuning.on = true
+	KitRogue.on = true
+	var of := KitCycle.State.new()
+	KitRogue.begin(of)
+	KitRogue.take_first(of, &"plague")
+	KitRogue.go_to(of, &"ferry.usual")
+	of.part = KitCycle.Part.FIGHT
+	of.gains.append(&"plague.burst")
+	await _in(KitCycle.map_of(of), func(menu: KitMenu) -> void: menu.cycle.begin(of))
+	var begin: Dictionary = _of(_lines(telemetry.path), "kit_begin")[0]
+	_check("One of a Desolation run says how far he is and what he has", begin.get("mode", "") == "desolation" and begin.at == 1.0 and begin.has_kits == "plague" and "plague.burst" in begin.has, str(begin))
+	for one in KitTree.stations().stations:
+		meta.stations_held.append(one.id)
+	meta.tree = {&"meteor.cairn": 1, &"earth.push": 1} as Dictionary[StringName, int]
+	var last: KitFinal.State = KitFinal.fresh()
+	await _in(KitFinal.place(last).map, func(_menu: KitMenu) -> void: run.story.begin_final(last))
+	begin = _of(_lines(telemetry.path), "kit_begin")[0]
+	_check("One of the Final Desolation too, with his trees", begin.get("mode", "") == "final" and begin.at == 1.0 and begin.tree.get("earth.push", 0.0) == 1.0, str(begin))
+	run._hurt_well(9999.0)
+	var asked: Array[Dictionary] = _of(_lines(telemetry.path), "asked")
+	paused = false
+	_check("And when he was asked", asked.size() == 1 and asked[0].get("for", "") != "", str(asked))
+	var gives: StringName = last.asking[0]
+	run.story.final.go_on_without(gives)
+	_check("And what he gave up", _of(_lines(telemetry.path), "gave_up").map(func(one: Dictionary) -> String: return one.what) == [String(gives)], str(_of(_lines(telemetry.path), "gave_up")))
+	meta.wipe()
+	await _in(&"stones", func(_menu: KitMenu) -> void: run.story.begin(KitTree.stations().stations[0]))
+	begin = _of(_lines(telemetry.path), "kit_begin")[0]
+	_check("One of the campaign as well", begin.get("mode", "") == "campaign" and begin.points == 0.0 and not begin.twice, str(begin))
+	run.story.chapter.earned.emit(KitTree.Point.HELD)
+	_check("With each point as he earns it", _of(_lines(telemetry.path), "point").size() == 1, str(_of(_lines(telemetry.path), "point")))
+	KitTree.tuning.on = false
+	KitRogue.on = false
+
+
+## A run on that map, begun like that.
+func _in(map: StringName, begins: Callable) -> void:
+	paused = false
+	Engine.time_scale = 1.0
+	run.queue_free()
+	await process_frame
+	run = (load(KitMapLayout.scene_of(map)) as PackedScene).instantiate()
+	root.add_child(run)
+	hands = run.hands
+	hands.by_player = false
+	var menu: KitMenu = run.get_node(^"KitMenu")
+	await process_frame
+	menu._shut()
+	begins.call(menu)
+	menu._shut()
+	await _ticks(6)
