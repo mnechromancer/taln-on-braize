@@ -90,6 +90,8 @@ var knacks_due: Array[StringName] = []
 ## The campaign (P2-176, KitTree): what he has put his points into, how often, and what each
 ## chapter has given him so far, one bit a point (KitTree.Point).
 var tree: Dictionary[StringName, int] = {}
+## What each thing in it has done so far (KitWorth), also if he has taken it back since.
+var worth: Dictionary[StringName, int] = {}
 var chapters: Dictionary[StringName, int] = {}
 ## The Final Desolation he is in (P2-177, KitFinal.State), the most years he ever held out
 ## in one, how many places he had behind him then, and how many he has been through.
@@ -431,6 +433,19 @@ func set_node(id: StringName, many: int) -> void:
 	_changed()
 
 
+## All of them at once, as he tried them out.
+func set_tree(all: Dictionary[StringName, int]) -> void:
+	tree = all.duplicate()
+	_changed()
+
+
+## What they did in a run goes to what they have done before.
+func add_worth(more: Dictionary[StringName, int]) -> void:
+	for id in more:
+		worth[id] = worth.get(id, 0) + more[id]
+	_changed()
+
+
 ## All of his points back.
 func clear_tree() -> void:
 	tree.clear()
@@ -605,6 +620,7 @@ func _forget_story() -> void:
 	knacks.clear()
 	knacks_due.clear()
 	tree.clear()
+	worth.clear()
 	chapters.clear()
 	past_best.clear()
 	march = {}
@@ -746,6 +762,7 @@ func load_state() -> void:
 		var put: Dictionary = d.get("tree", {})
 		for id: String in put:
 			tree[StringName(id)] = int(put[id])
+		worth = KitWorth.from_save(d.get("worth", {}))
 		var gave: Dictionary = d.get("chapters", {})
 		for id: String in gave:
 			chapters[StringName(id)] = int(gave[id])
@@ -883,6 +900,7 @@ func save() -> void:
 		"knacks": _named(knacks),
 		"knacks_due": knacks_due.map(func(id: StringName) -> String: return String(id)),
 		"tree": _named(tree),
+		"worth": _named(worth),
 		"chapters": _named(chapters),
 		"final": final,
 		"final_best": final_best,

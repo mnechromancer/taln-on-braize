@@ -78,6 +78,8 @@ func _set_up() -> void:
 ## Its own numbers again.
 func plain() -> void:
 	set(&"tuning", _made)
+	if run.worth:
+		run.worth.harder(self, 0)
 
 
 ## Everything back to a run's start.
@@ -132,6 +134,12 @@ func steps() -> int:
 
 func power() -> float:
 	return 1.0 + run.tuning.step_power * step
+
+
+## What strikes from here on is this one's doing, if it is one he can put points into
+## (KitWorth). Gives back what it was before, for afterwards.
+func counts_as(node: StringName) -> StringName:
+	return run.worth.now(KitTree.key(id, node))
 
 
 ## True while it goes on by itself.

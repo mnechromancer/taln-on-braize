@@ -166,6 +166,7 @@ func burst_wall(wall: KitWall) -> void:
 	var hits: int = 0
 	var met: Dictionary[KitFoeStone, bool] = {}
 	art = arts[KitKnack.BURST]
+	var was: StringName = counts_as(KitKnack.BURST)
 	for block: KitBlock in wall.blocks.duplicate():
 		if not is_instance_valid(block):
 			continue
@@ -176,6 +177,7 @@ func burst_wall(wall: KitWall) -> void:
 				met[foe] = true
 				foe.hurt(how.burst_damage * wall.blocks.size() * power(), here)
 		run.fx.puff(here + Vector3.UP, 16, KitLook.PALETTE.color(&"bone"), 11.0, 0.3)
+	run.worth.doing = was
 	art = 0
 	run.fx.ring(at, how.burst_radius + 2.0, color(), 0.35)
 	wall.flies = going
@@ -414,7 +416,9 @@ func _on_block_gone(structure: Structure, by_swarm: bool, wall: KitWall) -> void
 ## What they broke comes down on them (KitKnack.RUBBLE).
 func _falls_on_them(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
+	var was: StringName = counts_as(KitKnack.RUBBLE)
 	var hits: int = swarm.blast(at, how.rubble_radius, how.rubble_damage * power(), Damage.Type.KINETIC, how.rubble_push, how.rubble_lift, 2.5)
+	run.worth.doing = was
 	if hits >= how.worth_a_word:
 		did.emit(KitKnack.RUBBLE)
 	run.fx.ring(at, how.rubble_radius, color(), 0.3)
@@ -626,7 +630,9 @@ func _on_rose(_hits: int) -> void:
 func _up_with_stone(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	art = arts[KitKnack.STONE]
+	var was: StringName = counts_as(KitKnack.STONE)
 	var hits: int = swarm.blast(at, how.upstone_radius, how.upstone_damage * power(), Damage.Type.KINETIC, 4.0, how.upstone_lift, 2.0)
+	run.worth.doing = was
 	art = 0
 	swarm.stagger_in_radius(at, how.upstone_radius, how.upstone_stagger)
 	for foe: KitFoeStone in run.foe_stones_within(at, how.upstone_radius):

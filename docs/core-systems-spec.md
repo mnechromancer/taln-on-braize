@@ -1963,6 +1963,18 @@ Two readers went through v2.87 to v2.89 looking for what a player would run into
 | 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
 | 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
 
+### v2.91 — 2027-01-01 (P2-180: what his points did, and trying them out)
+
+His words for the campaign: "let players invest in specific kits and feel the payoffs". A first version, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Each thing in the trees counts what it did: who fell to it, and for Spores, Clouds, In the eye and Sick stones who fell ill, for the Lantern whom it mended. Wider counts only those he wouldn't have reached, Harder only those who would have stood. Quicker, Deeper, Bigger army and the call count nothing | `KitWorth` (`run.worth`), `SwarmServer.set_worth`, `set_worth_without`, `take_worths` | A point that is in a kit was only a number on a screen |
+| 2 | The end of a chapter shows the three that did most. So do the ends of the Final and of a Desolation run, over all their places | `KitWorth.facts`, `KitCampaignScreens.did` | The same |
+| 3 | The trees say of each thing he has what it has done so far, in the campaign and the Final together. It stays if he takes the point back | `MetaState.worth`, `KitTreeScreen.state_of` | He can tell what was worth it before he moves points |
+| 4 | "Will you break?" says under each thing he could give up what it has done since he came | `KitFinalScreens._has_done` | It is a harder question then |
+| 5 | "Try them out", beside the trees between two runs: practice with a crowd and his kits as they are, where everything in the trees is free and needs no row over it, only what it needs to do anything. F opens the trees. He can put his points in the way he has it there, if he has enough of them | `KitTree.begin_trial`, `KitPractice.trial_kits`, `KitProgress.is_trial`, `KitTreeScreen` | Somebody who saves eight points for the thing at the foot of a tree wants to have seen it |
+
 ### v2.89 — 2027-01-01 (P2-178: the Desolation run)
 
 Jamison: "Ok that last desolation is nuts. But good so far. Let's split things into a campaign mode …, a desolation run mode (roguelite), and a final desolation mode". The split is ruled. How each of the three works is a first version, nothing of it ruled. The five Desolations of v2.84 are the Desolation run now.

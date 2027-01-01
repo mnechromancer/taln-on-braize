@@ -112,12 +112,17 @@ func _act(delta: float) -> void:
 	_clock += delta
 	_cool -= delta
 	foul_left = maxf(0.0, foul_left - delta)
+	var was: StringName = run.worth.doing
 	if going:
+		run.earth().counts_as(EarthKit.WALK)
 		_walk(delta)
+		run.worth.doing = was
 		return
 	_up = minf(1.0, _up + delta * 3.0)
 	if _cool > 0.0 or _up < 1.0:
 		return
+	if run.earth().has_way(KitKnack.KEEP):
+		run.earth().counts_as(KitKnack.KEEP)
 	match sort:
 		&"thrower":
 			_throw()
@@ -125,6 +130,7 @@ func _act(delta: float) -> void:
 			_pound()
 		_:
 			_toll()
+	run.worth.doing = was
 
 
 func _power() -> float:

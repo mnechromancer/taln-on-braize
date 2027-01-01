@@ -423,6 +423,7 @@ func _done(of: KitCycle.State) -> void:
 		facts.add_child(MenuLook.fact(kind, KitText.FUSED[kind][0]))
 	if of.rogue:
 		_build(of)
+		menu.campaign.did(KitText.WORTH_PICKS, of.worth)
 		level = mini(of.level + int(through), KitRogue.level_most())
 		if level > of.level:
 			menu._column.add_child(MenuLook.label(KitText.RUN_LEVEL_OPEN % level, 18, KitLook.elite_gold()))

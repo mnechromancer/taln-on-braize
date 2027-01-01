@@ -328,6 +328,9 @@ func ask_start() -> void:
 	KitPractice.back_to = &""
 	if KitTree.tuning.on:
 		campaign.start()
+		if KitTreeScreen.comes_back:
+			KitTreeScreen.comes_back = false
+			campaign.tree.open(campaign.ask)
 		return
 	_open(&"start", KitText.START_TITLE, KitText.DAMAGED.get(Meta.state().damaged, KitText.START_LINE))
 	_two_columns((TILES_WIDTH - APART) * 0.5)
@@ -1061,6 +1064,8 @@ func _on_ended(outcome: Cycle.Outcome) -> void:
 	facts.add_theme_constant_override(&"h_separation", 26)
 	facts.add_theme_constant_override(&"v_separation", 8)
 	_line_of(KitText.GAIN_TITLE, end_gains(), MenuLook.HONOR)
+	if run.story.chapter:
+		_line_of(KitText.WORTH_POINTS, KitWorth.facts(run.worth.many, run), MenuLook.TEXT)
 	_line_of(KitText.END_BEST, end_best(), MenuLook.TEXT)
 	_column.add_child(facts)
 	for one in end_facts():

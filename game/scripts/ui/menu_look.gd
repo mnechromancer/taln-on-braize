@@ -167,7 +167,8 @@ static func tile(text: String, number: int, size: Vector2, picture: Control) -> 
 ## One of a few cards beside each other: its icon and name, a line about it that
 ## may be long, and at its foot what comes with it.
 static func card(text: String, number: int, size: Vector2, icon: StringName, line: String, foot: String, foot_icon: StringName, color: Color) -> Button:
-	var made: Button = button("%d   %s" % [number, text], size.x, icon)
+	# Without one where no number answers ("Will you break?").
+	var made: Button = button("%d   %s" % [number, text] if number > 0 else text, size.x, icon)
 	made.custom_minimum_size = size
 	made.add_theme_font_size_override(&"font_size", TILE_TEXT)
 	for state: StringName in [&"normal", &"pressed", &"disabled", &"hover"]:

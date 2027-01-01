@@ -106,12 +106,18 @@ func _ask_offer(of: KitFinal.State) -> void:
 	menu._rows[0].grab_focus()
 
 
-func _card(which: int, id: StringName, of: KitFinal.State, answer: Callable) -> void:
+## "312 down": what he would give up has done that much since he came.
+func _has_done(of: KitFinal.State, id: StringName) -> String:
+	var many: int = of.worth.get(id, 0) + menu.run.worth.many.get(id, 0)
+	return KitWorth.said(id, many) if many > 0 else ""
+
+
+func _card(which: int, id: StringName, of: KitFinal.State, answer: Callable, done: String = "") -> void:
 	var size := Vector2(menu._half, CARD_HIGH)
 	if id == KitFinal.WELL:
 		menu._add_row(MenuLook.card(KitText.FINAL_WELL[0], which + 1, size, &"well", KitText.FINAL_WELL[1], "", &"well", MenuLook.HONOR), answer)
 		return
-	menu.campaign.node_card(which, id if id != KitFinal.COMES_BACK else of.lost[-1], size, KitText.FINAL_BACK if id == KitFinal.COMES_BACK else "", answer)
+	menu.campaign.node_card(which, id if id != KitFinal.COMES_BACK else of.lost[-1], size, KitText.FINAL_BACK if id == KitFinal.COMES_BACK else done, answer)
 
 
 ## How it stands: the Well, how many places, how often he was down.
@@ -149,7 +155,7 @@ func _ask_break() -> void:
 	menu._beside()
 	menu._half = floorf((WIDE - KitMenu.APART * (things.size() - 1)) / things.size())
 	for i in things.size():
-		_card(-1, things[i], of, run.story.final.go_on_without.bind(things[i]))
+		_card(-1, things[i], of, run.story.final.go_on_without.bind(things[i]), _has_done(of, things[i]))
 	menu._into = menu._column
 	menu._add_row(MenuLook.button(KitText.FINAL_YES, KitMenu.WIDTH, &"closed", KitText.FINAL_YES_LINE), func() -> void: run.finish(Cycle.Outcome.CLOSED))
 	menu._rows[-1].add_theme_color_override(&"font_color", KitLook.foe_light())
@@ -168,6 +174,7 @@ func _done(of: KitFinal.State) -> void:
 	facts.add_child(MenuLook.fact(&"fell", KitText.END_KILLS % KitText.grouped(of.kills)))
 	facts.add_child(MenuLook.fact(&"down", KitText.downs(of.downs)))
 	_without(of)
+	menu.campaign.did(KitText.WORTH_POINTS, of.worth)
 	menu._row(KitText.AGAIN, "", MenuLook.HONOR, func() -> void: go_on(KitFinal.fresh(of.only_try)), &"again")
 	menu._row(KitText.TO_START, "", MenuLook.TEXT, menu._start_over, &"back")
 	menu._rows[0].grab_focus()

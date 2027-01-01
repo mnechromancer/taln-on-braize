@@ -2024,6 +2024,14 @@ watch = [
     "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/map/kits/",
 ]
 
+[suites.p2_180]
+script = "game/tools/checks/p2_180_checks.gd"
+about = "What each thing he put points into has done: whose blow it was, sick and mended too, where the numbers go, the screens"
+watch = [
+    "game/scripts/kits/", "game/scripts/ui/kit_tree_screen.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_final_screens.gd", "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/kit_menu.gd",
+    "game/scripts/meta/meta_state.gd", "game/data/tuning/kits/", "src/swarm/",
+]
+
 [suites.p2_173]
 script = "game/tools/checks/p2_173_checks.gd"
 about = "The cycle of Desolations: Fused with lights, six ways learned from them, teaching, a hold on Braize"

@@ -1292,8 +1292,23 @@ const MORE: Dictionary[StringName, Array] = {
 	&"deep": ["More stone", "You carry more stone, and you get it back faster."],
 	&"room": ["Bigger army", "You can have five more soldiers, and carry twice the light for them."],
 }
+## Trying them out in practice before he puts points in.
+const TRY := "Try them out"
+const TRY_FREE := "All of it is free here, and you keep none of it."
+const TRY_CARD := "Press {f} and take whatever you want to see."
+const TRY_NOW := "{f}   Your kits"
+const TRY_COSTS := "It costs %d points."
+const TRY_KEEP := "Put my points in like this"
+const TRY_SHORT := "You need %d points more for that."
+const TRY_ROWS := "Something needs more points in the rows over it."
+const TRY_DONE := "Done"
 const POINTS_NOW := "{f}   %d points"
 const GAIN_POINTS := "%d points for your kits"
+## What each thing he put points into has done (KitWorth).
+const WORTH: Dictionary[String, String] = {"down": "%s down", "ill": "%s sick", "mended": "%s mended"}
+const WORTH_POINTS := "What your points did"
+const WORTH_PICKS := "What your picks did"
+const WORTH_FAR := "%s with it so far."
 
 ## The Final Desolation (KitFinal).
 const FINAL_ABOUT := "You go from one of your nine places to the next, in no order, with your kits from the campaign. One Well has to last for all of them, and more of them come every time. Once it goes dark you are asked one thing. How hard you have set the game doesn't count here."

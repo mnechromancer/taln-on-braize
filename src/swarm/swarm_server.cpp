@@ -53,6 +53,8 @@ Vector2 fallback_direction(int p_index) {
 
 SwarmServer::SwarmServer() :
 		rng(std::random_device{}()) {
+	worth_without.fill(1.0);
+	worths.fill(0);
 	_allocate();
 }
 
@@ -1345,6 +1347,38 @@ void SwarmServer::set_art(int p_art) {
 	art = std::clamp(p_art, 0, 31);
 }
 
+void SwarmServer::set_worth(int p_worth, const Vector3 &p_from, double p_past) {
+	worth = std::clamp(p_worth, 0, WORTHS - 1);
+	worth_from = p_from;
+	worth_past = real_t(p_past);
+}
+
+void SwarmServer::set_worth_without(int p_striker, double p_share) {
+	ERR_FAIL_INDEX(p_striker, STRIKERS);
+	worth_without[p_striker] = std::clamp(p_share, 0.0, 1.0);
+}
+
+PackedInt32Array SwarmServer::take_worths() {
+	PackedInt32Array out;
+	out.resize(WORTHS);
+	for (int i = 0; i < WORTHS; ++i) {
+		out.set(i, worths[i]);
+		worths[i] = 0;
+	}
+	return out;
+}
+
+// Who has just fallen to a blow of so much, and had so much left before it.
+void SwarmServer::_count_worth(int p_index, double p_had, double p_took) {
+	if (striker > 0 && p_had > p_took * worth_without[striker]) {
+		++worths[striker];
+	}
+	if (worth > 0 && (worth_past <= 0.0f ||
+			Vector2(position[p_index].x - worth_from.x, position[p_index].z - worth_from.z).length_squared() > worth_past * worth_past)) {
+		++worths[worth];
+	}
+}
+
 int SwarmServer::take_enemy_arts(int p_index) {
 	if (!_stands(p_index)) {
 		return 0;
@@ -1974,7 +2008,12 @@ void SwarmServer::_hit(int p_index, double p_amount, int p_type, const Vector3 &
 		arts[p_index] |= 1u << art;
 	}
 	const int tier = std::clamp(type->get_tier(), 0, 1);
-	hp[p_index] -= _dulled(p_index, p_amount * type->get_resist(p_type) * tier_damage_mult[tier], striker);
+	const double had = hp[p_index];
+	const double took = _dulled(p_index, p_amount * type->get_resist(p_type) * tier_damage_mult[tier], striker);
+	hp[p_index] -= took;
+	if (had > 0.0 && hp[p_index] <= 0.0) {
+		_count_worth(p_index, had, took);
+	}
 	hit_flash[p_index] = tuning.is_valid() ? tuning->get_hit_flash_time() : 0.0;
 	// A struck enemy dies of the blow, not the disease.
 	blight_kill[p_index] = 0;
@@ -2434,6 +2473,9 @@ void SwarmServer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_striker"), &SwarmServer::get_striker);
 	ClassDB::bind_method(D_METHOD("set_art", "art"), &SwarmServer::set_art);
 	ClassDB::bind_method(D_METHOD("get_art"), &SwarmServer::get_art);
+	ClassDB::bind_method(D_METHOD("set_worth", "worth", "from", "past"), &SwarmServer::set_worth, DEFVAL(Vector3()), DEFVAL(0.0));
+	ClassDB::bind_method(D_METHOD("set_worth_without", "striker", "share"), &SwarmServer::set_worth_without);
+	ClassDB::bind_method(D_METHOD("take_worths"), &SwarmServer::take_worths);
 	ClassDB::bind_method(D_METHOD("take_enemy_arts", "index"), &SwarmServer::take_enemy_arts);
 	ClassDB::bind_method(D_METHOD("set_blight_striker", "striker"), &SwarmServer::set_blight_striker);
 	ClassDB::bind_method(D_METHOD("get_blight_striker"), &SwarmServer::get_blight_striker);

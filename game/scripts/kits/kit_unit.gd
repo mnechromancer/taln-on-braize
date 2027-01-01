@@ -151,6 +151,19 @@ func come_back() -> void:
 
 
 func _act(delta: float) -> void:
+	var was: StringName = run.worth.now(_counts_as())
+	_goes_on(delta)
+	run.worth.doing = was
+
+
+## Whose doing it is when this one brings somebody down (KitWorth).
+func _counts_as() -> StringName:
+	if army == null or not SummonKit.UNITS.has(sort):
+		return &""
+	return KitTree.key(army.id, KitKnack.MUSTER if is_free else sort)
+
+
+func _goes_on(delta: float) -> void:
 	swarm.set_striker(Kit.STRIKERS[&"summon"] if army and not is_free else Kit.STRIKERS[&"earth"] if sort == &"warden" else 0)
 	if army and not is_free and army.in_hand:
 		swarm.set_art(army.arts[SummonKit.GIANT if sort == &"giant" else Kit.RIGHT])

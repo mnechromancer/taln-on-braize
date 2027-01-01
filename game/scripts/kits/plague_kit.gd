@@ -36,6 +36,8 @@ var _far: Dictionary[int, int] = {}
 var _chain: int = 0
 ## This chain is his own doing, not that of the kit by itself.
 var _by_him: bool = false
+## Burst set it off, and not a thorn of his or a landing.
+var _by_burst: bool = false
 var _clock: float = 0.0
 var _husk_left: float = 0.0
 var _decoy_left: float = 0.0
@@ -290,6 +292,7 @@ func _they_saw(at: Vector3) -> void:
 	if ill > 0:
 		run.fx.ring(Vector3(at.x, 0.0, at.z), radius, color(), 0.4)
 		run.pop(KitText.FELL_ILL % ill, at + Vector3.UP * 1.2)
+	run.worth.add(KitTree.key(id, KitKnack.GAZE), ill)
 	if ill >= KitKnack.tuning.worth_a_word:
 		did.emit(KitKnack.GAZE)
 
@@ -312,6 +315,7 @@ func _pierce(slot: int, eye: bool, at: Vector3, dir: Vector3, thorn: Dictionary)
 		var amount: float = tuning.thorn_eye * power()
 		if swarm.is_enemy_infected(slot) and not run.foes.is_plated(slot):
 			_chain = 0
+			_by_burst = false
 			_by_him = not thorn.auto
 			burst(slot)
 			return
@@ -354,6 +358,9 @@ func burst(slot: int) -> void:
 	_chain += 1
 	best_chain = maxi(best_chain, _chain)
 	_lit[slot] = _clock
+	# Who was ill before any of it is the first, and it goes on from there so many times.
+	var far: int = _far.get(slot, 0)
+	var counted: StringName = run.worth.now(KitTree.key(id, KitKnack.OUTBREAK if far > 0 else BURST) if far > 0 or _by_burst else &"")
 	var was: int = art
 	art = arts[BURST] if _by_him else 0
 	var fell: bool = swarm.strike(slot, tuning.burst_big * power() if big else tuning.burst_damage, Damage.Type.BLIGHT, Vector3.ZERO)
@@ -361,8 +368,6 @@ func burst(slot: int) -> void:
 		run.feel.blow(&"pop", 1, int(fell), at)
 	var chain: float = tuning.burst_chain_big if big else tuning.burst_chain
 	var splash: float = tuning.burst_splash_big if big else tuning.burst_splash_radius
-	# Who was ill before any of it is the first, and it goes on from there so many times.
-	var far: int = _far.get(slot, 0)
 	var goes_on: bool = has_way(KitKnack.OUTBREAK) and far < KitKnack.tuning.outbreak_far
 	if goes_on:
 		chain = maxf(chain, KitKnack.tuning.outbreak_radius)
@@ -380,6 +385,7 @@ func burst(slot: int) -> void:
 				swarm.strike(other, tuning.burst_splash * power(), Damage.Type.BLIGHT, (swarm.get_enemy_position(other) - at) * 3.0)
 			if goes_on:
 				_catches(other, far, off)
+	run.worth.doing = counted
 	art = was
 	run.fx.ring(at, splash, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.6, 9, color(), 7.0, 0.2, 0.6)
@@ -439,6 +445,7 @@ func burst_all(at: Vector3 = taln.global_position, radius: float = 400.0) -> boo
 	if list.is_empty():
 		return false
 	_chain = 0
+	_by_burst = true
 	_by_him = false
 	for i in list.size():
 		_lit[list[i]] = _clock
@@ -454,6 +461,7 @@ func _on_landing(at: Vector3, radius: float) -> void:
 	if list.is_empty():
 		return
 	_chain = 0
+	_by_burst = false
 	_by_him = true
 	for slot: int in list:
 		if swarm.is_enemy_alive(slot):
@@ -534,7 +542,9 @@ func husk_bursts(at: Vector3, radius: float = tuning.husk_radius, by_way: bool =
 	var ill: int = 0
 	if by_way:
 		art = arts[KitKnack.DECOY]
+		var was: StringName = counts_as(KitKnack.DECOY)
 		swarm.blast(at, radius, KitKnack.tuning.decoy_damage * power(), Damage.Type.KINETIC, 6.0, 3.0, 2.0)
+		run.worth.doing = was
 		art = 0
 	for slot: int in near(at, radius):
 		if swarm.infect_enemy(slot, 1):

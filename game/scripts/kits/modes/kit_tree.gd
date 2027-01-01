@@ -31,11 +31,21 @@ const NEEDS: Dictionary[StringName, StringName] = {KitKnack.TWICE: &"cairn", Kit
 enum Point { QUIET = 1, FORTRESS = 2, HELD = 4, AGAIN = 8 }
 const HELD_ALL := Point.QUIET | Point.FORTRESS | Point.HELD
 
+## Asked for each of his soldiers at every tick (KitWorth), so each is put together once.
+static var _keys: Dictionary[StringName, Dictionary] = {}
+## While he tries them out (P2-180, KitPractice): what he has there. It costs nothing, needs
+## no row over it, and is gone afterwards unless he keeps it.
+static var on_trial: bool = false
+static var trial: Dictionary[StringName, int] = {}
 static var tuning: KitTreeTuning = preload("res://data/tuning/kits/kit_tree_tuning.tres")
 
 
 static func key(kit: StringName, node: StringName) -> StringName:
-	return StringName("%s.%s" % [kit, node])
+	if not _keys.has(kit):
+		_keys[kit] = {}
+	if not _keys[kit].has(node):
+		_keys[kit][node] = StringName("%s.%s" % [kit, node])
+	return _keys[kit][node]
 
 
 static func is_node(id: StringName) -> bool:
@@ -57,7 +67,16 @@ static func most(node: StringName) -> int:
 
 
 static func rank(kit: StringName, node: StringName) -> int:
-	return Meta.state().tree.get(key(kit, node), 0)
+	return (trial if on_trial else Meta.state().tree).get(key(kit, node), 0)
+
+
+static func _put(kit: StringName, node: StringName, many: int) -> void:
+	if not on_trial:
+		Meta.state().set_node(key(kit, node), many)
+	elif many > 0:
+		trial[key(kit, node)] = many
+	else:
+		trial.erase(key(kit, node))
 
 
 ## What the next one costs, or this one if he says which.
@@ -139,7 +158,7 @@ static func points_in(id: StringName) -> int:
 ## Whether he has enough in the rows over it.
 static func is_open(kit: StringName, node: StringName) -> bool:
 	var row: int = row_of(kit, node)
-	return row >= 0 and spent(kit, row) >= tuning.rows[row] and has_need(kit, node)
+	return row >= 0 and (on_trial or spent(kit, row) >= tuning.rows[row]) and has_need(kit, node)
 
 
 ## has: how often he has a node, as for give.
@@ -153,13 +172,13 @@ static func is_needed(kit: StringName, node: StringName, has: Callable = rank) -
 
 
 static func can_buy(kit: StringName, node: StringName) -> bool:
-	return is_open(kit, node) and rank(kit, node) < most(node) and cost(kit, node) <= points_left()
+	return is_open(kit, node) and rank(kit, node) < most(node) and (on_trial or cost(kit, node) <= points_left())
 
 
 static func buy(kit: StringName, node: StringName) -> bool:
 	if not can_buy(kit, node):
 		return false
-	Meta.state().set_node(key(kit, node), rank(kit, node) + 1)
+	_put(kit, node, rank(kit, node) + 1)
 	return true
 
 
@@ -168,6 +187,8 @@ static func can_take_back(kit: StringName, node: StringName) -> bool:
 	var has: int = rank(kit, node)
 	if has == 0 or is_needed(kit, node):
 		return false
+	if on_trial:
+		return true
 	var less: int = cost(kit, node, has - 1)
 	var rows: Array = ROWS[kit]
 	for i in range(row_of(kit, node) + 1, rows.size()):
@@ -179,12 +200,48 @@ static func can_take_back(kit: StringName, node: StringName) -> bool:
 static func take_back(kit: StringName, node: StringName) -> bool:
 	if not can_take_back(kit, node):
 		return false
-	Meta.state().set_node(key(kit, node), rank(kit, node) - 1)
+	_put(kit, node, rank(kit, node) - 1)
 	return true
 
 
 static func take_all_back() -> void:
-	Meta.state().clear_tree()
+	if on_trial:
+		trial.clear()
+	else:
+		Meta.state().clear_tree()
+
+
+# --- trying them out --------------------------------------------------------------
+
+## From what he has put in so far.
+static func begin_trial() -> void:
+	trial = Meta.state().tree.duplicate()
+	on_trial = true
+
+
+static func end_trial() -> void:
+	on_trial = false
+	trial.clear()
+
+
+## So many points more than he has.
+static func trial_lacks() -> int:
+	return maxi(0, spent_all() - points_all())
+
+
+## Whether each thing in it could be bought, one after the other.
+static func trial_fits() -> bool:
+	return KITS.all(func(kit: StringName) -> bool:
+		return range((ROWS[kit] as Array).size()).all(func(row: int) -> bool:
+			return spent(kit, row) >= tuning.rows[row] or (ROWS[kit][row] as Array).all(func(node: StringName) -> bool: return rank(kit, node) == 0)))
+
+
+## His points go in as he has it there.
+static func keep_trial() -> bool:
+	if not on_trial or trial_lacks() > 0 or not trial_fits():
+		return false
+	Meta.state().set_tree(trial)
+	return true
 
 
 ## Anything he could buy now for one of these kits.
@@ -224,10 +281,12 @@ static func give(kit: Kit, steps_before: int, has: Callable = rank) -> Array[Str
 			kit.learn(ability)
 			fresh.append(ability)
 	kit.ways = ways_of(kit.id, has)
-	kit.step = steps_before + has.call(kit.id, HARDER)
+	var harder: int = has.call(kit.id, HARDER)
+	kit.step = steps_before + harder
 	for node in MORE:
 		if MORE[node] == kit.id:
 			more(kit, node, has.call(kit.id, node) > 0)
+	kit.run.worth.harder(kit, harder)
 	return fresh
 
 

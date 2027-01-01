@@ -41,6 +41,8 @@ class State:
 	var dice: int = 0
 	## The Well is dark, and he hasn't answered yet.
 	var asked: bool = false
+	## What each thing he brought has done in it (KitWorth).
+	var worth: Dictionary[StringName, int] = {}
 	## His trees as they were when it began: points he moves later are for the campaign.
 	var tree: Dictionary = Meta.state().tree.duplicate()
 	## For testers: he has all four kits with everything that has a button, and it isn't kept.
@@ -53,7 +55,7 @@ class State:
 		var texts := func(from: Array) -> Array: return from.map(func(one: StringName) -> String: return String(one))
 		return {"legs": legs, "well": well, "seconds": seconds, "kills": kills, "downs": downs, "hand": String(hand),
 				"lost": texts.call(lost), "gains": texts.call(gains), "offer": texts.call(offer), "dice": dice,
-				"asked": asked, "tree": tree}
+				"asked": asked, "tree": tree, "worth": KitWorth.to_save(worth)}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
@@ -74,6 +76,7 @@ class State:
 				made.offer.append(StringName(one))
 		made.dice = int(from.get("dice", 0))
 		made.asked = from.get("asked", false)
+		made.worth = KitWorth.from_save(from.get("worth", {}))
 		if from.has("tree"):
 			made.tree.clear()
 			for one: Variant in from.tree:

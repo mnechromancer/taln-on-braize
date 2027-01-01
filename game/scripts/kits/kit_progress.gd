@@ -140,6 +140,12 @@ func begin(first: StringName, everything: bool) -> void:
 		# At his stations he has those he picked for good.
 		if run.story.is_on() and not run.story.is_past() and KitKnack.tuning.on and run.cycle == null and not is_settled():
 			kit.knack = Meta.state().knacks.get(kit.id, &"")
+	if is_trial():
+		kits_most = run.practice.trial_kits().size()
+		kits_first = kits_most
+		for id in run.practice.trial_kits():
+			run.kit(id).owned = true
+			KitTree.give(run.kit(id), KitTalk.steps_of(id))
 	_show_seams()
 
 
@@ -175,7 +181,12 @@ func cost() -> float:
 ## What he can do here is said before it begins, and nothing comes by itself: in the
 ## campaign, the Final Desolation and a Desolation run.
 func is_settled() -> bool:
-	return run.story.chapter != null or run.story.final != null or (run.cycle != null and run.cycle.state.rogue)
+	return run.story.chapter != null or run.story.final != null or (run.cycle != null and run.cycle.state.rogue) or is_trial()
+
+
+## He tries out what he could put his points into (KitTree.begin_trial).
+func is_trial() -> bool:
+	return KitTree.on_trial and run.practice.on
 
 
 ## For the HUD's bar: how near the next new thing is.
@@ -189,6 +200,8 @@ func share() -> float:
 
 ## And what the bar says.
 func share_text() -> String:
+	if is_trial():
+		return KitText.TRY_NOW
 	if run.practice.on:
 		return KitText.PRACTICE_AGAIN if run.practice.again_share() > 0.0 else KitText.PRACTICE_BAR
 	if run.story.chapter and KitTree.points_left() > 0:
@@ -527,7 +540,7 @@ func give_back(ids: Array[StringName]) -> void:
 
 ## F: something new, if he has the light for it. False: not yet.
 func ask() -> bool:
-	if run.story.chapter and not run.over:
+	if (run.story.chapter or is_trial()) and not run.over:
 		point_due.emit()
 		return true
 	if tuning.comes != KitRunTuning.Comes.WHEN_ASKED or run.over:

@@ -103,6 +103,7 @@ func step(delta: float) -> void:
 			block.global_position += going * by
 		run.hits.slides(self, _went)
 	# Whoever is in front goes along, or is crushed if there is no way to go.
+	var was: StringName = run.earth().counts_as(KitKnack.BACK if is_coming_back else EarthKit.PUSH)
 	for block in blocks:
 		var reach: float = block.body_radius + 1.2
 		for slot: int in swarm.indices_in_radius(block.global_position, reach):
@@ -127,6 +128,7 @@ func step(delta: float) -> void:
 				var big: bool = type.mass > run.tuning.big_mass
 				if swarm.strike(slot, (tuning.crush_big if big else tuning.crush) * run.earth().power(), Damage.Type.KINETIC, Vector3.ZERO):
 					crushed += 1
+	run.worth.doing = was
 	left -= by
 	if stops or left <= 0.01:
 		_stop(stone, stops)

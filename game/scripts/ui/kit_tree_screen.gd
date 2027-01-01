@@ -14,6 +14,9 @@ const BETWEEN := 8
 const PIP := 6.0
 const ABOUT_HIGH := 78.0
 
+## After he has tried something out the start screen goes straight on to his kits.
+static var comes_back: bool = false
+
 var menu: KitMenu
 
 var _in_run: bool = false
@@ -36,7 +39,12 @@ func open(back: Callable, on: StringName = &"") -> void:
 	var left: int = KitTree.points_left()
 	var facts := HBoxContainer.new()
 	facts.add_theme_constant_override(&"separation", 26)
-	facts.add_child(MenuLook.fact(&"points", KitText.counted(KitText.TREE_LEFT % left), MenuLook.HONOR if left > 0 else MenuLook.DIM))
+	if KitTree.on_trial:
+		facts.add_child(MenuLook.fact(&"points", KitText.TRY_FREE, MenuLook.HONOR))
+		if KitTree.trial_lacks() > 0 or not KitTree.trial_fits():
+			facts.add_child(MenuLook.label(KitText.counted(KitText.TRY_SHORT % KitTree.trial_lacks()) if KitTree.trial_lacks() > 0 else KitText.TRY_ROWS, 17, MenuLook.DIM))
+	else:
+		facts.add_child(MenuLook.fact(&"points", KitText.counted(KitText.TREE_LEFT % left), MenuLook.HONOR if left > 0 else MenuLook.DIM))
 	menu._column.add_child(facts)
 	var all := HBoxContainer.new()
 	all.add_theme_constant_override(&"separation", KitMenu.APART)
@@ -75,15 +83,49 @@ func open(back: Callable, on: StringName = &"") -> void:
 	foot.add_theme_constant_override(&"separation", KitMenu.APART)
 	menu._column.add_child(foot)
 	menu._into = foot
-	menu._half = floorf((WIDE - KitMenu.APART) * 0.5) if not _in_run else WIDE
-	if not _in_run:
+	var rows: int = 4 if KitTree.on_trial else 1 if _in_run else 2 + int(KitPractice.tuning.on)
+	menu._half = floorf((WIDE - KitMenu.APART * (rows - 1)) / rows)
+	if KitTree.on_trial:
+		menu._row(KitText.TREE_ON, "", MenuLook.HONOR, back, &"back")
+	if KitTree.on_trial or not _in_run:
 		menu._row(KitText.TREE_ALL_BACK, "", MenuLook.TEXT, func() -> void:
 			KitTree.take_all_back()
+			_gives()
 			open(back), &"again")
 		menu._rows[-1].disabled = KitTree.spent_all() == 0
-	menu._row(KitText.TREE_ON if _in_run else KitText.BACK, "", MenuLook.HONOR if _in_run else MenuLook.DIM, back, &"back")
+	if KitTree.on_trial:
+		menu._row(KitText.TRY_KEEP, "", MenuLook.TEXT, func() -> void:
+			if KitTree.keep_trial():
+				_done_trying(), &"points")
+		menu._rows[-1].disabled = KitTree.trial_lacks() > 0 or not KitTree.trial_fits() or KitTree.trial == Meta.state().tree
+		menu._row(KitText.TRY_DONE, "", MenuLook.DIM, _done_trying, &"tree")
+	else:
+		if not _in_run and KitPractice.tuning.on:
+			menu._row(KitText.TRY, "", MenuLook.TEXT, _try_out, &"they")
+		menu._row(KitText.TREE_ON if _in_run else KitText.BACK, "", MenuLook.HONOR if _in_run else MenuLook.DIM, back, &"back")
 	# No number on a square: there are more than nine, and it is its picture that counts.
 	menu._rows[here if here >= 0 else -1].grab_focus()
+
+
+## To the practice ground with everything for nothing.
+func _try_out() -> void:
+	KitTree.begin_trial()
+	menu._practise(KitPractice.CROWD)
+
+
+func _done_trying() -> void:
+	KitTree.end_trial()
+	comes_back = true
+	menu._start_over()
+
+
+## What he has just taken or given back is so in his hands at once.
+func _gives() -> void:
+	if KitTree.on_trial:
+		for id in kits():
+			KitTree.give(menu.run.kit(id), KitTalk.steps_of(id))
+	elif _in_run and menu.run.story.chapter:
+		menu.run.story.chapter.give_more()
 
 
 ## Those he has come to. In the middle of a run, those he has with him.
@@ -111,23 +153,22 @@ func _square(kit: StringName, node: StringName, has_kit: bool, back: Callable) -
 	menu._answers.append(_press.bind(kit, node, back))
 	for looks: Signal in [made.focus_entered, made.mouse_entered]:
 		looks.connect(_tell.bind(kit, node, has_kit))
-	if not _in_run:
+	if not _in_run or KitTree.on_trial:
 		made.gui_input.connect(func(event: InputEvent) -> void:
 			var click := event as InputEventMouseButton
 			if click and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT and KitTree.take_back(kit, node):
 				UiSounds.press(made)
+				_gives()
 				open(back, KitTree.key(kit, node)))
 	return made
 
 
 func _press(kit: StringName, node: StringName, back: Callable) -> void:
-	var run: KitRun = menu.run
 	if kits().has(kit):
 		if KitTree.buy(kit, node):
-			if _in_run and run.story.chapter:
-				run.story.chapter.give_more()
-		elif not _in_run and KitTree.rank(kit, node) >= KitTree.most(node):
-			KitTree.take_back(kit, node)
+			_gives()
+		elif (not _in_run or KitTree.on_trial) and KitTree.rank(kit, node) >= KitTree.most(node) and KitTree.take_back(kit, node):
+			_gives()
 	open(back, KitTree.key(kit, node))
 
 
@@ -182,8 +223,11 @@ func state_of(kit: StringName, node: StringName, has_kit: bool) -> String:
 	var parts: PackedStringArray = []
 	if has > 0:
 		parts.append(KitText.TREE_HAS if most == 1 else KitText.TREE_HAS_OF % [has, most])
+		var id: StringName = KitTree.key(kit, node)
+		if Meta.state().worth.has(id):
+			parts.append(KitText.WORTH_FAR % KitWorth.said(id, Meta.state().worth[id]))
 	if has >= most:
-		if not _in_run:
+		if not _in_run or KitTree.on_trial:
 			parts.append(KitText.TREE_BACK if KitTree.can_take_back(kit, node) else KitText.TREE_NOT_BACK)
 		return "\n".join(parts)
 	if not KitTree.has_need(kit, node):
@@ -192,9 +236,13 @@ func state_of(kit: StringName, node: StringName, has_kit: bool) -> String:
 	if not KitTree.is_open(kit, node):
 		parts.append(KitText.TREE_SHUT % KitTree.tuning.rows[KitTree.row_of(kit, node)])
 		return "\n".join(parts)
-	if has > 0 and not _in_run:
+	if has > 0 and (not _in_run or KitTree.on_trial):
 		parts.append(KitText.TREE_ONE_BACK)
 	var costs: int = KitTree.cost(kit, node)
+	if KitTree.on_trial:
+		parts.append(KitText.TRY_COSTS % costs)
+		parts.append(KitText.TREE_BUY)
+		return "\n".join(parts)
 	parts.append(KitText.TREE_COST % costs)
 	parts.append(KitText.TREE_BUY if costs <= KitTree.points_left() else KitText.TREE_SHORT % (costs - KitTree.points_left()))
 	return "\n".join(parts)

@@ -151,7 +151,7 @@ func _count_run() -> void:
 
 ## He has picked it, from the start screen or in the middle of another.
 func begin(id: StringName) -> void:
-	var hand: StringName = run.hand.id if on and run.hand else &"meteor"
+	var hand: StringName = run.hand.id if on and run.hand else KitChapter.first_kit(trial_kits()) if KitTree.on_trial else &"meteor"
 	many = 0
 	last = -1.0
 	_start(id, hand)
@@ -194,9 +194,21 @@ func _start(id: StringName, hand: StringName) -> void:
 		_send()
 
 
+## Those he can try things out with: the ones he has come to.
+func trial_kits() -> Array[StringName]:
+	var out: Array[StringName] = run.story.kits_held()
+	for kit in KitTree.KITS:
+		if not out.has(kit) and KitTree.spent(kit) > 0:
+			out.append(kit)
+	return out if not out.is_empty() else [&"meteor"] as Array[StringName]
+
+
 ## What it is doing now belongs to no run any more.
 func stop() -> void:
 	on = false
+	# Another map had to be loaded for the one he picked: there it goes on.
+	if chosen == &"":
+		KitTree.end_trial()
 	what = &""
 	Meta.state().hints_rest = false
 

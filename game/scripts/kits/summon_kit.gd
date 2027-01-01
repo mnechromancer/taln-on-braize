@@ -191,7 +191,9 @@ func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 ## Whoever falls strikes everyone round him once more (KitKnack.LAST).
 func _last_blow(at: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
+	var was: StringName = counts_as(KitKnack.LAST)
 	var hits: int = swarm.blast(at, how.last_radius, how.last_damage * power(), Damage.Type.KINETIC, how.last_push, how.last_lift, 2.5)
+	run.worth.doing = was
 	if hits >= how.worth_a_word:
 		did.emit(KitKnack.LAST)
 	run.fx.ring(at, how.last_radius, color(), 0.35)
@@ -363,7 +365,9 @@ func change_places(with: KitUnit) -> void:
 	taln.leap_left = how.swap_cooldown
 	taln.keep_safe(0.3)
 	art = arts[KitKnack.SWAP]
+	var was: StringName = counts_as(KitKnack.SWAP)
 	swarm.blast(there, how.swap_radius, how.swap_damage * power(), Damage.Type.KINETIC, how.swap_push, 4.0, 2.0)
+	run.worth.doing = was
 	art = 0
 	run.fx.ring(there, how.swap_radius, color(), 0.35)
 	run.fx.puff(there + Vector3.UP, 20, color(), 8.0)
@@ -431,6 +435,7 @@ func bolt() -> bool:
 			mark(slot)
 			if has_way(KitKnack.SICK):
 				if swarm.infect_enemy(slot, 1):
+					run.worth.add(KitTree.key(id, KitKnack.SICK))
 					did.emit(KitKnack.SICK)
 		if run.hits.tuning.on:
 			run.hits.strikes(&"bolt", there, look, color(), fell)

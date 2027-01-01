@@ -205,6 +205,19 @@ func ask_more() -> void:
 	menu._rows[0].grab_focus()
 
 
+## Which three did most, with its title (KitWorth).
+func did(title: String, worth: Dictionary[StringName, int]) -> void:
+	var all: Array[Array] = KitWorth.facts(worth, menu.run)
+	if all.is_empty():
+		return
+	menu._column.add_child(MenuLook.label(title, 15, MenuLook.DIM))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 26)
+	menu._column.add_child(line)
+	for one in all:
+		line.add_child(MenuLook.fact(one[0], one[1], one[2]))
+
+
 ## A card with one node of a kit's tree on it, or a whole new kit: "kit.node". foot: what
 ## stands under it instead of the kit's name.
 func node_card(which: int, id: StringName, size: Vector2, foot: String, answer: Callable) -> void:

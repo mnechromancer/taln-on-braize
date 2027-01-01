@@ -386,6 +386,7 @@ func _trample() -> void:
 		return
 	var me: Vector3 = taln.global_position
 	art = arts[KitKnack.SLIDE if slides else KitKnack.HANG if _has_hung else RIGHT]
+	var was: StringName = counts_as(KitKnack.SLIDE) if slides else run.worth.doing
 	for slot: int in near(me, how.slide_wide if slides else 0.75):
 		if _clock - _trampled.get(slot, -9.0) < 0.5:
 			continue
@@ -402,6 +403,7 @@ func _trample() -> void:
 		if type and type.mass > run.tuning.big_mass and not slides:
 			taln.velocity.x *= 0.55
 			taln.velocity.z *= 0.55
+	run.worth.doing = was
 	art = 0
 
 
@@ -528,8 +530,14 @@ func _land(speed: float, _fall: float) -> void:
 	if speed > 9.0:
 		run.landing_on.emit(at, reach_of_it)
 	art = with
+	var was: StringName = run.worth.doing
+	if with == arts[KitKnack.HANG]:
+		counts_as(KitKnack.HANG)
+	elif tuning.radius_base > _made.radius_base:
+		run.worth.only_past(KitTree.key(id, KitTree.WIDE), at, reach_of_it * _made.radius_base / tuning.radius_base)
 	var hits: int = swarm.blast(at, reach_of_it, damage_at(speed), Damage.Type.KINETIC,
 			tuning.push_base + speed * tuning.push_share, 3.0 + speed * 0.16, 2.6)
+	run.worth.doing = was
 	art = 0
 	if speed > 14.0:
 		for stone: KitFoeStone in run.foe_stones_within(at, reach_of_it):
@@ -606,6 +614,7 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 	var amount: float = damage_at(speed) * how.ahead_share
 	var hits: int = 0
 	art = arts[RIGHT]
+	var was: StringName = counts_as(KitKnack.AHEAD)
 	for slot: int in near(at + going * how.ahead_far * 0.5, how.ahead_far * 0.5 + how.ahead_half):
 		var to: Vector3 = swarm.get_enemy_position(slot) - at
 		var along: float = to.dot(going)
@@ -614,6 +623,7 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 		swarm.strike(slot, amount, Damage.Type.KINETIC, going * how.ahead_push)
 		swarm.lift_enemy(slot, how.ahead_lift)
 		hits += 1
+	run.worth.doing = was
 	art = 0
 	if hits >= how.worth_a_word:
 		did.emit(KitKnack.AHEAD)
@@ -673,7 +683,9 @@ func _somebody_near(at: Vector3, within: float) -> Vector3:
 func _star_lands(to: Vector3, amount: float) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	art = arts[RIGHT]
+	var was: StringName = counts_as(KitKnack.STAR)
 	swarm.blast(to, how.star_radius, amount, Damage.Type.KINETIC, how.star_push, how.star_lift, 3.0)
+	run.worth.doing = was
 	art = 0
 	for stone: KitFoeStone in run.foe_stones_within(to, how.star_radius):
 		stone.hurt(amount * how.star_stone, to)
@@ -742,6 +754,7 @@ func find_cairn(old: KitCairn) -> void:
 
 func _shatter() -> void:
 	var at: Vector3 = _cairn.global_position
+	var was: StringName = counts_as(KitKnack.TWICE if _cairn.is_cracked else CAIRN)
 	# It may take a second landing (KitKnack.TWICE).
 	if has_way(KitKnack.TWICE) and not _cairn.is_cracked:
 		_cairn.crack()
@@ -754,6 +767,7 @@ func _shatter() -> void:
 	var amount: float = damage_at(speed) * tuning.cairn_burst_share
 	art = arts[CAIRN]
 	swarm.blast(at, tuning.cairn_burst_radius, amount, Damage.Type.KINETIC, 14.0, 8.0, 3.0)
+	run.worth.doing = was
 	art = 0
 	for stone: KitFoeStone in run.foe_stones_within(at, tuning.cairn_burst_radius):
 		stone.hurt(amount * tuning.stone_mult, at)

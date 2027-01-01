@@ -141,6 +141,8 @@ var cycle: KitCycle
 var bets: KitBets
 ## What is unlike his other runs (P2-118).
 var noticed: KitNoticed
+## What each thing he put points into has done in this run (P2-180).
+var worth: KitWorth
 ## What is played under it all (P2-87).
 var music: KitMusic
 ## Whether the picture comes fast enough (P2-89).
@@ -321,6 +323,7 @@ func _ready() -> void:
 	practice.stop()
 	bets = KitBets.new(self)
 	noticed = KitNoticed.new(self)
+	worth = KitWorth.new(self)
 	if not layout.gates.is_empty() or not layout.rings.is_empty():
 		# Which way is open changes the road, and the map's file is everybody's.
 		layout = layout.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -516,6 +519,7 @@ func reset_for_cycle() -> void:
 	clock.reset()
 	foes.reset()
 	minds.reset()
+	worth.reset()
 	fused.reset()
 	if gates:
 		gates.reset()
@@ -1353,10 +1357,13 @@ func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amo
 		at_stone: float, color: Color, foul: bool = false, by: StringName = &"foul") -> void:
 	var striker: int = _swarm.get_striker()
 	var art: int = _swarm.get_art()
+	var counts: StringName = worth.doing
 	shots.toss(look, from, to, 0.0, func(at: Vector3) -> void:
 		_swarm.set_striker(striker)
 		_swarm.set_art(art)
+		var was: StringName = worth.now(counts)
 		_swarm.blast(at, radius, amount, Damage.Type.KINETIC, push, 4.5, 3.0)
+		worth.doing = was
 		for stone: KitFoeStone in foe_stones_within(at, radius + 0.3):
 			stone.hurt(amount * at_stone, at)
 		if foul:
@@ -1364,6 +1371,8 @@ func throw_ours(look: StringName, from: Vector3, to: Vector3, radius: float, amo
 			for slot: int in _swarm.indices_in_radius(at, radius + 0.6):
 				if _swarm.infect_enemy(slot, 1):
 					ill += 1
+			if by == &"":
+				worth.add(&"summon.sick", ill)
 			if ill > 0 and by != &"":
 				combo(by, at)
 		fx.ring(at, radius, color, 0.24)
@@ -1783,6 +1792,7 @@ func _end(how: Cycle.Outcome) -> void:
 	_turn_a_light(how == Cycle.Outcome.HELD)
 	beat_fastest = meteor().owned and Meta.state().landed_at(meteor().fastest)
 	noticed.finish(how == Cycle.Outcome.HELD)
+	worth.keep()
 	thief.finish(how == Cycle.Outcome.HELD)
 	moment.finish()
 	if hand:

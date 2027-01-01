@@ -104,6 +104,8 @@ class State:
 	var then: Part = Part.NEXT
 	var rare: bool = false
 	var ways_due: int = 0
+	## What each thing he picked has done in it (KitWorth).
+	var worth: Dictionary[StringName, int] = {}
 
 	## The place he is at, or the last one he was at.
 	func place() -> StringName:
@@ -131,7 +133,7 @@ class State:
 				"downed": texts.call(downed), "ever": texts.call(ever), "lived": lived, "years": years, "held": held, "before": before, "stood": stood,
 				"forgets": forgets, "offer": texts.call(offer), "hand": String(hand), "seconds": seconds, "downs": downs, "kills": kills, "dice": dice,
 				"rogue": rogue, "level": level, "route": texts.call(route), "twist": String(twist), "next": texts.call(next), "gains": texts.call(gains),
-				"gets": texts.call(gets), "owed": owed, "then": then, "ways_due": ways_due}
+				"gets": texts.call(gets), "owed": owed, "then": then, "ways_due": ways_due, "worth": KitWorth.to_save(worth)}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
@@ -171,6 +173,7 @@ class State:
 		made.kills = int(from.get("kills", 0))
 		made.dice = int(from.get("dice", 0))
 		made.rogue = bool(from.get("rogue", false))
+		made.worth = KitWorth.from_save(from.get("worth", {}))
 		made.level = int(from.get("level", 0))
 		for one: Variant in from.get("route", []):
 			if TUNING.places.has(StringName(one)):

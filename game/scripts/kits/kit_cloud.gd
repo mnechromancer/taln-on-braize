@@ -59,7 +59,8 @@ func _physics_process(delta: float) -> void:
 	_next = EVERY
 	plague.art = art
 	for slot: int in plague.near(global_position, radius):
-		plague.swarm.infect_enemy(slot, 1)
+		if plague.swarm.infect_enemy(slot, 1):
+			plague.run.worth.add(KitTree.key(plague.id, KitKnack.CLOUDS if is_small else PlagueKit.SPORES))
 		plague.swarm.slow_enemy(slot, plague.tuning.spore_slow, EVERY * 2.0)
 	plague.art = 0
 	for tower: KitTower in plague.run.towers_near(global_position, radius + 0.8):

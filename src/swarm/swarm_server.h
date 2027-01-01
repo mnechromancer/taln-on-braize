@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <random>
 #include <vector>
@@ -266,6 +267,13 @@ public:
 	// asks.
 	void set_art(int p_art);
 	int get_art() const { return art; }
+	// What of his made the blow, by a number of the game's own: who falls to it is counted
+	// under it, only those farther than past from a place if he says one. Numbers up to
+	// the last striker's are for how much harder a striker hits: those who would have
+	// stood at share of the blow.
+	void set_worth(int p_worth, const Vector3 &p_from = Vector3(), double p_past = 0.0);
+	void set_worth_without(int p_striker, double p_share);
+	PackedInt32Array take_worths();
 	int take_enemy_arts(int p_index);
 	// What one enemy took from a striker since the last time it was forgotten.
 	double get_enemy_taken(int p_index, int p_striker) const;
@@ -373,6 +381,7 @@ private:
 	// Too far over or under this height for a blow along the ground.
 	bool _off_ground(int p_index, real_t p_y) const;
 	void _hit(int p_index, double p_amount, int p_type, const Vector3 &p_way = Vector3());
+	void _count_worth(int p_index, double p_had, double p_took);
 	// What is left of a blow by the striker now set, noted down.
 	double _dulled(int p_index, double p_amount, int p_striker);
 	int _figure_of(int p_index) const;
@@ -482,6 +491,12 @@ private:
 	int64_t spawned = 0;
 	int striker = 0;
 	int art = 0;
+	static constexpr int WORTHS = 64;
+	int worth = 0;
+	Vector3 worth_from;
+	real_t worth_past = 0.0f;
+	std::array<double, STRIKERS> worth_without;
+	std::array<int, WORTHS> worths;
 	int blight_striker = 0;
 	std::vector<uint8_t> alive;
 	std::vector<int> free_slots;
