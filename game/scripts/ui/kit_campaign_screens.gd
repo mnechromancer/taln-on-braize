@@ -205,7 +205,7 @@ func _tell(id: StringName) -> void:
 		head.add_child(MenuLook.fact(&"held", KitText.CHAPTER_BEEN, MenuLook.DIM))
 	_about.add_child(_wrapped(words.rule, 16, MenuLook.SAID, WIDE))
 	var line := HBoxContainer.new()
-	line.add_theme_constant_override(&"separation", 22)
+	line.add_theme_constant_override(&"separation", 16)
 	var bits: int = KitTree.bits_of(id)
 	line.add_child(MenuLook.label(KitText.CHAPTER_HERE, 16, MenuLook.DIM))
 	for bit in KitTree.bits_in(id):

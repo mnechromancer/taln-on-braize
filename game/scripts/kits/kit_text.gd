@@ -1261,7 +1261,7 @@ const MODES_SHUT := "Hold all nine places in the campaign first."
 ## The campaign's screen.
 const CAMPAIGN_FIRST := "You are at the Shelf. Every place gives you points for your kits."
 const CHAPTER_POINTS: Dictionary[int, String] = {1: "First quiet", 2: "A Fortress", 4: "The Thunderclast", 8: "Back there, with less", 16: "Twice as many"}
-const CHAPTER_HERE := "Points here"
+const CHAPTER_HERE := "Points"
 ## Whether twice as many come (P2-184), as the row says it, and what he is told there.
 const TWICE_ROW: Array[String] = ["Enemies: as usual", "Enemies: twice as many"]
 const TWICE_TITLE := "Twice as many enemies"

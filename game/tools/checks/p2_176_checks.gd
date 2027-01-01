@@ -420,9 +420,18 @@ func _check_screens() -> void:
 	menu.ask_start()
 	await _see()
 	menu.campaign.ask()
+	var wide: Array[float] = []
 	for id in KitTree.chapters():
 		menu.campaign._tell(id)
 		await _see()
+		wide.append((menu._column.get_parent() as Control).size.x)
+	meta.chapters.clear()
+	meta.stations_held.clear()
+	menu.campaign.ask()
+	await _see()
+	wide.append((menu._column.get_parent() as Control).size.x)
+	_check("The campaign's screen is as wide at every place", wide.max() - wide.min() <= 2.0, "%.0f to %.0f" % [wide.min(), wide.max()])
+	_points(6)
 	menu.campaign.ask_more()
 	await _see()
 	menu.ask_tree()
