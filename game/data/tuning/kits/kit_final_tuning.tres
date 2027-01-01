@@ -33,6 +33,7 @@ offers = 3
 well_back = 0.1
 well_more = 0.34
 asks = 3
+waits = 1.3
 well_again = 0.5
 clears = 250.0
 rests = 8.0

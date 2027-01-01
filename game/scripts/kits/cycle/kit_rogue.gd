@@ -20,6 +20,7 @@ const EARLY := &"early"
 const FUSED := &"fused"
 const TOUGH := &"tough"
 const TWISTS: Array[StringName] = [MANY, STONE, EARLY, FUSED, TOUGH]
+const BEFORE_IT: Array[StringName] = [STONE, TOUGH]
 ## What a pick can be, for how often each comes.
 const ABILITY := &"ability"
 const STEP := &"step"
@@ -148,7 +149,7 @@ static func _could(of: KitCycle.State) -> Array[StringName]:
 		for node: StringName in all:
 			if (KitKnack.BIG[kit] as Array).has(node) and has < _tuning().run_big_from:
 				continue
-			if rank(kit, node, of) < KitTree.most(node) and not of.ways.has(node):
+			if rank(kit, node, of) < KitTree.most(node) and not of.ways.has(node) and KitTree.has_need(kit, node, rank.bind(of)):
 				out.append(KitTree.key(kit, node))
 	return out
 
@@ -194,7 +195,8 @@ static func places(of: KitCycle.State) -> Array[StringName]:
 	var rng: RandomNumberGenerator = _dice(of, "next")
 	var left: Array[StringName] = _tuning().places.filter(func(id: StringName) -> bool: return not of.route.has(id))
 	var order: Array[StringName] = _some(left, left.size(), rng)
-	var twists: Array[StringName] = _some(TWISTS, TWISTS.size(), rng)
+	# After the last one nothing comes any more: there only what he gets before it counts.
+	var twists: Array[StringName] = _some(TWISTS if of.at < KitCycle.RETURNS - 1 else BEFORE_IT, TWISTS.size(), rng)
 	if of.days_there() <= 1:
 		twists.erase(EARLY)
 	var out: Array[StringName] = []
@@ -210,7 +212,8 @@ static func go_to(of: KitCycle.State, where: StringName) -> void:
 	of.next.clear()
 	if of.twist == TOUGH:
 		of.people = mini(_tuning().people_most, of.people + _tuning().run_people)
-	of.part = KitCycle.Part.TEACH
+	# Nobody waits for lessons once they know all of them.
+	of.part = KitCycle.Part.TEACH if of.taught() < KitCycle.LESSONS.size() * KitCycle.WELL else KitCycle.Part.FIGHT
 	of.days = KitCycle.days_at(of)
 	KitCycle.keep(of)
 
@@ -277,6 +280,10 @@ static func level_most() -> int:
 ## level if he got through, and one lesson he says (keep_lesson).
 static func finish(of: KitCycle.State) -> void:
 	var meta: Meta = Meta.state()
-	meta.end_cycle(of.people if of.part == KitCycle.Part.DONE else 0, 0)
+	# One that ended early is none he has been through.
+	if of.part == KitCycle.Part.DONE:
+		meta.end_cycle(of.people, 0)
+	# It stays in his file until he leaves the last screen, which asks him for a lesson.
+	meta.keep_cycle(of.to_save())
 	if of.part == KitCycle.Part.DONE and of.level >= meta.cycle_level:
 		meta.open_level(mini(of.level + 1, _tuning().run_levels))

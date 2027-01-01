@@ -22,6 +22,7 @@ func _run() -> void:
 	_check_after()
 	_check_end()
 	_check_kept()
+	_check_found()
 	await _check_fight()
 	await _check_hold()
 	await _check_screens()
@@ -132,6 +133,43 @@ func _check_twists() -> void:
 	_check("A level makes all of it harder", KitRogue.crowd(of) > 1.3 * 1.3 and KitRogue.tougher(of) > 1.2, "%.2f %.2f" % [KitRogue.crowd(of), KitRogue.tougher(of)])
 
 
+## What a bug hunt found (2027-01-01).
+func _check_found() -> void:
+	var of: KitCycle.State = _fresh_state(6)
+	KitRogue.take_first(of, &"meteor")
+	for lesson in KitCycle.LESSONS:
+		of.lessons[lesson] = KitCycle.WELL
+	KitRogue.go_to(of, &"lake.usual")
+	_check("They know everything: nobody waits for a lesson", of.part == KitCycle.Part.FIGHT, "%d" % of.part)
+	var after_it: Array = []
+	for dice in 40:
+		of = _fresh_state(dice)
+		of.at = KitCycle.RETURNS - 1
+		for where in KitRogue.places(of):
+			var twist: StringName = StringName(String(where).get_slice(".", 1))
+			if twist in [KitRogue.MANY, KitRogue.EARLY, KitRogue.FUSED]:
+				after_it.append(where)
+	_check("At the last place nothing is promised for after it", after_it.is_empty(), "%s" % [after_it.slice(0, 3)])
+	of = _fresh_state(6)
+	KitRogue.take_first(of, &"meteor")
+	of.gains.append(KitTree.key(&"meteor", KitKnack.SLIDE))
+	of.downed = [&"fused_skater"]
+	var again: Array = []
+	for dice in 40:
+		of.dice = dice
+		again.append_array(KitCycle.ways_for(of).filter(func(way: StringName) -> bool: return way == KitKnack.SLIDE))
+	_check("No Fused shows him what he has picked already", again.is_empty(), "%d" % again.size())
+	of = _fresh_state(6)
+	KitRogue.take_first(of, &"summon")
+	for i in KitCycle.TUNING.run_big_from:
+		of.gains.append(KitTree.key(&"summon", KitTree.HARDER))
+	_check("No Muster without the call it is on", not KitRogue._could(of).has(KitTree.key(&"summon", KitKnack.MUSTER)), "")
+	of.gains.append(KitTree.key(&"summon", &"call"))
+	_check("With it there is", KitRogue._could(of).has(KitTree.key(&"summon", KitKnack.MUSTER)), "")
+	meta.begin_story_again()
+	_check("The story from the beginning leaves his runs alone", meta.cycle_level == 1, "%d" % meta.cycle_level)
+
+
 func _check_after() -> void:
 	var of: KitCycle.State = _fresh_state(6)
 	KitRogue.take_first(of, &"meteor")
@@ -172,7 +210,8 @@ func _check_end() -> void:
 	KitCycle.fought(of, 0.0, [] as Array[StringName])
 	_check("Two of them are", of.part == KitCycle.Part.OVER, "%d" % of.people)
 	KitRogue.finish(of)
-	_check("No level opens, and no best", meta.cycle_level == 0 and meta.cycle_best == 0 and KitCycle.kept() == null, "")
+	_check("No level opens, and no best", meta.cycle_level == 0 and meta.cycle_best == 0 and meta.cycle_times == 0, "")
+	_check("Whoever closes the game on the last screen finds it there again", KitCycle.kept() != null and KitCycle.kept().part == KitCycle.Part.OVER, "")
 	of = _fresh_state(6)
 	of.at = KitCycle.RETURNS - 1
 	of.people = 900
@@ -308,6 +347,10 @@ func _check_screens() -> void:
 	_check("Which lesson", menu.asks == &"cycle_keeps" and menu._rows.size() == KitCycle.LESSONS.size(), "%d" % menu._rows.size())
 	await pick.call(2)
 	_check("It is kept, and asked once", meta.cycle_keeps == KitCycle.LESSONS[2] and menu.asks == &"cycle_done" and menu._rows.size() == 2, "%s %d" % [meta.cycle_keeps, menu._rows.size()])
+	menu.cycle.ask()
+	await _see()
+	_check("Still that screen until he leaves it", menu.asks == &"cycle_done", "%s" % menu.asks)
+	meta.keep_cycle({})
 	menu.cycle.ask()
 	await _see()
 	_check("With a level open, a row for it", menu._rows.size() == 4, "%d" % menu._rows.size())

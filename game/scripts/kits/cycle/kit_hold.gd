@@ -87,7 +87,7 @@ func _send(delta: float) -> void:
 		return
 	_next = tuning.hold_every
 	wave += 1
-	var size: float = tuning.hold_crowds[cycle.state.at] * run.tuning.hard_crowd[run.how_hard()]
+	var size: float = tuning.hold_crowds[cycle.state.at] * run.tuning.hard_crowd[run.how_hard()] * (1.0 + tuning.run_level_crowd * cycle.state.level)
 	var at: Vector3 = _from()
 	var n: int = roundi(minf(run.tuning.walkers_most, tuning.hold_first + tuning.hold_more * (wave - 1)) * size)
 	run.wave = wave
@@ -112,7 +112,7 @@ func _from() -> Vector3:
 
 
 func tougher() -> float:
-	return (1.0 + tuning.hold_tougher * wave) * tuning.toughers[cycle.state.at]
+	return (1.0 + tuning.hold_tougher * wave) * tuning.toughers[cycle.state.at] * (1.0 + tuning.run_level_tougher * cycle.state.level)
 
 
 ## One of the nine is lit again.

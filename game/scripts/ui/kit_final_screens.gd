@@ -40,12 +40,15 @@ func ask() -> void:
 		facts.add_child(MenuLook.fact(&"fortress", KitText.counted(KitText.FINAL_PLACES % meta.final_places)))
 	# He brings his kits as they are, so what he could still put into them comes first.
 	var left: int = KitTree.points_left() if menu.run.story.has_been_everywhere() else 0
-	if left > 0:
+	if left > 0 and now == null:
 		menu._row(KitText.counted(KitText.TREE_ROW % left), KitText.FINAL_SPEND, KitLook.elite_gold(), menu.campaign.tree.open.bind(ask), &"tree")
 	if now:
 		menu._row(KitText.FINAL_GO_ON % KitText.station(KitFinal.place(now).id).name, KitText.counted(KitText.FINAL_ON % now.years()), MenuLook.HONOR, go_on.bind(now), &"go_on")
 	if menu.run.story.has_been_everywhere():
-		menu._row(KitText.FINAL_BEGIN, KitText.CYCLE_OVER_LINE if now else "", MenuLook.HONOR if now == null else MenuLook.DIM, func() -> void: go_on(KitFinal.fresh()), &"final")
+		menu._row(KitText.FINAL_BEGIN, KitText.CYCLE_OVER_LINE if now else "", MenuLook.HONOR if now == null else MenuLook.DIM, func() -> void:
+			if now:
+				meta.end_final(now.years(), now.legs)
+			go_on(KitFinal.fresh()), &"final")
 	else:
 		menu._row(KitText.FINAL_TRY, KitText.FINAL_TRY_LINE, MenuLook.HONOR, func() -> void: go_on(KitFinal.fresh(true)), &"final")
 	menu._row(KitText.BACK, "", MenuLook.DIM, menu.ask_start, &"back")
@@ -140,16 +143,18 @@ func _ask_break() -> void:
 	if run.hand:
 		run.hand.let_go()
 	menu._open(&"break", KitText.FINAL_ASK, "")
-	menu._column.add_child(MenuLook.label(KitText.counted(KitText.FINAL_DARK % of.years()), 17, MenuLook.TEXT))
+	menu._column.add_child(MenuLook.label(KitText.counted(KitText.FINAL_DARK % run.story.final.years()), 17, MenuLook.TEXT))
 	var things: Array[StringName] = KitFinal.asks_for(of, KitFinal.kits_of(of, run.story))
 	menu._column.add_child(MenuLook.label(KitText.FINAL_NO, 20, MenuLook.HONOR))
 	menu._beside()
 	menu._half = floorf((WIDE - KitMenu.APART * (things.size() - 1)) / things.size())
 	for i in things.size():
-		_card(i, things[i], of, run.story.final.go_on_without.bind(things[i]))
+		_card(-1, things[i], of, run.story.final.go_on_without.bind(things[i]))
 	menu._into = menu._column
-	menu._row(KitText.FINAL_YES, KitText.FINAL_YES_LINE, KitLook.foe_light(), func() -> void: run.finish(Cycle.Outcome.CLOSED), &"closed")
+	menu._add_row(MenuLook.button(KitText.FINAL_YES, KitMenu.WIDTH, &"closed", KitText.FINAL_YES_LINE), func() -> void: run.finish(Cycle.Outcome.CLOSED))
+	menu._rows[-1].add_theme_color_override(&"font_color", KitLook.foe_light())
 	menu._rows[0].grab_focus()
+	menu.wait_for_him(KitFinal.TUNING.waits)
 
 
 func _done(of: KitFinal.State) -> void:

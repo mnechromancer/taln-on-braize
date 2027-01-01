@@ -39,6 +39,10 @@ class State:
 	## What he may pick from now: "kit.node", or one of the two words above.
 	var offer: Array[StringName] = []
 	var dice: int = 0
+	## The Well is dark, and he hasn't answered yet.
+	var asked: bool = false
+	## His trees as they were when it began: points he moves later are for the campaign.
+	var tree: Dictionary = Meta.state().tree.duplicate()
 	## For testers: he has all four kits with everything that has a button, and it isn't kept.
 	var only_try: bool = false
 
@@ -48,7 +52,8 @@ class State:
 	func to_save() -> Dictionary:
 		var texts := func(from: Array) -> Array: return from.map(func(one: StringName) -> String: return String(one))
 		return {"legs": legs, "well": well, "seconds": seconds, "kills": kills, "downs": downs, "hand": String(hand),
-				"lost": texts.call(lost), "gains": texts.call(gains), "offer": texts.call(offer), "dice": dice}
+				"lost": texts.call(lost), "gains": texts.call(gains), "offer": texts.call(offer), "dice": dice,
+				"asked": asked, "tree": tree}
 
 	static func from_save(from: Dictionary) -> State:
 		var made := State.new()
@@ -68,6 +73,12 @@ class State:
 			if StringName(one) in [WELL, COMES_BACK] or KitTree.is_node(StringName(one)):
 				made.offer.append(StringName(one))
 		made.dice = int(from.get("dice", 0))
+		made.asked = from.get("asked", false)
+		if from.has("tree"):
+			made.tree.clear()
+			for one: Variant in from.tree:
+				if KitTree.is_node(StringName(one)):
+					made.tree[StringName(one)] = int(from.tree[one])
 		return made
 
 
@@ -138,7 +149,7 @@ static func _order(dice: int, time: int, many: int) -> Array[int]:
 ## How many of a node he has here: what he bought, and what he got, without what he gave up.
 static func rank(kit: StringName, node: StringName, of: State) -> int:
 	var id: StringName = KitTree.key(kit, node)
-	var has: int = KitTree.rank(kit, node)
+	var has: int = of.tree.get(id, 0)
 	if of.only_try and KitKnack.kit_of(node) == &"" and node != KitTree.HARDER and not KitTree.MORE.has(node):
 		has = 1
 	return maxi(0, has + of.gains.count(id) - of.lost.count(id))
@@ -174,9 +185,11 @@ static func _some(from: Array[StringName], many: int, rng: RandomNumberGenerator
 	return out
 
 
-## What he can give for the Well: the biggest thing he has is always one of them.
+## What he can give for the Well: the biggest thing he has is always one of them. Nothing
+## that something else of his needs: that one goes first.
 static func asks_for(of: State, kits: Array[StringName]) -> Array[StringName]:
-	var all: Array[StringName] = things(of, kits)
+	var all: Array[StringName] = things(of, kits).filter(func(id: StringName) -> bool:
+		return not KitTree.is_needed(StringName(String(id).get_slice(".", 0)), StringName(String(id).get_slice(".", 1)), rank.bind(of)))
 	if all.is_empty():
 		return all
 	var rng: RandomNumberGenerator = _dice_for(of, "no")
@@ -204,7 +217,7 @@ static func offers_for(of: State, kits: Array[StringName]) -> Array[StringName]:
 		for row: Array in KitTree.ROWS[kit]:
 			for node: StringName in row:
 				# The big ones come in the campaign, or after a while.
-				if node != KitTree.HARDER and rank(kit, node, of) == 0 and (of.legs >= 4 or not KitKnack.BIG[kit].has(node)) and not of.lost.has(KitTree.key(kit, node)):
+				if node != KitTree.HARDER and rank(kit, node, of) == 0 and KitTree.has_need(kit, node, rank.bind(of)) and (of.legs >= 4 or not KitKnack.BIG[kit].has(node)) and not of.lost.has(KitTree.key(kit, node)):
 					fresh.append(KitTree.key(kit, node))
 	var out: Array[StringName] = _some(fresh, 1, rng)
 	out.append_array(_some(harder, 1, rng))
@@ -295,12 +308,17 @@ func stones() -> float:
 	return TUNING.stones[_which()] * pow(1.0 + TUNING.stones_grow, state.legs)
 
 
+## With this place, which the state has once it is over: whoever leaves in the middle
+## begins it again, and its years with it.
 func years() -> int:
-	return state.years()
+	return int((_before + Cycle.director().play_time) * TUNING.years_a_second)
 
 
 func tick(delta: float) -> void:
-	state.seconds = _before + Cycle.director().play_time
+	# He left as he was asked: he is asked again.
+	if state.asked and not run.over:
+		break_due.emit()
+		return
 	_send_fused(delta)
 	_keeps -= delta
 	if _keeps > 0.0 or run.over:
@@ -345,6 +363,8 @@ func aim_text() -> String:
 func asks() -> bool:
 	if asks_for(state, kits_of(state, story)).is_empty():
 		return false
+	state.asked = true
+	keep(state)
 	break_due.emit()
 	return true
 
@@ -352,6 +372,7 @@ func asks() -> bool:
 ## No: he goes on without this one, and the Well burns again.
 func go_on_without(id: StringName) -> void:
 	state.lost.append(id)
+	state.asked = false
 	if run.hand:
 		run.hand.let_go()
 	give()
@@ -360,6 +381,7 @@ func go_on_without(id: StringName) -> void:
 	keep(state)
 	var at: Vector3 = run.well_at()
 	run.swarm().set_striker(0)
+	run.thief.drops()
 	run.swarm().kill_in_radius(at, TUNING.clears, 999.0)
 	_first_waves()
 	run._next_wave = TUNING.rests

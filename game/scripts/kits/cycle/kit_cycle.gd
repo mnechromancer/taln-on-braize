@@ -109,6 +109,10 @@ class State:
 	func place() -> StringName:
 		return TUNING.places[at] if not rogue else route[-1] if not route.is_empty() else &""
 
+	## Nothing comes after this but its last screen.
+	func is_finished() -> bool:
+		return part in [Part.DONE, Part.OVER]
+
 	func days_there() -> int:
 		return TUNING.days[at] + int(people >= TUNING.day_more_from)
 
@@ -336,7 +340,9 @@ static func ways_for(of: State) -> Array[StringName]:
 		return out
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("ways%d.%d" % [of.dice, of.at])
-	var fits := func(way: StringName) -> bool: return KitKnack.kit_of(way) in of.kits and not of.ways.has(way)
+	var fits := func(way: StringName) -> bool: 
+		var kit: StringName = KitKnack.kit_of(way)
+		return kit in of.kits and not of.ways.has(way) and not of.gains.has(KitTree.key(kit, way)) and (not of.rogue or KitTree.has_need(kit, way, KitRogue.rank.bind(of)))
 	var theirs: Array[StringName] = []
 	for kind in of.downed:
 		for way: StringName in WAYS_FROM[kind]:

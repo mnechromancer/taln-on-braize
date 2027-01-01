@@ -24,6 +24,8 @@ const ROWS: Dictionary[StringName, Array] = {
 	&"earth": [[&"push", &"walk", DEEP], [HARDER, KitKnack.BURST], [KitKnack.BACK, KitKnack.STONE, KitKnack.RUBBLE], [KitKnack.KEEP]],
 	&"summon": [[&"hound", &"call", &"sling"], [HARDER, &"giant", &"bull", ROOM], [KitKnack.SWAP, &"lantern", KitKnack.SICK, KitKnack.LAST], [KitKnack.MUSTER]],
 }
+## What does nothing for him without another one of that kit.
+const NEEDS: Dictionary[StringName, StringName] = {KitKnack.TWICE: &"cairn", KitKnack.BURST: &"push", KitKnack.BACK: &"push", KitKnack.MUSTER: &"call"}
 ## What a chapter has given him, one bit a point: the first quiet spell, the first Fortress,
 ## the Thunderclast, and once he has gone back there and done without more.
 enum Point { QUIET = 1, FORTRESS = 2, HELD = 4, AGAIN = 8 }
@@ -137,7 +139,17 @@ static func points_in(id: StringName) -> int:
 ## Whether he has enough in the rows over it.
 static func is_open(kit: StringName, node: StringName) -> bool:
 	var row: int = row_of(kit, node)
-	return row >= 0 and spent(kit, row) >= tuning.rows[row]
+	return row >= 0 and spent(kit, row) >= tuning.rows[row] and has_need(kit, node)
+
+
+## has: how often he has a node, as for give.
+static func has_need(kit: StringName, node: StringName, has: Callable = rank) -> bool:
+	return not NEEDS.has(node) or has.call(kit, NEEDS[node]) > 0
+
+
+## Whether something he has does nothing without this one.
+static func is_needed(kit: StringName, node: StringName, has: Callable = rank) -> bool:
+	return NEEDS.keys().any(func(one: StringName) -> bool: return NEEDS[one] == node and row_of(kit, one) >= 0 and has.call(kit, one) > 0)
 
 
 static func can_buy(kit: StringName, node: StringName) -> bool:
@@ -154,7 +166,7 @@ static func buy(kit: StringName, node: StringName) -> bool:
 ## Whether the rows under it would still be open without it.
 static func can_take_back(kit: StringName, node: StringName) -> bool:
 	var has: int = rank(kit, node)
-	if has == 0:
+	if has == 0 or is_needed(kit, node):
 		return false
 	var less: int = cost(kit, node, has - 1)
 	var rows: Array = ROWS[kit]

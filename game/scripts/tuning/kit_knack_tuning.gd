@@ -101,6 +101,9 @@ extends Resource
 @export var star_radius: float = 3.4
 @export var star_near: float = 3.5
 @export var star_far: float = 11.0
+@export var star_ahead: float = 0.0
+## Somebody that near to where one would come down has it on them.
+@export var star_finds: float = 0.0
 ## The first is down after so long, each of the others so much later, so fast.
 @export var star_first: float = 0.25
 @export var star_apart: float = 0.07

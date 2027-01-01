@@ -314,7 +314,7 @@ func set_up() -> void:
 	run.progress.stepped.connect(func(kit: Kit) -> void:
 		card(KitText.STEP % KitText.big(run.called(kit.id)), KitText.STEP_LINE, kit.color(), &"", &"harder"))
 	run.progress.knew.connect(func(kit: Kit) -> void:
-		var way: StringName = kit.all_ways()[-1]
+		var way: StringName = run.progress.knew_way if kit.ways.has(run.progress.knew_way) else kit.all_ways()[-1]
 		if run.progress.is_settled():
 			_card_of_node(kit, way)
 		else:
@@ -1229,7 +1229,7 @@ func _process(delta: float) -> void:
 	_show_ways_out(dt)
 	_show_kits()
 	_light_text.text = KitText.with_buttons(run.progress.share_text())
-	_light_plate.visible = not run.progress.has_everything()
+	_light_plate.visible = not run.progress.has_everything() and not (run.cycle and run.cycle.hold)
 	_fill(_light, run.progress.share())
 	# In practice it is a clock for the next one, and nothing while that one is there.
 	(_light.back as Control).visible = not run.practice.on or run.progress.share() > 0.0

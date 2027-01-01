@@ -1944,6 +1944,25 @@ The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a s
 
 Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
 
+### v2.90 — 2027-01-01 (P2-179: what two bug hunts found in the three modes)
+
+Two readers went through v2.87 to v2.89 looking for what a player would run into. Nobody had played it yet.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "Will you break?" takes no answer for 1.3 s, and its rows are faint until then. Numbers and Space do nothing there, only a click, Enter or a controller | `KitMenu.wait_for_him`, `NO_KEYS`, `waits` in `kit_final_tuning.tres` | The Well goes dark in the middle of a fight. 4 turns a kit's auto on there, and was "Yes" here |
+| 2 | Whoever leaves while he is asked is asked again. Years count once a place is over. His trees are as they were when the Final began | `KitFinal.State` `asked`, `tree` | Leaving was a way round the question, starting over made years, and points moved in between gave back what he had given up |
+| 3 | A Thunderclast at the Well takes as much in the Final as anywhere. Only those who get in cost twice | `KitRun._watch_well`, `_hurt_well` | The goal said three blows, and the second one was the end |
+| 4 | Nothing is bought, offered or given up without what it needs: Muster the call, Burst and There and back the push, Twice the Cairn | `KitTree.NEEDS` | They did nothing without it |
+| 5 | In a Desolation run, people who know every lesson don't wait for another. At the last place nothing is promised for after it. A Fused shows him nothing he has picked already | `KitRogue.go_to`, `places`, `KitCycle.ways_for` | A very good run stood still before the fifth place, and three of five rewards there never came |
+| 6 | A run that ended early isn't one he has been through. Its last screen is there again if he closes the game on it. The lesson somebody wrote down is for one run. "Begin" keeps his level | `KitRogue.finish`, `KitCycleScreens` | The screen said other things than the game did |
+| 7 | A level counts on Braize too | `KitHold` | It said "all of them" |
+| 8 | No "Start over" in the pause of a Desolation run or the Final | `PauseMenu._goes_on_from_it` | A fight begun again until it suits him can't go wrong |
+| 9 | The story from the beginning leaves the other two modes alone | `MetaState._forget_modes` | It took his levels and his longest, and didn't say so |
+| 10 | What can't be picked can't be picked with its number either, and the trees take no numbers | `KitMenu.press` | 9 began The Count on a new save |
+| 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
+| 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
+
 ### v2.89 — 2027-01-01 (P2-178: the Desolation run)
 
 Jamison: "Ok that last desolation is nuts. But good so far. Let's split things into a campaign mode …, a desolation run mode (roguelite), and a final desolation mode". The split is ruled. How each of the three works is a first version, nothing of it ruled. The five Desolations of v2.84 are the Desolation run now.

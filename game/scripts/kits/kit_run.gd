@@ -1213,7 +1213,7 @@ func _watch_well() -> void:
 		fx.puff(_swarm.get_enemy_position(slot) + Vector3.UP * 0.6, 8, KitLook.PALETTE.color(&"honor"), 5.0)
 		_swarm.set_enemy_lifetime(slot, 0.001)
 	if cost > 0.0:
-		_hurt_well(cost)
+		_hurt_well(cost * (KitFinal.TUNING.toll if story.final else 1.0))
 
 
 ## What one of them takes off the Well.
@@ -1229,7 +1229,7 @@ func toll_of(type: SwarmType) -> float:
 func _hurt_well(amount: float) -> void:
 	if practice.on:
 		return
-	amount *= cycle.toll() if cycle else KitFinal.TUNING.toll if story.final else 1.0
+	amount *= cycle.toll() if cycle else 1.0
 	if story.past == null or not story.past.takes_hit(amount):
 		well_health = maxf(0.0, well_health - amount)
 	elif well_health <= 0.0:

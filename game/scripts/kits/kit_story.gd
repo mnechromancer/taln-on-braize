@@ -314,7 +314,7 @@ func how_text() -> String:
 		&"earth":
 			var is_near: bool = run.earth().walls.any(func(wall: KitWall) -> bool:
 				return is_instance_valid(wall) and not wall.blocks.is_empty() and stone.gap_to(wall.middle()) < tuning.wall_near)
-			return KitText.HOW_PUSH if is_near else KitText.HOW_WALL
+			return KitText.HOW_WALL if not is_near else KitText.HOW_PUSH if chapter == null or run.earth().knows(&"push") else KitText.HOW_POINT if run.story.chapter and KitTree.can_buy(&"earth", &"push") else KitText.HOW_SPIKES
 		&"summon":
 			return KitText.HOW_ARMY
 	if stone.gap_to(run.taln().global_position) < tuning.how_near:
@@ -385,7 +385,7 @@ func begin(at: KitStation, only_try: bool = false, that_too: KitStation = null, 
 
 ## A place of the Final Desolation.
 func begin_final(of: KitFinal.State) -> void:
-	begin(KitFinal.place(of), false, null, null, of)
+	begin(KitFinal.place(of), of.only_try, null, null, of)
 
 
 ## How many of them come there now, against the first time.

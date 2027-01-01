@@ -30,6 +30,8 @@ func start() -> void:
 	_mode(KitText.CAMPAIGN, KitText.CAMPAIGN_LINE, "" if KitTree.points_all() == 0 else KitText.counted(KitText.CAMPAIGN_FAR % [far, KitTree.chapters().size(), KitTree.points_all()]),
 			&"campaign", MenuLook.HONOR, ask)
 	var now: KitCycle.State = KitCycle.kept()
+	if now and now.is_finished():
+		now = null
 	var best: int = Meta.state().cycle_best
 	_mode(KitText.RUN_ROW, KitText.RUN_LINE,
 			"%s. %s" % [KitText.CYCLE_ON % KitCycleScreens.where(now), KitCycleScreens.waits(now)] if now else KitText.CYCLE_BEST % KitCycleScreens.thousands(best) if best > 0 else "",

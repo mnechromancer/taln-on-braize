@@ -58,6 +58,10 @@ static func waits(now: KitCycle.State) -> String:
 func ask(on: int = 0) -> void:
 	var meta: Meta = Meta.state()
 	var now: KitCycle.State = KitCycle.kept()
+	if now and now.is_finished():
+		_done(now)
+		return
+	level = mini(level, KitRogue.level_most())
 	menu._open(&"cycle", KitText.RUN_ROW if KitRogue.on else KitText.CYCLE_ROW, "")
 	_words(KitText.RUN_ABOUT if KitRogue.on else KitText.CYCLE_ABOUT)
 	menu._column.add_child(CyclePath.new(now if now else _fresh(), WIDE, now != null))
@@ -92,6 +96,8 @@ static func _fresh(at_level: int = 0) -> KitCycle.State:
 
 func _begin_anew() -> void:
 	var one: KitCycle.State = _fresh(level)
+	# They know it now, and only in this one.
+	Meta.state().keep_lesson(&"")
 	KitCycle.keep(one)
 	go_on(one)
 
@@ -367,6 +373,7 @@ func _ask_keeps(of: KitCycle.State) -> void:
 	_lesson_tiles(of, func(lesson: StringName) -> void:
 		Meta.state().keep_lesson(lesson)
 		of.lessons.clear()
+		KitCycle.keep(of)
 		_done(of), func(_lesson: StringName) -> bool: return true, false, KitCycle.LESSONS.filter(func(one: StringName) -> bool: return of.knows(one) > 0))
 	menu._into = menu._column
 	menu._rows[0].grab_focus()
@@ -416,15 +423,17 @@ func _done(of: KitCycle.State) -> void:
 		facts.add_child(MenuLook.fact(kind, KitText.FUSED[kind][0]))
 	if of.rogue:
 		_build(of)
-		if through and of.level + 1 <= KitRogue.level_most():
-			level = of.level + 1
+		level = mini(of.level + int(through), KitRogue.level_most())
+		if level > of.level:
 			menu._column.add_child(MenuLook.label(KitText.RUN_LEVEL_OPEN % level, 18, KitLook.elite_gold()))
 		if not of.lessons.is_empty():
 			menu._row(KitText.RUN_KEEPS, KitText.RUN_KEEPS_LINE, MenuLook.HONOR, _ask_keeps.bind(of), &"letters")
 	menu._row(KitText.CYCLE_BEGIN, "", MenuLook.HONOR, _begin_anew, &"again")
 	if not KitTree.tuning.on:
 		menu._row(KitText.PAST_ROW, "", MenuLook.TEXT, menu.ask_past, &"roshar")
-	menu._row(KitText.TO_START, "", MenuLook.TEXT, menu._start_over, &"back")
+	menu._row(KitText.TO_START, "", MenuLook.TEXT, func() -> void:
+		Meta.state().keep_cycle({})
+		menu._start_over(), &"back")
 	menu._rows[0].grab_focus()
 
 

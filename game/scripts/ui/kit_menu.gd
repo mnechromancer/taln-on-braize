@@ -14,6 +14,9 @@ const HIS: Array[StringName] = [&"more", &"moments", &"story", &"again", &"also"
 const SHADE := 0.55
 ## Presses don't count for this long, so a held button picks nothing.
 const HOLD := 0.35
+const WAITING := 0.3
+## No numbers on these, so no keys either: on the last one he was in a fight a moment ago.
+const NO_KEYS: Array[StringName] = [&"tree", &"campaign", &"break"]
 ## How wide the start screen is and the one with the maps, and how high a tile
 ## with a kit's icon and one with a map's plan.
 const TILES_WIDTH := 690.0
@@ -233,7 +236,7 @@ func _tile(text: String, line: String, color: Color, answer: Callable, picture: 
 
 ## Answers with a row, as a click on it does.
 func press(index: int) -> void:
-	if asks == &"" or _held > 0.0 or index < 0 or index >= _answers.size():
+	if asks == &"" or _held > 0.0 or index < 0 or index >= _answers.size() or _rows[index].disabled:
 		return
 	var answer: Callable = _answers[index]
 	UiSounds.press(_rows[index])
@@ -249,7 +252,21 @@ func _shut() -> void:
 	asks = &""
 	_cover.visible = false
 	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# The next screen may be there at once, and then the cursor stays where it is.
+	_take_mouse.call_deferred()
+
+
+func _take_mouse() -> void:
+	if asks == &"" and is_inside_tree() and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Nothing on this screen counts for so long, and it shows that.
+func wait_for_him(seconds: float) -> void:
+	_held = seconds
+	for row in _rows:
+		row.modulate.a = WAITING
+		create_tween().tween_property(row, "modulate:a", 1.0, 0.25).set_delay(seconds - 0.25)
 
 
 func ask_start() -> void:
@@ -525,7 +542,7 @@ func ask_story() -> void:
 ## The best moment of each of these, on one wall. from: the screen it goes back to.
 func ask_moments(of: Array[KitStation], wide: float, from: Callable) -> void:
 	_open(&"moments", KitText.MOMENTS, "")
-	_column.add_child(KitMomentWall.new(_places_of(of), 3, wide, true))
+	_column.add_child(KitMomentWall.new(_places_of(of), 3 if of.size() <= 9 else 5, wide, true))
 	_row(KitText.BACK, "", MenuLook.DIM, from, &"back")
 	_rows[0].grab_focus()
 
@@ -1510,6 +1527,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and asks in GO_BACK:
 		get_viewport().set_input_as_handled()
 		press(_rows.size() - 1)
-	elif key and key.pressed and not key.echo and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
+	elif key and key.pressed and key.physical_keycode == KEY_SPACE and asks == &"break":
+		get_viewport().set_input_as_handled()
+	elif key and key.pressed and not key.echo and asks not in NO_KEYS and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
 		get_viewport().set_input_as_handled()
 		press(key.physical_keycode - KEY_1)

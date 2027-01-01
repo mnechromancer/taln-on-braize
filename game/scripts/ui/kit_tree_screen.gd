@@ -93,8 +93,13 @@ func kits() -> Array[StringName]:
 		for kit in menu.run.owned_kits():
 			if not out.has(kit.id):
 				out.append(kit.id)
-	elif out.is_empty():
+		return out
+	if out.is_empty():
 		out.append(&"meteor")
+	# One he came to in a run that closed: his points are in it, so he sees them.
+	for kit in KitTree.KITS:
+		if not out.has(kit) and KitTree.spent(kit) > 0:
+			out.append(kit)
 	return out
 
 
@@ -181,9 +186,14 @@ func state_of(kit: StringName, node: StringName, has_kit: bool) -> String:
 		if not _in_run:
 			parts.append(KitText.TREE_BACK if KitTree.can_take_back(kit, node) else KitText.TREE_NOT_BACK)
 		return "\n".join(parts)
+	if not KitTree.has_need(kit, node):
+		parts.append(KitText.TREE_NEEDS % KitTree.words(kit, KitTree.NEEDS[node])[0])
+		return "\n".join(parts)
 	if not KitTree.is_open(kit, node):
 		parts.append(KitText.TREE_SHUT % KitTree.tuning.rows[KitTree.row_of(kit, node)])
 		return "\n".join(parts)
+	if has > 0 and not _in_run:
+		parts.append(KitText.TREE_ONE_BACK)
 	var costs: int = KitTree.cost(kit, node)
 	parts.append(KitText.TREE_COST % costs)
 	parts.append(KitText.TREE_BUY if costs <= KitTree.points_left() else KitText.TREE_SHORT % (costs - KitTree.points_left()))

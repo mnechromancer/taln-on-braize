@@ -39,6 +39,8 @@ const LAST_KIT_AFTER := 40.0
 ## A Thunderclast has come down and the run goes on: he sees it lie there first.
 const NEXT_AFTER := 4.0
 
+## Which one he knows now, where he can have several (KitChapter).
+var knew_way: StringName = &""
 var run: KitRun
 var tuning: KitRunTuning
 var light: float = 0.0
@@ -120,7 +122,7 @@ func begin(first: StringName, everything: bool) -> void:
 	counts = not everything and not run.story.is_on() and run.layout.kits_most == 0 and tuning.many == KitRunTuning.Many.ONE_MORE_EACH_TIME and kits_most < run.kits.size()
 	_hints.clear()
 	_add_hints(HINTS)
-	if all or (run.story.has_all() and kits_most > 1):
+	if all or (kits_most > 1 and (run.story.has_all() or run.cycle)):
 		_add_hints(HINTS_KITS)
 	for kit in run.kits:
 		if run.cycle and not run.cycle.has_kit(kit.id):

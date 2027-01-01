@@ -193,6 +193,12 @@ func _say(pool: StringName) -> void:
 
 # --- it is down ------------------------------------------------------------------
 
+## All of them are gone at once (KitFinal): he has his plate back.
+func drops() -> void:
+	if foe and run.foes.is_there(foe):
+		_on_gone(foe, true)
+
+
 func _on_gone(one: KitFoes.Foe, rewarded: bool) -> void:
 	if one != foe:
 		return

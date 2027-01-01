@@ -76,6 +76,7 @@ func give_more() -> void:
 			run.progress.learned.emit(kit, ability)
 		for way in kit.ways:
 			if not ways.has(way):
+				run.progress.knew_way = way
 				run.progress.knew.emit(kit)
 		if kit.step > steps:
 			run.progress.stepped.emit(kit)

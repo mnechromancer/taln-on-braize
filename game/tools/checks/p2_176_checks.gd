@@ -17,6 +17,7 @@ func _run() -> void:
 	_check_words()
 	_check_rules()
 	_check_points()
+	_check_found()
 	_check_kept()
 	await _check_chapter()
 	await _check_buying()
@@ -93,6 +94,18 @@ func _check_rules() -> void:
 	var policy := ModePolicy.new(3, &"earth")
 	policy.spend(KitTree.KITS)
 	_check("With all nine behind him one kit can have everything down to the big one", KitTree.rank(&"earth", KitKnack.KEEP) == 1 and KitTree.points_left() >= 0, "%d in it, %d left" % [KitTree.spent(&"earth"), KitTree.points_left()])
+
+
+## What a bug hunt found (2027-01-01).
+func _check_found() -> void:
+	_points(9)
+	for node: StringName in [&"hound", &"sling", KitTree.ROOM, &"giant", &"bull", KitTree.HARDER, KitTree.HARDER]:
+		KitTree.buy(&"summon", node)
+	_check("Muster is shut without the call it is on", KitTree.spent(&"summon", 3) >= KitTree.tuning.rows[3] and not KitTree.is_open(&"summon", KitKnack.MUSTER), "%d" % KitTree.spent(&"summon", 3))
+	KitTree.buy(&"summon", &"call")
+	_check("With it he can have it", KitTree.buy(&"summon", KitKnack.MUSTER), "")
+	_check("And doesn't give the call back under it", not KitTree.can_take_back(&"summon", &"call"), "")
+	KitTree.take_all_back()
 
 
 func _check_points() -> void:

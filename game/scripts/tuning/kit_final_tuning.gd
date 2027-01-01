@@ -58,6 +58,8 @@ extends Resource
 @export_group("Will you break?")
 ## He picks one of so many to go on without.
 @export_range(1, 5, 1) var asks: int = 1
+## No press counts for so long: he was in a fight a moment ago.
+@export var waits: float = 0.0
 ## The Well has so much then, every one of them so near it is gone, the next wave comes
 ## after so long, and a Thunderclast that stood there strikes again after so long.
 @export_range(0.0, 1.0, 0.01) var well_again: float = 0.0

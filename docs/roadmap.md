@@ -205,6 +205,7 @@
 | P2-176: The campaign: three modes on the start screen, a map of fourteen chapters, points for each, a tree for each kit with a big ability at its end (spec v2.87; the split into three modes is ruled, Jamison 2027-01-01, the rest a first version) | Large | 🔶 In Progress — built and checked, not played |
 | P2-177: The Final Desolation: Braize without an end with one Well, and "Will you break?" when it goes dark (spec v2.88; the mode and its question are ruled, the rest a first version) | Large | 🔶 In Progress — built and checked, not played |
 | P2-178: The Desolation run: the five Desolations as a roguelite: one kit at first, where next, one of three, levels; the last one easier (spec v2.89; the mode is ruled, the rest a first version) | Large | 🔶 In Progress — built and checked, not played |
+| P2-179: What two bug hunts found in the three modes before anybody played them (spec v2.90) | Small | 🔶 In Progress — built and checked, not played |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

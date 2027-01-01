@@ -17,6 +17,7 @@ func _run() -> void:
 	_check_order()
 	_check_offers()
 	_check_kept()
+	_check_found()
 	await _check_place()
 	await _check_fused()
 	await _check_through()
@@ -145,6 +146,25 @@ func _check_kept() -> void:
 	_check("Its end keeps his longest, and there is none to go on with", KitFinal.kept() == null and meta.final_best == 120 and meta.final_places == 4 and meta.final_times == 2, "%d %d" % [meta.final_best, meta.final_places])
 
 
+## What a bug hunt found (2027-01-01).
+func _check_found() -> void:
+	_held_all()
+	KitTree.buy(&"earth", &"push")
+	KitTree.buy(&"earth", &"walk")
+	KitTree.buy(&"earth", KitKnack.BURST)
+	var of := KitFinal.fresh()
+	_check("He can't give up what something else of his needs", not KitFinal.asks_for(of, KitTree.KITS).has(&"earth.push") and KitFinal.asks_for(of, KitTree.KITS).has(&"earth.burstwall"), "%s" % [KitFinal.asks_for(of, KitTree.KITS)])
+	KitFinal.keep(of)
+	KitTree.take_all_back()
+	_check("Points he moves later are for the campaign: here he has what he began with", KitFinal.rank(&"earth", &"push", KitFinal.kept()) == 1 and KitTree.rank(&"earth", &"push") == 0, "")
+	of.seconds = 300.0
+	KitFinal.keep(of)
+	meta.begin_story_again()
+	_check("The story from the beginning leaves it alone", KitFinal.kept() != null, "")
+	meta.wipe()
+	_check("A file that is wiped has none", KitFinal.kept() == null, "")
+
+
 func _check_place() -> void:
 	_held_all()
 	KitTree.buy(&"meteor", &"cairn")
@@ -189,9 +209,16 @@ func _check_fused() -> void:
 	run.story.final._next_fused = 0.01
 	await _ticks(5)
 	_check("Never more at once than that", run.fused.ones.size() == KitFinal.TUNING.fused_most, "%d" % run.fused.ones.size())
+	run.fused.reset()
+	swarm.clear_all()
+	await _ticks(3)
 	var was: float = run.well_health
-	run._hurt_well(10.0)
-	_check("Whoever gets in costs more than elsewhere", is_equal_approx(was - run.well_health, 10.0 * KitFinal.TUNING.toll), "%.1f" % (was - run.well_health))
+	swarm.spawn(run.walker, run.well_at() + Vector3(0.3, 0.0, 0.3), 1.0, 1.0)
+	await _ticks(6)
+	_check("Whoever gets in costs more than elsewhere", is_equal_approx(was - run.well_health, run.toll_of(run.walker) * KitFinal.TUNING.toll), "%.1f" % (was - run.well_health))
+	was = run.well_health
+	run._hurt_well(run.stone_blow())
+	_check("A Thunderclast's blow is the same everywhere, or the goal counts them wrong", is_equal_approx(was - run.well_health, run.stone_blow()), "%.1f" % (was - run.well_health))
 
 
 func _check_through() -> void:
@@ -231,7 +258,18 @@ func _check_question() -> void:
 	_check("Three things he could do without, and yes", menu._rows.size() == 4 and menu.option_texts()[3].contains(KitText.FINAL_YES), "%s" % [menu.option_texts()])
 	_check("In the words it is about", (menu._column.get_child(0) as Label).text == KitText.FINAL_ASK, (menu._column.get_child(0) as Label).text)
 	var before: int = KitFinal.things(of, KitTree.KITS).size()
+	menu.press(3)
+	_check("No press counts yet: he was in a fight a moment ago", menu.asks == &"break" and menu._held > 1.0, "%.1f" % menu._held)
 	menu._held = 0.0
+	for code: Key in [KEY_4, KEY_1, KEY_SPACE]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.keycode = code
+		key.pressed = true
+		root.push_input(key)
+		await process_frame
+	_check("No key he uses in a fight is an answer", menu.asks == &"break" and of.lost.is_empty() and not run.over, "%s %s" % [menu.asks, of.lost])
+	_check("He can't get round it by leaving", KitFinal.kept() != null and KitFinal.kept().asked, "")
 	menu.press(0)
 	await _ticks(3)
 	_check("No: on in the same run, without that one", not run.over and not paused and of.lost.size() == 1 and KitFinal.things(of, KitTree.KITS).size() == before - 1, "%s" % [of.lost])

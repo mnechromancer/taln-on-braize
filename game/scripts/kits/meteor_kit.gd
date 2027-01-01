@@ -563,7 +563,7 @@ func _land(speed: float, _fall: float) -> void:
 	if has_way(KitKnack.AHEAD) and speed >= KitKnack.tuning.ahead_from:
 		_go_ahead(at, going, speed)
 	if has_way(KitKnack.STAR) and speed >= KitKnack.tuning.star_from and _star_left <= 0.0:
-		_stars_fall(at, speed)
+		_stars_fall(at, speed, going)
 	if on_cairn:
 		_shatter()
 		_add_to_chain()
@@ -635,8 +635,9 @@ func _go_ahead(at: Vector3, going: Vector3, speed: float) -> void:
 			run.sounds.play(&"push", wall.middle())
 
 
-## Nine stones come down round where he landed, one after the other (KitKnack.STAR).
-func _stars_fall(at: Vector3, speed: float) -> void:
+## Nine stones come down round where he landed, one after the other (KitKnack.STAR). He
+## goes on from there, so more of them come before him, where he sees them.
+func _stars_fall(at: Vector3, speed: float, going: Vector3) -> void:
 	var how: KitKnackTuning = KitKnack.tuning
 	_star_left = how.star_cooldown
 	var amount: float = damage_at(speed) * how.star_share
@@ -647,12 +648,26 @@ func _stars_fall(at: Vector3, speed: float) -> void:
 	for i in how.stars:
 		var angle: float = turned + i * TAU * 0.382
 		var off: float = lerpf(how.star_near, how.star_far, sqrt((i + 0.5) / how.stars))
-		var to: Vector3 = run.within_map(at + Vector3(cos(angle), 0.0, sin(angle)) * off, 0.5)
+		var to: Vector3 = run.within_map(at + going * how.star_ahead + Vector3(cos(angle), 0.0, sin(angle)) * off, 0.5)
+		to = _somebody_near(to, how.star_finds)
 		to.y = 0.0
 		var seconds: float = how.star_first + i * how.star_apart
 		run.shots.drop(&"star", to + high * how.star_fast * seconds, to, seconds, _star_lands.bind(amount))
 	run.sounds.tell(&"comet", 0.7, 0.8)
 	did.emit(KitKnack.STAR)
+
+
+## A stone that would come down beside somebody comes down on them.
+func _somebody_near(at: Vector3, within: float) -> Vector3:
+	var best: Vector3 = at
+	var nearest: float = within
+	for slot: int in swarm.indices_in_radius(at, within):
+		var there: Vector3 = swarm.get_enemy_position(slot)
+		var off: float = Vector2(there.x - at.x, there.z - at.z).length()
+		if off < nearest and swarm.get_enemy_hp(slot) > 0.0:
+			nearest = off
+			best = there
+	return best
 
 
 func _star_lands(to: Vector3, amount: float) -> void:

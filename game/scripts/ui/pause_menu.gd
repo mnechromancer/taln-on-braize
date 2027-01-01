@@ -219,7 +219,14 @@ func _show_practice() -> void:
 		_rows[&"back_to"].text = UiText.PAUSE_ROWS[&"back_to"] % KitText.STATIONS[from].name
 		MenuLook.set_icon(_rows[&"back_to"], KitText.STATIONS[from].icon)
 	_rows[&"start_over"].text = _called(&"start_over")
+	_rows[&"start_over"].visible = on or not _goes_on_from_it()
 	MenuLook.set_icon(_rows[&"start_over"], &"back" if on else ICONS[&"start_over"])
+
+
+## One fight of many, and what comes of it counts: nobody begins it again until it suits him.
+func _goes_on_from_it() -> bool:
+	var run := station as KitRun
+	return run != null and (run.story.final != null or (run.cycle != null and run.cycle.state.rogue))
 
 
 func _called(id: StringName) -> String:

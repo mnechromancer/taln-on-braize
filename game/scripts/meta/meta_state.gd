@@ -574,6 +574,19 @@ func begin_story_again() -> void:
 	_changed()
 
 
+## The Desolation run and the Final Desolation, which his story leaves alone.
+func _forget_modes() -> void:
+	final = {}
+	final_best = 0
+	final_places = 0
+	final_times = 0
+	cycle = {}
+	cycle_times = 0
+	cycle_best = 0
+	cycle_level = 0
+	cycle_keeps = &""
+
+
 func _forget_story() -> void:
 	stations_held.clear()
 	station_marks = 0
@@ -593,21 +606,12 @@ func _forget_story() -> void:
 	knacks_due.clear()
 	tree.clear()
 	chapters.clear()
-	final = {}
-	final_best = 0
-	final_places = 0
-	final_times = 0
 	past_best.clear()
 	march = {}
 	march_third = {}
 	march_far = 0
 	march_times = 0
 	march_best = 0.0
-	cycle = {}
-	cycle_times = 0
-	cycle_best = 0
-	cycle_level = 0
-	cycle_keeps = &""
 	left_there.clear()
 	lights_out.clear()
 	goes_on = false
@@ -659,6 +663,7 @@ func wipe() -> void:
 	downed.clear()
 	practice_best.clear()
 	_forget_story()
+	_forget_modes()
 	moments.clear()
 	talk_much = talk_first
 	_changed()
@@ -679,6 +684,7 @@ func load_state() -> void:
 	downed.clear()
 	practice_best.clear()
 	_forget_story()
+	_forget_modes()
 	moments.clear()
 	talk_much = talk_first
 	var d: Dictionary = SaveFile.read(path, SCHEMA_VERSION)
