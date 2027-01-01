@@ -33,8 +33,9 @@ func start() -> void:
 	if now and now.is_finished():
 		now = null
 	var best: int = Meta.state().cycle_best
-	_mode(KitText.RUN_ROW, KitText.RUN_LINE,
-			"%s. %s" % [KitText.CYCLE_ON % KitCycleScreens.where(now), KitCycleScreens.waits(now)] if now else KitText.CYCLE_BEST % KitCycleScreens.thousands(best) if best > 0 else "",
+	# One that waits says so, and not once more what a run is: all of it would go past the edge.
+	_mode(KitText.RUN_ROW, KitCycleScreens.waits(now) if now else KitText.RUN_LINE,
+			KitText.CYCLE_ON % KitCycleScreens.where(now) if now else KitText.CYCLE_BEST % KitCycleScreens.thousands(best) if best > 0 else "",
 			&"people", KitLook.PALETTE.color(&"day_low"), menu.cycle.ask)
 	menu.final.mode_card(self)
 	menu._half = floorf((WIDE - KitMenu.APART * 3.0) / 4.0)

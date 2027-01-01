@@ -334,6 +334,12 @@ func _check_screens() -> void:
 	menu.campaign.start()
 	await _see()
 	_check("One he is in the middle of stands on the start screen", KitCycle.kept() != null, "")
+	var past_edge: Array[String] = []
+	for row in menu._rows.slice(0, 3):
+		var words: Control = row.get_child(0)
+		if words.position.y + words.get_combined_minimum_size().y > row.size.y:
+			past_edge.append("%d of %d" % [words.position.y + words.get_combined_minimum_size().y, row.size.y])
+	_check("None of the three has words past its edge", past_edge.is_empty(), ", ".join(past_edge))
 	# All of it at the end, with everything there can be.
 	of.route = [&"lake", &"pass", &"night", &"eleven", &"ferry"]
 	of.lived = [900, 1100, 1400, 1900, 2500]
