@@ -15,11 +15,20 @@ uniform int foe_inks = 0;
 uniform int army_inks = 0;
 uniform vec3 foe_line : source_color = vec3(0.043, 0.043, 0.055);
 uniform vec3 army_line : source_color = vec3(0.043, 0.043, 0.055);
+// A blow makes somebody white. Whoever is more than x metres high less so, and from y metres on only by z:
+// right before the eye he would be a white wall.
+uniform vec3 flash_big = vec3(100.0, 101.0, 1.0);
+// And as much of it as the player wants (PlaySettings.flashes).
+global uniform float kit_flash;
 // How bright a figure is by itself, and how much of the light from below it takes.
 uniform float card_lift = 0.58;
 uniform float card_rise = 0.75;
 // The light at its lower and outer edges.
 uniform float card_rim = 0.7;
+
+vec3 card_flash(vec3 shown, float how, float tall) {
+	return mix(shown, vec3(1.0, 0.95, 0.88), how * kit_flash * mix(1.0, flash_big.z, smoothstep(flash_big.x, flash_big.y, tall)));
+}
 
 // c: its own colour as it shows on the screen. at, facing: in the world. edge:
 // how much of the texel looks out past the figure, 0 to 1.

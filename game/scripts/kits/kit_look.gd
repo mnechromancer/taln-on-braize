@@ -5,7 +5,7 @@ extends RefCounted
 ## Everything that shines or flies is drawn in the map's own squares.
 
 ## What a bit in the air is, as kit_bit.gdshader knows it.
-enum Bit { CHIP, SPARK, ORB, WISP, ROCK, STAR }
+enum Bit { CHIP, SPARK, ORB, WISP, ROCK, STAR, HIT }
 ## Whose a model's materials are.
 enum Whose { TALN, HIS, THEIRS, COPY }
 
@@ -18,6 +18,18 @@ const KIT_ROLES: Dictionary[StringName, StringName] = {
 }
 
 static var sides: KitSidesTuning = preload("res://data/tuning/kits/kit_sides_tuning.tres")
+## How far he looks through the sight, 0 to 1 (KitPlace, each frame).
+static var through_sight: float = 0.0
+## Where the camera and he are now (KitPlace, each frame).
+static var eye: Vector3 = Vector3.ZERO
+static var him: Vector3 = Vector3.ZERO
+
+
+## Where it stands in this picture. A tick is longer than a picture on a quick screen:
+## whatever is drawn at somebody, or measured from him for something drawn, goes by this
+## and not by global_position (P2-153).
+static func seen(node: Node3D) -> Vector3:
+	return node.global_position if Engine.is_in_physics_frame() else node.get_global_transform_interpolated().origin
 
 
 static func kit_color(id: StringName) -> Color:
@@ -192,3 +204,23 @@ static func trail(color: Color, width: float, seconds: float) -> Trail3D:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.emitting = false
 	return node
+
+
+## Each frame, for the big ones of theirs, one that stands `at` and is so `wide`: how near
+## the eye nothing of it is drawn (through the sight he may stand right under one, and
+## then it is all there is to see), and a hole he is seen through while it hides him.
+static func make_room(looks: Array[ShaderMaterial], at: Vector3, wide: float, delta: float) -> void:
+	var open: float = sides.him_room if hides_him(at, wide + sides.him_beside) else 0.0
+	for look in looks:
+		look.set_shader_parameter("eye_room", lerpf(sides.eye_room, sides.eye_room_sight, through_sight))
+		var is_open: float = look.get_shader_parameter("him_room")
+		if is_open != open:
+			look.set_shader_parameter("him_room", move_toward(is_open, open, delta * sides.him_opens))
+
+
+## Something so wide that stands there is between the camera and him, seen from above.
+static func hides_him(at: Vector3, wide: float) -> bool:
+	var from := Vector2(eye.x, eye.z)
+	var to := Vector2(him.x, him.z)
+	var here := Vector2(at.x, at.z)
+	return Geometry2D.get_closest_point_to_segment(here, from, to).distance_to(here) < wide and here.distance_to(from) < to.distance_to(from) + wide

@@ -35,6 +35,11 @@ uniform float rim = 0.3;
 // The ground's light over its own colour, and round a crack.
 uniform float ground_lift = 0.42;
 uniform float pool = 0.42;
+// How much one slab differs from the next, the ash that lies on them, and which way (a unit vector).
+uniform float slabs = 1.0;
+uniform float ash = 0.0;
+uniform vec2 ash_way = vec2(0.0, 1.0);
+uniform vec3 ash_color : source_color = vec3(0.38, 0.34, 0.28);
 // How far a crack is over white, for the glow.
 uniform float power = 1.0;
 // His own light, where he struck the ground.
@@ -43,6 +48,20 @@ uniform vec4 ground_in = vec4(0.0);
 // Where he can go (least x and z, most x and z). When the camera backs out past
 // it, what stands between is not drawn: only for the map's edge.
 uniform vec4 map_in = vec4(0.0);
+// How high he raised it (metres), 0 for what isn't his. Between the camera and him
+// only its foot is drawn, unless the camera looks over it.
+uniform float raised_by_him = 0.0;
+uniform float foot_high = 0.3;
+// Whoever of theirs stands behind it shows through (P2-125): what he raised as Earthshaper.
+uniform bool shows_through = false;
+// Higher than 0: it hangs under the map, and nothing of it is drawn so near before him (KitRoots).
+uniform float clear = 0.0;
+// So near the eye (metres) nothing of it is drawn: the big ones of theirs (P2-115).
+uniform float eye_room = 0.0;
+// And nothing of it so near to the line from the eye to him (P2-117).
+uniform float him_room = 0.0;
+// Where the middle of a piece is that has its origin somewhere else: by that it is in the way or not.
+instance uniform vec3 own_middle = vec3(0.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.42, 0.12);
 // By day: what grows, and what the rain leaves on everything.
 uniform vec3 grass : source_color = vec3(0.13, 0.18, 0.05);
@@ -60,11 +79,14 @@ varying vec3 own_pos;
 varying flat vec3 own_x;
 varying flat vec3 own_y;
 varying flat vec3 own_z;
+// Where it stands, for what is left out as a whole.
+varying flat vec2 stands;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 long = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	own_pos = VERTEX * long;
+	stands = (MODEL_MATRIX * vec4(own_middle, 1.0)).xz;
 	own_x = MODEL_MATRIX[0].xyz / long.x;
 	own_y = MODEL_MATRIX[1].xyz / long.y;
 	own_z = MODEL_MATRIX[2].xyz / long.z;
@@ -105,6 +127,10 @@ vec3 from_below(vec3 world_at, vec3 facing, vec3 view, bool under) {
 	vec3 seep = mix(kit_seep_at(world_at.xz), to_screen(ember), struck.b * 0.7);
 	float open = kit_open(world_at.xz) + struck.r * 1.4;
 	float edge = pow(1.0 - clamp(dot(facing, view), 0.0, 1.0), 2.6);
+	if (under && clear > 0.0) {
+		// What hangs in the dark gets what comes down through the ice, less the deeper it is.
+		return (c * (0.34 + 0.5 * abs(facing.x) + 0.3 * max(facing.y, 0.0)) + kit_seep_at(world_at.xz) * edge * 0.3) * (0.25 + 1.25 * exp(world_at.y * 0.16));
+	}
 	if (under) {
 		return c * (0.12 + 0.34 * max(-facing.y, 0.0) + 0.2 * abs(facing.x)) + c * ours * 0.3;
 	}
@@ -152,7 +178,16 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 	vec3 struck = kit_struck(at);
 	float open = max(kit_open(at), struck.r);
 	float hot = kit_heat(at);
-	vec3 c = to_screen(mix(base, albedo, 0.1 + 0.35 * crack.y)) * (0.8 + 0.45 * crack.y);
+	float own = 0.5 + (crack.y - 0.5) * slabs;
+	vec3 c = to_screen(mix(base, albedo, 0.1 + 0.35 * own)) * (0.8 + 0.45 * own);
+	float laid = 0.0;
+	if (ash > 0.0) {
+		// In long low waves, thickest between the cracks.
+		vec2 lies = vec2(dot(at, vec2(ash_way.y, -ash_way.x)), dot(at, ash_way));
+		laid = ash * smoothstep(0.46, 0.68, kit_noise(lies * vec2(0.34, 0.045)) * 0.75 + kit_noise(lies * vec2(1.1, 0.16) + 9.0) * 0.25);
+		laid *= (1.0 - struck.r) * smoothstep(0.05, 0.6, crack.x);
+		c = mix(c, to_screen(ash_color) * 0.86, laid * 0.6);
+	}
 	float beat = 0.66 + 0.34 * sin(at.y * 0.32 - TIME * 1.7);
 	float lit = open * exp(-crack.x * 1.05);
 	if (ground_in.z > ground_in.x) {
@@ -164,18 +199,38 @@ vec3 ground_from_below(vec2 at, vec2 side) {
 	}
 	float line = max(crack_line(crack.x, open, at, side), struck.g);
 	vec3 seep = mix(kit_seep_at(at), to_screen(ember), struck.b);
+	float deep = crack_deep(at);
+	if (deep > 0.0) {
+		// Down there it is black, and the light is at the bottom.
+		c *= 0.12;
+		lit = max(lit, 0.6) * deep * 2.0;
+		line *= step(deep, 0.3);
+	}
 	vec3 shown = c * (ground_lift + 0.5 * lit) + seep * mix(beat, 1.0, struck.r) * (line * mix(0.42 + 0.5 * open, 1.1 + struck.r * 0.5, hot) * mix(1.0, power, line) + lit * pool);
 	// Never so bright that its colour is lost.
 	return shown * min(1.0, power / max(max(shown.r, shown.g), max(shown.b, 0.001)));
 }
 
 void fragment() {
-	ROUGHNESS = 1.0;
+	// kit_card_behind knows it by this.
+	ROUGHNESS = shows_through ? 0.5 : 1.0;
+	if (raised_by_him > 0.0 && kit_him.w > 0.0 && kit_hides_him(CAMERA_POSITION_WORLD, stands, world_pos, raised_by_him, foot_high)) {
+		discard;
+	}
+	if (clear > 0.0 && kit_before_him(CAMERA_POSITION_WORLD, world_pos, clear)) {
+		discard;
+	}
+	if (him_room > 0.0 && kit_him.w > 0.0 && kit_before_him(CAMERA_POSITION_WORLD, world_pos, him_room)) {
+		discard;
+	}
+	if (eye_room > 0.0 && kit_at_the_eye(CAMERA_POSITION_WORLD, world_pos, eye_room)) {
+		discard;
+	}
 	if (map_in.z > map_in.x) {
 		vec2 out_by = max(map_in.xy - CAMERA_POSITION_WORLD.xz, CAMERA_POSITION_WORLD.xz - map_in.zw);
 		float past = max(out_by.x, out_by.y);
-		float near = distance(CAMERA_POSITION_WORLD, world_pos);
-		if (past > -1.5 && near < (past + 1.5) * 1.8 + 1.0 + bayer4(FRAGCOORD.xy) * 2.0) {
+		// In pieces, as at the eye: every other pixel of it had a black line of its own.
+		if (past > -1.5 && kit_at_the_eye(CAMERA_POSITION_WORLD, world_pos, (past + 1.5) * 1.8 + 2.0)) {
 			discard;
 		}
 	}

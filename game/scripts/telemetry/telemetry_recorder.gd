@@ -113,7 +113,8 @@ func _process(delta: float) -> void:
 
 func _on_cycle_began(cycle_seed: int) -> void:
 	_close()
-	if not enabled:
+	# Practice is no run (P2-147).
+	if not enabled or (Cycle.director().station is KitRun and (Cycle.director().station as KitRun).practice.on):
 		return
 	_station = Cycle.director().station
 	DirAccess.make_dir_recursive_absolute(directory)

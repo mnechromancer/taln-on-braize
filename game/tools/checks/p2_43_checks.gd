@@ -43,6 +43,7 @@ func _begin(comes: KitRunTuning.Comes, many: KitRunTuning.Many, held: int = 0, f
 	clocked = 0.0
 	progress.learned.connect(func(_kit: Kit, ability: StringName) -> void: _note(ability))
 	progress.stepped.connect(func(_kit: Kit) -> void: _note(&"step"))
+	progress.knew.connect(func(kit: Kit) -> void: _note(kit.knack))
 	progress.hinted.connect(func(_text: String) -> void: _note(&"hint"))
 	progress.pick_due.connect(func(_from: Array[Kit]) -> void: _note(&"kit?"))
 	run._next_wave = tuning.first_wave
@@ -92,7 +93,10 @@ func _check_spells() -> void:
 	meta.kit_hints.assign([&"space", &"under", &"over", &"switch", &"auto"])
 	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.ALL_FOUR, 0, &"plague")
 	var waves: Array[float] = []
-	run.wave_sent.connect(func(_index: int) -> void: waves.append(clocked))
+	var said_then: Array[String] = []
+	run.wave_sent.connect(func(_index: int) -> void:
+		waves.append(clocked)
+		said_then.append(progress.share_text()))
 	progress.light = 9999.0
 	await _let_run(tuning.first_wave + 2.0 * tuning.wave_interval + tuning.spell_after - 1.0)
 	var none: bool = _came().is_empty() and run.wave == tuning.set_waves
@@ -100,6 +104,9 @@ func _check_spells() -> void:
 	_check("Spells: nothing new while a set of waves comes, however much light he has", none, "%d waves" % run.wave)
 	_check("Spells: one new thing in the quiet spell after it", _came().size() == 1 and _came()[0].what == &"spores" and progress.in_spell()
 			and progress.share_text() == KitText.SPELL, _told())
+	var counting: Array[String] = ["2 waves, then quiet", "1 wave, then quiet", KitText.LAST_WAVE]
+	_check("Spells: the bar counts down to it, and never seems to start again", said_then == counting,
+			str(said_then))
 	await _let_run(tuning.set_interval - tuning.spell_after - 4.0)
 	_check("Spells: and only one", _came().size() == 1, _told())
 	run.plague().used.emit(&"spores", false)
@@ -123,6 +130,18 @@ func _check_spells() -> void:
 	var waited: bool = _came().is_empty()
 	await _let_run(3.0, false)
 	_check("Spells: with many of them on him it waits, but not past %.0f s" % tuning.spell_latest, waited and _came().size() == 1, _told())
+
+	# Nor while they are getting into the Well (P2-133).
+	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.ALL_FOUR, 0, &"plague")
+	run.wave = tuning.set_waves
+	swarm.clear_all()
+	progress._since_wave = tuning.spell_after + 1.0
+	run.watch.presses = true
+	progress._look_for_spell()
+	var at_well: bool = progress.in_spell()
+	run.watch.presses = false
+	progress._look_for_spell()
+	_check("Spells: with them at the Well it waits too", not at_well and progress.in_spell(), "")
 
 	# The first sets are smaller than the later ones.
 	var early: float = progress.wave_size(1)
@@ -179,10 +198,17 @@ func _check_two_kits() -> void:
 	var asked: bool = menu.asks == &"next"
 	await _press_row(0)
 	await _let_run(68.0 + tuning.set_interval_open - tuning.set_interval)
-	_check("Two kits: the second outpost makes one of his harder instead", asked and run.owned_kits().size() == 2 and menu.asks == &""
-			and _came().size() == 2 and _came()[1].what == &"step", _told())
-	await _let_run(tuning.kit_latest + 30.0)
-	_check("Two kits: no third comes, however long it takes", run.owned_kits().size() == 2 and menu.asks == &"", _told())
+	var picks: bool = menu.asks == &"knack"
+	await _press_row(0)
+	_check("Two kits: for the second outpost he picks one of two ways for one of his", asked and picks and run.owned_kits().size() == 2 and menu.asks == &""
+			and _came().size() == 2 and KitText.KNACKS.has(_came()[1].what), _told())
+	var until: float = clocked + tuning.kit_latest + 30.0
+	while clocked < until - 0.1:
+		await _let_run(until - clocked)
+		if menu.asks != &"knack":
+			break
+		await _press_row(0)
+	_check("Two kits: no third comes, however long it takes", clocked >= until - 0.1 and run.owned_kits().size() == 2 and menu.asks == &"", _told())
 	tuning.kneels_most = kneels
 
 
@@ -247,8 +273,15 @@ func _check_ask() -> void:
 	var rows: Array[String] = menu.option_texts()
 	_check("Ask: F stops the game and shows him two", menu.asks == &"offer" and paused and rows.size() == 2, ", ".join(rows))
 	await _press_row(1)
-	_check("Ask: he gets the one he picked, and pays for it", not paused and run.plague().step == 1 and run.plague().known.is_empty()
+	await _ticks(2)
+	var ways: bool = menu.asks == &"knack" and paused
+	await _press_row(1)
+	_check("Ask: he gets the one he picked, and pays for it", ways and not paused and run.plague().knack == KitKnack.GAZE and run.plague().known.is_empty()
 			and absf(progress.light - 3.0) < 0.1, "%.1f light left" % progress.light)
+	progress.light = 999.0
+	await _tap(&"f")
+	await _press_row(1)
+	_check("Ask: once he has one it is a harder blow", not paused and run.plague().step == 1, "%d" % run.plague().step)
 	hands._down.clear()
 	progress.light = 999.0
 	await _tap(&"f")
@@ -278,7 +311,7 @@ func _check_hints() -> void:
 
 
 func _check_card() -> void:
-	meta.kit_hints.assign([&"space", &"under", &"over", &"switch", &"auto"])
+	meta.kit_hints.assign([&"space", &"under", &"over", &"switch", &"auto", &"kit.plague", &"well"])
 	await _begin(KitRunTuning.Comes.BETWEEN_WAVES, KitRunTuning.Many.TWO, 0, &"plague")
 	run._next_wave = 1.0e9
 	var hud: KitHud = run.get_node(^"KitHud")

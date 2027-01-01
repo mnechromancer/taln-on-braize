@@ -9,7 +9,7 @@ art/
   palette.json               the Art Direction palette by role: the only colours any script may use
   blender/                   3D models (Blendini)
     common/helpers.py        palette materials, the mesh builder, vertex-colour masks, export, preview renders
-    common/figures.py        shapes, body parts and joints for figures that walk (Taln, kit_foes, kit_trades, kit_army)
+    common/figures.py        shapes, body parts and joints for figures that walk (Taln, kit_foes, kit_trades, kit_army, kit_people)
     common/empty.py          plates, eyes, claws and feet of the Empty (kit_foes, kit_trades)
     <asset>/
       src/build_all.py       builds the model and exports it
@@ -21,14 +21,18 @@ art/
     <asset>/
       src/build.py           draws the frames and writes the sheet
       README.md              what it is, frame size, frames, timing, where the game uses it
+    font/                    the game's own letters: src/letters.txt, src/build.py (needs fonttools)
   sound/                     sounds, made by arithmetic (Node, no packages)
     <place>/
       src/synth.js           every take of every sound
       src/build.mjs          writes the picked takes
       picks.json             which take of each the game plays
       README.md              what each is, when it plays, how to swap one
+    kits/                    the four-kit run's: src/sounds.js (made with lane's synth.js), src/build.mjs
+    music/                   its music: src/music.js (made with both of the others), src/build.mjs
 game/art/
   models/<asset>.glb         what the game loads
+  fonts/slab.ttf             the game's own letters
   sprites/<asset>.png        sprite sheets, with <asset>.json beside them: frame rects and timing
   sounds/<place>/<key>.wav   sounds, one file for each thing that happens
 ```

@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/map/kits/lands/gaps.tres" id="land"]
 
 [sub_resource type="Resource" id="only"]
 script = ExtResource("2_road")
 id = &"only"
 points = PackedVector2Array(0, -14, -12, -34, -12, -40, 12, -58, 12, -64, 9, -80, -12, -98, -12, -104, 12, -120, 12, -126, 0, -134)
 outpost = Vector2(0, -81)
+fort = &"wheel"
 guards_stop = 4
 guards_from = Vector2(0, -10)
 first_from = Vector2(11.6, -66)
@@ -37,3 +39,4 @@ roads_a_wave = 1
 walk_pace = 1.06
 under_pace = 1
 under_near = 0
+land = ExtResource("land")

@@ -326,6 +326,31 @@ func _check_earth() -> void:
 	var tapped: int = earth.walls[0].blocks.size() if not earth.walls.is_empty() else 0
 	_check("Earthshaper: a tap on Right raises a wall for stone", tapped == 5 and absf(earth.stone - 35.0) < 0.5, "%d blocks, %.1f stone" % [tapped, earth.stone])
 
+	# On that wall again: whole, and then worn by two blocks' worth (P2-93).
+	var hud: KitHud = run.get_node(^"KitHud")
+	await _tap(&"right")
+	await _ticks(2)
+	_check("Earthshaper: a tap on a wall of his that is whole says so and costs nothing", hud._line.text == KitText.WALL_WHOLE and earth.walls.size() == 1
+			and absf(earth.stone - 35.0) < 0.5 and earth.hint_text().is_empty(), "'%s', %.1f stone" % [hud._line.text, earth.stone])
+	for i in 4:
+		(earth.walls[0].blocks[i] as KitBlock).hp *= 0.5
+	earth.walls[0].is_auto = true
+	var told: String = earth.hint_text()
+	await _tap(&"right")
+	await _ticks(2)
+	_check("Earthshaper: a worn one is mended for what it is short of, and is his", told == KitText.MEND % 2 and earth.walls.size() == 1
+			and earth.walls[0].worn().is_empty() and not earth.walls[0].is_auto and absf(earth.stone - 33.0) < 0.5,
+			"'%s', %d worn, %.1f stone" % [told, earth.walls[0].worn().size(), earth.stone])
+	(earth.walls[0].blocks[2] as KitBlock).hp = 10.0
+	(earth.walls[0].blocks[1] as KitBlock).hp = 40.0
+	earth.stone = 0.9
+	await _tap(&"right")
+	await _ticks(2)
+	_check("Earthshaper: with little stone the worst of it comes first", earth.walls[0].worn().size() == 1 and earth.walls[0].blocks[2].hp >= earth.walls[0].blocks[2].max_hp,
+			"%d worn, %.1f stone" % [earth.walls[0].worn().size(), earth.stone])
+	(earth.walls[0].blocks[1] as KitBlock).hp = earth.walls[0].blocks[1].max_hp
+	earth.stone = 35.0
+
 	# He pushes it, and it crushes whoever is caught.
 	var before_wall: Array[int] = []
 	for i in 4:
@@ -396,6 +421,14 @@ func _check_earth() -> void:
 	hands.release(&"r")
 	await _seconds(3.0)
 	_check("Earthshaper: R held gets a tower up, and it walks there", tower.global_position.z > was.z + 7.0, "%.1f m" % tower.global_position.distance_to(was))
+	taln.reset_body(run.open_near(tower.global_position + Vector3(0, 0, 9)))
+	_look_at(taln.global_position + Vector3(0, 0, 20))
+	await _ticks(2)
+	tower.crumble(true)
+	await _ticks(2)
+	var screen: KitHud = run.get_node(^"KitHud")
+	_check("Earthshaper: he is told on which side they broke it, and the small map crosses it out",
+			screen._line.text == KitText.TOWER_FELL % KitText.FROM_HIM[&"behind"] and screen._map._broken.size() == 1, screen._line.text)
 
 	# What they break of his gets up.
 	_quiet()
@@ -446,6 +479,23 @@ func _check_summon() -> void:
 	var late: int = summon.army().filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(to) > 9.0).size()
 	_check("Summoner: a tap on Right sends them where he looks", late == 0 and not summon.army().is_empty(), "%d late" % late)
 
+	# Whoever stands at the Well stays there when he sends the others off (P2-158).
+	var before: Vector3 = run.well_at() + Vector3(0.0, 0.0, -9.0)
+	var stood: Array[KitUnit] = summon.army()
+	summon.send(before, before, true)
+	var all_there: bool = stood.all(summon.is_at_well)
+	var newest: KitUnit = summon._stand(&"hound", OPEN)
+	await _ticks(2)
+	var went: int = summon.send(to, to, true)
+	_check("Summoner: those at the Well stay when he sends the others off", all_there and went == 1 and stood.all(summon.is_at_well) and newest.post.distance_to(to) < 3.0,
+			"%s, %d went, %.0f m" % [all_there, went, newest.post.distance_to(to)])
+	went = summon.send(before, before, true)
+	_check("Summoner: all of them go to the Well", went == stood.size() + 1, "%d" % went)
+	went = summon.send(to, to, true)
+	_check("Summoner: with nobody anywhere else those go", went == stood.size() + 1 and not stood.any(summon.is_at_well), "%d" % went)
+	run.lose_unit(newest)
+	await _ticks(2)
+
 	# Held: they stand in a line.
 	_look_at(OPEN + Vector3(-7, 0, -12))
 	hands.press(&"right")
@@ -481,19 +531,49 @@ func _check_summon() -> void:
 	# Four or more bind.
 	_quiet()
 	summon.motes = 40.0
-	for i in 5:
+	summon.raise(&"hound")
+	for i in 4:
 		summon.raise(summon.scarcest())
 	await _ticks(3)
 	var many: int = summon.army().size()
+	var places: float = summon.taken()
 	await _tap(&"e")
 	await _ticks(3)
 	var giants: int = summon.count(&"giant")
+	_check("Summoner: a giant takes up what those in it did, a hound a third (P2-93)", absf(summon.taken() - places) < 0.01 and many > ceili(places - 0.01)
+			and summon.count_text().contains(" %d of %d" % [ceili(places - 0.01), summon.room()]), "%d of them on %.1f places, '%s'" % [many, places, summon.count_text()])
 	_check("Summoner: E binds them into a giant", many >= 4 and giants == 1 and summon.army().size() == 1, "%d into %d" % [many, giants])
 	var giant: KitUnit = summon.army()[0]
 	giant.take_damage(giant.hp * 0.4)
 	giant.lifetime_left = 0.05
 	await _ticks(8)
 	_check("Summoner: when its time is up they stand apart again", summon.count(&"giant") == 0 and summon.army().size() == many, "%d" % summon.army().size())
+
+	# Seven places and two hounds of a pack: the third one can be woken, a whole pack has no room.
+	_quiet()
+	for i in summon.room() - 1:
+		summon._stand(&"shield", OPEN + Vector3(i * 1.5, 0, -6))
+	for i in 2:
+		summon._stand(&"hound", OPEN + Vector3(i * 1.5, 0, -3))
+	summon._fallen.append({"sort": &"hound", "at": OPEN, "left": 5.0})
+	summon._fallen.append({"sort": &"shield", "at": OPEN + Vector3(20, 0, 0), "left": 5.0})
+	summon.motes = 40.0
+	await _ticks(2)
+	_check("Summoner: a fallen hound has room beside the two left of its pack, a shield doesn't (P2-93)", not summon.fallen_near(OPEN, 2.0).is_empty()
+			and summon.fallen_near(OPEN + Vector3(20, 0, 0), 2.0).is_empty() and not summon.raise(&"hound")
+			and summon.count_text().contains(" %d of %d" % [summon.room(), summon.room()]), summon.count_text())
+	summon._fallen.clear()
+
+	# In two lots, each of them enough: those near him.
+	_quiet()
+	for i in 4:
+		summon._stand(&"hound", OPEN + Vector3(i * 1.5, 0, -3))
+		summon._stand(&"hound", OPEN + Vector3(i * 1.5, 0, -34))
+	await _ticks(3)
+	await _tap(&"e")
+	await _ticks(3)
+	var bound: Array[KitUnit] = summon.army().filter(func(u: KitUnit) -> bool: return u.sort == &"giant")
+	_check("Summoner: in two lots far apart, E binds the one near him", bound.size() == 1 and summon.army().size() == 5 and bound[0].global_position.distance_to(OPEN) < 15.0, "%d left" % summon.army().size())
 
 	# Bulls charge along the line.
 	_quiet()

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="KitPracticeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_practice_tuning.gd" id="1_practice"]
+
+[resource]
+script = ExtResource("1_practice")
+on = true
+far = 19.0
+from_well = 34.0
+again = 2.2
+again_stone = 5.0
+stone_far = 24.0
+kneels = 25.0
+stones = 0.7
+tougher = 1.0
+many = Dictionary[StringName, int]({
+&"kit_bearer": 2,
+&"kit_lamp": 2
+})
+walkers = Dictionary[StringName, int]({
+&"crowd": 41,
+&"kit_bearer": 8,
+&"kit_lamp": 16,
+&"kit_porter": 4
+})
+crowd_runners = 8
+crowd_slingers = 0
+crowd_brutes = 1
+crowd_left = 2
+due_downs = 1

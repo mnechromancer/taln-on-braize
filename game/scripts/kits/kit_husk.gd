@@ -4,6 +4,8 @@ extends Structure
 ## it bursts and makes them ill.
 
 var plague: PlagueKit
+## Left as he went under the map (KitKnack.DECOY), not as he leapt.
+var by_way: bool = false
 
 
 func _init() -> void:
@@ -19,5 +21,5 @@ func _ready() -> void:
 
 func crumble(by_swarm: bool) -> void:
 	if not _gone:
-		plague.husk_bursts(global_position)
+		plague.husk_bursts(global_position, plague.tuning.husk_radius, by_way)
 	super.crumble(by_swarm)

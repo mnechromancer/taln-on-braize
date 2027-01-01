@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitMapLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Script" path="res://scripts/kits/kit_ring.gd" id="3_ring"]
+[ext_resource type="Resource" path="res://data/map/kits/lands/turns.tres" id="land"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("2_road")
+id = &"left"
+points = PackedVector2Array(-11.26, 8.5, -23.38, 15.5, -28.98, 9.76, -30, 2, -28.98, -5.76, -30.31, -15.5, -42.44, -22.5, -48.86, -15.79, -51.21, -7.03, -52, 2, -60, -18, -56, -38, -44, -58)
+outpost = Vector2(-60, 2)
+fort = &"wheel"
+guards_stop = 0
+guards_from = Vector2(-9, 2)
+first_from = Vector2(-32, 8)
+wave_from = Vector2(-64, 26)
+wave_from_far = Vector2(-46, -68)
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("2_road")
+id = &"right"
+points = PackedVector2Array(12.8, -0.26, 26.59, -2.69, 28.98, -5.76, 28.19, -8.26, 27.19, -10.68, 30.31, -15.5, 42.44, -22.5, 48.86, -15.79, 51.21, -7.03, 52, 2, 60, 22, 56, 42, 44, 62)
+outpost = Vector2(60, 2)
+fort = &"wheel"
+guards_stop = 0
+guards_from = Vector2(9, 2)
+first_from = Vector2(32, -4)
+wave_from = Vector2(64, -22)
+wave_from_far = Vector2(46, 68)
+
+[sub_resource type="Resource" id="ring_inner"]
+script = ExtResource("3_ring")
+id = &"inner"
+radius = 21
+places = 9
+open = PackedInt32Array(2, 6)
+thick = 3
+high = 3.2
+way = -1
+steps = 1
+from_wave = 3
+waves = 2
+after = 13
+road = 1
+
+[sub_resource type="Resource" id="ring_outer"]
+script = ExtResource("3_ring")
+id = &"outer"
+radius = 43
+places = 18
+open = PackedInt32Array(3, 9, 15)
+thick = 3
+high = 4
+way = 1
+steps = 2
+from_wave = 2
+waves = 2
+after = 5
+road = 0
+
+[resource]
+script = ExtResource("1_map")
+id = &"turns"
+rect = Rect2(-76, -80, 152, 160)
+ground_size = 176
+ground_at = Vector2(0, 0)
+start = Vector2(0, -9)
+well = Vector2(0, 2)
+breaker = Vector2(0, -61)
+roads = Array[ExtResource("2_road")]([SubResource("left"), SubResource("right")])
+faces_well = true
+pillars = PackedVector2Array(8.76, -33.12, 15.87, -30.54, 31.96, -14.99, 35.41, -5.53, 31.96, 18.99, 27.73, 25.27, 8.76, 37.12, -6.29, 37.65, -30.7, 21.18, -34.02, 14.38, -31.96, -14.99, -8.76, -33.12, 33.86, -41.34, 33.86, 45.34, -33.86, 45.34, -33.86, -41.34, 27.5, 49.63, -27.5, 49.63, -70, -30, -70, 44, 70, -44, 70, 32, -20, -70, 22, -68, -18, 72, 20, 70, -34, -74, 34, 74)
+ledges = Array[Rect2]([Rect2(-74, -78, 16, 10), Rect2(58, -78, 16, 12), Rect2(-74, 62, 14, 14), Rect2(60, 64, 14, 12), Rect2(-72, -12, 5, 8), Rect2(67, 10, 5, 8)])
+ledge_heights = PackedFloat32Array(5, 4, 4, 5, 3, 3)
+seams = PackedVector2Array(8.84, -6.84, 8.84, 10.84, -8.84, 10.84, -8.84, -6.84, 0, -29, 19.93, -21.75, 31, 2, 19.93, 25.75, 0, 33, -19.93, 25.75, -31, 2, -19.93, -21.75, 17.44, -45.92, 44.17, -23.5, 44.17, 27.5, 17.44, 49.92, -17.44, 49.92, -44.17, 27.5, -44.17, -23.5, -17.44, -45.92)
+seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell"])
+rings = Array[ExtResource("3_ring")]([SubResource("ring_inner"), SubResource("ring_outer")])
+breaker_points = PackedVector2Array(0, -9, 0, -32, 0, -52)
+clast = &"ram"
+crowd = 0.9
+roads_a_wave = 2
+roads_alone = 1
+alone_until = 3
+guards_times = 1.0
+fortress_times = 0.8
+clast_times = 0.8
+walk_pace = 0.7
+land = ExtResource("land")

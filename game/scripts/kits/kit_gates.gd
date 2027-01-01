@@ -50,7 +50,7 @@ func tick(delta: float) -> void:
 			_mark.visible = false
 			_clear(KitMapLayout.on_ground(layout.gates[to]))
 			_put(to)
-			run.sounds.play(&"raise", _stone.global_position, 0.9, 0.6)
+			run.sounds.play(&"gate", _stone.global_position)
 			run.shake(clampf(0.7 - _stone.global_position.distance_to(run.taln().global_position) / 50.0, 0.0, 0.5))
 	if _up < tuning.gate_rise:
 		_up = minf(_up + delta, tuning.gate_rise)
@@ -97,6 +97,8 @@ func _put(index: int) -> void:
 	add_child(_stone)
 	_stone.position = KitMapLayout.on_ground(layout.gates[index])
 	if old:
+		if run.chunks:
+			run.chunks.sink(old._body, tuning.gate_height)
 		old.queue_free()
 		_rebuild.call_deferred(old.position)
 	_rebuild.call_deferred(_stone.position)

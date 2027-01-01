@@ -112,7 +112,7 @@ func _come() -> void:
 	copy.cool = station.copy_answers
 	copies.append(copy)
 	run.fx.ring(at, 3.0, KitLook.foe_crack(), 0.6)
-	run.sounds.play(&"wave", at, 0.6, 0.6)
+	run.sounds.play(&"roars", at, 0.7, 1.35)
 	came.emit(at)
 
 
@@ -139,15 +139,17 @@ func _on_came_down(_speed: float, _fall: float) -> void:
 		copy.leaping = true
 		run.swarm().leap_enemy(copy.slot, to, station.copy_leap_seconds, station.copy_leap_height)
 		run.shots.mark_for(to, station.copy_radius, station.copy_leap_seconds)
+		if to.distance_to(_him) < station.copy_range:
+			happened.emit(&"past.copy")
 	if not copies.is_empty():
-		run.sounds.play(&"throw", copies[0].at, 0.6, 0.7)
+		run.sounds.play(&"leaps", copies[0].at)
 
 
 func _strike(at: Vector3) -> void:
 	run.hurt_around(at, station.copy_radius, station.copy_his, station.copy_ours)
 	run.fx.ring(at, station.copy_radius, KitLook.foe_crack(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.2, 12, KitLook.PALETTE.color(&"storm"), 7.0)
-	run.sounds.play(&"land", at, 0.6, 0.9)
+	run.sounds.play(&"comes_down", at)
 
 
 ## Whatever he does with a kit in his hand, whoever is near does something like it.
@@ -164,7 +166,7 @@ func _on_used(_ability: StringName, by_itself: bool, kit: Kit) -> void:
 		match kit.id:
 			&"summon":
 				for i in station.copy_calls:
-					run.swarm().spawn(run.walker, run.open_near(copy.at + Vector3(i * 1.8 - station.copy_calls * 0.9, 0.0, 1.4)), 1.0, 1.0)
+					run.send(run.walker, run.open_near(copy.at + Vector3(i * 1.8 - station.copy_calls * 0.9, 0.0, 1.4)))
 				run.fx.ring(copy.at, 2.2, KitLook.foe_light(), 0.4)
 			&"earth":
 				# A row of them on the ground, up to where he stands.
@@ -182,12 +184,14 @@ func _throw(from: Vector3, to: Vector3) -> void:
 
 
 func toll_of(type: SwarmType) -> float:
-	if type != TYPE:
-		return 0.0
-	reached += 1
-	# It is taken away as if it had fallen.
-	fallen -= 1
-	return station.copy_cost
+	return station.copy_cost if type == TYPE else 0.0
+
+
+func got_in(type: SwarmType) -> void:
+	if type == TYPE:
+		reached += 1
+		# It is taken away as if it had fallen.
+		fallen -= 1
 
 
 ## The one nearest the town.
@@ -204,12 +208,12 @@ func shown() -> Dictionary:
 	if near == null:
 		return {"icon": &"copies", "text": KitText.COPIES_NONE, "share": -1.0, "hot": false}
 	var off: float = near.at.distance_to(run.well_at())
-	return {"icon": &"copies", "text": KitText.COPIES_NEAR % [copies.size(), roundi(off)],
+	return {"icon": &"copies", "text": KitText.counted(KitText.COPIES_NEAR % [copies.size(), roundi(off)]),
 			"share": clampf(1.0 - off / run.map_rect.size.y, 0.0, 1.0), "hot": off < 34.0}
 
 
 func facts() -> Array[Array]:
-	return [[&"copies", KitText.END_COPIES % [fallen, reached]]]
+	return [[&"copies", KitText.counted(KitText.END_COPIES % [fallen, reached])]]
 
 
 func draw_on(map: Control, at: Callable) -> void:

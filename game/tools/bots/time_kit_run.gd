@@ -65,6 +65,8 @@ func _run() -> void:
 			only = value.split(",")
 		elif word.begins_with("--out="):
 			out = value
+	PlaySettings.redirect("user://bot_settings.json")
+	KitLandView.on = false
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	process_frame.connect(func() -> void: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)

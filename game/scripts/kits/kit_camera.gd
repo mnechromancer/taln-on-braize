@@ -21,6 +21,10 @@ enum View { BEHIND, MAP, OVER, UNDER }
 const PALETTE: Palette = preload("res://data/art/palette.tres")
 ## Ground and stone: what draws the camera in and what an aim lands on.
 const SOLID_MASK := 1
+## So near him one of their stones is beside him, not at his back (m).
+const BESIDE_HIM := 2.0
+## Up to the top of his head (metres).
+const HEAD := 1.9
 
 @export var kit_tuning: KitCameraTuning
 
@@ -46,6 +50,15 @@ var pan_wish: Vector2 = Vector2.ZERO
 ## this far off the middle, in screen heights.
 var by_pad: bool = false
 var pad_cursor: Vector2 = Vector2.ZERO
+
+## Where it is taken to at the end of the whole way (KitMarch), and how far it is there.
+var lifted: Transform3D
+var lifted_share: float = 0.0
+## Half way there it is this much of the whole way higher than the straight line,
+## over what stands on the map (P2-110).
+var lifted_over: float = 0.0
+## It comes back down from there by itself, in so many seconds. 0: it doesn't.
+var sinks_in: float = 0.0
 
 var _body: KitTaln
 var _at: Vector3 = Vector3.ZERO
@@ -177,10 +190,10 @@ func aim_point(most: float = 400.0) -> Vector3:
 		return _within(under if under != null else over_at, most)
 	var from: Vector3 = _camera.global_position
 	var dir: Vector3 = -_camera.global_basis.z
-	var hit: Dictionary = _ray(from, from + dir * 500.0)
+	var foot: Vector3 = KitLook.seen(target)
+	var hit: Dictionary = _ray(from, from + dir * 500.0, (foot - from).dot(dir))
 	if not hit.is_empty():
 		return _within(hit.position, most)
-	var foot: Vector3 = target.global_position
 	return _within(foot + KitTaln.way(yaw) * most, most)
 
 
@@ -192,14 +205,14 @@ func ground_point(most: float = 400.0) -> Vector3:
 		return aim_point(most)
 	var from: Vector3 = _camera.global_position
 	var dir: Vector3 = -_camera.global_basis.z
-	var foot: Vector3 = target.global_position
+	var foot: Vector3 = KitLook.seen(target)
 	if dir.y * from.y >= -0.0005:
 		return foot + KitTaln.way(yaw) * most
 	return _within(from + dir * (-from.y / dir.y), most)
 
 
 func _within(point: Vector3, most: float) -> Vector3:
-	var foot: Vector3 = target.global_position
+	var foot: Vector3 = KitLook.seen(target)
 	var flat := Vector3(point.x - foot.x, 0.0, point.z - foot.z)
 	if flat.length() > most:
 		var near: Vector3 = foot + flat.normalized() * most
@@ -245,14 +258,33 @@ func cursor_point() -> Variant:
 func _middle() -> Vector3:
 	var from: Vector3 = _camera.global_position
 	var to: Vector3 = from - _camera.global_basis.z * 300.0
-	var hit: Dictionary = _ray(from, to)
+	var hit: Dictionary = _ray(from, to, (target.global_position - from).dot(from.direction_to(to)))
 	return to if hit.is_empty() else hit.position
 
 
-func _ray(from: Vector3, to: Vector3) -> Dictionary:
+## What is in the way from here to there. A wall or a tower of his isn't, nearer than this
+## (metres): what stands between him and the camera is cut down to its foot (kit_stone.gdshader).
+## Auntie, a Fortress and the Thunderclast aren't either: they get a hole (KitLook.make_room). With one
+## of them at his back his own back filled the picture (P2-129, P2-143).
+func _ray(from: Vector3, to: Vector3, through_his: float = 0.0) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, SOLID_MASK)
-	query.exclude = [(target as CollisionObject3D).get_rid()]
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	var past: Array[RID] = [(target as CollisionObject3D).get_rid()]
+	while true:
+		query.exclude = past
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or not opens_up(hit.collider):
+			return hit
+		# One of theirs beside him is still what he aims at.
+		if from.distance_to(hit.position) >= through_his - (BESIDE_HIM if hit.collider is KitFoeStone else 0.0):
+			return hit
+		past.append(hit.rid)
+	return {}
+
+
+## Something Earthshaper raised, Auntie, a Fortress or the Thunderclast: he is seen through it.
+static func opens_up(body: Object) -> bool:
+	var of: Node = (body as Node).get_parent() if body is Node else null
+	return of is KitBlock or of is KitTower or of is KitAuntie or body is KitFoeStone
 
 
 # --- the player's hand -----------------------------------------------------------
@@ -278,9 +310,11 @@ func look_by(pixels: Vector2) -> void:
 	if view == View.MAP:
 		var metres: float = maxf(metres_per_pixel(), 0.02)
 		var right := Vector3(cos(yaw), 0.0, -sin(yaw))
-		dragged.emit(right * pixels.x * metres - KitTaln.way(yaw) * pixels.y * metres * 1.15)
+		dragged.emit((right * pixels.x * metres - KitTaln.way(yaw) * pixels.y * metres * 1.15) * PlaySettings.mouse_speed)
 		return
-	turn(-pixels.x * deg_to_rad(kit_tuning.mouse_deg), -pixels.y * deg_to_rad(kit_tuning.mouse_deg))
+	# As far as the hand went, whatever size text and icons have.
+	var by: Vector2 = pixels * get_window().content_scale_factor * PlaySettings.mouse_speed * deg_to_rad(kit_tuning.mouse_deg)
+	turn(-by.x, by.y if PlaySettings.turned_round else -by.y)
 
 
 ## Comes round to a bearing by itself on the way back from the map, so a throw
@@ -352,14 +386,14 @@ func _frame_him(dt: float) -> void:
 	var air: bool = _body.airborne
 	_at.x = _near(_at.x, foot.x, 22.0 if air else 30.0, dt)
 	_at.z = _near(_at.z, foot.z, 22.0 if air else 30.0, dt)
-	_at.y = _near(_at.y, foot.y, 9.0 if air else 14.0, dt)
+	_at.y = minf(_near(_at.y, foot.y, 9.0 if air else 14.0, dt), foot.y + t.fall_behind)
 	var fall: float = 0.0
 	if air and Engine.time_scale > 0.5:
 		fall = clampf(atan2(_body.velocity.y, maxf(6.0, _body.speed())), -1.1, 0.25) * t.fall_lean
 	_lean = _near(_lean, fall, 5.0, dt)
 	_fast = _near(_fast, clampf((_body.whole_speed() - t.slow_speed) / maxf(t.fast_speed - t.slow_speed, 1.0), 0.0, 1.0), 5.0, dt)
 	_behind = _near(_behind, t.distance + _fast * t.fast_distance + clampf(foot.y - 2.0, 0.0, 20.0) * t.height_distance, 6.0, dt)
-	_behind_fov = _near(_behind_fov, t.fov_deg + _fast * t.fast_fov_deg, 7.0, dt)
+	_behind_fov = _near(_behind_fov, PlaySettings.view_of(t.fov_deg) + _fast * t.fast_fov_deg, 7.0, dt)
 	_lift = _near(_lift, t.air_lift * (1.0 + _fast) if air else 0.0, 4.0, dt)
 
 	# What the sight closes in on, before it moves.
@@ -408,6 +442,14 @@ func _frame_him(dt: float) -> void:
 			placed.origin = _from.origin.lerp(placed.origin, u)
 			placed.basis = Basis(_from.basis.get_rotation_quaternion().slerp(placed.basis.get_rotation_quaternion(), u))
 			fov = lerpf(_from_fov, fov, u)
+	if sinks_in > 0.0:
+		lifted_share = move_toward(lifted_share, 0.0, dt / sinks_in)
+		sinks_in = sinks_in if lifted_share > 0.0 else 0.0
+	if lifted_share > 0.0:
+		var up: float = smoothstep(0.0, 1.0, lifted_share)
+		var over: float = sin(PI * up) * lifted_over * placed.origin.distance_to(lifted.origin)
+		placed.origin = placed.origin.lerp(lifted.origin, up) + Vector3.UP * over
+		placed.basis = Basis(placed.basis.get_rotation_quaternion().slerp(lifted.basis.get_rotation_quaternion(), up))
 	global_position = _at
 	_camera.global_transform = placed
 	_camera.fov = clampf(fov, 1.0, 170.0)
@@ -426,15 +468,27 @@ func _behind_him(dt: float) -> Transform3D:
 	var dir: Vector3 = look * cos(p) + Vector3.UP * sin(p)
 	var from: Vector3 = _at + right * lerpf(t.shoulder, 0.0, q) + Vector3.UP * lerpf(t.height + _lift, t.sight_height, q)
 	var off: float = lerpf(_behind, 0.05, q)
+	var drawn_in: float = 0.0
 	if off > 0.6:
-		var hit: Dictionary = _ray(from, from - dir * (off + 0.3))
+		var whole: float = off
+		var hit: Dictionary = _ray(from, from - dir * (off + 0.3), INF)
 		var free: float = 1.0
 		if not hit.is_empty():
 			free = clampf((from.distance_to(hit.position) - 0.3) / off, 0.0, 1.0)
 		if dt > 0.0:
 			_free = _near(_free, free, 30.0 if free < _free else 4.0, dt)
 		off = maxf(minf(off, t.nearest), off * _free)
-	var at: Vector3 = from - dir * off
+		drawn_in = 1.0 - off / whole
+	# So near it looks over his head from higher up, or his back is all there is to see.
+	var at: Vector3 = from - dir * off + (Vector3.UP * t.near_lift - right * t.near_side) * drawn_in
+	if drawn_in > 0.0:
+		# And it goes along with him, or one step to the side takes him out of the picture, and comes down
+		# to him, or a leap does.
+		var foot: Vector3 = target.get_global_transform_interpolated().origin
+		at += Vector3(foot.x - _at.x, 0.0, foot.z - _at.z) * drawn_in
+		var down: float = minf(-p + deg_to_rad(_behind_fov) * 0.5 * t.near_head, 1.5)
+		var most: float = foot.y + HEAD + maxf((foot - at).dot(look), 0.0) * tan(down)
+		at.y = lerpf(at.y, minf(at.y, most), smoothstep(0.0, 0.3, drawn_in))
 	at.y = maxf(at.y, 0.25)
 	return Transform3D(Basis.looking_at(dir, Vector3.UP), at)
 
@@ -503,7 +557,7 @@ func _clamped(at: Vector3) -> Vector3:
 
 func _shake(dt: float) -> void:
 	_trauma *= exp(-kit_tuning.shake_decay * dt)
-	var k: float = _trauma * _trauma * (1.0 - far_share * 0.7) * deg_to_rad(kit_tuning.shake_deg)
+	var k: float = _trauma * _trauma * (1.0 - far_share * 0.7) * deg_to_rad(kit_tuning.shake_deg) * PlaySettings.shake
 	if k < 0.0001:
 		return
 	var beat: float = _clock * 31.0

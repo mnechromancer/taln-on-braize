@@ -5,6 +5,9 @@ extends Node3D
 ## station's rule names and ticks it; nothing outside asks which one it is. Each
 ## has a line for the HUD, a few for the end screen, and what it draws on his map.
 
+## Something only this place has just happened, and one of them may say so (KitTalk.there).
+signal happened(call: StringName)
+
 var run: KitRun
 var station: KitStation
 
@@ -23,6 +26,10 @@ static func of_rule(run: KitRun, station: KitStation) -> KitPast:
 			return KitCopies.new(run, station)
 		KitStation.Rule.FERRY:
 			return KitFerry.new(run, station)
+		KitStation.Rule.WALK:
+			return KitWalk.new(run, station)
+		KitStation.Rule.LAKE:
+			return KitLake.new(run, station)
 	return null
 
 
@@ -61,9 +68,30 @@ func toll_of(_type: SwarmType) -> float:
 	return 0.0
 
 
+## What he is told to break there, from what it would be.
+func goal(usual: KitFoeStone) -> KitFoeStone:
+	return usual
+
+
+## One of them has got in. toll_of only says what that would cost: the warning
+## for the Well asks it all the time.
+func got_in(_type: SwarmType) -> void:
+	pass
+
+
 ## Seconds to the next wave, from what they would be.
 func wave_wait(usual: float) -> float:
 	return usual
+
+
+## The picture beside what he should do now, or "" for the usual one.
+func aim_icon() -> StringName:
+	return &""
+
+
+## The place on the ground he has to keep away from now, with an arrow to it, or null.
+func keep_from() -> Variant:
+	return null
 
 
 ## Whether the run is over once he goes down.
@@ -76,6 +104,11 @@ func number() -> float:
 	return 0.0
 
 
+## How much of what he stands before is still there, 0 to 1 (KitCycle).
+func stood() -> float:
+	return clampf(run.well_health / run.tuning.well_health, 0.0, 1.0)
+
+
 ## The end screen's title, or "" for the usual one.
 func title() -> String:
 	return ""
@@ -84,3 +117,38 @@ func title() -> String:
 ## Where somebody with sense goes now, or null (the bot asks).
 func safe_place(_from: Vector3) -> Variant:
 	return null
+
+
+## Whether there is still somebody to go back for.
+func can_be_saved() -> bool:
+	return true
+
+
+## Where the `place`th part of a wave comes from, or null: where the road says.
+func wave_from(_place: int) -> Variant:
+	return null
+
+
+## A wave comes: the Well's guards go with it, unless somebody else goes here (true).
+func sends_guards() -> bool:
+	return false
+
+
+## Where somebody who walks a road by himself should be, or null: as the road says.
+func post_of(_unit: KitUnit) -> Variant:
+	return null
+
+
+## Where the breaker walks to next, or null: down its road to the Well.
+func breaker_goes(_from: Vector3) -> Variant:
+	return null
+
+
+## The breaker is there. True: it is seen to here, and the run goes on.
+func breaker_came() -> bool:
+	return false
+
+
+## The breaker fell. True: that isn't the end here.
+func goes_on() -> bool:
+	return false

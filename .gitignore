@@ -9,3 +9,6 @@ settings.json
 __pycache__/
 # Blender backup saves
 *.blend1
+
+# One big picture for each, made again by every build; front.png has them all.
+art/blender/kit_lands/*_preview.png

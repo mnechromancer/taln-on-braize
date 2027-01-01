@@ -221,7 +221,13 @@ func _check_student() -> void:
 	run.summon().swarm.strike(foe.slot, 20.0, KINETIC, Vector3.ZERO)
 	_check("That kit does next to nothing now, another does what it did", is_equal_approx(dull, 20.0 * tuning.shut_share)
 			and is_equal_approx(hp - _hp(foe), 20.0), "%.1f and %.1f" % [dull, hp - _hp(foe)])
-	_check("The HUD says which", foes.state_text(foe) == KitText.STATE_SHUT % KitText.NAMES[&"meteor"], foes.state_text(foe))
+	hands.take(run.meteor())
+	await _ticks(2)
+	var hud: KitHud = run.get_node(^"KitHud")
+	var bar: Dictionary = hud._elites[0]
+	_check("The HUD shows which, and says what to do while it is in his hand", bar.lock.visible and bar.to.visible and bar.to.shown == &"meteor"
+			and (bar.does.visible and bar.does.text == KitText.with_buttons(KitText.STATE_SHUT)) == (run.hand.id == &"meteor") and hud._kits[0].lock.visible and not hud._kits[1].lock.visible,
+			"%s, %s" % [bar.to.shown, bar.does.text])
 	await _seconds(tuning.shut_seconds)
 	hp = _hp(foe)
 	meteor.swarm.strike(foe.slot, 20.0, KINETIC, Vector3.ZERO)

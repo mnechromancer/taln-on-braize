@@ -13,6 +13,8 @@ extends Node
 ## He sees one of a kind for the first time in this run.
 signal met(kind: StringName)
 signal elite_fell(kind: StringName, seconds: float)
+## An elite isn't there any more, whoever did it or nobody.
+signal gone(foe: Foe, rewarded: bool)
 signal shut(kit: StringName)
 signal tipped
 
@@ -21,6 +23,7 @@ const LAMP: SwarmType = preload("res://data/swarm/kits/kit_lamp.tres")
 const DUELIST: SwarmType = preload("res://data/swarm/kits/kit_duelist.tres")
 const STUDENT: SwarmType = preload("res://data/swarm/kits/kit_student.tres")
 const PORTER: SwarmType = preload("res://data/swarm/kits/kit_porter.tres")
+const KINDS: Dictionary[StringName, SwarmType] = {&"kit_bearer": BEARER, &"kit_lamp": LAMP, &"kit_duelist": DUELIST, &"kit_student": STUDENT, &"kit_porter": PORTER}
 const ELITES: Dictionary[StringName, SwarmType] = {&"kit_duelist": DUELIST, &"kit_student": STUDENT, &"kit_porter": PORTER}
 
 enum Act { WALK, CROUCH, LEAP, STUCK, KNEEL, TIPPED, REEL }
@@ -52,6 +55,9 @@ class Foe:
 	## What went past its plates since the last tick.
 	var past: float = 0.0
 	var opened: bool = false
+	## It has one of his plates on (KitThief), and how soon it leaps again, times what others take.
+	var wears: bool = false
+	var hurry: float = 1.0
 
 @export var tuning: KitFoesTuning = preload("res://data/tuning/kits/kit_foes_tuning.tres")
 
@@ -88,6 +94,14 @@ func reset() -> void:
 	_turn = 0
 
 
+## Nobody of them is there any more, and nothing they lit burns.
+func leave() -> void:
+	for foe in _foes:
+		_unmark(foe)
+	_foes.clear()
+	_fuses.clear()
+
+
 # --- who comes -------------------------------------------------------------------
 
 ## With a wave: busy is where the busier road's comes from, other the other's.
@@ -116,7 +130,7 @@ func _send_elite(at: Vector3, tougher: float) -> void:
 
 
 func send(type: SwarmType, at: Vector3, tougher: float = 1.0) -> Foe:
-	var slot: int = swarm.spawn(type, run.within_map(at, type.radius + 0.5), tougher, 1.0)
+	var slot: int = run.send(type, run.within_map(at, type.radius + 0.5), tougher)
 	if slot < 0:
 		return null
 	var foe := Foe.new()
@@ -141,6 +155,14 @@ func of_type(type: SwarmType) -> Array[Foe]:
 	return _foes.filter(func(foe: Foe) -> bool: return foe.type == type and _is_there(foe))
 
 
+## Those of a kind, the one nearest to him first.
+func nearest_of(kind: StringName) -> Array[Foe]:
+	var me: Vector3 = run.taln().global_position
+	var out: Array[Foe] = _foes.filter(func(foe: Foe) -> bool: return foe.type.id == kind and _is_there(foe))
+	out.sort_custom(func(a: Foe, b: Foe) -> bool: return a.at.distance_squared_to(me) < b.at.distance_squared_to(me))
+	return out
+
+
 func foe_in(slot: int) -> Foe:
 	for foe in _foes:
 		if foe.slot == slot and _is_there(foe):
@@ -157,8 +179,36 @@ func elites() -> Array[Foe]:
 	return out
 
 
+## Where one of them stands in this picture: they take thirty steps a second, ten while he
+## looks from above, and a name that goes by those jerks over somebody who doesn't (P2-153).
+func seen(foe: Foe) -> Vector3:
+	return swarm.get_enemy_seen(foe.slot) if swarm.is_enemy_alive(foe.slot) else foe.at
+
+
 func toll_of(type: SwarmType) -> float:
 	return tuning.tolls.get(type.id, 0.0) if type else 0.0
+
+
+func is_there(foe: Foe) -> bool:
+	return _is_there(foe)
+
+
+## He knows this kind before he has seen one on this run.
+func knows(foe: Foe) -> void:
+	_met[foe.type.id] = true
+
+
+## The body one of them has: another with his plate on.
+func body_of(foe: Foe) -> StringName:
+	return StringName(String(foe.type.figure) + "_plate") if foe.wears else foe.type.figure
+
+
+## Shows it as it is now.
+func dress(foe: Foe) -> void:
+	var body: StringName = body_of(foe)
+	if foe.shut != &"":
+		body = StringName("%s_%s" % [body, foe.shut])
+	swarm.set_enemy_figure(foe.slot, body if body != foe.type.figure else &"")
 
 
 func _is_there(foe: Foe) -> bool:
@@ -216,13 +266,13 @@ func _on_plate_struck(at: Vector3, broke: bool) -> void:
 		rang(at + Vector3.UP)
 		return
 	run.fx.puff(at + Vector3.UP, 16, KitLook.PALETTE.color(&"bone"), 7.0, 0.3)
-	run.sounds.play(&"broke", at, 0.7, 0.8)
+	run.sounds.play(&"unplate", at)
 
 
 ## Something came off a plate.
 func rang(at: Vector3) -> void:
 	run.fx.puff(at, 4, KitLook.PALETTE.color(&"bone"), 4.0, 0.08, 0.3)
-	run.sounds.play(&"strike", at, 0.35, 1.9)
+	run.sounds.play(&"plate", at)
 
 
 func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
@@ -234,21 +284,22 @@ func _on_enemy_died(id: StringName, at: Vector3, rewarded: bool) -> void:
 		_light_fuse(at)
 	if not ELITES.has(id):
 		return
-	var gone: Foe = null
+	var it: Foe = null
 	for foe in _foes:
-		if foe.type.id == id and not _is_there(foe) and (gone == null or foe.at.distance_to(at) < gone.at.distance_to(at)):
-			gone = foe
-	if gone == null:
+		if foe.type.id == id and not _is_there(foe) and (it == null or foe.at.distance_to(at) < it.at.distance_to(at)):
+			it = foe
+	if it == null:
 		return
-	_unmark(gone)
-	_foes.erase(gone)
+	_unmark(it)
+	_foes.erase(it)
+	gone.emit(it, rewarded)
 	if not rewarded:
 		return
-	if gone.type == PORTER:
-		_let_out(at, Vector3.BACK, gone.inside, 1.5)
-	run.sounds.play(&"fell", at, 0.6, 1.3)
+	if it.type == PORTER:
+		_let_out(at, Vector3.BACK, it.inside, 1.5)
+	run.sounds.play(&"elite_fell", at)
 	run.fx.puff(at + Vector3.UP, 30, KitLook.elite_gold(), 9.0, 0.3, 1.0)
-	elite_fell.emit(id, gone.age)
+	elite_fell.emit(id, it.age)
 
 
 # --- the lamplighter -------------------------------------------------------------
@@ -271,7 +322,7 @@ func _run_lamp(foe: Foe) -> void:
 
 func _light_fuse(at: Vector3) -> void:
 	_fuses.append({"at": at, "left": tuning.fuse, "mark": run.shots.mark(Vector3(at.x, 0.0, at.z), tuning.boom_radius)})
-	run.sounds.play(&"light", at, 0.6, 1.6)
+	run.sounds.play_until(&"fuse", at, tuning.fuse, KitSounds.FUSE_LASTS)
 
 
 func _burn(delta: float) -> void:
@@ -286,8 +337,8 @@ func _burn(delta: float) -> void:
 		var at: Vector3 = fuse.at
 		run.fx.ring(at, tuning.boom_radius, KitLook.foe_light(), 0.35)
 		run.fx.puff(at + Vector3.UP, 26, KitLook.foe_light(), 10.0, 0.25)
-		run.sounds.play(&"broke", at, 0.9, 0.7)
-		run.hurt_around(at, tuning.boom_radius, tuning.boom_taln, tuning.boom_others)
+		run.sounds.play(&"boom", at)
+		run.hurt_around(at, tuning.boom_radius, tuning.boom_taln, tuning.boom_others, at, LAMP.id)
 		swarm.set_striker(0)
 		swarm.blast(at, tuning.boom_radius, tuning.boom_foes, Damage.Type.KINETIC, 9.0, 6.0, 3.0)
 
@@ -312,7 +363,7 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 				foe.to = _spot_by(him)
 				foe.mark = run.shots.mark(foe.to, tuning.leap_radius)
 				_do(foe, Act.CROUCH, FigurePictures.DOING_CROUCH)
-				run.sounds.play(&"throw", foe.at, 0.6, 0.6)
+				run.sounds.play(&"crouches", foe.at)
 		Act.CROUCH:
 			if foe.time < tuning.crouch_follows and taln.in_reach():
 				foe.to = _spot_by(him)
@@ -320,21 +371,21 @@ func _run_duelist(foe: Foe, delta: float) -> void:
 			if foe.time >= tuning.crouch:
 				_do(foe, Act.LEAP, FigurePictures.DOING_LEAP)
 				swarm.leap_enemy(foe.slot, foe.to, tuning.leap_seconds, tuning.leap_height)
-				run.sounds.play(&"throw", foe.at, 0.7, 0.9)
+				run.sounds.play(&"leaps", foe.at)
 		Act.LEAP:
 			if swarm.is_enemy_leaping(foe.slot):
 				return
 			_unmark(foe)
-			run.hurt_around(foe.at, tuning.leap_radius, tuning.leap_taln, tuning.leap_others)
+			run.hurt_around(foe.at, tuning.leap_radius, tuning.leap_taln, tuning.leap_others, foe.at, foe.type.id)
 			run.fx.ring(foe.at, tuning.leap_radius, KitLook.foe_light(), 0.3)
 			run.fx.puff(foe.at + Vector3.UP * 0.2, 18, KitLook.PALETTE.color(&"bone"), 7.0)
-			run.sounds.play(&"land", foe.at, 0.8, 1.1)
+			run.sounds.play(&"comes_down", foe.at)
 			_do(foe, Act.STUCK, FigurePictures.DOING_OPEN)
 			swarm.set_enemy_hurt_mult(foe.slot, tuning.stuck_hurt)
 		Act.STUCK:
 			if foe.time >= tuning.stuck:
 				swarm.set_enemy_hurt_mult(foe.slot, 1.0)
-				foe.cool = tuning.leap_every
+				foe.cool = tuning.leap_every * foe.hurry
 				_do(foe, Act.WALK)
 
 
@@ -359,7 +410,7 @@ func steps_aside(slot: int, dir: Vector3) -> bool:
 	foe.side = -foe.side
 	var by: Vector3 = Vector3(dir.z, 0.0, -dir.x).normalized() * foe.side * tuning.aside
 	swarm.leap_enemy(slot, run.slide(foe.at, by, foe.type.radius + 0.3), tuning.aside_seconds, 0.15)
-	run.sounds.play(&"throw", foe.at, 0.3, 1.7)
+	run.sounds.play(&"leaps", foe.at, 0.5, 1.25)
 	return true
 
 
@@ -375,8 +426,8 @@ func _run_student(foe: Foe, delta: float) -> void:
 		foe.shut = &""
 		swarm.forget_enemy_taken(foe.slot)
 		swarm.set_enemy_dull(foe.slot, 0, 1.0)
-		swarm.set_enemy_figure(foe.slot, &"")
-		run.sounds.play(&"crack", foe.at, 0.5, 0.8)
+		dress(foe)
+		run.sounds.play(&"opens", foe.at)
 		return
 	for kit: StringName in Kit.STRIKERS:
 		if swarm.get_enemy_taken(foe.slot, Kit.STRIKERS[kit]) < tuning.learns_at:
@@ -385,11 +436,13 @@ func _run_student(foe: Foe, delta: float) -> void:
 		foe.shut_left = tuning.shut_seconds
 		swarm.forget_enemy_taken(foe.slot)
 		swarm.set_enemy_dull(foe.slot, Kit.STRIKERS[kit], tuning.shut_share)
-		swarm.set_enemy_figure(foe.slot, StringName("%s_%s" % [foe.type.figure, kit]))
+		dress(foe)
 		run.fx.ring(foe.at, foe.type.radius * 2.5, KitLook.kit_color(kit), 0.4)
-		run.sounds.play(&"land", foe.at, 0.5, 1.5)
-		run.say(KitText.SHUT_TO % KitText.NAMES[kit])
+		run.sounds.play(&"shuts", foe.at)
 		shut.emit(kit)
+		# Its own line says it too, so one more voice is enough.
+		if not run.story.talk.will_say(StringName("bark." + STUDENT.id)):
+			run.say(KitText.SHUT_TO % run.called(kit))
 		return
 
 
@@ -402,14 +455,14 @@ func _run_porter(foe: Foe, delta: float) -> void:
 	foe.past = 0.0
 	if foe.act != Act.TIPPED and struck > tuning.staggers_at * tuning.plate_share:
 		if foe.act != Act.REEL:
-			run.sounds.play(&"land", foe.at, 0.7, 0.6)
+			run.sounds.play(&"ram", foe.at, 1.0, 0.8)
 		_do(foe, Act.REEL, FigurePictures.DOING_CROUCH)
 	match foe.act:
 		Act.WALK:
 			if foe.cool <= 0.0 and foe.inside > 0 and _flat(run.taln().global_position, foe.at) < tuning.kneels_near:
 				foe.opened = false
 				_do(foe, Act.KNEEL, FigurePictures.DOING_CROUCH)
-				run.sounds.play(&"land", foe.at, 0.5, 0.7)
+				run.sounds.play(&"kneels", foe.at)
 		Act.KNEEL:
 			if not foe.opened and foe.time >= tuning.kneels_opens:
 				foe.opened = true
@@ -477,7 +530,7 @@ func _tip(foe: Foe) -> void:
 	_do(foe, Act.TIPPED, FigurePictures.DOING_OPEN)
 	_let_some_out(foe)
 	run.fx.puff(foe.at + Vector3.UP, 30, KitLook.PALETTE.color(&"bone"), 9.0, 0.3)
-	run.sounds.play(&"fell", foe.at, 0.7, 1.1)
+	run.sounds.play(&"tips", foe.at)
 	run.say(KitText.TIPPED)
 	tipped.emit()
 
@@ -493,20 +546,24 @@ func _let_out(at: Vector3, toward: Vector3, n: int, stunned: float) -> void:
 	for i in n:
 		var angle: float = face + (i - (n - 1) * 0.5) * 0.5
 		var way := Vector3(sin(angle), 0.0, cos(angle))
-		var slot: int = swarm.spawn(run.walker, run.open_near(at + way * 2.6), 1.0, 1.0)
+		var slot: int = run.send(run.walker, run.open_near(at + way * 2.6))
 		if slot >= 0:
 			swarm.stagger(slot, stunned)
 
 
 # --- small ones ------------------------------------------------------------------
 
-## What the HUD writes beside an elite's name, or nothing.
+## What the HUD writes beside an elite's name, or nothing. The kit it is shut to is a
+## picture there.
 func state_text(foe: Foe) -> String:
 	if foe.shut != &"":
-		return KitText.STATE_SHUT % KitText.NAMES[foe.shut]
+		if run.hand == null or run.hand.id != foe.shut:
+			return ""
+		return KitText.STATE_SHUT_WAIT if run.story.has_rule(KitStation.Rule.NAMES) else KitText.STATE_SHUT
 	match foe.act:
 		Act.STUCK:
-			return KitText.STATE_STUCK
+			# While the big one is nearly there nothing sends him somewhere else.
+			return KitText.STATE_STUCK if not run.watch.stone_is_near else ""
 		Act.TIPPED:
 			return KitText.STATE_TIPPED
 	return ""

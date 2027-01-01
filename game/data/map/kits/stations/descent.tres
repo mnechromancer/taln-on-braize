@@ -20,3 +20,5 @@ sight_stone = 7.0
 sight_landing = 3.0
 sight_landing_seconds = 3.5
 dark = 0.05
+dark_edges = Color(0.3529, 0.3373, 0.3098, 1)
+dark_goes = 0.6

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="KitWheelTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_wheel_tuning.gd" id="1_wheel"]
+
+[resource]
+script = ExtResource("1_wheel")
+ring = 6.4
+wide = 1.0
+high = 4.6
+slow = 0.36
+fast = 0.95
+marks_pace = 0.5
+lets_through = 2.8
+sees_own = 2.2
+lifts = 9.0
+clears = 1.5
+damage = 12.0
+ally_damage = 14.0
+throws = 9.0
+throws_up = 5.0
+again = 0.7
+goes_round = 6.0
+warns = 1.6
+closed = 3.7
+in_reach = 5.3
+flown = 10.8
+out_from = 5.5
+out_to = 11.8
+flies = 34.0
+comes_back = 5.0
+strikes = 28.0
+strikes_allies = 28.0
+flings = 13.0
+flings_up = 9.0
+over_it = 4.8
+stands = 1.8
+told_near = 20.0
+stuck = 5.0
+stuck_giant = 3.5
+free_for = 7.0
+wall_damage = 45.0
+takes = 1.6
+giant_pays = 60.0
+knock_speed = 14.0
+knock = 0.7
+off_ground = 0.25
+point = 1.1
+bobs = 0.12
+leans = 0.1
+shakes = 0.04
+eye_room = 6.0

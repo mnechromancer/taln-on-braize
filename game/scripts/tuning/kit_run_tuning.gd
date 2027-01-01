@@ -34,6 +34,21 @@ extends Resource
 @export_range(0.0, 50.0, 0.5, "suffix:m") var well_radius: float = 0.0
 @export_range(0.0, 100.0, 0.5) var well_cost: float = 0.0
 @export_range(0.0, 100.0, 0.5) var well_cost_big: float = 0.0
+## Who is near the Well (P2-61): counted this far out. He is told once they would
+## take so much off it, all together, and he is farther away than this, not
+## sooner than so long after the last time.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var watch_range: float = 0.0
+@export_range(0.0, 100.0, 0.5) var watch_cost: float = 0.0
+@export_range(0.0, 200.0, 1.0, "suffix:m") var watch_far: float = 0.0
+@export_range(0.0, 120.0, 1.0, "suffix:s") var watch_again: float = 0.0
+## The line at the top says to get them away from the Well: for so many points near it, or
+## for half of watch_cost if somebody has got in within so many seconds.
+@export_range(0.0, 100.0, 0.5) var watch_crowd: float = 0.0
+@export_range(0.0, 20.0, 0.5, "suffix:s") var watch_since_in: float = 0.0
+## In so many of his first runs the number for how fast he is has its unit.
+@export_range(0, 50, 1) var speed_told: int = 0
+## The Thunderclast walks and has less than this left to the Well: all of it is at stake.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var watch_stone: float = 0.0
 ## Mass from which one counts as big, there and for the kits.
 @export_range(0.0, 100.0, 0.5) var big_mass: float = 0.0
 
@@ -51,8 +66,20 @@ extends Resource
 
 @export_group("The breaker")
 @export_range(0.0, 100000.0, 10.0) var breaker_health: float = 0.0
+## Where the Fortress is, or the Thunderclast (KitGoalMark): shown so long when
+## it is new, and again once he hasn't struck it for so long, unless he is as near.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var goal_told: float = 0.0
+@export_range(0.0, 600.0, 1.0, "suffix:s") var goal_idle: float = 0.0
+@export_range(0.0, 200.0, 1.0, "suffix:m") var goal_near: float = 0.0
 ## Outposts and breaker have this many times as much when he starts with all four kits.
 @export_range(1.0, 10.0, 0.1) var everything_health: float = 1.0
+## How hard he has set it (PlaySettings.hard: easier, as it was, harder): so much of a
+## blow counts, so many of them come, so many of the Well's guards, so much Health what is
+## made of stone has.
+@export var hard_taken: PackedFloat32Array = [1.0, 1.0, 1.0]
+@export var hard_crowd: PackedFloat32Array = [1.0, 1.0, 1.0]
+@export var hard_guards: PackedFloat32Array = [1.0, 1.0, 1.0]
+@export var hard_stones: PackedFloat32Array = [1.0, 1.0, 1.0]
 ## It strikes the ground: every so often, sooner once it walks, after a warning.
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slam_interval: float = 0.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var slam_interval_walking: float = 0.0
@@ -71,6 +98,14 @@ extends Resource
 @export_range(0.0, 20.0, 0.05, "suffix:m/s") var walk_speed: float = 0.0
 ## What stands in its way while it walks loses this much a second.
 @export_range(0.0, 1000.0, 1.0, "suffix:/s") var tread_damage: float = 0.0
+## At the Well it strikes it: so many blows make a whole one dark (P2-145);
+## 0: it is dark as soon as it gets there.
+@export_range(0, 9, 1) var stone_blows: int = 0
+## The first one comes so long after it got there, each other one so long after
+## the last, and for so long before each it draws back.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var stone_first_blow: float = 0.0
+@export_range(0.1, 20.0, 0.1, "suffix:s") var stone_every: float = 1.0
+@export_range(0.1, 5.0, 0.1, "suffix:s") var stone_winds: float = 0.1
 
 @export_group("Slingers' stones")
 @export_range(0.0, 1000.0, 0.5) var sling_damage: float = 0.0

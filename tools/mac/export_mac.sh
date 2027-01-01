@@ -3,13 +3,15 @@
 # so the first start has to be allowed in System Settings, Privacy & Security.
 #   tools/mac/export_mac.sh <out folder>          taln-mac.zip with the app in it
 #   tools/mac/export_mac.sh <out folder> linux    the same files as a Linux program, to check them where there is no Mac
+#   tools/mac/export_mac.sh <out folder> windows  taln-windows.zip: a folder with the game in it, for Windows
 # Needs: Godot 4.8 as `godot` (or GODOT=/path) with its export templates, and game/bin/libswarm.<system>.template_{release,debug}.*
-# (for the Mac: tools/mac/cross_mac.sh; the debug one is what a Godot editor on that system loads, the release one goes in the app).
+# (for the Mac: tools/mac/cross_mac.sh, for Windows: tools/windows/cross_windows.sh; the debug one is what a Godot editor on
+# that system loads, the release one goes in the app).
 # It works on a copy: a Mac wants its pictures packed another way (ETC2), and the project's own cache should not change.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
-[ $# -gt 0 ] || { sed -n 2,9p "$0"; exit 1; }
+[ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 1; }
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 FOR="${2:-mac}"
 WORK="${WORK:-$(mktemp -d)}"
@@ -76,6 +78,28 @@ export_path=""
 
 binary_format/architecture="x86_64"
 binary_format/embed_pck=false
+
+[preset.2]
+
+name="windows"
+platform="Windows Desktop"
+runnable=true
+export_filter="all_resources"
+include_filter=""
+exclude_filter="tools/*"
+export_path=""
+
+[preset.2.options]
+
+binary_format/architecture="x86_64"
+binary_format/embed_pck=false
+debug/export_console_wrapper=0
+texture_format/s3tc_bptc=true
+application/modify_resources=true
+application/file_version="0.1.0.0"
+application/product_version="0.1.0.0"
+application/product_name="Taln"
+application/file_description="Taln"
 E
 # The first pass makes the class cache, the second imports with it.
 "$GODOT" --headless --editor --quit --path . > import.log 2>&1 || true
@@ -83,6 +107,11 @@ E
 if [ "$FOR" = linux ]; then
 	mkdir -p "$OUT/linux"
 	"$GODOT" --headless --path . --export-release linux "$OUT/linux/taln"
+elif [ "$FOR" = windows ]; then
+	rm -rf "$OUT/Taln"
+	mkdir -p "$OUT/Taln"
+	"$GODOT" --headless --path . --export-release windows "$OUT/Taln/Taln.exe"
+	(cd "$OUT" && rm -f taln-windows.zip && python3 -c "import shutil; shutil.make_archive('taln-windows', 'zip', '.', 'Taln')")
 else
 	"$GODOT" --headless --path . --export-release mac "$OUT/taln-mac.zip"
 fi

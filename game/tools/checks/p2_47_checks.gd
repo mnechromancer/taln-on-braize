@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_one_kit()
 	await _check_menu()
 	await _check_ground()
+	await _check_round()
 
 
 func _layout(map: StringName) -> KitMapLayout:
@@ -37,6 +38,18 @@ func _room(layout: KitMapLayout, at: Vector2) -> float:
 	for ledge in layout.ledges:
 		least = minf(least, at.distance_to(at.clamp(ledge.position, ledge.end)))
 	return least
+
+
+## Where the breaker, which goes along these points, would get stuck.
+func _narrow(layout: KitMapLayout, points: PackedVector2Array, called: StringName) -> Array[String]:
+	var faults: Array[String] = []
+	for i in range(1, points.size()):
+		for step in 11:
+			var at: Vector2 = points[i - 1].lerp(points[i], step / 10.0)
+			if _room(layout, at) < BREAKER_ROOM - 1.0:
+				faults.append("%s is narrow at %.0v" % [called, at])
+				break
+	return faults
 
 
 func _check_layouts() -> void:
@@ -62,12 +75,10 @@ func _check_layouts() -> void:
 				if not layout.rect.has_point(place) or _room(layout, place) < 1.0:
 					faults.append("%s: %.0v" % [road.id, place])
 			# Today's map has a few stones nearer than that: the breaker walks through them.
-			for i in range(1, road.points.size() if map != KitMapLayout.FIRST else 0):
-				for step in 11:
-					var at: Vector2 = road.points[i - 1].lerp(road.points[i], step / 10.0)
-					if _room(layout, at) < BREAKER_ROOM - 1.0:
-						faults.append("%s is narrow at %.0v" % [road.id, at])
-						break
+			if map != KitMapLayout.FIRST and layout.breaker_points.is_empty():
+				faults.append_array(_narrow(layout, road.points, road.id))
+		if layout.breaker_points.size() > 0:
+			faults.append_array(_narrow(layout, layout.breaker_points, &"the breaker's way"))
 		_check("Layout %s: everything has its place" % map, faults.is_empty(), ", ".join(faults))
 
 
@@ -85,6 +96,9 @@ func _check_waves() -> void:
 	var one: Array = range(1, 4).map(func(wave: int) -> Array[int]: return three.roads_of(wave, true))
 	_check("Three roads: with one kit a wave takes one road, and all three take turns", one.all(func(roads: Array[int]) -> bool: return roads.size() == 1)
 			and one.reduce(func(seen: Array, roads: Array[int]) -> Array: return seen + roads, []).size() == 3 and one[0] != one[1] and one[1] != one[2] and one[0] != one[2], str(one))
+	_check("Three roads: that lasts until the third kit, and its Fortresses have less Health than two of them have elsewhere",
+			three.alone_until == 3 and three.fortress_times < 1.0 and _layout(&"two").fortress_times == 1.0 and _layout(&"two").alone_until == 2,
+			"until %d kits, %.2f" % [three.alone_until, three.fortress_times])
 
 
 func _check_map(map: StringName) -> void:
@@ -192,8 +206,8 @@ func _check_menu() -> void:
 	menu.press(maps.find(maps.filter(func(row: String) -> bool: return row.ends_with(KitText.MAPS[&"view"][0]))[0]))
 	for i in 10:
 		await process_frame
-	_check("Menu: he can pick a map, and comes back to the kits", start.size() == 8 and start[KitMenu.FIRST_KIT + 4].ends_with("Map: Long view") \
-			and maps.size() == 7 and menu.maps().size() == 7 and menu.asks == &"start", ", ".join(maps))
+	_check("Menu: he can pick a map, and comes back to the kits", start.size() == 11 and start[KitMenu.FIRST_KIT + 4].ends_with("Map: Long view") \
+			and maps.size() == 10 and maps[-1].ends_with(KitText.BACK) and menu.maps().size() == 9 and menu.asks == &"start", ", ".join(maps))
 	paused = false
 
 
@@ -217,3 +231,33 @@ func _check_ground() -> void:
 	_check("Ground: seconds, who fell and what he lost are counted where he stands",
 			run.by_ground.size() == 1 and here != null and absf(here.seconds - 1.5) < 0.2 and here.kills == 1 and here.hurt > 15.0,
 			"" if here == null else "%.1f s, %d, %.0f" % [here.seconds, here.kills, here.hurt])
+
+
+## The Well in the middle, a Fortress on three sides (P2-123).
+func _check_round() -> void:
+	scene = KitMapLayout.scene_of(&"round")
+	await _fresh(&"meteor", true)
+	var layout: KitMapLayout = run.layout
+	var well: Vector3 = run.well_at()
+	var turned: Array[float] = []
+	var sides: Array[int] = []
+	for stone in run.outposts:
+		var to: Vector3 = (well - stone.global_position).normalized()
+		turned.append(snappedf(rad_to_deg(stone.global_basis.z.angle_to(to)), 0.1))
+		sides.append(posmod(roundi(atan2(-to.x, -to.z) / (PI * 0.5)), 4))
+	sides.sort()
+	_check("All round: each of the three Fortresses has a side of its own and looks at the Well", turned.max() < 1.0 and sides[0] != sides[1] and sides[1] != sides[2], "%s, %s" % [turned, sides])
+	var straight: KitMapLayout = _layout(&"three")
+	_check("Elsewhere they look down the map", not straight.faces_well and not _layout(&"two").faces_well, "")
+	var faults: Array[String] = []
+	for road in layout.roads:
+		var line: PackedVector2Array = road.to_outpost(layout.well)
+		var middle: Vector2 = line[line.size() - 2].lerp(line[-1], 0.5)
+		if line[0] != layout.well or line[-1] != road.outpost or line.size() < 4 or line.size() > road.points.size():
+			faults.append("%s has %d" % [road.id, line.size()])
+		if road.off(KitMapLayout.on_ground(road.outpost), well) > 0.1 or road.off(KitMapLayout.on_ground(middle), well) > 0.1 or road.off(KitMapLayout.on_ground(road.points[-1]), well) < 20.0:
+			faults.append("%s doesn't end at its Fortress" % road.id)
+	_check("The way under a road goes as far as its Fortress, whichever way that lies", faults.is_empty(), "%s" % [faults])
+	_check("Its Thunderclast has less Health, since they keep him from it", is_equal_approx(run.breaker.max_hp, run.tuning.breaker_health * run.tuning.everything_health * layout.clast_times) and layout.clast_times < 1.0 and straight.clast_times == 1.0,
+			"%.0f of %.0f" % [run.breaker.max_hp, run.tuning.breaker_health])
+	_check("The words for the third side", KitText.fell("back", true) == "The Fortress at the back is down." or KitText.fell("back", true).contains("at the back"), KitText.fell("back", true))

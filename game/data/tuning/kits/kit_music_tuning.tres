@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="KitMusicTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_music_tuning.gd" id="1_music"]
+
+[resource]
+script = ExtResource("1_music")
+notes = Array[StringName]([&"horse", &"roof", &"sword", &"bread", &"recruits", &"nale", &"boots", &"song", &"oath"])
+with = Dictionary[StringName, StringName]({
+&"rain": &"roof"
+})

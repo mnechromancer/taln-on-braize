@@ -160,5 +160,10 @@ const LIST = [
 const SOUNDS = LIST.map(([key, side, name, when, level, takes]) => ({ key, side, name, when, level, takes: Object.keys(takes), make: takes }))
 // The same take always comes out the same: its seed is its name.
 const make = (key, take) => { const s = SOUNDS.find(q => q.key === key); sd = [...key + take].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 7) || 7; return s.make[take]() }
-globalThis.Synth = { SR, SOUNDS, make, loud }
+globalThis.Synth = {
+  SR, SOUNDS, make, loud,
+  // What art/sound/kits builds its own from.
+  seed: name => { sd = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 7) || 7 },
+  tools: { TAU, R, N, mix, buf, thump, modes, wash, grains, room, finish, out, hill, STONE, BELL }
+}
 }

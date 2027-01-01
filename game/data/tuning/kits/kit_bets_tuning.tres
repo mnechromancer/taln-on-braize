@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="KitBetsTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_bets_tuning.gd" id="1_bets"]
+[ext_resource type="Script" path="res://scripts/tuning/kit_bet.gd" id="2_bet"]
+
+[sub_resource type="Resource" id="crowd"]
+script = ExtResource("2_bet")
+id = &"crowd"
+kit = &"meteor"
+first = 20
+least = 8
+most = 80
+seconds = 90.0
+
+[sub_resource type="Resource" id="fast"]
+script = ExtResource("2_bet")
+id = &"fast"
+kit = &"meteor"
+first = 32
+least = 18
+most = 60
+seconds = 90.0
+
+[sub_resource type="Resource" id="air"]
+script = ExtResource("2_bet")
+id = &"air"
+kit = &"meteor"
+first = 4
+least = 3
+most = 12
+seconds = 90.0
+
+[sub_resource type="Resource" id="sick"]
+script = ExtResource("2_bet")
+id = &"sick"
+kit = &"plague"
+ability = &"burst"
+first = 25
+least = 8
+most = 120
+seconds = 100.0
+
+[sub_resource type="Resource" id="crush"]
+script = ExtResource("2_bet")
+id = &"crush"
+kit = &"earth"
+first = 4
+least = 2
+most = 20
+seconds = 100.0
+
+[sub_resource type="Resource" id="giant"]
+script = ExtResource("2_bet")
+id = &"giant"
+kit = &"summon"
+ability = &"giant"
+first = 1
+least = 1
+most = 1
+seconds = 120.0
+
+[sub_resource type="Resource" id="elite"]
+script = ExtResource("2_bet")
+id = &"elite"
+first = 30
+least = 60
+most = 8
+less = true
+seconds = 120.0
+
+[sub_resource type="Resource" id="clean"]
+script = ExtResource("2_bet")
+id = &"clean"
+first = 8
+least = 4
+most = 40
+seconds = 90.0
+
+[resource]
+script = ExtResource("1_bets")
+on = true
+bets = Array[ExtResource("2_bet")]([SubResource("crowd"), SubResource("fast"), SubResource("air"), SubResource("sick"), SubResource("crush"), SubResource("giant"), SubResource("elite"), SubResource("clean")])
+held_least = 1
+a_run = 2
+first_after = 55.0
+again_after = 90.0
+in_hand = 3.0
+harder = 1.2
+easier = 0.85
+among = 6
+among_within = 12.0
+air_least = 1.5
+reach = 14.0
+stagger = 2.5
+push = 14.0
+lift = 5.0
+shake = 0.6
+worth = 8
+worth_within = 0.6
+waits = 120.0
+reach_each = 0.4
+stones_most = 25
+talks_at = PackedInt32Array(3, 7, 12, 20)

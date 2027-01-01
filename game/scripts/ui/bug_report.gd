@@ -164,7 +164,7 @@ func _on_text_input(event: InputEvent) -> void:
 func _build() -> void:
 	var column: VBoxContainer = MenuLook.panel(self, SHADE)
 	_cover = MenuLook.cover_of(column)
-	column.add_child(MenuLook.label(UiText.REPORT_TITLE, 30, MenuLook.HONOR))
+	column.add_child(MenuLook.title(UiText.REPORT_TITLE, 2, MenuLook.HONOR))
 	column.add_child(MenuLook.label(UiText.REPORT_WHERE, 16, MenuLook.TEXT))
 	_text = TextEdit.new()
 	_text.placeholder_text = UiText.REPORT_PLACEHOLDER

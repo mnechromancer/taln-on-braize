@@ -19,6 +19,8 @@ enum Under { OPEN, ICE }
 @export_group("Roshar, as he remembers it")
 ## No light out of the ground, but the day's (P2-57). Everything else in here counts as it does on Braize.
 @export var day: bool = false
+## What is heard there all the time (game/art/sounds/kits).
+@export var sound: StringName = &"braize"
 ## The colors of the sky (high up, at its edge), the ground, its rock and what lies on it.
 @export var sky_role: StringName = &"sky"
 @export var edge_role: StringName = &"sky"
@@ -37,6 +39,13 @@ enum Under { OPEN, ICE }
 @export_range(0.0, 1.0, 0.05) var layers: float = 0.0
 @export_range(0.0, 1.0, 0.05) var mossy: float = 0.0
 @export_range(0, 20000, 100) var tufts: int = 0
+## On Braize: how many heaps of loose stone in every hundred square metres, how big, how many
+## of them lie at the foot of something, and how far they keep off the roads and the Well.
+@export_range(0.0, 10.0, 0.1) var loose: float = 0.0
+@export var loose_size: Vector2 = Vector2.ONE
+@export_range(0.0, 1.0, 0.05) var loose_at_feet: float = 0.0
+@export_range(0.0, 10.0, 0.1, "suffix:m") var loose_off_roads: float = 0.0
+@export_range(0.0, 30.0, 0.5, "suffix:m") var loose_off_well: float = 0.0
 ## Every memory he has given up brings the edge of what he remembers so much nearer (share of the fog).
 @export_range(0.0, 2.0, 0.05) var fog_a_memory: float = 0.0
 
@@ -97,6 +106,8 @@ enum Under { OPEN, ICE }
 @export_range(0.1, 20.0, 0.1, "suffix:m") var haze_height: float = 1.6
 @export_range(0.0, 20.0, 0.05) var haze_glow: float = 0.0
 @export_range(8.0, 200.0, 1.0, "suffix:m") var haze_length: float = 64.0
+## How much of it is left while he looks through the sight, close over the ground.
+@export_range(0.0, 1.0, 0.01) var haze_sight: float = 1.0
 ## How bright a crack is over white, and the glow round what is bright.
 @export_range(1.0, 8.0, 0.05) var crack_power: float = 1.0
 @export_range(0.0, 4.0, 0.01) var glow: float = 0.0

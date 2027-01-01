@@ -14,13 +14,20 @@
 [ext_resource type="Resource" path="res://data/map/kits/stations/eleven.tres" id="12_eleven"]
 [ext_resource type="Resource" path="res://data/map/kits/stations/night.tres" id="13_night"]
 [ext_resource type="Resource" path="res://data/map/kits/stations/ferry.tres" id="14_ferry"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/pass.tres" id="15_pass"]
+[ext_resource type="Resource" path="res://data/map/kits/stations/lake.tres" id="16_lake"]
 
 [resource]
 script = ExtResource("1_story")
 stations = Array[ExtResource("2_station")]([ExtResource("3_shelf"), ExtResource("4_watch"), ExtResource("5_gates"), ExtResource("6_quiet_field"), ExtResource("7_parting"), ExtResource("8_descent"), ExtResource("9_muster"), ExtResource("10_stair"), ExtResource("11_count")])
-past = Array[ExtResource("2_station")]([ExtResource("12_eleven"), ExtResource("13_night"), ExtResource("14_ferry")])
+past = Array[ExtResource("2_station")]([ExtResource("12_eleven"), ExtResource("13_night"), ExtResource("14_ferry"), ExtResource("15_pass"), ExtResource("16_lake")])
 past_on = true
 try_on = true
+again_on = true
+closed_eases = 0.9
+closed_least = 0.7
+again_crowd = 1.6
+again_stones = 1.4
 begin_after = 2.0
 fortress_after = 2.5
 gift_after = 9.0
@@ -29,3 +36,6 @@ gate_warning = 3.0
 gate_rise = 0.35
 gate_height = 3.4
 gate_push = 9.0
+how_near = 9.0
+how_fast = 16.0
+wall_near = 30.0

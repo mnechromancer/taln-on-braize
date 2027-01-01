@@ -12,15 +12,52 @@ var failures: int = 0
 var run: KitRun
 var hands: KitHands
 var taln: KitTaln
+## The player's own settings stay his.
+const SETTINGS := "user://checks_settings.json"
+
 var swarm: SwarmServer
 var camera: KitCamera
 var meta: MetaState
 
 
 func _initialize() -> void:
+	# It is as hard as it was made, the first time at a station too, and they say all they
+	# have, but in p2_172.
+	PlaySettings.hard_first = 1
+	Meta.talk_first = KitTalk.Much.ALL
+	for station in (load("res://data/tuning/kits/kit_story_tuning.tres") as KitStoryTuning).stations:
+		station.taken = 1.0
+		station.guards = 1.0
+		station.fewer = 1.0
+		station.fortress = 1.0
+		station.throws_rest = 1.0
+		station.is_plain = false
+		station.rule_waits = false
+		station.says_how = false
 	meta = Meta.state()
 	meta.redirect("user://checks_meta.json")
 	meta.wipe()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+	PlaySettings.redirect(SETTINGS)
+	KitLandView.on = false
+	# Nobody bets anything but in p2_116: it would come in between.
+	KitBets.tuning.on = false
+	# He stays whole but in p2_134.
+	KitWear.tuning.on = false
+	# After a run they talk about the station, but in p2_118.
+	KitNoticed.tuning.on = false
+	# As many come as ever, but in p2_159.
+	KitAnswer.tuning.on = false
+	# Whoever is near goes straight at him, but in p2_161.
+	KitMinds.tuning.on = false
+	# Nor does his army think of itself (P2-162): that is p2_162's.
+	KitRanks.tuning.on = false
+	# Nobody takes anything off him but in p2_163.
+	KitThief.tuning.on = false
+	# The start screen and his stations as they were before the three modes (P2-176 to P2-178),
+	# and the five Desolations in their order with all of his kits.
+	KitTree.tuning.on = false
+	KitRogue.on = false
 	Telemetry.recorder().enabled = false
 	_start.call_deferred()
 
@@ -83,12 +120,23 @@ func _fresh(first: StringName = &"meteor", everything: bool = true) -> void:
 	_quiet()
 
 
+## Until the run has said that it is over, its last look included.
+func _until_ended() -> void:
+	for i in 900:
+		await physics_frame
+		if run.over and run._end_left <= 0.0:
+			break
+	await _ticks(3)
+
+
 ## Nobody on the map, no waves, no help, and he stands here.
 func _quiet(at: Vector3 = OPEN) -> void:
 	run._next_wave = 1.0e9
 	run._next_eye = 1.0e9
 	run._next_throw = 1.0e9
 	run._next_slam = 1.0e9
+	if run.habit:
+		run.habit.left = 1.0e9
 	for kit in run.kits:
 		kit.auto_on = false
 		kit.let_go()

@@ -39,3 +39,18 @@ extends Resource
 @export_group("Shaking")
 @export_range(0.0, 1.0, 0.01) var shake_share: float = 0.0
 @export_range(0.0, 1.0, 0.01, "suffix:s") var shake_seconds: float = 0.0
+
+@export_group("Its light")
+## How bright it is, and how bright under the map, on his way back and in a pause.
+@export_range(0.0, 1.0, 0.01) var light: float = 0.0
+@export_range(0.0, 1.0, 0.01) var light_low: float = 0.0
+## A lamp shows a color paler than the screen does.
+@export_range(1.0, 3.0, 0.05) var light_strong: float = 1.0
+## By kit, how far round the wheel its hue goes: on a lamp Meteor's orange and
+## the Earthshaper's are one.
+@export var light_hues: Dictionary[StringName, float] = {}
+## Below this share of his Health it goes down and up, so often a second.
+@export_range(0.0, 1.0, 0.01) var light_hurt: float = 0.0
+@export_range(0.0, 5.0, 0.05, "suffix:Hz") var light_beats: float = 0.0
+## While somebody is about to get into the Well it goes from his color to theirs and back, so often.
+@export_range(0.0, 5.0, 0.05, "suffix:Hz") var light_warns: float = 0.0

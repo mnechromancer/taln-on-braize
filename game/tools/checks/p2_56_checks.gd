@@ -74,8 +74,21 @@ func _check_parting() -> void:
 	var ghosts: int = _count_of(KitStory.NOT_THERE)
 	_check("Parting: half of a wave isn't there, and looks the same", ghosts == 10 and _count_of(run.walker.id) == 10
 			and run.story._ghost_types[run.walker.id].figure == run.walker.figure, "%d of 20" % ghosts)
+	# They look the same, but for the ground under them.
+	taln.reset_body(Vector3(0, 0, -56))
+	await _ticks(3)
+	var place: KitPlace = run.find_children("*", "KitPlace", true, false)[0]
+	place._show_shades()
+	var dark := func(at: Vector3) -> bool: return place.shaded.any(func(one: Vector3) -> bool: return Vector2(one.x - at.x, one.z - at.z).length() < 0.05)
+	var right: bool = place.shaded.size() > 5
+	for slot: int in run.everyone():
+		right = right and dark.call(swarm.get_enemy_seen(slot)) != (swarm.get_enemy_type(slot).id == KitStory.NOT_THERE)
+	_check("Parting: whoever isn't there has no shadow, everybody else does", right, "%d shadows" % place.shaded.size())
 	var kills: int = run.kills
 	var motes: float = summon.motes
+	var popped: Array[String] = []
+	var hears := func(text: String, _at: Vector3) -> void: popped.append(text)
+	run.popped.connect(hears)
 	for slot: int in run.everyone():
 		if swarm.get_enemy_type(slot).id == KitStory.NOT_THERE:
 			swarm.strike(slot, 1.0, Damage.Type.KINETIC, Vector3.ZERO)
@@ -83,12 +96,21 @@ func _check_parting() -> void:
 	await _ticks(3)
 	_check("Parting: one touch, and it is gone; no kill, no motes", _count_of(KitStory.NOT_THERE) == ghosts - 1 and run.kills == kills
 			and summon.motes - motes < 0.5, "%d kills, %.2f motes" % [run.kills - kills, summon.motes - motes])
+	await _seconds(KitRun.GONE_TOGETHER + 0.1)
+	run.popped.disconnect(hears)
+	_check("Parting: and a word over the place says so", popped == [KitText.NOT_THERE % 1], str(popped))
 	swarm.clear_all()
 	var full: float = run.well_health
 	for i in 6:
 		swarm.spawn(run.story._ghost_types[run.walker.id], run.well_at() + Vector3(i * 0.4 - 1.0, 0, 1.0), 1.0, 1.0)
 	await _ticks(20)
 	_check("Parting: they do nothing to the Well", is_equal_approx(run.well_health, full) and swarm.get_alive_count() == 0, "%.1f" % (full - run.well_health))
+	taln.reset_body(OPEN)
+	for i in 6:
+		_put(run.walker if i % 2 == 0 else run.story._ghost_types[run.walker.id], OPEN + Vector3(i * 2.0 - 5.0, 0, -9.0))
+	place._show_steps()
+	_check("Parting: from below he sees the steps of those who are there", place._steps.visible_instance_count == 2 + 3, "%d steps" % place._steps.visible_instance_count)
+	swarm.clear_all()
 	run._ring(run.walker, 20, Vector3(0, 0, -60), 6.0)
 	await _ticks(2)
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
@@ -116,6 +138,17 @@ func _check_descent() -> void:
 	var me: Vector3 = taln.global_position
 	_check("Descent: he sees near himself and near the Well, and no farther", dark.sees(me + Vector3(station.sight * 0.7, 0, 0))
 			and dark.sees(run.well_at() + Vector3(0, 0, -10)) and not dark.sees(me + Vector3(station.sight * 1.4, 0, 0)), "")
+	_check("Descent: nobody shows through a wall of his, where he can't see his hands", run.figures.material.next_pass == null, "")
+	var view: PixelView = run.find_children("*", "PixelView", true, false)[0]
+	run.camera().lifted_share = 1.0
+	dark._process(0.0)
+	var up: float = float(view._outline.material_override.get_shader_parameter("dark"))
+	run.camera().lifted_share = 0.0
+	dark._process(0.0)
+	_check("Descent: what stands behind it can be seen while the camera is up there, and it is dark again down here", up > 0.5 and is_equal_approx(float(view._outline.material_override.get_shader_parameter("dark")), station.dark),
+			"%.2f, then %.2f" % [up, float(view._outline.material_override.get_shader_parameter("dark"))])
+	var line: Color = view._outline.material_override.get_shader_parameter("edge_color")
+	_check("Descent: where no light is, stone has a line round it, darker than what is lit", line == station.dark_edges and line.get_luminance() > 0.1 and line.get_luminance() < 0.4, str(line))
 	_check("Descent: his map shows no more than that", not run.story.shows(me + Vector3(station.sight * 1.4, 0, 0)), "")
 	var there: Vector3 = me + Vector3(-14, 0, 0)
 	var before: bool = dark.sees(there)
@@ -159,6 +192,16 @@ func _check_muster() -> void:
 	var unit: KitUnit = summon.army()[-1]
 	_check("Muster: a soldier costs half and stands for seconds", is_equal_approx(paid, cost * run.story.station.unit_cost)
 			and absf(unit.lifetime_left - run.story.station.unit_seconds) < 0.1, "%.1f motes, %.1f s" % [paid, unit.lifetime_left])
+	var fresh: float = unit.light_left()
+	unit.lifetime_left = unit.lives * 0.5
+	var half: float = unit.light_left()
+	var last: Array[float] = []
+	for i in 12:
+		unit.lifetime_left = KitUnit.FLICKERS - 0.05 - i * 0.1
+		last.append(unit.light_left())
+	_check("Muster: his light is how long he has left, and it flickers before he falls", fresh > 0.95 and is_equal_approx(half, 0.5) and last.has(0.0) and last.max() > 0.0,
+			"%.2f, %.2f, %s" % [fresh, half, last])
+	unit.lifetime_left = unit.lives
 	for i in 5:
 		summon.raise(&"shield")
 	await _ticks(2)
@@ -186,17 +229,41 @@ func _check_stair() -> void:
 	var slot: Dictionary = hud._slots[&"left"]
 	_check("Stair: nothing has its name, but it has its icon", (slot.name as Label).text.is_empty() and (slot.icon as KitIcon).shown != &""
 			and not (hud._bars[&"well"].name as Label).visible and not (hud._kits[0].name as Label).text.contains("Meteor") and hud._aim.text == KitText.NAMELESS[&"both"], hud._aim.text)
+	hud.reset()
+	hud._introduce(run.earth())
+	hud._on_combo(&"pack", Vector3.ZERO, true)
+	var titles: Array = hud._cards.map(func(one: Array) -> String: return one[0])
+	_check("Stair: nor do the cards name it, or what is said of a kit", titles == ["{left}", "{right}", "{q}", ""] and run.called(run.hand.id) == KitText.THIS_ONE and run.called(&"earth") != KitText.NAMES[&"earth"], str(titles))
+	hud.reset()
 	story.kit_left = story.station.kit_warning - 0.05
 	await _ticks(3)
+	var strip_was: float = hud._how_long.size.x
+	story.kit_left = story.station.kit_seconds * 0.9
+	await _ticks(2)
+	_check("Stair: how long he has this one runs along the foot of its row", hud._how_long.visible and hud._how_long.size.x > strip_was * 4.0
+			and (hud._kits[run.kits.find(run.hand)].box as Control).get_global_rect().encloses(hud._how_long.get_global_rect().grow(-0.5)), "%.0f, then %.0f" % [hud._how_long.size.x, strip_was])
+	story.kit_left = story.station.kit_warning - 0.05
+	await _ticks(2)
 	var next: Kit = story.next_kit
-	_check("Stair: he sees which comes next before it does", next != null and next != run.hand, String(next.id) if next else "")
+	_check("Stair: he sees which comes next before it does", next != null and next != run.hand and hud._next_up.visible and (hud._next_bar.icon as KitIcon).shown == next.id,
+			String(next.id) if next else "")
+	await process_frame
+	await process_frame
+	var strip: Rect2 = (hud._slots[&"left"].box as Control).get_global_rect()
+	var says: Rect2 = hud._next_up.get_global_rect()
+	_check("Stair: that stands left of his buttons, on none of them and not on his kits", says.end.x <= strip.position.x and says.position.y >= strip.position.y - 4.0
+			and not says.intersects(hud._corner.get_global_rect()), "%s, his buttons from %s" % [says, strip.position])
 	hands.press(&"left")
 	story.kit_left = 0.05
 	await _ticks(10)
 	var waited: bool = run.hand == had
 	hands.release(&"left")
 	await _ticks(3)
-	_check("Stair: it comes when he lets go", waited and run.hand == next and story.next_kit == null and story.kit_left > 1.0, "")
+	_check("Stair: it comes when he lets go", waited and run.hand == next and story.next_kit == null and story.kit_left > 1.0 and not hud._next_up.visible, "")
+	hud.say("")
+	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
+	await _ticks(3)
+	_check("Stair: which one is down, without its name", hud._line.text == KitText.fell(run.side_of(run.outposts[0]), false) and not "Fortress" in hud._line.text, hud._line.text)
 
 
 func _check_count() -> void:
@@ -229,8 +296,9 @@ func _check_try() -> void:
 	run.story.reset()
 	run.hand = null
 	menu.ask_try()
+	# Those, the whole way (P2-81) and the row back.
 	var rows: int = menu.option_texts().size()
-	_check("Try: a tester can pick any of the nine from the first start", tuning.try_on and rows == tuning.stations.size() + 1 and meta.stations_held.is_empty(), "%d rows" % rows)
+	_check("Try: a tester can pick any of the nine from the first start", tuning.try_on and rows == tuning.stations.size() + 2 and meta.stations_held.is_empty(), "%d rows" % rows)
 	menu._shut()
 	run.story.begin(tuning.station(&"muster"), true)
 	await _ticks(3)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <random>
 #include <vector>
@@ -119,6 +120,11 @@ public:
 	// stands (zero if the slot is free).
 	bool is_enemy_alive(int p_index) const;
 	Vector3 get_enemy_position(int p_index) const;
+	// Where it is drawn in this frame, between its last two steps: whatever is
+	// shown on it or over it goes by this one, or it moves in jerks.
+	Vector3 get_enemy_seen(int p_index) const;
+	double shown_age(int p_index, double p_alpha) const;
+	double get_enemy_shown_age(int p_index) const;
 	// Checks: seconds of root and slow left on the enemy in this slot.
 	double get_enemy_root_time(int p_index) const;
 	double get_enemy_slow_time(int p_index) const;
@@ -232,6 +238,15 @@ public:
 	// this high up. Nothing moves it meanwhile, and it bites nobody.
 	void leap_enemy(int p_index, const Vector3 &p_to, double p_seconds, double p_height);
 	bool is_enemy_leaping(int p_index) const;
+	// Off the ground (P2-173): it goes to this height over it, or below it where
+	// that is less than nothing, at so much a second. Whatever strikes along the
+	// ground passes under one that hovers, and over one that is under; nor does
+	// it bite anybody but whoever is up or down there with it.
+	void hover_enemy(int p_index, double p_height, double p_speed);
+	double get_enemy_hover(int p_index) const;
+	// Some of its Health back, never more than it came with.
+	void heal_enemy(int p_index, double p_amount);
+	double get_enemy_hp_full(int p_index) const;
 	// Shown doing this (FigurePictures::Doing) whatever it does, or -1; and as
 	// this figure instead of its type's, or none.
 	void set_enemy_pose(int p_index, int p_doing);
@@ -246,6 +261,20 @@ public:
 	int get_striker() const { return striker; }
 	void set_blight_striker(int p_striker);
 	int get_blight_striker() const { return blight_striker; }
+	// What he does to them now by his own hand, 1 to 31, or 0 (P2-173). Whoever
+	// strikes next (set_striker) does it with nothing of the kind. One enemy
+	// remembers with which of them it was struck: a bit for each, until somebody
+	// asks.
+	void set_art(int p_art);
+	int get_art() const { return art; }
+	// What of his made the blow, by a number of the game's own: who falls to it is counted
+	// under it, only those farther than past from a place if he says one. Numbers up to
+	// the last striker's are for how much harder a striker hits: those who would have
+	// stood at share of the blow.
+	void set_worth(int p_worth, const Vector3 &p_from = Vector3(), double p_past = 0.0);
+	void set_worth_without(int p_striker, double p_share);
+	PackedInt32Array take_worths();
+	int take_enemy_arts(int p_index);
 	// What one enemy took from a striker since the last time it was forgotten.
 	double get_enemy_taken(int p_index, int p_striker) const;
 	void forget_enemy_taken(int p_index);
@@ -293,6 +322,10 @@ private:
 		Vector3 position;
 		bool rewarded;
 		bool blighted;
+		// The picture shown of it last and how it was going, if it was in sight.
+		bool seen = false;
+		Color picture;
+		Vector3 going;
 	};
 
 	struct Lure {
@@ -345,7 +378,10 @@ private:
 	void _blight_hit(int p_index, double p_amount);
 	void _free(int p_index);
 	// p_way: which way the blow goes, zero for none in particular.
+	// Too far over or under this height for a blow along the ground.
+	bool _off_ground(int p_index, real_t p_y) const;
 	void _hit(int p_index, double p_amount, int p_type, const Vector3 &p_way = Vector3());
+	void _count_worth(int p_index, double p_had, double p_took);
 	// What is left of a blow by the striker now set, noted down.
 	double _dulled(int p_index, double p_amount, int p_striker);
 	int _figure_of(int p_index) const;
@@ -357,6 +393,7 @@ private:
 	real_t _ground_height(real_t p_x, real_t p_z, real_t p_fallback) const;
 	real_t _radius(int p_index) const;
 	double _step_length() const;
+	real_t _seen_alpha() const;
 
 	void _rebuild_grid();
 	int _grid_cell(real_t p_x, real_t p_z) const;
@@ -390,6 +427,7 @@ private:
 	std::vector<FigurePictures::View> seen;
 	std::vector<uint64_t> shown;
 	std::vector<double> since_blow;
+	std::vector<uint8_t> strikes_soon; // How near it is to whoever it strikes as soon as it can again (kNear, kAtHim).
 	std::vector<uint8_t> doing;
 	std::vector<uint64_t> wanted; // 0: out of sight.
 	std::vector<uint8_t> waited; // Frames without the picture it wants.
@@ -433,6 +471,10 @@ private:
 	std::vector<double> leap_left; // 0: on the ground.
 	std::vector<double> leap_all;
 	std::vector<double> leap_height;
+	std::vector<uint32_t> arts;
+	std::vector<real_t> hover; // Over the ground, less than 0 under it.
+	std::vector<real_t> hover_to;
+	std::vector<real_t> hover_speed;
 	std::vector<int8_t> own_pose;
 	std::vector<StringName> own_figure;
 	std::vector<double> hurt_mult;
@@ -448,6 +490,13 @@ private:
 	std::vector<Rung> rung;
 	int64_t spawned = 0;
 	int striker = 0;
+	int art = 0;
+	static constexpr int WORTHS = 64;
+	int worth = 0;
+	Vector3 worth_from;
+	real_t worth_past = 0.0f;
+	std::array<double, STRIKERS> worth_without;
+	std::array<int, WORTHS> worths;
 	int blight_striker = 0;
 	std::vector<uint8_t> alive;
 	std::vector<int> free_slots;

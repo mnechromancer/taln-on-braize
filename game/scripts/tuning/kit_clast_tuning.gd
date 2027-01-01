@@ -2,6 +2,11 @@ class_name KitClastTuning
 extends Resource
 ## How the Thunderclast's body moves on the four-kit run (P2-48). Looks only.
 
+## What stands in the way of a blow, and of him; 0: as big as the stone in the scene.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var radius: float = 0.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var height: float = 0.0
+## An arm of it between the eye and him isn't drawn where his line of sight goes lower than this (P2-109).
+@export_range(0.0, 20.0, 0.1, "suffix:m") var cut_high: float = 11.0
 ## Where its eyes are in the straight body, and on which part.
 @export var eyes: Array[Vector3] = [Vector3(-0.8, 7.75, 3.3), Vector3(0.8, 7.75, 3.3), Vector3(0.0, 5.6, 2.3)]
 @export var eyes_on: Array[StringName] = [&"Head", &"Head", &"Chest"]
@@ -20,6 +25,8 @@ extends Resource
 @export var bob: float = 0.22
 ## Seconds before a throw that its arm goes back.
 @export var wind_seconds: float = 0.8
+## How far it tosses itself about to get him off its back (radians).
+@export var bucks_far: float = 0.16
 ## Falling: how much of the end's slow world it leaves out, so it lies still before the end screen.
 @export_range(0.0, 1.0) var fall_own_time: float = 0.6
 ## The light in its chest.

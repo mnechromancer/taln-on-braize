@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KitAnswerTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_answer_tuning.gd" id="1_answer"]
+
+[resource]
+script = ExtResource("1_answer")
+on = true
+well_from = 0.85
+downs_most = 1
+grows = 1.2
+steps_most = 6
+steps_least = 2
+well_under = 0.4
+closed_takes = 2
+says_at_wave = 3

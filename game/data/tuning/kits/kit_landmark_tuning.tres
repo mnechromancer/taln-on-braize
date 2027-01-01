@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="KitLandmarkTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_landmark_tuning.gd" id="1_mark"]
+
+[resource]
+script = ExtResource("1_mark")
+foot = 17.0
+air = 0.72
+shines = 1.0
+falls = 0.6
+waits = 0.5
+takes = 1.7
+flare = 0.9
+look_seconds = 3.4
+down_seconds = 1.1
+look_from = Vector2(62, 7)
+look_moves = 9.0
+look_over = 0.13
+look_at_height = 26.0
+round_from = Vector2(20, 24)
+round_turns = 200.0
+round_seconds = 5.5
+last_waits = 1.2
+up_seconds = 1.0
+last_seconds = 2.6
+title_from = Vector3(0, 1.8, 6.5)
+title_seconds = 0.9
+beside = 0.6
+beside_seconds = 0.8

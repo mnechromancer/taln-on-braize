@@ -55,7 +55,7 @@ func _init() -> void:
 		"kit_f": [_key(KEY_F), _pad(JOY_BUTTON_RIGHT_STICK)],
 		"kit_space": [_key(KEY_SPACE), _pad(JOY_BUTTON_B)],
 		"kit_under": [_key(KEY_SHIFT), _pad(JOY_BUTTON_LEFT_SHOULDER)],
-		"kit_over": [_key(KEY_TAB), _pad(JOY_BUTTON_BACK)],
+		"kit_over": [_key(KEY_TAB), _pad(JOY_BUTTON_BACK), _pad(JOY_BUTTON_TOUCHPAD)],
 		"kit_next": [_mouse(MOUSE_BUTTON_WHEEL_DOWN)],
 		"kit_prev": [_mouse(MOUSE_BUTTON_WHEEL_UP)],
 		# A controller has a way on the D-pad for each kit (P2-53, spec v1.68); KitPad hears these.
@@ -70,6 +70,7 @@ func _init() -> void:
 		"kit_auto_4": [_key(KEY_4)],
 		"toggle_look": [_key(KEY_F2)],
 		"toggle_sound": [_key(KEY_M)],
+		"toggle_full": [_key(KEY_F11), _key(KEY_ENTER, false, true)],
 		"debug_overlay": [_key(KEY_F3)],
 		"debug_inspect_light": [_key(KEY_F4)],
 		"debug_blast": [_key(KEY_1, true)],
@@ -96,11 +97,12 @@ func _init() -> void:
 	quit()
 
 
-func _key(code: Key, ctrl: bool = false) -> InputEventKey:
+func _key(code: Key, ctrl: bool = false, alt: bool = false) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.device = -1
 	event.physical_keycode = code
 	event.ctrl_pressed = ctrl
+	event.alt_pressed = alt
 	return event
 
 

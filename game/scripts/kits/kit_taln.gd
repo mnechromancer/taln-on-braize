@@ -21,6 +21,8 @@ const STANDABLE := 0.6
 const FEEL := 0.12
 const LIFT := 0.02
 const TURNS := 4
+## The ground is at 0 everywhere: so far under it he can only have been pressed through.
+const LOWEST := -3.0
 
 ## He came down hard enough to count: his whole speed as he hit, and the part
 ## of it that was a fall.
@@ -32,6 +34,14 @@ signal went_under
 signal rose(hits: int)
 signal went_down
 signal came_back
+## Somebody or something got him, from that place.
+signal struck(amount: float, from: Vector3)
+## Whose it was, by its picture; empty where nobody says.
+var struck_by: StringName = &""
+## So much of a blow counts (KitStory.taken, PlaySettings.hard).
+var takes: float = 1.0
+## So many times as fast his Health comes back (KitCycle).
+var mends: float = 1.0
 
 ## Where he is told to run: flat, no longer than 1.
 var wish: Vector3 = Vector3.ZERO
@@ -40,6 +50,8 @@ var looks: float = 0.0
 var faces_look: bool = false
 ## A kit's hold on his run (sighted he walks): multiplies wish.
 var pace: float = 1.0
+## How much of the ground's hold on him is left as he slides (KitKnack.SLIDE).
+var grip: float = 1.0
 ## This many times as fast under the map (KitRun: a road whose outpost is down).
 var under_pace: float = 1.0
 var state: State = State.GROUND
@@ -61,8 +73,12 @@ var swarm: SwarmServer
 var meets: Callable
 ## A kit's answer to a landing: (speed, fall), before he goes on; it may set velocity.
 var lands: Callable
+## Asked where he comes up from under the map: the KitStone over that place, or null.
+var over_him: Callable
 ## Times he went down this run.
 var downs: int = 0
+## Where he was under the map when he last came up.
+var rose_from: Vector3 = Vector3.ZERO
 
 var body: KitBodyTuning
 var _down_left: float = 0.0
@@ -79,6 +95,19 @@ func _ready() -> void:
 	health.depleted.connect(_go_down)
 
 
+## A blow at him from that place: whoever strikes him says where from, and the HUD
+## shows him (KitBlows), with whose picture, if it is more than a bite.
+func take_blow(amount: float, from: Vector3, type: Damage.Type = Damage.Type.KINETIC, by: StringName = &"") -> void:
+	# Before the blow: it may throw him down, and then somebody asks whose it was.
+	var before: StringName = struck_by
+	struck_by = by
+	var took: float = health.damage(amount * takes, type)
+	if took > 0.0:
+		struck.emit(took, from)
+	else:
+		struck_by = before
+
+
 ## His speed over the ground, and all of it.
 func speed() -> float:
 	return Vector2(velocity.x, velocity.z).length()
@@ -90,6 +119,16 @@ func whole_speed() -> float:
 
 func is_up() -> bool:
 	return state != State.DOWN
+
+
+## His Health comes back just now.
+func is_mending() -> bool:
+	return health.current < tuning.max_health - 0.01 and (state == State.UNDER or (state != State.DOWN and since_hurt > body.mend_delay))
+
+
+## How near he is to going down: 0 while he has enough, 1 with nothing left.
+func last_of_it() -> float:
+	return 0.0 if state == State.DOWN else clampf(1.0 - health.current / maxf(tuning.max_health * body.last_share, 0.01), 0.0, 1.0)
 
 
 ## On the map where they can see him, not under it and not down.
@@ -119,7 +158,7 @@ func _physics_process(delta: float) -> void:
 		if _safe_left <= 0.0:
 			health.set_invulnerable(&"kit", false)
 	if state != State.DOWN and since_hurt > body.mend_delay:
-		health.heal(body.mend_rate * delta)
+		health.heal(body.mend_rate * mends * delta)
 	move_direction = wish * pace
 	match state:
 		State.DOWN:
@@ -132,6 +171,11 @@ func _physics_process(delta: float) -> void:
 			_run(delta)
 		State.AIR:
 			_fly(delta)
+	if global_position.y < LOWEST:
+		# Something big pressed him through the ground. Nothing down there stops him.
+		global_position = room_near(global_position)
+		velocity = Vector3.ZERO
+		reset_physics_interpolation()
 	airborne = state == State.AIR
 	launched = airborne
 	_face(delta)
@@ -151,8 +195,8 @@ func _run(delta: float) -> void:
 		var most: float = deg_to_rad(body.slide_turn_deg) * delta
 		if not pushes_back:
 			bearing += clampf(to, -most, most)
-		var grip: float = body.slide_grip * (body.slide_brake_mult if pushes_back else 1.0)
-		flat = way(bearing) * maxf(run, fast - grip * delta)
+		var hold: float = body.slide_grip * grip * (body.slide_brake_mult if pushes_back else 1.0)
+		flat = way(bearing) * maxf(run, fast - hold * delta)
 	else:
 		var rate: float = body.stop_rate if move_direction.is_zero_approx() else body.run_rate
 		flat = flat.lerp(move_direction * run, 1.0 - exp(-rate * delta))
@@ -260,10 +304,18 @@ func _travel(delta: float) -> void:
 			velocity.y = minf(velocity.y, 0.0)
 		else:
 			_meet(Vector3(normal.x, 0.0, normal.z).normalized(), hit.get_collider())
+			# On an edge too steep to stand on he slides off. He hung there before, for good,
+			# and fell faster and faster without falling (P2-109).
+			if state == State.AIR:
+				velocity = _off_edge(velocity, normal)
 		if state == State.DOWN or state == State.UNDER:
 			return
 	if bounds.has_area():
 		_keep_in()
+
+
+static func _off_edge(going: Vector3, normal: Vector3) -> Vector3:
+	return going - normal * minf(going.dot(normal), 0.0)
 
 
 ## Whoever is told may set velocity itself; otherwise he loses what went into the stone.
@@ -333,14 +385,15 @@ func go_under() -> bool:
 	return true
 
 
-## He comes up where he is, or as near as there is room, and throws off
-## whoever stands there.
+## He comes up where he is, on top of the stone if there is one over him, or as
+## near as there is room, and throws off whoever stands there.
 func rise() -> bool:
 	if state != State.UNDER:
 		return false
 	collision_mask = 1
 	collision_layer = 1
-	global_position = room_near(global_position)
+	rose_from = global_position
+	global_position = _top_of_it(global_position)
 	depth_share = 0.0
 	_sink(0.0)
 	state = State.GROUND
@@ -352,6 +405,7 @@ func rise() -> bool:
 	if swarm:
 		swarm.set_target_untouchable(false)
 		swarm.set_striker(0)
+		swarm.set_art(KitFused.UNDER)
 		hits = swarm.blast(global_position, body.rise_radius, body.rise_damage, Damage.Type.KINETIC,
 				body.rise_push, body.rise_push * 0.7, 2.0)
 		swarm.stagger_in_radius(global_position, body.rise_radius, body.rise_stagger)
@@ -379,6 +433,17 @@ func _sink(share: float) -> void:
 	_model.position.y = -body.under_depth * smoothstep(0.0, 1.0, share)
 
 
+## On top of the stone over this place (P2-67), or the nearest room on the ground.
+func _top_of_it(at: Vector3) -> Vector3:
+	var stone: KitStone = over_him.call(at) if over_him.is_valid() else null
+	if stone:
+		var spot: Vector3 = stone.stand_on(at, body.capsule_radius)
+		spot.y += LIFT * 2.0
+		if not test_move(Transform3D(global_basis, spot), Vector3.UP * 0.01, null, 0.001, true):
+			return spot
+	return room_near(at)
+
+
 ## The nearest place to at where he fits.
 func room_near(at: Vector3) -> Vector3:
 	at.y = LIFT * 2.0
@@ -402,6 +467,11 @@ func keep_safe(seconds: float) -> void:
 		return
 	_safe_left = maxf(_safe_left, seconds)
 	health.set_invulnerable(&"kit", true)
+
+
+## How much of the time he lies there is over.
+func down_share() -> float:
+	return 1.0 - _down_left / body.down_seconds
 
 
 func _go_down() -> void:
@@ -453,9 +523,9 @@ func reset_body(at: Vector3) -> void:
 ## (one every few frames), the stones he would come off, and where and how
 ## fast he would land. bounces: how he leaves a stone, (velocity, normal,
 ## stone) -> velocity; without one he stops there.
-func foresee(start: Vector3, bounces: Callable = Callable(), most: int = 140) -> Dictionary:
+func foresee(start: Vector3, bounces: Callable = Callable(), most: int = 140, from: Vector3 = global_position) -> Dictionary:
 	const STEP := 1.0 / 20.0
-	var at: Transform3D = global_transform.translated(Vector3.UP * LIFT * 2.0)
+	var at := Transform3D(global_basis, from + Vector3.UP * LIFT * 2.0)
 	var going: Vector3 = start
 	var path := PackedVector3Array([at.origin])
 	var hits := PackedVector3Array()
@@ -479,6 +549,8 @@ func foresee(start: Vector3, bounces: Callable = Callable(), most: int = 140) ->
 					going -= flat * going.dot(flat)
 			elif normal.y < 0.0:
 				going.y = minf(going.y, 0.0)
+			if absf(normal.y) <= STANDABLE:
+				going = _off_edge(going, normal)
 		else:
 			at.origin += motion
 			if bounds.has_area() and not bounds.has_point(Vector2(at.origin.x, at.origin.z)):

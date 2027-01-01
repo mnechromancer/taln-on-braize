@@ -5,18 +5,21 @@ extends Node3D
 ## once he has the kit.
 
 const KINDS: Array[StringName] = [&"thrower", &"hammer", &"bell"]
+const WIDE := Vector3(1.5, 1.0, 1.5)
 
 @export var kind: StringName = &"thrower"
 
 ## The tower that stands on it, if any.
 var tower: Node3D
+## How big its ring is: more than 1 while a press would bring up a tower here (EarthKit).
+var meant: float = 1.0
 var _ring: MeshInstance3D
 
 
 func _ready() -> void:
 	var material: ShaderMaterial = KitLook.stone(KitLook.kit_color(&"earth"), KitLook.PALETTE.color(&"bone"), 0.85)
 	_ring = KitLook.ring(0.86, KitLook.kit_color(&"earth"), 0.75, Vector3.UP * 0.04)
-	_ring.scale = Vector3(1.5, 1.0, 1.5)
+	_ring.scale = WIDE
 	add_child(_ring)
 	# What comes up: a point, a square, or a bowl.
 	var sign_mesh: Mesh = KitLook.post(0.0, 0.42, 0.9, 4)
@@ -34,3 +37,4 @@ func is_open() -> bool:
 
 func _process(_delta: float) -> void:
 	_ring.visible = is_open()
+	_ring.scale = WIDE * meant

@@ -17,6 +17,12 @@ const HAZE_PAST := Vector2(60.0, 78.0)
 const ICE_PAST := Vector2(350.0, 220.0)
 ## The columns round the map, in lengths of about this many metres.
 const LENGTH := 39.0
+## Open water past the map's near edge.
+## Farther than any map goes.
+const EVERYWHERE := 500.0
+## How much of the air's color the land beyond the map has, by day.
+const LAND_IN_AIR := 0.55
+const WATER_BEHIND: Array[KitMapLayout.Goal] = [KitMapLayout.Goal.OTHER, KitMapLayout.Goal.LAKE]
 
 @export var tuning: KitPlaceTuning = preload("res://data/tuning/kits/kit_place_tuning.tres")
 @export var run: KitRun
@@ -29,15 +35,26 @@ var fine: bool
 ## Metres to a pixel of stone and ground.
 var texel: float
 var marks: KitMarks
+## What this map of Braize looks like and no other does (P2-96), or null.
+var land: KitLand
+## What stands far behind it, or null.
+var landmark: KitLandmark
 ## Every column on the map, and every one round it.
 var on_map: Array[KitDress.Column] = []
 var round_it: Array[KitDress.Column] = []
+var loose: Array[KitDress.Column] = []
 ## Where the ground is dark under somebody, as last drawn.
 var shaded: Array[Vector3] = []
 ## What the shaders were last told, by name (the headless renderer can't be asked).
 var pushed: Dictionary[StringName, Variant] = {}
 
 var _dressed: Node3D
+## The pillars' columns, all drawn at once, and which of them are whose: the first, and how many.
+var _pillars: MultiMeshInstance3D
+var _pillar_columns: Array[KitDress.Column] = []
+var _columns_of: Dictionary[KitStone, Vector2i] = {}
+var _fallen: Dictionary[KitStone, KitFallen] = {}
+var _rng := RandomNumberGenerator.new()
 var _ice: MeshInstance3D
 var _ice_material: ShaderMaterial
 var _steps: MultiMesh
@@ -49,6 +66,8 @@ var _env: Environment
 var _picture: PixelView
 var _specks: GPUParticles3D
 var _lines: int
+## The share of them the picture has now: bigger pixels, fewer lines.
+var _share: float = 1.0
 var _was: Dictionary[StringName, Variant] = {}
 var _taln_light: OmniLight3D
 var _foe_lights: Dictionary[KitFoeStone, OmniLight3D] = {}
@@ -63,10 +82,14 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if run.layout.place:
 		tuning = run.layout.place
+	PlaySettings.read()
+	if not tuning.day and not OS.get_cmdline_user_args().has("--look=plain"):
+		land = run.layout.land
 	light = tuning.light
 	stones = tuning.stones
 	under = tuning.under
-	fine = tuning.fine
+	fine = tuning.fine and PlaySettings.is_fine()
+	_share = PlaySettings.share_of_lines()
 	texel = tuning.texel
 	_lines = tuning.lines
 	for word: String in OS.get_cmdline_user_args():
@@ -96,6 +119,7 @@ func _exit_tree() -> void:
 	_push(&"kit_finer", 1.0)
 	_push(&"kit_day", 0.0)
 	_push(&"kit_storm", Vector4.ZERO)
+	_push(&"kit_him", Vector4.ZERO)
 	for name_of: StringName in GLOBALS:
 		_push(name_of, Vector4(0.0, 0.0, 1.0, 0.0))
 	RenderingServer.global_shader_parameter_set(&"kit_marks", null)
@@ -114,6 +138,7 @@ func _set_up() -> void:
 		sky.set_shader_parameter("night", _by_air(KitLook.PALETTE.color(tuning.sky_role)))
 		if tuning.day:
 			sky.set_shader_parameter("low", _by_air(KitLook.PALETTE.color(tuning.edge_role)))
+			sky.set_shader_parameter("land", _by_air(KitLook.PALETTE.color(tuning.ground_role).lerp(KitLook.PALETTE.color(tuning.edge_role), LAND_IN_AIR)))
 			sky.set_shader_parameter("clouds", true)
 			sky.set_shader_parameter("stars", tuning.stars)
 			sky.set_shader_parameter("storm", KitLook.PALETTE.color(&"storm"))
@@ -133,7 +158,7 @@ func _set_up() -> void:
 		stone.add_child(lamp)
 		_foe_lights[stone] = lamp
 	if tuning.day:
-		_forgotten = 1.0 + tuning.fog_a_memory * Meta.state().memories_given.size()
+		_forgotten = 1.0 + tuning.fog_a_memory * Meta.state().forgotten().size()
 		_sun = DirectionalLight3D.new()
 		_sun.light_color = _by_air(KitLook.PALETTE.color(tuning.sun_role))
 		_sun.light_energy = tuning.sun
@@ -148,6 +173,9 @@ func _set_up() -> void:
 	_push(&"kit_marks_on", Vector4(marks.map.position.x, marks.map.position.y, marks.map.size.x, marks.map.size.y))
 	run.landed_hard.connect(_on_landed_hard)
 	run.shots.came_down.connect(_on_came_down)
+	run.pillars.broke.connect(_on_pillar_broke)
+	run.pillars.landed.connect(_on_pillar_landed)
+	run.pillars.grew.connect(_on_pillar_grew)
 	_build_columns()
 	show_as(light, stones, under)
 
@@ -163,6 +191,31 @@ func show_storm(front: float, dark: float, wet: float, coming: float) -> void:
 	_push(&"kit_storm", Vector4(front, dark, wet, coming))
 
 
+## A day goes by over it (KitDays): 0 as it was, 0.5 the middle of the night, 1 the next day.
+func turn_the_day(share: float) -> void:
+	var night: float = sin(PI * share)
+	show_storm(-EVERYWHERE, night, 0.0, 0.0)
+	if _sun:
+		_sun.light_energy = tuning.sun * (1.0 - night)
+		_sun.look_at_from_position(tuning.sun_from.rotated(Vector3.FORWARD, (share - roundf(share)) * PI * 0.8), Vector3.ZERO)
+
+
+## With so much of its lines from here on, 0 to 1.
+func set_lines(share: float) -> void:
+	_share = share
+	if _picture and light == KitPlaceTuning.Light.CRACKS:
+		_picture.set_lines(roundi(_lines * _share))
+
+
+## With what a slow computer does without, or not, at once.
+func set_fine(on: bool) -> void:
+	fine = on and tuning.fine and not OS.get_cmdline_user_args().has("--look=fast")
+	if _sun:
+		_sun.shadow_enabled = fine
+	if _dressed:
+		show_as(light, stones, under)
+
+
 ## Changes the look, at once.
 func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones, new_under: KitPlaceTuning.Under) -> void:
 	light = new_light
@@ -176,17 +229,24 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	_push(&"kit_day", 1.0 if lit and tuning.day else 0.0)
 	_push(&"kit_air", _by_air(palette.color(tuning.edge_role)))
 	var ground: ShaderMaterial = (run.get_node("StationGround") as StationGround).material as ShaderMaterial
-	for material: ShaderMaterial in [ground, _ice_material]:
+	for material: ShaderMaterial in [ground, _ice_material, _haze.material as ShaderMaterial]:
 		if material == null:
 			continue
 		material.set_shader_parameter("crack_cell", tuning.crack_cell)
 		material.set_shader_parameter("crack_least", tuning.crack_least)
 		material.set_shader_parameter("crack_most", tuning.crack_most)
+		if land:
+			_lay_slabs(material)
 	if ground:
 		ground.set_shader_parameter("ground_lift", tuning.ground_lift)
 		ground.set_shader_parameter("pool", tuning.pool)
 		ground.set_shader_parameter("ground_in", Vector4(run.map_rect.position.x, run.map_rect.position.y, run.map_rect.end.x, run.map_rect.end.y))
 		ground.set_shader_parameter("power", tuning.crack_power if fine else 1.0)
+		if land:
+			ground.set_shader_parameter("slabs", land.slabs)
+			ground.set_shader_parameter("ash", land.ash)
+			ground.set_shader_parameter("ash_way", Vector2(sin(deg_to_rad(land.ash_way)), cos(deg_to_rad(land.ash_way))))
+			ground.set_shader_parameter("ash_color", palette.color(&"bone"))
 		if tuning.day:
 			ground.set_shader_parameter("base", palette.color(tuning.ground_role))
 			ground.set_shader_parameter("albedo", palette.color(tuning.ground_lit_role))
@@ -207,7 +267,7 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	var built: bool = stones == KitPlaceTuning.Stones.COLUMNS
 	_dressed.visible = built
 	if _picture:
-		_picture.set_lines(_lines if lit else 0)
+		_picture.set_lines(roundi(_lines * _share) if lit else 0)
 		_picture.set_square(texel if lit and built else 0.0)
 	_push(&"kit_shades", tuning.shades)
 	_push(&"kit_pattern", tuning.pattern)
@@ -218,6 +278,17 @@ func show_as(new_light: KitPlaceTuning.Light, new_stones: KitPlaceTuning.Stones,
 	(run.get_node("Edges") as Node3D).visible = not built
 	for stone in run.all_stones():
 		stone.show_dressed(built)
+
+
+## The ground's cracks as they are on this map and no other, from above and from below.
+func _lay_slabs(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("crack_kind", land.cracks)
+	material.set_shader_parameter("crack_cell", land.crack_cell)
+	material.set_shader_parameter("crack_long", land.crack_long)
+	material.set_shader_parameter("crack_shift", land.crack_shift)
+	material.set_shader_parameter("crack_across", land.crack_across)
+	material.set_shader_parameter("crack_middle", land.crack_middle)
+	material.set_shader_parameter("crack_split", land.crack_split)
 
 
 func _show_fine(on: bool) -> void:
@@ -254,9 +325,17 @@ func _on_came_down(_look: StringName, at: Vector3, _radius: float) -> void:
 
 
 func _process(delta: float) -> void:
+	# Where he is, and how much of what he raised in front of the camera is left out: none in a far view.
+	var him: Vector3 = run.taln().get_global_transform_interpolated().origin
+	_push(&"kit_him", Vector4(him.x, him.y, him.z, 0.0 if run.is_looking() else 1.0 - smoothstep(0.0, 0.3, run.camera().far_share)))
+	KitLook.through_sight = run.camera().sight_share
+	KitLook.eye = run.camera().view_camera().global_position
+	KitLook.him = him
 	if _dressed == null:
 		return
 	marks.close(delta, tuning.strike_seconds)
+	_show_fallen()
+	(_haze.material as ShaderMaterial).set_shader_parameter("thick", tuning.haze * (land.haze if land else 1.0) * lerpf(1.0, tuning.haze_sight, run.camera().sight_share))
 	# F2 takes the pixels off, here as in every station.
 	_push(&"kit_texel", texel if light == KitPlaceTuning.Light.CRACKS and (_picture == null or _picture.pixel_on) else 0.0)
 	_push(&"kit_finer", _picture.finer() if _picture else 1.0)
@@ -271,10 +350,7 @@ func _process(delta: float) -> void:
 		if _env:
 			var high: float = smoothstep(tuning.fog_low, tuning.fog_high, eye.y)
 			_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
-			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high) * _forgotten
-	if tuning.day:
-		var him: Vector3 = run.taln().get_global_transform_interpolated().origin
-		_push(&"kit_him", Vector4(him.x, him.y, him.z, 1.0))
+			_env.fog_density = lerpf(tuning.fog_density, tuning.fog_density_high, high) * _forgotten * (land.fog if land else 1.0)
 	for stone: KitFoeStone in _foe_lights:
 		_foe_lights[stone].visible = light == KitPlaceTuning.Light.CRACKS and not stone.is_down
 	_specks.global_position = Vector3(run.taln().global_position.x, 0.0, run.taln().global_position.z)
@@ -308,6 +384,7 @@ func _build_columns() -> void:
 	if tuning.day:
 		_build_rock(rng)
 		return
+	var rock: KitLand.Rock = land.rock if land else KitLand.Rock.COLUMNS
 	var material: ShaderMaterial = KitDress.stone_material()
 	var pillars: Array[KitDress.Column] = []
 	for node: Node in run.get_node("Map").get_children():
@@ -315,10 +392,11 @@ func _build_columns() -> void:
 		if stone == null:
 			continue
 		if stone.radius > 0.0:
-			pillars.append_array(KitDress.pillar(stone.global_position, stone.radius, stone.height, rng))
+			_add_pillar(stone, KitDress.pillar_of(rock, stone.global_position, stone.radius, stone.height, rng), pillars)
 		else:
-			_stand(KitDress.ledge(stone.global_position, stone.size, stone.height, rng), material, on_map)
-	_stand(pillars, material, on_map)
+			_stand(KitDress.ledge_of(rock, stone.global_position, stone.size, stone.height, rng), material, on_map)
+	_pillar_columns = pillars
+	_pillars = _stand(pillars, material, on_map)
 	var map: Rect2 = run.map_rect
 	material = KitDress.stone_material()
 	material.set_shader_parameter("map_in", Vector4(map.position.x, map.position.y, map.end.x, map.end.y))
@@ -329,14 +407,70 @@ func _build_columns() -> void:
 		var b: float = lerpf(map.end.y + 4.0, map.position.y - 4.0, float(i + 1) / lengths)
 		for side: float in [-1.0, 1.0]:
 			var x: float = map.end.x if side > 0.0 else map.position.x
-			_stand(KitDress.edge(Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
+			_stand(KitDress.edge_of(rock, Vector3(x, 0.0, a), Vector3(x, 0.0, b), Vector3.RIGHT * side, rng), material, round_it)
 	for side: float in [-1.0, 1.0]:
-		if side > 0.0 and run.layout.goal == KitMapLayout.Goal.OTHER:
+		if side > 0.0 and run.layout.goal in WATER_BEHIND:
 			# Open water there.
 			continue
 		var z: float = map.end.y if side > 0.0 else map.position.y
-		_stand(KitDress.edge(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
-	_stand(KitDress.far_off(map), material, round_it)
+		_stand(KitDress.edge_of(rock, Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+	_lay_loose(rock, material, rng)
+	if land == null or land.landmark == &"":
+		_stand(KitDress.far_off(map), material, round_it)
+		return
+	_stand(KitDress.far_of(rock, map), material, round_it)
+	landmark = KitLandmark.new(land, map)
+	_dressed.add_child(landmark)
+	landmark.show_out(Meta.state().lights_out.get(run.layout.id, 0))
+
+
+## What has come off the stones of the map lies at their feet, and some of it out in the open
+## (P2-175): the ground is as bare as before where they walk, and round the Well. It only shows.
+func _lay_loose(rock: KitLand.Rock, material: Material, rng: RandomNumberGenerator) -> void:
+	var map: Rect2 = run.map_rect
+	var many: int = roundi(tuning.loose * map.get_area() * 0.01 * (land.loose if land else 1.0))
+	var feet: Array[KitStone] = []
+	for node: Node in run.get_node("Map").get_children():
+		if node is KitStone:
+			feet.append(node)
+	var lie: Array[KitDress.Column] = []
+	for i in many:
+		var size: float = rng.randf_range(tuning.loose_size.x, tuning.loose_size.y)
+		var at := Vector3(rng.randf_range(map.position.x, map.end.x), 0.0, rng.randf_range(map.position.y, map.end.y))
+		if rng.randf() < tuning.loose_at_feet:
+			# Under the map's edge, or round one of its stones.
+			var which: int = rng.randi_range(-2, feet.size() - 1)
+			var out: float = absf(rng.randfn(0.0, 1.6)) + 0.4
+			if which < 0:
+				at.x = map.position.x + out if which == -1 else map.end.x - out
+			else:
+				at = _beside(feet[which], out, rng)
+		if not _lies_free(at, size):
+			continue
+		lie.append_array(KitDress.loose_of(rock, at, size, rng))
+	_stand(lie, material, loose)
+
+
+## So far out from this stone, somewhere round it.
+func _beside(stone: KitStone, out: float, rng: RandomNumberGenerator) -> Vector3:
+	var foot: Vector3 = Vector3(stone.global_position.x, 0.0, stone.global_position.z)
+	if stone.radius > 0.0:
+		var turned: float = rng.randf() * TAU
+		return foot + Vector3(cos(turned), 0.0, sin(turned)) * (stone.radius + out)
+	var half: Vector3 = stone.size * 0.5
+	var along: float = rng.randf_range(-1.0, 1.0)
+	var side: float = 1.0 if rng.randf() < 0.5 else -1.0
+	var by := Vector3(side * (half.x + out), 0.0, along * half.z) if rng.randf() < half.z / (half.x + half.z) else Vector3(along * half.x, 0.0, side * (half.z + out))
+	return stone.global_transform.basis.orthonormalized() * by + foot
+
+
+func _lies_free(at: Vector3, size: float) -> bool:
+	if not run.map_rect.grow(-0.3).has_point(Vector2(at.x, at.z)) or at.distance_to(run.well_at()) < tuning.loose_off_well:
+		return false
+	for road in run.layout.roads:
+		if road.off_all(at) < tuning.loose_off_roads:
+			return false
+	return not run.layout.on_ring(Vector2(at.x, at.z), size) and not run.is_stone_at(at, size * 0.5)
 
 
 ## Roshar's: rock in layers, boulders round the map, flat hills far off, and what grows.
@@ -347,10 +481,11 @@ func _build_rock(rng: RandomNumberGenerator) -> void:
 	for node: Node in run.get_node("Map").get_children():
 		var stone := node as KitStone
 		if stone and stone.radius > 0.0:
-			piled.append_array(KitDress.stack(stone.global_position, stone.radius, stone.height, rng))
+			_add_pillar(stone, KitDress.stack(stone.global_position, stone.radius, stone.height, rng), piled)
 		elif stone:
 			flat.append_array(KitDress.terrace(stone.global_position, stone.size, stone.height, rng))
-	_stand(piled, material, on_map)
+	_pillar_columns = piled
+	_pillars = _stand(piled, material, on_map)
 	_dressed.add_child(KitDress.blocks(flat, material, rng))
 	var map: Rect2 = run.map_rect
 	material = KitDress.day_stone(tuning)
@@ -359,16 +494,83 @@ func _build_rock(rng: RandomNumberGenerator) -> void:
 		var x: float = map.end.x if side > 0.0 else map.position.x
 		_stand(KitDress.boulders(Vector3(x, 0.0, map.end.y), Vector3(x, 0.0, map.position.y), Vector3.RIGHT * side, rng), material, round_it)
 		var z: float = map.end.y if side > 0.0 else map.position.y
-		_stand(KitDress.boulders(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
+		if side < 0.0 or run.layout.goal != KitMapLayout.Goal.LAKE:
+			_stand(KitDress.boulders(Vector3(map.position.x, 0.0, z), Vector3(map.end.x, 0.0, z), Vector3.BACK * side, rng), material, round_it)
 	_stand(KitDress.hills(map, rng).filter(func(one: KitDress.Column) -> bool:
-		return run.layout.goal != KitMapLayout.Goal.OTHER or one.at.origin.z < map.end.y or absf(one.at.origin.x) > 62.0), material, round_it)
+		return run.layout.goal not in WATER_BEHIND or one.at.origin.z < map.end.y or absf(one.at.origin.x) > 62.0), material, round_it)
 	if tuning.tufts > 0:
 		_dressed.add_child(KitDress.tufts(tuning.tufts, map, func(at: Vector3) -> bool: return not run.is_stone_at(at, 0.6), rng))
 
 
-func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> void:
+## All of these where they stand, one draw for each shape there is among them.
+func _stand(list: Array[KitDress.Column], material: Material, among: Array[KitDress.Column]) -> MultiMeshInstance3D:
 	among.append_array(list)
-	_dressed.add_child(KitDress.columns(list, material))
+	var by_shape: Dictionary[KitDress.Shape, Array] = {}
+	for one in list:
+		if not by_shape.has(one.shape):
+			by_shape[one.shape] = [] as Array[KitDress.Column]
+		by_shape[one.shape].append(one)
+	if list.is_empty():
+		by_shape[KitDress.Shape.SHAFT] = [] as Array[KitDress.Column]
+	var node: MultiMeshInstance3D
+	for shape in by_shape:
+		node = KitDress.columns(by_shape[shape], material)
+		_dressed.add_child(node)
+	return node
+
+
+func _add_pillar(stone: KitStone, columns: Array[KitDress.Column], to: Array[KitDress.Column]) -> void:
+	_columns_of[stone] = Vector2i(to.size(), columns.size())
+	to.append_array(columns)
+
+
+# --- a pillar that comes down (KitPillars) -------------------------------------------
+
+## Its columns up to this height and no higher.
+func _cut_pillar(stone: KitStone, to: float) -> void:
+	var which: Vector2i = _columns_of[stone]
+	for i in range(which.x, which.x + which.y):
+		var column: KitDress.Column = _pillar_columns[i]
+		var up: Vector3 = column.at.basis.y
+		# Broken off, so no two are as high as each other.
+		var most: float = maxf(0.02, to - column.at.origin.y - (0.1 * ((i * 4) % 5) if to < stone.height else 0.0))
+		_pillars.multimesh.set_instance_transform(i,
+				Transform3D(column.at.basis.scaled_local(Vector3(1.0, minf(1.0, most / up.length()), 1.0)), column.at.origin))
+
+
+func _on_pillar_broke(stone: KitStone, toward: Vector3) -> void:
+	var which: Vector2i = _columns_of[stone]
+	_cut_pillar(stone, KitPillars.tuning.stump)
+	var pieces := KitFallen.new(_pillar_columns.slice(which.x, which.x + which.y), stone.global_position, toward,
+			KitPillars.tuning.stump, _pillars.material_override, _rng)
+	_dressed.add_child(pieces)
+	_fallen[stone] = pieces
+
+
+func _on_pillar_landed(from: Vector3, to: Vector3, _hits: int) -> void:
+	for share: float in [0.2, 0.55, 0.9]:
+		marks.strike(from.lerp(to, share), KitPillars.tuning.wide * 1.3, 0.8, 0.0)
+
+
+func _on_pillar_grew(stone: KitStone) -> void:
+	_cut_pillar(stone, stone.height)
+	if _fallen.has(stone):
+		_fallen[stone].queue_free()
+		_fallen.erase(stone)
+
+
+func _show_fallen() -> void:
+	for one in run.pillars.fallen:
+		var pieces: KitFallen = _fallen[one.stone]
+		match one.step:
+			KitPillars.FALLING:
+				pieces.show_falling(KitPillars.share_of(one))
+			KitPillars.LYING:
+				pieces.show_lying(one.clock)
+			KitPillars.GROWING:
+				var share: float = KitPillars.share_of(one)
+				pieces.show_sinking(minf(1.0, share * 1.6))
+				_cut_pillar(one.stone, lerpf(KitPillars.tuning.stump, one.stone.height - 0.01, share))
 
 
 func _around_the_map(tall: float) -> AABB:
@@ -379,7 +581,7 @@ func _around_the_map(tall: float) -> AABB:
 func _build_haze() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/kit_haze.gdshader")
-	material.set_shader_parameter("thick", tuning.haze)
+	material.set_shader_parameter("thick", tuning.haze * (land.haze if land else 1.0))
 	material.set_shader_parameter("tall", tuning.haze_height)
 	material.set_shader_parameter("glow", tuning.haze_glow)
 	material.set_shader_parameter("crack_cell", tuning.crack_cell)
@@ -453,13 +655,13 @@ func _build_shades() -> void:
 
 func _build_specks() -> void:
 	_specks = GPUParticles3D.new()
-	_specks.amount = maxi(tuning.specks, 1)
+	_specks.amount = maxi(roundi(tuning.specks * (land.specks if land else 1.0)), 1)
 	_specks.lifetime = tuning.speck_seconds
 	_specks.preprocess = tuning.speck_seconds
 	_specks.local_coords = false
 	# They start upwind, as high as they fall in the time they have.
 	var reach: float = tuning.speck_reach
-	var wind: Vector3 = tuning.speck_wind
+	var wind: Vector3 = land.wind if land else tuning.speck_wind
 	var way := ParticleProcessMaterial.new()
 	way.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	way.emission_box_extents = Vector3(reach, absf(wind.y) * tuning.speck_seconds * 0.5, reach)
@@ -495,12 +697,13 @@ func _build_specks() -> void:
 	add_child(_specks)
 
 
-## Where everybody treads, from under the ice.
+## Where everybody treads, from under the ice. Whoever isn't there leaves no steps.
 func _show_steps() -> void:
 	var count: int = 0
 	var him: KitTaln = run.taln()
-	var at: Vector3 = him.global_position
-	if at.y < 0.6 and him.visible:
+	var at: Vector3 = KitLook.seen(him)
+	# Down here himself, he treads on nothing.
+	if at.y < 0.6 and him.visible and him.state != KitTaln.State.UNDER:
 		var side := Vector3(cos(him.rotation.y), 0.0, -sin(him.rotation.y)) * 0.3
 		count = _step(count, at + side, tuning.step_taln, KitLook.PALETTE.color(&"stoneward_light"))
 		count = _step(count, at - side, tuning.step_taln, KitLook.PALETTE.color(&"stoneward_light"))
@@ -508,15 +711,17 @@ func _show_steps() -> void:
 		var one := node as KitUnit
 		if one and one.global_position.y < 0.6:
 			var ours: Color = KitLook.kit_color(&"earth") if one.sort == &"warden" else KitLook.kit_color(&"summon")
-			count = _step(count, one.global_position, tuning.step_ours * maxf(1.0, one.def.radius * 1.6) * one.big, ours)
+			count = _step(count, KitLook.seen(one), tuning.step_ours * maxf(1.0, one.def.radius * 1.6) * one.big, ours)
 	var swarm: SwarmServer = run.swarm()
 	var foe: Color = KitLook.foe_light()
 	var ill: Color = KitLook.kit_color(&"plague")
 	for slot: int in swarm.indices_in_radius(at, tuning.step_reach):
-		var there: Vector3 = swarm.get_enemy_position(slot)
+		var there: Vector3 = swarm.get_enemy_seen(slot)
 		if there.y > 0.6:
 			continue
 		var type: SwarmType = swarm.get_enemy_type(slot)
+		if type and type.id == KitStory.NOT_THERE:
+			continue
 		var wide: float = tuning.step_foe * (type.radius / 0.42 if type else 1.0)
 		count = _step(count, there, wide, ill if swarm.is_enemy_infected(slot) else foe)
 	_steps.visible_instance_count = count
@@ -526,15 +731,20 @@ func _show_steps() -> void:
 func _show_shades() -> void:
 	shaded.clear()
 	var him: KitTaln = run.taln()
+	var here: Vector3 = KitLook.seen(him)
 	if him.visible:
-		_shade(him.global_position, run.top_of(him.global_position), tuning.shade_taln)
+		_shade(here, run.top_of(here), tuning.shade_taln)
 	for one: KitUnit in run.units():
-		_shade(one.global_position, run.top_of(one.global_position), one.def.radius * tuning.shade_others * one.big)
+		var its: Vector3 = KitLook.seen(one)
+		_shade(its, run.top_of(its), one.def.radius * tuning.shade_others * one.big)
 	var swarm: SwarmServer = run.swarm()
 	for slot: int in swarm.indices_in_radius(him.global_position, tuning.shade_reach):
 		var type: SwarmType = swarm.get_enemy_type(slot)
+		# That is how he can tell who isn't there (spec v2.18).
+		if type and type.id == KitStory.NOT_THERE:
+			continue
 		# These never leave the ground.
-		var there: Vector3 = swarm.get_enemy_position(slot)
+		var there: Vector3 = swarm.get_enemy_seen(slot)
 		_shade(there, there.y, (type.radius if type else 0.42) * tuning.shade_others)
 	_shades.visible_instance_count = shaded.size()
 

@@ -14,6 +14,7 @@ var story_tuning: KitStoryTuning = load("res://data/tuning/kits/kit_story_tuning
 
 func _run() -> void:
 	_check_sheet()
+	_check_program()
 	_check_names()
 	_check_path()
 	await _check_hud()
@@ -47,20 +48,27 @@ func _check_sheet() -> void:
 	_check("Sheet: a picture at every place it says there is one", empty.is_empty() and KitIcons.names().size() > 80, "%d icons, empty: %s" % [KitIcons.names().size(), empty])
 
 
+## Before it runs the program shows its own picture, not the engine's (P2-110).
+func _check_program() -> void:
+	var icon: Texture2D = load(ProjectSettings.get_setting("application/config/icon")) as Texture2D
+	var splash: Texture2D = load(ProjectSettings.get_setting("application/boot_splash/image")) as Texture2D
+	_check("Program: its own icon, big enough for a Mac, and its own first picture", icon != null and icon.get_size() == Vector2(1024, 1024) and splash != null
+			and splash.get_width() * 9 == splash.get_height() * 16 and not ProjectSettings.get_setting("application/boot_splash/use_filter"), str(icon))
+
+
 func _check_names() -> void:
 	var wanted: Array[StringName] = [&"taln", &"taln_less", &"taln_far", &"toauma", &"other", &"held"]
 	for id: StringName in KitText.NAMES:
 		wanted.append(id)
 	wanted.append_array(KitText.FOES.keys())
-	wanted.append_array(KitMenu.MAP_ICONS.values())
 	wanted.append_array(PauseMenu.ICONS.values())
 	wanted.append_array(PauseMenu.TALK_ICONS)
-	wanted.append_array(KitTalkText.memories())
+	wanted.append_array(KitTalkText.TOPICS.keys().map(KitText.talk_icon))
 	for id: StringName in KitText.STATIONS:
 		wanted.append(KitText.STATIONS[id].icon)
 	var without: Array = wanted.filter(func(name: StringName) -> bool: return not KitIcons.has(name))
 	_check("Names: kits, enemies, maps, stations, memories and rows all have one", without.is_empty(), str(without))
-	_check("Names: every map and every pause row", KitText.MAPS.keys().all(func(id: StringName) -> bool: return KitMenu.MAP_ICONS.has(id))
+	_check("Names: every map has its plan, and every pause row its icon", KitText.MAPS.keys().all(func(id: StringName) -> bool: return KitMapLayout.of(id) != null)
 			and UiText.PAUSE_ROWS.keys().all(func(id: StringName) -> bool: return PauseMenu.ICONS.has(id))
 			and PauseMenu.TALK_ICONS.size() == KitText.TALK_ROWS.size(), "")
 
@@ -135,10 +143,25 @@ func _check_hud() -> void:
 	hud.card("A", KitText.FOES[&"kit_duelist"][1], Color.WHITE, &"", &"kit_duelist")
 	for i in 4:
 		await process_frame
-	var kits_end: float = (cells[0].box as Control).get_global_rect().end.x
+	var was: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	# The longest thing there is to say about anybody.
+	var longest: String = KitText.FOES[&"kit_duelist"][1]
+	for words: Array in KitText.FOES.values():
+		longest = words[1] if (words[1] as String).length() > longest.length() else longest
+	hud._cards.clear()
+	hud._card_left = 0.0
+	hud.card("A", longest, Color.WHITE, &"", &"kit_duelist")
+	await _seconds(KitHud.CARD_COMES + 0.1)
 	var wide: Rect2 = hud._card.get_global_rect()
-	_check("HUD: a long card has two lines and keeps clear of the kits", hud._card_icon.shown == &"kit_duelist" and wide.size.x > short and wide.size.x < 1280.0 - 2.0 * kits_end,
-			"%.0f and %.0f wide, the kits end at %.0f" % [short, wide.size.x, kits_end])
+	var window: Vector2 = hud._root.size
+	# Not on him: he stands in the middle, and his buttons and his Health are under him.
+	var health: Rect2 = (hud._health.back as Control).get_global_rect()
+	var map: Rect2 = hud._map.get_global_rect()
+	_check("HUD: a long card has several lines and keeps clear of him, his Health and the small map", hud._card_icon.shown == &"kit_duelist" and wide.size.x > short
+			and wide.position.x >= health.end.x and wide.position.y >= map.end.y and wide.end.x <= window.x and wide.end.y <= window.y,
+			"%.0f and %.0f wide, from %.0f, Health ends at %.0f, the map at %.0f of %s" % [short, wide.size.x, wide.position.x, health.end.x, map.end.y, window])
+	root.size = was
 
 
 func _check_faces() -> void:
@@ -167,7 +190,13 @@ func _check_faces() -> void:
 	hud._line_left = 1.0
 	for f in 4:
 		await process_frame
+	_check("Talk: a story stands at the left, clear of the middle (P2-115)", hud._talk.visible and hud._talk.get_global_rect().end.x < 440.0, "%s of %s" % [hud._talk.get_global_rect(), hud._root.size])
+	hud._talk_calls = true
+	hud._fit_talk()
+	for f in 4:
+		await process_frame
 	var talk: Rect2 = hud._talk.get_global_rect()
+	_check("Talk: what he has to hear in the middle", absf(talk.get_center().x - hud._root.size.x * 0.5) < 2.0, str(talk))
 	_check("Talk: a line over the middle goes under what they say, however long that is", not talk.intersects(hud._line.get_global_rect())
 			and hud._line.get_global_rect().position.y - talk.end.y < 40.0, "%s, %s" % [talk, hud._line.get_global_rect()])
 
@@ -180,13 +209,88 @@ func _fits(menu: KitMenu) -> String:
 	if panel.size.y > WINDOW_HIGH:
 		return "%.0f high" % panel.size.y
 	for row in menu._rows:
-		if not row.has_meta(&"icon"):
+		if not row.has_meta(&"icon") and not row.has_meta(&"picture"):
 			return "no icon: %s" % row.text
 		for label: Label in row.find_children("*", "Label", false, false):
 			var needs: float = label.get_line_count() * label.get_line_height()
 			if label.position.y + needs > row.size.y:
 				return "too long: %s" % label.text
+			# Its name is over its line, in a row beside a higher one too.
+			var box: StyleBox = row.get_theme_stylebox(&"normal")
+			if label.text != "%d" % (menu._rows.find(row) + 1) and absf((row.size.y - box.content_margin_bottom) * 0.5 - MenuLook.LINE_DOWN * 0.65) > 3.0:
+				return "its name lies on its line: %s" % row.text
 	return ""
+
+
+## What they say between two runs stands at the right, whatever it is, beside
+## the rows and in the window; and his way has a name under each picture (P2-107).
+func _check_beside(menu: KitMenu) -> void:
+	var out: Array[String] = []
+	var most: float = 0.0
+	var before: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	for topic: StringName in KitTalkText.TOPICS:
+		# A whole conversation is never on a screen (KitTalk.tell_a_piece).
+		if KitTalk.runs_on(topic):
+			continue
+		for piece: Array in KitTalkText.pieces(topic):
+			menu._talk_beside(piece)
+			await process_frame
+			await process_frame
+			var plate: Rect2 = menu._beside_it.get_global_rect()
+			most = maxf(most, plate.end.y)
+			if plate.intersects((menu._column.get_parent() as Control).get_global_rect()) or plate.end.x > menu._cover.size.x or plate.end.y > WINDOW_HIGH:
+				out.append("%s: %s" % [topic, plate])
+	_check("Stations: every piece they can tell there fits beside the rows", out.is_empty() and most > 100.0, "down to %.0f at most, %d don't: %s" % [most, out.size(), out.slice(0, 2)])
+	root.size = before
+	var path: StoryPath = menu.find_children("*", "StoryPath", true, false)[0]
+	var wide: Array = KitText.STATIONS_SHORT.values().filter(func(called: String) -> bool:
+		return path.get_theme_default_font().get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1.0, StoryPath.NAME_SIZE).x > StoryPath.APART - 2.0)
+	_check("Stations: each has a name under its picture, none as wide as the way to the next", wide.is_empty() and story_tuning.stations.all(func(one: KitStation) -> bool: return KitText.STATIONS_SHORT.has(one.id)), str(wide))
+	meta.stations_held.assign([&"shelf"])
+	menu._shut()
+	menu.ask_story()
+	await process_frame
+	path = menu.find_children("*", "StoryPath", true, false)[0]
+	var first: StringName = path.looked_at
+	menu._rows[1].grab_focus()
+	_check("Stations: the row he is on shows on his way", first == &"watch" and path.looked_at == &"gates", "%s, %s" % [first, path.looked_at])
+
+
+## The start screen: two ways in, then the kits, then the map; and the maps by their plans.
+func _check_start(menu: KitMenu) -> void:
+	meta.wipe()
+	meta.mark_station(&"shelf", true)
+	menu.ask_start()
+	for i in 6:
+		await process_frame
+	var line: Label = menu._rows[0].find_children("*", "Label", false, false)[0]
+	var tiles: Array[Button] = menu._rows.filter(func(row: Button) -> bool: return row.has_meta(&"picture"))
+	tiles[2].grab_focus()
+	_check("Start: his stations say how many he has Held, the kits stand beside each other, and the one he is on says what it does",
+			line.text == KitText.STORY_LINE_HELD % [1, 9] and tiles.size() == 5 and tiles[0].position.y == tiles[4].position.y
+			and menu._about.text == KitText.KIT_LINES[&"earth"], "%s / %s" % [line.text, menu._about.text])
+	menu._shut()
+	menu.ask_map()
+	for i in 3:
+		await process_frame
+	var plans: Array = menu._rows.filter(func(row: Button) -> bool: return row.has_meta(&"picture")).map(func(row: Button) -> KitPlan: return row.get_meta(&"picture"))
+	var other: Array = plans.filter(func(plan: KitPlan) -> bool:
+		var from: Vector2 = plan._at(plan.layout.well)
+		var to: Vector2 = plan._at(plan.layout.breaker)
+		var room := Rect2(Vector2.ZERO, plan.size)
+		return not room.has_point(from) or not room.has_point(to) or from.y <= to.y or plan.size.x > KitMenu.PLAN.x or plan.size.y > KitMenu.PLAN.y)
+	_check("Maps: each has its own plan, the Well at its foot and the Thunderclast at its head", plans.size() == menu.maps().size() and other.is_empty(), "%d plans, %d wrong" % [plans.size(), other.size()])
+	menu._held = 0.0
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	menu._unhandled_key_input(escape)
+	for i in 6:
+		await process_frame
+	_check("Maps: Escape goes back to the start screen", menu.asks == &"start", String(menu.asks))
+	menu._shut()
+	meta.wipe()
 
 
 func _check_menus() -> void:
@@ -208,14 +312,21 @@ func _check_menus() -> void:
 	menu._shut()
 	menu.ask_map()
 	wrong.append(await _fits(menu))
+	menu._shut()
+	menu.ask_practice()
+	wrong.append(await _fits(menu))
 	# The most his screen can have: two stations to pick from, memories gone, and a piece to read.
 	meta.wipe()
-	for one in story_tuning.stations.slice(0, story_tuning.stations.size() - 1):
-		meta.mark_station(one.id, true)
 	meta.memories_given = KitTalkText.memories().slice(0, 6)
-	menu._shut()
-	menu.ask_story()
-	wrong.append(await _fits(menu))
+	for kit in run.kits:
+		meta.knacks[kit.id] = KitKnack.OF[kit.id][0]
+	for one in story_tuning.stations:
+		meta.mark_station(one.id, true)
+		menu._shut()
+		menu.ask_story()
+		var there: String = await _fits(menu)
+		wrong.append("" if there.is_empty() else "%s Held: %s" % [one.id, there])
+	await _check_beside(menu)
 	menu._shut()
 	menu.ask_try()
 	wrong.append(await _fits(menu))
@@ -228,11 +339,29 @@ func _check_menus() -> void:
 	wrong.append(await _fits(menu))
 	menu._shut()
 	menu.ask_offer([{"kit": run.earth(), "ability": &"tower"}, {"kit": run.summon(), "ability": &"hound"}, {"kit": run.meteor(), "ability": &""}] as Array[Dictionary])
-	var offered: Array = menu._rows.map(func(row: Button) -> StringName: return (row.get_meta(&"icon") as KitIcon).shown)
+	var icons := func() -> Array: return menu._rows.map(func(row: Button) -> StringName: return (row.get_meta(&"icon") as KitIcon).shown)
+	var offered: Array = icons.call()
 	wrong.append(await _fits(menu))
 	menu._shut()
+	run.meteor().knack = KitKnack.TWICE
+	menu.ask_offer([{"kit": run.meteor(), "ability": &""}] as Array[Dictionary])
+	offered.append_array(icons.call())
+	menu._shut()
+	for kit in run.kits:
+		menu.ask_knack(kit)
+		offered.append_array(icons.call())
+		wrong.append(await _fits(menu))
+		menu._shut()
+	meta.knacks_due.assign([&"shelf"])
+	menu.ask_knack_for_good()
+	wrong.append(await _fits(menu))
+	menu._shut()
+	var ways: Array = []
+	for kit in run.kits:
+		ways.append_array(KitKnack.OF[kit.id])
 	_check("Menus: every row has its icon and room for its line, and every screen fits 720 lines", wrong.all(func(one: String) -> bool: return one.is_empty()), str(wrong))
-	_check("Menus: what he picks from shows what it is", offered == [&"tower", &"hound", &"harder"], str(offered))
+	_check("Menus: what he picks from shows what it is", offered == [&"tower", &"hound", &"knack", &"harder"] + ways, str(offered))
+	await _check_start(menu)
 	run.begin(&"meteor", true)
 	await _ticks(4)
 	run.pause_menu.open()

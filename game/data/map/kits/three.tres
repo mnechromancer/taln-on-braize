@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/map/kits/lands/three.tres" id="land"]
 
 [sub_resource type="Resource" id="left"]
 script = ExtResource("2_road")
@@ -19,6 +20,7 @@ script = ExtResource("2_road")
 id = &"middle"
 points = PackedVector2Array(0, -16, 10, -40, 11, -64, 6, -96, 6, -116, 8, -128, 8, -133, -8, -150, -8, -155, 8, -172, 8, -177, 0, -196)
 outpost = Vector2(-3, -106)
+fort = &"wheel"
 guards_stop = 3
 guards_from = Vector2(0, -10)
 first_from = Vector2(10.7, -66)
@@ -53,11 +55,15 @@ seams = PackedVector2Array(-12, -20, 13, -21, -34, -42, -52, -64, -36, -86, 0, -
 seam_kinds = Array[StringName]([&"thrower", &"bell", &"thrower", &"hammer", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"bell", &"hammer", &"thrower", &"hammer", &"bell", &"thrower", &"hammer", &"thrower", &"hammer", &"thrower", &"bell", &"thrower", &"hammer", &"bell", &"thrower", &"hammer"])
 stretches = Array[Rect2]([Rect2(-58, -108, 39, 86), Rect2(-58, -188, 39, 80), Rect2(-19, -102, 38, 82), Rect2(-19, -184, 38, 82), Rect2(19, -98, 39, 76), Rect2(19, -184, 39, 86), Rect2(-58, -238, 116, 50)])
 stretch_kinds = Array[StringName]([&"plague", &"meteor", &"summon", &"earth", &"meteor", &"earth", &"summon"])
+clast = &"ram"
 kits_most = 0
 crowd = 0.9
 roads_a_wave = 2
 roads_alone = 1
+alone_until = 3
 guards_times = 2.0
+fortress_times = 0.7
 walk_pace = 1.41
 under_pace = 2
 under_near = 9
+land = ExtResource("land")

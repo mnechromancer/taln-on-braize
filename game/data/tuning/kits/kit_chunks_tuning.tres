@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="KitChunksTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/kit_chunks_tuning.gd" id="1_chunks"]
+
+[resource]
+script = ExtResource("1_chunks")
+on = true
+many = 140
+wall_into = Vector3i(2, 3, 1)
+tower_into = Vector3i(2, 3, 2)
+head_into = Vector3i(2, 1, 2)
+cairn_into = Vector3i(2, 1, 2)
+apart = 1.8
+up = 1.6
+pushed = 3.0
+gravity = 20.0
+bounces = 0.22
+spins = 2.4
+burst_hard = 3.6
+burst_on = 2.5
+by_day = 1.75
+rough = 0.16
+lies = 1.2
+sinks = 0.6
+goes_in = 0.35

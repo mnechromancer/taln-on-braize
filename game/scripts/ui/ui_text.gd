@@ -244,10 +244,15 @@ const PAUSE_TITLE := "Paused"
 ## By row, in order.
 const PAUSE_ROWS: Dictionary[StringName, String] = {
 	&"go_on": "Go on",
+	&"practice": "Someone else",
+	&"back_to": "Back to %s",
 	&"report": "Report a bug",
+	&"settings": "Settings",
 	&"controller": "Controller",
 	&"talk": "They talk",
+	&"said": "What they've said",
 	&"start_over": "Start over",
+	&"to_start": "Start screen",
 	&"quit": "Quit",
 }
 ## Start over and Quit, once pressed.
@@ -255,17 +260,67 @@ const PAUSE_AGAIN := "%s: press again. It ends this run"
 const PAUSE_HINT := "Esc, P or Start goes on. F1 reports a bug from any menu"
 const PAD_TITLE := "Controller"
 const PAD_HINT := "Left and right change a row. What you set stays"
-const PAD_GYRO := "Gyro: %s"
+const PAD_GYRO := "Gyro"
 ## By PadSettings.Gyro.
 const PAD_GYRO_WHEN: Array[String] = ["off", "while you aim", "always"]
-const PAD_NO_GYRO := "your controller has none"
-const PAD_GYRO_SPEED := "Gyro speed: %.1f"
-const PAD_STICK_SPEED := "Stick speed: %.2f"
-const PAD_UP_IS_UP := "Stick up: you look up"
-const PAD_UP_IS_DOWN := "Stick up: you look down"
-const PAD_SHAKES := "Shaking: on"
-const PAD_STILL := "Shaking: off"
-const PAD_BACK := "Back"
+const PAD_NO_GYRO := "it has none"
+const PAD_GYRO_SPEED := "Gyro speed"
+const PAD_STICK_SPEED := "Stick speed"
+const PAD_UP := "Stick up"
+const PAD_SHAKES := "Controller shakes"
+const PAD_LIGHT := "Controller's light"
+const PAD_LIGHT_IS := "as your kit"
+const LOOK_UP := "you look up"
+const LOOK_DOWN := "you look down"
+const ON := "on"
+const OFF := "off"
+# The Settings page (spec v1.87)
+const SETTINGS_TITLE := "Settings"
+const SETTINGS_BACK := "Back"
+const PICTURE_TITLE := "Picture"
+const SETTINGS_FULL := "Full screen"
+const SETTINGS_PIXELS := "Pixels"
+## The first one: the game makes them bigger if the computer is slow.
+const SETTINGS_PIXEL_SIZES: Array[String] = ["by itself", "small", "bigger", "big"]
+const SETTINGS_BY_ITSELF := "by itself, %s now"
+const SETTINGS_SIZE := "Text and icons"
+## By PlaySettings.SIZES.
+const SETTINGS_SIZES: Array[String] = ["small", "normal", "big", "bigger"]
+const SETTINGS_AS_FITS := "as big as fits"
+const SETTINGS_FINE := "Glow, haze, dust"
+const SETTINGS_ALL := "on"
+const SETTINGS_FAST := "off, it runs faster"
+const SETTINGS_VIEW := "How much you see"
+const SETTINGS_SHAKE := "The view shakes"
+const SETTINGS_FLASHES := "They flash white when hit"
+## By PlaySettings.SHAKES and FLASHES.
+const SETTINGS_SHAKES: Array[String] = ["no", "a little", "yes"]
+const SETTINGS_MOUSE := "Mouse speed"
+const SETTINGS_UP := "Mouse forward"
+const SETTINGS_STAYS := "Under and sight"
+const STAYS: Array[String] = ["hold the button", "press once"]
+const SETTINGS_HARD := "How hard"
+const HARD: Array[String] = ["easier", "as it was", "harder"]
+const SETTINGS_ANSWERS := "After a good run"
+const ANSWERS: Array[String] = ["as many as before", "more of them come"]
+# The Sound page (spec v2.01)
+const SOUND_TITLE := "Sound"
+const SOUND_ALL := "All of it"
+const SOUND_MUSIC := "Music"
+const SOUND_VOICES := "Their voices"
+const SOUND_ONLY_READ := "off, only to read"
+const KEYS_TITLE := "Keys"
+const KEYS_HINT := "Pick one and press its new key. A key that is taken changes places. Esc leaves it as it was"
+const KEYS_WAITS := "press a key"
+const KEYS_NOT_THAT := "not that one"
+const KEYS_AS_MADE := "All as they were"
+## By KeySettings.ACTIONS.
+const KEYS: Dictionary[StringName, String] = {
+	&"move_forward": "Forward", &"move_back": "Back", &"move_left": "Left", &"move_right": "Right",
+	&"kit_space": "Leap, drop, come up", &"kit_under": "Under the map", &"kit_over": "Over the map",
+	&"kit_next": "Next kit", &"kit_prev": "Kit before", &"kit_left": "The kit's hit", &"kit_right": "The kit's special",
+	&"kit_q": "First ability", &"kit_e": "Second ability", &"kit_r": "Third ability", &"kit_f": "Fourth ability",
+}
 const REPORT_TITLE := "Report a bug"
 const REPORT_WHERE := "This goes to the game's maker. It isn't published."
 const REPORT_PLACEHOLDER := "What happened, and what you expected"

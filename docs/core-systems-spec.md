@@ -1648,3 +1648,1739 @@ Seventeen pictures of the bot playing the three runs on Roshar, start to end. Th
 | 2 | It rains after a storm in Eleven Years: drops that stay where they are in the world as he walks, rings where they land, only where the storm has been | `kit_rain.gdshader`, `KitStorm` | The bar said Rain for 12 seconds and nothing fell |
 | 3 | A line over the middle goes under what they say while they talk, however long that is | `KitHud` | "It's over. Everything is ready again" stood on top of the second line of the talk |
 | 4 | On Roshar he looks as he did then: no scars, one whole suit of plate, short beard, hair tied back, a cloak in the colour the people there wear. The edges of his plate light with his speed, where the cracks do on Braize. The copies of him have the same body. `before` in `kit_figure_tuning.tres` takes it back. Proposed, not ruled: he was ruled as he is on Braize on 2026-12-26 | `taln_before.glb` (`art/blender/taln_before`), `KitFigures` | He is what a player sees all the time, so he says best that this was long ago |
+
+### v1.75 — 2026-12-29 (P2-60: what they say on Roshar, tested again)
+
+The lines of the three runs on Roshar were called AI 31% of the time by the last judges, people's lines 12%. So 83 more versions were written and judged by 55 Sonnet judges (one sheet each: 3 of ours, 9 by people). The 21 below that changed were called AI 7 times in 44 by the last 25 judges, who said it of people's lines 65 times in 225. They were picked in part by those same judges, so that is a little kinder than fresh ones would be. All of the book: 254 of 288 exchanges judged, 49 of 453 answers said AI.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | 21 exchanges are new or changed: most of the talks of Eleven Years, The Night Before and The Ferry, and one each about the horse, the soldiers and the rain, and at five stations | `KitTalkText` | The ones judges caught had a small image or a reversal at the end. What passes is logistics, numbers and bickering |
+| 2 | On Roshar they say something about what only happens there: a storm on the way, a storm that has gone over, a full boat that leaves, a copy that leaps within `copy_range` of him. In one run nobody says any of it twice: a call comes at most as often as it has pieces. The usual gaps between calls apply | `KitTalk.there`, `KitPast.happened`, `KitTalkText` (`past.storm`, `past.storm_over`, `past.boat`, `past.copy`) | They talked through a storm as if there was none. The grass going in is also how a player who doesn't look at the bar learns that one is coming |
+
+### v1.76 — 2026-12-29 (P2-61: Three roads again, and a warning for the Well)
+
+After v1.73 the bot Held Three roads in 2 of 8 runs begun as Earthshaper or Plaguebringer. Nearly every point off the Well was a big one that walked in while he was about 100 m away, and nothing told him. That map has three Fortresses where the first one has two.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever is within `watch_range` of the Well is counted by what they would take off it. The end of the Well's bar shows that part in red | `KitWatch`, `KitHud._show_well` | He sees what is about to happen, not what has |
+| 2 | At `watch_cost` points or more, with him farther off than `watch_far`, he is told: a sound, Toa'uma or Taln says so (`bark.at_well`, six of them, `past.at_well` on Roshar), the Well's icon beats, a ring goes out from it on his map, and an arrow at the edge of the picture shows which way it is and how far. It stops once he is near or they are gone, and he is told again after `watch_again` at the earliest | `KitWatch.warned`, `KitPointer`, `KitTalk` | A run of eight minutes shouldn't end over something nobody mentioned |
+| 3 | Nothing of it at Where He Kept the Count, at The Quiet Field, or on the Ferry once they are away | `KitStory.tells_of_well` | Nobody counts, nothing warns him, nobody is left |
+| 4 | On Three roads a wave takes one road until his third kit, before it was his second | `KitMapLayout.alone_until` | |
+| 5 | Its three Fortresses have 0.7 of a Fortress's Health. A station there keeps its own (`stones`) | `KitMapLayout.fortress_times` | Together about what the two on the first map have |
+
+Fewer enemies didn't help: at 0.8 of a wave Earthshaper Held 0 of 4. With 4 and 5 the bot Held 11 of 16: Plaguebringer 8 of 8, Earthshaper 3 of 8. The first map with the same starts: 6 of 8. Earthshaper is still the hard way to begin there: three of its losses came after the third Fortress was down or nearly down, with the Thunderclast on its way.
+
+### v1.77 — 2026-12-29 (P2-62: The Pass)
+
+A fourth run in "Roshar, before", and the first where what they go for moves. Jamison: "I'm thinking we could get a lot of map variety from Roshar." Sixty people leave a valley and walk 227 m north to a pass with Auntie, an animal like a small hill. He clears the road before them. What counts is how many get there.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The Well's place is where Auntie is, so every kit, the warning (v1.76) and the enemies go by it as they are | `KitWalk`, `KitMapLayout.goal` `WALKERS`, rule `WALK` | One new thing on the map instead of a second set of rules |
+| 2 | She walks by herself at `walk_pace`. She stops `stops_at` before a Fortress that stands, and while `stops_for` or more of them are within `stops_near` of her head. The line under the bars says which it is, how many people are left and how far it is | `KitWalk._why`, `shown` | He can see at any time what he has to do for her to go on |
+| 3 | He comes down hard within `run_hears` of her: she runs for `run_seconds`, over whoever is before her (`run_hurts`), and not again for `run_rest`. Never past a Fortress | `KitWalk.frighten` | Meteor's own way to help her, and a way to spend a landing on something else than enemies |
+| 4 | Whoever reaches her takes some of them: `people_a_point` for each point of the Well, what is left over kept for the next one | `takes_hit` | |
+| 5 | The Thunderclast kneels behind them and gets up after `clast_wakes`. It walks after her at 0.8 of its pace, takes `clast_takes` of them once it is there, stands for `clast_rests`, and she runs. With every third of its Health it goes down on its knees for `clast_kneels`. Bringing it down is worth it and doesn't end the run | `KitWalk.breaker_goes`, `breaker_came`, `goes_on` | Whoever is slow at a Fortress feels it coming, and can choose to turn round for it |
+| 6 | A wave comes from past the next Fortress and out of the two nearest side valleys. With the last Fortress down nobody comes from ahead, she goes at `last_pace`, and they all come after her | `wave_from` | The end is a run for the pass |
+| 7 | Up to six people with spears walk beside her in the place of the Well's guards, and so does whoever he won at a Fortress | `sends_guards`, `post_of` | |
+| 8 | He can stand on her. Walls and towers in her way give in. He comes back beside her | `KitAuntie`, `_clear_before_her` | |
+| 9 | 28 exchanges for it. Sonnet judges said AI for 7 of 30 in the first round and of people's lines for 12 of 90. Those seven are new and got 1 of 15 in the second, people's 14 of 45 | `KitTalkText` (`pass`, `past.behind`, `past.runs`) | |
+
+The kit bot, four seeds: 33, 47 and 54 of 60 there after 283 to 330 s, once nobody, with the second Fortress standing when the Thunderclast came. The numbers are the bot's; a person who sees what stops her should do better.
+
+### v1.78 — 2026-12-29 (P2-63: a Fortress shows how much of it is left)
+
+Jamison wants "a well-balanced visual UI that's not all text". A Fortress was two posts, a box and some thin stones, the same on every road, and looked the same at a tenth of its Health as whole. Looks only: no number of the run changes.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Three models of our own instead of one shape made in code: a column split by what burns in it, a hood of rocks for its eye, nine stones leaning in round it. Two on a map next to each other are never the same kind | `art/blender/kit_fort`, `KitFort`, `KitFoeStone.fort` | |
+| 2 | **Its nine stones are its Health.** One falls for every ninth it loses, the one nearest to where it was struck, with a crack and dust, and leaves a red stump. He counts what stands and needs no bar for it, from above as from behind | `KitFort.standing`, `KitFoeStone.broke` | A bar at the top of the screen is far from where he looks |
+| 3 | Red cracks spread over it and its halves lean apart, up to `apart` | `kit_fort_tuning.tres` | |
+| 4 | It comes down in pieces. After `ruin` seconds they are gone into the ground and only the stumps are left, dark | `KitRubble`, shared with the Thunderclast | One can see later on which roads they stood |
+
+`on` = false in `kit_fort_tuning.tres` brings the old one back. Checks: `p2_63`.
+
+### v1.79 — 2026-12-29 (P2-64: what breaks off a Fortress)
+
+Begun as Earthshaper, the bot Held Three roads 3 of 8 times (v1.76). The first Fortress fell after a minute, the second only after three to five: with the push learned he needs five stone a wall, and gets 0.22 a second.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Each of the nine stones that breaks off a Fortress is `stone_per_ninth` (3) stone for the Earthshaper, whichever kit he has in hand. It says so over the Fortress ("+3 stone") | `EarthKit._on_loosened`, `KitFoeStone.loosened` | He builds out of what he breaks, and the longer he is at it the better it goes |
+| 2 | Where it comes down, `comes_down` seconds later, it does `crush` (40) to whoever of them stands within `crush_radius`. Never to him or his | `KitFoeStone.broke`, `kit_fort_tuning.tres` | Something to see becomes something to use: strike it on the side they come from |
+| 3 | Which of the nine goes is said by `KitFoeStone`, not by the picture, so it is the same with `--look=plain` | `KitFoeStone.nine` | |
+| 4 | The bot goes up to a Fortress when it has no wall and no stone for one | `kit_bot.gd` | Its spikes cost nothing |
+
+The bot, Three roads begun as Earthshaper with two runs Held before, seeds 1 to 8: Held 6 of 8 in 288 to 536 s. With 2 and 4 but without 1: 2 of 4.
+
+### v1.80 — 2026-12-29 (P2-65: the cards out of his way)
+
+Jamison: "we still want those basic loops and QoL/UI to be tight tight tight". A card that says what is new (an ability, somebody he meets, what he won) lay over his buttons, and so over his legs and whoever was at his feet, for 7 to 25 seconds.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Cards are in the bottom right corner, under the small map and beside his Health. They come in from the side | `KitHud._build_card`, `CARD_WIDE` 288 | Nothing else is there, on any map |
+| 2 | The button of the ability a card is about glows until he has used it | `KitHud._show_slots` | The card is no longer right over it |
+
+### v1.81 — 2026-12-29 (P2-66: pillars come down)
+
+"Stones" was meant as Meteor's ground (v1.62), and its pillars were worth nothing: a bot that threw itself at them and picked the way out was no faster there than one that ignored them (about 245 s a run either way, Held 3 of 4 against 4 of 4). All numbers are in `kit_pillar_tuning.tres`.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Taln comes into a pillar at 12.5 m/s or more over the ground (a throw from about 14 m), and it breaks over its foot and falls the way he was going. It lands 0.7 s later: 60 to everybody under it, 70 to a Fortress or the Thunderclast. He comes off it as before | `KitPillars`, `MeteorKit._meet` | A stone in front of them is a reason to throw himself at it |
+| 2 | Its pieces go on for 7 m more and spread, from 2.1 m to each side at its foot to 4.4 m at the end: 24 to whoever they meet. Nobody is struck twice by one pillar | the same | A wave goes round a pillar on both sides; a straight strip hit 6 of 30, this one 18 |
+| 3 | A stump of 0.9 m stays, and the swarm goes round it as before. After 40 s the pieces sink and the pillar grows again in 1.8 s, but not while he is within 4 m | the same, `KitStone.cut` | The map isn't bare after three minutes |
+| 4 | While he aims he sees where each pillar on his way would lie | `KitFx.show_falls` | He can choose |
+| 5 | A wall the Earthshaper pushes into a pillar brings it down too. Every pillar that comes down is 3 stone for him, whoever did it | `KitWall._stop`, `EarthKit`, `kit_earth_tuning.tres` | The same rule for the kit that moves stone |
+| 6 | On "Stones" nine pillars stand beside the road where it bends, so one falls across it | `stones.tres` | There they were off in the corners |
+| 7 | They don't fall on the plain (they are cover from the storm) and in the ring (they are his nine) | `KitMapLayout.pillars_fall` | |
+
+Bot, first map as Meteor, eight runs each: Held 6 with it and 6 without, so the map is as hard as it was. "Stones", four runs each: with the pillars Held 4, about 220 s; ignoring them Held 3, about 230 s. Too few runs to call that a difference; what one throw does to a wave is (18 of 30).
+
+### v1.82 — 2026-12-29 (P2-67: up on a stone)
+
+"Long view" has shelves to shoot from, and the Plaguebringer couldn't get up on them: they were 3 m high, he leaps 1.8 m and comes up out of the ground 1.3 m.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Coming up from under the map below a pillar or high ground, he stands on top of it, whatever kit he has. Before, he was moved to the nearest free place beside it | `KitTaln.rise`, `KitRun.stone_over`, `KitStone.stand_on` | One rule for every stone on every map, and a second use for a button he has from the start |
+| 2 | Up high the Plaguebringer draws twice as fast, as on a tower. "Perch" still needs a tower | `KitRun.is_up_high` | A reason to be there with one kit |
+| 3 | The shelves of "Long view" are 4.5 m, not 3 | `view.tres` | From 4 m up nobody comes for him (v1.54): they walk on to the Well. That is what it costs |
+
+Bot, "Long view" as Plaguebringer, four runs each: from the road the Fortress falls after 82 s and he goes down three times a run; from up high after 61 s and never, but the Well is Held 3 of 4 times, not 4 of 4.
+
+### v1.83 — 2026-12-29 (P2-68: four ways to begin)
+
+The bot began the first map with each kit, eight runs as Summoner and four each as Earthshaper and Plaguebringer: Summoner took 171 s and never went down, Earthshaper 327 s, Plaguebringer 424 s and went down three to four times. A player who picks the wrong one first shouldn't have more than twice the work.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The army hurts stone less: 0.35 of its blow, not 0.5, and a bull's charge 20, not 38 | `kit_summon_tuning.tres` | Both Fortresses were down after 84 s and he had nothing to do with it. Now about 107 s, a run 209 s. Fewer motes or a smaller army changed almost nothing |
+| 2 | A thorn into an open eye does 40, one fully drawn 74 (24 and 44 before). Into its stones as before | `kit_plague_tuning.tres` | It pays to wait for the eye and hit it. A run is about 400 s, 488 before from the same place |
+| 3 | As Plaguebringer the bot stands 32 m from a Fortress, not 24 (`bot.thorns_from`) | `kit_bot.gd` | It stood where the Fortress throws, 25 m, and went down there every time. From 32 m it never does, so most of what looked like a weak kit was that |
+
+With all four kits (`--held=2`, one run for each first kit, before and after): 238, 599, 390, 551 s and 273, 609, 419, 518 s. His stations take as long as before.
+
+### v1.84 — 2026-12-29 (P2-69: the start screen)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The start screen has three parts: his stations and Roshar as two big rows, then one run with the kits beside each other as tiles, then the map and Quit. The line under the tiles is about the one he is on. The numbers on the keys stay the same | `KitMenu.ask_start`, `MenuLook.tile` | It was nine rows of one weight under "Pick a kit", and the first two weren't kits |
+| 2 | His stations' row says how many he has Held | `KitText.STORY_LINE_HELD` | |
+| 3 | Every map is shown by its plan: its ground in the colour of the kit it suits, its stones, roads, Fortresses, the Well and the Thunderclast. It is drawn from the layout | `KitPlan` | Two roads and Three roads had the same icon. A changed map or a new one needs nothing here |
+| 4 | The maps' screen has Back, and Escape goes back from every screen that has one | `KitMenu.GO_BACK` | |
+| 5 | A row beside a higher one keeps its name over its line, and its icon in the middle | `MenuLook._settle` | On "Try any of the nine", The Long Watch's name lay on its line |
+
+### v1.85 — 2026-12-29 (P2-70: a word about what happens to him)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | At his stations they say something now and then about six more things: a pillar that comes down on 6 or more, one of a Fortress's nine on 2 or more, a landing on 12 or more, coming up on a stone with 4 or more near, a giant he has bound, less than 30% of his Health | `KitTalk.remark`, `kit_talk_tuning.tres` | What is new since v1.78 passed without a word |
+| 2 | A remark is less than a call: at least 30 s between two, at most 2 in a run about the same thing, none when they are set to "Only calls", and a call he needs cuts it short. None on Roshar, where Toa'uma never was | the same | He has to hear that somebody is at the Well |
+| 3 | 25 exchanges. Two blind rounds of 33 with 22 judges (Sonnet, three of ours among nine of people's): they said AI for 11 and for 10 of 33, and for 13 and 20 of people's 99. The eleven from the first round were written again; in the game are those with the lowest scores | `KitTalkText.BOOK` | The short, neat ones were found out ("You said it after."), the plain ones weren't |
+
+### v1.86 — 2026-12-29 (P2-71: his own stone out of his view)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A wall or a tower he raised doesn't draw the camera in, and an aim goes past it when it is nearer to the camera than he is. In front of him both are as before | `KitCamera._ray`, `is_his` | An Earthshaper stands with his back to his own walls. In stills from the bot's runs the camera was in his shoulder, and the rest of the picture was the wall |
+| 2 | Between the camera and him only the foot of it is drawn, 0.3 m high, a whole block at a time. All of it is there again when the camera looks over it, and in the views from far off | `kit_stone.gdshader` (`raised_by_him`), `kit_him` | He sees where the wall is and what comes at him |
+| 3 | "They broke a tower of yours" | `KitText.TOWER_FELL` | It said "You lost a tower" |
+
+### v1.87 — 2026-12-29 (P2-72 and P2-73: what a player sets for himself)
+
+Only a controller had settings. A mouse had one speed, sound was on or off, and text on a big screen was as small as on a little one.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Settings**, from the pause and from the start screen: full screen, size of text and icons, glow and haze and dust, how much he sees, whether the view shakes, sound, mouse speed, which way is up. Each row counts at once and is kept in `settings.json` | `SettingsMenu`, `PlaySettings` | |
+| 2 | F11 or Alt+Enter: full screen and back, any time | `toggle_full` | |
+| 3 | Text and icons grow with the window from 900 lines on: 1.2 times at 1080, 2.4 at 2160. He can have them smaller or up to 1.45 times that, never so big that a screen no longer fits. The world is drawn as before, in the window's own pixels, and the mouse turns the view as far as his hand goes | `PlaySettings.scale_in`, `Window.content_scale_factor`, `PixelView` | At 2160 lines a line of text on the HUD was 13 of them |
+| 4 | An icon keeps whole pixels at every size | `KitIcon._draw` | |
+| 5 | **Keys**: every key and mouse button of the run, but for the numbers, Esc, P, M and the function keys. A key that is taken changes places with the old one. Texts and the HUD name the new key, by what is written on his own keyboard | `KeysMenu`, `KeySettings` | Shift under the little finger isn't for everybody, and on a French keyboard the game said Q for the key with an A on it |
+| 6 | The Controller page has the same rows, with arrows and steps | `SettingsPage`, `SettingValue` | |
+
+### v1.88 — 2026-12-29 (P2-74: The Lake)
+
+A fifth run in "Roshar, before", and the first whose ground changes while he is on it. Jamison: "I'm thinking we could get a lot of map variety from Roshar." The map lies under warm water no deeper than a knee. Again and again the lake drains through its holes and comes back up out of them. While it is out, the people of the huts fetch the fish that lie about. What counts is how many baskets get home.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In the water they walk at `lake_slow` and a sickness spreads `lake_sick` times as fast. He walks as always | `KitLake`, rule `LAKE` | Plaguebringer has his time while the lake is in |
+| 2 | A hard landing in the water sends a ring out `wave_reach` far that shoves and stuns whoever it passes | `_run_rings`, `KitRun.landed_hard` | Meteor's is as well |
+| 3 | The lake goes for the first time after `lake_first`, then every `lake_every`. It takes `lake_goes` to drain, is out for `lake_out` and takes `lake_comes` to come back. The line under the bars counts all of it down | `KitLake`, `shown` | He can plan for it from the second time on |
+| 4 | While it drains, whoever is within `hole_reach` of a hole is drawn to it, and whoever gets there goes down. He is drawn too, more weakly, and is never taken. Giants aren't either | `_draw_in` | Drive them to a hole at the right moment and a whole wave is gone |
+| 5 | When it comes back, water shoots up out of the holes for `gush_seconds`. It throws whoever stands there, and him, at `gush_throws` | `_gush` | A free launch for Meteor, to the second |
+| 6 | There is a hole under each Fortress, shut until that falls | `open_holes`, `KitText.LAKE_SAY_HOLE` | Every Fortress changes the lake |
+| 7 | While it is out, up to `fishers` people go for fish, as long as no enemy is within `fisher_dares` of it and they can be back in time. One who sees an enemy runs, one who is caught is gone and so is whoever caught them | `_send_out`, `_watch_folk` | Where he clears the mud, they fetch more. The bot had 14 to 20 baskets each time it was out |
+| 8 | Some seconds after it went out, a small group comes for them from the sides. A wave comes just before the lake goes, so that the holes have something to draw | `_raid`, `wave_wait` | A whole wave from the sides was in the huts within 8 s |
+| 9 | The Thunderclast is stuck while the lake is out, and hits count `clast_stuck` times. In the water they count `clast_wet` times | `breaker_goes`, `KitFoeStone.takes` | The mud is the time to go for it |
+| 10 | Huts whose roofs are old boats, racks, poles, boats that float and lie on their side in the mud, fish, baskets | `art/blender/lake`, `kit_lake.gdshader` | |
+| 11 | 40 exchanges. Two blind rounds with 17 judges (Sonnet, three of ours among nine of people's): they said AI for 9 of 39 and then for 2 of the 12 rewritten ones, and for 21 of people's 153. All that were called AI are out | `KitTalkText` (`lake`, `past.goes`, `past.out`) | |
+
+The kit bot, four seeds before `people` went from 60 to 70: two Held after 399 and 447 s with 45 and 70 baskets, one Closed at 396 s with the Thunderclast at the huts, one still going at 461 s.
+
+### v1.89 — 2026-12-29 (P2-75: people on Roshar)
+
+Up to 120 people stood about on Roshar as one plain mesh each: a cloak, a head, no legs. Beside Taln they were the last smooth thing in the picture. Now they are pixel figures as he is.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Eight models: a woman in a robe, a man in a coat, an old one with a stick, a child, one with bedding and a pot on the back, a fisher in a reed hat, the same with a basket on the head, one with spear and shield. Each but the last in four dyes | `art/blender/kit_people`, `KitPeople.DYES` | |
+| 2 | They walk, run, stand in three ways, breathe, talk with their hands, sit, duck and pick things up. Whoever has a crowd says where each one is and what they do, and `KitPeople` does the rest | `KitPeople` | |
+| 3 | In a frame no more than `people_a_frame` of them take another picture, the nearest first, and no more than `people_ms` goes into drawing new ones | `kit_figure_tuning.tres` | 120 people who all turn at once would cost 20 ms and more |
+| 4 | At the ferry whoever gets on walks down to the boat at `boarding_pace` and sits in it on the way over. It comes back empty. While enemies are at the landing the others duck. What counts is as before | `KitFerry` | The boat used to leave without anybody in it |
+| 5 | The town has 22 people. They go between their doors, the street and the field, pull up weeds and talk. With enemies within 26 m or a storm on its way they run in, and they come out after 5 quiet seconds. There are fewer the more of the town is gone. They only show | `KitTownsfolk` | He sees whom it is about |
+| 6 | The Well's guards are people with spears on Roshar | `KitFigures._read_army` | |
+| 7 | One of them right before the camera is only an outline, as his army is | `kit_card.gdshader`, `see_through` | On The Pass he stands in the middle of them |
+
+### v1.90 — 2026-12-29 (P2-76: back at a station he has Held)
+
+Jamison, 2026-12-29: "Progression is the second priority". After a station was Held nothing led back to it, and after the ninth there was only the story from the beginning. A memory he gave up was gone for good. Not ruled: whether he goes back, and whether anything comes back to him.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | From two Held stations on he can **go back to one**. He does without its thing as before, and **without one more**, which he knows from another station he has Held. With all nine Held there are 62 ways | `KitStory.things_for`, `stations_again`, `KitMenu.ask_again`, `ask_also` | Every station is worth going to more than once, and what he learned at one goes along to the others |
+| 2 | The other station's numbers go for the other thing (`KitStory.by(rule)`). The walls of The Gates stay there. The dark and the empty map don't go together, for he sees nothing on the map in the dark anyway. Soldiers who fall need the Summoner, and kits that change by themselves need two | `KitStory.ONLY_THERE`, `THE_SAME` | |
+| 3 | He has **all the kits he had** from the start, with all they could do. `again_crowd` (1.6) times as many come, and the Fortress and the Thunderclast have `again_stones` (1.4) times the Health | `KitProgress.begin`, `kit_story_tuning.tres` | At 1.4 and 1.3 the bot Held 21 of 22, at 2.2 and 2.0 it Held 2 of 5. At these numbers it Held 21 of 24 on the first six stations, one seed each |
+| 3b | A station has its own part of that: `again_crowd` and `again_stones` where he needs long as it is (The Muster 0.65 and 0.7, The Unlettered Stair 0.7 and 0.7, Where He Kept the Count 0.7 and 0.8), `also_crowd` where its thing goes along to another (Sleep 0.7, since they never stop coming) | `KitStation`, `stations/*.tres` | The bot was still going after 7 minutes in 6 of 6 there. Now it Holds 7 of 9 on those three, 4:26 to 7:28 a run; both others were without Sleep |
+| 3c | Where He Kept the Count, the first time too: `crowd` 1.25 (was 1.4), `stones` 0.8 (was 1.15) | `stations/count.tres` | The bot needed 8 to 10 minutes and Held 1 of 3. Now 4 of 4, 4:35 to 7:05 |
+| 4 | The first time he Holds a station without a thing he hasn't done without there, **a memory he gave up comes back**, his choice of the last three. **What he got for it stays.** They talk about it first of all in the next quiet moment. Taln's face and the fog go by what is still gone | `MetaState.stations_again`, `memories_back`, `KitTalk.memories_to_come_back` | A way back that asks more of him than the way there |
+| 5 | On his path a dot under a station stands for each thing he has Held it without | `StoryPath` | Seen, not read |
+| 6 | "Begin the story again" asks first, and a hasty press keeps his marks | `KitMenu.ask_over` | It wiped everything with one press |
+| 7 | Testers: "Try any of the nine" has a page for one more thing as well | `KitMenu.ask_try` | |
+| 8 | 30 new pieces: eight for going back, two for each of the eleven memories. In two blind rounds Sonnet named ours 26 of 36 times beside one by a person (guessing: 18); six it was surest of were rewritten | `KitTalkText.BOOK` | |
+| 9 | `again_on` takes it all away. The kit bot goes back with `--also=<station,station>` or `each` | `kit_story_tuning.tres`, `run_kit_bot.gd` | |
+
+### v1.91 — 2026-12-29 (P2-77: the runs on Roshar shorter, the copies counted right)
+
+After so much had changed around them the bot played every station and every Roshar run again. On the nine it Held 24 of 30, most in 3 to 6 minutes. Four of the five on Roshar were too long or too hard.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The Night Before**: `crowd` 0.7 (was 0.8), `tougher` 1.6 (2.0), `stones` 0.45 (0.8), a copy every 22 s (17), at most four of them (6) | `stations/night.tres` | Whenever he went for the Thunderclast the copies went for the town, so it knelt all of its 180 s in most runs. The bot Held 1 of 3 in 6 to 9 minutes, now 4 of 4 in 4:31 to 5:47 |
+| 2 | **Eleven Years**: `crowd` 1.35 (was 1.6), `tougher` 1.7 (2.0), `stones` 0.75 (1.0) | `stations/eleven.tres` | 1 of 3 in 7 to 10 minutes, now 4 of 4 in 5:00 to 8:30 |
+| 3 | **The Pass**: `tougher` 1.6 (was 2.0). **The Lake**: `tougher` 1.5 (was 1.8) | `stations/pass.tres`, `lake.tres` | The Pass was Held 1 of 3, now 3 of 3 with 55, 9 and 35 people there. The Lake 2 of 4 before; the seed it lost longest is Held now |
+| 4 | Fixed: the end of The Night Before said hundreds of copies had got into the town. The warning for the Well (v1.76) asks all the time what somebody would cost, and each question counted as one who got in | `KitPast.got_in`, `KitCopies` | |
+
+### v1.92 — 2026-12-29 (P2-78: the first ten minutes of a new player)
+
+Jamison, 2026-12-29: "we still want those basic loops and QoL/UI to be tight tight tight". The first run of the story was filmed as somebody plays it who has slow hands and no save, from the start screen to the second station.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The two buttons of the kit he begins with** are on a card each, once ever. A card stays until he has used that button (2 to 14 s), the button glows meanwhile, and one he has found himself isn't told. A kit he takes on the way is told the same way. The Earthshaper's Tower and the Summoner's Raise, which those have from the start, are told too: they never had a card (`Kit.from_the_start`). The station's own card comes after them | `KitHud._introduce`, `TEACH_*` | At The Shelf the first card said he falls through where he landed. Nothing said that he can throw himself |
+| 2 | **Where the Fortress is** that he is told to break, or the Thunderclast: its picture in a ring with the distance, over it or at the side it lies on. For 14 s when it is new, and again once he hasn't struck it for 30 s, only from 40 m off, never while the Well needs him or over the whole map. On The Pass it is the next one in their road. At Where He Kept the Count there is no distance | `KitGoalMark`, `KitRun.goal_stone`, `goal_told`, `goal_idle`, `goal_near` in `kit_run_tuning.tres` | "Break the Fortress." stood at the top, and the Fortress was somewhere behind the pillars |
+| 3 | At a fork each station says **which kit he gets there**, with its picture | `MenuLook.tag` | The rows had only what Taln says about it |
+| 4 | At the end of a run the HUD is gone from behind the menu | `KitMenu._on_ended` | A card and the bars stood half dimmed round it |
+| 5 | The pointer to the Well and the new mark write their distance over the ring when they point back at him | `KitPointer._draw` | Under it, it stood behind his buttons, and behind him is where the Well mostly is |
+| 6 | Without names, what he has to break is **counted by what stands on the map**: "Break that one.", "Break both of those.", "Break all three of those.", then "Break the other one." or "Break the other two." | `KitText.NAMELESS`, `KitRun._nameless_aim` | Back at a station with one Fortress or three (v1.90) it still said both |
+
+### v1.93 — 2026-12-29 (P2-79: what they have said)
+
+They tell their talks in pieces over many runs, in the middle of a fight, and a piece that goes by unheard was gone.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A page, **What they've said**, from the pause and from the stations screen: this run's talk with its calls, and every talk as far as they have told it, also a piece they were cut short in. It opens from the screen where he may give a memory up too, to look at them once more. A picture for each with a bar for how much is told, a shadow for one they haven't begun. A press goes further down, so do the wheel, Page Down and the right stick | `SaidMenu`, `KitTalk.heard`, `KitTalk.told_of` | Nothing could be looked up |
+| 2 | **Once he has given a memory up**, his own lines are gone from it (". . .") and Toa'uma's are still there. They are back when the memory comes back (v1.90) | `SaidMenu._piece` | The price is there to see. Before, only a few remarks told of it |
+| 3 | The talks that are no memory have a name and a picture too: Whose left, His grandmother's pot, Toa'uma's cousin, The marks on the wall, Guessing, Who brought Toa'uma, The tooth, When Toa'uma was big, The nine | `KitText.TALKS`, `art/pixel/icons/src/story.txt` | The page shows them all |
+
+The names in row 3 are proposals.
+
+### v1.94 — 2026-12-29 (P2-80: a place he comes to again)
+
+He comes to a station again after it is Closed, and since v1.90 after it is Held, and several stations had one piece for the end and one for a Fortress.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Once a station's own pieces for its beginning, a Fortress down, Held and Closed are used, they say one of 33 that are right anywhere, and nothing twice before all of them. Not on Roshar | `KitTalk._or_more`, the pools `more.*` | Three runs at The Gates ended with the same four lines |
+| 2 | 22 new calls: the Thunderclast going down on its knees and getting up, the Well low, a quiet moment | `bark.opens`, `.rises`, `.well_low`, `.quiet` | He hears these in every run, and there were three to six of each |
+| 3 | Where nothing has a name, neither do the cards for his buttons and for two kits together, the lines about a kit, a Fortress or the Thunderclast, or the Earthshaper's hint | `KitRun.called`, `KitHud._title` | The Unlettered Stair said "Left button   Strike" |
+| 4 | The Earthshaper's hint names the button he has set for a tower. It always said Q | `EarthKit.hint_text` | Keys can be changed since v1.87, and a controller has no Q |
+| 5 | It is darker behind the lines at the top of the screen | `KitHud._build_shade` | A Fortress's eye and crystals stand right behind them when he is near, and a bright sky on Roshar |
+| 6 | Back at the last four and The Parting: less Health for the Fortresses and the Thunderclast (`again_stones` The Parting 0.75, The Muster and Where He Kept the Count 0.6, The Unlettered Stair 0.5, and there fewer of them, `again_crowd` 0.6), and half as many where he doesn't sleep (`also_crowd` 0.5) | the stations' `.tres` | The bot's runs there took 6 to 9 minutes. Now 2:40 to 5:50, without Sleep 3:30 to 8:20, and one of the last fifteen Closed (The Quiet Field without Sleep) |
+
+The 55 pieces were written as 71, judged blind by Sonnet (3 of ours among 12, the others by people): 15 of 66 called an AI's, people's 25 of 198. The 16 most suspected went. The other 50 with fresh judges: 10 of 51 called an AI's, people's 31 of 153.
+
+### v1.95 — 2026-12-29 (P2-81: the whole way)
+
+With all nine Held the story had no end, only stations to go back to. Now he can go from the first to the last in one go. `KitMarch` in the code; its numbers are in `kit_march_tuning.tres`, and `on` there takes it away.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "The whole way" is the first row of the stations screen once all nine are Held. He goes through all nine in order. At six of them any one Fortress has to come down, at the third, sixth and ninth the Thunderclast, which kneels from the start | `KitMarch`, `goals` | A place is over in one to three minutes, so nine of them fit in one sitting |
+| 2 | One Well does for all nine. It gets 12 % back between two places (`well_back`). Whoever leaves in the middle of a place comes back to the Well as low as it was | `KitMarch.tick`, `leg_over` | It is the one thing he carries through |
+| 3 | He has all four kits with everything from the start, and the rule of the place he is at | `KitStory.has_all` | He has Held all of them |
+| 4 | Between two places he picks one of three things to do without from there to the end (P2-76's eight). Each comes with a kit that hits a third harder from then on. What the next place takes anyway isn't among them. The same three are there if he looks again. By the ninth place all eight are gone | `KitMarch._offer`, `KitMenu.ask_without`, `KitStory.without` | A choice every two minutes that he feels for the rest of the way |
+| 5 | He can stop between two places and go on another day. From the fourth and the seventh place he can begin again, with at least 60 % in the Well. If the Well goes dark the way is over, and those two stay | `MetaState.march`, `march_third` | Fifteen minutes shouldn't have to be fifteen minutes in one go |
+| 6 | He arrives with waves behind him (`waves`), so runners, slingers and big ones come at once. The first two waves of a place are nearer, and all of them come a quarter sooner after one another | `near_waves`, `wave_wait`, `KitRun.first_wave` | In two minutes a run's slow beginning would be all there is |
+| 7 | At the top of the screen: which of the nine he is at, and a small picture for everything he does without | `KitHud._card_of_way` | Eight things are more than he remembers |
+| 8 | When the last Thunderclast is down it doesn't end. Nobody is there and nobody comes, the dark goes off the place, and the screen empties. A mark shows where on his wall the next stroke goes. He strikes three times (F), and the count is one more. Then it is quiet for a while. Then they are all there again, the picture goes up over the wall, and it goes dark | `KitMarch._tick_quiet`, `KitTally.show_fresh`, `KitCamera.lifted` | The Bible: the end stays inside the cycle, and the best there is is still holding. No scene out of his hands: it stays quiet as long as he stays away from the wall |
+| 9 | Each time he has gone the whole way, there are 20 % more of them the next time. The quickest way is kept | `more_each_time`, `MetaState.march_best` | Something to come back for |
+| 10 | 69 pieces for it: as he sets out, for each thing he goes without, between two places, far down (from the seventh place on he is far gone), the Well dark, and six at the wall | the pools `way.*` | |
+| 11 | "Try any of the nine" has a row for it, from the first, fourth, seventh or ninth place; nothing is kept | `KitMenu.ask_march_try` | Testers needn't Hold nine stations first |
+
+The 69 pieces, judged blind by Sonnet (3 of ours among 12, the others by people): 18 of 69 called an AI's in the first round, people's 25 of 207. The 19 most suspected were written again. With fresh judges: 9 of 69, people's 20 of 207.
+
+The bot with a good player's hands went the whole way three times out of three, in 15:18, 16:05 and 17:59 (about a minute of each at the wall), with 100, 48 and 58 % in the Well at the end and as low as 22 % on the way. With slow hands (`--beat=1.1 --skill=0.6`) it got through seven and eight places before the Well went dark, two of two, at stones about a tenth harder than now.
+
+### v1.96 — 2026-12-29 (P2-82: a clear picture, and buttons that answer)
+
+The bot now looks at the screen as well (`--screen`, `KitScreen`): ten times a second it asks what stands before Taln and which parts of the HUD lie on him or on each other, at 1280x720. Over 18 runs, what pops up in the world lay on the talk box up to 18 % of the time, the ability row covered more than a third of him 2 to 8 % (nearly always as Meteor, falling), and the mark over the goal lay on something 1 to 2 %. Stone hid him at most 0.3 %, so nothing changed there.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | What pops up at a place in the world ("13 burst") and the marks over the Fortress and the Well step aside, by the shortest way, for whatever else is on the screen, and for each other. A mark that had to go still points at its place | `HudRoom`, `KitHud.taken`, `KitPointer.box` | Two texts on each other are none |
+| 2 | The camera comes down no more than 0.3 m after him when he falls (`fall_behind`), and stands 0.6 m higher while he is in the air, not 0.9 (`air_lift`) | `kit_camera_tuning.tres` | He fell behind his own buttons just when he aims a landing |
+| 3 | An ability pressed up to 0.3 s before it is ready goes off as soon as it is (`press_early`). The same with the leap, also pressed that long before he lands. Another kit in his hand, and it is forgotten | `KitHands`, `kit_body_tuning.tres` | Until now such a press did nothing, and he had to press again |
+| 4 | Pressed earlier than that, the button shakes and doesn't light | `KitHands.refused` | It lit as if it had worked |
+| 5 | Beside his Health: his leap (in the air with Meteor his: the drop) and the way under the map, each filling up again until it is ready. The Health bar is shorter for it | `KitHud._show_ways_out` | They take 5 and 4 s, and nothing on the screen said so |
+| 6 | The left button held goes on when he takes another kit | `KitHands.take` | Every kit strikes with it |
+
+Measured again over seven runs: 0.1 % at most on him, and 0.1 % on each other, but for one run with 1.3 % (a pop half off the top of the screen).
+
+### v2.90 — 2027-01-01 (P2-179: what two bug hunts found in the three modes)
+
+Two readers went through v2.87 to v2.89 looking for what a player would run into. Nobody had played it yet.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "Will you break?" takes no answer for 1.3 s, and its rows are faint until then. Numbers and Space do nothing there, only a click, Enter or a controller | `KitMenu.wait_for_him`, `NO_KEYS`, `waits` in `kit_final_tuning.tres` | The Well goes dark in the middle of a fight. 4 turns a kit's auto on there, and was "Yes" here |
+| 2 | Whoever leaves while he is asked is asked again. Years count once a place is over. His trees are as they were when the Final began | `KitFinal.State` `asked`, `tree` | Leaving was a way round the question, starting over made years, and points moved in between gave back what he had given up |
+| 3 | A Thunderclast at the Well takes as much in the Final as anywhere. Only those who get in cost twice | `KitRun._watch_well`, `_hurt_well` | The goal said three blows, and the second one was the end |
+| 4 | Nothing is bought, offered or given up without what it needs: Muster the call, Burst and There and back the push, Twice the Cairn | `KitTree.NEEDS` | They did nothing without it |
+| 5 | In a Desolation run, people who know every lesson don't wait for another. At the last place nothing is promised for after it. A Fused shows him nothing he has picked already | `KitRogue.go_to`, `places`, `KitCycle.ways_for` | A very good run stood still before the fifth place, and three of five rewards there never came |
+| 6 | A run that ended early isn't one he has been through. Its last screen is there again if he closes the game on it. The lesson somebody wrote down is for one run. "Begin" keeps his level | `KitRogue.finish`, `KitCycleScreens` | The screen said other things than the game did |
+| 7 | A level counts on Braize too | `KitHold` | It said "all of them" |
+| 8 | No "Start over" in the pause of a Desolation run or the Final | `PauseMenu._goes_on_from_it` | A fight begun again until it suits him can't go wrong |
+| 9 | The story from the beginning leaves the other two modes alone | `MetaState._forget_modes` | It took his levels and his longest, and didn't say so |
+| 10 | What can't be picked can't be picked with its number either, and the trees take no numbers | `KitMenu.press` | 9 began The Count on a new save |
+| 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
+| 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
+
+### v2.96 — 2027-01-01 (P2-185: what two logs of build 42 showed)
+
+Jamison played a Desolation run and the Final Desolation on the Mac (build 42). The logs of his first place and the hold after it showed the first two.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In a Desolation run a Fortress that falls gives him no kits. He has what he picked, whatever he has Held on Braize | `KitStory._on_outpost_fell` | He began with one kit and had all four after 46 seconds: the rule that gives him his other kits back at a station did it there too. Bots and checks begin with nothing Held, so none of them ever saw it |
+| 2 | The marks on the ground that are only made in the middle of a run (a lane, the ring of the one under the ground, a turning Fortress's) and every kind of shape the HUD draws are got ready by the graphics card before a run begins | `KitWarm` | One picture took 628 ms, in the ten seconds in which the first Skater marks its lane. The engine's own count says that the card got one thing ready right then, and none with this. That it was the same on his Mac isn't measured |
+| 3 | A log says which mode a run was and what he had in it, each picture that took longer than 120 ms and what was on, each point he earned, when he was asked whether he breaks and what he gave up | `KitRunLog` | From the two logs nobody could tell a place of a Desolation run from a run on its own, or a hold from the Final Desolation |
+| 4 | "Begin the story again" tells him again how things work, and says before it that the other two modes stay as they are | `MetaState.begin_story_again`, `KitText.STORY_AGAIN_LINE` | "Would like to start from scratch for that." The goal of the first station wouldn't have said how to get a Fortress down, since he knew it once |
+
+### v2.95 — 2027-01-01 (P2-184: twice as many of them, for one more point)
+
+He asked for a campaign with payoffs he can feel. Bots that play like somebody new Held 27 of 27 stations at the first try, and he himself was never down in nine runs, so what he buys had nothing to show itself against. A first version, not ruled. `twice` in `kit_tree_tuning.tres`; 1 takes it away.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Over the campaign's map he can set whether twice as many of them come, from his first station on. It stays until he takes it back. Their Fortresses and the Thunderclast have 1.5 times the Health then | `MetaState.twice`, `KitChapter.twice`, `KitCampaignScreens`, `twice`, `twice_stones` in `kit_tree_tuning.tres` | He said that The Shelf was too hard once, so harder has to be his own choice. With twice as many alone he was through before the crowd got to matter |
+| 2 | Each of the fourteen chapters gives one more point the first time he Holds it like that: 65 at most, where everything costs 83 | `KitTree.Point.TWICE`, `KitTree.bits_in` | What he does for it goes into his kits |
+| 3 | Where he goes back to a station with that on, the first row is the station as it was the first time | `KitMenu.ask_also` | He could only go back with one thing less, so two hard things came together |
+| 4 | After a Well that closed there is a row for the same again with as many as usual, and the pause says that there are twice as many | `KitMenu.ended`, `PauseMenu._show_here` | He may have forgotten that he had set it |
+
+Measured with `--story --new=0|1 --twice=<x>,<y>` (two seeds; bots that play like somebody new). Twice as many alone: the first three stations and the last four as before, the Well closed at The Quiet Field and The Parting in 3 of 5. With 1.5 times the Health for their stones: 20 runs, 9 of them closed, eight of those at The Quiet Field (these bots keep the Summoner in their hand there, whatever they have) and one at The Gates; runs take 150 to 490 s instead of 90 to 260.
+
+### v2.94 — 2027-01-01 (P2-183: a kit that hits harder shows it)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | For each step a kit hits harder (the first four) there is 16 % more light and there are 16 % more bits on whoever it strikes, and more dust where he lands. From the second step on a landing has a ring in its ring. It only shows | `KitHits.grown`, `step_times`, `steps_most` in `kit_hits_tuning.tres`, `MeteorKit._show_landing` | "Harder" is in every tree and was the dullest thing in it: nothing of it was to be seen but a number |
+| 2 | With "Gleaning" a light in the Summoner's color goes from whoever burst to him, as a Fused's lights do. It only shows | `PlagueKit.burst_at`, `glean_wide` in `kit_pair_tuning.tres`, `KitPair`, `KitFusedLights.rise` | His motes went up and he didn't see from where |
+| 3 | With "Anvil" there is a light on everybody who is crushed, a line from him to each stone they are crushed against (six at most) and how many it were, as with a wall he pushes | `KitPair._crush`, `anvil_shows`, `anvil_streak` in `kit_pair_tuning.tres` | In the film of it nobody could tell it from a landing |
+| 4 | The tile of a Desolation run that waits says where, how long and how many, and no more what a run is | `KitCampaignScreens.start` | The last line went past the tile's edge |
+
+### v2.93 — 2027-01-01 (P2-182: what two kits do together, in a Desolation run)
+
+He asked for a roguelite. A first version, not ruled. Numbers in `kit_pair_tuning.tres`; `on` takes all six away.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Six rare picks, one for each two of the four kits. One of them is among the three from the moment he has two kits until he has taken one, the others come by weight (1.6) | `KitPair`, `KitRogue.offers`, `run_weights` | Nothing he could pick changed how two kits play together, so a run was three kits beside each other |
+| 2 | Sown ground (Meteor, Plaguebringer): a cloud of 3.4 m for 4.5 s where he lands at 18 m/s or more, at most every 1.4 s | `KitPair._on_landed` | The sick are where he comes down next, and they burst under him (Splash) |
+| 3 | Anvil (Meteor, Earthshaper): at 16 m/s or more, 34 to whoever is between him and a wall or a tower of his within 13 m, 24 degrees to either side. The wall takes nothing | `KitPair._crush` | A wall is worth raising before he throws himself |
+| 4 | Levy (Meteor, Summoner): two hounds for 20 s for a landing that strikes ten, six at most. They take up no room | `KitPair._levy` | A full crowd is something to land in |
+| 5 | Moss (Plaguebringer, Earthshaper): whoever comes within 2.1 m of a stone of his walls or a tower falls sick | `KitPair._moss` | They all come to his walls |
+| 6 | Gleaning (Plaguebringer, Summoner): 0.4 motes from each who bursts, beside what he gets for who falls | `KitPair._on_burst` | An army that grows with a chain of bursts |
+| 7 | Garrison (Earthshaper, Summoner): two shields and two slings by each new tower for 50 s | `KitPair._on_tower`, `EarthKit.tower_raised` | A tower is a place then |
+| 8 | What each did is counted like everything else he picks. Muster, which counted nothing since v2.91, does now | `KitWorth`, `KitUnit.worth_as`, `KitCloud.worth_as` | The twelve who come to his call belong to no kit, and nobody asked them |
+
+### v2.92 — 2027-01-01 (P2-181: what a choice costs him)
+
+From two first looks at the new screens by somebody who had never seen them. Interface only.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In a Desolation run the screens he picks on say how many people he has and with how few it is over, and where he goes next how many days he has there | `KitCycleScreens._who_is_left` | It is what he can lose, and he couldn't see it as he chose |
+| 2 | "Three others" instead of the three before him: once at the beginning and once more for each place behind him. None of those he has just seen, as rare as they were, kept with the run | `KitRogue.see_others`, `run_others`, `run_others_more` | Three he had no use for were a pick for nothing |
+| 3 | A card says what of his it goes with, and that it is rare | `KitCycleScreens._goes_with` | The gold edge alone told nobody |
+| 4 | Shorter, plainer words for what is harder at a place and what he gets there | `KitText.TWISTS` | Two of them went past the edge of their card, "takes a third more" could be anything |
+| 5 | Between two rows of a tree stands a lock with how many points more open it, or a line once it is open, and over the trees what a square is | `KitTreeScreen._step_to` | He had to point at something shut to find out why |
+| 6 | "Will you break?" is alone on the screen. No says how much of the Well he gets back. Yes says how many years it was, and his longest | `KitFinalScreens._ask_break`, `yes_line` | The first card of the run stood beside it, and neither answer said what it gives |
+| 7 | Beside the biggest thing he has, he is asked for two that did something for him (20 or more) before any he has no use for. The same three if he leaves and comes back | `KitFinal.asks_for`, `asks_from`, `State.asking` | What he never uses is no price |
+| 8 | After a chapter "Go on" says how many points he has to spend, and where the Well closed there is a row for them | `KitMenu._on_ended` | What he had earned was a line among others |
+| 9 | The end of a run and of the Final says his best where he didn't beat it | `KitCycleScreens._done`, `KitFinalScreens._done` | A number alone is neither good nor bad |
+
+### v2.91 — 2027-01-01 (P2-180: what his points did, and trying them out)
+
+His words for the campaign: "let players invest in specific kits and feel the payoffs". A first version, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Each thing in the trees counts what it did: who fell to it, and for Spores, Clouds, In the eye and Sick stones who fell ill, for the Lantern whom it mended. Wider counts only those he wouldn't have reached, Harder only those who would have stood. Quicker, Deeper, Bigger army and the call count nothing | `KitWorth` (`run.worth`), `SwarmServer.set_worth`, `set_worth_without`, `take_worths` | A point that is in a kit was only a number on a screen |
+| 2 | The end of a chapter shows the three that did most. So do the ends of the Final and of a Desolation run, over all their places | `KitWorth.facts`, `KitCampaignScreens.did` | The same |
+| 3 | The trees say of each thing he has what it has done so far, in the campaign and the Final together. It stays if he takes the point back | `MetaState.worth`, `KitTreeScreen.state_of` | He can tell what was worth it before he moves points |
+| 4 | "Will you break?" says under each thing he could give up what it has done since he came | `KitFinalScreens._has_done` | It is a harder question then |
+| 5 | "Try them out", beside the trees between two runs: practice with a crowd and his kits as they are, where everything in the trees is free and needs no row over it, only what it needs to do anything. F opens the trees. He can put his points in the way he has it there, if he has enough of them | `KitTree.begin_trial`, `KitPractice.trial_kits`, `KitProgress.is_trial`, `KitTreeScreen` | Somebody who saves eight points for the thing at the foot of a tree wants to have seen it |
+
+### v2.89 — 2027-01-01 (P2-178: the Desolation run)
+
+Jamison: "Ok that last desolation is nuts. But good so far. Let's split things into a campaign mode …, a desolation run mode (roguelite), and a final desolation mode". The split is ruled. How each of the three works is a first version, nothing of it ruled. The five Desolations of v2.84 are the Desolation run now.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | He begins with one of three kits and one thing it does. Everything else he gets on the way: twice one of three as he begins, twice after each place, once after each hold. A thing is an ability, a step up, a way, a kit's small one, a kit's big one (from five things for that kit on) or another kit, three kits at most | `KitRogue`, `run_*` in `kit_cycle_tuning.tres` | Every run had the same four kits with everything they can do |
+| 2 | He picks where the next Desolation is: three places, the first as it always is, the others with something harder and what he gets for it: a third more of them (two things more), stones with half as much Health again (a day more), a day less (one thing more, a rare one), two more Fused (two ways from them), each a third tougher (200 people more) | `KitRogue.places`, `TWISTS`, `go_to` | The five came in one order with one difficulty each |
+| 3 | Fewer than 150 people after a place, and the run is over. Once he is through all five, the next level is open: 12 % more of them, 8 % tougher and 12 % more Health for their stones for each, nine levels. One lesson he picks gets written down, and people know it as the next run begins | `KitRogue.is_over`, `finish`, `MetaState.cycle_level`, `cycle_keeps` | A run couldn't end early, and nothing of one was there in the next |
+| 4 | The Ferry has half as many of them against the other places, whenever it comes. The fourth and the fifth Desolation are easier: crowds 1.7 and 1.85 (from 1.9 and 2.1), toughness 1.25 and 1.35 (1.4 and 1.55), stones 1.35 and 1.5 (1.5 and 1.8), four Fused in the fifth instead of six, two days before it instead of one | `place_crowds`, `crowds`, `toughers`, `stones`, `fused_at`, `days` | "That last desolation is nuts." The kit bot had 3,307 of them down there in 259 s, 554 at once; 1,045 at the place before it |
+| 5 | A Fortress and the Thunderclast have two thirds of their Health while he has nothing, and all of it once he has ten things | `KitRogue.stones`, `run_stone_bare`, `run_gains_usual` | With one kit and one ability he has to get through the first place |
+| 6 | What he has stands on its screens as pictures, a kit with all he has for it beside it | `KitBuild` | He picks by it |
+
+`KitRogue.on` = false (or `rogue` in the tuning) brings back the five in their order with all of his kits; `p2_173` and `p2_174` play them like that.
+
+### v2.88 — 2027-01-01 (P2-177: the Final Desolation)
+
+Jamison: "a final desolation mode (endless on braize, not for the faint of heart. \"Will you break?\")". A first version, nothing beyond those words is ruled. He never breaks himself (Narrative Bible): the player is asked.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | His nine places on Braize one after the other, in another order each time, each with what he does without there. One thing has to come down at each: any one Fortress, or at three of them the Thunderclast, which kneels from the start. It doesn't end | `KitFinal`, `goals` in `kit_final_tuning.tres` | Braize without an end |
+| 2 | One Well for all of it. It is at the next place as the last one left it, and a tenth of it comes back on the way | `well_back` | One thing that runs out |
+| 3 | 13 % more of them at each place than at the one before, twice as many at most, and 10 % tougher without an end, and the waves begin two further on. Each that gets in costs twice as much. From the third place on Fused come too, with more lights the farther he is | `crowd_grows`, `tougher_grows`, `waves_more`, `toll`, `fused_*` | "Not for the faint of heart" |
+| 4 | He has all four kits as he has made them in the campaign. Between two places he takes one of three: something new for a kit, a step up, a third of the Well, or one of the things he gave up. None of it changes the campaign's trees | `KitFinal.offers_for` | What he put into his kits pays here |
+| 5 | The Well goes dark: everything stands still, and "Will you break?". No: he gives up one of three things he has, the Well burns again with half of what it can have, every one of them on the map is gone, and the waves begin again as small as they were when he came here. Yes: it is over. With nothing left to give there is no question | `KitFinal.asks`, `go_on_without`, `KitFinalScreens._ask_break` | His question |
+| 6 | It is counted in years, half a year a second. His longest is kept, and one he is in the middle of waits for him | `years_a_second`, `MetaState.final`, `final_best` | How long he held out |
+| 7 | As hard for everybody, as if he had it on "as it was" | `KitRun.how_hard`, `hard` | The years of two runs can be compared |
+| 8 | Open once all nine are Held, and to a tester before that (`try_on`) with all four kits and every button; then nothing is kept | `KitFinalScreens.is_open` | It is for the end |
+
+### v2.87 — 2027-01-01 (P2-176: the campaign, a tree for each kit)
+
+Jamison: "a campaign mode (lean more RPG, let players invest in specific kits and feel the payoffs) where the abilities are learned/unlocked". A first version, nothing beyond those words is ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The start screen has three modes on it: Campaign, Desolation run, Final Desolation. Free play, practice and the settings stand under them | `KitCampaignScreens.start` | Everything stood in one list |
+| 2 | The campaign's chapters are his nine stations and the five places on Roshar, which open between them: after The Shelf, after The Watch and The Gates, after The Quiet Field, after The Parting and the Ninefold Descent, after The Muster and The Stair. Each has its own crowd, toughness and stones for when it comes | `CampaignMap`, `roshar_after`, `roshar_*` in `kit_tree_tuning.tres` | Roshar was a list apart from his story |
+| 3 | A chapter gives a point each for the first quiet spell, the first Fortress (or the third quiet spell), and for getting through; a station another one for going back there with less. What he has got he keeps if the Well closes. Whoever Held a station before has its three | `KitChapter`, `KitTree.Point`, `MetaState.chapters` | Something to get in every run, also in one that goes wrong |
+| 4 | Each kit has a tree of four rows: its abilities and a small one; three steps up and more abilities; its ways; one big one. A row opens once he has 2, 4 and 8 points in the rows above. An ability or a small one costs 1, a way 2, the big one 4, the steps 1, 2 and 3. All the points there are buy about two thirds of everything. Between two runs he can take any of it back for nothing | `KitTree`, `KitTreeScreen`, `MetaState.tree` | "Invest in specific kits" |
+| 5 | In a chapter he has every kit he has come to from the first minute, with what he bought for it. Nothing comes by itself there. A point he gets in a run he can spend at once (F): the trees open, and what he takes is his | `KitProgress.is_settled`, `KitChapter.give_more` | Before, a kit's things came in a fixed order for nothing |
+| 6 | The four big ones. Meteor, nine stars: a landing at 26 m/s or more brings nine stones down round him, every 5 s. Plaguebringer, outbreak: what bursts reaches three times as far, and whoever it kills bursts too. Earthshaper, keep: his towers are higher and wider, take 2.6 times as much and throw three stones. Summoner, muster: his call brings twelve soldiers for 16 s | `KitKnack.BIG`, "The big one" in `kit_knack_tuning.tres`, each kit | "Feel the payoffs" |
+| 7 | The four small ones: a landing a quarter wider, thorns a third faster, 60 % more stone, room for five soldiers more | `KitTree.more`, `Kit.plain` | One more thing in the first rows |
+| 8 | 1 % more of them for each point he has, 0.6 % tougher, 0.8 % more Health for their stones | `crowd_a_point`, `tougher_a_point`, `stones_a_point` | The later chapters were made for fewer kits at a time |
+
+`on` = false in `kit_tree_tuning.tres` takes the three modes away: the start screen and his stations are as before.
+
+### v2.86 — 2026-12-31 (P2-175: what his blows look like, and the ground of Braize)
+
+Jamison: "Then we can work further on QoL, juice, and facelifting." Second round, over the rest of the game. In the logs of his nine runs 2,361 of 2,586 presses were the left button, 1,198 of them Plaguebringer's thorn and 600 Summoner's bolt, and both were a line a few pixels wide with three sparks at its end. A first version, nothing of it ruled. It only shows: no blow takes more or less than before.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Plaguebringer's thorn is a dart with three leaves that turns on its way, from his hand as he holds it out, with a line behind it and light at his hand (none with the sight, where it would stand before whom he aims at). It stays in whoever it struck while they are ill, 6 s at most | `KitHits.shoots`, `stays_in` | He looks along it, so a thin line was a dot to him; nobody could see who had one |
+| 2 | Summoner's bolt goes from side to side on its way, with two that branch off. It ends on whoever it strikes, who may be a little beside where he aims (`bolt_pad`) | `KitHits.bolt` | As in 1; and it ended beside them |
+| 3 | A sign over the one his bolt has marked | `KitHits._show_sign` | His army goes for that one, and nothing said whom |
+| 4 | Meteor's fist leaves one crescent as long as his reach, by turns from the left and from the right, in place of twelve short lines. Earthshaper's spikes break the ground where they come up | `KitHits.swing`, `breaks`, `kit_slash.gdshader` | The short lines didn't look like one blow |
+| 5 | Light where a blow of his strikes, at six of them at most, wider if they go down, about two thirds of it for a kit on auto. "White flashes" in the settings makes it smaller and less white | `KitHits.strikes`, `HIT` in `kit_bit.gdshader` | A blow that struck one of twenty looked like one that struck nobody |
+| 6 | What he raises comes up in dust: a wall, a tower, a Cairn, a giant. A wall on its way leaves dust and open ground behind it. Where it stops hard dust goes up over it, with a light for whoever it crushed, and the view shakes more for each, up to 0.3 | `KitHits.rises`, `slides`, `slams` | A wall that crushed 21 of them against a ledge said so in words and showed nothing |
+| 7 | Loose stone goes in to a Cairn from as far as they hear it | `KitHits.draws` | Its pull was a number in the text |
+| 8 | Spores are thrown in a husk with points, whoever bursts goes off with light, whoever is called comes up in a line of light | `KitShots`, `PlagueKit.burst`, `KitHits.comes` | Spores were a green ball as big as his chest, and Burst was thin rings on the ground |
+| 9 | Loose stone lies on the ground of every map of Braize, broken off that map's own rock: 4.5 heaps in 100 m², half of them at the foot of something, none on a road or round the Well. Nothing stops at it | `KitDress.loose_of`, `KitPlace._lay_loose`, `loose*` in `kit_place_tuning.tres`, `loose` in a `KitLand` | Roshar has grass; Braize's ground had nothing on it to see his speed by |
+| 10 | A script error for one frame after the last hold of the five Desolations is gone | `KitHold.years` | Found by the kit monkey; he saw nothing of it |
+| 11 | Spikes stand left and right by turns, eight of them, as wide as what they strike (1.7 m) | `EarthKit.spikes` | The row goes away from him in a straight line, so he stood before all of it but its end |
+| 12 | A ribbon behind something that flies is never wider than about a twentieth of the picture's height, and light at his hand isn't drawn where the eye stands right behind him | `kit_trail.gdshader`, `KitHits.AT_HIS_HAND` | A slinger's stone that went past close to the eye was a white slab over half of the picture |
+| 13 | While a warning stands in the middle, a combo he knows isn't named, and the name of one goes when a warning comes. The first time of each it is a card, as before | `KitHud._on_combo`, `warn` | Four texts stood round him at once where he had to get out of a ring |
+
+### v2.85 — 2026-12-31 (P2-174: comfort and looks, first round, on the five Desolations)
+
+Jamison: "Then we can work further on QoL, juice, and facelifting." A first version of the first round, nothing of it ruled. No new line is said in it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The days before each of the five are spent at the place itself. The camera stands before it, people go about, and the lessons stand beside it. After each lesson a day goes by in 1.1 s: the sun goes down and comes up on the other side, and what they learned is there in the morning. Nobody comes, it is no time he has fought, and the pause stays shut. Then it is dark for a quarter of a second and he is there | `KitDays` (`run.cycle.days`), `days_*` and `day_goes` in `kit_cycle_tuning.tres`, `KitPlace.turn_the_day` | He picked from eight tiles in front of an unrelated map of Braize, and saw what a lesson does only in the fight |
+| 2 | Something stands there for the five lessons that showed nothing: a forge and a rack of spears, a cloth over a bed, hatches in the ground, tablets, and fires on poles along the roads. One piece more when they know it well. None of it is solid | `KitTaught`, `kit_lessons.glb` | A place he has taught for looked like one he hadn't |
+| 3 | Signal fires say which road: when somebody sees a Fused, the fires along the road it will come down are lit, the farthest first, 0.35 s apart, until it is down, and they are on the small map. A Fused comes in on its road, 46 m out, no longer in a straight line toward where waves begin | `KitTaught.light`, `KitMap.draw_fire`, `KitLegend`, `KitCycle._send_fused`, `_on_the_way`, `fire*` in the tuning | He was told that one comes in 12 s, never from where |
+| 4 | A fault of v2.84: the masons' walls stood at the far end of each road, 110 m or more away. They stand 15 and 23 m before the place now, as they were meant to | `KitCycle._along` | A road's points begin at the near end |
+| 5 | A Fused that is down leaves its lights to him: they jump up, each in the color of the kit that put it out, hang there for half a second and go to him wherever he is, each with a higher note. It only shows | `KitFusedLights`, `home_*` in `kit_fused_tuning.tres` | It was over with a puff, and he picks what he learned from it only after the run |
+| 6 | While one of the five waits for him, the start screen says so in gold on the Roshar row, with the place, the days left and how many people there are. On the Roshar screen the first row goes straight on | `KitMenu.ask_start`, `ask_past`, `KitCycleScreens.where`, `waits` | It took four screens to get back into it, and nothing said that there was one |
+| 7 | By day the land goes on to the horizon beyond the map | `land` in `kit_sky.gdshader` | From higher up the hills hung in the sky |
+| 8 | "1 day until they come" | `KitText.ONE` | It said "1 days" |
+| 9 | After a Desolation there is a row of 45 people under the title: those who are gone go dark one after the other in 1.4 s, and the number in the title goes down with them. After a hold the row gets longer while the years go by. Once each time he comes to that screen | `PeopleLeft`, `KitCycleScreens._people` | How the thirty minutes go is all in that number, and it was one line of text |
+
+### v2.84 — 2026-12-31 (P2-173: five Desolations in a row, Fused with lights, six ways learned from them)
+
+Jamison after build 36 on the Mac: "Finished with Taln. Not bad. We need to work further into Roshar and the Desolation Cycle, I think that'll get us a lot of good progression and ability depth. Then we can work further on QoL, juice, and facelifting." In the logs of those nine runs 91 % of all presses were the left button, his Health was full in every snapshot and the Well was under full at two stations. Ruled on a card the same day: between two Desolations there is a short hold on Braize, and the longer it lasts the more people there are afterwards. Everything else here is a first version of mine, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Five Desolations in a row: the town, the lake, the pass, the night before and the ferry (v1.72 to v1.88), with four holds on Braize between them. A row on the Roshar screen, about 30 minutes of play. It is kept after every part, so he can stop between two | `KitCycle` (`run.cycle`, null everywhere else), `KitCycle.State` in `MetaState.cycle`, `kit_cycle_tuning.tres`, `KitCycleScreens`, `CyclePath` | The five runs had nothing to do with each other |
+| 2 | Before each one he has three, three, two, two and one days, a day more from 1,200 people on, and teaches one thing a day: bronze (they hit harder and take more), a drill (some with spears go with him), masons (walls on the roads), slings before what he guards, surgeons, cellars (whoever gets in costs less), signal fires (a Fused is seen coming and has a light less), letters (they forget less). Each can be taught twice | `KitCycle.LESSONS`, `KitText.LESSONS` | What he decides before a run is seen in it |
+| 3 | 1,000 people at first. How much of the place stands at the end says how many of them live, a quarter to 92 %. More people are more guards. They forget one lesson, and three more for all of them gone, and he picks which | `lives`, `forgets` | Somebody other than him has something to lose |
+| 4 | On Braize there is no Fortress and no Thunderclast. The Well's nine lights go out by themselves, one in 12 s at first and twice as fast after 200 s, and sooner for whoever gets in. A Fused down brings one and a half back. Once all are dark so many years have gone by: 310, 140, 62 and 9 for 100 s, and six tenths more people for each 100 s | `KitHold`, `hold_*` | Ruled: a short hold. A bot is there for 97 to 140 s |
+| 5 | Three Fused, ours and not canon's: the Skater goes round him and comes down a lane it has marked, the Diver goes under the ground and comes up in a ring, the Lifter hangs in the air and throws up whoever is in its ring. Each has two to four lights and heals while one is lit. A light goes out only for a way to hit it that hasn't put one out yet, by his own hand. With none lit it is open for 8 s and takes 2.4 times as much | `KitFused` (`run.fused`), `kit_fused_tuning.tres`, `KitLights`, `SwarmServer.set_art` | Nothing asked for more than the left button |
+| 6 | A Fused down in a Desolation: he picks one of three ways to do something, two of which it did itself, and has it until the end. Slide: {space} held as he comes down fast, along the ground through whoever is there. Hang: {right} held in the air, he stops and picks where he goes. Up with stone: spikes round where he comes up. Burst: {e} again while a wall slides. Change places: {space} looking at a soldier. Husk: one stays where he goes under. To a Fused each is one more way to hit it | `Kit.ways`, `KitKnack.LEARNED`, "Learned from Fused" in `kit_knack_tuning.tres` | More to do with the buttons he has, no new button |
+| 7 | Two kits for the first, a third for the second, all four from the third on | `kits` in `kit_cycle_tuning.tres` | Four at once is a lot for the first |
+| 8 | Crowds 0.8, 1.1, 1.5, 1.9 and 2.1 times those of the single runs, each with 0.7 to 1.55 of its Health, Fortresses and Thunderclasts with 0.7, 0.95, 1.25, 1.5 and 1.8 of theirs. Up to 12,000 people | `crowds`, `toughers`, `stones`, `people_most` | With crowds of up to 1.7 a bot with good hands kept 91 to 100 % of the place everywhere, and 4,000 people, the most there were at first, were there by the fourth. With these numbers and "easier" it keeps 90 to 100 % and needs 30 to 31 minutes for all of it |
+| 9 | The Roshar screen has tiles, with what a place is about under them | `KitMenu.ask_past` | Six rows were higher than the window |
+| 10 | Nothing in it is said by Taln or Toa'uma but what they say on those maps already | — | No new line until he has judged the ten samples |
+| 11 | A Lifter that hangs above the picture has its lights at the upper edge, with a tip up to it | `KitEliteMarks.above` | It throws him up from where he doesn't see it |
+| 12 | "How hard" (v2.83) stands on the screen before the first one too. It is the same setting | `KitCycleScreens.ask`, `PlaySettings.hard` | He Held all nine stations without going down once on "easier", and that is what it stands on |
+| 13 | By day the clouds go round without a line down the sky. The pieces of a wall are as bright as the wall was, and those of one that bursts fly 3.6 times as fast. A stone between the eye and him at the map's edge is cut off in pieces, no longer every other pixel, each with a black line | `kit_sky.gdshader`, `kit_stone.gdshader`, `by_day`, `burst_hard` and `burst_on` in `kit_chunks_tuning.tres` | Seen on the films of the six ways |
+
+### v2.83 — 2026-12-30 (P2-172: The Shelf for somebody new, how hard it is, only calls in a run)
+
+Jamison played it on the Mac (build of 6:15 PM MT) and didn't get past The Shelf's Fortress: "Dang that's hard. Minions aren't very balanced between my side and the enemies... not sure what I was doing wron", and about the talk: "The dialogue is still AI-heavy, if not moreso. And it's more distracting than helpful." The kit bot had Held that station every time, so it says nothing about somebody new. All numbers here are mine, measured with a bot that clicks and walks (`KitNovice`), not played by a person.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The first time at The Shelf: 0.85 times as many of them, only walkers and runners, nobody with a trade and no elite, twice as many of the Well's guards a wave, blows at him count six tenths, the Fortress has seven tenths of its Health and rests 1.8 times as long between two stones. Back there, on the whole way and in free play none of it | `KitStation` "The first time" (`fewer`, `taken`, `guards`, …), `KitStory.is_first_time` | Eight, 13 and 19 of them came against two guards. The Fortress's stones took most of his Health |
+| 2 | The first time at The Long Watch, The Gates and The Quiet Field: blows count 0.7, 0.7 and 0.8, 0.7, 0.7 and 0.8 times as many of them, twice as many guards, and their Fortresses rest 1.4, 1.4 and 1.2 times as long | The stations' `.tres` | With nobody playing the Well was dark after 165 s at The Shelf and after 139, 115 and 136 s at these three. Now, with easier set too, after 320 to 329, 244, 210 and 234 s |
+| 3 | At The Shelf the ground breaks under him only once the Fortress is down | `rule_waits` | One new thing at a time |
+| 4 | The goal says how a Fortress is broken, at the station where he gets each kit: "Hold right button, put the ring on the Fortress, let go.", close to it "Now throw yourself away from it."; shoot the eye that opens; a wall before it, then push it in; shoot it and the army goes for it. Gone for good once he has broken one with that kit | `KitStory.how_text`, `how_near`, `how_fast`, `wall_near` in `kit_story_tuning.tres`, `KitText.HOW` | "not sure what I was doing" |
+| 5 | A row in the settings, How hard: easier, as it was, harder. It begins with easier: blows count 0.7, eight tenths of them come, twice as many guards, stones have 0.85 of their Health. Harder: 1.3, 1.25, the same guards, 1.2 | `PlaySettings.hard`, `hard_*` in `kit_run_tuning.tres` | It is for every run, also beside what a station does |
+| 6 | "After a good run: more of them" (v2.70) is off until he turns it on | `PlaySettings.answers`, kept as `more_after` | It made a hard game harder |
+| 7 | They only call out in a run, one short line of Toa'uma's each, and only what he can do something about. No talks, remarks, bets or last words unless he sets "They talk: all of it" in the pause. No new line was written: the calls are lines that were there | `MetaState.talk_first`, pools `short.*` in the book | His words above |
+| 8 | A fault: with rock behind him the camera could leave him under the picture's edge (112 of 8214 ticks of a run at the Descent). Drawn in by stone it goes along with him and comes down far enough to keep his head in | `KitCamera._behind_him`, `near_head` | Seen in pictures of a first run |
+
+### v2.82 — 2026-12-30 (P2-171: nine more whole conversations)
+
+The sixteen of v2.75 are what passes best, and from the third station on there were only seven of them. My lines, none of them reviewed.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Nine more, eighteen lines or so each: whether Toa'uma is cold (from one station Held), he hates it under the ice (two), how Taln holds a sword and where they stand (three), Taln needs a wash and Toa'uma wants to go there first (four), who decides (five), Toa'uma wants to be told if it gets too much, and what is behind there (six). Still one in a run | `KitTalkText.TOPICS`, `BOOK` | Blind test v197, cut anywhere: Sonnet gives them 15, 15 and 22 of 100, and finds 11 of 30 beside Hemingway, none of his |
+| 2 | A picture of its own for each of them, and for four older ones that shared one | `art/pixel/icons/src/story.txt`, `KitText.TALKS` | On the page with what they've said one looks for a talk by its picture |
+| 3 | That page's tiles are 44 high instead of 52 | `SaidMenu.TILE` | It has to fit into 720 |
+
+### v2.81 — 2026-12-30 (P2-170: what he built comes down)
+
+Since v2.78 whoever falls breaks apart, but a wall of four metres, a tower and a Cairn were there in one picture and gone in the next, with a few sparks where they had been. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A block of a wall that they break falls apart into six stones, the way they pushed it. A tower's post and head do too, and a Cairn he comes down on bursts into twelve. They bounce once, lie there for 1.2 s, then the ground takes them | `KitChunks`, `kit_chunks_tuning.tres` | One sees which block is gone and from where they come through |
+| 2 | What is only taken down goes back into the ground whole, in 0.35 s: a wall that a kit on auto lowers, the Cairn before the new one, a gate that opens | `KitChunks.sink` | It came out of the ground too |
+| 3 | A fault: a shield that had stepped before him and then went into the giant was asked for its place later, which gave an error each time they thought | `KitRun.lose_unit` tells `KitRanks.forget` | Found by pressing at random |
+
+### v2.80 — 2026-12-30 (P2-169: how white they get is up to the player; whose line is whose)
+
+With v2.78 a landing among thirty turns thirty of them white at once. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A row on the Picture page, "They flash white when hit": no, a little (0.4), yes. It counts for everybody who is struck, for Taln and for the pieces of whoever fell | `PlaySettings.flashes`, `kit_flash`, `card_flash` in `kit_card.gdshaderinc` | Some people can't look at flashes, and nothing said how to turn them down |
+| 2 | Whoever is more than 2.4 m high breaks apart less white, as he already flashed less | `flash_big` for the pieces | A Fortress guard before the eye was a white wall |
+| 3 | A fault since v1.89: one of theirs had their violet line for 1.5 seconds and a dark one after that. The shader takes an age over 1.5 for one of the people on Roshar, who have no side. The swarm says no more than 1 now | `SwarmServer::shown_age`, `get_enemy_shown_age` | v1.63 gave each side its own line so that he can tell them apart in a crowd |
+| 4 | A fault since v2.74: his pale plate had their line round it, since an elite with that plate on came first and the two shared an ink. No ink goes over from one side to the next | `FigurePictures.next_side`, `KitFigures` | The same |
+
+### v2.79 — 2026-12-30 (P2-168: a blow at him shows in his body)
+
+A Brute's fist took a sixth of his Health and all one saw of it was a pale flash. When he went down he was on one knee from one picture to the next. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A blow of 8 or more shows in him**: his back gives and his arms come after, or he is thrown forward, by where it came from, and the side it came on goes back. A third of a second. A walker's bite (5) doesn't | `KitMoves.struck`, `struck_behind`, `struck_from` | He sees that it hit him, and from where |
+| 2 | It never takes anything off him: his legs go on, a blow of his own goes first, he isn't slowed or held up | `KitTalnCard.what` | His buttons answer |
+| 3 | **He goes down in steps**: back, onto both knees, over, onto one fist. At the Well he gets up from there in 0.6 s, or is off at once if he walks | `KitMoves.down`, `back` | |
+| 4 | Fixed: when a shield that stood before him fell, the army's shields stopped going where they were needed until the next look, and it said so in the log each time (since v2.73) | `KitRanks.forget` | Seen in a played story |
+| 5 | Eleven lines said more plainly: a sheet of what four played stories said got 27 on average (Sonnet, 0 people to 100 model; 14 to 57) and these were named | the book | Dialogue first |
+
+### v2.78 — 2026-12-30 (P2-167: whoever falls breaks apart)
+
+Looked at in twelve pictures in a row, whoever fell to a blow of his was there in one and gone in the next. A crowd of seven was simply not there any more. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Whoever falls comes apart in six pieces** of the very picture that was shown of him, white for the first 0.07 s. They go the way the blow went, turn, come down, bounce once and lie there. 1.5 s, the last 0.5 of it going texel by texel | `KitPieces`, `kit_card_piece.gdshader`, `kit_pieces_tuning.tres` | It is what his blow was for |
+| 2 | Their light goes out within 0.7 s, and the light of the line round them. After that they are dark stone | `light_lasts` | Pieces on the ground mustn't look like somebody who still stands |
+| 3 | One of his soldiers comes apart too. A giant doesn't: he gets up again as soldiers | `SummonKit._on_unit_gone` | |
+| 4 | Whoever wasn't there (The Parting) leaves nothing, and whoever is only taken away or out of sight doesn't either | `enemy_broke` | |
+| 5 | All of it is said once, as somebody falls, and worked out on the graphics card from then on. 90 bodies at once, then the oldest goes | `KitPieces.apart` | A landing among forty |
+
+### v2.77 — 2026-12-30 (P2-166: whoever strikes draws back first)
+
+A walker that ran at him struck out of its run, and the ones round him all looked alike until one of them had already hit him. My idea, not ruled. No number of the fight is changed: who strikes, how often and how hard is as before.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Each of theirs draws back for the last 0.3 s before its blow**: arms over its head (walker, brute, Student), the stone behind it (slinger), down in front (runner), the blade back (Duelist) | `FigurePictures.DOING_READY`, `kDrawsBack`, `KitFigures._foe` | He sees which of five is next, in time to leave |
+| 2 | **On its way to him it does so while it runs**, from 1.6 m before it can reach him, and as long as it could strike at once | `DOING_RUSH`, `kRushes` | The first blow is the one he never saw |
+| 3 | Its blow begins where it had drawn back to, and is there after one picture instead of three | `FigurePoses.through` | |
+| 4 | Whoever stands right at him or at a wall stands there. Before, its legs went on walking on the spot | `strikes_soon` | |
+| 5 | His army does the same | `KitUnit._strikes_soon`, `KitFigures.pose_of` `ready`, `rush` | |
+| 6 | Whoever only waits round him (v2.72) doesn't, and it costs nothing more: about 9600 pictures in 20 s among 96 of them with the view turning all the time, before and after | measured | |
+
+### v2.76 — 2026-12-30 (P2-165: his blows move)
+
+Looked at in eight pictures in a row, each blow of his was the same: one stiff arm for a third of a second, his legs still while he ran on, and Plaguebringer's shot had no movement at all. "Basic loops and QoL/UI to be tight tight tight" (Jamison, 2026-12-29). My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Each kit's left button is a move of its own**, three or four poses in 0.38 s: Meteor cuts from one side to the other, Plaguebringer lets go of a string, the Earthshaper lifts with both hands, the Summoner points. What is raised or called has him down for it and up with it | `KitMoves`, `KitTalnCard.GESTURES`, `gesture_seconds`, `move_blend` | One look at him says which kit he has |
+| 2 | None of them draws back first: the blow is there the moment he presses, and he is in what comes after | `KitMoves` | A press isn't slowed down for a picture |
+| 3 | **He turns with it**, up to 49 degrees, and Meteor's next blow comes from the other side with the other hand. The arc before him goes round in 0.08 s from the same side, broad in the middle | `KitTalnCard.face`, `turn_speed`, `KitFx.swing`, `from_right` | It was all there at once and always the same |
+| 4 | Whoever strikes as he runs goes on running: his legs are the run's, the rest is the move's | `KitTalnCard._step` | He slid |
+| 5 | Drawing back for a throw goes lower the longer it takes (1.1 s to the lowest). A landing is a fist on the ground, a look up and getting up, 0.38 s; where he runs on it is over after 0.23 s | `KitMoves` `wind`, `land`, `wind_full`, `land_seconds`, `RUNS_ON` | One pose each before |
+| 6 | It costs 0.4 ms for each picture drawn for the first time, one a frame at most, about seventy in the first two seconds of blows | measured in a debug build | |
+| 7 | The gray horse can be given up after three pieces instead of four, and on the screen between two runs they go on with the memory that needs least until he can | `KitTalkText.TOPICS`, `KitTalk._nearest` | With whole conversations in between (v2.75) the first memory came after the fifth station. It was the third before |
+
+### v2.75 — 2026-12-30 (P2-164: talks that run on until something cuts them)
+
+"Especially on dialogue. I want you to run tests until the smaller models can't tell if it's AI or not" (Jamison, 2026-12-29). A harder test was made: ten of our pieces and ten by people on a sheet, numbered, and the judge says which ones a model wrote. Beside Hemingway and Remarque, Sonnet took 27 of 30 of ours and none of theirs. Written flatter, 20 of 30. Written as whole conversations and cut anywhere, 4 to 10 of 30. The same conversations cut into closed little pieces: 23 of 30. So the closed piece is what gives it away. My idea, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A talk may run on** (`runs`): one conversation of 13 to 22 lines about something one of them wants, in one piece. It goes on for as long as it is quiet. Whoever comes cuts it at whatever line it is, up to five times (a piece: twice) | `KitTalkText.TOPICS`, `KitTalk`, `runs_cuts` | The fight cuts it, not whoever wrote it |
+| 2 | **Picked up where it was cut**: within 45 s at the next line. Later than that somebody says that he goes on, and they are at it two lines before, not at the beginning | `KitTalk._back_to`, `runs_back` | Twenty lines aren't said twice |
+| 3 | Never on the screen between two runs: there a piece of another talk is shown, and the one that was cut keeps its place | `KitTalk.tell_a_piece` | Too long for it |
+| 4 | **Sixteen of them**: who was behind him, saying thank you, one who fell over by himself, left or right, too quiet, his back, Toa'uma scared, Toa'uma hitting the wall, something to eat, sleep, climbing him, stopping for an hour, getting out of the pot, where the nine are, his dream, what they would do after | `KitTalkText`, four new icons, names in `KitText.TALKS` | |
+| 5 | One of them comes before the other talks, once they have told three pieces of the others for each they have told already, and never two in a run. After it what belongs to the station, then what he can give up, which is also what they tell on the screen between two runs, always | `KitTalk.topic`, `open_talks`, `wholes`, `whole_after` | With 170 to 300 s a run there is time for two or three talks. Before this the bot heard none of them in 17 runs. One in every run left his memories so far behind that after seven runs he could give up one at most |
+| 6 | 45 older pieces written flatter: no turn at the end | `KitTalkText` | The ones the judge was surest of |
+| 7 | The page of what they have said has eight tiles in a row instead of six | `SaidMenu` | 53 talks |
+| 8 | Haiku can't tell: beside a fantasy game of 1997 it takes 1 of 20 of the older pieces for a model's, and 4 of 20 by people. Sonnet can: 39 of 40 of the older ones, 21 to 28 of 30 written the new way, none by people | blind tests v177 to v192 | Nothing here says that nobody can tell |
+| 9 | After what they say as a run begins they wait 2 s instead of 11 | `gap_after_begin` | A talk began just as the first of them came, and was cut after a line or two |
+| 10 | Heard as a player hears them, 14 pieces in a row out of 39 bot runs, Sonnet gives twelve sheets 9 to 40, 20 on average (0: by people, 100: by a model); people's games got 6 to 22. Six lines that stood out are written again | `KitTalkText` | It was 24 before these, over twelve sheets, so not very different |
+| 11 | Cut for longer than `goes_on`, they go back to a line of four words or more | `KitTalk._back_to`, `runs_words` | "Two." says nothing to anybody who has fought for a minute |
+
+### v2.74 — 2026-12-30 (P2-163: one of them takes a plate of his)
+
+Nothing an enemy did went from one run into the next. "Progression is the second priority" (Jamison, 2026-12-29) and "ambitious and out-of-the-box": so one of them can get away with something of his, and he can go and get it back. My idea, not ruled. The Art Direction keeps scars and wear off the next run for Taln himself; what goes on here is on the enemy.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **It takes one.** The first Duelist or Student whose blow takes 8 or more off him tears a plate off: it flies over in 0.55 s, he goes on in the next worn body (v2.48), and it wears the plate on its chest and one shoulder, in his colors. One theft a run | `KitThief`, `kit_thief_tuning.tres`; `KitDuelistPlate`, `KitStudentPlate` in `kit_trades` | The two elites that come for him |
+| 2 | **It has a name**, after one of the men he told Toa'uma about (the recruits): Harran, Edrin, Mott for a Duelist, Dob, Harl, Mett for a Student, never the one before. Over its head, in its bar and in what he is told, with a plate beside it. Where nothing has a name it is "It" | `KitText.THIEVES`, `KitEliteMarks` | He has to know which one |
+| 3 | **Brought down, it gives it back**: all his Health, a whole body again, and a blow takes a fifth less until he goes down. Also if it falls while the plate is still on its way | `KitThief._put_on`, icon `plate` beside his heart | Worth going after |
+| 4 | **Still there at the end, it gets away.** On a run he Holds it is the only one that doesn't burst: it leaps off over the stones. The end screen says so | `KitThief.finish`, `END_THIEF` | |
+| 5 | **It comes back on the next run**, with the fourth wave (a Student once he has two kits), the same name, his plate on, 35 % more Health for each run it got out of (three count), and leaps again after 0.7 of the time. Nobody else takes one while it is out there | `MetaState.thief` | |
+| 6 | None of it in practice, on Roshar and on the quiet end of the whole way. Where he tries a station nothing is kept | `KitThief.is_on`, `keeps` | |
+| 7 | 28 pieces in `thief.took`, `back`, `down`, `away` | `KitTalkText` | Blind test v175: 17, 15 and 45. With the question worded another way the same judge says 58 to 68 for ours and 6 to 22 for people's |
+| 8 | Measured with the bot, 12 runs each on the same maps and seeds: without it 11 Held, he takes 74 a minute; with it 12 Held, 71 a minute, a plate taken in 8 of the 12 and back in all 8; begun with one still out there 12 Held, 94 a minute, down five times instead of once, and it got away in one of the 12 | `run_kit_bot.gd --hurt --thief=kit_duelist` | |
+
+### v2.73 — 2026-12-30 (P2-162: his army looks after itself)
+
+The other half of "smarten the bots further" (Jamison, 2026-12-26). His soldiers went for whoever was nearest, six at the same one, and stayed there until they fell. None of what is new goes against him: whom he has placed stays where he placed them, whoever he hit is still the one they all go for, and with another kit in his hand nobody steps into what he looks at (v1.65).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **They share out.** One of theirs counts as 5 m farther off for each soldier who goes for it already. A big one is the shields' and no hound's | `KitRanks.worth`, `kit_ranks_tuning.tres` | Six hounds bit the same walker |
+| 2 | **A shield steps before him.** A big one, or a pack that comes for him (v2.72), within 26 m: the nearest shield stands between them, 3.2 m from him, its shield up, and goes with him. One shield for each. Those that came up at the Well do the same before the Well, 7 m out, and go back | `KitRanks._share_out` | A shield stood in a row whatever came |
+| 3 | **The badly hurt go to a lantern.** Under 35 % of its Health, with a lantern within 26 m: it kneels beside it until 85 % and strikes only whoever comes up to it there. A sling throws from there | `KitUnit.rests_at` | A lantern mended whoever happened to stand near |
+| 4 | **They step out from under a stone**, 1.1 s before it comes down, and not from under one into another. A shield stays and takes it | `KitShots.clear_of` | |
+| 5 | A sling throws where no other sling's stone is on its way, and sooner at a big one, at one who throws and near the Well | `KitRanks.worth_a_stone` | Three slings threw at one walker |
+| 6 | They say something about it: ten pieces in `before_him`, `mended` | `KitTalkText` | Blind test v169: 18, 18 and 18, a sheet by people 28 |
+| 7 | Measured with the bot, the Summoner first on Two roads, Plaguebringer first on Three roads and Ninefold Descent, 14 runs with it and 13 without: 20 of his soldiers fall a run instead of 29, the crowd takes 21 of his Health instead of 27, every run Held both ways | | They are to look after each other, not to win it for him |
+
+### v2.72 — 2026-12-30 (P2-161: what the crowd does about him)
+
+He can be hurt, and hardly anybody does it. In Jamison's first run of the four kits 92 of his Health went in 7:45, and he was never down in the first or the second. The bot says the same: with quick hands he has less than half for no more than 3 seconds a run, and the whole crowd takes 5 to 30 of it. Three times as many of them change nothing about that (the bot on The Shelf: Well 100, 38 taken by the crowd), since they are after the Well and whoever comes past him walks at him one behind the other. On 12-26 Jamison asked for the bots to be smartened further. That was done for his kits and not for them.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **They stand round him.** Of those within 9 m the nearest 5 go up to him. The others take a place 4.2 m off, on all sides, and look at him. One goes and the next one comes | `KitMinds`, `kit_minds_tuning.tres` | He is in the middle of something, and whatever he does next catches a lot of them |
+| 2 | **One of them jumps.** Every 2.6 s one of those round him crouches for half a second, with a ring where he is about to be, and comes down there for 14. Whoever walks out of the ring is out of it. It is down for 0.9 s then, and a blow counts twice. Struck while it crouches, it doesn't jump. Behind the camera only one in four tries | | A blow he can see coming and do something about |
+| 3 | **Some leave the road for him.** From the third wave on, every 22 s, up to 5 runners between 10 and 34 m off that can see him. They give up after 8 s, or when he goes under the map or up high | | Somebody who strikes from far off was never touched. Whoever is after him isn't at the Well |
+| 4 | A stone a slinger throws at him comes down where he is going, two thirds of the way and at most 5 m on | `KitMinds.leads` | It hit only somebody who stood still |
+| 5 | His stations come to it in turn: The Shelf has only the first of these, the second one jumps too, from the third on there is all of it. Free play, Roshar and the whole way have all of it. After good runs (v2.70) one jumps a tenth sooner for each step | `jumps_from`, `pack_from`, `leads_from`, `jump_quicker` | Somebody new learns one thing at a time |
+| 6 | Who has a soldier, a wall or a tower nearer than him does as ever, and so do brutes, slingers and everybody with a trade. One of those who aren't there does all of it and hurts nobody | | |
+| 7 | They say something about it: fourteen pieces in `round`, `jumped`, `turned` | `KitTalkText` | Blind test v168: 22, 17 and 62, a sheet by people 15. The piece behind the 62 is written again |
+| 8 | Measured with the bot, The Gates (quick and slow hands) and Two roads (each of the four kits first), 18 runs with it and 18 without: the crowd takes 67 of his Health a run instead of 52, he goes down 3 times instead of 6, 18 runs Held instead of 17, the Well ends with 87 % instead of 84 % | | It is to feel different, not to be harder; they differ a lot from run to run |
+| 9 | The test keys Ctrl+1, Ctrl+0 and F4 do nothing in the program a player is given | `KitRun._unhandled_input` | Ctrl+0 ended a run as Held |
+
+### v2.71 — 2026-12-30 (P2-160: a Fortress of the rock its map is of)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The Fortress in three kinds of rock.** Spikes, as before. Tusks that bend in over it, with horns at its brow. Columns with six sides, cut off flat. Three of each, so two roads never have the same one | `art/blender/kit_fort`, `KitFort.KINDS` | He breaks one in every run, and it was the same one on twelve maps. The rock and the Well's stones differ since v2.10 and v2.54 |
+| 2 | Which rock a map has is what its Well's stones are of. Tusks: Stones, Long view, Gaps, All round. Columns: Three roads, Open field, The stair. Spikes everywhere else, and on Roshar | `KitLand.well`, `KitFoeStone.be_of_rock` | |
+| 3 | As wide and as high as before, its eye at the same place, nine stones that are its Health and fall as they did. The one whose nine go round it stays as it is | | How it plays doesn't change |
+
+### v2.70 — 2026-12-30 (P2-159: they answer how he does)
+
+The first thing Jamison said about a run of Taln was "v easy", and the bot still says so: with slow hands (`--beat=1.2`) it keeps 92 % or more of the Well at The Shelf, The Long Watch, The Gates and Ninefold Descent with half again as many of them as come there. A number that fits it would be too much for somebody new, so the number goes by how he does.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **After a run that went well 1.2 times as many of them come on the next one**, up to six times in a row (2.99 times as many). Well: Held, with 85 % or more left in the Well, and he went down once at most | `KitAnswer`, `kit_answer_tuning.tres`, `MetaState.goes_well` | Only how many. What each of them, a Fortress or the Thunderclast takes stays as it is: a run gets fuller by it, not longer |
+| 2 | Held with less than 40 %: one step fewer the next time. The Well closed: two. In free play it goes under the first time too, by two steps at most; at a station it doesn't, since one whose Well closed sends a tenth fewer itself (v2.23) | the same | In free play nothing got easier for somebody whose Well closed |
+| 2b | At The Quiet Field and at The Parting 0.4 of that (`answers` in a station) | `KitStation.answers` | There more is soon too many. The Quiet Field: with 2.2 times as many the bot's Well closed, with 1.3 as well. The Parting: with 2.07 times as many and slow hands it closed after 528 s, and half of those who come there aren't even there |
+| 3 | In free play and at his stations. Not on the whole way, on Roshar, in a run that goes on, in practice or at a station he only tries | `KitAnswer.counts` | Each of these has its own way to get harder, or none on purpose |
+| 4 | The end screen says it: "More of them come the next time", or "Fewer" | `KitMenu.end_facts` | It was only said after a Well that closed at a station |
+| 5 | Settings, "After a good run": "more of them come" or "as many as before" | `PlaySettings.answers` | Whoever likes it as it was turns it off |
+| 6 | At a station the two of them say something about it when the third wave comes (pool `grew`, seven pieces, blind round v167) | `KitTalk.GREW` | |
+
+My idea, not ruled. The bot, all his stations in a row with this on:
+
+| | Shelf | Watch | Gates | Quiet Field | Parting or Descent | Muster | Stair |
+|---|---|---|---|---|---|---|---|
+| Quick hands, seed 101: times as many | 1 | 1.2 | 1.44 | 1.24 | 2.07 | 2.07 | 2.07 |
+| its Well at the end | 100 % | 100 % | 89 % | 100 % | 100 % | 92 % | 100 % |
+| Slow hands, seed 102: times as many | 1 | 1.2 | 1.2 | 1.24 | 2.07, before 0.4 there | | |
+| its Well at the end | 96 % | 92 % | 100 % | 85 % | closed | | |
+
+With 1.3 for each step instead of 1.2 it closed at The Gates and at The Quiet Field, with quick hands and with slow ones: that was too fast. And with slow hands, 0.9 s late out of every mark besides, he went down at most once a run at The Shelf and The Gates. The bot always knows where to stand, so a player will have less left in the Well than these numbers say.
+
+### v2.69 — 2026-12-30 (P2-155 to P2-158: small things between runs, an army of different ones, and why the Well closed)
+
+Three guards stood at the Well in the first picture of every run, and all three were the same stone man.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **His army in more than one body.** Shields: the pile of slabs, one tall slab with a point, a millstone held on edge. Hounds: a third with ears and a tail that stands up, a third with slabs along its back. Slings: the spoon, or a fork over the other shoulder. The Well's guards: a slab before one arm, a stone on a pole, a flat stone for a hat. Wardens: some still carry the stone over a door. Same joints, Health and pace, and each still known by what its sort is known by | `art/blender/kit_army`, `army` in `kit_figure_tuning.tres` | "Further model/map work" (2026-12-29). The enemies have had it since v2.51 |
+| 2 | Who gets up has the body that fewest of its sort on the map have, so three of a sort are never two alike. Not by a hash like the enemies': there are three to eight of his, and two alike beside each other are seen at once | `KitFigures.next_body`, `KitRun.add_unit` | |
+| 3 | One that a lantern gets up again, or that he left on one knee on this map, is the same one | `SummonKit.wake`, `KitRemains` (`body` in what is kept) | |
+| 4 | On Roshar whoever guards a town is a person with a spear, as before | `KitFigures._ally` | |
+| 5 | **After a Well that closed at a station the end screen has a row to his stations.** | `KitMenu._on_ended` | Where two are open, he got to the other one only by way of the start screen |
+| 6 | It is dark while the map loads that he picks on the start screen, too | `KitMenu._go_to` | The old one stood still under it |
+| 7 | **Under "The Well closed" it says why**: "You were far from the Well for 38 of the 51 who got in", or that he was down for most of them (far: more than `watch_far`, 40 m). After it, what would help, by the kit he has: "Soldiers you send there stay there." If the Thunderclast struck the last blow it says how much of its Health was left. Nothing where nobody counts, on Roshar, or if most of them got in past him | `KitMenu.why_closed`, `KitRun.got_in_far`, `got_in_down`, `KitText.GUARDS` | The kit bot with slow hands Held every station but The Quiet Field, where the Well went from 76 to 0 % in seven seconds while it stood 110 m off. The screen only said how many got in |
+| 8 | **Whoever stands at the Well stays there when he sends the others off** (his place within 18 m of it). Call brings them back, and he can send all of them to the Well at once. If nobody stands anywhere else, those go. My idea, not ruled: until now Send took everybody, so he couldn't leave some behind | `SummonKit.who_goes`, `at_well` in `kit_summon_tuning.tres` | Row 7's advice was not true without it: the next Send took them away again |
+| 9 | The Quiet Field says so before he begins: "… nobody warns you about the Well. Leave soldiers there." Its crowd stays 0.6 | `KitText.STATIONS` | Slow hands (`--beat=1.2`) Held it 4 times of 11, more seldom than any other station. With three soldiers left at the Well (`--set=bot.leaves=3`) 6 times of 6 |
+
+### v2.68 — 2026-12-30 (P2-154: from one run to the next)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **"Go again" after a run in free play begins it at once**, on the same map with the kit he began with, or with everything. The start screen has a row of its own there | `KitMenu.go_again`, `KitRun.began_with` | It led to the start screen, where he had to pick the same thing once more. At a station it always began at once |
+| 2 | **"Start over" in the pause starts over**: the same run in free play, the same station with the same things he does without, the same place on the whole way, without the same things and with as much in the Well as there is by then. "Start screen" is a row of its own; both take two presses. The lane map stays as it was, and so does practice | `PauseMenu._leave`, `UiText.PAUSE_ROWS` | It said Start over and went to the start screen from everywhere |
+| 3 | **Dark from the press until the next map stands, then up over 0.3 s** | `KitCurtain`, `KitRun.leave` | The old picture stood still while the next map loaded, and that map's first picture was a bright daylight sky: nobody had set its light yet |
+| 4 | **The ground is measured before the start screen stops the game** (at most 30 ticks more) | `KitMenu.ask_start`, `KitRun.has_ground` | It takes a fifth of a second and comes at the third tick. From the second run on the game stood still by then, so it stopped him at his first step: 230 ms, now 13 |
+| 5 | In practice the bar at the left fills until the next one comes and says so. While one is there it says how to stop | `KitPractice.again_share`, `KitText.PRACTICE_BAR` | Somebody who had never seen the game waited after the first one fell, and didn't see a way out |
+| 6 | His kits in the corner keep their width (136 for the line under them) | `KitHud.LIGHT_WIDE` | They were up to 19 wider or narrower with every wave |
+
+### v2.67 — 2026-12-30 (P2-153: nothing moves in jerks)
+
+Measured with four pictures to a tick, on what everybody and everything visible did in each.
+A screen with 60 pictures a second has one to a tick and shows only rows 3 and 4.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The Thunderclast that runs and the one from below are drawn once between two ticks, not twice.** They stood in a node that already is, and added the same way again: a step and a half forward, then half a one back, at every tick | `KitRam`, `KitGrasp`, `KitClast._here` | On a quick screen they shook as they came |
+| 2 | **What shows where something of his would go or stand is worked out in every picture**, after the camera has moved: a throw's ring, a wall's places, his army's, a tower on its way | `KitAims`, `Kit.shows` | They came at the ticks. The view turns in every picture, so the rings hung behind it |
+| 3 | **The name and picture over an elite, and the dark spot under everybody, are where they are drawn.** They went by the swarm's steps, 30 a second, and ten while he looks from above | `SwarmServer.get_enemy_seen`, `KitFoes.seen`, `KitEliteMarks`, `KitPlace` | A name jerked over somebody who ran evenly |
+| 4 | The swarm goes on evenly between two ticks while the world is slow | `SwarmServer._seen_alpha` | It counted the time since the last tick as if the world went at its own pace |
+| 5 | Fingers that close, a step, the turn under the ground: between two ticks too | `KitClast.between` | They came at the ticks |
+| 6 | The red arcs round him, his face over him from far off, the light round him in the dark go with him as he is drawn | `KitLook.seen` | The same |
+
+### v2.66 — 2026-12-30 (P2-152: practice on every map, and quicker)
+
+Found by somebody who presses everything at random, who practises now too (`--practice`).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **On a map with only round Fortresses, "Fortress" goes to one that has the other kind.** Nothing stood there, and the game went on with an error | `KitPractice.map_for` | Six of the maps have round ones |
+| 2 | **A Fortress and a Thunderclast have 0.7 times what the run's tuning gives them**, on every map (560 and 1,820). They had 1.8 times, what a run with everything from the start has | `KitPracticeTuning.stones`, `KitRun.full_health` | He uses one kit at a time there. My bot needed two minutes with one kit where it brought one down at all, and nobody learns from one try in two minutes. His fastest is the same thing on every map now |
+| 3 | **The line at the top says his name only where he has no bar** (the crowd, the ones with a trade). For the others "Practice", then "3 down" and his fastest | `KitPractice.has_bar`, `KitText.practice_aim` | "Duelist" stood on the screen four times |
+
+### v2.65 — 2026-12-30 (P2-151: from a closed Well to practice and back)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **When the Well has closed, the end screen has a row "Practice: Duelist".** It is the Thunderclast that got in, or whoever brought him down most; one of the many is "A crowd". None if nobody did, none after a run he Held, on Roshar, on the whole way, or where nothing has its name | `KitPractice.due`, `KitMenu._on_ended`, `due_downs` | He has just been told who it was. Until now he had to know that there is practice, and find it |
+| 2 | **The pause in practice has "Back to The Shelf"** if he came from a station: that station once more, as he played it | `KitPractice.back_to`, `KitMenu.back_to_station`, `PauseMenu._show_practice` | One minute with the one who beat him, then the next try |
+| 3 | In practice "Start over" says where it goes, to the start screen, and needs one press | `PauseMenu._called` | There is no run he could end by mistake |
+
+### v2.64 — 2026-12-30 (P2-150: practice, one fight at a time)
+
+Faults, found by pictures of the new screens and by pressing every button of his and then picking somebody else.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Nothing of his stands there for the next one.** A cloud of spores was still there, and a giant came apart into its four soldiers as he was taken away with the rest | `PlagueKit._reset`, `KitRun.clears_away`, `SummonKit._on_unit_gone` | Whoever comes next was ill before he had done anything, and his time was no time of his |
+| 2 | **At the top there is only the bar of the one he practises on**, none for a crowd or for those with a trade, and nobody tells him that he can hurt the Thunderclast now | `KitHud._leave_out` | The Well takes no harm there, and the others do nothing |
+| 3 | A picture has a number only where a key picks it, so the tenth and the eleventh have none | `KitMenu._tile` | |
+| 4 | **He comes back before the stone he practises on**, not at the Well | `KitPractice._on_came_back` | It can be ninety metres off, and he wants to try again |
+
+### v2.63 — 2026-12-30 (P2-149: what he has is safe)
+
+A fault, found by reading. His file was emptied and then written, so a game or a computer that died in that moment took everything he had Held with it. A file that couldn't be read was dropped without a word, and the next save wrote over it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **What he has is written beside the old file and then takes its place.** One of the two is always whole. The one before it stays as `meta.json.before` | `SaveFile`, `MetaState.save` | Hours of a story are in it |
+| 2 | **A damaged file is put aside** (`meta.json.broken`), and he has the one from just before it. The start screen says so until he begins a run | `SaveFile.read`, `KitText.DAMAGED` | He should know, and somebody can still look at it |
+| 3 | His settings and the controller's are written the same way | `PlaySettings`, `PadSettings` | |
+| 4 | **A save of another build** can name a memory, a station or a way this one doesn't have. Those go, and all the rest stays | `MetaState._forget_unknown` | The stations screen didn't come up with such a name in it |
+
+### v2.62 — 2026-12-30 (P2-148: what he feels of his own blows)
+
+My idea, after "tight tight tight". Not ruled. `on = false` in `kit_feel_tuning.tres` takes it away. I measured all 18 buttons in practice: the blow and its sound come in the same frame everywhere, but nine of them gave nothing back to the view or the controller, among them Meteor's fist, a thorn in an eye and a chain of forty bursts.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The view and the controller shake a little** with his fist (0.18, 0.02 more for each one more it strikes), the spikes, the bolt, a thorn as it goes (three times as much when it is drawn all the way) and in an eye, each burst of a chain, and a Cairn as it stands. A landing, a wall or a Fortress shake it two to four times as much, as before | `KitFeel` (`run.feel`), `kit_feel_tuning.tres` | He should know in his hands that he struck |
+| 2 | Many in a row don't add up: these alone never shake the view above 0.42. A burst 45 m off isn't felt | `top`, `far` | Forty bursts had it at 0.9 |
+| 3 | **Everything stands still for two frames** when his fist, the spikes or a thorn in an eye strike somebody (0.02 to 0.03 s). A landing has had 0.09 s at the most since v1.54 | `stops` | A blow with weight |
+| 4 | **Four strokes round the mark** say that he struck somebody, longer and in the kit's color when one of them went down | `KitHud.KitCross` | With a crowd before him he couldn't see which |
+| 5 | None of it for a kit on auto, his soldiers or a tower | `KitFeel`, `PlagueKit._by_him` | It would shake for things he didn't do |
+
+### v2.61 — 2026-12-30 (P2-147: practice)
+
+My idea, after "we still want those basic loops and QoL/UI to be tight tight tight". Not ruled. `on = false` in `kit_practice_tuning.tres` takes it off the start screen. Until now somebody who wanted to try one thing on a Duelist had to play for some minutes until one came.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A row "Practice" on the start screen** leads to eleven tiles with their pictures: a crowd, the five with a trade or an elite's name, both Fortresses, the three Thunderclasts. Under them: what to do about the one he is on, and his fastest | `KitMenu.ask_practice`, `KitText.PRACTICE`, `FOES` | Pictures, not a list |
+| 2 | **It stands before him within a second**, 19 m off on a road and in his view, or he stands 24 m before it. He begins 34 m from the Well, so nobody is in it before he has struck once. The crowd is fifty without slingers, who would keep their distance and never let it end. He has all four kits with everything. The kits he has put away do nothing by themselves until he says so | `KitPractice` (`run.practice`), `kit_practice_tuning.tres` | It is about him. An elite there has as much Health as the first one of a run, since he is alone with one kit: in 1,026 runs of the bot half of the Duelists were down within 29 to 35 s, whatever kit he had in his hand |
+| 3 | Once it is down he reads how long it took ("6.4 s, your fastest"), and after 2.2 s there is another. After a Fortress or a Thunderclast (5 s) he begins again where he stood, with the same kit in his hand. The line at the top counts them: "Duelist: 3 down.  Your fastest: 6.4 s" | `KitPractice.tick`, `KitText.practice_aim` | Again at once, and a number to beat |
+| 4 | No wave comes, the other Fortresses don't throw, and nothing takes anything off the Well: whoever gets in is gone and has no time. A Thunderclast gets up by itself after 25 s, walks to the Well and strikes it for nothing | `KitRun._send_waves`, `_hurt_well` | He can try things as long as he likes |
+| 5 | "Someone else" in the pause leads back to the tiles, and whom he picks there stands before him without a new map. The round Fortress isn't on every map: then the first map that has one is loaded for it | `PauseMenu`, `KitPractice.map_for` | |
+| 6 | **It is no run.** No log, nothing for his next kit, no light, nothing left on the map, no hint used up: whatever he is told for the first time he is still told in his first run | `MetaState.hints_rest`, `KitRun.begin(…, for_practice)` | |
+| 7 | How many of each he has brought down, in runs too, is on its tile ("31 down"). Those he hasn't met in a run have a dark picture and no name, and can't be picked. While `try_on` is set (v1.90) testers can pick all of them | `MetaState.downed`, `practice_best`, `KitPractice.is_met` | A little to collect |
+| 8 | On the start screen the map and how long a run goes on are one line, and Practice, Settings and Quit the next | `KitMenu.ask_start` | The first two are about the run he picks above |
+
+### v2.60 — 2026-12-30 (P2-146: up on a Thunderclast that walks)
+
+My idea, after his "ambitious and out-of-the-box". Not ruled. `on = false` in `kit_ride_tuning.tres` takes all of it away. Until now a Thunderclast that walks was something to run beside and hit. Now it is somewhere to be.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **He gets up on it.** By coming down on it, or by coming up through it from under the map, which costs it 40 more. Every kit can. It carries him, he can go about on its back, and he doesn't run off its edge by accident: a leap or the way under the map takes him off | `KitRide` (`run.ride`), `kit_ride_tuning.tres` | The three layers are what this game has and others don't. Here all three are used on one enemy |
+| 2 | Whatever hurts it hurts it half again as much while he is up there, his kits on auto and his army too | `KitFoeStone.ridden`, `takes` | Being up there is worth the way |
+| 3 | **What it does goes where he looks.** The first one's stones come down there and strike its own people (40, and they fly). Such a mark, and the lane it runs down with him, has the colour of the kit in his hand: only violet ones are to get out of. The one that runs goes that way, 22 m at once and at most 75° off its road, with him on it | `KitRide.throws_to`, `runs_to`, `KitCharge` | Their strongest one works for him for five seconds |
+| 4 | If the one that runs meets stone it is stuck as ever (v1.99), and he flies on over its front | `flings_on`, `flings_up` | |
+| 5 | **After five seconds it throws him off**, for the last one it shakes. He goes about 12 m up, unhurt, and as Meteor he can come down on it from there with all of it | `holds`, `shakes`, `throws_up`, `MeteorKit.came_off` | A rhythm: up, hit, thrown, down on it again. A beginner's first good landing with no aiming |
+| 6 | With nobody of theirs under the cursor what he throws from up there goes into its neck, since he can't look at what he stands on | `KitRide.at_neck` | |
+| 7 | He is told once, on a card the first time one walks, right after the one about the Well and before all that wait: "Get up on it". Up there the line at the top says "You're on its back. Its stones go where you look." (or "It runs where you look."). The first two times it shakes: "It's throwing you off". How to get out of the way of the one that runs he is told only while he stands before it | `KitText.RIDE_CARD`, `RIDE_AIM`, `RIDE_SHAKES`, `KitHabit.told` | |
+| 8 | How many its stone struck pops up where it came down, and the most in a run can be the film beside the end screen ("12 under a stone", each worth 1.3 like a wall's 1.2) | `KitMoment.THEIRS` | |
+| 9 | Six remarks as he gets up there and six short talks after a run in which he was up there again and again (blind round v166: the remarks 10 and 30 of 100 for a model's by Haiku and Sonnet, the talks 45 and 30. Two talks out, two changed) | `bark.up_on_it`, `was.on_it`, `KitNoticed.ON_IT` | |
+| 10 | A tower the Earthshaper raises by himself comes up nowhere near him, measured along the ground: he may stand high above it | `EarthKit.help` | It threw him off the Thunderclast |
+
+Not on the one that comes up from below (v2.00): it is under the ground half of the time and has a way of its own to be broken open.
+
+Bot, somebody's very first free run (Two roads, two kits), the same seeds as v2.59: hands of 0.45 s Held 6 of 6 where 4 of these 6 were before, up on it five to eight times for 15 to 28 seconds, and it never got to the Well. Slow hands (1.2 s) 2 of 4, 1 of 4 before. A first run with three kits 3 of 3. All nine of his stations and all five on Roshar, one seed each, Held. Two strangers (Sonnet, Haiku) looked at seven pictures of it: both knew how he got up there and what he can do there. "It throws where you look" was changed after one of them asked what it throws. `--set=bot.rides=false` is the bot that doesn't know it.
+
+### v2.59 — 2026-12-30 (P2-145: a Thunderclast at the Well has to strike it three times)
+
+My idea, not ruled: it changes how a run ends. `stone_blows = 0` in `kit_run_tuning.tres` takes it back.
+
+Found with the bot in somebody's very first free run (two kits). In three of six runs the Thunderclast walked into the Well with 653, 123 and 60 of its Health left, and the run was over at once with the Well at 93 to 100 %. A Well that he had kept whole for six minutes was worth nothing in the last second.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A Thunderclast that gets to the Well stays there and strikes it.** Each blow takes a third of a whole Well, three of its nine stones, the nearest first. The first comes after 2.4 seconds, the others 3.3 apart, so a whole Well gives him nine seconds more and one with a third of it left gives him two | `KitRun.breaker_at_well`, `_strike_well`, `stone_blows` and three more in `kit_run_tuning.tres` | What he kept of the Well is worth something at the end, and the last seconds are his to turn |
+| 2 | He can hurt it there like anywhere. It throws nothing at him meanwhile. If it comes down between two blows the run is Held | `KitRun._run_slams` | |
+| 3 | All three kinds do it with their own body: the first one's arm comes over, the one that runs puts its front into the Well and pulls it out again, the one from below closes round it. That one lies open for a while after it has come up (v2.00) and strikes only after that | `KitClast.winds_for_well`, `strikes_well`, `KitRam`, `KitGrasp` | He sees from afar what it is doing |
+| 4 | Nobody has to guess. As it gets there: "It's at the Well". At the top, in red: "Bring it down now. 2 more blows and it's over." On the Well's bar the part beats that the next blow takes, from the moment it is near. Where nobody counts there is no number, and where nothing warns him (v1.66) nothing does | `KitText.STONE_THERE`, `AIM_WALKS_THERE`, `KitWatch` | |
+| 5 | The card for the first time it walks: "At the Well it breaks a third of it with each blow. You can hurt it on the way there, and while it stands there." It said that the run is over as it gets there | `KitText.walks_card` | |
+| 6 | Five new shouts of Toa'uma's and Taln's, three on Roshar (blind round v165, eight of them on a sheet: Haiku 20 of 100 for a model's, Sonnet 57; three that sounded like one or weren't clear are out, two were changed) | `bark.stone_there`, `past.stone_there` | |
+| 7 | "The Thunderclast got into the Well" at the end, and what they say about it, only if one of its blows was the last | `KitRun.stone_got_in` | |
+
+Not on The Pass (v1.77), where it takes some of Auntie's people and stands for a while, as before. A town on Roshar takes three like the Well.
+
+Bot, somebody's very first free run (Two roads, two kits, hands of 0.45 s): Held 6 of 12, and 2 of the 6 same ones before it. One of the six was turned at the Well, with 110 of its Health left as it got there. The six that closed had it there with 300 to 700 left. With a tenth less Health on the stones 4 of 12, so that isn't what decides it, and it stays as it is.
+
+### v2.58 — 2026-12-30 (P2-144: a run in free play that goes on until the Well closes)
+
+My idea, after his "progression is the second priority" and "ambitious and out-of-the-box". Not ruled. Every other run ends with its Thunderclast. This one asks how many.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The start screen has a row "Ends: a Thunderclast falls". One press, and it says "Ends: the Well closes".** The line over the kits says what that means, and his longest on this map stands under it. It stays as he set it. Never at his stations nor on Roshar | `KitMenu._how_long`, `MetaState.goes_on`, `KitOnward` | A run of free play was over just as he had everything. The choice is one row, not a mode with a menu of its own |
+| 2 | A Thunderclast that comes down ends nothing then. Whoever is left of theirs is gone, and nobody comes for 14 seconds. What is left of it goes into the ground, a heap of its stones stays on the map for the Earthshaper (v2.08) | `KitOnward.takes`, `KitRun._goes_on`, `KitRemains.leave_heap` | He sees it lie there, then he has a moment |
+| 3 | **After five seconds the Fortresses come up out of the ground again, one after the other, and behind them the next Thunderclast**, on its knees. Until one stands nobody can hurt it. The swarm goes round it from then on. Where a ring turns (v2.56) it is theirs again and whole | `KitOnward._raise`, `KitFoeStone.come_up`, `KitTurns.give_back` | Their side of the map grows back in front of him: its light comes back into the cracks and its columns |
+| 4 | **If Taln stands where one comes up, it throws him 11 m into the air**, unhurt. His soldiers go to the side, a wall or a tower there breaks | `throws_up` | The places are known, so as Meteor it is a start for a landing |
+| 5 | The next Thunderclast is of another kind: the one that throws, the one that runs, the one from below, in turn, beginning with the map's own | `KitOnward.next_kind`, `KitRun.make_clast` | Three to learn, and one run shows all of them |
+| 6 | Each time Fortresses and Thunderclast have 25 % more than the time before, and 25 % more of theirs come | `kit_onward_tuning.tres` | It has to end |
+| 7 | **The waves begin lower again after each**: the first one is as big and as strong as about the tenth of any run, six later for each one more that fell, and they grow from there | `KitOnward.counts_as`, `KitRun._send_waves` | Waves get bigger and stronger by their number (v1.54). That number went on: in the second round 60 to 160 of them were there at once, against 50 in the first, and a bot took eight minutes for one Fortress |
+| 8 | Some of the Well comes back over six seconds, in whole stones of its nine: three after the first Thunderclast, then two, one, none. They stand up again and have their light | `KitOnward.well_back`, `KitWell._come_back` | With the same amount each time a bot with all four kits went on for 40 minutes and seven Thunderclasts |
+| 9 | Each time he gets another kit, up to four, where the map takes more than one, and every kit can go one step farther up than in another run | `KitProgress.goes_on` | Without steps nothing new came after ten minutes |
+| 10 | One of the nine lights behind the map goes out for each, while he plays. None comes back at the end, unless none fell | `KitOnward._turn_a_light` | A run like this always ends with the Well dark |
+| 11 | The bar at the top says "Thunderclast 2". As one falls: "That's one down. The Well gets 3 stones back" (or "nothing back now"), and from the second on that it is his most here. As they stand: "The Fortresses stand again, with another Thunderclast" | `KitHud`, `KitText.ONWARD_FELL` | |
+| 12 | The end screen has the Thunderclasts as the first of its three big numbers. His longest on each map (how many, then how long) is under the maps and among what he did best. It is written down as each one falls, so quitting in the middle takes nothing from him. With one down it counts as a run he has Held for the kits of the next | `KitMenu.end_facts`, `MetaState.longest` | |
+| 13 | A sound for what comes up: stone that drags for two seconds and stands | `comes_up` in `art/sound/kits` | |
+
+Bot on Two roads, as somebody who has Held two runs (four kits by the end), one or two runs a line, so only a rough idea:
+
+- Waves whose number goes on, 25 % harder each time: none or one down, closed after 8 to 13 minutes, the second round eight minutes for one Fortress.
+- Waves that begin lower again (#7), 20 % harder each time, four stones back at first: one, two, and more than four down, after 19, 25 and more than 30 minutes. With all four kits from the start seven down after 34 minutes and still at it. Too long.
+- So 25 % and three stones. `--onward`, `--limit=3600`; `--set=onward.<key>` changes one number.
+
+### v2.57 — 2026-12-30 (P2-143: what two strangers didn't get on Turning walls)
+
+Two judges who know nothing about the game looked at eight pictures of a run on the new map.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **He is told while he stands where a stone comes in**: "A stone comes in here. Get out of the gap", in the place where warnings stand, once each time a ring goes. It goes away as soon as he is out | `KitTurns._tell_him`, `KitText.RING_COMES` | Asked how they would know that a ring is about to go, both said they didn't. It shakes, but he looks at whoever comes through |
+| 2 | The card says what a ring does: a stone comes into each gap, strikes any of them in there, and throws him. And a ring he takes: "The outer ring is yours. It goes when they stand in a gap" | `KitText.TURNS_CARD`, `RINGS` | "It gets whoever does", "it turns on them now": crushed, pushed, turned against? |
+| 3 | **The camera goes through a Fortress and the Thunderclast at his back** as it does through Auntie (v2.43): they get a hole he is seen through. It stays 4.4 m behind him there, before it was 2.6 m at a Fortress and less than 2 m between the Thunderclast's legs | `KitCamera.opens_up` | "My own character's giant back covers the lower left and the kit list" |
+
+### v2.56 — 2026-12-30 (P2-142: Turning walls, a map whose walls go round)
+
+A free-play map, my idea after his "further model/map work" and "ambitious and out-of-the-box". Not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Two rings of stone stand round the Well, nine places and eighteen, and some have no stone: the ways in.** With the waves a ring goes on by one or two places, the inner one against the clock and the outer one with it, and the ways go along. Each second wave turns the outer ring as they get to it, the others the inner one | `KitTurns`, `KitRing` (`rings` in a layout), `KitRingStone`, `kit_turns_tuning.tres` | On every other map the ways they come are fixed. Here he has to look again with each wave, and a spot that was good is not for long |
+| 2 | A ring says it before: it shakes for four seconds, light comes into its cracks, and teeth lie where a stone will come in. The first time a card says what it does | `KitTurns.warn` | Whatever hurts says so first (v1.66's gates) |
+| 3 | **Whoever stands in a gap when it goes is caught by the end of a stone**, theirs and his alike: theirs take 90 and are pushed on, his soldiers are pushed out, walls and towers of his there break. He himself is thrown in toward the Well and loses no Health. On top of a stone he rides round with it | `KitTurns._catch`, `_carry_him` | A thing to use: hold them up in a gap and wait |
+| 4 | **Each Fortress turns one ring** (both are the kind whose stones go round, v2.05). **Once it is down that ring is his**: its cracks shine white, and it goes on by one place whenever four of theirs are in its gaps, not while he stands in one, and not again for nine seconds. He is told which one he took | `KitRing.road`, `KitTurns._go_for_him`, `KitText.RINGS` | So which Fortress comes first is a choice, and what he gets for it can be seen. A ring that only stood still from then on was no more use, and both stood after two minutes |
+| 5 | The Thunderclast (the one that runs, v1.99) goes straight for the Well and **through both rings**. What it breaks stays broken, and is one more way in. Running at him into a stone of a ring it breaks that and is stuck as at high ground | `KitMapLayout.breaker_points`, `KitTurns.go_through`, `KitCharge` | The rings are theirs, not a wall for him to sit behind |
+| 6 | The roads lead in by whichever ways are nearest to their Fortress now, for the Well's guards, the small map and the plan | `KitTurns._lead_the_roads`, `way_in` | They walked into the stones |
+| 7 | Its land: flat round stones in piles and on their edges, cracks in wide rings, and nine millstones on one another behind it, each with a piece out of it and a light in there | `lands/turns.tres`, `KitDress` (`MILLS`), `kit_lands` | Every map of Braize has its own (v2.10) |
+| 8 | Nothing he leaves on that map is kept where a ring goes round | `KitRemains` | It would stand inside a stone |
+| 9 | Three sounds of its own: a ring that shakes for four seconds and gets louder, one that goes, somebody caught. One that is his doesn't shake, it goes after 0.4 s | `ring_shakes`, `ring_goes`, `ring_caught` in `art/sound/kits` | He has to hear it behind his back |
+| 10 | Fewer of theirs come than on Two roads (`crowd` 0.9), the Fortresses and the Thunderclast have less Health (0.8), and it walks slower (0.7) | `turns.tres` | They stand at two sides of the Well and it is close to everything. With all of theirs a bot Held none of five and the Well closed a minute after the Thunderclast got up. With 0.8 and 0.7 it was 8 of 8 with good hands (three to five minutes), with these numbers 4 of 4 with slow ones |
+
+### v2.55 — 2026-12-30 (P2-141: what two strangers didn't get on the newest screens)
+
+Two judges who know nothing about the game looked at eight pictures: a run with all four kits, the Well from both sides, the pause, two end screens, the stations and the wall of best moments.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The first time one of the Well's nine stones goes dark a card says what that means**: they got a ninth of it, and it is on the side they came in on. Once ever, and not where nobody counts for him | `KitWell.went_dark`, `KitText.WELL_STONE_CARD` | "They could just be decoration", 30 % sure at best |
+| 2 | On the end screen he put out one of the nine lights up there. Before, one "went out" | `KitText.LIGHT_OUT`, `LIGHT_LAST`, `LIGHT_BACK` | "This sounds bad, but it is listed under winning". Since v2.54 a stone of the Well that goes dark is bad, so the two may not sound the same |
+| 3 | "New station: The Gates, with Earthshaper", "New: The whole way, all nine in a row", "111 m/s at a landing" | `KitText.GAIN_*`, `END_FASTEST_YET` | "The Gates is open" isn't English, nobody knew which way, and 111 of what |
+| 4 | Under each film of the wall it says what it shows in words, "nothing yet" where there is none. At the end of the whole way, where they are smaller, it is still the picture and the number | `KitMomentWall` | "11 of what?" |
+| 5 | Under the stations' pictures: Parting and Muster without their article | `KitText.STATIONS_SHORT` | The two names touched |
+| 6 | The pictures of the two mouse buttons are dark but for the one he presses | `things.txt` | At their smallest nobody could tell left from right |
+
+### v2.54 — 2026-12-30 (P2-140: the Well has a body)
+
+What the whole run is about was a flat pool with nine gray blocks round it. How much of it is left stood in a bar at the top and nowhere else.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Nine stones round the Well with its light in them.** Three kinds: slabs that lean outward (Two roads, Gates, Descent, The count), horns (Stones, Long view, Gaps, All round) and stumps of columns (Three roads, Field, Stair). None is in anybody's way, and one that stands before him is cut down to its foot | `art/blender/kit_well`, `KitWell`, `KitLand.well` | Art Direction: areas differ "from ground material, landform and Well pattern". Until now every map had the same Well |
+| 2 | **One goes dark for each ninth that is gone**: it burns in their light for half a second, goes out, leans farther out and is dark from then on, with a sound of its own. First goes the one on the side they came in on | `kit_well_tuning.tres`, `KitRun.got_in_at` | He sees from anywhere on the map how the Well is, and which side he left open. Also at the station where nobody counts for him, since he can count these himself |
+| 3 | Where all of it goes at once they go out one after the other, a quarter of a second apart. On the whole way as many are dark from the start as he brought along | `KitWell` | |
+| 4 | Only the look: how much each of them takes off the Well is as it was | | |
+| 5 | The best moment of a run (v2.53) is a Fortress only where he looks at it, from 32 m at most. The piece of the picture has both of them in it, and it goes on for 1.2 s, until it is down | `KitMoment`, `kit_moment_tuning.tres` | The first film of one was a dark heap far off, and nothing moved |
+
+### v2.53 — 2026-12-30 (P2-139: the best moment of a run, once more)
+
+The end screen was a list of numbers. Thirty of them under one landing was one line in it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The best moment of a run is filmed while it happens and goes on beside the end screen**, over and over, a third slower than it was. Which one: the landing with the most of them under it (six at least), the wall that crushed the most (five; each worth a fifth more), the sick ones that went off together (eight; each worth a fifth less), or a Fortress coming down where nothing beat nine | `KitMoment`, `KitMomentView`, `kit_moment_tuning.tres` | "Ambitious and out-of-the-box is the goal … a well-balanced visual UI that's not all text" (2026-12-29). My idea, not ruled |
+| 2 | Fifteen times a second a piece of the picture around him is laid on a sheet of twenty-four, on the graphics card. A better blow lets it go on for 0.6 s, then that sheet is kept and the other one is used. One pixel of the film is one of the picture, in a big window two by two | `KitMoment` | No picture comes back from the card while he plays |
+| 3 | **"Your best moments" on the stations screen**: a wall with the best one of each of the nine, all of them going on at once, the ones he hasn't got in the dark. Another one for the five on Roshar. A better one takes its place, Held or not | `KitMomentWall`, `MetaState.moments`, `<file>_moments/<station>.webp` | What he did at a place was a name with a mark. Now it is a picture of him there |
+| 4 | **At the end of the whole way the nine of that way** stand where the path stood | `KitMenu._march_ended` | All of it at one look |
+| 5 | Nothing of a tester's try is kept, nothing of free play. Beginning the story again leaves the wall as it is. Where nobody counts there is no number | `KitMoment.kept_as` | |
+
+### v2.52 — 2026-12-30 (P2-138: pressed once instead of held)
+
+Under the map he can stay as long as he likes, and with the sight he looks for his mark for seconds. Both took a finger that stays down, on Shift and on L1.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **A row in the settings: "Under and sight: hold the button" or "press once".** With the second a press is enough, and one more ends it. The game comes with the first, as he ruled it on 2026-12-25 | `PlaySettings.stays`, `KitHands._stays` | "QoL/UI to be tight tight tight" (2026-12-29). A finger that stays down is what most often keeps somebody from a game |
+| 2 | Space brings him up from under the map for good. A leap or a stone ends the sight as before | the same | Else he would go down again where he lands |
+| 3 | A press while he can't go under yet is forgotten | the same | Up to four seconds later he no longer thinks of it |
+| 4 | What he is told says "Press" and "Press it again" then | `KitText.PRESSED_ONCE` | |
+
+### v2.51 — 2026-12-30 (P2-137: a crowd of different ones, and up out of the ground at the end)
+
+Every walker was the same walker. A wave of thirty looked like one of them thirty times.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Three walkers, two runners, two brutes.** Each has kept another part of what it was: one tall horn and a spined back; a long face, a belt and nothing for a chest; a ridge and a tail; one horn and one great arm. Same joints, height, light, Health and pace, so a kind still reads as that kind | `art/blender/kit_foes`, `others` in `kit_figure_tuning.tres` | "Further model/map work" (2026-12-29). The outline is what differs, since a plate more on a chest is nothing at 40 pixels |
+| 2 | Which body somebody has goes by its number, through a hash and by no dice. Whoever isn't there at The Parting comes in the same bodies in the same parts | `KitFigures.dress`, `body_of`, `KitRun.send` | The same seed goes the same, and he can't tell by the body who is there |
+| 3 | Room for 512 layers of pictures, 256 before (128 MB) | `KitFigureTuning.layers` | Three bodies are three times the pictures. 136 of them round a camera that never stops turning for 30 s: 15,900 drawn; in the old room 29,500, since it threw away what it needed again |
+| 4 | **At the end of the whole way the ground is whole.** Nothing breaks under him any more, and if he has just fallen through he comes up | `KitStory.mend_ground`, `KitMarch.begin_quiet` | A run of random presses lay under the map there until it happened to press for it |
+
+### v2.50 — 2026-12-30 (P2-136: what each of his buttons does, in the pause)
+
+With four kits he has up to 25 things he can do. The HUD shows those of the kit in his hand, and what one of them does stood on a card once, the first time.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **The pause shows his buttons**: a row for each kit he has, a picture for each thing it can do with its key under it, then what it has without a key (the kinds in his army, the way he picked), and the three he has with every kit. The one he points at says below what it does | `KitButtons` in `PauseMenu` | His words of 2026-12-29: "a well-balanced visual UI that's not all text", "QoL/UI to be tight tight tight" |
+| 2 | None of it at The Unlettered Stair, where nothing has a name, and none at the end of the whole way | the same | It would tell him what he goes without there |
+| 3 | With five things or more to go without, the pause shows them in two columns | `PauseMenu.HERE_TWO` | So that both fit on 720 lines |
+| 4 | A page of its own has the screen to itself: the pause and the settings aren't seen behind it. Every panel lets less through | `PauseMenu._process`, `SettingsMenu._process`, `MenuLook.PANEL` | Halves of words stood round every page |
+| 5 | "it has none" for a controller without a gyro | `UiText.PAD_NO_GYRO` | It was cut off |
+| 6 | The kit bot says with `--pace` how long at a stretch nothing went on round him | `KitPace` | "They drug a bit" (2026-12-27). Over ten runs of the stations 4 to 23 % of the time, the longest wait 16 s, at the start as Summoner |
+
+### v2.49 — 2026-12-30 (P2-135: their talk without the comeback at the end)
+
+Judges of v2.47's stories named the same thing in most sheets: "neat last turns". 463 of 1,250 pieces ended on a line of at most five words after another line, and in part of them somebody only asked back what he had just been told.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **139 pieces stop before their last turn.** Where the first line says it all, it stands alone | the book, `bark.*`, `more.*`, the stations' own, `bet.*`, `was.*`, `left.*`, `land.*`, `light.*` and others | It is what they named. Four stories as a player hears them, judged blind: 24 of 100 on average over twelve sheets, none over 50, where it was 27 before. People's on the same day: 8, 8, 12, 22 and 22. So it did no harm, and the gain is small |
+| 2 | **54 more where somebody only asked back** ("What copper?") say it in one line or answer | mostly `part.*` and `way.*` | Half of the pieces about how he is by now had that shape |
+| 3 | What a call has to tell (where, which one, what helps) stays in its first line | | It is what he needs to hear |
+
+Not measured by a person. Seven pairs, ours beside another game's by people, names off: Haiku took ours for the model's in 1 of 14 readings (each pair both ways round), Sonnet in 7 of 7 ("uniformly polished").
+
+### v2.48 — 2026-12-30 (P2-134: what blows take off him)
+
+Art Direction, "Taln character art": "Aura, scars and armor wear accumulate as he survives and all reset on death". On the four-kit run he looked the same in the first second and in the sixth minute.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **Plates come off him.** What he has taken since he last came back is counted. At 120 the lower two plates of his shoulder, the plate on his right thigh, a kneecap and a corner of his breastplate fly off, at 300 most of the rest. Then he has a shard of the breastplate where the gem sits, both shoulders bare, one greave, rags, and eleven more scars, which light with his speed like the old ones | `KitWear` (`run.wear`), `kit_wear_tuning.tres`; `art/blender/taln_worn` | The Art Direction asks for it, and it is seen from behind, where he is looked at |
+| 2 | When he goes down and comes back he is whole again, and it is counted from there | the same | "All reset on death". Nothing of it is kept from one run to the next, so it says nothing about how far he is in his story |
+| 3 | On the whole way it goes along from one place to the next, since that is one long run with one Well | `KitMarch.State.took` | Somebody who never goes down gets to his wall in rags |
+| 4 | The pieces fly off to the side they were on, fall, bounce once and lie there for 25 s. They are in nobody's way. A sound of its own | `KitRubble`; `plate_off` in `art/sound/kits` | One sees that something went |
+| 5 | It only shows: his Health, his speed and what a blow does are as before | | A blow has its price already |
+| 6 | One of them may say something about it, 14 pieces in three pools, only while it is quiet and within 12 s | `wear.1`, `wear.2`, `wear.whole` in the book | Blind-tested: 14 of 100, mixed with older ones 10, people's 18 |
+| 7 | Of what he remembers they go on with the talk that is nearest to being told far enough to give up. The station's own comes before it only until it is begun | `KitTalk.open_talks` | In one of two played stories the first memory came after the fifth station instead of the third: with one piece to go, two other talks were begun first |
+| 8 | Not on Roshar: there he has another body (v1.74), and that one stays whole | `KitWear.is_on` | He is remembering it |
+
+Measured with the bot (hands of 0.8 s) at the nine stations: he takes between 30 and 412 a run without going down. Eight of nine runs saw the first of it, three the last.
+
+### v2.47 — 2026-12-30 (P2-133: how he is by now, and three more strangers)
+
+Narrative Bible §2.3 has four movements: duty, realization, instrumentality, erosion. On the whole way they were there from the seventh place on. At the nine stations most of what a player hears (calls, remarks, stories) was the same at the first and at the last.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | **How he is by now**: 33 pieces in four pools that come in the order they are written, one from the second quiet moment of a run on, then one after every four. With 0, 2, 4 and 6 stations Held the next pool begins. He leaves a side clear for Chana and wants to tell Ishar in order. Then he stops doing both, and works out how he gets round by himself. Then he sleeps while he walks and speaks of his own foot as somebody's. Last he says things over to nobody, out of order: nine of copper and one of tin, spears first, how far from the river. Toa'uma knows them by heart before he does | `KitTalk.PARTS`, `part`, `part_from`, `part_first`, `part_every`; `part.*` in the book | §2.3: "The player recognizes them before he does." None of it is canon text. Blind round 155, three sheets of fourteen: 14, 16 and 18 of 100 for a model |
+| 2 | The last of them begins again once all of it is said. On the whole way there is one piece of it, and on Roshar none | the same, `way.deep` | It is what he says over |
+| 3 | **The pause says where he is and what he goes without there**, with the pictures the HUD has: a line for each, or on the whole way with more than three of them only the name of each | `PauseMenu._show_here` | The third stranger at the ninth place of the whole way: eight pictures of 16 pixels, "none of them explained" |
+| 4 | Where nobody counts he is told now that the Thunderclast has got close to the Well, without a number: "It's nearly at the Well. Stop it", and Toa'uma calls. On the whole way at every place. At The Quiet Field nobody warns him, as before | `KitStory.tells_of_stone`, `KitWatch`, `KitText.AIM_WALKS_NEAR` | A quarter of an hour ended while Toa'uma told him how to get past the stones of a Fortress |
+| 5 | With less than 35 of 100 left the Well's bar says how much, in red | `KitHud._show_well`, `KitText.WELL_LOW` | "A tiny stub without a number": the run was over and he had looked at the Thunderclast's metres |
+| 6 | Nothing asks him to pick something while they are getting into the Well: a quiet spell begins once they aren't, or after 28 s as before | `KitProgress._look_for_spell` | A card with two ways to throw himself came up in the middle of it |
+| 7 | "3 sick" for "3 of theirs ill", and sick everywhere. "You keep your speed, 2 in a row". "6 of them burst". "Can't be hurt with this one now". "You won't get through that stone he has in front". "From The Shelf" says that it is all nine once more | `KitText`, the book | Of whom? Two of what? Leave what? |
+
+### v2.46 — 2026-12-30 (P2-132: talk that isn't all one shape)
+
+What a player hears in a whole run was 34 of 100 for a model (blind round 140), with people's games at 16. The reason each time: "every exchange equally clipped, deadpan, neatly capped".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | About 340 of the 1,200 pieces written again in place: calls that aren't urgent, remarks, what he finds again, memories, the whole way, bets, lights, lands, and 62 pieces of the stories. A long line second or in the middle, two of them talking past each other, one line alone, a plain dull answer. Urgent calls stay short | `KitTalkText.BOOK` | On their own (rounds 143 to 146, 150, 151): 19 of 24 sheets got 8 to 30 of 100, five 55 to 68. Those were full of "and, and then" up to an odd last detail, so 28 pieces were made plainer |
+| 2 | One of them only asking back ("What hat?") in 146 pieces instead of 246 | the same | The strict judges named that rhythm most |
+| 3 | "Begin the story again" says on its row what it clears | `KitText.STORY_AGAIN_ROW` | A stranger only found out on the next screen |
+| 4 | "2 waves, then quiet" | `KitText` | "A break for whom?" |
+
+Measured after it, two whole stories by the bot, calls included (round 147): 12, 18, 18, 18, 18, 22, 22 and 45 of 100, none of eight over 50. People's games: 8, 12, 12. **Side by side with a game by people it is still found**, 11 of 15 times (rounds 148, 149), 6 of 7 (152) and, with every name taken off, 7 of 7 (153). The reason there: ours is polished and even, the other has slips and loose jokes.
+
+### v2.45 — 2026-12-30 (P2-131: the screens between two runs, and The Pass)
+
+A stranger got the pictures of all fourteen screens between two runs, in the order somebody comes to them, and said for each what they would press and why.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Where he can give up a memory it stands beside its row how he told it, up to eight lines. The same where one comes back | `KitMenu._tell_beside`, `beginning_of` | The worst of the fourteen: "a permanent sacrifice with no description of what is lost" |
+| 2 | "One kit hits harder for good, and you forget it. Toa'uma won't. Hold the Well at a station you go back to, and you remember it" | `KitText.GIVE_LINE`, `GIVE_LINE_BACK` | "Know what?" And nobody said that it can come back |
+| 3 | The ten stones have a name, "What you remember", and those he hasn't told yet are light enough to see | `KitMenu._stones`, `MemoryStones` | "Completely opaque", on four screens |
+| 4 | A key to the plans of the maps: Fortress, Thunderclast, the Well, lights that still burn | `KitPlanKey`, `KitText.PLAN_KEY` | "I can't tell them apart" |
+| 5 | On the whole way a card's foot has two rows, and what is next wraps | `MenuLook.card`, `KitMenu.ask_without` | "Meteor hits a third harder" ran out of its card, and Plaguebringer by a good deal more |
+| 6 | "Hold the Well, and a memory comes back to you." "You play this run with two kits. Break a Fortress, and you pick the second." How long the whole way takes and that he can stop after any place | `KitText` | "Hold it": what? "On the way": when? |
+| 7 | **The Pass**: `tougher` 1.3 (was 1.6) | `stations/pass.tres` | The bot Held 1 of 4 with everything newer than v1.91, now 3 of 4 with 86, 91 and 100 of 100 people there |
+| 8 | 53 more pieces of talk for the nine stations (`begin`, `fortress`, `held`, `closed`), each in another shape, and eleven older ones written again | `KitTalkText.BOOK` | What a player hears in a whole run (blind round 140, calls too): 34 of 100 for a model against 16 for people's games, because "every exchange is clipped and neatly capped". The first draft of the 53 all had one shape, a long line and a short capper (round 141: 22, 68, 18). The second: 22, 30, 12 on sheets of their own, 42, 62, 17 mixed with the game's older ones |
+
+### v2.44 — 2026-12-30 (P2-130: The Long Watch, The Gates, two runs on Roshar, and 116 pieces of talk)
+
+Four more strangers, one each, got the pictures of a whole run at The Long Watch, The Gates, Eleven Years and The Night Before. All nine stations and all five runs on Roshar but The Shelf have been looked at like this now.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Once a run is over nothing says any more what he should do | `KitRun.aim_text`, `KitHud` | "Bring it down. It has 71 m left to the town" stood over the Thunderclast as it lay there |
+| 2 | "An eye opens on your left. Shoot it", for the nearest one only, and neither that nor its arrow with a wall between | `KitRun.has_a_shot_at`, `KitEyeMark`, `KitText.EYE_OPENS` | One stood before a wall and was told to shoot an eye, another saw none anywhere |
+| 3 | At a town the end screen says "The town stands" or "They took the town" | `KitText.TOWN_HELD`, `TOWN_CLOSED`, `KitMenu` | "The Well stands", and there was none |
+| 4 | The first bet's card comes at once, before whatever else waits | `KitHud` | Its bar ran while another card was up, and what a bet is came after that |
+| 5 | The card about a kit that is his again goes once he takes that kit, and doesn't come where he has it already | `KitHud._is_taken` | "It fights by itself until you take it" (v2.42), and it was in his hand |
+| 6 | "2 waves, then a break", and in it "A break. Nobody comes" | `KitText.WAVES_LEFT`, `LAST_WAVE`, `SPELL` | "Then quiet": two asked what that changes |
+| 7 | "Student knows this kit. Scroll to change kits." "3 copies, the nearest 114 m from the town." "4 of theirs ill." "Where the left Fortress was you get a shield, a sling and a bull now." "You missed Toa'uma's bet. 1 stone in his pot." "The Well stands, so one of the nine lights behind it went out. 8 to go." What the storm does, who the copies are, that the five runs are their own | `KitText` | "Take another": take what? "4 of them": of whom? "In his pot": whose? The light is the seventh stranger's question about it |
+| 8 | At The Gates Toa'uma says first that there are three gaps | `gates.begin` | "One of them is shut." Of what? |
+| 9 | 116 new pieces of talk, each with one long, uneven line in it: what he has told and what comes back, the whole way, after a run, places and their lights, what he left, bets, the quiet | `KitTalkText.BOOK` | Blind rounds 137 to 139, a judge a sheet, fourteen pieces of one work each: with them 3 of 22 sheets are called a model's, mean 20 of 100, people's 7. The whole book is at 22, before at 28 |
+
+### v2.43 — 2026-12-30 (P2-129: the way down, the ferry, the pass and the lake)
+
+Four more strangers, one each, got the pictures of a whole run at Ninefold Descent, The Ferry, The Pass and The Lake.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A warning or a line in the middle that would reach into what they tell each other comes in two rows. It stays between 420 pixels from either edge | `KitHud._fit_middle` | "It comes after you under the ground. Get out of the purple ring" lay right over Toa'uma's line |
+| 2 | The camera goes through Auntie, and she gets a hole he is seen through, as a Fortress does | `KitCamera.opens_up`, `KitAuntie` | She walks up to his back, and then the camera stood inside her and all there was to see was brown |
+| 3 | Whoever presses him through the ground: he stands beside it again | `KitTaln.LOWEST` | Under her he fell without end. No run has done it, a test did |
+| 4 | An arrow to the hole of The Lake that draws him, and how far it is. The one to the Fortress waits so long | `KitKeepMark`, `KitPast.keep_from` | "Keep away from the holes", and from where he stands a hole is a turn in the water |
+| 5 | His best of each run on Roshar: beside its name in the list, and at the end of a run | `KitMenu`, `KitStory.past_before`, `KitText.PAST_BEST` | It was written down since v1.72 and shown nowhere. Three of the four asked what they got for it |
+| 6 | The picture beside what he should do is of that thing: the boat, Auntie, a Fortress, the Thunderclast | `KitRun.aim_icon`, `KitPast.aim_icon` | "Break the Fortress" stood beside the Thunderclast's head |
+| 7 | "Bring it down. It has 112 m left to the Well." "Break the Fortress ahead of Auntie." "60 people waiting, 20 across." "A light behind the map went out, one for each run you hold here." And who Auntie is, what the fish are for, when the ferry is over | `KitText` | "Bring it down. 112 m to the Well" was read as: bring it to the Well. "20 over" as: too many. Six strangers now have asked what light and where |
+
+### v2.42 — 2026-12-30 (P2-128: four stations nobody new had looked at)
+
+Four strangers, one each, got the pictures of a whole run at The Quiet Field, The Muster, The Unlettered Stair and Where He Kept the Count.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | At The Quiet Field Toa'uma doesn't call either when the Well is nearly out, and after a run that closed there he doesn't say that he had | `KitTalk.tick`, `quiet_field.closed` | The station's card says nobody warns him about the Well, and then he did |
+| 2 | What Toa'uma bets has "Bet:" before it | `KitText.bet_on`, `KitBetChip` | "Stay off the ground 4 s" was taken for an order. Three of the four asked what that was |
+| 3 | A kit that is his again "fights by itself until you take it" | `KitText.KIT_BACK` | The card stood there while he had it in his hand |
+| 4 | "Where a Fortress is gone, hold Shift and you go along that road under the ground twice as fast" | `KitText.HINT_CLEAR` | It said "on this road" when he was on the next one already |
+| 5 | At The Unlettered Stair the elites have no names either: not over them, not beside their bars, not on their cards | `KitHud.names_things`, `KitEliteMarks`, `KitText.state_alone` | Nothing has its name there (v1.71), only they had since v2.38 |
+| 6 | Whoever he calls at The Muster doesn't wait there for his next run | `KitRemains._his_soldiers` | They fall within seconds, and the end screen said "3 soldiers" under "They're finished" |
+| 7 | "Student knows this kit. Take another". Plainer words for the lantern, for spores on a tower, for the ring he may stay in, for a Fortress whose stones are stuck. After a run he Held the row says "Go on to the stations" | `KitText` | "Student take another kit" had come back. Nobody knew whose light it was, or where "Go on" goes |
+
+Twelve runs one after another in one program (the bot, 45 s each): memory, objects and nodes are the same after each.
+
+### v2.41 — 2026-12-30 (P2-127: what a first run looks like every two seconds)
+
+A first run on The Shelf in pictures, one every two seconds, by a bot with slow hands to whom everything is new. And what happens when he goes to another window.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The run stops as soon as its window isn't in front any more, as if he had pressed Esc. Nothing stops on the start screen, under a menu, after the end or for a bot | `PauseMenu.looks_away` | Without that the run goes on while he answers a message |
+| 2 | Numbers in the world step aside for the gauge round the mark, its speed and its "×2"; names over elites for the words there | `KitHud.KitCross.boxes`, `words`, `KitEliteMarks` | "41" stood right before "21 m/s": 4121 m/s |
+
+Looked at and left as it is: a battle as color-blind eyes see it (three kinds). Theirs and his army stay further apart than Meteor and Earthshaper are for everybody else. His kits' four colors come close to each other, and each has its picture beside it.
+
+### v2.40 — 2026-12-30 (P2-126: longer breath)
+
+The judges of the talk were asked the way a player would ask: 14 pieces out of one game, who wrote them. For ours 3 of 15 said a model, for its stories none of 5, for games and novels by people none of 6. What stood against ours most was "uniformly clipped".
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | 64 small pieces, most of them with one long line that goes on and corrects itself: 18 for the beginning at any station, 23 for a Fortress, 12 for the end, 11 for the quiet. On a sheet of their own 2 of 9 judges said a model | `KitTalkText.BOOK`, `more.*`, `bark.quiet` | Nearly every line in the book was five words long |
+| 2 | A line stays up to 9.5 s (8 before) | `line_most` in `kit_talk_tuning.tres` | The longest have 180 letters |
+| 3 | Talk turned off in the pause while Toa'uma has a bet on: as if he hadn't bet. Turned on again, he bets as before | `KitBets._take_back` | An error in every frame from then on, and no bet for the rest of the run. The monkey found it |
+
+### v2.39 — 2026-12-30 (P2-125: through his own walls)
+
+The Gates and Eleven Years, one run each in pictures, shown to two strangers. In most pictures with Earthshaper a wall stood before whoever it was for.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever of theirs stands behind a wall or a tower he raised shows through it: the line round them in their light, and a little of what is inside it. Stone that was there before hides them, and so does the dark on Ninefold Descent (`behind_line`, `behind_fill`) | `kit_card_behind.gdshader`, `KitFigures`, `kit_figure_tuning.tres` | He pushes a wall into them and couldn't see whom it would take along |
+| 2 | What he is told he lacks goes from the screen as soon as he has it, or takes another kit | `KitHud._see_what_he_lacks` | "No wall close in front of you" stood over the wall he had just raised |
+| 3 | A kit that is his again after a Fortress is said to come from an earlier station | `KitText.KIT_BACK` | "You have this kit again", and nobody knew since when |
+| 4 | How far he is with a bet has a word: "best 2", or "6 so far" where it is time | `KitBetChip` | "Crush 4 with one wall  2" |
+| 5 | A storm that is over: "The storm is past" | `KitText.STORM_OVER` | "It's over", with the bar still on "Rain" |
+| 6 | The Student learns the kit that hits it, and he can't hurt it with that one for a while | `KitText.FOES` | "It shuts to that kit" said nothing to them |
+| 7 | 29 more small pieces of two or three lines without a story in them: 17 for the quiet, 12 for his stations | `KitTalkText.BOOK` | Of the ones tried in the last round, no judge took these for a model's |
+
+### v2.38 — 2026-12-30 (P2-124: what they are called, where they stand)
+
+What was left of the two strangers' notes from v2.36, and one thing out of a run on "All round" in pictures.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | An elite has its name over it for the first 8 s he can see it. While the card about a Shieldbearer or a Lamplighter is up, the nearest one of them has its picture and name | `KitEliteMarks` | "Which one is the Porter?" The card named it, and five kinds of them stood there |
+| 2 | The speed under his mark has its unit in his first three runs: "15 m/s" (`speed_told`) | `KitHud.KitCross` | A bare number, and nobody could say of what |
+| 3 | A kit that goes by itself has a play sign, one that waits the pause sign it had | `icons.png`, `auto` | Two arrows in a circle looked like "press to change" |
+| 4 | Beside the bar of an elite stands what to do, not what the line in the middle has just said: "take another kit", "is on its side. Hit it now" | `KitText.STATE_*` | "It has learned Meteor" and "knows this kit" at the same time |
+| 5 | The first card about the Thunderclast on its way is called "Don't let it in" | `KitText.WALKS_CARD` | The warning in the middle says "It goes for the Well" already |
+| 6 | When the Fortress whose stones go round it falls, its warning goes | `KitRun._on_stone_fell` | "The stones fly out. Get in close" stood over its rubble |
+
+### v2.37 — 2026-12-30 (P2-123: the Well in the middle)
+
+Every map so far was a road, or two or three, up to the Thunderclast with the Well at his back. "All round" is a map for one run with another shape. His words of 2026-12-29: "Ambitious and out-of-the-box is the goal". Proposed, not ruled.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A map of 152 by 152 m with the Well in the middle, a Fortress on the left, on the right and at the back, and the Thunderclast up the map. Four walls stand round the Well like a pinwheel, 3 m high, with a way through at each corner | `data/map/kits/round.tres`, `scenes/kit_run_round.tscn` | He has to turn round. On every other map all of them come from in front |
+| 2 | A wave comes from two of the three sides, from one until he has three kits. Once a Fortress is down nobody comes from its side any more: those come past the Thunderclast, as they do everywhere | `wave_from_far` | It gets quieter behind him, side by side, and the end is up the map again |
+| 3 | Each side is another kit's ground: pillars on the left, gaps on the right, shelves with a long view at the back, open ground up the map. The Fortress at the back is the one whose stones go round it | the layout's stretches | He picks the side that suits his kit first |
+| 4 | The Fortresses look at the Well (`faces_well`), and the Thunderclast have 0.7 of their Health (`fortress_times`, `clast_times`) | `KitMapLayout`, `tools/build_kit_run.gd` | The waves keep him away from both |
+| 5 | The way under a road to its Fortress is found for any direction (`KitRoad.to_outpost`) | `KitRun.is_way_clear`, the small map | It took roads for going up the map |
+| 6 | The place lies at the bottom of something: the lining of a well as wide as a town, 121 m from the middle, in nine pieces up to 75 m high with a light each. Its stones are drums, its ground goes round in rings, and its edge is laid like a wall (`Rock.LINING`) | `KitLand`, `KitDress`, `art/blender/kit_lands` | Every map of Braize has a look of its own (v2.10), and here he looks every way |
+| 7 | The first look turns once round the whole place in 5.5 s, past all three Fortresses, and ends up the map. The last look goes to the light that goes out, wherever that is. On the plan in the menu the nine lights are round it | `KitLandView`, `KitLandmark.looks_at`, `KitPlan` | One picture of one side would show him a third of it |
+
+With good hands the bot Held it in 6 of 7 runs, each kit first, in 266 to 381 s, with 13 to 91 % in the Well. The seventh had the Thunderclast in the Well, so it has a little less Health since (0.8, now 0.7). Before row 2, with a Fortress's side still open after it fell, it was 4 of 16, whatever we changed in how many there were and how strong. "Three roads" with the same hands: 3 of 3, 93 to 100 %. This one is the hardest of the maps with more than one road.
+
+### v2.36 — 2026-12-30 (P2-122: what a button would do, and what two strangers didn't see)
+
+Two whole runs in pictures, The Gates (28) and The Unlettered Stair (38), looked at by us and by two judges who had not seen the game.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A button that is ready but has nothing to work on is faint: Push without a wall, Tower without a seam or the stone for it, Walk without a tower, Burst with nobody ill, an army of nobody, too few for a giant. Pressed anyway it says why, in the same words (`Kit.lacks`) | the HUD, every kit | "No wall close in front of you" stood there with a wall in the picture, and Burst with nobody ill said nothing at all |
+| 2 | What a press would take stands out: the wall he would push is half as bright again (`meant_light` 1.5), so is the tower that would get up, and the ring round the seam grows (`meant_grow` 1.2) | `EarthKit._point_out` | The same |
+| 3 | Push takes the wall under his mark from up to 11 m (`push_look`). Without looking at one it is still the nearest before him, up to 5.5 m | Core loop, Earthshaper | A wall comes up at up to 16 m |
+| 4 | Under 35 % of his Health (`last_share`) the edges of the picture stay red, redder the less he has, and beat with his heart, which he hears (`heart`), up to 1.4 times as fast | the HUD, `KitSounds` | "Health is a sliver and the screen has no red tint. I could die without noticing" |
+| 5 | No mark over the Fortress while the line at the top says that they are at the Well | `KitGoalMark` | "The order is about the Well, but the only marker in the world points at the Fortress" |
+| 6 | Where his kits change by themselves, how long he still has this one runs along the foot of its row. The next one still shows 3 s before | The Unlettered Stair | "No timer is visible" |
+| 7 | A rock right behind him: the camera goes 0.4 m higher and 0.45 m nearer to straight behind him, the more it is drawn in | `kit_camera_tuning.tres` | "My own character is enormous. It covers the kit list, the ability bar and a third of the view" |
+| 8 | A blow whitens whoever is over 2.4 m high less, from 4 m on by three tenths | `flash_big` | Under spikes the Porter was a white wall over a quarter of the picture |
+| 9 | One of his army right before the eye is gone from 1.4 of his heights on (was 1.1), so his bare outline shows only between 2.7 and 3.2 m | `line_gone` | "Looks like a missing model" |
+| 10 | "The Fortress on the right is down" (was "The right Fortress"), "1 stone in his pot" the first time (was "One more"), a line of Toa'uma's about the second Fortress that could come once both were down | words | "Right" reads as "correct" as easily |
+| 11 | The box they talk in shrinks when the next line needs fewer rows | the HUD | It was twice too high for one line |
+
+### v2.35 — 2026-12-30 (P2-121: talk about right now)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Three short talks between fights that are about nothing but the moment: the strap slips, there is something in his hand, something in his boot. Thirteen pieces, two or three lines each, no story in them | `strap`, `palm`, `sole` in `KitTalkText`, their names and pictures | 240 more lines out of the book were judged blind, the ones about before were picked out most ("a neat little story with an odd detail"). Of 67 new ones about the moment these got past nearly everyone. They push nothing out: the talks that aren't memories take turns |
+
+### v2.34 — 2026-12-30 (P2-120: a line round what stands in the dark)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Without daylight, stone has a thin gray line round it where no light is: brightest near him, less than half as bright from 90 m on. None round anybody. The line goes as the dark goes, while the camera is up at what stands behind the map and at the end of the whole way | `pixel_outline.gdshader`, `dark_edges` in the station | Strangers who saw pictures of it took it for a broken screen. He still doesn't see who is there, only where he can walk |
+| 2 | "It goes for the Well" when the first Thunderclast is on its feet, as with the other two, was "It gets up". Where they go for something else, it says so | `BREAKER_ROSE`, `KitRun._rise` | Toa'uma says "It's getting up again." at the same moment |
+
+### v2.33 — 2026-12-30 (P2-119: what a run gives him, first on the end screen)
+
+Two judges who know nothing of the game saw pictures of a run back at a station he had Held and of the end of the whole way. The fight was clear to both. Why one goes back, and what one gets for it, was to neither.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Under the three big numbers: "What it gives you". A station that is open now and the kit that is there, the whole way, a memory that comes back or can be given up, one of a kit's two ways to pick. Only where he Held one of his stations, and only what is really there once he goes on | `KitMenu.end_gains`, `KitStory.opened`, `opened_way` | He was asked about a memory on the next screen, and nothing before had said so |
+| 2 | "Your best yet" is one line with a picture for each. At his stations his fastest landing stands there only when it is his best. Shorter lines for the rest, the two ways out beside each other. Should all of it still be too high, the last lines go | `end_best`, `_fit`, `KitText` | It was up to 910 pixels high with everything on it |
+| 3 | Back at a station the end screen says what he Held it without | `END_WITHOUT` | |
+| 4 | Where he picks a station to go back to, each says in a word what it takes from him ("No sleep"), not "You haven't been back." nine times. The next screen says what he picks and that a memory comes back | `KitText.TAKES`, `ALSO_NOTE`, `ALSO_NOTE_BACK` | |
+| 5 | On the whole way, with one thing left to give up: "You go on without this." What he gets for it: "hits a third harder" | `MARCH_ASK_ONE`, `MARCH_THING` | It asked a question with one answer |
+| 6 | Specks in the wind are never wider than 4 pixels of 720 | `kit_speck.gdshader` | Close by they were gray blocks, "they look like glitches" |
+| 7 | The Earthshaper's R is "Walk" ("The tower gets up and walks there"), was "Get up". "16 of them ill", was "16 ill". "You put out a light up there. 8 of 9 left". "Go back to a station", was "Go back to one" | `KitText` | |
+| 8 | The ring that says where the Fortress is asks for the room he takes up in the picture also from under the map, where his head can be below his feet | `KitPointer._him` | It was a box of less than nothing, and the log filled with it |
+
+### v2.32 — 2026-12-30 (P2-118: they talk about what stood out in the run)
+
+After a run at one of his stations they said the next piece of that station's own, however the run had gone. Now they talk about the run first, if something in it was unlike his others.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Twenty-four things can stand out. What happened to him: he went down three times and some got in, one kind of enemy took more than 45 % of what he lost or threw him down twice, hardly anything hit him. What he did: a landing on many at once, one kit in his hand for three quarters of the run, into stones, under the map. The Well: hardly any light left in it, or nearly all of it. The Thunderclast within 14 m of it. A run much longer or shorter than his others, many elites, a Duelist and a Porter at once, a station that closed twice, every 1,000, 2,500, 5,000 and so on he has broken in all | `KitNoticed` (`run.noticed`), `kit_noticed_tuning.tres` | "Progression is the second priority": what he does is remembered |
+| 2 | How many stones, how many times under, how big a landing, how many elites, how long and how much he took are measured against his own last runs (`usual`), from his fourth run on. Before that nobody knows what is unusual for him | `MetaState.usual`, `usual_runs`, `learn_usual` | A player who falls into stones all the time would hear about it after every run |
+| 3 | They talk about whatever stood out farthest, never the same thing twice in a row, and each piece once ever. Where nothing did, or all of it is said, the station's own piece comes as before. A station Held for the first time keeps its own words unless something stood out a lot (`first_time`) | `KitTalk.last_words` | What the station says at its first end belongs to the story |
+| 4 | Not on Roshar, not on the whole way, not where he kept the count | `KitNoticed.is_on` | They have words of their own, or nobody counts |
+| 5 | His best is kept: the most under one landing, one wall and one burst of the sick. Beaten, it is a line on the end screen with that picture. Nothing the first time | `MetaState.most_ever`, `KitMenu.end_facts` | |
+| 6 | What strikes him says who it is: a brute's blow and a slinger's stone have pictures of their own | `KitRun`, `kit_brute`, `kit_slinger` | They were "they" like everybody else |
+| 7 | Fifty new pieces for it. Each was judged alone among people's talk at least twice (ten rounds, v101 to v110) | `KitTalkText.BOOK`, `was.<what>` | On the last two rounds ours were called a model's 11 times of 76, people's 10 of 304. Better than before, not even |
+
+Three stories played by the bot with slow hands, 31 runs: something stood out in 25. In 24 he Held a station for the first time, and in 7 of those it stood out far enough to be talked about.
+
+### v2.31 — 2026-12-30 (P2-117: what two strangers found at The Gates and on Three roads)
+
+Pictures of two bot runs, every 20 s, shown to two judges who know nothing of the game.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | While they are at the Well, "Get them away from the Well." with the Well's picture stands where "Break the Fortress." stood, and pulses red. That is so from the moment one gets in while more are near (what is near costs 5 or more), or once what is near costs 25. It is over when nobody got in for 4 s, or fewer than half are left. The Thunderclast on its last metres still comes first. Nothing of it where nothing warns him, where kits have no names, or on Roshar runs with a line of their own | `KitWatch.presses`, `KitRun.says_well`, `watch_crowd`, `watch_since_in` | The Well went dark under "Break the Fortress." |
+| 2 | No stories and no bets then either | `KitTalk.is_urgent` | |
+| 3 | What they tell each other, and a bet, stand below an elite's bar while there is one | `KitHud._put_talk` | They lay over the left one of two |
+| 4 | A menu over the run: what was just said over the middle goes while it is up | `KitHud._notification` | It stood behind the menu's title |
+| 5 | A Fortress or a Thunderclast that comes between the camera and him gets a hole of 1.1 m along that line, in pieces of 20 cm. Only then: a hole that is always there tears up stones that hide nothing | `KitLook.make_room`, `hides_him`, `him_room` in the shaders | He was gone behind a foot of the Fortress. The camera comes in for the middle of a stone, not for what sticks out of it |
+| 6 | Through the sight nothing of theirs is drawn within 6 m of the eye (2.5 m otherwise) | `eye_room_sight` | Aiming from under a Fortress was a picture of one stone |
+| 7 | "An eye opens. Shoot it", was "An eye opens" | `KitText.EYE_OPENS` | |
+| 8 | The end screen in free play without its four lines about kinds of ground. The log keeps them | `KitMenu`, `KitRun.by_ground` | Nobody asked what they were for, and they pushed the buttons down |
+
+### v2.30 — 2026-12-30 (P2-116: Toa'uma bets that Taln can't)
+
+At his stations, from the second one on. Nothing of it is needed to Hold a station.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Up to twice a run, when it is quiet, Toa'uma bets Taln a stone that he can't do something. Eight things: so many under one landing, landing at such a speed, off the ground for so long, so many of the sick bursting in one go, so many under one wall, a giant, the next elite down in so many seconds, so long among them without a blow. The first comes after 55 s, the next 90 s after the one before is over | `KitBets`, `kit_bets_tuning.tres` | Something to try in every run beside Holding the Well, out of what he can do already, and a reason for them to talk about right now |
+| 2 | Taln does it: Toa'uma shouts as soon as eight of them are near (after two minutes at the latest). Whoever is within 14 m staggers for 2.5 s and is pushed off, every button is ready, and so are his leap and the way under the map | `KitBets._shout` | It helps at once, and one can see and hear it |
+| 3 | The time is up (90 to 120 s): a stone goes into the pot. Each stone, up to 25, and Toa'uma is heard 0.4 m farther | `pot_stones`, `reach_each` | Nobody is punished. Whoever pays more often gets more when Toa'uma pays |
+| 4 | Done, and he asks for a fifth more of that the next time; not done, for 15 % less. At least one more or fewer, within bounds | `KitBets.many_after`, `bet_next` | It goes to where somebody does every second one, a beginner as well as an old hand |
+| 5 | Never on the first station, back on Roshar, in free play, where nobody counts, at the end of the whole way, or with their talk turned down. Where the kits have no names only the two that need none. An elite that doesn't come costs nobody anything | `KitBets.is_on`, `open_bets` | |
+| 6 | What he bets stands at the left with how far he is and a bar for the time. What they say about it stands under it | `KitBetChip`, `KitHud._put_talk` | The words can be missed in a fight |
+| 7 | 41 pieces about it, with the numbers of this run in them ("I've had thirteen", "Thirteen isn't twenty"), nine shouts, and four pieces about the stones once there are 3, 7, 12 and 20 | `KitTalkText`, `KitTalk.fills` | Judged one by one among people's: 17 of 40 found, those written again 7 of 18, then 1 of 9. Only what wasn't found is in |
+| 8 | The end screen says what came of it, the stations screen how many stones are in the pot | `KitMenu.end_facts`, `ask_story` | |
+| 9 | The Ferry: "They're away. Stay up as long as you can." once the last boat is gone | `KitText.FERRY_ALONE` | Two strangers didn't know what to do then |
+| 10 | Roshar, when what he guards is gone: the end screen has what happened there and how long it took, no Health of it at 0 % and no count of who fell | `KitMenu.end_facts` | "Score-screen trivia right under them kills it" |
+| 11 | "24 burst in one go", was "24 of the sick burst". An elite that has learned a kit is told of once over the middle, without what to do about it: its bar says that | `KitText.BURST`, `SHUT_TO` | A stranger at The Lake read the first as broken English, one at The Night Before saw the second three times at once |
+| 12 | The Lake: nobody says "You can hurt the Thunderclast now" while it stands in water | `KitHud.set_up` | The line at the top says that hits count for less there |
+
+Three stories the bot played with slow hands, 31 runs: no bet at the first station, then one or two a run, 25 all told. Taln did 9 of them, 11 cost him a stone, one elite never came and four were open when the run ended. Toa'uma waited 30 s with his shout then, and 5 of 9 shouts met nobody, so he waits longer now.
+
+### v2.29 — 2026-12-30 (P2-115: what two more strangers found at The Muster and Where He Kept the Count)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | What they tell each other stands at the left, under the bars and no wider than 320 pixels of words. What he has to hear stays in the middle, with its gold edge | `KitHud._put_talk`, `STORY_AT`, `STORY_WIDE` | "Story chatter and warnings stack over the action" |
+| 2 | A blow of 7 and more has the picture of whoever it came from beside its red arc | `KitTaln.take_blow(…, by)`, `struck_by`, `KitBlows._show` | Both lost Health and didn't know to what. The arc says only where from |
+| 3 | Nothing of a Fortress or a Thunderclast is drawn nearer the eye than 2.5 m, nothing of the turning Fortress's stones nearer than 6 m while he looks through the sight | `eye_room` in `kit_stone.gdshader`, `kit_glow.gdshader`, `kit_sides_tuning.tres` and `kit_wheel_tuning.tres` | One picture was the inside of a stone and nothing else |
+| 4 | A giant of his is only a line from 1.5 of his heights off, was 1.2 | `see_through_high` | He filled a third of the picture |
+| 5 | No lines about the kinds of ground on the end screen of a station. Free play keeps them | `KitMenu.ground_lines` | Four lines both would skip, and "Quit" didn't fit under them |
+| 6 | "That light up there is out. 8 of 9 left" | `KitText.LIGHT_OUT` | 8 of what? |
+
+### v2.28 — 2026-12-30 (P2-114: seven loud talks)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Seven new talks, 28 pieces: what Toa'uma shouts at them, one end of a door, who came to look at Toa'uma, a barrel of eels, the cook and his thistles, a bet with Tam, not the chicken. None of them is a memory he can give up | `KitTalkText`, `KitText.TALKS` | Judged alone, quiet talks written for this were called a model's 19 times in 26, these 6 times in 16, talk by people 5 times in 16. And they are the first ones that are funny out loud |
+| 2 | Seven icons for them | `story.txt` | Each talk has its picture in "What they've said" |
+| 3 | "What they've said" has six pictures beside each other instead of five | `SaidMenu.BESIDE` | With 37 talks it was 760 pixels tall |
+| 4 | Every station has one talk that isn't a memory: shouting at The Shelf, going up at The Long Watch, a door at The Gates, a bet at The Quiet Field, the woman at The Parting, eels at Ninefold Descent, thistles at The Muster, the nine and the wall as before. The others take turns, four pieces each | `KitTalkText.TOPICS`, `KitTalk.open_talks`, `turn` in `kit_talk_tuning.tres` | In three stories the bot played nobody ever got to a new one: "Is it the pot you're in" alone has ten pieces and stood before them |
+| 5 | Why he is down here at all is the second piece about going up, was the fourth | `KitTalkText`, `day` | It is what somebody new wants to know |
+
+### v2.27 — 2026-12-30 (P2-113: what three strangers didn't understand at The Long Watch, Ninefold Descent and The Unlettered Stair)
+
+Three judges who don't know the game looked at 21 to 35 pictures of a bot's run each.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A warning goes a quarter of a second after what it warns of is over | `KitRun.settle`, `KitHud._settle` | "Get out of the purple ring" stood over "The Thunderclast is stuck. Hit it now" |
+| 2 | No number pops up over the goal, the bars at the top or an elite's bar | `KitHud._bars_at_top` | It stepped aside and stood beside a bar as if it were the bar's. Two of three took a 9 for something else |
+| 3 | Where kits change by themselves, "Next" stands left of his buttons instead of over them. Over them only where big letters leave no room | `KitHud._show_next_up` | It lay on his feet and on whoever was there |
+| 4 | While he looks from above, a list beside the small map says what its marks are, only those that are on it just now, and none with a name where nothing has one | `KitLegend`, `KitText.LEGEND` | Three of three couldn't read the small squares and the cross. In a fight nobody has the time for a list |
+| 5 | At a dark station 60 % of the dark is off while the camera is up at what stands behind the map, and it gets dark on the way down to him | `KitStation.dark_goes`, `KitDark` | The first look and the last look at Ninefold Descent were black, and the end screen spoke of a light nobody had seen |
+| 6 | His screen comes after the first look once the black above and below is gone | `KitFirstLook.covers` | The bars and buttons stood half in the black |
+| 7 | "A Fortress is down, so you have this kit again", "You can't pick your kit here", "Your kits have no names here" | `KitText` | "You have it back" didn't say why, "It doesn't come when you ask" didn't say what, and Fortress and Well do have names there |
+| 8 | What they say about something under the map ends with the line on the screen once he is up again, and begins after 0.9 s down there instead of 0.5 | `KitTalk.leave_it`, `kit_roots_tuning.tres` | "That's Well, there, with strings on" was said over the map |
+
+### v2.26 — 2026-12-30 (P2-112: what hangs under the map)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Under each Fortress hang nine roots of its stone, 5 to 10 m down into the dark, and one lets go and sinks with each of its nine stones. Seen only from under the map, and nobody runs into them | `KitRoots`, `kit_roots_tuning.tres`, `art/blender/kit_roots` | Both strangers at The Quiet Field were lost in pictures from under the map: nothing down there said where he was or what stood over him |
+| 2 | Under the Thunderclast hang nine more while it kneels. They let go one after another, by its time or by its Health, whichever is nearer to its getting up, and when the last one goes it gets up. The next to go shakes | `KitRoots.keeps_it` | From above nobody sees how long it will still kneel |
+| 3 | Under the Well hang nine strands of light, up to 21 m long. One goes out for each ninth of it that is gone, and grows down again when it comes back | `KitRoots.stays` | He sees from down there where the Well is and how it stands |
+| 4 | Nothing of any of them is drawn within 1.7 m of the line from the eye to him | `kit_before_him` in `kit_place.gdshaderinc`, `clear` | He goes right through under a Fortress |
+| 5 | Down there one of them may say something about it: about a Fortress's, about one that has just let go, about the Well's, and about the Thunderclast's when five are left. Remarks, so rare. Six pieces written, five not taken for a model's | `KitRoots.says_of`, `roots.*` in the book | A thing nobody mentions looks like decoration |
+| 6 | Eleven Years: the warning says "A storm is coming. Stand on the stripes", and the card before the run that the ground gets stripes where he is out of it | `KitText.STORM_COMES`, `PAST` | A stranger saw the stripes and took them for a fault, or for where it strikes |
+
+### v2.25 — 2026-12-30 (P2-111: what two strangers at The Quiet Field didn't understand)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever gets into the Well shows on its bar: what they took stays violet for 0.45 s, and its picture turns that color with it. At The Quiet Field too, where nobody warns him beforehand | `KitLost`, also for his Health; `KitHud._show_well` | The Well went dark there and both strangers hadn't seen it lose anything |
+| 2 | The Quiet Field says before the run that nobody warns him about the Well, and that his map does show who is near him | `KitText.STATIONS`, `ALSO` | "You can't see them on the map", and there they were on the map |
+| 3 | The bar over his kits counts down to the quiet spell: "2 more waves, then quiet", "Last wave, then quiet". Where it never gets quiet it says which wave it is | `KitProgress.share_text` | "Wave 1 of 3", "Wave 2 of 3", "Wave 1 of 3": it looked like it started again and again |
+| 4 | The small map has a dark of 0.92 under it, before 0.72 | `KitHud.DARK_MAP` | Soldiers, walls and the Fortress showed through, brighter than its marks |
+| 5 | Through the Plaguebringer's sight a quarter of the haze is left | `haze_sight` in `kit_place_tuning.tres` | From so low the whole ground was one pale grey, with those he aims at in it |
+
+### v2.24 — 2026-12-30 (P2-110: the program's own picture, and what two listeners and two more strangers found)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The Mac app, the Windows program and the window have Taln's face for a picture, and while the engine starts it stands there with his name in the game's letters | `config/icon` and `boot_splash/*` in `project.godot`, `art/pixel/app`, `modify_resources` in `tools/mac/export_mac.sh` | The first thing a player saw was the engine's logo, twice: in the Dock and in the window |
+| 2 | On its way down to him after the first look, and up from him at the end, the camera goes over what stands on the map: in the middle 0.13 of the whole way higher than the straight line | `KitCamera.lifted_over`, `KitLandmarkTuning.look_over` | It flew through stone on five maps of ten; at The Gates half the picture was one violet wall |
+| 3 | A piece cut short in a run is gone on with in the next one, by "Where was I?", and what stands on the screen between them is a piece of the other talk. Whoever says a line again says so first ("What I was going to say.", "I was talking.") | `KitTalk.tell_a_piece`, `_again`, `MetaState.tell_beside`, `KitTalkText.AGAIN` | Two listeners read nine stations each. Both heard the same words twice within a minute and took it for a fault |
+| 4 | Eight pieces name what they are about in their first words: Honor, the nine, the first lot, the starter. All eight blind among forty by people: none was taken for a model's | `KitTalkText` | "To him!", "Your nine", "this tied round her here": neither listener knew who or what |
+| 5 | They broke a tower of his: he is told in words twice a run, then the small map and the sound tell him | `fell_told` in `kit_earth_tuning.tres` | Five times in one run across the middle of the picture, with nothing he could do about it |
+| 6 | The mark of a goal behind him keeps off himself, at his side | `KitPointer._him` | At The Gates it stood on his own feet |
+| 7 | "Student knows this kit. Take another", "No wall close in front of you", "No room for it there", "9 of the sick burst" | `KitText` | "Student take another kit" and "9 of the ill burst" read like faults; there was a wall in front of him, only too far off to push |
+
+### v2.23 — 2026-12-30 (P2-109: what the next two strangers saw, and talks about right now)
+
+Two more judges got 22 pictures of a first run after v2.22. Neither minds where the buttons are any more. What came first now: rings on rings, a red screen, one of his own soldiers over him, a yellow row that says "Duelist stuck", two numbers for his speed, and "It gets up" from three sides at once.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Ground that is open is a hole: black right to a broken edge, and nothing regular about it. His own ring is a line of 0.18 m however wide it gets. What is wide and has teeth is theirs | `kit_ring.gdshader`, `own_ring` in `kit_sides_tuning.tres` | Rings on rings were the first thing both named |
+| 2 | A blow is red at the edges of the picture, in its squares, farther in the harder it was, and gone in 0.9 s. Nothing over the middle | `kit_hurt.gdshader`, `KitHud._hurt_much` | Red over all of it drowned the picture |
+| 3 | Whoever gets between him and the eye, theirs or his, at most 7 m before him: he is drawn before them. His card is where it was, only its depth is nearer | `KitFigures.ahead_of`, `him_ahead` in `kit_card.gdshader`, `ahead_most`, `ahead_wide` | His own bull stood over him |
+| 4 | From more than 24 m off his face stands over him in a ring of his color, and the small map has an edge | `KitEliteMarks._see_him`, `KitMap` | In the picture from high up neither of them found him |
+| 5 | A Duelist's row says "is stuck. Hit it now" | `KitText.STATE_STUCK` | Neither knew what the row wants of him |
+| 6 | How fast he is stands in the gap of the gauge and nowhere else, how many in one go beside it as "×2". The lines about it have no number any more | `KitCross._draw_gauge`, `KitText.SPEED`, `CHAIN` | Two numbers for one thing |
+| 7 | When a Thunderclast gets up for the first time a card says what that means and Toa'uma says nothing. From then on he does | `KitTalk` | The same three words three times in one second |
+| 8 | His Health is 18 pixels high, was 14. A name whose ability isn't ready stays easier to make out. "You fell through and hurt yourself", "That light up there is out", "on your wall" | `KitHud`, `KitText` | A thin bar, faint words. Falling through could have been damage or something he can do |
+| 9 | Of the two talks they are at one is something he can still give up, the other isn't | `KitTalk.open_talks`, `_is_memory` | In nine stations played in a row he had one to three memories to give up. |
+| 10 | Three talks about what goes on right now: there is a crack in the pot (from his second station on), somebody knocks under the ice (third), whose turn it is to keep watch (fifth). Four more small ones | `KitTalkText`, `KitText.TALKS`, three icons | All they had was about before. Told that one of two pages is a person's and one a model's, Sonnet picks ours in 43 of 50 pairs, whatever the pages are about. Piece by piece among twenty by people a sheet it is less sure: of 64 pieces written for these talks it took 40 for a model's, and only the ones it didn't are in |
+| 11 | Taln slides off an edge too steep to stand on, whatever it belongs to, and the line that shows where he will come down knows it | `KitTaln._off_edge` | Coming down on the rim of a pillar, a Fortress or a Thunderclast he hung there for good, unless he steered away: in the pictures of this very run his gauge said 223 and half a minute later 729 |
+| 12 | What is left of a Fortress, and an arm of a Thunderclast, isn't drawn where it lies between the eye and him, piece by piece | `KitFort._cut_for_him`, `cut_high`, `stumps_high`, `own_middle` in `kit_stone.gdshader` | Once a Fortress is down nothing keeps the camera out of it: half the picture was stone and he was behind it |
+| 13 | Each time in a row the Well closes at a station a tenth fewer of them come there the next time and what is made of stone has a tenth less Health, never under seven tenths. He is told on the end screen, and Toa'uma counts them. Not on the whole way, not on Roshar, not when trying a station | `closed_eases`, `closed_least`, `KitStory.eases`, `MetaState.stations_closed`, `KitText.END_FEWER`, `# fewer.begin` | Somebody with slow hands (the bot answers 0.8 s late) Held his first station in 6 of 8 runs. The other two would have had the same station again, as hard. With a tenth fewer he Held it in 8 of 8, the same eight |
+
+### v2.22 — 2026-12-30 (P2-108: what two strangers saw in pictures of a first run)
+
+Two judges who had never heard of the game got 22 pictures of a first run at The Shelf, one of them as a player, one as somebody who reviews screens. Both put the same thing first: the buttons and his Health stood where he lands. After that came the view from under the ice (he is a dark spot), a gray Health bar that looks switched off, "speed" that nobody shows, a crosshair one can't find, and a stock font over a picture made of pixels.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | His buttons are one low row: what each does as a picture, under it the key and the word. Leap and Under are two more of the same kind, apart from the others. His Health is one bar under it. All of it is 92 pixels high, was 149. The mouse's buttons and a PlayStation's four shapes are drawn | `KitHud._build_tile`, `PAD_PICTURES` | He lands right behind it |
+| 2 | His Health is in his own orange, what is missing is gray and not black, and what a blow has just taken stays pale for 0.45 s | `_show_struck_off` | "Gray looks disabled", "the bar just looks shorter" |
+| 3 | The mark in the middle is a small ring. Round it, as Meteor, a gauge for how fast he is, with one mark where a landing breaks one of the many and one where it breaks a big one. His last landing stays on it for a moment, and beside it stands how many he has done in one go. "You keep your speed" and "3 in one go" are said in words three times in a run, then only shown | `KitHud.KitCross`, `kept_said` | "What makes a hit strong?" And the middle of the picture is free |
+| 4 | Under the map he is nearly twice as bright as anybody else there, with a line in his own color round him. He leaves no steps over himself, and everybody's are in the ice's squares. The first way out is "Up" there, and what is said stands under him. Fallen through, a ring shows how long that takes, and the line says that {space} takes him up at once | `him_below`, `him_below_line`, `kit_step.gdshader`, `KitStory.fallen_share` | "This happens a lot and there is nothing to do" |
+| 5 | A place's name, and what became of its light, stand in the dark under the picture | `KitLandView` | The name lay across the Thunderclast |
+| 6 | The end screen has time, how many and the Well as three big numbers. His fastest landing is kept, and one that beats it says so | `KitMenu.end_facts`, `MetaState.fastest_landing` | Seven small lines of the same size |
+| 7 | Letters of the game's own for titles, places, goals, warnings, a card's name and numbers: 80 of them, drawn as rows of pixels and made into a font. What has to be read at length stays as it was | `art/pixel/font`, `MenuLook.title`, `in_slab` | Both: "the boxes and the font don't share its style" |
+| 8 | The start screen has a big name and a line about him. Stations he can't go to yet are lighter, the small map lets more through and its columns are fainter | `START_LINE`, `StoryPath`, `KitMap` | |
+| 9 | From the listeners after v2.21: "stuck" is called once a run and most of its calls no longer end on "Hit it!". The sword can be given up after four pieces, the recruits and the bread after three. The kit bot's `--talk` log has the piece between two runs | `KitTalk.call_out`, `KitTalkText` | "Worst line, in every form". In nine runs one memory had come up |
+| 10 | A talk about who is who (`who`, from his third station on, five pieces): Chana, Jezrien and Ishar, Pailiah, Vedel, Battar. Two more pieces about the woman who brought Toa'uma, three more about the hill he was | `KitTalkText`, `KitText.TALKS`, an icon | Six listeners wanted more of these. Twelve pieces that each ended on a joke were found by Sonnet every time (24 of 24). Written plainer they were called AI 10 times in 24, people's pieces 14 times in 120. The two that both judges found are not in |
+
+### v2.21 — 2026-12-30 (P2-107: a talk for each station, nothing said twice, the stations screen)
+
+The whole story as a bot played it after v2.20 went to two new readers. Both now know why he stays, both noticed by themselves what he had given up and named "Did I use to have a dog?" among the best of it. Neither knew what Toa'uma is. What they liked least were lines that came word for word twice ("Again! Do it again!") and "Fortress is down", four times.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Each station has a talk of its own: the horse, Toa'uma when he was big (Long Watch), the sword, the recruits, whoever brought Toa'uma (Parting), the pot (Descent), the oath (Muster), the nine (Stair), the marks on the wall (Count) | `KitTalkText.TOPICS`, `at` | The last ones stood behind so many others that nobody heard them the first time through |
+| 2 | Toa'uma's talk comes at the second station instead of the seventh, with three new pieces: is it the pot he is in or the stone, "I am hill!", and the goat who stood on him | `body` | Who is he? |
+| 3 | A remark whose pool is used up isn't said in the next four runs in which it would have come. Calls, which he needs, begin again as before | `KitTalk._rested`, `remarks_rest`, `MetaState.talk_rests` | Word for word again is worse than nothing |
+| 4 | What he has just given up is missed first thing in the next run | `KitTalk._aside` | One of them gave up the recruits, and in that run nobody mentioned them |
+| 5 | A remark no longer breaks into a story | `KitTalk.remark` | "Look, steps" isn't worth a cut |
+| 6 | Going on after a cut, they never say a line again, also where there was no time to read it: it stands over the next one | `KitTalk._say` | It sounded like a stutter (v2.20 said it again) |
+| 7 | "Fortress is down" is said at one station, not at three. Nine new pieces, each before two judges among 120 by people: ours called a machine's 9 times in 24 with the three that stay out, people's 4 in 120 | `*.fortress`, `body`, `after.recruits`, `gates.begin`, `watch.begin` | |
+| 8 | The stations screen: what they say stands on a plate of its own at the right, so all rows are in the window. Every station has its short name under its picture, and the one whose row he is on has a second frame. Gray text on every menu is lighter | `KitMenu._talk_beside`, `StoryPath`, `MenuLook.DIM` | With four stations Held and a long piece the last two rows were under the window's edge. The check looked at one that has fewer |
+
+### v2.20 — 2026-12-30 (P2-106: what two listeners and two strangers at The Muster didn't understand)
+
+Two readers got everything that is said on the way through all nine stations, as a bot played it, twice. They wanted to know more about the horse and the recruits. Neither knew at the end what the Well is or why Taln doesn't just leave. They read "Where was I?" and the same line three times over after three interruptions, neither noticed that the sword was gone (its first line said "it"), and the same shouts about the same enemy were the worst thing in it. Two others got pictures of a run at The Muster: they took a warning for praise, and didn't know why their soldiers fell.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A talk that was cut short goes on at its next line if that is within 45 s, and the line before it is shown over it. If there was no time to read that one, it is said again. Later than that they begin it anew as before | `KitTalk._say`, `picks_up`, `goes_on` | One line three times |
+| 2 | What to do about one kind of enemy is said in each of its ways once, and then never again | `KitTalk.call_out` (`bark.kit_*`) | By then he knows, the card and the picture stay |
+| 3 | The first line of a piece names what it is about: the mare, Nale, the sword, the bread, the thirty-six | `KitTalkText.BOOK` | A piece can come ten minutes after the one before |
+| 4 | A new talk, "One day off": they go in at the Well and come up in somebody's field, one of the ten has to be down here or they all go up, last time it took eleven years | `day` | What the Well is and why he stays was said nowhere. Three blind rounds, seven pieces: six stay |
+| 5 | Five exchanges are gone (how big a wheel, whether that was one mountain, steps for whom) and one is new | `land.*`, `*.fortress` | Both readers skipped them |
+| 6 | What he has to get out of, and what goes for the Well, has a place of its own over the middle: a purple edge and the sign of the rings' card, for 3 s. What he did well is said under it | `KitRun.warn`, `KitHud.warn` | "It gets up" was gone after a fifth of a second for "6 of the ill burst" |
+| 7 | A soldier who has only so long shows it: his light goes down with his time, and flickers for the last 3 s | `KitUnit.light_left`, `kit_card.gdshader` | "Why do mine keep dying?" |
+| 8 | A broken Fortress is crossed out in the top row, as on the small map | `KitIcon.crossed` | It was nearly invisible, and so was how many there had been |
+| 9 | Plainer: "2 Fortresses to go", "The Fortress on this road is gone. Hold Shift here, and you go along under the ground twice as fast", "Get out of the purple ring as it leaps" | `KitText` | "2 Fortresses left: left and right" |
+| 10 | Taln says that he'll have to keep more of them coming, and tells nobody to get them up | `muster.begin` | Nobody is there to tell (v2.13) |
+
+### v2.19 — 2026-12-30 (P2-105: what strangers didn't understand where nothing has a name)
+
+Two strangers got 19 pictures of a run at The Unlettered Stair. One was told to be a player in the seventh station, the other somebody who reviews screens for a living. Both put "Student   shut to this one" first: they didn't know what it means or what to do.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The kit the Student is shut to is a picture with a lock beside its bar, crossed out over its head, and a lock in that kit's row. While it is the one in his hand, "take another kit". Where he can't, "leave it for now" | `KitHud._show_elites`, `_show_kits`, `KitEliteMarks`, `KitFoes.state_text` | Works without a name as well |
+| 2 | "It knows that one now. Do something else." comes once the Student has learned what is in his hand. It came as the Student did, before it knew anything, and also where he can't change kits | `KitTalk` | A mistake since v1.69, found in the pictures |
+| 3 | The kit that comes next by itself stands over his buttons for the 3 s before, with a bar that runs out | `KitHud._show_next_up` | A row that blinked in the corner told nobody |
+| 4 | "Nothing has a name here, and you can't pick your kit. Every half minute you have another one in your hand." | `KitText.STATIONS`, `ALSO` | "They change without you" could mean that the others fight by themselves |
+| 5 | The small map: roads on every map, Taln in his orange with a black edge, a broken Fortress stays there crossed out, a tower they broke is crossed out for 6 s, and less of what is behind it comes through | `KitHud.KitMap` | "A grey slab with dots", drawn over whoever stood there |
+| 6 | "They broke a tower of yours behind you" (ahead of you, on your left, on your right) | `KitRun.from_him` | It didn't say where |
+| 7 | "The left one is down" where nothing has a name | `KitText.NAMELESS_FELL` | |
+| 8 | What they say stands on a plate as wide as the words, in steps of 130 | `KitHud._fit_talk` | It covered the top of a Fortress for four words |
+| 9 | What two kits did together the first time waits for its card until nobody calls him | `KitHud._next_card` | A card, a call and a line at once |
+| 10 | Plainer: his way under the map, a wall he bounced off, who carries the lantern | `KitText.HINT_UNDER`, `COMBOS` | Nobody knew about a lantern |
+
+### v2.18 — 2026-12-30 (P2-104: how to tell who isn't there)
+
+Two new strangers got 19 pictures of the same station after v2.17. They saw the eye, named the four kits and noticed who wasn't there. Both asked how to tell them apart before hitting them. There was no way: "You find out when you hit them."
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Whoever isn't there has no shadow. From under the map he leaves no steps either, which is where it is plain to see | `KitPlace._show_shades`, `_show_steps`, `KitText.STATIONS`, `ALSO` | A thing to look for, and a use for going under. My idea, not ruled |
+| 2 | "Your other kits fight by themselves. To stop one, or set it going again: 1 to 4." | `KitText.HINT_AUTO`, `HINT_SWITCH`, `KIT_BACK` | The words of v2.17 were hard to follow too |
+| 3 | "The Thunderclast is stuck", not "It" | `KitText.HABITS` | With a Duelist there nobody knew which |
+| 4 | Small talk has no gold edge. That is for what he needs to hear | `KitTalk.is_call` | "Sit down a minute" had one |
+| 5 | A number that would be half off the screen isn't shown | `KitHud._show_pops` | |
+
+### v2.17 — 2026-12-30 (P2-103: what strangers didn't understand in his fifth run)
+
+Three strangers (Sonnet) got 17 pictures of a run at The Parting, with all four kits by its end. They were asked what goes on, what they would do and what they don't understand.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A bit of light or stone in the air isn't drawn where it would fill more than half of the picture (`in_the_eye`, 0.6 m wide a metre off). An eye always is | `kit_bit.gdshader` | A ball of theirs right before the camera covered the upper left third with flat squares. All three took it for a fault |
+| 2 | Every kit in the corner has its name, not only the one in his hand. Meteor's speed is there only while he is Meteor, how many are ill only when somebody is | `KitHud._show_kits`, `count_text` | "1  6 m/s" and "2  0 ill" said nothing |
+| 3 | "1 to 4: that kit stops and waits for you. Again, and it goes on by itself." Whoever gets a kit back is told that he scrolls to it | `KitText.HINT_AUTO`, `HINT_SWITCH`, `KIT_BACK` | They thought 1 to 4 takes a kit |
+| 4 | An arrow goes to an eye that has opened within 60 m and that he doesn't see: beside him, over him or on the other side of the stone. Only with the kit that shoots at eyes | `KitEyeMark` | "An eye opens", and no eye in the picture |
+| 5 | "3 not there" over the ones he went right through at The Parting, a wider puff and a pale ring | `KitRun._say_gone`, `KitText.NOT_THERE` | Nobody had noticed one go: "it felt like flavour text" |
+| 6 | "It runs down the purple lane. Get out of it", "the purple ring", "Stand behind a pillar and it gets stuck in it", "19 of the ill burst" | `KitText` | Orange is his, purple theirs, and "marked" said neither |
+
+### v2.16 — 2026-12-30 (P2-102: two talks side by side, and none to its neat end)
+
+Jamison's order for the night was to test the talk until smaller models can't tell. Sheets of single lines were near that already. Whole runs weren't: beside a person's story Sonnet found ours 14 times in 14.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Two talks go on side by side, a piece out of each in turn; the station's own comes first, then what they have begun. Cut short, they stay with that one | `KitTalk.topic`, `open_talks`, `at_once` in `kit_talk_tuning.tres` | One story in pieces through a run was found 11 times in 14 |
+| 2 | All twenty talks are shorter or plainer, and about sixty pieces of the other pools lost their last line | `KitTalkText.BOOK` | What gave ours away was the neat last line |
+| 3 | A memory can be given up once enough of it is told (`enough` in `TOPICS`: the horse 4 of 7, the sword 5 of 6, the bread 4 of 5, the soldiers 5 of 7, Nale 4 of 7). The row says "He hasn't told all of it." He doesn't go on with it until he knows it again | `KitTalk.is_known`, `is_left`, `KitMenu.ask_memory`, `KitMusic` | With several talks at once the first memory came at the seventh station. Now it comes at the fourth or fifth, three or four in all nine |
+
+How it was measured: the same shouts about the fight in both versions, and between them ours or a person's talk (names changed), one Sonnet judge a pair, who thinks first. Mixed talks: found 19 times in 32 as drafts, then 7 in 12 taken straight from two played stories; guessing would be 22 in 44. Beside other games' dialogue it was 2 in 7, beside Hemingway and Hammett 5 in 5. Whole runs beside one long story by a person are still found.
+
+### v2.15 — 2026-12-30 (P2-101: no Well on Roshar)
+
+On the five runs on Roshar the HUD and their calls still spoke of the Well now and then. There is none: they go for a town, a landing, people or huts.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | "Bring it down before it gets to the Well" and the two lines that count down to it name what they go for on that map | `KitText.of_well`, `KitRun.aim_text` | |
+| 2 | Calls of their own there for when he goes down and when the Thunderclast is nearly there | `past.down`, `past.stone_near` in the book | They said "the Well" too |
+
+Slow hands (the kit bot, 0.9 s a decision, right half of the time) went through all nine stations in a row four times: 9 of 9 Held in 9, 10, 11 and 9 runs. The Gates closed twice and The Long Watch once, always with one kit. No number changed.
+
+### v2.14 — 2026-12-30 (P2-100: where that came from)
+
+The screen went red when somebody got him and said nothing about where from. Both rounds of strangers pointed at it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | A blow at him leaves a red arc round him for 1.1 s, on the side it came from: thin for a bite, thick for a slam. Bites from one side are one arc. One from right under him is a whole ring | `KitBlows` | He turns to it, or away |
+| 2 | Whoever strikes him says from where: a thrown stone from whoever threw it, a slam from the Thunderclast, not from where it came down | `KitTaln.take_blow`, `struck`; `KitRun.hurt_around` | |
+| 3 | A card about a button of a kit waits while he has another one in his hand, and comes again when he takes that one back | `KitHud._next_card`, `_put_card_aside` | "Left button: Strike" stood there while the left button made spikes |
+
+### v2.13 — 2026-12-30 (P2-99: who is he talking to)
+
+All that somebody hears in one run of each of the nine stations, written down as one text (the kit bot's `--talk`), went to blind judges as a whole for the first time. Reading them that way showed something no check of single lines had: Taln gives orders to people who aren't there. He is alone on Braize but for Toa'uma, who sits in a pot on his back and goes where he goes.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Fourteen calls and remarks changed: "Quick, get over there", "Everyone back!", "Get back to the Well" are Toa'uma's now, or gone. On Roshar, where there are people, they stay | `KitTalkText.BOOK`: `bark.opens`, `rises`, `well_low`, `ram_*`, `hand_*`, `kit_bearer`, `kit_duelist`, `quiet`, `left.soldier`, `muster.begin` | Whom does he mean? |
+
+Judged (Sonnet, one judge a text). Each text alone, by a person or by an AI: 2 of our 9 called AI, 1 of 9 by people. That test alone says little: of four texts written by a model with the same brief and none of our rules it caught two. So in pairs, one of each, "which is the AI's?": of ours it found 3 of 9, of the four others all 4. **That was wrong:** those judges answered before they thought. Asked to think first (v55), they found ours 14 times in 14, the five runs on Roshar among them: each small exchange is shaped and ends on a neat turn, where people's talk is untidy, repeats itself and belongs to something that is going on. Haiku says a person wrote it to all of them. The changed exchanges in single form (v51): 5 of 18, people's 12 of 54.
+
+### v2.12 — 2026-12-30 (P2-98: the second three)
+
+The same first run, filmed again after v2.11, went to three new judges. All three knew the goal from picture 4 (the first three: picture 15), why the run was over, how Health comes back and what the small map shows. What was still dark: what speed is for, whose ring is whose, whether the Thunderclast can still be hurt once it is up, that it takes the whole Well in one step, and which of them the bar "Duelist" is about. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The first time he keeps his speed a card says what for: twice as fast hits four times as hard. The line over the middle says "7 in one go   34 m/s" | `KitText.SPEED_CARD`, `IN_A_ROW`, `MeteorKit.kept_speed` | "7 times without stopping" of what? |
+| 2 | The first time one of their marks is under him, or within 1.5 m, he is told whose it is: rings with teeth are theirs | `KitText.RINGS_CARD`, `KitShots.marked` | Four kinds of rings and no word about any |
+| 3 | The first time the Thunderclast goes for the Well a card says that the run is over if it gets there, however full the Well is, and that it can still be hurt. What he is to do says "Bring it down", not "Stop it" | `KitText.WALKS_CARD`, `AIM_WALKS_LEFT` | |
+| 4 | Those two cards come at once, before any others. The one they push away comes again, if he still needs it | `KitHud.card_now` | |
+| 5 | What a station takes comes on the second card, after his first button | `KitHud.set_up` | He fell through before he was told that he would |
+| 6 | Over each elite that has a bar at the top stands the same picture in a gold ring, clear of the HUD | `KitEliteMarks` | |
+| 7 | The card about his Health comes at 70%, not 40% | `KitHud.HEALTH_LOW` | It came when it was nearly too late |
+| 8 | The small line over what somebody says is only ever from the same talk | `KitHud`, `KitTalk.began` | "No, no, she was the company's" stood over "It's getting up again" |
+| 9 | The small map is darker behind and its enemies are three pixels wide, not two | `KitHud.KitMap` | |
+
+### v2.11 — 2026-12-30 (P2-97: what somebody new didn't understand)
+
+Eighteen pictures of a first run at The Shelf, from the start screen to the end screen, went to three judges who knew nothing of the game. All three were lost at the same places. The worst was the Well: they saw it at picture 15, nobody had said that it counts, the Thunderclast walked into it without a word, and the end screen talked about small ones who had got past him. Then his Health, which dropped and came back for no reason they could see, then falling through the ground, which looked like going under it, and the dots on the small map. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The first card he ever sees is the Well: what it is, where it is, and that the run is over when it goes dark. Once for each player | `KitText.WELL_CARD`, `KitHud.set_up` | Nobody knew what he was there for |
+| 2 | Once the Thunderclast walks, what he is to do says how many metres it has left to the Well. With less than 30 (`watch_stone`) those words blink red, the Well's picture beats, all of its bar shows as about to go, the small map has a ring there, a warning sounds and one of them calls, also where he stands beside it. Not where nobody counts | `KitWatch.stone_left`, `stone_is_near`, `stone_came_near` | It cost him the run without a warning |
+| 3 | When the Well is dark the end screen says first who got in: the Thunderclast, or how many of them one by one. "Well at 0%" is gone | `KitRun.stone_got_in`, `got_in`, `KitMenu.end_facts`, icon `they` | He blamed the wrong ones |
+| 4 | They talk about that too: 9 short calls while it comes near on legs, 3 for the one that comes underground, 5 and 7 pieces for afterwards | `bark.stone_near`, `bark.hand_near`, `stone.trod`, `stone.closed` in the book | |
+| 5 | While his Health comes back its end shines and the heart beats. The first time he is under 40% of it a card says how to get it back | `KitTaln.is_mending`, `KitHud._show_mending`, `KitText.HEALTH_CARD` | |
+| 6 | His two ways out have their names beside the button: Leap (Drop in the air), Under | `KitText.WAYS_OUT` | They took falling through for going under |
+| 7 | Where the ground breaks under him at The Shelf the ring is the ground's own color, it cracks until he falls, and there is sky in it. The words say that he comes up by himself | `KitStory`, `kit_ring.gdshader` (`broken`), `KitText.FELL_THROUGH` | It looked like one of their marks |
+| 8 | The small map shows the Well, the Fortresses and the Thunderclast with the pictures of their bars. Whoever can't be hurt yet has a lock at the name instead of the word "shut" | `KitHud.KitMap._picture`, `lock` | |
+| 9 | No stories while the Thunderclast walks or somebody is about to get in, and one that is being told stops. What he needs to hear has a gold edge | `KitTalk.is_urgent`, `is_call` | They talked about a horse while it walked into the Well |
+| 10 | Meteor begins with the card for Throw, then the one for his weapon | `Kit.shown_first` | It is how he plays Meteor |
+| 11 | Plainer words: "You keep your speed", "times without stopping", "of them down". The light's bar goes once there is nothing left to come | `KitText`, `KitHud` | |
+| 12 | The stations screen says what it is the first time, and shows no stones and no marks before he has one | `KitMenu.ask_story` | |
+| 13 | The start screen shows him from behind with what stands beyond the map, and stands at the left of it. From there the camera goes straight on to him in 0.9 s. When a run is over the camera goes up every time, also where no light turns, and turns aside for the end screen. What he is asked in a run stays in the middle | `KitLandView.show_title`, `KitMenu._stand`, `KitLastLook`, `title_*`, `beside*` in `kit_landmark_tuning.tres` | A box stood over the only thing worth looking at |
+
+The lines: 24 written, eight judges (Sonnet, one sheet each, three of ours beside nine by people). One of the 24 called AI, none of the 72 by people. They called nearly everything human, so this says that ours don't stand out among people's, not that they can tell. One word was changed after that (yards to paces).
+
+### v2.10 — 2026-12-30 (P2-96: each place its own)
+
+All ten maps of Braize were the same columns on the same net of cracks, with the same black hills behind them. He knew where he was by the walls. Now each has ground, stones and air of its own, and something behind it that no other map has. That has nine lights, and they say how often he has Held there. PROPOSAL: all of it, until he has played it. No color is new: places differ by ground, landform and pattern, as the Art Direction says.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Every map of Braize has a `KitLand`: how the ground is cracked (a net, rows, rings, or one wide seam from end to end), how big a slab is, where pale ash lies, what the pillars and the edge are (columns, needles, fins, stubs, halves, terraces, steps, ranks, strokes), how thick the air is and which way it goes | `KitLand`, `data/map/kits/lands/`, `KitDress`, `kit_cracks.gdshaderinc`, `kit_stone.gdshader` | One look tells him where he is |
+| 2 | Far behind each stands something it was once: a piece of the ground on its side (Stones), nine bent claws (Long view), nine frames in each other (Three gaps), a broken wheel (Open field), a mountain in two halves with nine stitches (Two roads), nine terraces (Descent), stones lined up in nine squares (Three roads), nine steps that stop (Stair), a wall with nine lit strokes (Count), a fallen bridge (Gaps). Nobody says what they were | `KitLandmark`, `art/blender/kit_lands`, up to 5500 triangles, and a map shows one | Something to walk toward |
+| 3 | Each has nine lights. A run he Holds puts one out, from the ground, for good. When the Well closes one comes back. The end screen says so, and the small plan of a map shows how many are left. Nothing in a fight changes by it. Not on Roshar, and not where a tester tries a station | `MetaState.turn_light`, `lights_out`, `KitPlan._draw_lights`, `KitText.light_line` | What he did there can be seen the next time |
+| 4 | The first time he is on a map he is shown it: from close by for 3.4 s, its name under it, then the camera comes down to him in 1.1 s. Any button ends it. No wave comes and nobody talks before that. Once for each map | `KitFirstLook`, `KitRun.show_place`, `MetaState.looked_at` | He sees it before he has his hands full |
+| 5 | When a run is over he sees them fall for 1.2 s, then the camera goes up (1 s) and the light goes out while he looks. The end screen comes 4.8 s after the last blow (2.6 s before), with the place behind it. Once the camera is up a button brings it at once, before that none does: he was still hitting something | `KitLastLook`, `KitLandmarkTuning.last_waits`, `up_seconds`, `last_seconds` | The end of a run was a box over whatever he stood in front of |
+| 6 | Once a run, when it is quiet and he looks that way, they say something: about a light that went out or came back since he was here last, or else about what stands there. 44 short exchanges, each of them once in all his runs | `KitTalk._see_the_place`, `land.*` and `light.*` in the book, `MetaState.light_news` | |
+| 7 | What he left there and his two ways count as remarks too now, so a call he needs cuts them short | `KitTalk.is_remark` | They were taken for calls, and a real one waited for them |
+
+The lines: 84 written, before 28 judges (Sonnet, one sheet each, twelve on a sheet, three of them ours). 40 of the 84 called AI, 12 of the 252 by people. The 44 that none of them called AI are in, so they were picked by these judges and the next one may see more in them.
+
+
+### v2.09 — 2026-12-30 (P2-95: two ways to do a thing)
+
+A kit whose abilities he had all got came again and again as "Hits harder". The number went up and he played as before. Now he picks one of two things first, and each changes what he does with something he has. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | In free play the first step up of each kit is a pick between its two ways, one a kit and run. The ones after it hit harder as before. He is asked once he stands and sees himself from behind | `KitProgress.knack_due`, `KitMenu.ask_knack`, `KitKnack` | Eight things to try for one that says "a third more" |
+| 2 | **Meteor, Twice:** his Cairn takes two landings. After the first it stands there crooked. **Straight on:** a landing at 15 m/s or more throws everyone in a line 13 m long and 3.4 m wide ahead of him, for half of what the landing does, and a wall of his in that line slides on | `KitCairn.crack`, `MeteorKit._go_ahead` | One for who flies about in one place, one for who comes from far off |
+| 3 | **Plaguebringer, Clouds:** whoever bursts leaves a cloud of 2.3 m for 2.6 s, six at most and none in another. **In the eye:** a full thorn in an eye makes everyone within 5 m ill | `PlagueKit._leave_cloud`, `_they_saw` | It spreads by itself, or by his aim |
+| 4 | **Earthshaper, There and back:** a wall he pushed 3 m or more comes back to where it stood, over whoever is behind it by then. It stops 1.5 m short of him. **Loose stone:** a stone of his wall that they break falls on them, 26 within 2.6 m | `KitWall._come_back`, `EarthKit._falls_on_them` | A push that hits twice, or a wall that is worth something once it breaks |
+| 5 | **Summoner, Last blow:** whoever of his falls strikes everyone within 2.6 m once more for 16. **Sick stones:** his bolts and his slings' stones make them ill | `SummonKit._last_blow`, `KitRun.throw_ours` | Cheap soldiers in front are worth it, or the Plaguebringer has something to burst from the start |
+| 6 | At his stations nobody asks him in a run. The first time he Holds a station he went back to he picks one for that station's kit, and has it at every station from then on. The next such pick can swap it. A station without a kit of its own is for a kit that has none yet. Not on Roshar | `MetaState.knacks_due`, `KitMenu.ask_knack_for_good`, `KitStory.knack_kit` | Going back gives him something he can use |
+| 7 | An icon for each, beside its kit in the corner, in the pick, on the stations screen ("Your ways") | `icons`, `KitHud._build_kit`, `KitMenu._ways` | |
+| 8 | At his stations they say something when one of them does something worth a word (two or more struck or ill at once), 19 short exchanges | `Kit.did`, `knack.*` in the book, `worth_a_word` | |
+| 9 | A cloud, small or big, is there at once, thicker, and the ground under it is green | `KitCloud` | A small one was a thin ring and five specks |
+
+The lines: 27 before nine new judges (Sonnet), 11 called AI against 12 of 81 by people. Eight written new for the worst, with four of the others: 7 of 12 against 1 of 36. The 19 that no judge called AI are in. So they were picked by the judges, and the next judge may see more in them.
+
+The bot with slow hands (a beat of 0.9 s), five runs on each kit's own map, how long a run took on average:
+
+| | without | first way | second way |
+|---|---|---|---|
+| Meteor, Stones | 274 s, one Closed | Twice 257 s | Straight on 254 s |
+| Plaguebringer, Long view | 187 s | Clouds 175 s | In the eye 197 s |
+| Earthshaper, Gaps | 191 s | There and back 162 s | Loose stone 183 s |
+| Summoner, Open field | 218 s | Last blow 154 s | Sick stones 167 s |
+
+Every run but that one was Held. The Summoner's two are worth the most, so Last blow came down from 3 m and 22 after this. The bot doesn't aim for any of them on purpose.
+
+The icons before six judges who had never seen them: 36 of 54 matched to the right words, three of the nine drawn anew halfway. The words stand beside each of them wherever he picks.
+
+
+### v2.08 — 2026-12-30 (P2-94: what he left)
+
+Every run on a map began as if nobody had ever been there, though it is the same ground and the same Taln for thousands of years. What he leaves on a map of Braize is there now the next time he plays that map, one kind for each kit. It is worn, it is little, and it is his. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | At the end of a run, Held or Closed, the map keeps: his last two walls of three blocks or more, his last Cairn, up to three soldiers who fell in this run or stood at its end, the place where he last went down, and the last three Thunderclasts he broke. What he finds and doesn't use stays. What he uses is gone, and what he makes new takes its place | `KitRemains.keep`, `kit_remains_tuning.tres`, `MetaState.left_there` | A map he knows should know him |
+| 2 | **Earthshaper:** his old wall is a row of stumps, nothing anybody bumps into. A tap on Right on it raises it again for half the stone (`wall_share`), every block of it at once | `EarthKit.raise_again` | A wall for half the price, where he once thought it was worth one |
+| 3 | **Meteor:** his old Cairn, slipped. They don't go for it. He comes down on it and it bursts and throws him on, as his own does | `KitCairn.is_old` | One throw for nothing at the start |
+| 4 | **Summoner:** his soldiers wait on one knee, gray. He comes within 4 m and they get up with 0.7 of their Health, for nothing, as long as he has room for them | `SummonKit.stand_again` | The first soldiers cost no motes |
+| 5 | **Plaguebringer:** where he last went down something has grown, thorns with three pods. They go for it, and it bursts among them like a husk of 5 m | `KitBush` | Where he was at his worst something helps him |
+| 6 | The stones of a Thunderclast lie beside the road it came down on, each of the three out of its own model, cold. They are solid: he and they go round. Earthshaper finds 6 stone in a heap, once a run | `KitHeap`, `KitRemains.HEAPS` | One sees how often he has been here |
+| 7 | Each of it works only with its kit, and only once he has that kit in this run | `KIT_OF` | A kit that comes late finds something waiting |
+| 8 | He is told what a kind is for the first time he comes near one, once ever. The small map and the plans in the menu mark it, under the plans a row of icons says what of his is on the map he looks at, and so does the end screen ("Still here when you come back") | `KitText.REMAINS_USE`, `STAYS`, `KitPlan`, `KitMenu._yours_there` | He should want to go back to one |
+| 9 | They say something about it, twice a run at most: 42 short exchanges. Once he has given up three memories (`far_given`) he doesn't know it is his, and Toa'uma tells him | `left.*` in the book | What memory costs him shows on the ground, not only in talk |
+| 10 | Not on Roshar, not on a station he only tries, and gone when his story begins anew. A file from before it is read as it was | `is_here`, `_forget_story` | |
+
+The lines before they went in: 21 of 51 of the first draft were called AI by seventeen Sonnet judges, 10 of 153 by people. The worst twenty written anew, with twelve of the others: 6 of 33 against 5 of 99, and those six are out.
+
+### v2.07 — 2026-12-29 (P2-93: a look at every station)
+
+The bot played every station and every run on Roshar, and 36 pictures of each were looked at.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | What they say, who says it and the line before stand on something darker (0.8), the names lighter. The line over the middle and the hint under it have a plate of their own (0.5) | `KitHud`, checks in `p2_82` | On Roshar a bright sky came through between the letters. The line before was gray on gray |
+| 2 | **Earthshaper:** a tap on Right at a wall of his that is short of a block's worth or more (`mend_from`) mends it, for as much stone as is missing, the worst block first. A hint says so with its cost. It doesn't matter whether he looks at its foot or at the wall itself. One the kit had raised is his from then on. Drawing a line is always for a new wall. PROPOSAL | `EarthKit.mend_wall`, `kit_earth_tuning.tres` | "No room there" was all he was told at his own wall. Coming up beside one was the only way to mend it |
+| 3 | A Windows build is made on Linux: MinGW compiles the swarm, the same script packs the game. Started in Wine: start screen, Settings, a run, the pause | `tools/windows/cross_windows.sh`, `tools/mac/export_mac.sh <folder> windows` | His PC had to compile and export for every build, which took it away from him |
+| 4 | **Summoner:** a giant takes up as many places as those in it did: three hounds are one, not three. A fallen hound can be woken in the place its pack still has. The row counts a place as taken once a pack has no room in it | `SummonKit.taken`, `place_of`, `fallen_near` | "10 of 8", and with a giant made of hounds he could raise nobody |
+| 5 | The Muster says "They cost half the motes" for "You can call twice as many" | `KitText.STATIONS`, `ALSO` | He has as many places there as anywhere |
+| 6 | One of his own right before the eye thins out to his line by his own height (`see_through_high` 1.2), so a giant does from 4 m and a hound as before from 3.2 m. Nearer still his line goes too (`line_gone` 1.1), and each over 0.15 m, not 0.4 (`thins_over`) | `kit_card.gdshader`, `KitFigureTuning`, checks in `p2_44` | A giant before the camera left gray steps right across the picture, and half of a bull is only noise |
+| 7 | A figure's card knows how much steeper the camera looks than its picture was drawn from (`leans_in`), so each texel is as far off as it would be. Taln goes only within 1.1 m of the eye (`him_gone`), on the camera's way into the sight | `kit_card.gdshader` | With stone at the camera's back he was cut open or gone: the picture is drawn from where the eye is, the card faces the way the camera looks, and a metre off that put his head behind the camera |
+| 8 | Twelve icons drawn anew: works by itself (two arrows in a ring, was a clock), how often he was down (a broken heart), the whole way (a road to a flag), a blow (a fist), a thorn, Call (a horn), a tip (a finger that presses), under the map, no quiet spells (the moon struck out), the dark (a candle), Nale's hay, the third Thunderclast (a hand). The README says how they are tested | `art/pixel/icons` | Somebody who had never seen them matched each to what it means: 130 of 155 right at first, 41 of the 43 hardest at the end. The clock beside a kit was taken for "not ready yet" |
+
+### v2.06 — 2026-12-29 (P2-92: far ground is ground)
+
+The same moment in all three sizes of pixels, side by side, showed it: far off the ground of Braize turned into a black band, thin with the smallest pixels and as high as a wall with the biggest, which a slow computer now gets by itself (v2.03).
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Ground that only goes on away from the eye is no edge and gets no line, at night as by day. What the next pixel's distance would be is worked out from the last one's (along something flat 1 / distance goes in even steps), in place of a rule of thumb that only day had | `pixel_outline.gdshader`, `goes_on` | So flat, one pixel of ground is metres from the next, and the line pass took each for the edge of a stone. Where a wave comes from was the blackest part of the picture |
+
+### v2.05 — 2026-12-29 (P2-91: a Fortress whose nine stones go round it)
+
+Every Fortress stood still and threw stones, and the answer to all of them was to get near. On four roads (The Quiet Field and the free Summoner map, the free Earthshaper map, the middle of Three roads and so The Muster, the right road of Where He Kept the Count) one stands now that throws nothing. Its nine stones go round it, off the ground, and near isn't enough: he has to be in between them, and out again in time. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | The nine go round a boulder that burns, 6.4 m from its middle, 1.8 m of room between two of them. Whoever is in their way is struck (12 from him, 14 from a soldier of his) and thrown off the ring on the side he is on, in or out | `KitWheel`, `kit_wheel_tuning.tres` | Walking in at the right moment is something to learn, and a miss is cheap |
+| 2 | For their own people each goes up as they come, so he can walk through with a wave | `lets_through`, `sees_own` | The waves have to get out, and he can use that |
+| 3 | Every 6 s with somebody there, the ground says for 1.6 s what comes next. They close **in** (nobody within 5.3 m), if more of his are inside, he counting for three, or they fly **out** (nobody from 5.5 to 11.8 m). 28 from him, 28 from a soldier. Then they stand in the ground for 1.8 s with every eye open | `warns`, `in_reach`, `out_from`, `out_to`, `KitFx.show_wheel` | In or out, one look says which. The one who read it gets to hit |
+| 4 | They are its Health, as every Fortress's nine are. With each one gone there is a gap, and the others go faster, from 0.36 to 0.95 rad/s | `slow`, `fast` | It gets easier to get in and harder to stay |
+| 5 | **Earthshaper:** a wall in their way keeps them stuck for 5 s, costs the Fortress 45, every eye is open and a hit counts 1.6 times. Then they break it and go the other way, and for 7 s nothing keeps them. A tower the same. **Summoner:** a giant for 3.5 s, for 60 of its Health | `stuck`, `stuck_giant`, `takes`, `free_for` | The things that stop two of the Thunderclasts stop this as well |
+| 6 | **Meteor:** thrown into one of them at 14 m/s or more he isn't struck. It costs the Fortress 0.7 of a landing, they turn round, and he flies back. **Plaguebringer:** a shot into one of them counts on the Fortress but doesn't get to an eye, one between two of them does | `knock`, `knock_speed`, `KitRun.ring_hit` | Each kit has its own way in |
+| 7 | His army gets out of what is marked, his kits' own thorns see the ring | `KitRun.clear_of_marks` | What goes on by itself has to know it too |
+| 8 | Its body is a boulder in three claws with an eye on three sides, 2190 triangles. A stone between the camera and him is cut down to its point | `art/blender/kit_wheel`, `KitRound` | It has to be told from the others from far off, and mustn't be in his way |
+| 9 | Its own picture beside its Health, two sounds, three hints (in, out, stuck, twice each and only near it), 13 exchanges | `icons`, `sounds.js`, `KitText.WHEEL`, `bark.round_*` | |
+| 10 | Which road has one is the layout's to say | `KitRoad.fort` | His first map stays as it is |
+| 11 | The Summoner's giant is made of whoever stands closest together, wherever the rest of his army is; of two such lots the one nearer to him | `SummonKit._closest_lot` | It went by the middle of all of them. With four here and four at the other end of the road the middle was empty, and he was told "Four or more, close together" while he stood beside four |
+
+Of 15 exchanges five new judges (Sonnet) called 4 a machine's, and 7 of 45 by people. The four aren't in; two calls of one line are.
+
+The bot, the same seeds against this one and against the one that throws: The Quiet Field 6 of 7 Held and 6 of 7, the Fortress down after 90 and 92 s, the Well at 43 and 52 % at the end (with 22 and 45 to a soldier it was 5 of 7 and 23 %, so those came down). Three roads with all four kits 3 of 3 each in 427 and 400 s, the free Summoner map 3 of 3 each in 158 and 169 s, Where He Kept the Count 2 of 2 each in 340 and 428 s. The bot stays outside and never gets in between on purpose, so none of this says how good it is to be in there.
+
+### v2.04 — 2026-12-29 (P2-90: a DualSense's light and touchpad)
+
+He plays with a DualSense on the Mac. Two things it has weren't used. PROPOSAL.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Its light has the color of the kit in his hand: orange, green, yellow, pale blue. Meteor's and the Earthshaper's are pulled apart, since a lamp shows both of them as one orange | `KitPad.light_now`, `kit_pad_tuning.tres` (`light_hues`) | He sees which kit he has without looking at the bar |
+| 2 | It is low under the map, on his way back, in a pause and while he plays by the mouse. Below 35 % Health it goes down and up. While somebody is about to get into the Well it goes from his color to their red and back | `KitPad.light_now` | What he has to know, once more, off the screen |
+| 3 | The Controller page has a row for it, only with a controller that has a light | `PadMenu`, `PadSettings.light` | Some want it off for the battery |
+| 4 | A press on the touchpad is the map from above, as Create still is, and that is what hints call it | `setup_input_map.gd`, `KitText.BUTTONS` | It is the biggest button there is, and Create is hard to find by touch |
+
+### v2.03 — 2026-12-29 (P2-89: a Picture page, and a game that helps itself on a slow computer)
+
+Nobody can see here how fast it runs on his Mac, and a player whose computer is too slow had one switch to find. PROPOSAL.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Settings has a Picture page: the window, text and icons, pixels, glow, how much he sees, whether it shakes. Settings itself has the four pages and the mouse, six rows for ten | `PictureMenu`, `SettingsMenu` | Ten rows were too many, and there was no room for pixels |
+| 2 | Pixels: small (as before), bigger (0.66 of the lines), big (0.5), or by itself, as it comes. In a window of 1080 lines that is 1080, 540 and 360, whole pixels each time | `PlaySettings.PIXELS`, `KitPlace.set_lines` | It costs a quarter and a ninth to draw, and some will like it better |
+| 3 | By itself: while he plays the game looks at how long a picture usually takes, 3 s at a time, not in the first 8 s of a run. Two looks in a row under 42 a second and it goes one step: bigger pixels, big ones, then no glow, haze and dust | `KitSpeed` | One at a time, the one that shows least first |
+| 4 | After each step it looks whether a picture takes 7 % less now. If it does, a card says what is different and where to put it back. If it doesn't, the picture isn't what is slow: it goes back, says nothing and leaves it alone | `KitSpeed.helped`, `KitText.PLAINER`, `NO_GLOW` | Nobody should lose the glow for nothing |
+| 5 | Pictures that hang for more than 0.2 s don't count. What it did is forgotten when the game closes. What he sets himself always stays | `KitSpeed.HITCH`, `PlaySettings.slower` | A window he moves isn't a slow computer |
+| 6 | A bug report says how many lines the picture had and whether the game had gone a step | `KitRun.report_facts` | So it can be told from the outside |
+
+### v2.02 — 2026-12-29 (P2-88: small words he can read)
+
+Pictures out of real fights, one every few seconds, with each kit and at six places. What was hard to read in them:
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | His Health, his two ways out and the wave stand on dark plates like his buttons. The kit in his hand has a solid one in its color | `KitHud._backed`, `_build_bottom`, `_build_kits` | Rings, cracks and grass came by right behind "Space", "Shift" and the numbers |
+| 2 | On Roshar by day the top of the screen is darker (0.9 for 0.62) and farther down, behind the storm's bar too. The names of the bars are brighter everywhere, the line in the middle has a wider edge | `KitHud.SHADE_DAY`, `SHADE_HIGH_DAY`, `NAME` | The names were gone against a bright sky |
+| 3 | One mote is "1 mote", one storm "1 storm", and so on | `KitText.counted` | It said "1 motes" |
+
+### v2.01 — 2026-12-29 (P2-87: music for the four-kit run)
+
+The run had sounds and no music. Now it has seventeen loops on one beat, made by script like the sounds. Theirs count in nines, his in tens. Over them go ten notes, one for each who swore, and nine of those are what he remembers. PROPOSAL: all of it. He hasn't asked for music and hasn't heard it, and it can only be measured here.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | All parts begin together and go on, from one run to the next as well; only how loud each is changes | `KitMusic`, `AudioStreamSynchronized`, `kit_music_tuning.tres` | Nothing has to be cut or faded into anything, whatever he does |
+| 2 | Theirs count in nines: the ground always (0.8, on Roshar 0.4), drums from 2 of them within 38 m up to 34, the Thunderclast at 0.3 on its knees and whole on its feet | `ground`, `crowd_*`, `clast_*` | He hears how many there are without looking |
+| 3 | His count in tens: a part for each kit he has. The one in his hand at 0.5, up to 1 while he strikes (0.05 for each he breaks, gone after 9 s), there within 0.25 s of a change; the others at 0.22 | `hand_*`, `others`, `heat_*` | It gets fuller with every kit he gets, and a change of kit is heard at once |
+| 4 | Ten notes over ten beats: 0.3 while he fights, whole in a quiet spell, 0.8 on the screens before and after | `tune_*`, `beats`, `steps` | A tune for the breaks, out of the way in a fight |
+| 5 | At his stations the nine others are his memories, in the order they are told: one told adds its note (louder for its first 16.5 s), one given up falls silent, one that comes back sounds again. The roofs and the rain share one. The tenth is his own and goes only with his name | `notes`, `with`, `his`, `KitMusic.remembered` | Giving a memory up costs something he can hear |
+| 6 | Free play, the start screen and Roshar have all ten | `KitMusic.remembered` | Whoever knows the tune hears what is missing later |
+| 7 | On the whole way one note goes with each thing he gives up. At his wall there is only his. Their ground comes back as they do, then nothing | `KitMusic.remembered`, `_is_still` | The nine go one by one there too |
+| 8 | The stations screen and the two screens about memories show the ten as stones, each as high as its note, lit as it sounds. Not told: a shadow. Given up: broken off. While he looks at a memory he could give up, its note is silent | `MemoryStones`, `KitMusic.suppose` | He hears what it costs before he does it |
+| 9 | Less while they talk (0.45), farther off in the pause (0.5, nothing over 900 Hz), muffled under the map with everything else | `talk_share`, `paused_*`, the `Music` bus | Words first |
+| 10 | Settings has a Sound page: all of it, the music (7 of 10 as it comes), their voices | `SoundMenu`, `PlaySettings.music` | The Settings page had no room for another row |
+
+Measured with the bot, 80 s each with the same seed: the sounds alone -22.6 dB RMS, the music alone -31.6 dB (-27 in a quiet spell), both -21.7 dB, no sample near the limit.
+
+### v2.00 — 2026-12-29 (P2-86: a third Thunderclast, which comes up out of the ground)
+
+The first one asks how far away he is, the second one where he stands. The third one asks when. At Ninefold Descent and The Unlettered Stair nine fingers of stone stand in a ring round a palm. They go into the ground, come after him, and close round where he is. He can get out, or he can be in there on purpose and break it open. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | It stands shut like a dome until the last Fortress is down. Then it opens like a crown, for 2.6 s at a time, and picks somebody within 28 m, him seven times in ten if he is one of them | `KitGrip`, `kit_grip_tuning.tres` | It has no arm and throws nothing |
+| 2 | It goes into the ground (0.6 s) and comes after them at 15 m/s, as nine tips and a ring of 5 m. Nothing can hurt it from above then. After 3.5 s at most, or once it has them, the ring stays for 1.0 s | `sinks`, `pace`, `follows`, `warns`, `KitFx.show_grip` | He sees it come, and can choose where it closes |
+| 3 | It comes up and closes in 0.3 s. Whoever is in there is thrown out: 36 Health from him, 60 from a soldier of his, 40 from its own | `closes`, `damage`, `ally_damage`, `own_damage` | The same prices as the second one's |
+| 4 | Closed, it is stuck for 2.8 s with every eye open, and a hit counts 1.5 times | `stuck`, `takes` | That is when he hits it |
+| 5 | **From below.** He holds `go under` in the ring and is under the map when it closes. When he comes up in the middle of it he breaks it open: 110 times his kit's strength, it lies open for 4.6 s, a hit counts twice, and he goes up out of it | `burst`, `lies_open`, `takes_open`, `KitTaln.rose_from` | The way under the map was only ever a way out. Every kit has it |
+| 6 | **From above.** Meteor, landing in the middle at 14 m/s or more while it closes or up to 0.9 s later, opens it as well, for twice what the landing would do | `palm_speed`, `palm_after`, `palm` | His own answer, harder to time and worth more |
+| 7 | Something hard in the ring keeps it shut for 4.2 s: a wall of the Earthshaper's (90 to it), a pillar (which comes down on it), the Summoner's giant. The Earthshaper he has put away puts a wall into the ring behind him by himself | `stuck_met`, `wall_damage`, `KitHabit.wall_for` | The same things stop it that stop the second one |
+| 8 | It never goes under high ground, nor more than 36 m from where it lay, and goes back there when nobody is near. For the Well it goes 12 m of its road at a time | `from_home`, `dash`, `waits_walking` | It can't close somewhere he can't see |
+| 9 | What the second and the third do has one shape now: wait, say where, do it, be stuck | `KitHabit`, `run.habit` | A fourth needs only what it does |
+| 10 | Four sounds, its own icon, three hints (one each time), 30 exchanges | `sounds.js`, `icons`, `KitText.HABITS`, `bark.hand_*` | Told once on the screen, then by Toa'uma |
+
+The 30 exchanges are what was left of 51 after two rounds with thirteen new judges (Sonnet). In the first 15 of 24 on their sheets were called a machine's, and 10 of 72 by people; the second, with 15 rewritten, 6 of 15 against 5 of 45. The 19 least doubted went in. The other 11 are calls of one line, too short for a judge to say anything about.
+
+The bot with slow hands, half a second late out of every ring, three seeds each at Ninefold Descent and The Unlettered Stair: 6 of 6 Held in 174 to 423 s against this one, 6 of 6 in 210 to 467 s against the first one at the same places. Of its 87 rings 5 closed round him, 29 on a wall or the giant, and 52 on nothing. The bot that goes under the map on purpose broke it open 7 times in two runs at the Stair, Held after 296 and 430 s.
+
+### v1.99 — 2026-12-29 (P2-85: a second Thunderclast, which runs)
+
+On every map the same Thunderclast stood at the end and threw stones. At The Parting, The Muster and on Three roads another one lies there now: four legs, low, as wide as the lane it runs down. It asks for the other half of what he can do: where he stands counts, more than how far away he is. PROPOSAL: all of it, until he has played it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | It lies at the end of the roads until the last Fortress is down, like the first one. Then it picks somebody within 26 m, every 2.4 s, him two times in three if he is one of them | `KitCharge`, `kit_charge_tuning.tres` | It has no hands and throws nothing |
+| 2 | It marks a lane 5.6 m wide on the ground, 9 m past whoever it is after. For 0.6 s the lane goes with him, then it is set, and 1.0 s later it runs, at 26 m/s | `warns`, `follows`, `KitFx.show_lane` | One look says where to stand, and it can't turn |
+| 3 | In the lane it costs him 36 Health and throws him out at the side. A soldier of his takes 60, those of its own 40: he can have it run through a wave | `damage`, `ally_damage`, `own_damage` | It is a danger that he can point |
+| 4 | At the end it is stuck: 2.6 s after nothing, 3.2 s after high ground, 4.2 s after something of his. Every eye is open then, and a hit counts 1.5 times | `stuck`, `stuck_ledge`, `stuck_met`, `takes` | That is when he hits it |
+| 5 | A pillar or a big stone in its lane stops it, and the pillar comes down on it | `KitPillars` | The stones he hides behind are worth something once more |
+| 6 | Each kit has its answer. **Meteor**, thrown at it at 16 m/s or more while it runs at him, stops it for twice what a landing there would do, and flies back the way he came. **Earthshaper's** wall stops it and costs it 90. **Plaguebringer** and whoever is 7 m up are over it. **Summoner's** army gets out of the lane by itself | `head_on`, `wall_damage`, each kit's `help` | A kit on auto has to know it as well: the Earthshaper he has put away puts a wall in its lane, never one between the camera and him |
+| 7 | When it gets up it walks a little over half as fast as the first one, and runs 10 m of the road every 8 s, so both come to the Well at about the same time | `walks`, `dash`, `waits_walking` | A new enemy, not a new clock |
+| 8 | Which one a run has is the station's to say, or its map's | `KitStation.clast`, `KitMapLayout.clast` | The Shelf and what follows it stay as they are |
+| 9 | Six sounds, its own icon, three hints (one each time), 28 exchanges | `sounds.js`, `icons`, `KitText.RAM_*`, `bark.ram*` | Told once on the screen, then by Toa'uma |
+
+The 28 exchanges are what was left of 35 after seven new judges (Sonnet): 7 of 21 on their sheets called a machine's, and 5 of 63 by people. The seven they doubted aren't in.
+
+The bot with slow hands, three seeds each at The Parting, The Muster and on Three roads: 9 of 9 Held in 215 to 397 s against this one, 8 of 9 in 259 to 450 s against the first one at the same places. Of its 131 runs 10 went over him and 102 ended in nothing: the bot steps aside, it lures nobody into a pillar. With good hands 9 of 9 Held.
+
+### v1.98 — 2026-12-29 (P2-84: the four-kit run's own sounds)
+
+The four-kit run still had the lane map's twenty sounds. Enemies broke without one, a blow at him was silent, and the winding-up sound went on after the throw. It has 117 of its own now, made by script (`art/sound/kits`), so none of them is a recording. PROPOSAL: all of it, until he has heard it.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Every ability of the four kits, every kind of blow, death and warning has a sound. Up to seven deaths of one moment are heard, a big one louder | `KitSounds`, `kit_sound_tuning.tres` | What he does has to answer, also when he looks elsewhere |
+| 2 | Whatever is his is tuned to one scale (D F G A C). Pillars he flies off and enemies who burst go up a note each time, up to ten. Whatever is theirs lies between those notes | `KitSounds.up`, `art/sound/kits` | A good row can be heard, and so can whose something was |
+| 3 | The place, all of them near him, the air past him, the ground he slides on and the wind-up follow what is there in every frame | `KitSounds._follow_beds` | A sound that somebody starts and somebody stops can stay on |
+| 4 | Under the map everything above is muffled (620 Hz), and he hears the ground | `under_cutoff`, bus `World` | He knows with his eyes shut that he is down there |
+| 5 | An ability that took 3 s or more says when it is back, a press that does nothing says so | `ready_least`, `KitHands.refused` | Until now only the HUD did |
+| 6 | The Well is heard whole wherever he stands, and what is there all the time gives way to it | `ducks`, `worth` | In 5 of 8 cases a fight covered it |
+| 7 | Taln and Toa'uma have voices without words: a syllable for each of the line on the screen, by its vowel, 5 a second for Taln, 4 for Toa'uma, up at a question. Cut short, they stop | `KitVoices`, Settings: "Their voices" | In a fight he hears that somebody talks, and what it was is there to read |
+| 8 | Menus answer: from row to row, a press, the way back, a card with something new | `UiSounds`, `MenuLook` | Before, silence |
+| 9 | Each place has its own air: Braize, the dark on the way down, day and night on Roshar | `KitPlaceTuning.sound` | They looked different and sounded alike |
+
+Measured on recordings of the game with a bot playing: −20 to −24 dB on average, peaks at −3 dB, nothing at the limit. Nobody has heard it yet, the one who made it can't.
+
+### v1.97 — 2026-12-29 (P2-83: whatever he holds down lets go)
+
+A new bot, `run_kit_monkey.gd`, plays with every button at random, the menus, the pause and its pages too, with keys or with a controller, on every map, station and run on Roshar and along the whole way. Once a second it asks whether something is stuck: a view, a slow world, a button, Taln himself.
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | Meteor winds up while he is still fast from a landing and runs into a stone: he hangs there as ever, the wind-up ends and he is seen from behind | `MeteorKit._stop_winding` | The view stayed on the map, and his aim with it, until he threw himself again |
+| 2 | Six short exchanges are new (`more.held`, `way.watch`, `way.deep`, `again.begin`, `parting.begin`, `past.storm`) | `KitTalkText.BOOK` | Judges had called the old ones a machine's |
+
+The book as it stands, 90 pieces by lot before 30 new judges (Sonnet): 17 % of ours called a machine's, and 6 % of what people wrote. The 72 most doubtful or not yet judged once more: 26 % and 18 %. Of 12 exchanges written new for the worst of them the judges called two in three a machine's, so three of those went in and the old ones stay.

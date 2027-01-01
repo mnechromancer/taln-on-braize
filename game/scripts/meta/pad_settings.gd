@@ -17,6 +17,8 @@ static var stick_speed: float = 1.0
 ## Stick up looks down.
 static var turned_round: bool = false
 static var shakes: bool = true
+## Its light has the color of the kit in his hand, where it has one.
+static var light: bool = true
 
 static var _path: String = PATH
 static var _is_read: bool = false
@@ -38,34 +40,32 @@ static func read() -> void:
 	stick_speed = 1.0
 	turned_round = false
 	shakes = true
-	if not FileAccess.file_exists(_path):
-		return
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(_path)) != OK or not json.data is Dictionary:
-		return
-	var d: Dictionary = json.data
+	light = true
+	var d: Dictionary = SaveFile.read(_path)
 	gyro = clampi(int(d.get("gyro", gyro)), 0, Gyro.size() - 1) as Gyro
 	gyro_speed = clampf(float(d.get("gyro_speed", gyro_speed)), GYRO_SPEEDS[0], GYRO_SPEEDS[-1])
 	stick_speed = clampf(float(d.get("stick_speed", stick_speed)), SPEEDS[0], SPEEDS[-1])
 	turned_round = bool(d.get("turned_round", turned_round))
 	shakes = bool(d.get("shakes", shakes))
+	light = bool(d.get("light", light))
 
 
 static func save() -> void:
-	var file := FileAccess.open(_path, FileAccess.WRITE)
-	if file == null:
-		push_error("Can't write %s: %s" % [_path, error_string(FileAccess.get_open_error())])
-		return
-	file.store_string(JSON.stringify({
+	SaveFile.write(_path, {
 		"gyro": gyro, "gyro_speed": gyro_speed, "stick_speed": stick_speed,
-		"turned_round": turned_round, "shakes": shakes,
-	}, "\t"))
+		"turned_round": turned_round, "shakes": shakes, "light": light,
+	})
 
 
 ## The next of these after the one it is on, and round again.
 static func next_of(speeds: Array[float], now: float, by: int) -> float:
+	return speeds[posmod(step_of(speeds, now) + by, speeds.size())]
+
+
+## Which of these it is on, or nearest to.
+static func step_of(steps: Array[float], now: float) -> int:
 	var at: int = 0
-	for i in speeds.size():
-		if absf(speeds[i] - now) < absf(speeds[at] - now):
+	for i in steps.size():
+		if absf(steps[i] - now) < absf(steps[at] - now):
 			at = i
-	return speeds[posmod(at + by, speeds.size())]
+	return at

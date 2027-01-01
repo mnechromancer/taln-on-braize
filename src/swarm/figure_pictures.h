@@ -56,7 +56,7 @@ public:
 
 	// What a figure of the swarm is doing: which of its frames.
 	// The last three are only shown when told to (SwarmServer::set_enemy_pose).
-	enum Doing { DOING_WALK, DOING_STAND, DOING_STRIKE, DOING_THROWN, DOING_CROUCH, DOING_LEAP, DOING_OPEN, DOINGS };
+	enum Doing { DOING_WALK, DOING_STAND, DOING_STRIKE, DOING_THROWN, DOING_CROUCH, DOING_LEAP, DOING_OPEN, DOING_READY, DOING_RUSH, DOINGS };
 
 	struct View {
 		int8_t side = -1;
@@ -76,6 +76,8 @@ public:
 
 	// An ink; the same one twice gets the same number. Alpha is its kind, as the shader reads it.
 	int add_ink(const Color &p_color, int p_kind, bool p_lit);
+	// Whoever is added from here on shares no ink with those before: by its number the shader knows whose it is.
+	void next_side() { side_from = inks.size(); }
 	// A figure facing -Z: three corners a triangle, an ink and a part each triangle, and hip, knee, shoulder, elbow,
 	// neck and cloth as (y, z). coarse: doublings of its pixels at every distance.
 	int add_figure(const StringName &p_name, const PackedVector3Array &p_corners, const PackedByteArray &p_inks,
@@ -85,6 +87,7 @@ public:
 	double get_height(int p_figure) const;
 	// Frames of a figure's own doing (walk, stand, strike, thrown), one pose after another, for the swarm.
 	void set_frames(int p_figure, int p_doing, const PackedFloat32Array &p_poses);
+	int count_frames(int p_figure, int p_doing) const;
 
 	// Once a frame, before anybody asks: where the eye is, and how many pixels of the picture a metre covers a metre off.
 	void look(const Vector3 &p_eye, double p_pixels);
@@ -110,6 +113,8 @@ public:
 	void draw_wanted();
 	// shown is what it was shown as last, which stands in when there was no time. False with neither.
 	bool place_wanted(uint64_t p_key, uint64_t &r_shown, float *r_floats);
+	// Where a picture that was shown is, if it is still kept.
+	bool place_shown(uint64_t p_shown, float *r_floats);
 	// The quad and the material every picture is shown with.
 	void set_card(const Ref<Mesh> &p_mesh, const Ref<Material> &p_material);
 	Ref<Mesh> get_card_mesh() const { return card_mesh; }
@@ -213,6 +218,7 @@ private:
 	std::vector<Figure> figures;
 	std::vector<Color> inks; // From 1.
 	std::vector<uint8_t> lit;
+	size_t side_from = 1;
 	std::vector<Layer> layers;
 	std::vector<int> open; // Being filled, the newest first.
 	std::unordered_map<uint64_t, Slot> known;

@@ -45,7 +45,7 @@ func _check_start() -> void:
 	var menu: KitMenu = run.get_node(^"KitMenu")
 	for i in 10:
 		await process_frame
-	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 9,
+	_check("Start: it asks for a kit, and the game stands still", menu.asks == &"start" and paused and run.hand == null and menu.option_texts().size() == 12,
 			", ".join(menu.option_texts()))
 	await create_timer(0.5).timeout
 	menu.press(KitMenu.FIRST_KIT + 1)
@@ -77,6 +77,20 @@ func _begins_at(row: int, kit: StringName) -> bool:
 	return asked and run.hand == run.kit(kit) and Cycle.director().station == run and not paused and run.wave == 0 and run.well_health == run.tuning.well_health
 
 
+## The next run, and nobody asked him anything.
+func _goes_again(kit: StringName) -> bool:
+	var old: KitRun = run
+	for i in 300:
+		await physics_frame
+		if current_scene is KitRun and current_scene != old and (current_scene as KitRun).hand:
+			break
+	run = current_scene as KitRun
+	if run == null or run == old:
+		return false
+	await _ticks(20)
+	return (run.get_node(^"KitMenu") as KitMenu).asks == &"" and run.hand == run.kit(kit) and Cycle.director().station == run and not paused and run.wave == 0
+
+
 func _check_round() -> void:
 	if is_instance_valid(run):
 		run.queue_free()
@@ -89,6 +103,12 @@ func _check_round() -> void:
 	var stood: bool = paused
 	pause.press(&"start_over")
 	pause.press(&"start_over")
+	var same: bool = await _goes_again(&"earth")
+	pause = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"to_start")
+	var asks_twice: bool = pause.is_open
+	pause.press(&"to_start")
 	var over: bool = await _begins_at(0, &"meteor")
 	run._hurt_well(9999.0)
 	var menu: KitMenu = run.get_node(^"KitMenu")
@@ -99,9 +119,24 @@ func _check_round() -> void:
 	var ended: bool = menu.asks == &"end"
 	menu._held = 0.0
 	menu.press(0)
-	var again: bool = await _begins_at(3, &"summon")
-	_check("Round: opened as the game's scene, started over from the pause menu, and again from the end screen", opened and stood and over and ended and again,
-			"opened %s, paused %s, over %s, ended %s, again %s" % [opened, stood, over, ended, again])
+	var again: bool = await _goes_again(&"meteor")
+	run._hurt_well(9999.0)
+	menu = run.get_node(^"KitMenu")
+	for i in 60 * 8:
+		if menu.asks == &"end":
+			break
+		await physics_frame
+	menu._held = 0.0
+	menu.press(menu.option_texts().find_custom(func(one: String) -> bool: return one.ends_with(KitText.TO_START)))
+	var picks: bool = await _begins_at(4, &"meteor")
+	_check("Round: opened as the game's scene, to the start screen from the pause, and from the end screen", opened and stood and asks_twice and over and ended and picks,
+			"opened %s, paused %s, asks twice %s, over %s, ended %s, picks %s" % [opened, stood, asks_twice, over, ended, picks])
+	_check("Round: started over, or going again, he plays at once with the kit he began with (P2-154)", same and again, "from the pause %s, from the end %s" % [same, again])
+	pause = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"start_over")
+	pause.press(&"start_over")
+	_check("Round: and with everything, if he had that", await _goes_again(&"meteor") and run.owned_kits().size() == 4, "%d kits" % run.owned_kits().size())
 	if current_scene:
 		unload_current_scene()
 	Cycle.director().scene_override = ""
@@ -233,11 +268,30 @@ func _check_shared() -> void:
 
 func _check_camera() -> void:
 	await _fresh(&"meteor", true)
-	await _seconds(0.6)
+	await _seconds(KitLandmark.TUNING.title_seconds + 0.1)
 	var cam: Camera3D = camera.view_camera()
 	var off: Vector3 = cam.global_position - taln.global_position
 	_check("Camera: over his shoulder, in perspective", cam.projection == Camera3D.PROJECTION_PERSPECTIVE and off.z > 2.5 and off.z < 6.0 and off.y > 1.0 and off.y < 4.0,
 			"%.1v from him" % off)
+
+	# What he raised himself doesn't push it into his back, or catch his aim there.
+	var there: Vector3 = camera.aim_point(200.0)
+	run.earth().stone = 99.0
+	var at_his_back: KitWall = run.earth().raise_wall(run.earth().across(taln.global_position + Vector3(0, 0, 2.2), 0.0, 7))
+	await _seconds(1.0)
+	var still: Vector3 = cam.global_position - taln.global_position
+	_check("Camera: a wall of his behind him doesn't push it in", still.distance_to(off) < 0.3 and at_his_back.blocks.size() >= 5, "%.1v, %.1v before" % [still, off])
+	_check("Camera: and he aims past it", camera.aim_point(200.0).distance_to(there) < 1.0, "%.1f m off" % camera.aim_point(200.0).distance_to(there))
+	run.earth().raise_wall(run.earth().across(taln.global_position + Vector3(0, 0, -6.0), 0.0, 7))
+	camera.pitch = deg_to_rad(-4.0)
+	await _seconds(0.5)
+	var before_him: float = camera.aim_point(200.0).distance_to(taln.global_position)
+	_check("Camera: one in front of him still catches it", before_him > 3.0 and before_him < 8.0, "%.1f m" % before_him)
+	camera.pitch = deg_to_rad(camera.kit_tuning.start_pitch_deg)
+	for wall in run.earth().walls.duplicate():
+		for block in wall.blocks.duplicate():
+			block.take_damage(9999.0)
+	await _seconds(0.3)
 
 	# Only he turns it.
 	var yaw: float = camera.yaw
@@ -392,6 +446,7 @@ func _check_pace() -> void:
 	meta.kit_hints.clear()
 	await _fresh(&"meteor", false)
 	var progress: KitProgress = run.progress
+	var menu: KitMenu = run.get_node(^"KitMenu")
 	var times: Array[float] = []
 	var began: float = 0.0
 	var log: Array[String] = []
@@ -400,22 +455,26 @@ func _check_pace() -> void:
 		times.append(clocked.t)
 		log.append(ability))
 	progress.stepped.connect(func(_kit: Kit) -> void: times.append(clocked.t); log.append("step"))
+	progress.knew.connect(func(_kit: Kit) -> void: times.append(clocked.t); log.append("way"))
 	progress.hinted.connect(func(_text: String) -> void: times.append(clocked.t); log.append("hint"))
 	progress.light = 9999.0
 	for i in 60 * 130:
 		await physics_frame
 		clocked.t += 1.0 / 60.0
+		if menu.asks == &"knack":
+			menu._held = 0.0
+			menu.press(0)
 	var closest: float = INF
 	for i in range(1, times.size()):
 		closest = minf(closest, times[i] - times[i - 1])
 	_check("Pace: never two new things close together, however much light he has", times.size() >= 4 and closest >= run.tuning.quiet - 0.1,
 			"%s, %.0f s apart at the least" % [", ".join(log), closest])
-	_check("Pace: he uses a new one before the next comes", log[0] == "cairn" and log[1] != "step", ", ".join(log))
+	_check("Pace: he uses a new one before the next comes", log[0] == "cairn" and not log[1] in ["step", "way"], ", ".join(log))
 
 	# An outpost down: he picks another kit, and it comes into his hand.
 	await _fresh(&"meteor", false)
 	progress = run.progress
-	var menu: KitMenu = run.get_node(^"KitMenu")
+	menu = run.get_node(^"KitMenu")
 	run.outposts[0].hurt(99999.0, run.outposts[0].global_position)
 	var first_wait: float = await _until_asked(menu, 100.0)
 	var asked: bool = menu.asks == &"next" and paused and menu.option_texts().size() == 3
@@ -562,7 +621,13 @@ func _check_breaker() -> void:
 	breaker.step(Vector3(-6, 0, -6), 0.0)
 	run._walk_leg = -1
 	await _seconds(3.0)
-	_check("Breaker: at the Well it is over", run.over and Cycle.director().outcome == Cycle.Outcome.CLOSED, "")
+	_check("Breaker: at the Well it stands and strikes it", run.strikes_well and not run.over, "")
+	# Its Fortresses are down, so he is asked for another kit in between.
+	for tick in roundi((run.tuning.stone_first_blow + run.tuning.stone_every * run.tuning.stone_blows) * 60.0):
+		if paused and not run.over:
+			(run.get_node(^"KitMenu") as KitMenu)._shut()
+		await physics_frame
+	_check("Breaker: and then it is over", run.over and Cycle.director().outcome == Cycle.Outcome.CLOSED, "")
 
 
 func _check_ends() -> void:
@@ -599,7 +664,7 @@ func _check_words() -> void:
 	for text in words:
 		for word in BANNED:
 			var regex := RegEx.create_from_string("(?i)\\b%s\\b(?!')" % word)
-			if regex.search(text) and text != KitText.TOWER_FELL:
+			if regex.search(text):
 				found.append("%s: %s" % [word, text])
 	_check("Words: nothing about winning or losing", found.is_empty() and words.size() > 80, "%d lines, %s" % [words.size(), found])
 

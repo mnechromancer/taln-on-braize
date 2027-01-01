@@ -25,6 +25,7 @@ func _run() -> void:
 	await _check_gyro()
 	await _check_recenter()
 	await _check_hud()
+	await _check_light()
 	_check_settings()
 	await _check_menus()
 	KitPad.on = false
@@ -87,7 +88,7 @@ func _check_names() -> void:
 			KitPad.on = on
 			if KitText.with_buttons(text).contains("{"):
 				left.append(text)
-	_check("Names: a hint names the key, or the controller's button", keys.begins_with("Shift") and pads.begins_with("LB") and left.is_empty(), "%s | %s %s" % [keys, pads, left])
+	_check("Names: a hint names the key, or the controller's button", keys.begins_with("Hold Shift") and pads.begins_with("Hold LB") and left.is_empty(), "%s | %s %s" % [keys, pads, left])
 
 
 # --- buttons ---------------------------------------------------------------------
@@ -138,6 +139,10 @@ func _check_buttons() -> void:
 	var over: bool = camera.view == KitCamera.View.OVER
 	await _tap_pad(JOY_BUTTON_BACK)
 	_check("Buttons: View is the map from above, and again is back", over and camera.view == KitCamera.View.BEHIND, "")
+	await _tap_pad(JOY_BUTTON_TOUCHPAD)
+	over = camera.view == KitCamera.View.OVER
+	await _tap_pad(JOY_BUTTON_TOUCHPAD)
+	_check("Buttons: so is a press on a DualSense's touchpad", over and camera.view == KitCamera.View.BEHIND, "")
 	await _seconds(0.5)
 	await _tap_pad(JOY_BUTTON_B)
 	_check("Buttons: B is the leap", taln.airborne, "")
@@ -375,13 +380,55 @@ func _check_hud() -> void:
 	pad.use(true)
 
 
+## No controller here has a light: what it would be told.
+func _check_light() -> void:
+	var hues: Array[float] = []
+	for kit in run.kits:
+		hands.take(kit)
+		var lit: Color = pad.light_now()
+		hues.append(lit.h)
+		_check("Light: %s's own color, and bright" % kit.id, absf(lit.h - KitLook.kit_color(kit.id).h) < 0.05 and is_equal_approx(lit.v, KitPad.TUNING.light), lit.to_html(false))
+	hues.append(KitLook.foe_crack().h)
+	var apart: float = 1.0
+	for i in hues.size():
+		for j in i:
+			apart = minf(apart, absf(wrapf(hues[i] - hues[j], -0.5, 0.5)))
+	_check("Light: the four are told apart, and from theirs", apart > 0.07, "%.2f" % apart)
+
+	hands.go_under()
+	await _ticks(2)
+	var under: float = pad.light_now().v
+	hands.come_up()
+	await _ticks(30)
+	var least: float = 1.0
+	var most: float = 0.0
+	taln.health.current = taln.health.tuning.max_health * 0.2
+	for i in 60:
+		await _ticks(1)
+		taln.health.current = taln.health.tuning.max_health * 0.2
+		least = minf(least, pad.light_now().v)
+		most = maxf(most, pad.light_now().v)
+	taln.health.refill()
+	_check("Light: low under the map, down and up when he is badly hurt", is_equal_approx(under, KitPad.TUNING.light_low) and least < 0.35 and most > 0.8, "%.2f, %.2f to %.2f" % [under, least, most])
+
+	run.watch.warns = true
+	var theirs: int = 0
+	for i in 60:
+		pad._beat = i / 60.0
+		if absf(pad.light_now().h - KitLook.foe_crack().h) < 0.01:
+			theirs += 1
+	run.watch.warns = false
+	_check("Light: theirs half of the time while somebody is about to get into the Well", theirs > 20 and theirs < 40, "%d of 60" % theirs)
+
+
 func _check_settings() -> void:
 	PadSettings.gyro = PadSettings.Gyro.ALWAYS
 	PadSettings.gyro_speed = 3.0
 	PadSettings.turned_round = true
+	PadSettings.light = false
 	PadSettings.save()
 	PadSettings.redirect(STORE)
-	_check("Settings: they are kept", PadSettings.gyro == PadSettings.Gyro.ALWAYS and PadSettings.gyro_speed == 3.0 and PadSettings.turned_round, "")
+	_check("Settings: they are kept", PadSettings.gyro == PadSettings.Gyro.ALWAYS and PadSettings.gyro_speed == 3.0 and PadSettings.turned_round and not PadSettings.light, "")
 	FileAccess.open(STORE, FileAccess.WRITE).store_string("{ \"gyro\": 99, \"gyro_speed\": -4 ")
 	PadSettings.redirect(STORE)
 	var broken: bool = PadSettings.gyro == PadSettings.Gyro.AIMING
@@ -399,9 +446,10 @@ func _check_menus() -> void:
 	menu.press(&"controller")
 	var page: PadMenu = menu.controller
 	var first: String = page.row_texts()[0]
+	_check("Pause: no row for a light nobody has", not page._rows[&"light"].visible, "")
 	page.change(&"gyro_speed", 1)
 	page.change(&"stick_speed", -1)
-	_check("Pause: Start stops the game, and the Controller page turns what he sets", stands and page.is_open and first == "Gyro: your controller has none"
+	_check("Pause: Start stops the game, and the Controller page turns what he sets", stands and page.is_open and first == "Gyro: it has none"
 			and PadSettings.gyro_speed == 3.0 and is_equal_approx(PadSettings.stick_speed, 0.8), first)
 	await _button_in_menu(JOY_BUTTON_B)
 	var back: bool = not page.is_open and menu.is_open

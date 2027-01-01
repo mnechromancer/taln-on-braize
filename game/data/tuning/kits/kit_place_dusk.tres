@@ -63,6 +63,7 @@ step_ours = 0.6
 step_taln = 0.8
 step_glow = 0.75
 day = true
+sound = &"day"
 sky_role = &"storm"
 edge_role = &"cloth"
 ground_role = &"crem"

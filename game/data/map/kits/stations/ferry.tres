@@ -15,6 +15,7 @@ people = 120
 boat_takes = 10
 boat_waits = 11.0
 boat_away = 9.0
+boarding_pace = 3.2
 people_a_point = 1.4
 wave_sooner = 0.25
 wave_least = 5.0

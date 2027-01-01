@@ -6,7 +6,7 @@ The four-kit run's icons and faces: kits, abilities, enemies, memories, stations
 | --- | --- |
 | Sheet | `game/art/sprites/icons.png` (+ `icons.json`), built by `src/build.py` |
 | Size | icons 16 x 16, faces 24 x 24 |
-| Count | 94 icons, 5 faces |
+| Count | 148 icons, 5 faces |
 | Kind | screen only, drawn at 1, 2 or 3 times its size, never between |
 | Used by | `KitIcons` (by name), `KitIcon` (on a screen), `StoryPath` |
 
@@ -29,3 +29,10 @@ round it, so an icon can be made out on any ground.
 
 Add its map to a `.txt`, run `python3 art/pixel/icons/src/build.py`, let the editor import it, and ask for it by name.
 Look at it at 32 pixels beside its neighbours: the outline shape has to tell it apart before the colors do.
+
+## Does it say what it means?
+
+Put some twenty on one picture with numbers, their meanings in plain words on a list in another order, and have somebody
+who has never seen them match the two (2026-12-30: small models, one a sheet). What is taken for something else twice is
+drawn anew. What helped: a sign everybody knows (a broken heart, a road to a flag) before a scene, one thing before two,
+and the UI's own words again: the moon is a quiet spell, so the moon struck out is none.

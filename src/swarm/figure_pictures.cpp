@@ -110,7 +110,7 @@ void FigurePictures::forget() {
 
 int FigurePictures::add_ink(const Color &p_color, int p_kind, bool p_lit) {
 	const Color ink(p_color.r, p_color.g, p_color.b, float(p_kind * 51) / 255.0f);
-	for (size_t i = 1; i < inks.size(); ++i) {
+	for (size_t i = side_from; i < inks.size(); ++i) {
 		if (inks[i].is_equal_approx(ink) && lit[i] == uint8_t(p_lit)) {
 			return int(i);
 		}
@@ -182,6 +182,12 @@ void FigurePictures::set_frames(int p_figure, int p_doing, const PackedFloat32Ar
 			frames[f].n[i] = p_poses[int(f) * POSE_NUMBERS + i];
 		}
 	}
+}
+
+int FigurePictures::count_frames(int p_figure, int p_doing) const {
+	ERR_FAIL_INDEX_V(p_figure, int(figures.size()), 0);
+	ERR_FAIL_INDEX_V(p_doing, DOINGS, 0);
+	return int(figures[p_figure].frames[p_doing].size());
 }
 
 // --- which picture -----------------------------------------------------------
@@ -481,6 +487,16 @@ bool FigurePictures::place_wanted(uint64_t p_key, uint64_t &r_shown, float *r_fl
 	return true;
 }
 
+bool FigurePictures::place_shown(uint64_t p_shown, float *r_floats) {
+	const auto at = known.find(p_shown);
+	if (at == known.end()) {
+		return false;
+	}
+	layers[at->second.layer].seen = frame;
+	_write(at->second, r_floats);
+	return true;
+}
+
 // --- drawing one -------------------------------------------------------------
 
 void FigurePictures::_moves(const Figure &p_figure, const Pose &p_pose, Move *r_moves) {
@@ -767,11 +783,13 @@ void FigurePictures::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_lift_step", "degrees"), &FigurePictures::set_lift_step);
 	ClassDB::bind_method(D_METHOD("get_lift_step"), &FigurePictures::get_lift_step);
 	ClassDB::bind_method(D_METHOD("add_ink", "color", "kind", "lit"), &FigurePictures::add_ink);
+	ClassDB::bind_method(D_METHOD("next_side"), &FigurePictures::next_side);
 	ClassDB::bind_method(D_METHOD("add_figure", "name", "corners", "inks", "parts", "joints", "coarse"), &FigurePictures::add_figure);
 	ClassDB::bind_method(D_METHOD("find_figure", "name"), &FigurePictures::find_figure);
 	ClassDB::bind_method(D_METHOD("figure_count"), &FigurePictures::figure_count);
 	ClassDB::bind_method(D_METHOD("get_height", "figure"), &FigurePictures::get_height);
 	ClassDB::bind_method(D_METHOD("set_frames", "figure", "doing", "poses"), &FigurePictures::set_frames);
+	ClassDB::bind_method(D_METHOD("count_frames", "figure", "doing"), &FigurePictures::count_frames);
 	ClassDB::bind_method(D_METHOD("look", "eye", "pixels"), &FigurePictures::look);
 	ClassDB::bind_method(D_METHOD("set_sight", "ahead", "cosine"), &FigurePictures::set_sight);
 	ClassDB::bind_method(D_METHOD("in_sight", "at"), &FigurePictures::in_sight);
@@ -793,6 +811,8 @@ void FigurePictures::_bind_methods() {
 	BIND_ENUM_CONSTANT(DOING_CROUCH);
 	BIND_ENUM_CONSTANT(DOING_LEAP);
 	BIND_ENUM_CONSTANT(DOING_OPEN);
+	BIND_ENUM_CONSTANT(DOING_READY);
+	BIND_ENUM_CONSTANT(DOING_RUSH);
 	BIND_CONSTANT(LAYER_SIDE);
 	BIND_CONSTANT(SIZES);
 	BIND_CONSTANT(POSE_NUMBERS);

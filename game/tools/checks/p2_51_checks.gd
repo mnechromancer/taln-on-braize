@@ -233,7 +233,7 @@ func _check_watch() -> void:
 	run.wave_sent.emit(run.wave)
 	await _seconds(run.tuning.spell_after + 0.5)
 	_check("Watch: what a quiet spell would bring comes all the same", run.plague().known.has(&"spores"), str(run.plague().known))
-	_check("Watch: nothing calls it a quiet spell", run.progress.share_text() != KitText.SPELL, run.progress.share_text())
+	_check("Watch: nothing calls it a quiet spell", run.progress.share_text() == KitText.WAVE_NOW % run.tuning.set_waves, run.progress.share_text())
 	var alone: int = run.owned_kits().size()
 	said.clear()
 	run._outpost_on(0).hurt(99999.0, run._outpost_on(0).global_position)
@@ -400,20 +400,28 @@ func _check_scenes() -> void:
 	var second: bool = run.layout.id == &"gates" and run.story.is_on() and run.story.station.id == &"gates" and run.hand == run.earth() and not paused
 	_check("Scenes: from the start screen to the first station, and from its end to one of the next two", first and second,
 			"%s, %s" % [first, second])
-	# Started over from the pause menu, he is asked again.
+	# Started over from the pause menu, it is that station again (P2-154).
 	var pause: PauseMenu = run.find_children("*", "PauseMenu", true, false)[0]
 	pause.open()
 	pause.press(&"start_over")
 	pause.press(&"start_over")
+	run = null
+	await _next_menu()
+	_check("Scenes: started over from the pause menu, he is at the same station again", run.story.is_on() and run.story.station.id == &"gates" and run.hand == run.earth() and not paused
+			and meta.station_marks == 1, "")
+	pause = run.find_children("*", "PauseMenu", true, false)[0]
+	pause.open()
+	pause.press(&"to_start")
+	pause.press(&"to_start")
 	menu = await _next_menu()
-	_check("Scenes: started over from the pause menu, he can pick again", menu.asks == &"start" and KitStory.chosen == &"" and meta.station_marks == 1, menu.asks)
+	_check("Scenes: from the pause to the start screen, he can pick again", menu.asks == &"start" and KitStory.chosen == &"" and meta.station_marks == 1, menu.asks)
 	# By the keys themselves: the menu is out of the tree once the next map is
 	# asked for, and whatever it does after that closes a release build (v1.73).
 	menu._held = 0.0
 	await _key(KEY_2)
 	var asked: StringName = menu.asks
 	menu._held = 0.0
-	await _key(KEY_1)
+	await _key(KEY_2)
 	run = null
 	await _next_menu()
 	_check("Scenes: a number key goes to another map, and the menu does nothing after it", asked == &"past" and run.layout.id == &"eleven"

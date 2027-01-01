@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=3 format=3]
+[gd_resource type="AudioBusLayout" load_steps=6 format=3]
 
 [sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_lane"]
 resource_name = "Compressor"
@@ -11,6 +11,27 @@ release_ms = 140.0
 resource_name = "HardLimiter"
 ceiling_db = -0.5
 
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_under"]
+resource_name = "LowPassFilter"
+cutoff_hz = 18000.0
+resonance = 0.6
+db = 1
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_pause"]
+resource_name = "LowPassFilter"
+cutoff_hz = 18000.0
+resonance = 0.6
+db = 1
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_music"]
+resource_name = "Reverb"
+room_size = 0.62
+damping = 0.6
+spread = 1.0
+hipass = 0.12
+dry = 0.9
+wet = 0.2
+
 [resource]
 bus/1/name = &"Lane"
 bus/1/solo = false
@@ -22,3 +43,33 @@ bus/1/effect/0/effect = SubResource("AudioEffectCompressor_lane")
 bus/1/effect/0/enabled = true
 bus/1/effect/1/effect = SubResource("AudioEffectHardLimiter_lane")
 bus/1/effect/1/enabled = true
+bus/2/name = &"World"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Lane"
+bus/2/effect/0/effect = SubResource("AudioEffectLowPassFilter_under")
+bus/2/effect/0/enabled = false
+bus/3/name = &"Talk"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"Lane"
+bus/4/name = &"Menu"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Lane"
+bus/5/name = &"Music"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"World"
+bus/5/effect/0/effect = SubResource("AudioEffectLowPassFilter_pause")
+bus/5/effect/0/enabled = false
+bus/5/effect/1/effect = SubResource("AudioEffectReverb_music")
+bus/5/effect/1/enabled = true

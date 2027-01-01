@@ -9,13 +9,45 @@ grain = 0.03
 sides = 32
 lift_step = 12.0
 beats = 24
-layers = 256
+layers = 512
 ms_a_frame = 1.5
+people_a_frame = 24
+people_ms = 1.0
+others = Dictionary[StringName, PackedStringArray]({
+&"kit_brute": PackedStringArray("KitBruteB"),
+&"kit_runner": PackedStringArray("KitRunnerB"),
+&"kit_walker": PackedStringArray("KitWalkerB", "KitWalkerC")
+})
+army = Dictionary[StringName, PackedStringArray]({
+&"guard": PackedStringArray("KitGuardB", "KitGuardC"),
+&"hound": PackedStringArray("KitHoundB", "KitHoundC"),
+&"shield": PackedStringArray("KitShieldB", "KitShieldC"),
+&"sling": PackedStringArray("KitSlingB"),
+&"warden": PackedStringArray("KitWardenB")
+})
 see_through = 3.2
+see_through_high = 1.5
+line_gone = 1.4
+flash_big = Vector3(2.4, 4.0, 0.3)
+thins_over = 0.15
+him_gone = 1.1
+ahead_most = 7.0
+ahead_wide = 1.4
 before = true
+him_below = 1.9
+him_below_line = 0.7
 ember_rest = 0.35
 ember_fast = 1.4
 blend = 0.1
-land_seconds = 0.26
-gesture_seconds = 0.35
+land_seconds = 0.38
+gesture_seconds = 0.38
+wind_full = 1.1
+struck_from = 8.0
+struck_seconds = 0.34
+struck_turn = 0.6
+back_seconds = 0.6
+move_blend = 0.45
+turn_speed = 22.0
 stride_mult = 1.5
+behind_line = 0.9
+behind_fill = 0.25

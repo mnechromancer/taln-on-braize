@@ -39,6 +39,8 @@ extends Resource
 ## Pressed again this soon after he lands, he keeps this much more of it.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var clean_window: float = 0.0
 @export_range(0.0, 1.0, 0.01) var clean_keep: float = 0.0
+## So many times in a run it is said in words that he did, then only shown.
+@export_range(0, 20) var kept_said: int = 0
 @export_range(0.0, 100.0, 0.5) var push_base: float = 0.0
 @export_range(0.0, 10.0, 0.01) var push_share: float = 0.0
 @export_range(0.0, 1.0, 0.005, "suffix:s") var stop_most: float = 0.0

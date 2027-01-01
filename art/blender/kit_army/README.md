@@ -24,6 +24,18 @@ ochre for wardens, which are walls that got up.
 | `KitGuard` | 1.6 m | 628 | narrow, a tall stone before one arm |
 | `KitWarden` | 1.5 m | 636 | nearly as wide as it is high |
 
+And the others of a sort (P2-156), on the same joints:
+
+![others](kit_army_others_preview.png)
+
+| Node | Known by |
+| --- | --- |
+| `KitShieldB`, `KitShieldC` | one tall slab with a point; a millstone on edge |
+| `KitHoundB`, `KitHoundC` | ears and a tail that stands up; slabs along its back |
+| `KitSlingB` | a fork over its left shoulder, the light between its ends |
+| `KitGuardB`, `KitGuardC` | a stone on a pole; a flat stone for a hat, and hands like clubs |
+| `KitWardenB` | the stone over a door across its shoulders |
+
 Materials are shades of the same three roles, 42 to 60% for the stones and full for the light in the joints
 (`Sig_VoidlightRim`, `Sig_Honor`, `Sig_StonewardLight`). `COLOR_0`'s alpha is the body part and the node's extras hold
 the joints, as in [taln](../taln/README.md).

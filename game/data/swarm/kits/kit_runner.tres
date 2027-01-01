@@ -23,6 +23,7 @@ behavior = 0
 investiture_drop = 0.0
 structure_damage_mult = 1.0
 outruns = true
+watch_range = 8.0
 body_height = 0.85
 eye_height = 0.55
 eye_ahead = 0.6

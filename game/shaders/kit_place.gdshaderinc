@@ -97,3 +97,31 @@ vec3 kit_by_day(vec3 c, vec3 at, vec3 facing) {
 	float top = smoothstep(0.3, 0.9, facing.y);
 	return c * mix(vec3(1.0), to_screen(kit_air.rgb) * 1.25, 0.5) * (0.4 + 0.2 * top - 0.07 * facing.x) * kit_daylight(at);
 }
+
+// Whether a thing so high that stands there is in the way of his back: nearer
+// than he is, about the line from the camera to him, wider toward him, and not
+// well below that line. Only its foot is drawn then.
+bool kit_hides_him(vec3 eye, vec2 stands, vec3 at, float high, float foot) {
+	vec2 to_him = kit_him.xz - eye.xz;
+	float far = max(length(to_him), 0.01);
+	vec2 way = to_him / far;
+	vec2 here = stands - eye.xz;
+	float ahead = dot(here, way);
+	float beside = abs(here.x * way.y - here.y * way.x);
+	float line = mix(eye.y, kit_him.y + 1.2, clamp(ahead / far, 0.0, 1.0));
+	float over = smoothstep(high + 0.8, high + 2.0, line);
+	float cut = mix(foot, high * 1.5, max(over, 1.0 - kit_him.w));
+	return ahead < far - 0.9 && beside < 2.6 + 0.9 * max(ahead, 0.0) && at.y > cut;
+}
+
+// Whether this place is so near to the line from the eye to him that it would hide him: for what hangs under the map, and the big ones of theirs. In pieces of 20 cm.
+bool kit_before_him(vec3 eye, vec3 at, float clear) {
+	vec3 to_him = kit_him.xyz + vec3(0.0, 0.8, 0.0) - eye;
+	float along = clamp(dot(at - eye, to_him) / max(dot(to_him, to_him), 0.01), 0.0, 1.0);
+	return along < 0.97 && distance(floor(at / 0.2 + 0.5) * 0.2, eye + to_him * along) < clear;
+}
+
+// Whether this place is so near the eye that it would be all there is to see. In pieces of 20 cm, so that its edge is broken.
+bool kit_at_the_eye(vec3 eye, vec3 at, float room) {
+	return distance(floor(at / 0.2 + 0.5) * 0.2, eye) < room;
+}

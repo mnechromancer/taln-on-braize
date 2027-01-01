@@ -72,13 +72,20 @@ static func step(gait: Gait, a: float, share: float = 1.0) -> PackedFloat32Array
 	return pose(thigh, shin, arm, fore, 0.0, -(0.32 + 0.08 * sin(a * 2.0)) * share, gait.lean * share, 0.05 * absf(cos(a)) * share)
 
 
-## There and back again in this many poses: a blow out of a stand.
-static func there_and_back(from: PackedFloat32Array, to: PackedFloat32Array, poses: int) -> Array[PackedFloat32Array]:
+## The way from one pose into another, this many of them, slower and slower.
+static func into(from: PackedFloat32Array, to: PackedFloat32Array, poses: int) -> Array[PackedFloat32Array]:
 	var out: Array[PackedFloat32Array] = []
 	for i in poses:
-		# Quickly there, slowly back.
-		var at: float = (i + 0.5) / poses
-		out.append(between(from, to, smoothstep(0.0, 0.25, at) * (1.0 - smoothstep(0.45, 1.0, at))))
+		var left: float = 1.0 - (i + 1.0) / poses
+		out.append(between(from, to, 1.0 - left * left))
+	return out
+
+
+## From drawn back through a blow (there at once) and back to standing.
+static func through(ready: PackedFloat32Array, blow: PackedFloat32Array, stand: PackedFloat32Array, poses: int) -> Array[PackedFloat32Array]:
+	var out: Array[PackedFloat32Array] = [between(ready, blow, 0.65)]
+	for i in range(1, poses):
+		out.append(between(blow, stand, smoothstep(0.35, 1.0, (i + 0.5) / poses)))
 	return out
 
 

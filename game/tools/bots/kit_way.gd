@@ -36,6 +36,8 @@ func _init(run: KitRun) -> void:
 func next(me: Vector3, goal: Vector3, delta: float) -> Vector3:
 	_left -= delta
 	var down: int = _run.outposts.filter(func(stone: KitFoeStone) -> bool: return stone.is_down).size()
+	if _run.turns:
+		down += _run.turns.changes * 10
 	if down != _down:
 		_down = down
 		_look_round()

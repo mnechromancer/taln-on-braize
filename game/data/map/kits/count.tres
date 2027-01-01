@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/kits/kit_map_layout.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/kits/kit_road.gd" id="2_road"]
+[ext_resource type="Resource" path="res://data/map/kits/lands/count.tres" id="land"]
 
 [sub_resource type="Resource" id="left"]
 script = ExtResource("2_road")
@@ -19,6 +20,7 @@ script = ExtResource("2_road")
 id = &"right"
 points = PackedVector2Array(5, -14, 7.5, -43, 10, -50, 11, -66, 7.5, -89, 15, -106, 9, -134)
 outpost = Vector2(11, -58)
+fort = &"wheel"
 guards_stop = 1
 guards_from = Vector2(4, -10)
 first_from = Vector2(8, -45)
@@ -43,9 +45,11 @@ seam_kinds = Array[StringName]([&"thrower", &"bell", &"hammer", &"thrower", &"be
 tally_at = Vector2(-17.5, -23)
 others_at = Vector2(17.5, -23)
 tally_wide = 11.5
+pillars_fall = false
 kits_most = 0
 crowd = 1
 roads_a_wave = 2
 walk_pace = 1
 under_pace = 1
 under_near = 0
+land = ExtResource("land")

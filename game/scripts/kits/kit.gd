@@ -6,6 +6,8 @@ extends Node
 ## itself (help), unless he has switched that off, and never moves him, turns
 ## his view or uses up what he would miss.
 
+## The way he picked for it did something worth a word (KitKnack).
+signal did(knack: StringName)
 ## An ability went off: by his hand, or by itself.
 signal used(ability: StringName, by_itself: bool)
 
@@ -23,8 +25,15 @@ var swarm: SwarmServer:
 	get:
 		if swarm:
 			swarm.set_striker(striker)
+			if art > 0:
+				swarm.set_art(art)
 		return swarm
 var striker: int = 0
+## What he does to them just now by his own hand, for whoever remembers it
+## (KitFused): one of arts, or 0.
+var art: int = 0
+## The numbers of this kit's, by ability.
+var arts: Dictionary[StringName, int] = {}
 var camera: KitCamera
 
 var owned: bool = false
@@ -32,12 +41,22 @@ var in_hand: bool = false
 var auto_on: bool = true
 ## Steps up: everything it does is this much harder.
 var step: int = 0
+## Which of its two ways to do something he has, if any (KitKnack).
+var knack: StringName = &""
+## And those he has learned in a cycle (KitCycle): as many as he gets.
+var ways: Array[StringName] = []
 ## Abilities on the letter keys, in the order they come; key of each.
 var order: Array[StringName] = []
 var keys: Dictionary[StringName, StringName] = {}
+## Those of them it has from the start, beside its own two buttons.
+var from_the_start: Array[StringName] = []
+## Which of its two buttons somebody new is told of first.
+var shown_first: StringName = &"left"
 var known: Dictionary[StringName, bool] = {}
 var cooldowns: Dictionary[StringName, float] = {}
 var full_cooldowns: Dictionary[StringName, float] = {}
+## Its numbers as they are made. In the campaign a run may have a copy with others (KitTree).
+var _made: Resource
 
 
 func set_up(of: KitRun) -> void:
@@ -45,13 +64,22 @@ func set_up(of: KitRun) -> void:
 	taln = of.taln()
 	swarm = of.swarm()
 	camera = of.camera()
+	_made = get(&"tuning")
 	_set_up()
 	striker = STRIKERS[id]
+	arts = KitFused.arts_of(id)
 
 
 ## Override: what it needs from the run, once.
 func _set_up() -> void:
 	pass
+
+
+## Its own numbers again.
+func plain() -> void:
+	set(&"tuning", _made)
+	if run.worth:
+		run.worth.harder(self, 0)
 
 
 ## Everything back to a run's start.
@@ -60,8 +88,14 @@ func reset() -> void:
 	in_hand = false
 	auto_on = true
 	step = 0
+	knack = &""
+	ways.clear()
+	plain()
 	known.clear()
+	for ability in from_the_start:
+		known[ability] = true
 	cooldowns.clear()
+	art = 0
 	let_go()
 	_reset()
 
@@ -70,8 +104,42 @@ func _reset() -> void:
 	pass
 
 
+## Whether he does it that way: it is the one he picked, or he has learned it.
+func has_way(way: StringName) -> bool:
+	return knack == way or ways.has(way)
+
+
+## All of them, the one he picked first.
+func all_ways() -> Array[StringName]:
+	var out: Array[StringName] = ways.duplicate()
+	if knack != &"" and not out.has(knack):
+		out.push_front(knack)
+	return out
+
+
+## A button that does something though its ability isn't ready yet (KitKnack.BURST).
+func again(_ability: StringName) -> bool:
+	return false
+
+
+## Space with this kit in hand, if it does something else than a leap now (KitKnack.SWAP).
+func instead_of_leap() -> bool:
+	return false
+
+
+## Steps up and the way he picked, together.
+func steps() -> int:
+	return step + int(knack != &"")
+
+
 func power() -> float:
 	return 1.0 + run.tuning.step_power * step
+
+
+## What strikes from here on is this one's doing, if it is one he can put points into
+## (KitWorth). Gives back what it was before, for afterwards.
+func counts_as(node: StringName) -> StringName:
+	return run.worth.now(KitTree.key(id, node))
 
 
 ## True while it goes on by itself.
@@ -138,8 +206,20 @@ func _tick(_delta: float) -> void:
 	pass
 
 
+## What he needs before this can do anything, in the words he is told if he presses
+## it anyway: a wall before him, somebody who is ill. Empty while it would do
+## something. The HUD shows such a button as one he can't use now (P2-122).
+func lacks(_ability: StringName) -> String:
+	return ""
+
+
 ## Every physics frame while it is in his hand.
 func _in_hand(_delta: float) -> void:
+	pass
+
+
+## Every picture while it is in his hand: where what he aims would stand (KitAims).
+func shows() -> void:
 	pass
 
 

@@ -6,14 +6,23 @@ extends Structure
 ## slot beside him), goes after whoever comes near that, and comes back.
 
 const TURN := 9.0
+## How long before a blow it draws back, and from how far off (P2-166).
+const DRAWS_BACK := 0.3
+const RUSHES := 1.6
 const LOOK_EVERY := 0.2
 ## A follower this far behind, or stuck this long, goes under and comes up beside him.
 const TOO_FAR := 40.0
 const TOO_STUCK := 2.5
+## With a lantern it only strikes whoever comes this near.
+const RESTS := 3.2
+## His light flickers for the last seconds before he falls.
+const FLICKERS := 3.0
 
 var run: KitRun
 var def: KitUnitTuning
 var sort: StringName = &""
+## Which of its sort's bodies it has (KitFigures.next_body).
+var body: int = 0
 var army: SummonKit
 ## Its place: told to stand there, or a slot beside Taln (army).
 var has_post: bool = false
@@ -23,10 +32,17 @@ var slot_at: Vector3 = Vector3.ZERO
 var slot_face: float = 0.0
 ## It doesn't answer to orders: the Well's guards, wardens.
 var is_free: bool = false
+## Whose doing it is when he brings somebody down (KitWorth), where that isn't his sort's.
+var worth_as: StringName = &""
 ## Stays at the Well (the army raised while he has another kit in hand).
 var guards_well: bool = false
 ## He told it to stand there himself: nothing else sends it off.
 var is_placed: bool = false
+## Badly hurt: the lantern it is with until it is mended (KitRanks).
+var rests_at: KitUnit = null
+## Where it stands now instead of its place, and which way; INF: at its place.
+var instead: Vector3 = Vector3.INF
+var instead_face: float = 0.0
 ## It walks a road by itself, one place after the other: the Well's guards, and
 ## who joins them once the outpost there is down.
 var on_road: bool = false
@@ -61,6 +77,8 @@ var _stuck: float = 0.0
 var _wake: float = 0.0
 var _flash: float = 0.0
 var _act_left: float = 0.0
+## Near enough to somebody that it strikes as soon as it can again.
+var _strikes_soon: bool = false
 var _card: FigureCard
 var _model: Node3D
 var _legs: Array[Node3D] = []
@@ -68,6 +86,8 @@ var _material: ShaderMaterial
 var _base: Color
 var _up: float = 0.0
 var _told_pack: bool = false
+## How long it has from the start. Its light goes down with that (The Muster).
+var lives: float = INF
 
 
 func _init() -> void:
@@ -81,7 +101,7 @@ func _ready() -> void:
 
 
 func power() -> float:
-	return army.power() if army and not is_free else (run.earth().power() if sort == &"warden" else 1.0)
+	return (army.power() if army and not is_free else (run.earth().power() if sort == &"warden" else 1.0)) * (run.cycle.bronze() if run.cycle else 1.0)
 
 
 func take_damage(amount: float) -> void:
@@ -94,13 +114,22 @@ func mend(amount: float) -> void:
 
 
 func home() -> Vector3:
+	if instead != Vector3.INF:
+		return instead
 	if has_post:
 		return post
 	return slot_at if army and not is_free else global_position
 
 
+## Whom it goes for, or -1.
+func after() -> int:
+	return _prey
+
+
 func order(at: Vector3, facing_to: float) -> void:
 	has_post = true
+	rests_at = null
+	instead = Vector3.INF
 	post = at
 	post_face = facing_to
 	charging = false
@@ -124,16 +153,34 @@ func come_back() -> void:
 
 
 func _act(delta: float) -> void:
+	var was: StringName = run.worth.now(_counts_as())
+	_goes_on(delta)
+	run.worth.doing = was
+
+
+## Whose doing it is when this one brings somebody down (KitWorth).
+func _counts_as() -> StringName:
+	if worth_as != &"":
+		return worth_as
+	if army == null or not SummonKit.UNITS.has(sort):
+		return &""
+	return KitTree.key(army.id, sort)
+
+
+func _goes_on(delta: float) -> void:
 	swarm.set_striker(Kit.STRIKERS[&"summon"] if army and not is_free else Kit.STRIKERS[&"earth"] if sort == &"warden" else 0)
+	if army and not is_free and army.in_hand:
+		swarm.set_art(army.arts[SummonKit.GIANT if sort == &"giant" else Kit.RIGHT])
 	_cool -= delta
 	rush_left = maxf(0.0, rush_left - delta)
 	carry_left = maxf(0.0, carry_left - delta)
 	_act_left = maxf(0.0, _act_left - delta)
+	_strikes_soon = false
 	_look_left -= delta
 	_up = minf(1.0, _up + delta * 4.0)
 	var to: Vector3 = home()
 	var pace: float = def.speed
-	var turn_to: float = post_face if has_post else slot_face
+	var turn_to: float = instead_face if instead != Vector3.INF else post_face if has_post else slot_face
 	if charging:
 		if _charge(delta):
 			return
@@ -198,15 +245,18 @@ func _move(by: Vector3) -> void:
 ## Whoever it goes after: where to stand for that, or INF for nobody.
 func _fight(_delta: float) -> Vector3:
 	var place: Vector3 = home()
-	if _prey >= 0 and (not swarm.is_enemy_alive(_prey) or swarm.get_enemy_position(_prey).distance_to(place) > def.roam * 1.6 + 4.0):
+	if _prey >= 0 and (not swarm.is_enemy_alive(_prey) or swarm.get_enemy_position(_prey).distance_to(place) > (def.roam * 1.6 + 4.0 if rests_at == null else RESTS)):
 		_prey = -1
-	if army and not is_free and army.marked >= 0 and swarm.is_enemy_alive(army.marked) \
+	if army and not is_free and rests_at == null and army.marked >= 0 and swarm.is_enemy_alive(army.marked) \
 			and swarm.get_enemy_position(army.marked).distance_to(global_position) < 30.0:
 		_prey = army.marked
 	if _look_left <= 0.0:
 		_look_left = LOOK_EVERY
 		if _prey < 0 or swarm.get_enemy_position(_prey).distance_to(global_position) > def.radius + 3.0:
+			var was: int = _prey
 			_prey = _find(place)
+			if army and not is_free and _prey != was:
+				army.ranks.goes_for(was, _prey)
 	if _prey >= 0:
 		var type: SwarmType = swarm.get_enemy_type(_prey)
 		if type == null:
@@ -215,7 +265,9 @@ func _fight(_delta: float) -> Vector3:
 		var at: Vector3 = swarm.get_enemy_position(_prey)
 		var gap := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
 		face += angle_difference(face, KitTaln.bearing_of(gap)) * 0.2
-		if gap.length() > radius_now() + type.radius + def.reach - 0.15:
+		var touch: float = radius_now() + type.radius + def.reach - 0.15
+		_strikes_soon = gap.length() <= touch + RUSHES
+		if gap.length() > touch:
 			return at
 		if _cool <= 0.0:
 			_hit(_prey, at, gap.normalized())
@@ -228,6 +280,7 @@ func _fight(_delta: float) -> Vector3:
 	face += angle_difference(face, KitTaln.bearing_of(out)) * 0.2
 	if out.length() > stone.radius + radius_now() + 0.6:
 		return stone.global_position
+	_strikes_soon = true
 	if _cool <= 0.0:
 		_cool = def.interval
 		_act_left = 0.3
@@ -249,14 +302,14 @@ func radius_now() -> float:
 func _find(place: Vector3) -> int:
 	var best: int = -1
 	var near: float = INF
-	for slot: int in swarm.indices_in_radius(place, def.roam):
+	for slot: int in swarm.indices_in_radius(place, def.roam if rests_at == null else minf(def.roam, RESTS)):
 		var off: float = swarm.get_enemy_position(slot).distance_to(global_position)
 		if sort == &"hound":
 			var type: SwarmType = swarm.get_enemy_type(slot)
 			if type and type.throw_range > 0.0:
 				off -= 30.0
 		if army and not is_free:
-			off -= army.fancy(self, swarm.get_enemy_position(slot))
+			off -= army.fancy(self, swarm.get_enemy_position(slot)) + army.ranks.worth(self, slot)
 		if off < near:
 			near = off
 			best = slot
@@ -270,7 +323,7 @@ func _hit(slot: int, at: Vector3, dir: Vector3) -> void:
 		var wide: float = army.tuning.giant_stomp * big
 		swarm.blast(at, wide, def.damage * power(), Damage.Type.KINETIC, def.push, 9.0, 3.0)
 		run.fx.ring(at, wide, KitLook.kit_color(&"summon"), 0.3)
-		run.sounds.play(&"land", at, 0.6, 0.8)
+		run.sounds.play(&"stomp", at)
 		return
 	var amount: float = def.damage * power()
 	if sort == &"hound":
@@ -284,14 +337,17 @@ func _hit(slot: int, at: Vector3, dir: Vector3) -> void:
 				_told_pack = true
 				run.combo(&"pack", at)
 	swarm.strike(slot, amount, Damage.Type.KINETIC, dir * def.push)
-	run.sounds.play(&"ally", at, 0.3, randf_range(0.9, 1.15))
+	run.sounds.play(&"clink", at)
 
 
 ## Over everybody's head, at the thickest of them.
 func _throw() -> void:
-	if _cool > 0.0 or global_position.distance_to(home()) > 2.5:
+	if _cool > DRAWS_BACK or global_position.distance_to(home()) > 2.5:
 		return
 	var reach: float = def.reach * far_mult
+	if _cool > 0.0:
+		_strikes_soon = swarm.query_count_in_radius(global_position, reach) > 0
+		return
 	var best: int = -1
 	var most: float = 0.0
 	var slots: PackedInt32Array = swarm.indices_in_radius(global_position, reach)
@@ -305,6 +361,8 @@ func _throw() -> void:
 			if off < 3.5:
 				continue
 			var worth: float = 30.0 - off * 0.5 + swarm.query_count_in_radius(spot, def.throw_radius) * 6.0
+			if army and not is_free:
+				worth += army.ranks.worth_a_stone(slots[k], spot)
 			if worth > most:
 				most = worth
 				best = slots[k]
@@ -324,9 +382,10 @@ func _throw() -> void:
 	face = KitTaln.bearing_of(target - global_position)
 	if far_mult > 1.0:
 		run.combo(&"rampart", global_position)
+	var foul: bool = army != null and army.has_way(KitKnack.SICK)
 	run.throw_ours(&"shot", from, target, def.throw_radius, def.damage * power(), def.push,
-			run.summon().tuning.stone_mult, KitLook.kit_color(&"summon"))
-	run.sounds.play(&"shot", global_position, 0.35, 1.3)
+			run.summon().tuning.stone_mult, KitLook.kit_color(&"plague" if foul else &"summon"), foul, &"")
+	run.sounds.play(&"sling", global_position)
 
 
 ## The lantern: mends whoever is near, and gets the fallen up.
@@ -371,7 +430,7 @@ func _charge(delta: float) -> bool:
 		velocity = Vector3.ZERO
 		face += clampf(angle_difference(face, KitTaln.bearing_of(_charge_dir)), -TURN * delta, TURN * delta)
 		if _wind <= 0.0:
-			run.sounds.play(&"throw", global_position, 0.6, 0.7)
+			run.sounds.play(&"bull", global_position)
 		return true
 	var by: float = tuning.charge_speed * delta
 	face = KitTaln.bearing_of(_charge_dir)
@@ -398,7 +457,7 @@ func _charge(delta: float) -> bool:
 		rammed = true
 	if rammed:
 		run.fx.puff(global_position + _charge_dir + Vector3.UP, 14, KitLook.PALETTE.color(&"bone"), 7.0)
-		run.sounds.play(&"land", global_position, 0.6, 0.9)
+		run.sounds.play(&"ram", global_position)
 	if rammed or _charge_left <= 0.0:
 		charging = false
 		_runs = false
@@ -413,7 +472,7 @@ func _charge(delta: float) -> bool:
 
 ## As pictures of its figure (P2-44), or as blocks where those are off.
 func _build() -> void:
-	_card = run.figures.card_for(sort)
+	_card = run.figures.card_for(sort, body)
 	if _card:
 		_card.scale = Vector3.ONE * big
 		add_child(_card)
@@ -492,6 +551,14 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))
 
 
+## 1 with all its time before it, or with no end to it. Near the end it flickers.
+func light_left() -> float:
+	if is_inf(lives):
+		return 1.0
+	var share: float = clampf(lifetime_left / lives, 0.0, 1.0)
+	return share if lifetime_left > FLICKERS or fmod(lifetime_left, 0.4) > 0.2 else 0.0
+
+
 ## It comes up out of the ground, walks by the metre, and goes gray as it is worn down.
 func _show(delta: float) -> void:
 	_card.scale = Vector3.ONE * big
@@ -499,6 +566,11 @@ func _show(delta: float) -> void:
 	_card.face = face
 	_card.flash = _flash * 0.6
 	_card.rooted = 0.8 * (1.0 - hp / maxf(max_hp, 0.01)) + (20.0 if carry_left > 0.0 else 0.0)
-	var doing: StringName = &"act" if _act_left > 0.0 else &"walk" if Vector2(velocity.x, velocity.z).length() > 0.4 else &"stand"
-	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend)
+	_card.ember = light_left()
+	var walks: bool = Vector2(velocity.x, velocity.z).length() > 0.4
+	var doing: StringName = &"act" if _act_left > 0.0 \
+			else (&"rush" if walks else &"ready") if _strikes_soon and _cool < DRAWS_BACK and not charging \
+			else &"walk" if walks \
+			else &"kneel" if rests_at != null else &"brace" if army and not is_free and army.ranks.is_covering(self) else &"stand"
+	_card.take(doing, run.figures.pose_of(sort, doing, step_out / big), run.figures.tuning.blend * (0.4 if doing == &"act" else 1.0))
 	_card.show_now(delta)

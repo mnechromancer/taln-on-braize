@@ -6,6 +6,8 @@ extends Structure
 
 var run: KitRun
 var def: KitTowerTuning
+## Raised by his own hand (Kit.art), or 0.
+var art: int = 0
 var sort: StringName = &""
 var seam: KitSeam
 var body: StaticBody3D
@@ -19,6 +21,8 @@ var _cool: float = 0.8
 var _up: float = 0.0
 var _look: Node3D
 var _head: Node3D
+## How bright it is: more than 1 while a press would take it (EarthKit).
+var meant: float = 1.0
 var _flash: float = 0.0
 var _act_glow: float = 0.0
 var _walked: float = 0.0
@@ -47,6 +51,8 @@ func _ready() -> void:
 	var color: Color = KitLook.kit_color(&"earth")
 	_base = color * 0.55
 	_material = KitLook.stone(color, KitLook.PALETTE.color(&"bone"), 0.55)
+	_material.set_shader_parameter("raised_by_him", def.height)
+	_material.set_shader_parameter("shows_through", true)
 	_look = Node3D.new()
 	add_child(_look)
 	_look.add_child(KitLook.part(KitLook.post(def.radius * 0.8, def.radius, def.height * 0.75, 6), _material, Vector3.UP * def.height * 0.375))
@@ -68,6 +74,18 @@ func take_damage(amount: float) -> void:
 	super.take_damage(amount)
 
 
+func crumble(by_swarm: bool) -> void:
+	if not _gone and run and run.chunks:
+		if by_swarm:
+			var how: KitChunksTuning = KitChunks.tuning
+			var pushed: Vector3 = run.pushed_by(global_position, def.radius + 2.0)
+			run.chunks.apart(_look.get_child(0), how.tower_into, &"earth", pushed, 0.7)
+			run.chunks.apart(_head.get_child(0), how.head_into, &"earth", pushed, 0.8)
+		else:
+			run.chunks.sink(_look, def.height * 1.2)
+	super.crumble(by_swarm)
+
+
 func mend(amount: float) -> void:
 	hp = minf(max_hp, hp + amount)
 
@@ -83,22 +101,28 @@ func walk_to(at: Vector3) -> bool:
 		seam.tower = null
 		seam = null
 	_shape.disabled = true
-	run.sounds.play(&"raise", global_position, 0.9, 0.6)
+	run.sounds.play(&"tower_walk", global_position)
 	run.fx.puff(global_position + Vector3.UP * 0.3, 16, KitLook.kit_color(&"earth"), 5.0)
 	return true
 
 
 func _act(delta: float) -> void:
 	swarm.set_striker(Kit.STRIKERS[&"earth"])
+	swarm.set_art(art)
 	_clock += delta
 	_cool -= delta
 	foul_left = maxf(0.0, foul_left - delta)
+	var was: StringName = run.worth.doing
 	if going:
+		run.earth().counts_as(EarthKit.WALK)
 		_walk(delta)
+		run.worth.doing = was
 		return
 	_up = minf(1.0, _up + delta * 3.0)
 	if _cool > 0.0 or _up < 1.0:
 		return
+	if run.earth().has_way(KitKnack.KEEP):
+		run.earth().counts_as(KitKnack.KEEP)
 	match sort:
 		&"thrower":
 			_throw()
@@ -106,6 +130,7 @@ func _act(delta: float) -> void:
 			_pound()
 		_:
 			_toll()
+	run.worth.doing = was
 
 
 func _power() -> float:
@@ -141,9 +166,12 @@ func _throw() -> void:
 	_act_glow = 1.0
 	_head.rotation.y = KitTaln.bearing_of(target - at)
 	var foul: bool = foul_left > 0.0
-	run.throw_ours(&"spores" if foul else &"tower", from, target, def.width, def.damage * _power(), 6.0,
-			run.earth().tuning.tower_stone_mult, KitLook.kit_color(&"earth"), foul)
-	run.sounds.play(&"shot", at, 0.6, 0.9)
+	# A keep throws three at once, two of them beside the first.
+	var beside: Vector3 = (target - at).normalized().rotated(Vector3.UP, PI * 0.5) * def.width * 1.5
+	for i: int in ([0, -1, 1] if run.earth().has_way(KitKnack.KEEP) else [0]):
+		run.throw_ours(&"spores" if foul else &"tower", from, target + beside * i, def.width, def.damage * _power(), 6.0,
+				run.earth().tuning.tower_stone_mult, KitLook.kit_color(&"earth"), foul)
+	run.sounds.play(&"cannon", at)
 
 
 func _pound() -> void:
@@ -157,7 +185,7 @@ func _pound() -> void:
 	for stone in stones:
 		stone.hurt(def.damage * run.earth().tuning.tower_stone_mult * _power(), at)
 	run.fx.ring(at, def.width, KitLook.kit_color(&"earth"), 0.3)
-	run.sounds.play(&"land", at, 0.4, 0.9)
+	run.sounds.play(&"pound", at)
 
 
 func _toll() -> void:
@@ -170,7 +198,7 @@ func _toll() -> void:
 	for slot: int in slots:
 		swarm.slow_enemy(slot, def.slow, def.slow_seconds)
 	run.fx.ring(at, def.reach, KitLook.PALETTE.color(&"honor"), 0.5)
-	run.sounds.play(&"light", at, 0.25, 0.7)
+	run.sounds.play(&"toll", at)
 
 
 func _walk(delta: float) -> void:
@@ -202,7 +230,7 @@ func _sit() -> void:
 	var tuning: KitEarthTuning = run.earth().tuning
 	swarm.blast(global_position, def.radius + 2.0, tuning.sit_damage * _power(), Damage.Type.KINETIC, 11.0, 7.0, 3.0)
 	run.fx.ring(global_position, def.radius + 2.0, KitLook.kit_color(&"earth"), 0.3)
-	run.sounds.play(&"land", global_position, 0.7, 0.7)
+	run.sounds.play(&"slam", global_position, 0.7)
 	run.shake(0.2)
 	var near: KitSeam = run.seam_near(global_position, 1.6)
 	if near and near.kind == sort:
@@ -217,7 +245,7 @@ func _process(delta: float) -> void:
 	_head.scale = Vector3.ONE * (1.0 + _act_glow * 0.25)
 	_look.rotation.z = sin(_walked * 9.0) * 0.08 if going else 0.0
 	_look.position.y = absf(sin(_walked * 9.0)) * 0.3 if going else 0.0
-	var worn: Color = _base * lerpf(0.45, 1.0, hp / maxf(max_hp, 0.01))
+	var worn: Color = _base * lerpf(0.45, 1.0, hp / maxf(max_hp, 0.01)) * meant
 	if foul_left > 0.0:
 		worn = worn.lerp(KitLook.kit_color(&"plague") * 0.6, 0.6)
 	_material.set_shader_parameter("base", worn.lerp(Color.WHITE, _flash * 0.5))

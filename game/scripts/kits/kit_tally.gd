@@ -23,6 +23,8 @@ var bright: int = 0
 var _mine: MultiMeshInstance3D
 var _old: MultiMeshInstance3D
 var _others: MultiMeshInstance3D
+## The one he is making now (KitMarch).
+var _fresh: MultiMeshInstance3D
 
 
 func _init(of: KitRun) -> void:
@@ -34,6 +36,8 @@ func _ready() -> void:
 	_old = _sheet(KitLook.PALETTE.color(&"ground_mid").lerp(KitLook.PALETTE.color(&"bone"), 0.45))
 	_mine = _sheet(KitLook.PALETTE.color(&"honor"))
 	_others = _sheet(KitLook.PALETTE.color(&"ground_mid"))
+	_fresh = _sheet(KitLook.PALETTE.color(&"honor"))
+	_fresh.material_override = KitLook.glow(KitLook.PALETTE.color(&"honor"))
 	for at: Vector2 in [run.layout.tally_at, run.layout.others_at]:
 		var slab := MeshInstance3D.new()
 		slab.mesh = KitLook.box(Vector3(run.layout.tally_wide + SLAB.x, SLAB.y, SLAB.z))
@@ -54,12 +58,38 @@ func _per_row() -> int:
 
 
 ## The last ones are the player's: the wall is full, and he goes over the oldest.
-func draw() -> void:
+## fresh: he has just made the last of them.
+func draw(fresh: bool = false) -> void:
 	bright = mini(Meta.state().station_marks, room())
 	var all: Array[Transform3D] = _places(run.layout.tally_at, 0.09)
 	_fill(_old, all.slice(0, all.size() - bright))
 	_fill(_mine, all.slice(all.size() - bright))
 	_fill(_others, _places(run.layout.others_at, -0.22))
+	_fresh.multimesh.instance_count = 0
+	if fresh and bright > 0:
+		var last: Transform3D = all[all.size() - bright]
+		last.basis = last.basis.scaled_local(Vector3(1.6, 1.0, 1.6))
+		_fill(_fresh, [last] as Array[Transform3D])
+
+
+## The middle of the next one.
+func next_place() -> Vector3:
+	return to_global(_next().origin)
+
+
+func _next() -> Transform3D:
+	var all: Array[Transform3D] = _places(run.layout.tally_at, 0.09)
+	return all[maxi(all.size() - bright - 1, 0)]
+
+
+## The next one, so much of it: from the top down. Says where he strikes.
+func show_fresh(share: float) -> Vector3:
+	var there: Transform3D = _next()
+	var long: Vector3 = there.basis.y * MARK.y
+	there.origin += long * (1.0 - share) * 0.5
+	there.basis = there.basis.scaled_local(Vector3(1.6, share, 1.6))
+	_fill(_fresh, [there] as Array[Transform3D])
+	return to_global(there.origin - long * share * 0.5)
 
 
 func _sheet(color: Color) -> MultiMeshInstance3D:

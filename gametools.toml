@@ -825,6 +825,11 @@ watch = [
     "game/scripts/render/figure_*",
     "game/scripts/kits/kit_figures.gd",
     "game/scripts/kits/kit_taln_card.gd",
+    "game/scripts/kits/kit_moves.gd",
+    "game/scripts/kits/kit_pieces.gd",
+    "game/scripts/tuning/kit_pieces_tuning.gd",
+    "game/data/tuning/kits/kit_pieces_tuning.tres",
+    "game/shaders/kit_card_piece.gdshader",
     "game/scripts/kits/kit_unit.gd",
     "game/scripts/tuning/kit_figure_tuning.gd",
     "game/data/tuning/kits/kit_figure_tuning.tres",
@@ -856,6 +861,7 @@ about = "whose is it on the four-kit run: the enemy's colours against his army's
 watch = [
     "game/scripts/kits/kit_look.gd",
     "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_rubble.gd",
     "game/scripts/kits/kit_foe_stone.gd",
     "game/scripts/kits/kit_fx.gd",
     "game/scripts/kits/kit_shots.gd",
@@ -977,7 +983,7 @@ watch = [
 
 [suites.p2_47]
 script = "game/tools/checks/p2_47_checks.gd"
-about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground"
+about = "the four-kit run's maps: every layout fits its ground and its scene, the swarm gets down every road, the bigger map's waves on two of three roads, the fast way under a cleared road, one kit on a kit's own map, picking a map, what is counted on each kind of ground, the Well in the middle and a Fortress on three sides"
 watch = [
     "game/data/map/kits/",
     "game/scripts/kits/",
@@ -1010,6 +1016,9 @@ script = "game/tools/checks/p2_55_checks.gd"
 about = "the four-kit run's icons and faces: the sheet, a picture for everything that needs one, how an ability shows it isn't ready, who talks with which face, the menus' rows and height, his stations as a path"
 watch = [
     "game/art/sprites/icons.*",
+    "game/art/sprites/app_icon.png",
+    "game/art/sprites/splash.png",
+    "game/project.godot",
     "game/scripts/ui/",
     "game/scripts/kits/kit_text.gd",
     "game/scripts/kits/kit_story.gd",
@@ -1036,16 +1045,1103 @@ watch = [
 
 [suites.p2_57]
 script = "game/tools/checks/p2_57_checks.gd"
-about = "the Desolations before Braize: three runs apart from the nine stations and the switch that takes them away, the place by day, the town, the storm and what is out of it, the copies that go the other way, the ferry and its one ending, what they say there"
+about = "the Desolations before Braize: five runs apart from the nine stations and the switch that takes them away, the place by day, the town, the storm and what is out of it, the copies that go the other way, the ferry and its one ending, how Auntie walks and what stops her, what they say there"
 watch = [
     "game/scripts/kits/",
     "game/scripts/tuning/kit_*",
     "game/data/tuning/kits/",
     "game/data/map/kits/",
     "game/data/swarm/kits/kit_copy.tres",
+    "game/art/models/auntie.glb",
     "game/scripts/meta/",
     "game/scripts/ui/kit_hud.gd",
     "game/scripts/ui/kit_menu.gd",
     "game/shaders/kit_*",
     "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_76]
+script = "game/tools/checks/p2_76_checks.gd"
+about = "back at a station he has Held: where he can go back to and what else he does without there, what that changes in a run, what is kept, the memory that comes back, a tester's way in"
+watch = [
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_station.gd",
+    "game/scripts/kits/kit_dark.gd",
+    "game/scripts/kits/kit_talk*",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/tuning/kit_story_tuning.gd",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/data/map/kits/stations/",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/story_path.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/tools/checks/p2_76_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_75]
+script = "game/tools/checks/p2_75_checks.gd"
+about = "the people on Roshar as pixel pictures: their models and dyes, what a crowd shows somebody doing and what it costs, who goes to the boat, who lives in the town and runs in, the ones with spears, none of it on Braize"
+watch = [
+    "game/scripts/kits/past/",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_town.gd",
+    "game/scripts/kits/kit_unit.gd",
+    "game/scripts/render/figure_*",
+    "game/scripts/tuning/kit_figure_tuning.gd",
+    "game/data/tuning/kits/kit_figure_tuning.tres",
+    "game/art/models/kit_people.glb",
+    "game/shaders/kit_card.gdshader",
+    "src/swarm/figure_pictures.*",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_74]
+script = "game/tools/checks/p2_74_checks.gd"
+about = "the Lake on Roshar: how it goes away and comes back, that they are slow in it, what its holes draw and throw, his waves, the people who fetch fish, the Thunderclast in the mud, both ends"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/lake.tres",
+    "game/data/map/kits/stations/lake.tres",
+    "game/art/models/lake.glb",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/shaders/kit_lake.gdshader",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_85]
+script = "game/tools/checks/p2_85_checks.gd"
+about = "the Thunderclast that runs: where it is and its body, the lane it marks, him in it and beside it, stuck with its eyes open, a wall, a pillar or him in its way, its own and his army in the lane, what the kits he has put away do, its way to the Well"
+watch = [
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_pillars.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/kits/kit_station.gd",
+    "game/scripts/kits/kit_map_layout.gd",
+    "game/scripts/tuning/kit_charge_tuning.gd",
+    "game/scripts/tuning/kit_ram_tuning.gd",
+    "game/data/tuning/kits/kit_charge_tuning.tres",
+    "game/data/tuning/kits/kit_ram_tuning.tres",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/data/map/kits/three.tres",
+    "game/data/map/kits/two.tres",
+    "game/data/map/kits/stations/*.tres",
+    "game/art/models/kit_ram.glb",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_86]
+script = "game/tools/checks/p2_86_checks.gd"
+about = "the Thunderclast that comes up out of the ground: where it is and its body, under the ground and after him, the ring that stays, him in it and beside it, broken open from below and from above, a wall, a pillar or his giant in it, its own and his army, what the kits he has put away do, its way to the Well"
+watch = [
+    "game/scripts/kits/kit_grip.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_grasp.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_pillars.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/kits/kit_station.gd",
+    "game/scripts/kits/kit_map_layout.gd",
+    "game/scripts/tuning/kit_grip_tuning.gd",
+    "game/scripts/tuning/kit_grasp_tuning.gd",
+    "game/data/tuning/kits/kit_grip_tuning.tres",
+    "game/data/tuning/kits/kit_grasp_tuning.tres",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/data/map/kits/three.tres",
+    "game/data/map/kits/two.tres",
+    "game/data/map/kits/stations/*.tres",
+    "game/art/models/kit_hand.glb",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_91]
+script = "game/tools/checks/p2_91_checks.gd"
+about = "the Fortress whose nine stones go round it: which roads have one, its body, how they go round, him in their way, between and over them, in and out as marked, a wall, his giant and himself in their way, shots, its own people, what he is told, how it falls"
+watch = [
+    "game/scripts/kits/kit_wheel.gd",
+    "game/scripts/kits/kit_round.gd",
+    "game/scripts/kits/kit_fort.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_road.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_unit.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/tuning/kit_wheel_tuning.gd",
+    "game/shaders/kit_wheel.gdshader",
+    "game/data/tuning/kits/kit_wheel_tuning.tres",
+    "game/data/map/kits/*.tres",
+    "game/art/models/kit_wheel.glb",
+]
+
+[suites.p2_87]
+script = "game/tools/checks/p2_87_checks.gd"
+about = "the four-kit run's music: loops of whole beats that fit together, the kit in his hand in front, drums with the crowd, the Thunderclast, quiet spells, room for talk and the pause, the ten notes as what he remembers, one less with each thing given up on the whole way, only his at the wall, the Sound page"
+watch = [
+    "game/art/sounds/music/*",
+    "game/default_bus_layout.tres",
+    "game/data/tuning/kits/kit_music_tuning.tres",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/scripts/tuning/kit_music_tuning.gd",
+    "game/scripts/kits/kit_music.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/ui/sound_menu.gd",
+    "game/scripts/ui/memory_stones.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/settings_menu.gd",
+    "game/scripts/ui/settings_page.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_84]
+script = "game/tools/checks/p2_84_checks.gd"
+about = "the four-kit run's own sounds: every one asked for is there with its level, what goes on loops, he winds up and it ends with the throw, deaths and blows are heard, the Well over everything, muffled under the map, the air of each place, voices by syllable, menus"
+watch = [
+    "game/art/sounds/kits/*",
+    "game/default_bus_layout.tres",
+    "game/data/tuning/kits/kit_sound_tuning.tres",
+    "game/data/tuning/kits/kit_place_*.tres",
+    "game/scripts/tuning/kit_sound_tuning.gd",
+    "game/scripts/kits/*.gd",
+    "game/scripts/kits/past/*.gd",
+    "game/scripts/ui/ui_sounds.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_83]
+script = "game/tools/checks/p2_83_checks.gd"
+about = "whatever he holds down lets go of everything it changed, also when a stone, another kit, a leap, the way under the map, a fall or a pause comes between"
+watch = [
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_clock.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_82]
+script = "game/tools/checks/p2_82_checks.gd"
+about = "a clear picture and buttons that answer: what pops up in the world keeps out of the HUD, he stays over his buttons when he falls, a button pressed a moment too early counts and one pressed much too early says no, his two ways out on the HUD, the left button held from kit to kit, a button with nothing to use it on, what a press would take, the last of his Health, a rock behind him"
+watch = [
+    "game/scripts/ui/hud_room.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_pointer.gd",
+    "game/scripts/ui/kit_goal_mark.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/data/tuning/kits/kit_camera_tuning.tres",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/data/tuning/kits/kit_body_tuning.tres",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/data/tuning/kits/kit_earth_tuning.tres",
+    "game/art/sprites/icons.json",
+]
+
+[suites.p2_81]
+script = "game/tools/checks/p2_81_checks.gd"
+about = "the whole way: all nine places in a row with one Well, what he gives up between two of them, what is kept, his wall at the end"
+watch = [
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/tuning/kit_march_tuning.gd",
+    "game/data/tuning/kits/kit_march_tuning.tres",
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/data/map/kits/stations/",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_tally.gd",
+    "game/scripts/kits/kit_dark.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/ui/march_path.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_goal_mark.gd",
+    "game/scripts/meta/meta_state.gd",
+]
+
+[suites.p2_79]
+script = "game/tools/checks/p2_79_checks.gd"
+about = "what they have said, to go over again: the page from the pause and the stations screen, this run's talk, every talk as far as it is told, his lines gone with a memory he gave up"
+watch = [
+    "game/scripts/ui/said_menu.gd",
+    "game/scripts/ui/settings_page.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/art/sprites/icons.json",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_79_checks.gd",
+]
+
+[suites.p2_78]
+script = "game/tools/checks/p2_78_checks.gd"
+about = "what somebody sees who has never played: the two buttons of his first kit on cards until he has used them, where the Fortress or the Thunderclast is, where an eye has opened that he doesn't see"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_run_tuning.gd",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/data/map/kits/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_pointer.gd",
+    "game/scripts/ui/kit_eye_mark.gd",
+    "game/scripts/ui/kit_goal_mark.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_61]
+script = "game/tools/checks/p2_61_checks.gd"
+about = "somebody is about to get into the Well and he is far away: what is counted, when he is told and when it is over, the end of the Well's bar, the pointer and where it stands, the call, the stations where nobody says anything"
+watch = [
+    "game/scripts/kits/",
+    "game/scripts/tuning/kit_*",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_pointer.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_63]
+script = "game/tools/checks/p2_63_checks.gd"
+about = "a Fortress's body on the four-kit run: its three models in three kinds of rock, the nine stones that are its Health, its halves, what is left of it, whom one of the nine falls on, the stone the Earthshaper gets from it"
+watch = [
+    "game/scripts/kits/kit_fort.gd",
+    "game/scripts/kits/kit_rubble.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/data/tuning/kits/kit_earth_tuning.tres",
+    "game/scripts/tuning/kit_fort_tuning.gd",
+    "game/data/tuning/kits/kit_fort_tuning.tres",
+    "game/art/models/kit_fort_*.glb",
+    "game/data/map/kits/lands/*.tres",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_63_checks.gd",
+]
+
+[suites.p2_72]
+script = "game/tools/checks/p2_72_checks.gd"
+about = "what the player sets for himself on the four-kit run: the Settings, Picture and Keys pages from the pause and the start screen, bigger pixels on a slow computer, what each row does at once, that it is kept, how big text and icons are in a window, that a key given away changes places"
+watch = [
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/meta/key_settings.gd",
+    "game/scripts/meta/pad_settings.gd",
+    "game/scripts/ui/picture_menu.gd",
+    "game/scripts/kits/kit_speed.gd",
+    "game/scripts/ui/settings_*.gd",
+    "game/scripts/ui/setting_value.gd",
+    "game/scripts/ui/keys_menu.gd",
+    "game/scripts/ui/pad_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/render/pixel_view.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/data/tuning/kits/kit_camera_tuning.tres",
+    "game/tools/setup_input_map.gd",
+    "game/project.godot",
+]
+
+[suites.p2_95]
+script = "game/tools/checks/p2_95_checks.gd"
+about = "two ways for each kit to do something, one of them his: what each of the eight does and what it doesn't, when he is asked in free play and what comes after, the screen, the HUD, for good at the stations he goes back to, the file, all of it switched off"
+watch = [
+    "game/scripts/kits/kit_knack.gd",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_cairn.gd",
+    "game/scripts/kits/kit_cloud.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/kit_unit.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/tuning/kit_knack_tuning.gd",
+    "game/data/tuning/kits/",
+    "game/data/map/kits/stations/",
+    "game/art/sprites/icons.json",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_95_checks.gd",
+    "src/swarm/",
+]
+
+[suites.p2_108]
+script = "game/tools/checks/p2_108_checks.gd"
+about = "the four-kit run's buttons and Health in one low strip, what a blow took, the gauge for how hard he hits, himself under the map, the end screen's three numbers, the game's own letters"
+watch = [
+    "game/art/fonts/",
+    "game/data/tuning/kits/kit_figure_tuning.tres",
+    "game/data/tuning/kits/kit_meteor_tuning.tres",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/tools/checks/p2_108_checks.gd",
+]
+
+[suites.p2_119]
+script = "game/tools/checks/p2_119_checks.gd"
+about = "what a run at his stations gave him, first on the end screen: a station that is open now, the whole way, a memory that comes back or can be given up, one of a kit's two ways; nothing where there is nothing; that all of it fits; what going back and the whole way say before he picks"
+watch = [
+    "game/data/tuning/kits/kit_story_tuning.tres",
+    "game/scripts/kits/kit_knack.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/tools/checks/p2_119_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_118]
+script = "game/tools/checks/p2_118_checks.gd"
+about = "what they talk about after a run, if something in it was unlike his other runs: what counts for each, how far it has to stand out, where they never do, not the same twice, a best of his that he has beaten, what is kept"
+watch = [
+    "game/data/tuning/kits/kit_noticed_tuning.tres",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_noticed.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_watch.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/tuning/kit_noticed_tuning.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/checks/p2_118_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_134]
+script = "game/tools/checks/p2_134_checks.gd"
+about = "What blows take off Taln on the four-kit run: the worn bodies and their joints, when something comes off him, where it falls and that it goes again, whole when he comes back, what one of them says, along on the whole way, not on Roshar, the switch"
+watch = [
+    "art/blender/taln/",
+    "art/blender/taln_worn/",
+    "game/art/models/taln.glb",
+    "game/art/models/taln_worn.glb",
+    "game/data/tuning/kits/kit_wear_tuning.tres",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/kits/kit_rubble.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_taln_card.gd",
+    "game/scripts/kits/kit_moves.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_wear.gd",
+    "game/scripts/tuning/kit_wear_tuning.gd",
+    "game/tools/checks/p2_134_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_146]
+script = "game/tools/checks/p2_146_checks.gd"
+about = "up on a Thunderclast that walks: from above and through it from below with every kit, being carried, what it takes meanwhile, how he leaves, being thrown off and coming down again, where its stones go and where it runs with him on it, a wall in its way, the one nobody gets up on, what he is told"
+watch = [
+    "game/scripts/kits/kit_ride.gd",
+    "game/scripts/tuning/kit_ride_tuning.gd",
+    "game/data/tuning/kits/kit_ride_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/data/tuning/kits/kit_body_tuning.tres",
+    "game/scripts/ui/kit_hud.gd",
+]
+
+[suites.p2_145]
+script = "game/tools/checks/p2_145_checks.gd"
+about = "a Thunderclast at the Well strikes it: when its blows come and what each takes, him bringing it down between two of them, a Well with less in it, what he is told with and without numbers, all three kinds, a run that goes on, a town on Roshar, the way it was before"
+watch = [
+    "game/scripts/tuning/kit_run_tuning.gd",
+    "game/data/tuning/kits/kit_run_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_watch.gd",
+    "game/scripts/kits/kit_well.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_grasp.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_grip.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/past/kit_past.gd",
+    "game/scripts/ui/kit_hud.gd",
+]
+
+[suites.p2_144]
+script = "game/tools/checks/p2_144_checks.gd"
+about = "a run in free play that goes on until the Well closes: the choice on the start screen, the quiet after a Thunderclast, the Fortresses and the next one that come up again, him where they do, what grows, the end screen, his longest on each map, rings and turning Fortresses, none of it at his stations"
+watch = [
+    "game/data/tuning/kits/kit_onward_tuning.tres",
+    "game/scripts/tuning/kit_onward_tuning.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_rubble.gd",
+    "game/scripts/kits/kit_fort.gd",
+    "game/scripts/kits/kit_turns.gd",
+    "game/scripts/kits/kit_wheel.gd",
+    "game/scripts/kits/kit_habit.gd",
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/kits/kit_well.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_last_look.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/data/map/kits/",
+]
+
+[suites.p2_142]
+script = "game/tools/checks/p2_142_checks.gd"
+about = "the rings of stone that turn round the Well on Turning walls: the ways through for the swarm and the roads, who is caught, him on top and before one, the Fortress that turns each until the ring is his, the Thunderclast straight through"
+watch = [
+    "game/data/map/kits/turns.tres",
+    "game/data/tuning/kits/kit_turns_tuning.tres",
+    "game/scripts/tuning/kit_turns_tuning.gd",
+    "game/scripts/kits/kit_turns.gd",
+    "game/scripts/kits/kit_ring.gd",
+    "game/scripts/kits/kit_ring_stone.gd",
+    "game/scripts/kits/kit_stone.gd",
+    "game/scripts/kits/kit_fallen.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_map_layout.gd",
+    "game/scripts/station/station_ground.gd",
+    "game/scenes/kit_run_turns.tscn",
+]
+
+[suites.p2_140]
+script = "game/tools/checks/p2_140_checks.gd"
+about = "the Well's body on the four-kit run: nine stones of the kind each map has, one dark for each ninth that is gone, first on the side they came in on"
+watch = [
+    "game/art/models/kit_well.glb",
+    "game/data/tuning/kits/kit_well_tuning.tres",
+    "game/scripts/tuning/kit_well_tuning.gd",
+    "game/scripts/kits/kit_well.gd",
+    "game/scripts/kits/kit_land.gd",
+    "game/data/map/kits/lands/*.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/kits/kit_look.gd",
+    "game/shaders/kit_glow.gdshader",
+    "game/shaders/kit_stone.gdshader",
+]
+
+[suites.p2_139]
+script = "game/tools/checks/p2_139_checks.gd"
+about = "the best moment of a run on the four-kit run: filmed while it happens, which one it is, playing beside the end screen, kept for each station, the wall with all of them, the whole way's own"
+watch = [
+    "game/scripts/kits/kit_moment.gd",
+    "game/scripts/tuning/kit_moment_tuning.gd",
+    "game/data/tuning/kits/kit_moment_tuning.tres",
+    "game/scripts/ui/kit_moment_*.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/kit_march.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/render/pixel_view.gd",
+    "game/art/sprites/icons.json",
+    "game/data/map/kits/stations/*.tres",
+]
+
+[suites.p2_136]
+script = "game/tools/checks/p2_136_checks.gd"
+about = "what each of his buttons does, in the pause: the kits he has, what they know, the keys as he set them, not at the station without names, that it fits, a page that has the screen to itself"
+watch = [
+    "game/scripts/ui/kit_buttons.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/ui/settings_menu.gd",
+    "game/scripts/ui/settings_page.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/menu_look.gd",
+    "game/scripts/ui/ui_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/*_kit.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/art/sprites/icons.json",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_136_checks.gd",
+]
+
+[suites.p2_116]
+script = "game/tools/checks/p2_116_checks.gd"
+about = "Toa'uma bets Taln can't do something: when and where he does, what counts for each of the eight, his shout, the stones in the pot, how many he asks for the next time, what they say, the chip, what is kept"
+watch = [
+    "game/data/tuning/kits/kit_bets_tuning.tres",
+    "game/scripts/kits/kit_bets.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/tuning/kit_bet.gd",
+    "game/scripts/tuning/kit_bets_tuning.gd",
+    "game/scripts/ui/kit_bet_chip.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/checks/p2_116_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_109]
+script = "game/tools/checks/p2_109_checks.gd"
+about = "the four-kit run: who gets between Taln and the eye, his face over him from far off, a blow red at the edges, what to do about a Duelist, his speed in one place, one voice about a Thunderclast that gets up, the hole, two talks of two kinds"
+watch = [
+    "game/data/tuning/kits/kit_figure_tuning.tres",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/tuning/kit_figure_tuning.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/shaders/kit_card.gdshader",
+    "game/shaders/kit_hurt.gdshader",
+    "game/shaders/kit_ring.gdshader",
+    "game/tools/checks/p2_109_checks.gd",
+]
+
+[suites.p2_100]
+script = "game/tools/checks/p2_100_checks.gd"
+about = "where a blow at him came from on the four-kit run: who says from where, the red arc round him on that side, many bites from one side, one from right under him"
+watch = [
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_charge.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_grip.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_wheel.gd",
+    "game/scripts/ui/kit_blows.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/tools/checks/p2_100_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "src/swarm/",
+]
+
+[suites.p2_97]
+script = "game/tools/checks/p2_97_checks.gd"
+about = "what somebody new didn't understand on the four-kit run: the Well's card and the order of the first ones, how far the Thunderclast has left to go and how that looks, who got in on the end screen, his Health that comes back, the names of his ways out, pictures on the small map, no stories while it is urgent and calls with an edge, their last words about the Thunderclast, ground that breaks, the stations screen the first time, the cards for speed, rings and the Thunderclast on its way, an elite's picture over its head"
+watch = [
+    "game/art/sprites/icons.png",
+    "game/data/map/kits/",
+    "game/data/tuning/kits/",
+    "game/scripts/kits/kit.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_shots.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/kits/kit_watch.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/tuning/kit_run_tuning.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_icons.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/shaders/kit_ring.gdshader",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_97_checks.gd",
+]
+
+[suites.p2_96]
+script = "game/tools/checks/p2_96_checks.gd"
+about = "every map of Braize with a look of its own and something behind it with nine lights: each map's land and landmark, a light that goes out for a run he Holds and comes back when the Well closes, the file, not on Roshar, the first look at a place, the last look up when a run is over, the end screen, what they say about it"
+watch = [
+    "art/blender/kit_lands/",
+    "game/art/models/kit_lands.glb",
+    "game/data/map/kits/",
+    "game/scripts/kits/kit_land.gd",
+    "game/scripts/kits/kit_landmark.gd",
+    "game/scripts/kits/kit_dress.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_land_view.gd",
+    "game/scripts/ui/kit_first_look.gd",
+    "game/scripts/ui/kit_last_look.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/tuning/kit_landmark_tuning.gd",
+    "game/data/tuning/kits/",
+    "game/shaders/kit_land.gdshader",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_96_checks.gd",
+]
+
+[suites.p2_94]
+script = "game/tools/checks/p2_94_checks.gd"
+about = "what he leaves on a map of the four-kit run and finds there again: what is kept at the end of a run, that it is still there from the file, his worn wall, his old Cairn, his soldiers on one knee, the bush, a Thunderclast's stones, who may use which, how many at most, where none of it is, the plans and the end screen, what they say about it"
+watch = [
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/kits/kit_bush.gd",
+    "game/scripts/kits/kit_heap.gd",
+    "game/scripts/kits/kit_cairn.gd",
+    "game/scripts/kits/kit_husk.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_plan.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/tuning/kit_remains_tuning.gd",
+    "game/data/tuning/kits/kit_remains_tuning.tres",
+    "game/data/map/kits/",
+    "game/art/models/kit_remains.glb",
+    "game/art/models/kit_clast.glb",
+    "game/art/models/kit_ram.glb",
+    "game/art/models/kit_hand.glb",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_94_checks.gd",
+    "src/swarm/",
+]
+
+[suites.p2_66]
+script = "game/tools/checks/p2_66_checks.gd"
+about = "pillars that come down on the four-kit run, and coming up on top of a stone: how fast he has to be, whom one falls on and where its pieces go, a Fortress under one, what he is shown first, what is left, that it grows again, a wave on its way round one, a wall into one, up high as Plaguebringer"
+watch = [
+    "game/scripts/kits/kit_pillars.gd",
+    "game/scripts/kits/kit_fallen.gd",
+    "game/scripts/kits/kit_stone.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_dress.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/tuning/kit_pillar_tuning.gd",
+    "game/data/tuning/kits/kit_pillar_tuning.tres",
+    "game/data/map/kits/",
+    "game/scenes/kit_run_stones.tscn",
+    "game/scenes/kit_run_view.tscn",
+    "src/swarm/",
+]
+
+[suites.p2_112]
+script = "game/tools/checks/p2_112_checks.gd"
+about = "the four-kit run: what hangs under the map, nine for each Fortress, the Thunderclast on its knees and the Well, and one that goes for each ninth"
+watch = [
+    "game/art/models/kit_roots.glb",
+    "game/data/tuning/kits/kit_roots_tuning.tres",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_roots.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_well.gd",
+    "game/scripts/tuning/kit_roots_tuning.gd",
+]
+
+[suites.p2_149]
+script = "game/tools/checks/p2_149_checks.gd"
+about = "what he has is safe: a file written beside the old one, the one before it that stays, dying in the middle of it, a damaged file and what he is told, his settings the same way, a save of another build with numbers and names this one doesn't know"
+watch = [
+    "game/scripts/meta/save_file.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/meta/pad_settings.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_bets.gd",
+    "game/scripts/kits/kit_noticed.gd",
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_149_checks.gd",
+]
+
+[suites.p2_161]
+script = "game/tools/checks/p2_161_checks.gd"
+about = "what the crowd of the four-kit run does about Taln himself: five close in and the others stand round him, one crouches and jumps, some runners leave the road for him, a stone comes down where he is going, from which station on, and who has no part in it"
+watch = [
+    "game/scripts/kits/kit_minds.gd",
+    "game/scripts/tuning/kit_minds_tuning.gd",
+    "game/data/tuning/kits/kit_minds_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_shots.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/data/swarm/kits/kit_walker.tres",
+    "game/data/swarm/kits/kit_runner.tres",
+    "src/swarm/",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_161_checks.gd",
+]
+
+[suites.p2_163]
+script = "game/tools/checks/p2_163_checks.gd"
+about = "an elite that takes one of Taln's plates: which do, how it looks and what it is called, what he gets when it is down, that it gets away at the end of a run and comes back on the next one tougher, what is kept, where there is none of it"
+watch = [
+    "game/scripts/kits/kit_thief.gd",
+    "game/scripts/tuning/kit_thief_tuning.gd",
+    "game/data/tuning/kits/kit_thief_tuning.tres",
+    "game/scripts/kits/kit_foes.gd",
+    "game/data/tuning/kits/kit_foes_tuning.tres",
+    "game/scripts/kits/kit_wear.gd",
+    "game/data/tuning/kits/kit_wear_tuning.tres",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/scripts/taln/health.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/art/models/kit_trades.glb",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_163_checks.gd",
+]
+
+[suites.p2_162]
+script = "game/tools/checks/p2_162_checks.gd"
+about = "how the army of the four-kit run thinks: they share out whom they go for, a shield stands between him and a big one or before the Well, the badly hurt go to a lantern and come back, slings throw where no stone is on its way, one steps out from under a stone, and whom he has placed stays"
+watch = [
+    "game/scripts/kits/kit_ranks.gd",
+    "game/scripts/tuning/kit_ranks_tuning.gd",
+    "game/data/tuning/kits/kit_ranks_tuning.tres",
+    "game/scripts/kits/summon_kit.gd",
+    "game/data/tuning/kits/kit_summon_tuning.tres",
+    "game/scripts/kits/kit_unit.gd",
+    "game/data/tuning/kits/units/**",
+    "game/scripts/kits/kit_shots.gd",
+    "game/scripts/kits/kit_minds.gd",
+    "game/scripts/kits/kit_figures.gd",
+    "game/scripts/kits/kit_run.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_162_checks.gd",
+]
+
+[suites.p2_159]
+script = "game/tools/checks/p2_159_checks.gd"
+about = "after a run on the four-kit map that went well more of them come on the next, after one that didn't fewer again: how many, how far, what the end screen says, the switch in the settings, and where there is none of it"
+watch = [
+    "game/scripts/kits/kit_answer.gd",
+    "game/scripts/tuning/kit_answer_tuning.gd",
+    "game/data/tuning/kits/kit_answer_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/kit_practice.gd",
+    "game/scripts/kits/kit_talk.gd",
+    "game/scripts/kits/kit_talk_text.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/settings_menu.gd",
+    "game/scripts/meta/play_settings.gd",
+    "game/scripts/meta/meta_state.gd",
+]
+
+[suites.p2_153]
+script = "game/tools/checks/p2_153_checks.gd"
+about = "nothing on the four-kit run moves in jerks between two ticks: five pictures to a tick, and Thunderclasts, rings for a throw, a wall and his army, an elite's picture and the dark spots have to have moved in each; it is dark from one run to the next until the map stands; and marks that come later are got ready before a run"
+watch = [
+    "game/scripts/render/kit_warm.gd",
+    "game/scripts/ui/kit_curtain.gd",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/station/station_ground.gd",
+    "game/scripts/kits/kit_aims.gd",
+    "game/scripts/kits/kit_look.gd",
+    "game/scripts/kits/kit_fx.gd",
+    "game/scripts/kits/kit_clast.gd",
+    "game/scripts/kits/kit_ram.gd",
+    "game/scripts/kits/kit_grasp.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_place.gd",
+    "game/scripts/kits/kit_taln.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/ui/kit_elite_marks.gd",
+    "src/swarm/*",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_153_checks.gd",
+]
+
+[suites.p2_172]
+script = "game/tools/checks/p2_172_checks.gd"
+about = "The first station for somebody new, how hard it is, only calls in a run"
+watch = [
+    "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_station.gd", "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_talk.gd", "game/scripts/kits/kit_talk_text.gd", "game/scripts/kits/kit_taln.gd",
+    "game/scripts/meta/play_settings.gd", "game/scripts/ui/settings_menu.gd",
+    "game/data/map/kits/stations/", "game/data/tuning/kits/kit_story_tuning.tres", "game/data/tuning/kits/kit_run_tuning.tres",
+]
+
+[suites.p2_176]
+script = "game/tools/checks/p2_176_checks.gd"
+about = "The campaign: a tree for each kit, points from the chapters, buying in a run, the four big abilities, the map, the start screen"
+watch = [
+    "game/scripts/kits/modes/kit_tree.gd", "game/scripts/kits/modes/kit_chapter.gd", "game/scripts/kits/kit_knack.gd", "game/scripts/kits/kit.gd", "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd", "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd", "game/scripts/kits/kit_tower.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd",
+    "game/scripts/ui/kit_tree_screen.gd", "game/scripts/ui/campaign_map.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd", "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_tree_tuning.gd", "game/scripts/tuning/kit_knack_tuning.gd", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/tuning/kits/kit_knack_tuning.tres",
+    "game/data/map/kits/stations/", "game/tools/bots/mode_policy.gd",
+]
+
+[suites.p2_177]
+script = "game/tools/checks/p2_177_checks.gd"
+about = "The Final Desolation: nine places in no order with one Well, what he gets and gives up, the question when it goes dark"
+watch = [
+    "game/scripts/kits/modes/kit_final.gd", "game/scripts/kits/modes/kit_tree.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd", "game/scripts/kits/kit_run.gd",
+    "game/scripts/ui/kit_final_screens.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_build.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd", "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_final_tuning.gd", "game/data/tuning/kits/kit_final_tuning.tres", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/map/kits/stations/",
+]
+
+[suites.p2_178]
+script = "game/tools/checks/p2_178_checks.gd"
+about = "The Desolation run: one kit at first, one of three things, where next and what is harder there, levels, a lesson kept"
+watch = [
+    "game/scripts/kits/cycle/", "game/scripts/kits/modes/kit_tree.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd", "game/scripts/kits/kit_run.gd", "game/scripts/kits/kit_knack.gd",
+    "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/cycle_path.gd", "game/scripts/ui/kit_build.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd", "game/scripts/kits/kit_text.gd",
+    "game/scripts/meta/meta_state.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_tree_tuning.tres", "game/data/map/kits/",
+]
+
+[suites.p2_180]
+script = "game/tools/checks/p2_180_checks.gd"
+about = "What each thing he put points into has done: whose blow it was, sick and mended too, where the numbers go, the screens"
+watch = [
+    "game/scripts/kits/", "game/scripts/ui/kit_tree_screen.gd", "game/scripts/ui/kit_campaign_screens.gd", "game/scripts/ui/kit_final_screens.gd", "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/kit_menu.gd",
+    "game/scripts/meta/meta_state.gd", "game/data/tuning/kits/", "src/swarm/",
+]
+
+[suites.p2_182]
+script = "game/tools/checks/p2_182_checks.gd"
+about = "What two of his kits do together in a Desolation run: each of the six, when it comes, what it did, what shows it"
+watch = [
+    "game/scripts/kits/modes/kit_pair.gd", "game/scripts/kits/modes/kit_worth.gd", "game/scripts/kits/cycle/kit_rogue.gd", "game/scripts/kits/cycle/kit_cycle.gd", "game/scripts/kits/meteor_kit.gd", "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd", "game/scripts/kits/kit_cloud.gd", "game/scripts/kits/kit_unit.gd", "game/scripts/kits/kit_text.gd", "game/scripts/tuning/kit_pair_tuning.gd",
+    "game/data/tuning/kits/kit_pair_tuning.tres", "game/scripts/ui/kit_build.gd", "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/kit_campaign_screens.gd", "art/pixel/icons/", "src/swarm/",
+]
+
+[suites.p2_173]
+script = "game/tools/checks/p2_173_checks.gd"
+about = "The cycle of Desolations: Fused with lights, six ways learned from them, teaching, a hold on Braize"
+watch = [
+    "game/scripts/kits/cycle/", "game/scripts/kits/kit_fused.gd", "game/scripts/kits/kit_knack.gd", "game/scripts/kits/kit.gd",
+    "game/scripts/kits/kit_run.gd", "game/scripts/kits/kit_taln.gd", "game/scripts/kits/kit_hands.gd",
+    "game/scripts/kits/meteor_kit.gd", "game/scripts/kits/plague_kit.gd", "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_wall.gd", "game/scripts/kits/kit_husk.gd", "game/scripts/kits/kit_story.gd", "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_well.gd", "game/scripts/kits/past/", "game/scripts/meta/meta_state.gd",
+    "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/cycle_path.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd",
+    "game/scripts/kits/kit_text.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/scripts/tuning/kit_fused_tuning.gd",
+    "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_fused_tuning.tres", "game/data/tuning/kits/kit_knack_tuning.tres",
+    "game/data/swarm/kits/", "game/data/map/kits/", "game/art/models/kit_fused.glb", "src/swarm/",
+]
+
+[suites.p2_175]
+script = "game/tools/checks/p2_175_checks.gd"
+about = "What his own blows look like: a thorn on its way and in whoever it struck, a bolt and the sign over whom it marked, the crescent of his fist, light where each strikes, dust where he raises, pushes and crushes, a Cairn that draws in, loose stone on every map of Braize, none of it when switched off"
+watch = [
+    "game/scripts/kits/kit_hits.gd", "game/scripts/tuning/kit_hits_tuning.gd", "game/data/tuning/kits/kit_hits_tuning.tres",
+    "game/scripts/kits/meteor_kit.gd", "game/scripts/kits/plague_kit.gd", "game/scripts/kits/earth_kit.gd", "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_wall.gd", "game/scripts/kits/kit_cairn.gd", "game/scripts/kits/kit_shots.gd", "game/scripts/kits/kit_fx.gd", "game/scripts/kits/kit_marks.gd",
+    "game/scripts/kits/kit_look.gd", "game/scripts/kits/kit_run.gd", "game/scripts/kits/kit_place.gd", "game/scripts/kits/kit_dress.gd", "game/scripts/kits/kit_land.gd",
+    "game/data/map/kits/", "game/data/tuning/kits/kit_place_tuning.tres", "game/scripts/tuning/kit_place_tuning.gd",
+    "game/shaders/kit_bit.gdshader", "game/shaders/kit_slash.gdshader", "game/shaders/kit_streak.gdshader", "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_174]
+script = "game/tools/checks/p2_174_checks.gd"
+about = "The five Desolations, first round of comfort and looks: the days before at the place, what stands for each lesson, the signal fires, a Fused's lights that go to him, one that waits, the row of people afterwards"
+watch = [
+    "game/scripts/kits/cycle/", "game/scripts/kits/kit_fused.gd", "game/scripts/kits/kit_fused_lights.gd", "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_place.gd", "game/scripts/kits/kit_camera.gd", "game/scripts/kits/kit_town.gd", "game/scripts/kits/past/",
+    "game/scripts/ui/kit_land_view.gd", "game/scripts/ui/kit_cycle_screens.gd", "game/scripts/ui/people_left.gd", "game/scripts/ui/kit_menu.gd", "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/pause_menu.gd", "game/scripts/kits/kit_text.gd", "game/scripts/tuning/kit_cycle_tuning.gd", "game/scripts/tuning/kit_fused_tuning.gd",
+    "game/data/tuning/kits/kit_cycle_tuning.tres", "game/data/tuning/kits/kit_fused_tuning.tres", "game/data/map/kits/", "game/art/models/kit_lessons.glb",
+    "game/shaders/kit_sky.gdshader", "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_170]
+script = "game/tools/checks/p2_170_checks.gd"
+about = "what he built comes down: a wall and a tower they break fall apart, one taken down goes back into the ground, a Cairn bursts, how many stones there are, that they are gone again, none of it when a run begins again or switched off"
+watch = [
+    "game/scripts/kits/kit_chunks.gd",
+    "game/scripts/tuning/kit_chunks_tuning.gd",
+    "game/data/tuning/kits/kit_chunks_tuning.tres",
+    "game/scripts/kits/kit_block.gd",
+    "game/scripts/kits/kit_wall.gd",
+    "game/scripts/kits/kit_tower.gd",
+    "game/scripts/kits/kit_cairn.gd",
+    "game/scripts/kits/kit_gates.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/structures/structure.gd",
+    "game/scripts/structures/structures.gd",
+    "game/shaders/kit_stone.gdshader",
+    "game/tools/checks/p2_170_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_148]
+script = "game/tools/checks/p2_148_checks.gd"
+about = "what he feels of a blow of his own: the view, the moment everything stands still, the four strokes round the mark, for each kit's buttons, none for what a kit does by itself, a long chain that stays calm, switched off"
+watch = [
+    "game/scripts/kits/kit_feel.gd",
+    "game/scripts/tuning/kit_feel_tuning.gd",
+    "game/data/tuning/kits/kit_feel_tuning.tres",
+    "game/scripts/kits/meteor_kit.gd",
+    "game/scripts/kits/plague_kit.gd",
+    "game/scripts/kits/earth_kit.gd",
+    "game/scripts/kits/summon_kit.gd",
+    "game/scripts/kits/kit_clock.gd",
+    "game/scripts/kits/kit_camera.gd",
+    "game/scripts/camera/camera_rig.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/tools/checks/p2_148_checks.gd",
+    "game/tools/checks/p2_41_base.gd",
+]
+
+[suites.p2_147]
+script = "game/tools/checks/p2_147_checks.gd"
+about = "practice: the screen he picks from and whom he hasn't met, each of the eleven, what counts and his fastest, the Well that takes no harm, a Fortress and the Thunderclasts that come again, the pause, nothing kept, the runs after it"
+watch = [
+    "game/scripts/kits/kit_practice.gd",
+    "game/scripts/tuning/kit_practice_tuning.gd",
+    "game/data/tuning/kits/kit_practice_tuning.tres",
+    "game/scripts/kits/kit_run.gd",
+    "game/scripts/kits/kit_foes.gd",
+    "game/scripts/kits/kit_foe_stone.gd",
+    "game/scripts/kits/kit_onward.gd",
+    "game/scripts/kits/kit_story.gd",
+    "game/scripts/kits/kit_remains.gd",
+    "game/scripts/kits/kit_progress.gd",
+    "game/scripts/kits/kit_text.gd",
+    "game/data/map/kits/",
+    "game/scripts/ui/kit_menu.gd",
+    "game/scripts/ui/kit_hud.gd",
+    "game/scripts/ui/pause_menu.gd",
+    "game/scripts/meta/meta_state.gd",
+    "game/scripts/telemetry/telemetry_recorder.gd",
+    "game/tools/checks/p2_41_base.gd",
+    "game/tools/checks/p2_147_checks.gd",
 ]

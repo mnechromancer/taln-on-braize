@@ -21,6 +21,7 @@ func _run() -> void:
 	# As fast as it goes on the map with three roads.
 	await _check_walks(1.41)
 	await _check_falls()
+	await _check_hides()
 	_check_plain()
 	print("\nMANUAL  How it looks beside his army, from every view.")
 
@@ -82,7 +83,10 @@ func _check_figures() -> void:
 		for i in node.mesh.get_surface_count():
 			var material: BaseMaterial3D = node.mesh.surface_get_material(i)
 			if KitLook.worn(material.albedo_color, 1.0 if material.emission_enabled else 0.0, KitLook.Whose.THEIRS).is_equal_approx(KitLook.elite_gold()):
-				gilded.append(String(node.name))
+				# With one of his plates on it is still the same one.
+				var kind: String = String(node.name).trim_suffix("Plate")
+				if not kind in gilded:
+					gilded.append(kind)
 	trades.free()
 	gilded.sort()
 	_check("Figures: the three elites wear Rayse's gold, and nobody else of theirs", ",".join(gilded) == "KitDuelist,KitPorter,KitStudent", "%s" % [gilded])
@@ -269,3 +273,34 @@ func _check_plain() -> void:
 	stone.show_dressed(false)
 	_check("Plain look: the plain stone and its ring come back", stone._plain.visible and stone._shut_ring.visible and not stone.clast.visible, "")
 	stone.show_dressed(true)
+
+
+## A hole in a big one of theirs, only while it stands between the camera and him (P2-117).
+func _check_hides() -> void:
+	await _fresh()
+	_quiet()
+	await _ticks(4)
+	var fort: KitFort = run.outposts[0].fort
+	var at: Vector3 = run.outposts[0].global_position
+	var room := func() -> float: return fort.stone_look.get_shader_parameter("him_room")
+	_check("Hole: none while nothing hides him", room.call() == 0.0, "%.2f" % room.call())
+	var beside := Vector3(run.outposts[0].radius, 0.0, 0.0)
+	_check("Hole: it hides him with its edge, not from two metres off, nor when it stands behind him",
+			_hides(at + beside + Vector3(0.0, 0.0, 5.0), at + beside + Vector3(0.0, 0.0, -5.0), at)
+			and not _hides(at + beside * 2.0 + Vector3(0.0, 0.0, 5.0), at + beside * 2.0 + Vector3(0.0, 0.0, -5.0), at)
+			and not _hides(at + Vector3(0.0, 0.0, 15.0), at + Vector3(0.0, 0.0, 6.0), at), "")
+	KitLook.eye = at + beside + Vector3(0.0, 0.0, 5.0)
+	KitLook.him = at + beside + Vector3(0.0, 0.0, -5.0)
+	for i in 30:
+		fort._process(1.0 / 60.0)
+	_check("Hole: it opens then, and no farther than it may", is_equal_approx(room.call(), KitLook.sides.him_room) and fort.crack_look.get_shader_parameter("him_room") == room.call(), "%.2f" % room.call())
+	KitLook.him = at + Vector3(0.0, 0.0, 30.0)
+	for i in 30:
+		fort._process(1.0 / 60.0)
+	_check("Hole: and closes again", room.call() == 0.0, "%.2f" % room.call())
+
+
+func _hides(eye: Vector3, him: Vector3, at: Vector3) -> bool:
+	KitLook.eye = eye
+	KitLook.him = him
+	return KitLook.hides_him(at, run.outposts[0].radius + KitLook.sides.him_beside)

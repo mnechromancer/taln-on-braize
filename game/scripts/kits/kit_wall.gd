@@ -18,6 +18,15 @@ var crushed: int = 0
 var is_auto: bool = false
 var idle: float = 0.0
 var _met: Dictionary[int, bool] = {}
+## How far it went, and what brings it back (KitKnack.BACK): seconds until it
+## does, or -1, and whether it is on its way there.
+var _went: float = 0.0
+var _back_left: float = -1.0
+var is_coming_back: bool = false
+## Pushed by his own hand (Kit.arts), or 0.
+var art: int = 0
+## Which way its stones go as it comes down (KitKnack.BURST). Nothing: away from whoever broke it.
+var flies: Vector3 = Vector3.ZERO
 
 
 func is_going() -> bool:
@@ -31,13 +40,33 @@ func middle() -> Vector3:
 	return sum / maxf(blocks.size(), 1.0)
 
 
-func push(dir: Vector3, speed: float, far: float) -> bool:
+## Blocks that aren't whole, the worst first.
+func worn() -> Array[KitBlock]:
+	var out: Array[KitBlock] = blocks.filter(func(b: KitBlock) -> bool: return is_instance_valid(b) and b.hp < b.max_hp - 0.5)
+	out.sort_custom(func(a: KitBlock, b: KitBlock) -> bool: return a.hp < b.hp)
+	return out
+
+
+## How many whole blocks' worth of it they have broken off.
+func missing() -> float:
+	var sum: float = 0.0
+	for block in worn():
+		sum += 1.0 - block.hp / block.max_hp
+	return sum
+
+
+## by: the number of it by his own hand (Kit.arts), or 0.
+func push(dir: Vector3, speed: float, far: float, by: int = 0) -> bool:
 	if is_going() or blocks.is_empty():
 		return false
 	going = Vector3(dir.x, 0.0, dir.z).normalized()
 	pace = speed
 	left = far
+	art = by
 	crushed = 0
+	_went = 0.0
+	_back_left = -1.0
+	is_coming_back = false
 	_met.clear()
 	return true
 
@@ -45,10 +74,15 @@ func push(dir: Vector3, speed: float, far: float) -> bool:
 ## One physics frame of sliding.
 func step(delta: float) -> void:
 	blocks = blocks.filter(func(b: KitBlock) -> bool: return is_instance_valid(b) and not b._gone)
+	if _back_left > 0.0 and not is_going():
+		_back_left -= delta
+		if _back_left <= 0.0:
+			_come_back()
 	if not is_going() or blocks.is_empty():
 		return
 	var swarm: SwarmServer = run.swarm()
 	swarm.set_striker(Kit.STRIKERS[&"earth"])
+	swarm.set_art(art)
 	var by: float = minf(left, pace * delta)
 	var stone: Object = null
 	var edge: bool = false
@@ -60,10 +94,16 @@ func step(delta: float) -> void:
 		if hit:
 			stone = hit
 	var stops: bool = stone != null or edge
+	if is_coming_back and not stops and _is_at_him():
+		_stop(null, false)
+		return
 	if not stops:
+		_went += by
 		for block in blocks:
 			block.global_position += going * by
+		run.hits.slides(self, _went)
 	# Whoever is in front goes along, or is crushed if there is no way to go.
+	var was: StringName = run.earth().counts_as(KitKnack.BACK if is_coming_back else EarthKit.PUSH)
 	for block in blocks:
 		var reach: float = block.body_radius + 1.2
 		for slot: int in swarm.indices_in_radius(block.global_position, reach):
@@ -88,13 +128,38 @@ func step(delta: float) -> void:
 				var big: bool = type.mass > run.tuning.big_mass
 				if swarm.strike(slot, (tuning.crush_big if big else tuning.crush) * run.earth().power(), Damage.Type.KINETIC, Vector3.ZERO):
 					crushed += 1
+	run.worth.doing = was
 	left -= by
 	if stops or left <= 0.01:
 		_stop(stone, stops)
 
 
+## Back to where it stood, or as far as it can.
+func _come_back() -> void:
+	var far: float = _went
+	push(-going, pace, far, art)
+	is_coming_back = true
+	run.sounds.play(&"push", middle())
+	run.earth().did.emit(KitKnack.BACK)
+
+
+## It would run into him on its way back.
+func _is_at_him() -> bool:
+	if not run.taln().in_reach():
+		return false
+	var me: Vector3 = run.taln().global_position
+	return blocks.any(func(block: KitBlock) -> bool:
+		var to: Vector3 = me - block.global_position
+		var ahead: float = to.dot(going)
+		return ahead > 0.0 and ahead < block.body_radius + KitKnack.tuning.back_off_him and absf(to.x * going.z - to.z * going.x) < block.body_radius + 0.5)
+
+
 func _stop(stone: Object, hard: bool) -> void:
 	left = 0.0
+	_back_left = KitKnack.tuning.back_after if run.earth().has_way(KitKnack.BACK) and not is_coming_back and _went > KitKnack.tuning.back_from else -1.0
+	is_coming_back = false
+	if run.pillars.would_fall(stone, going * pace):
+		run.pillars.strike(stone as KitStone, going, run.earth())
 	var at: Vector3 = middle() + going
 	run.wall_stopped(self, at, hard)
 	if stone is KitFoeStone:

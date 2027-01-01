@@ -20,6 +20,9 @@ var ember: float = 0.0
 var flash: float = 0.0
 var rooted: float = 0.0
 
+## The picture on it now (FigurePictures.place).
+var picture := Color(0, 0, 0, 0)
+
 var _seen := Vector3i(-1, 0, -1)
 var _doing: StringName = &""
 var _from: PackedFloat32Array
@@ -67,8 +70,8 @@ func show_now(delta: float) -> void:
 		return
 	var yaw: float = global_rotation.y + face
 	_seen = pictures.view(figure, global_position, yaw, global_basis.x.length(), _seen)
-	var place: Color = pictures.place(figure, _shown, _seen.x, _seen.y, _seen.z)
-	multimesh.set_instance_color(0, place)
+	picture = pictures.place(figure, _shown, _seen.x, _seen.y, _seen.z)
+	multimesh.set_instance_color(0, picture)
 	multimesh.set_instance_custom_data(0, Color(ember, flash, 1.0, rooted))
 
 

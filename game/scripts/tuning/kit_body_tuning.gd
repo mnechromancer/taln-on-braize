@@ -22,6 +22,8 @@ extends TalnTuning
 ## Seconds without a blow before he mends by himself, and how fast.
 @export_range(0.0, 20.0, 0.1, "suffix:s") var mend_delay: float = 0.0
 @export_range(0.0, 200.0, 0.5, "suffix:/s") var mend_rate: float = 0.0
+## Under this share of his Health the edges of the screen are red and he hears his heart.
+@export_range(0.0, 1.0, 0.01) var last_share: float = 0.0
 
 @export_group("Space")
 ## The leap on Space: how far, how high at the top, how long until the next.
@@ -62,3 +64,7 @@ extends TalnTuning
 ## How long he lies there, and how long nobody can touch him once he is back.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var down_seconds: float = 0.0
 @export_range(0.0, 30.0, 0.1, "suffix:s") var back_safe_time: float = 0.0
+
+@export_group("Buttons")
+## Pressed this long before it is ready, a button still counts once it is.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var press_early: float = 0.0

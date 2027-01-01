@@ -8,6 +8,9 @@ extends Kit
 ## charge along it. Q: one more of whoever is scarcest. E: four or more bind
 ## into a giant. R: they all come back.
 
+## He has bound a giant himself.
+signal bound
+
 const RAISE := &"raise"
 const GIANT := &"giant"
 const CALL := &"call"
@@ -36,16 +39,23 @@ var _from: Variant = null
 var _from_yaw: float = 0.0
 ## Whoever fell lately: {sort, at, left}.
 var _fallen: Array[Dictionary] = []
+## How they think (P2-162).
+var ranks: KitRanks
+
 var _auto_left: float = 0.0
 var _auto_boss_left: float = 0.0
+## Whether one of them is marked for him to change places with.
+var _shows_one: bool = false
 
 
 func _set_up() -> void:
 	id = &"summon"
 	order = [&"hound", CALL, &"sling", GIANT, &"bull", &"lantern"]
 	keys = {RAISE: &"q", GIANT: &"e", CALL: &"r"}
+	from_the_start = [RAISE]
 	swarm.enemy_died.connect(_on_enemy_died)
 	run.threw_himself.connect(_on_threw)
+	ranks = KitRanks.new(self)
 
 
 func _reset() -> void:
@@ -55,8 +65,8 @@ func _reset() -> void:
 	lost = 0
 	_from = null
 	_fallen.clear()
+	ranks.reset()
 	# He can raise from the start: without that he has nobody to tell.
-	known[RAISE] = true
 	known[&"shield"] = true
 
 
@@ -81,12 +91,21 @@ func army() -> Array[KitUnit]:
 	return out
 
 
-## Places taken: a pack of hounds is one, a giant as many as it is made of.
+## Places taken: a pack of hounds is one, a giant as many as those it is made of had.
 func taken() -> float:
 	var sum: float = 0.0
 	for unit in army():
-		sum += float(unit.parts.size()) if unit.sort == &"giant" else 1.0 / maxf(unit.def.count, 1.0)
+		if unit.sort == &"giant":
+			for sort: StringName in unit.parts:
+				sum += place_of(sort)
+		else:
+			sum += place_of(unit.sort)
 	return sum
+
+
+## What one of a kind takes up: a hound a third, as three come at once.
+func place_of(sort: StringName) -> float:
+	return 1.0 / maxf(UNITS[sort].count, 1.0)
 
 
 func room() -> int:
@@ -134,48 +153,81 @@ func raise(sort: StringName, at_well: bool = false) -> bool:
 		if at_well:
 			unit.guards_well = true
 			unit.order(unit.global_position, 0.0)
-	run.sounds.play(&"raise", taln.global_position, 0.45, 1.2)
+	run.sounds.play(&"getup", taln.global_position)
 	return true
 
 
-func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0) -> KitUnit:
-	var unit: KitUnit = run.add_unit(sort, UNITS[sort], at, run.story.unit_seconds())
+func _stand(sort: StringName, at: Vector3, hp_share: float = 1.0, body: int = -1) -> KitUnit:
+	var unit: KitUnit = run.add_unit(sort, UNITS[sort], at, run.story.unit_seconds(), 1.0, body)
 	unit.army = self
 	unit.max_hp *= power()
 	unit.hp = unit.max_hp * hp_share
 	unit.crumbled.connect(_on_unit_gone)
 	run.fx.ring(at, 1.4, color(), 0.3)
 	run.fx.puff(at + Vector3.UP * 0.2, 6, color(), 4.0)
+	run.hits.comes(at, color())
 	return unit
 
 
 func _on_unit_gone(structure: Structure, by_swarm: bool) -> void:
 	var unit := structure as KitUnit
+	ranks.forget(unit)
+	if run.clears_away:
+		return
 	if unit.sort == &"giant":
 		_apart(unit)
 		return
+	if run.figures.pieces:
+		run.figures.pieces.card_apart(unit._card, unit.velocity)
+	# Those of The Muster fall by themselves.
+	if has_way(KitKnack.LAST) and (by_swarm or unit.lifetime_left <= 0.0):
+		_last_blow(unit.global_position)
 	if by_swarm:
 		lost += 1
-		_fallen.append({"sort": unit.sort, "at": unit.global_position, "left": tuning.fallen_seconds})
+		_fallen.append({"sort": unit.sort, "at": unit.global_position, "left": tuning.fallen_seconds, "body": unit.body})
 		run.fx.puff(unit.global_position + Vector3.UP * 0.6, 8, color(), 5.0)
 
 
+## Whoever falls strikes everyone round him once more (KitKnack.LAST).
+func _last_blow(at: Vector3) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	var was: StringName = counts_as(KitKnack.LAST)
+	var hits: int = swarm.blast(at, how.last_radius, how.last_damage * power(), Damage.Type.KINETIC, how.last_push, how.last_lift, 2.5)
+	run.worth.doing = was
+	if hits >= how.worth_a_word:
+		did.emit(KitKnack.LAST)
+	run.fx.ring(at, how.last_radius, color(), 0.35)
+	run.fx.puff(at + Vector3.UP * 0.8, 14, color(), 8.0)
+	run.sounds.play(&"thud", at)
+
+
 func fallen_near(at: Vector3, radius: float) -> Dictionary:
-	if taken() + 0.99 > room():
-		return {}
+	var full: float = taken() - 0.01
 	for one: Dictionary in _fallen:
-		if (one.at as Vector3).distance_to(at) < radius:
+		if (one.at as Vector3).distance_to(at) < radius and full + place_of(one.sort) <= room():
 			return one
 	return {}
 
 
 func wake(one: Dictionary, by: KitUnit) -> void:
 	_fallen.erase(one)
-	var unit: KitUnit = _stand(one.sort, one.at, tuning.wake_share)
+	var unit: KitUnit = _stand(one.sort, one.at, tuning.wake_share, one.body)
 	if by.has_post:
 		unit.order(one.at, by.post_face)
 		unit.is_placed = by.is_placed
 	run.fx.streak(by.global_position + Vector3.UP * 2.0, (one.at as Vector3) + Vector3.UP * 0.5, color(), 0.08, 0.4)
+
+
+func has_room(sort: StringName) -> bool:
+	return taken() - 0.01 + place_of(sort) <= room()
+
+
+## One he left here on an earlier run (KitRemains) gets up.
+func stand_again(sort: StringName, at: Vector3, hp_share: float, body: int = -1) -> KitUnit:
+	var unit: KitUnit = _stand(sort, at, hp_share, body)
+	unit.face = camera.yaw
+	run.sounds.play(&"getup", at)
+	return unit
 
 
 # --- his buttons -----------------------------------------------------------------
@@ -186,25 +238,75 @@ func press(button: StringName) -> void:
 			_from = _aim()
 			_from_yaw = camera.yaw
 		RAISE:
-			var sort: StringName = scarcest()
-			if taken() + 0.99 > room():
-				run.say(KitText.ARMY_FULL)
-			elif motes < cost_of(sort):
-				run.say(KitText.NO_MOTES % ceili(cost_of(sort)))
-			elif raise(sort):
+			if not lacks(RAISE).is_empty():
+				run.say(lacks(RAISE))
+			elif raise(scarcest()):
 				used.emit(RAISE, false)
 		GIANT:
 			if is_ready(GIANT):
 				if bind():
+					bound.emit()
 					used.emit(GIANT, false)
 				else:
 					run.say(KitText.GIANT_NEEDS)
 		CALL:
-			if knows(CALL):
+			if knows(CALL) and not lacks(CALL).is_empty():
+				run.say(lacks(CALL))
+			elif knows(CALL):
 				for unit in army():
 					unit.come_back()
-				run.sounds.play(&"throw", taln.global_position, 0.4, 1.5)
+				run.sounds.play(&"call", taln.global_position)
+				if has_way(KitKnack.MUSTER) and is_ready(CALL):
+					muster()
 				used.emit(CALL, false)
+
+
+func lacks(ability: StringName) -> String:
+	match ability:
+		RIGHT, CALL:
+			return KitText.NOBODY if army().is_empty() and not (ability == CALL and has_way(KitKnack.MUSTER) and is_ready(CALL)) else ""
+		RAISE:
+			if taken() + 0.99 > room():
+				return KitText.ARMY_FULL
+			var cost: float = cost_of(scarcest())
+			return KitText.counted(KitText.NO_MOTES % ceili(cost)) if motes < cost else ""
+		GIANT:
+			return KitText.GIANT_NEEDS if _for_a_giant(false).is_empty() else ""
+	return ""
+
+
+## He can call them back whether or not as many more come with it again (KitKnack.MUSTER).
+func again(ability: StringName) -> bool:
+	if ability != CALL or is_ready(CALL):
+		return false
+	press(CALL)
+	return true
+
+
+## Twelve more, before him in two rows, for a while. They cost nothing and take up no
+## room (KitKnack.MUSTER).
+func muster() -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	cool(CALL, how.muster_cooldown)
+	var look: Vector3 = KitTaln.way(camera.yaw)
+	var across: Vector3 = look.rotated(Vector3.UP, PI * 0.5)
+	var beside: int = ceili(how.muster / 2.0)
+	for i in how.muster:
+		var sort: StringName = &"shield" if i < beside else &"sling"
+		var at: Vector3 = taln.global_position + look * (how.muster_off - (0.0 if i < beside else 3.0)) + across * (i % beside - (beside - 1) * 0.5) * how.muster_apart
+		var unit: KitUnit = run.add_unit(sort, UNITS[sort], run.open_near(run.within_map(at, 1.0)), how.muster_seconds)
+		unit.is_free = true
+		unit.worth_as = KitTree.key(id, KitKnack.MUSTER)
+		unit.road = -1
+		unit.max_hp *= power()
+		unit.hp = unit.max_hp
+		unit.face = camera.yaw
+		unit.order(unit.global_position, 0.0)
+		run.hits.comes(unit.global_position, color())
+	run.fx.ring(taln.global_position, how.muster_off + 2.0, color(), 0.5)
+	run.sounds.play(&"getup", taln.global_position)
+	run.shake(0.2)
+	did.emit(KitKnack.MUSTER)
 
 
 func release(button: StringName) -> void:
@@ -220,6 +322,61 @@ func release(button: StringName) -> void:
 		used.emit(RIGHT, false)
 
 
+## The soldier he would change places with, if he looks at one (KitKnack.SWAP).
+func he_looks_at() -> KitUnit:
+	var how: KitKnackTuning = KitKnack.tuning
+	var eye: Camera3D = camera.view_camera()
+	var from: Vector3 = eye.global_position
+	var dir: Vector3 = (camera.aim_point(how.swap_range) - from).normalized()
+	var best: KitUnit = null
+	var least: float = how.swap_off
+	for unit: KitUnit in run.units():
+		if unit.hp <= 0.0 or unit.global_position.distance_to(taln.global_position) < how.swap_nearest \
+				or unit.global_position.distance_to(taln.global_position) > how.swap_range:
+			continue
+		var to: Vector3 = unit.global_position + Vector3.UP - from
+		var along: float = to.dot(dir)
+		var off: float = (to - dir * along).length()
+		if along > 0.0 and off < least:
+			least = off
+			best = unit
+	return best
+
+
+func instead_of_leap() -> bool:
+	if not has_way(KitKnack.SWAP):
+		return false
+	var with: KitUnit = he_looks_at()
+	if with == null:
+		return false
+	change_places(with)
+	return true
+
+
+func change_places(with: KitUnit) -> void:
+	var how: KitKnackTuning = KitKnack.tuning
+	var here: Vector3 = taln.global_position
+	var there: Vector3 = with.global_position
+	run.fx.puff(here + Vector3.UP, 14, color(), 6.0)
+	with.global_position = run.open_near(here)
+	with.reset_physics_interpolation()
+	taln.global_position = taln.room_near(there)
+	taln.velocity = Vector3.ZERO
+	taln.reset_physics_interpolation()
+	taln.leap_left = how.swap_cooldown
+	taln.keep_safe(0.3)
+	art = arts[KitKnack.SWAP]
+	var was: StringName = counts_as(KitKnack.SWAP)
+	swarm.blast(there, how.swap_radius, how.swap_damage * power(), Damage.Type.KINETIC, how.swap_push, 4.0, 2.0)
+	run.worth.doing = was
+	art = 0
+	run.fx.ring(there, how.swap_radius, color(), 0.35)
+	run.fx.puff(there + Vector3.UP, 20, color(), 8.0)
+	run.sounds.play(&"call", there)
+	run.shake(0.2)
+	did.emit(KitKnack.SWAP)
+
+
 func let_go() -> void:
 	_from = null
 	if run:
@@ -233,11 +390,22 @@ func _aim() -> Vector3:
 func _in_hand(_delta: float) -> void:
 	if run.hands.held(LEFT):
 		bolt()
+
+
+func shows() -> void:
 	if _from != null:
 		var places: Array[Vector3] = []
 		for one: Dictionary in plan(_from, _aim()):
 			places.append(one.at)
 		run.fx.show_places(places, 0.55, color())
+		_shows_one = false
+	elif has_way(KitKnack.SWAP):
+		var one: KitUnit = he_looks_at() if taln.leap_left <= 0.0 and taln.state == KitTaln.State.GROUND else null
+		if one:
+			run.fx.show_places([KitLook.seen(one)] as Array[Vector3], 1.1, color())
+		elif _shows_one:
+			run.fx.hide_places()
+		_shows_one = one != null
 
 
 # --- the bolt --------------------------------------------------------------------
@@ -246,18 +414,38 @@ func bolt() -> bool:
 	if _bolt_left > 0.0 or not taln.in_reach():
 		return false
 	_bolt_left = tuning.bolt_interval / (1.0 + 0.1 * step)
-	var aimed: Dictionary = run.aim(tuning.bolt_range, tuning.bolt_pad)
+	var aimed: Dictionary = run.ride.at_neck(run.aim(tuning.bolt_range, tuning.bolt_pad))
 	var look: Vector3 = KitTaln.way(camera.yaw)
 	var from: Vector3 = taln.global_position + Vector3.UP * 1.3 + look * 0.5
-	run.fx.streak(from, aimed.point, color(), 0.06, 0.18)
-	run.sounds.play(&"shot", from, 0.4, 1.7)
+	# It strikes who is near enough to its way (bolt_pad): it goes to them, and the light with it.
+	var there: Vector3 = aimed.point
+	if aimed.slot >= 0:
+		there = run.hits.on_body(aimed.slot, there, look)
+	if run.hits.tuning.on:
+		run.hits.bolt(run.hits.hand(), there, color())
+	else:
+		run.fx.streak(from, aimed.point, color(), 0.06, 0.18)
+	run.sounds.play(&"bolt", from)
 	if aimed.slot >= 0:
 		var slot: int = aimed.slot
-		if not swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0):
+		art = arts[LEFT]
+		var fell: bool = swarm.strike(slot, tuning.bolt_damage * power(), Damage.Type.KINETIC, look * 4.0)
+		art = 0
+		run.feel.blow(&"bolt", 1, int(fell))
+		if not fell:
 			mark(slot)
-		run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
+			if has_way(KitKnack.SICK):
+				if swarm.infect_enemy(slot, 1):
+					run.worth.add(KitTree.key(id, KitKnack.SICK))
+					did.emit(KitKnack.SICK)
+		if run.hits.tuning.on:
+			run.hits.strikes(&"bolt", there, look, color(), fell)
+		else:
+			run.fx.puff(aimed.point, 5, color(), 4.0, 0.12, 0.4)
 	elif aimed.stone:
+		run.hits.strikes(&"bolt", aimed.point, -look, color())
 		(aimed.stone as KitFoeStone).hurt(tuning.bolt_stone * power(), aimed.point)
+		run.feel.blow(&"bolt")
 	used.emit(LEFT, false)
 	return true
 
@@ -270,14 +458,26 @@ func mark(slot: int) -> void:
 
 # --- where they stand ------------------------------------------------------------
 
+## Whom he sends there. Whoever stands at the Well stays there until he calls them (P2-158),
+## or he could never leave some behind; but for a place at the Well itself, or if there is
+## nobody else.
+func who_goes(to: Vector3) -> Array[KitUnit]:
+	var others: Array[KitUnit] = army().filter(func(u: KitUnit) -> bool: return not is_at_well(u))
+	return army() if others.is_empty() or to.distance_to(run.well_at()) < tuning.at_well else others
+
+
+func is_at_well(unit: KitUnit) -> bool:
+	return unit.has_post and not unit.charging and unit.post.distance_to(run.well_at()) < tuning.at_well
+
+
 ## Who goes where: {unit, at, face, to} (to: a bull's charge).
 func plan(a: Vector3, b: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var all: Array[KitUnit] = army()
-	if all.is_empty():
-		return out
 	var drawn: bool = Vector2(b.x - a.x, b.z - a.z).length() > 3.0
 	var middle: Vector3 = (a + b) * 0.5 if drawn else b
+	var all: Array[KitUnit] = who_goes(middle)
+	if all.is_empty():
+		return out
 	var bearing: float = camera.yaw if camera.view == KitCamera.View.BEHIND else 0.0
 	if drawn:
 		var along := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
@@ -328,7 +528,7 @@ func send(a: Vector3, b: Vector3, by_him: bool = false) -> int:
 			unit.order(one.at, one.face)
 	if not places.is_empty():
 		run.fx.ring(b, 1.8, color(), 0.35)
-		run.sounds.play(&"throw", taln.global_position, 0.35, 1.5)
+		run.sounds.play(&"told", taln.global_position)
 	return places.size()
 
 
@@ -367,19 +567,23 @@ func _give_flanks() -> void:
 		beside[i].slot_face = camera.yaw
 
 
+## Who would be one: enough of them close together, or nobody.
+func _for_a_giant(loose_only: bool) -> Array[KitUnit]:
+	var all: Array[KitUnit] = _loose() if loose_only else army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
+	var close: Array[KitUnit] = _closest_lot(all) if not all.is_empty() else all
+	return close if close.size() >= tuning.giant_least else ([] as Array[KitUnit])
+
+
 # --- the giant -------------------------------------------------------------------
 
 ## loose_only: whoever he has placed stays out of it.
 func bind(loose_only: bool = false) -> bool:
-	var all: Array[KitUnit] = _loose() if loose_only else army().filter(func(u: KitUnit) -> bool: return u.sort != &"giant" and not u.guards_well)
-	if all.is_empty() or not taln.is_up():
+	var close: Array[KitUnit] = _for_a_giant(loose_only)
+	if close.is_empty() or not taln.is_up():
 		return false
 	var middle := Vector3.ZERO
-	for unit in all:
-		middle += unit.global_position / all.size()
-	var close: Array[KitUnit] = all.filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(middle) < tuning.giant_radius)
-	if close.size() < tuning.giant_least:
-		return false
+	for unit in close:
+		middle += unit.global_position / close.size()
 	var hp: float = 0.0
 	var parts: Array[StringName] = []
 	for unit in close:
@@ -404,9 +608,24 @@ func bind(loose_only: bool = false) -> bool:
 		giant.is_placed = placed
 	cool(GIANT, tuning.giant_cooldown)
 	run.fx.ring(middle, 4.0, color(), 0.5)
-	run.sounds.play(&"fell", middle, 0.6, 1.3)
+	run.hits.rises([middle] as Array[Vector3], 1.8)
+	run.hits.comes(middle, color(), 2.0)
+	run.sounds.play(&"giant", middle)
 	run.shake(0.3)
 	return true
+
+
+## The most of them that stand together, wherever the others are; of two such lots the one nearer to him.
+func _closest_lot(all: Array[KitUnit]) -> Array[KitUnit]:
+	var best: Array[KitUnit] = []
+	var off: float = INF
+	for one in all:
+		var lot: Array[KitUnit] = all.filter(func(u: KitUnit) -> bool: return u.global_position.distance_to(one.global_position) < tuning.giant_radius)
+		var away: float = one.global_position.distance_to(taln.global_position)
+		if lot.size() > best.size() or (lot.size() == best.size() and away < off):
+			best = lot
+			off = away
+	return best
 
 
 func _apart(giant: KitUnit) -> void:
@@ -434,6 +653,7 @@ func _tick(delta: float) -> void:
 		one.left -= delta
 	_fallen = _fallen.filter(func(one: Dictionary) -> bool: return one.left > 0.0)
 	_give_slots()
+	ranks.tick(delta)
 	_keep_apart()
 	for unit in army():
 		if unit.sort == &"sling":
@@ -546,12 +766,12 @@ func detour(unit: KitUnit, to: Vector3) -> Vector3:
 	var me: Vector3 = unit.global_position
 	var more: float = unit.radius_now() + sense.tuning.dodge
 	if unit.sort != &"giant":
-		var circle: Variant = run.slam_over(me, more)
-		if circle != null:
-			var out: Vector3 = me - (circle as Vector3)
-			out.y = 0.0
-			out = out.normalized() if out.length() > 0.1 else Vector3.RIGHT
-			return (circle as Vector3) + out * (run.tuning.slam_radius + more + 0.6)
+		var out: Variant = run.clear_of_marks(me, more)
+		if out != null:
+			return out
+		var aside: Vector3 = ranks.out_from_under(unit)
+		if aside != Vector3.INF:
+			return aside
 	if unit.has_post or not _gives_way() or not sense.is_shooting():
 		return Vector3.INF
 	var here: Vector2 = sense.ahead_and_aside(me)
@@ -579,5 +799,5 @@ func fancy(unit: KitUnit, at: Vector3) -> float:
 
 
 func count_text() -> String:
-	return KitText.MOTES % [int(motes), roundi(taken()), room()]
+	return KitText.counted(KitText.MOTES % [int(motes), ceili(taken() - 0.01), room()])
 

@@ -13,6 +13,8 @@ extends StaticBody3D
 var look: ShaderMaterial
 
 var _glow: float = 0.0
+var _post: CylinderShape3D
+var _shape: CollisionShape3D
 var _body: MeshInstance3D
 var _mark: MeshInstance3D
 var _mark_material: ShaderMaterial
@@ -27,6 +29,8 @@ func _ready() -> void:
 		post.radius = radius
 		post.height = height
 		shape.shape = post
+		_post = post
+		_shape = shape
 		body = KitLook.part(KitLook.post(radius * 0.94, radius, height, 9), material, Vector3.UP * height * 0.5)
 		# A band of light that shows when he comes off it.
 		_mark_material = KitLook.glow(KitLook.kit_color(&"meteor"))
@@ -50,6 +54,25 @@ func _ready() -> void:
 ## the plain one either way.
 func show_plain(on: bool) -> void:
 	_body.visible = on
+
+
+## A pillar that stands no higher than this now (KitPillars), or its whole height
+## again. Its footprint stays: the swarm goes round the stump.
+func cut(to: float) -> void:
+	_post.height = to
+	_shape.position.y = to * 0.5
+	_body.scale.y = to / height
+	_body.position.y = to * 0.5
+
+
+## Where somebody this wide stands on top of it, nearest to a place.
+func stand_on(at: Vector3, wide: float) -> Vector3:
+	var middle: Vector3 = global_position
+	var top: float = _post.height if _post else height
+	if radius > 0.0:
+		return Vector3(middle.x, top, middle.z)
+	var half := Vector2(maxf(size.x * 0.5 - wide, 0.0), maxf(size.z * 0.5 - wide, 0.0))
+	return Vector3(clampf(at.x, middle.x - half.x, middle.x + half.x), top, clampf(at.z, middle.z - half.y, middle.z + half.y))
 
 
 ## So much of high ground is up out of the map, 0 to 1: only what is drawn.

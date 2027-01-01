@@ -4,14 +4,50 @@
 uniform float crack_cell = 7.5;
 uniform float crack_least = 0.03;
 uniform float crack_most = 0.15;
+// How the slabs lie (KitLand, P2-96): 0 any shape, 1 in rows, 2 in rings round
+// crack_middle, 3 any shape and one wide seam from end to end. Rows and rings:
+// how many times as long as wide a slab is, how far each is moved against the
+// next, and whether rows go from side to side.
+uniform int crack_kind = 0;
+uniform float crack_long = 1.0;
+uniform float crack_shift = 0.5;
+uniform bool crack_across = false;
+uniform vec2 crack_middle = vec2(0.0);
+uniform float crack_split = 0.0;
 
 vec2 crack_hash2(vec2 p) {
 	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
 	return fract(sin(p) * 43758.5453);
 }
 
+float crack_near(float share) {
+	return min(share, 1.0 - share);
+}
+
+vec2 crack_rows(vec2 at) {
+	at = crack_across ? at.yx : at;
+	// Nobody laid them, so none is quite straight.
+	at += vec2(sin(at.y * 0.17 + 1.3) + 0.5 * sin(at.y * 0.41), sin(at.x * 0.23)) * 0.045 * crack_cell;
+	float row = floor(at.x / crack_cell);
+	float long = crack_cell * crack_long;
+	float along = at.y / long + crack_shift * crack_hash2(vec2(row, 3.0)).x * 7.0;
+	float away = min(crack_near(fract(at.x / crack_cell)) * crack_cell, crack_near(fract(along)) * long);
+	return vec2(away, crack_hash2(vec2(row, floor(along)) + 17.0).x);
+}
+
+vec2 crack_rings(vec2 at) {
+	at -= crack_middle;
+	float r = length(at) + 0.05 * crack_cell * sin(atan(at.y, at.x) * 7.0 + 1.0);
+	float ring = floor(r / crack_cell);
+	// Always so many times nine.
+	float many = 9.0 * max(1.0, floor(TAU * (ring + 0.5) / (9.0 * crack_long) + 0.5));
+	float along = (atan(at.y, at.x) / TAU + crack_shift * crack_hash2(vec2(ring, 5.0)).x) * many;
+	float away = min(crack_near(fract(r / crack_cell)) * crack_cell, crack_near(fract(along)) / many * TAU * r);
+	return vec2(away, crack_hash2(vec2(ring, mod(floor(along), many)) + 17.0).x);
+}
+
 // Metres to the nearest crack (after Inigo Quilez's edge distance), and a number for the slab.
-vec2 crack_at(vec2 at) {
+vec2 crack_net(vec2 at) {
 	vec2 x = at / crack_cell;
 	vec2 n = floor(x);
 	vec2 f = fract(x);
@@ -40,6 +76,32 @@ vec2 crack_at(vec2 at) {
 		}
 	}
 	return vec2(md * crack_cell, crack_hash2(n + mg + 17.0).x);
+}
+
+// Metres to the edge of the one wide seam, less than 0 inside it.
+float crack_seam(vec2 at) {
+	float bend = 1.6 * sin(at.y * 0.071) + 0.7 * sin(at.y * 0.19 + 2.0) + 0.25 * sin(at.y * 0.67) + 0.12 * sin(at.y * 1.9);
+	float wide = crack_split * (0.3 + 0.7 * abs(sin(at.y * 0.053 + 0.6))) * (1.0 + 0.22 * sin(at.y * 1.3) * sin(at.y * 0.47));
+	return abs(at.x - crack_middle.x - bend) - wide;
+}
+
+// How deep in it that is, 0 outside to 1 in its middle.
+float crack_deep(vec2 at) {
+	return crack_kind == 3 && crack_split > 0.0 ? clamp(-crack_seam(at) / crack_split, 0.0, 1.0) : 0.0;
+}
+
+vec2 crack_at(vec2 at) {
+	if (crack_kind == 1) {
+		return crack_rows(at);
+	}
+	if (crack_kind == 2) {
+		return crack_rings(at);
+	}
+	vec2 crack = crack_net(at);
+	if (crack_kind == 3) {
+		crack.x = min(crack.x, abs(crack_seam(at)));
+	}
+	return crack;
 }
 
 #ifndef IN_FOG
