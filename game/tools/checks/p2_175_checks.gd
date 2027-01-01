@@ -223,6 +223,15 @@ func _check_burst() -> void:
 	hits.strikes(&"thorn", taln.global_position, Vector3.FORWARD, Color.WHITE)
 	hits.strikes(&"thorn", taln.global_position, Vector3.FORWARD, Color.WHITE, false, true)
 	var wide: Array = hits._stars.filter(func(one: Dictionary) -> bool: return one.left > 0.0).map(func(one: Dictionary) -> float: return (one.node as MeshInstance3D).scale.x)
+	var sick_kit: PlagueKit = run.plague()
+	var steps: int = sick_kit.step
+	var seen: Array[float] = []
+	for step: int in [0, 3]:
+		sick_kit.step = step
+		hits.strikes(&"pop", OPEN, Vector3.UP, sick_kit.color())
+		seen.append((hits._stars[wrapi(hits._next_star - 1, 0, KitHits.STARS)].node as Node3D).scale.x)
+	sick_kit.step = steps
+	_check("a kit that hits harder shows more", absf(seen[1] / seen[0] - 1.0 - tuning.step_times * 3.0) < 0.01, "%s" % [seen])
 	_check("a kit that does it by itself shows less", wide.size() == 2 and wide.min() < wide.max() * 0.8, str(wide))
 	var was: float = PlaySettings.flashes
 	hits.clear()

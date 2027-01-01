@@ -182,6 +182,8 @@ func _on_burst(_chain: int) -> void:
 	_gleaned += got
 	if _gleaned >= 1.0:
 		run.worth.add(GLEAN, int(_gleaned))
+		# One sees it come to him.
+		run.fused.home.rise(run.plague().burst_at + Vector3.UP * 0.8, [summon.color()] as Array[Color])
 		_gleaned -= int(_gleaned)
 		run.combo(GLEAN, run.taln().global_position, 20.0)
 

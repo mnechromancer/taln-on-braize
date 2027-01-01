@@ -39,6 +39,8 @@ stars = Dictionary[StringName, float]({
 star_seconds = 0.16
 down_times = 1.45
 alone_times = 0.65
+step_times = 0.16
+steps_most = 4
 stars_most = 6
 bits = Dictionary[StringName, int]({
 &"thorn": 7,

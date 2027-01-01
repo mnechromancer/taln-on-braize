@@ -1963,6 +1963,13 @@ Two readers went through v2.87 to v2.89 looking for what a player would run into
 | 11 | At The Gates the goal says to put a point into Push until he has it | `KitStory.how_text` | It told him to press a button that did nothing yet |
 | 12 | Falling stars come down a little ahead, on whoever is within 4 m of where one would land, and hit harder (0.5 to 0.7 of his landing) | `star_ahead`, `star_finds`, `star_share` in `kit_knack_tuning.tres` | He goes on from where he landed, and most of them fell behind him |
 
+### v2.94 — 2027-01-01 (P2-183: a kit that hits harder shows it)
+
+| # | Change | Where | Why |
+|---|---|---|---|
+| 1 | For each step a kit hits harder (the first four) there is 16 % more light and there are 16 % more bits on whoever it strikes, and more dust where he lands. From the second step on a landing has a ring in its ring. It only shows | `KitHits.grown`, `step_times`, `steps_most` in `kit_hits_tuning.tres`, `MeteorKit._show_landing` | "Harder" is in every tree and was the dullest thing in it: nothing of it was to be seen but a number |
+| 2 | With "Gleaning" a light in the Summoner's color goes from whoever burst to him, as a Fused's lights do. It only shows | `PlagueKit.burst_at`, `KitPair`, `KitFusedLights.rise` | His motes went up and he didn't see from where |
+
 ### v2.93 — 2027-01-01 (P2-182: what two kits do together, in a Desolation run)
 
 He asked for a roguelite. A first version, not ruled. Numbers in `kit_pair_tuning.tres`; `on` takes all six away.

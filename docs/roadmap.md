@@ -209,6 +209,7 @@
 | P2-180: What each thing he put points into did, on the end screens and in the trees, and trying the trees out in practice for free (spec v2.91). Not in the roadmap before: he asked for a campaign where he feels what he put his points into | Medium | 🔶 In Progress — built and checked, not played |
 | P2-181: The screens of the three modes say what a choice costs him: people left and days there, three others, locks in the trees, both answers to "Will you break?" (spec v2.92). Not in the roadmap before: two first looks at the screens of v2.91 found it | Medium | 🔶 In Progress — built and checked, not played |
 | P2-182: Six rare picks in a Desolation run for what two of his kits do together (spec v2.93). Not in the roadmap before: he asked for a roguelite, and no pick joined two kits | Medium | 🔶 In Progress — built and checked, not played |
+| P2-183: A kit that hits harder shows it on everybody it strikes (spec v2.94). Not in the roadmap before: he asked to feel what he puts his points into, and the most common of them was only a number | Low | 🔶 In Progress — built and checked, not played |
 | Phase 2 gate (final): with every kit distinct and its content in, are the Braize slice and the kept Aspects provably fun, and do hybrids emerge without muddying the loops? | Decision | ⬜ Not Started |
 
 **Phase complete when**: the core loop is provably fun with placeholder art — this is the internal go/no-go gate. *(2026-10-17: that now means the Braize slice plus at least two Aspects are provably fun.)*

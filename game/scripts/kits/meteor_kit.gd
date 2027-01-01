@@ -698,7 +698,11 @@ func _star_lands(to: Vector3, amount: float) -> void:
 func _show_landing(at: Vector3, speed: float, reach_of_it: float, hits: int) -> void:
 	var hard: float = clampf((speed - 10.0) / 34.0, 0.0, 1.0)
 	run.fx.ring(at, reach_of_it, color(), 0.4)
-	run.fx.puff(at + Vector3.UP * 0.3, 14 + int(hard * 26.0), KitLook.PALETTE.color(&"bone"), 6.0 + hard * 9.0, 0.22 + hard * 0.16)
+	var grown: float = run.hits.grown(self)
+	# From the second step on there is a ring in the ring.
+	if step > 1 and run.hits.tuning.on:
+		run.fx.ring(at, reach_of_it * 0.62, color(), 0.3)
+	run.fx.puff(at + Vector3.UP * 0.3, int((14 + int(hard * 26.0)) * grown), KitLook.PALETTE.color(&"bone"), 6.0 + hard * 9.0, 0.22 + hard * 0.16)
 	run.shake(0.25 + hard * 0.6)
 	run.sounds.play(&"land", at, 0.45 + hard * 0.55, 1.22 - hard * 0.4)
 	if hits > 1:

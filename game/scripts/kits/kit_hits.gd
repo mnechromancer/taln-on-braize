@@ -8,6 +8,9 @@ extends Node3D
 
 ## As wide as this for each metre it is off, and light isn't drawn. At his hand sooner: with
 ## a wall behind him the eye stands right over his shoulder.
+## Whose blow is which.
+const WHOSE: Dictionary[StringName, StringName] = {&"fist": &"meteor", &"thorn": &"plague", &"thorn_full": &"plague", &"eye": &"plague", &"pop": &"plague", &"spores": &"plague",
+	&"spikes": &"earth", &"bolt": &"summon"}
 const IN_THE_EYE := 0.6
 const AT_HIS_HAND := 0.2
 const SHOTS := 12
@@ -280,10 +283,16 @@ func _show_shots(delta: float) -> void:
 # --- where it strikes ---------------------------------------------------------------
 
 ## what: a key of the tuning's stars. dir: the way the blow went. fell: they are down.
+## So many times as much to see, for the steps that kit has (P2-183): what makes it hit
+## harder is seen on everybody it strikes.
+func grown(kit: Kit) -> float:
+	return 1.0 + tuning.step_times * mini(kit.step, tuning.steps_most) if kit and tuning.on else 1.0
+
+
 func strikes(what: StringName, at: Vector3, dir: Vector3, color: Color, fell: bool = false, by_itself: bool = false) -> void:
 	if not tuning.on:
 		return
-	var times: float = (tuning.down_times if fell else 1.0) * (tuning.alone_times if by_itself else 1.0)
+	var times: float = (tuning.down_times if fell else 1.0) * (tuning.alone_times if by_itself else 1.0) * (grown(run.kit(WHOSE[what])) if WHOSE.has(what) else 1.0)
 	_star(at, color, tuning.stars.get(what, 0.0) * times, tuning.star_seconds * (1.3 if fell else 1.0))
 	_spray(at, dir, roundi(tuning.bits.get(what, 0) * times), color)
 

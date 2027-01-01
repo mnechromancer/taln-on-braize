@@ -33,6 +33,8 @@ var _fuses: Array[Dictionary] = []
 var _lit: Dictionary[int, float] = {}
 ## How many bursts it came through to whoever is about to burst now (KitKnack.OUTBREAK).
 var _far: Dictionary[int, int] = {}
+## Where the last one who burst stood.
+var burst_at: Vector3 = Vector3.ZERO
 var _chain: int = 0
 ## This chain is his own doing, not that of the kit by itself.
 var _by_him: bool = false
@@ -392,6 +394,7 @@ func burst(slot: int) -> void:
 	run.hits.strikes(&"pop", at + Vector3.UP * type.body_height * 0.55, Vector3.UP, color(), false, not _by_him)
 	run.hits.dust(&"slides", at, at, 0.4, color().darkened(0.25))
 	run.sounds.play(&"pop", at, 1.0, KitSounds.up(_chain - 1))
+	burst_at = at
 	went_off.emit(_chain)
 	if has_way(KitKnack.CLOUDS):
 		_leave_cloud(at)

@@ -40,6 +40,9 @@ extends Resource
 ## So many times as wide if they go down, and if a kit did it by itself.
 @export_range(1.0, 4.0, 0.05) var down_times: float = 1.0
 @export_range(0.0, 1.0, 0.05) var alone_times: float = 0.0
+## And so much more for each step a kit hits harder, for so many steps (P2-183).
+@export_range(0.0, 1.0, 0.01) var step_times: float = 0.0
+@export_range(0, 9, 1) var steps_most: int = 0
 ## One blow shows it at so many of them at most.
 @export_range(1, 20) var stars_most: int = 1
 ## So many bits fly on the way the blow went, this fast.
